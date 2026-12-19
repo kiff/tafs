@@ -5,6 +5,8 @@
 const SVG = "http://www.w3.org/2000/svg";
 // Theme.brand, topLeading → bottomTrailing.
 const BRAND = ["#B35C00", "#E8003A", "#2A64F5"];
+// Each drawing's gradients get ids of their own, so two drawings on one page never paint with each other's.
+let drawn = 0;
 
 function el(tag, attrs) {
   const e = document.createElementNS(SVG, tag);
@@ -26,8 +28,9 @@ const bar = (x, y, w, opacity) => el("rect", { class: "art-ink", x, y, width: w,
 /** Board 10, the Overview's header (`Illustration.overview`): 860 × 480, shown at most 340 wide. */
 export function overviewArt() {
   const svg = el("svg", { class: "art overview-art", viewBox: "0 0 860 480", "aria-hidden": "true", focusable: "false" });
+  const n = ++drawn;
   const defs = el("defs", {});
-  defs.append(brand("art-ring", 140, 69, 260, 189), brand("art-mark", 42, 332, 80, 370));
+  defs.append(brand(`art-ring-${n}`, 140, 69, 260, 189), brand(`art-mark-${n}`, 42, 332, 80, 370));
   svg.append(defs);
 
   // The ring: a faint full circle, and the brand's sweep over 68% of it from the top.
@@ -35,7 +38,7 @@ export function overviewArt() {
   const ring = { cx: 200, cy: 129, r: 60 };
   svg.append(el("circle", { ...ring, class: "art-stroke-ink", fill: "none", "stroke-width": 16, "stroke-opacity": 0.07 }));
   const around = 2 * Math.PI * ring.r;
-  svg.append(el("circle", { ...ring, fill: "none", stroke: "url(#art-ring)", "stroke-width": 16, "stroke-linecap": "round",
+  svg.append(el("circle", { ...ring, fill: "none", stroke: `url(#art-ring-${n})`, "stroke-width": 16, "stroke-linecap": "round",
     "stroke-dasharray": `${(around * 0.68).toFixed(2)} ${around.toFixed(2)}`, transform: `rotate(-90 ${ring.cx} ${ring.cy})` }));
   svg.append(bar(130, 226, 140, 0.15));
 
@@ -52,7 +55,7 @@ export function overviewArt() {
   const tile = (x, badge, first, second) => {
     svg.append(sheet(x, 310, 260, 150), badge, bar(x + 22, 390, first, 0.75), bar(x + 22, 410, second, 0.15));
   };
-  tile(20, el("rect", { x: 42, y: 332, width: 38, height: 38, rx: 12, fill: "url(#art-mark)" }), 140, 100);
+  tile(20, el("rect", { x: 42, y: 332, width: 38, height: 38, rx: 12, fill: `url(#art-mark-${n})` }), 140, 100);
   tile(300, el("circle", { class: "art-ok", cx: 341, cy: 351, r: 19 }), 120, 150);
   tile(580, el("circle", { class: "art-coach", cx: 621, cy: 351, r: 19, "fill-opacity": 0.85 }), 130, 90);
   return svg;
