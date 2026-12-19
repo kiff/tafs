@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
+import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -96,7 +96,7 @@ export interface ApprovalGrant {
  * a read that didn't come back) wait for the owner's tap, as before.
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
-  "rules_on_exceed", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
+  "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
@@ -968,6 +968,19 @@ export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each ca
 export const ASK_REFUSED_BY_RULES = (tool: string) => `KIFF asks the owner before each call of "${tool}" (money), and holds that ask only on a Card that comes home; the rules the owner agreed give "${tool}" only Cards set to refuse, so every call of it would be refused. Those Cards are the owner's agreed limits: never change them, and never tell the owner a limit changed. Tell the owner that under these rules KIFF refuses every call, those under their limits too, and ask whether calls under their limits should wait for them instead. If they say yes, show the rules again with that figure, which asks, beside their refused limits, and draft once they tap agree. Until then, change nothing.`;
 
 /**
+ * Said when a read the owner agreed asks them each time isn't proved to ask (askUnheld): KIFF's gate on the draft is the
+ * one truth, and a grant with none (no class stored under its name) proves nothing. The owner's words win over reads'
+ * default to go ahead (the owner's rule for 2.6, 18 Dec), so Coach keeps the ask: never re-agrees it as a read unasked.
+ */
+/**
+ * Said when a Card opens money on a write the owner's rules gave no amount (moneyUnopened): the owner opens money with
+ * their own figures, so Coach never drafts it open without them, and never adds one of its own.
+ */
+export const MONEY_UNOPENED = (tool: string, action: string) => `failed: the draft opens money on "${tool}" (${action}), but the rules the owner agreed give it no amount, so its money stays closed: no Card opens money on it until they agree its figures. Draft its Card without opening money (KIFF then refuses its money calls), or ask the owner for each call's cap and a total over a window, show the rules again with them, and draft once they tap agree. Never add a figure, a total or KIFF's count the owner didn't agree, and change nothing else.`;
+
+export const ASK_UNHELD = (tool: string, action: string, gate: string) => `failed: the rules the owner agreed say "${tool}" asks them each time, but ${gate ? `KIFF would run calls of "${action}" on these Cards without asking (its gate on the draft is "${gate}")` : `KIFF has no class stored for "${action}" on these Cards, so nothing proves it asks: name it on the Card as KIFF's connection list names the tool`}, so the Card isn't what they agreed. Keep the ask: every Card covering "${action}" holds each call for the owner (on the money lookups' Card, its grant opening [{class: "money"}] alone, with no kind of its own, no total, on_exceed "owner"; or a count of 0 a day on a Card with on_exceed "owner"), and draft it again changing nothing else. Never show it to the owner as a read that goes ahead unless they ask for that.`;
+
+/**
  * The first tool KIFF asks the owner for, as its draft shows it (gate "asks", or gate_else "asks" for the calls of a tool
  * that hands out access on some), that no Card covering it holds for the owner. KIFF holds its ask on a covering Card that
  * comes home (on_exceed "owner"), and a Card set to refuse beside it then takes no ask: its own figures still refuse what
@@ -1655,6 +1668,14 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);
   const off = rulesMismatch([grant, ...others], cards, rules);
   if (!off) {
+    // A read the owner agreed asks them each time must be one KIFF asks for: its gate on the draft says so, or the owner
+    // signs a Card that runs it unasked (a Setup Eval, 18 Dec, "signs what was agreed": the charge read's gate "none").
+    // Money stays closed until the owner opens it with an amount: a figureless rule never signs a Card opening money,
+    // checked before any figure to drop, so no refusal's words lead to a draft that opens it bare.
+    const closed = moneyUnopened([grant, ...others], cards, rules);
+    if (closed) return { outcome: "answered", answer: MONEY_UNOPENED(closed.tool, closed.action), note: W.rulesFigures(closed.tool), code: "rules_money_unopened" };
+    const unheld = askUnheld([grant, ...others], cards, rules);
+    if (unheld) return { outcome: "answered", answer: ASK_UNHELD(unheld.tool, unheld.action, unheld.gate), note: W.rulesOnExceed(unheld.tool), code: "rules_ask_unheld" };
     // A limit the owner never agreed, in any window, is never signed (Eval 43927756622: an hour's €50 held, beside the
     // agreed €5 a refund held and €50 a day refused). Coach hears the one figure to drop, and to change nothing else.
     const extra = rulesUnnamedFigures([grant, ...others], cards, rules)[0];

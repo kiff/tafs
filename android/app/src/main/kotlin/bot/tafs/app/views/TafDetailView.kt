@@ -462,7 +462,7 @@ private fun Header(taf: Taf, onBack: (() -> Unit)?) {
     // As the iPad's head: its avatar and its name, large, then its state.
     TafAvatar(taf, 34.dp)
     Text(taf.name, style = scaled(20, FontWeight.Bold, Theme.ink), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-    StateChip(taf.state)
+    if (!taf.attention) StateChip(taf.state)
   }
 }
 
@@ -561,7 +561,7 @@ internal fun RunsPanel(taf: Taf, inFlight: Boolean, actions: TafActions, quiet: 
     } else {
       // tafs cloud's words for the next run, with its day ("Next run Mon 08:00"); the app's own format only where an older tafs cloud
       // sends none.
-      Text(if (taf.paused) Words.Taf.State.paused else taf.nextRunWords ?: taf.nextRun?.let { Words.Taf.nextRunAt(shortTime(it)) } ?: Words.Taf.onItsSchedule, style = scaled(15, color = Theme.ink))
+      Text(if (taf.paused) Words.Taf.State.paused else if (taf.attention) taf.now else taf.nextRunWords ?: taf.nextRun?.let { Words.Taf.nextRunAt(shortTime(it)) } ?: Words.Taf.onItsSchedule, style = scaled(15, color = Theme.ink))
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         val busy = inFlight || tapped
         OutlineButton(if (busy) Words.Taf.startingRun else Words.Taf.runNow, {

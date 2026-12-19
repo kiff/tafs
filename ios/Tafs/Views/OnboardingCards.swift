@@ -253,7 +253,7 @@ struct OnboardingPicture: View {
     /// 12 of 40 replies used today, so its title and its rules are one Card.
     static var sampleCard: TafCard {
         TafCard(id: "onboarding-support", title: Words.Sample.Card.refundsStripe, rules: TafTemplates.support.rules,
-                calls: CardTotal(limit: 40, used: 12, window: .day))
+                calls: CardTotal(limit: 40, used: 12, window: .day, remaining: 28))
     }
 }
 
