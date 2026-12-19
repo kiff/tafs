@@ -1655,7 +1655,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   // for its 500). A draft without them is held to the rules alone.
   const itemCounts = hasItemCards(cards) ? ITEM_CARDS.map((c) => c.limit) : [];
   const figureLine = itemCounts.length && agreement.figureLineOff && agreement.body
-    ? figureLineOffOf(agreement.body, agreement.rules, { counts: itemCounts })
+    ? figureLineOffOf(agreement.body, agreement.rules, { counts: itemCounts, tools: ITEM_ACTIONS })
     : agreement.figureLineOff;
   if (figureLine) {
     const whose = figureLine.tool ? `"${figureLine.tool}"'s rules` : "any of the rules";
