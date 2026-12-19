@@ -36,7 +36,7 @@ import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { openView, decline } from "./hands.js";
 import { readSetup, readStart, startAsk } from "./coachstart.js";
-import { noSelection, pick as pickOption, toggleOwn, writeOwn, answersOf } from "./questions.js";
+import { noSelection, pick as pickOption, toggleOwn, writeOwn, answersOf, answeredCount } from "./questions.js";
 import { readCards as readCoachCards, draftIDs, draftPath, readDraft, grantsPath, readGrants as readPlanqueGrants } from "./coachcards.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
@@ -1413,8 +1413,17 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       // Opened: the person writes there next.
       if (sel.ownOpen.includes(q.id)) document.getElementById(`q-${card.key}-${q.id}-words`)?.focus();
     },
-    // Kept as it's typed, with no redraw: the field is the person's until they're done.
-    write: (card, q, words) => asks.set(card.key, { ...askOf(card.key), sel: writeOwn(askOf(card.key).sel, q, words) }),
+    // Kept as it's typed, with no redraw: the field is the person's until they're done. Only the count and Send answers
+    // follow it.
+    write: (card, q, words) => {
+      const sel = writeOwn(askOf(card.key).sel, q, words);
+      asks.set(card.key, { ...askOf(card.key), sel });
+      const list = card.asked ?? [];
+      const count = document.querySelector(`[data-card="${CSS.escape(card.key)}"] .q-count`);
+      if (count) count.textContent = w("coach.questions.answered_of", { answered: answeredCount(sel, list), total: list.length });
+      const send = document.getElementById(`q-send-${card.key}`);
+      if (send) send.disabled = answering === card.key || !answersOf(sel, list);
+    },
     chat: (card, on) => {
       asks.set(card.key, { ...askOf(card.key), chatting: on });
       redraw();

@@ -203,8 +203,11 @@ test("a questions card is answered here: a choice, Something else in the person'
   assert.equal(await p.getAttribute("#q-s1\\#q-days-words", "aria-label"), "Your own answer to: Which days?");
   assert.equal(await p.getAttribute("#q-s1\\#q-days-o0", "aria-pressed"), "false");
   assert.equal(await send.isDisabled(), true, "an own answer with no words is none");
+  assert.match(await p.textContent(q), /1 of 2 answered/);
   await p.keyboard.type("Weekends only");
-  assert.equal(await send.isDisabled(), true, "typing redraws nothing");
+  assert.equal(await send.isDisabled(), false, "words typed are an answer at once");
+  assert.match(await p.textContent(q), /2 of 2 answered/);
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "q-s1#q-days-words", "typing redraws nothing");
   // A pick elsewhere redraws the card: what was typed stays.
   await p.click("#q-s1\\#q-mode-o1");
   assert.equal(await p.inputValue("#q-s1\\#q-days-words"), "Weekends only");
