@@ -34,6 +34,14 @@ class DrawsNothingTest {
     assertTrue(KiffMapping.shows(text(0x3164) + "a"))
   }
 
+  @Test fun aCardLineOfOnlyB2iCharactersIsNoLine() {
+    // KIFF's lines as every signing screen reads them (shownLines): a line of only U+3164 or U+2800 is dropped, so a Card worded
+    // only by such lines has no words and is never drawn blank to sign. Fails when shownLines counts the older set alone.
+    val heart = text(0x2764, 0xFE0F)
+    assertEquals(listOf("Refund", heart), KiffMapping.shownLines(listOf(text(0x3164), "Refund", " " + text(0x2800, 0xFE0F) + " ", heart)))
+    assertEquals(emptyList<String>(), KiffMapping.shownLines(b2i.map { text(it) }))
+  }
+
   @Test fun insideRealWordsTheyAreDrawnAsSent() {
     // An emoji with its variation selector (U+2764 U+FE0F) shows, and the selector is kept: B2i counts only for whether words show.
     val heart = text(0x2764, 0xFE0F)
