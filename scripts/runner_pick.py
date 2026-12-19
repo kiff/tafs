@@ -10,9 +10,11 @@ queued job always counts as waiting.
 
 A failed read keeps the job on our runner, the routing before this, so an API hiccup never moves work by surprise.
 
-  python3 scripts/runner_pick.py <pool> <slots> <workflow file>...
+  python3 scripts/runner_pick.py <pool> <slots> [--jobs N] <workflow file>...
       prints "own" or "github" on stdout, and why on stderr. Needs GH_TOKEN (actions: read) and GITHUB_REPOSITORY;
-      GITHUB_RUN_ID (this run) is left out of the count.
+      GITHUB_RUN_ID (this run) is left out of the count. With --jobs N, places N jobs of this run at once: N lines, in
+      order, each counting the ones before it as queued where they were placed, so N jobs read in the same second
+      never all land on one free machine.
 """
 import json
 import os
@@ -63,6 +65,20 @@ def decide(jobs, pool, slots):
     return "github", f"{pool}: {n} of {slots} busy, {w} waiting" + (f"; GitHub's queue is {g}" if g is not None else "") + ", so GitHub's runner"
 
 
+def decide_many(jobs, pool, slots, n):
+    """N decisions for N jobs of one run, in order: each one placed counts where it went, so the next sees it. On
+    ours, a job placed while a machine is free takes it (running), else it waits (queued); on GitHub's, it's queued."""
+    jobs, out = list(jobs), []
+    for _ in range(n):
+        where, why = decide(jobs, pool, slots)
+        out.append((where, why))
+        if where == "own":
+            jobs.append({"status": "in_progress" if busy(jobs, pool) < slots else "queued", "labels": ["cloud-mac-placed" if pool == "cloud-mac" else pool]})
+        else:
+            jobs.append({"status": "queued", "labels": ["macos-26"]})
+    return out
+
+
 def gh(path):
     out = subprocess.run(["gh", "api", path], check=True, capture_output=True, text=True, timeout=60).stdout
     return json.loads(out)
@@ -80,18 +96,23 @@ def jobs_now(repo, workflows, this_run):
 
 
 def main(argv):
+    usage = "usage: runner_pick.py <pool> <slots> [--jobs N] <workflow file>..."
     if len(argv) < 4 or not argv[2].isdigit():
-        sys.exit("usage: runner_pick.py <pool> <slots> <workflow file>...")
-    pool, slots, workflows = argv[1], int(argv[2]), argv[3:]
+        sys.exit(usage)
+    pool, slots, rest, n = argv[1], int(argv[2]), argv[3:], 1
+    if rest[0] == "--jobs":
+        if len(rest) < 3 or not rest[1].isdigit() or not 1 <= int(rest[1]) <= 10:
+            sys.exit(usage + " (N from 1 to 10)")
+        n, rest = int(rest[1]), rest[2:]
     try:
-        jobs = jobs_now(os.environ["GITHUB_REPOSITORY"], workflows, os.environ.get("GITHUB_RUN_ID", ""))
+        jobs = jobs_now(os.environ["GITHUB_REPOSITORY"], rest, os.environ.get("GITHUB_RUN_ID", ""))
     except Exception as e:  # noqa: BLE001 - any failed read keeps today's routing
-        print("own")
+        print("\n".join(["own"] * n))
         print(f"{pool}: couldn't read the queue ({type(e).__name__}), so our runner, as before", file=sys.stderr)
         return
-    where, why = decide(jobs, pool, slots)
-    print(where)
-    print(why, file=sys.stderr)
+    for where, why in decide_many(jobs, pool, slots, n):
+        print(where)
+        print(why, file=sys.stderr)
 
 
 if __name__ == "__main__":
