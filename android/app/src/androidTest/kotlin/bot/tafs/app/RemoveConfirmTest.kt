@@ -52,7 +52,7 @@ class RemoveConfirmTest {
     sendChat = { _, _, _, _ -> }, issuer = "KIFF",
     doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
     coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-    connections = ConnectionActions({}, { false }),
+    connections = ConnectionActions({ false }),
     remove = { removed += it; null },
   )
 
@@ -112,7 +112,7 @@ class RemoveConfirmTest {
       sendChat = { _, _, _, _ -> }, issuer = "KIFF",
       doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
       coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-      connections = ConnectionActions({}, { false }),
+      connections = ConnectionActions({ false }),
       remove = { removed += it; null },
       removalWords = { asked++; words.await() },
     )

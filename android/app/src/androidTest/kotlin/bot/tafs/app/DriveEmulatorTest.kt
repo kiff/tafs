@@ -473,7 +473,7 @@ class DriveEmulatorTest {
       sendChat = { _, _, _, _ -> }, issuer = "KIFF",
       doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
       coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, approveDrive = { approvals++ }),
-      connections = ConnectionActions({}, { false }),
+      connections = ConnectionActions({ false }),
     )
     rule.setShown {
       TafsTheme { CompositionLocalProvider(LocalBiometry provides "your fingerprint") { CoachScreen(state, actions, loadCoach = {}, onBack = {}) } }
