@@ -1724,9 +1724,10 @@ function gateLine(r: AgreedRule, given: ReadonlyArray<{ tool?: unknown; currency
 export function gatesUnsaid(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks: ReadonlySet<string> = new Set(), parsed?: readonly AgreedRule[]): string[] {
   // The rules as Approve reads them (`parsed`: readsCountDropped's, where a read's only figure was KIFF's own count goes ahead).
   const rules = parsed ?? rulesOf(notice);
-  if (!rules?.length || typeof notice.text !== "string") return [];
+  if (!rules?.length) return [];
   const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; currency?: unknown }>;
-  const text = notice.text;
+  // A notice with rules and no text says no gate at all: every line is missing.
+  const text = typeof notice.text === "string" ? notice.text : "";
   const missing: string[] = [];
   for (const r of rules) {
     const said = gateLine(r, given, words, money, kiffAsks);

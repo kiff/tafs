@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gatesUnsaid, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
+import { type AgreedRule, cardsFromRules, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -1697,7 +1697,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     // showed the notice: Coach shows the rules again with the lines as given, and the owner agrees again.
     const ungated = await gatesUnsaidOf(agreement, [grant, ...others], cards, ctx);
     // KIFF's classes couldn't be read, so whether a read asks can't be told: read again, never approve on a guess.
-    if (ungated === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "classes_unread" };
+    if (ungated === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "gates_unread" };
     if (ungated.length > 0) {
       console.log(`approval rules: gates the notice's words don't say: ${ungated.length}`);
       return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say what each rule does with a call, so the owner never read it. tafs cloud says each rule's gate from its data. Show the rules again as a new notice with its confirm, its text holding each of these lines word for word: ${ungated.map((l) => `"${l}"`).join(" ")} Change no rule, then draft it again once the owner agrees.`, note: W.rulesUnsaid, code: "rules_gates_unsaid" };
@@ -1729,30 +1729,45 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
  * its grant's suffix). None for a notice the agreement doesn't carry.
  */
 async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, grants: readonly ApprovalGrant[], cards: readonly unknown[], ctx: DecideContext): Promise<string[] | undefined> {
+  // No notice as stored to read: nothing can be told, so nothing is signed (read again).
   const notice = agreement.body;
-  if (!notice) return [];
+  if (!notice) return undefined;
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   const given = fold(notice.lang);
   const lang: Lang = (LANGUAGES as readonly string[]).includes(given) ? (given as Lang) : (ctx.lang ?? "en");
+  // The rules as the other checks read them: a read whose only figure is KIFF's own count goes ahead (readsCountDropped).
+  const rules = readsCountDropped(rulesOf(notice) ?? [], grants);
   // KIFF's served classes, read once. A read that fails is never taken as "no class": a read KIFF classes money would then be
   // said to go ahead. With a read-only tool whose class no Card gives, unread classes mean the gates can't be told (undefined).
   const listed = await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined);
   const classes = classesOf(listed);
-  const carded = new Map<string, string>();
-  for (const c of cards) for (const g of ((c as { grants?: unknown }).grants ?? []) as Array<{ action?: unknown; tool_class?: unknown }>) if (typeof g?.action === "string" && typeof g.tool_class === "string") carded.set(fold(g.action), fold(g.tool_class));
+  // What the draft's Cards say of each tool, by KIFF name: its class (`tool_class`), and whether KIFF gates it to ask.
+  const carded = new Map<string, { cls?: string; asks: boolean }>();
+  for (const c of cards) {
+    for (const g of ((c as { grants?: unknown }).grants ?? []) as Array<{ action?: unknown; tool_class?: unknown; gate?: unknown; gate_else?: unknown }>) {
+      if (typeof g?.action !== "string") continue;
+      const had = carded.get(fold(g.action)) ?? { asks: false };
+      carded.set(fold(g.action), { cls: typeof g.tool_class === "string" ? fold(g.tool_class) : had.cls, asks: had.asks || fold(g.gate) === "asks" || fold(g.gate_else) === "asks" });
+    }
+  }
+  // Each tool KIFF asks for every call, as the rule that covers it names it (ruleOf, as the other checks map a numbered or
+  // job-named tool): a read KIFF classes money, a read KIFF's draft gates "asks", or a browser's fill and click.
   const asks = new Set<string>();
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
+      const rule = ruleOf(t, suffix, rules);
+      if (!rule) continue;
       const kiff = fold(t.name || t.tool);
-      const planque = suffix && kiff.endsWith(suffix) ? kiff.slice(0, -suffix.length) : kiff;
-      if (t.read_only === true && !listed && !carded.has(kiff)) return undefined;
-      const money = t.read_only === true && (fold(classes.get(kiff)) === "money" || carded.get(kiff) === "money");
-      if (money || /^browse_act(_[a-z0-9]+)?$/.test(kiff)) { asks.add(planque); asks.add(kiff); }
+      const card = carded.get(kiff);
+      if (t.read_only === true && !listed && !card?.cls) return undefined;
+      const money = t.read_only === true && (fold(classes.get(kiff)) === "money" || card?.cls === "money");
+      // KIFF's gate "asks" on a read is an ask on every call (as rules_ask_unheld reads it); on a write with figures it's what
+      // happens past them, which the rule's own gates say.
+      if (money || (t.read_only === true && card?.asks) || /^browse_act(_[a-z0-9]+)?$/.test(kiff)) asks.add(fold(rule.tool));
     }
   }
-  // The rules as the other checks read them: a read whose only figure is KIFF's own count goes ahead (readsCountDropped).
-  return gatesUnsaid(notice, wordsIn(lang), (m, u) => money(m, u, lang), undefined, asks, readsCountDropped(rulesOf(notice) ?? [], grants));
+  return gatesUnsaid(notice, wordsIn(lang), (m, u) => money(m, u, lang), undefined, asks, rules);
 }
 
 export interface DecideContext {

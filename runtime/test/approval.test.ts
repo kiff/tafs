@@ -4474,6 +4474,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const ways = asked === undefined ? (list as Array<{ ways?: string[] }>).find((r) => r.ways)?.ways : asked ?? undefined;
       if (ways) waysTicked(w, ways);
       const notice = { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) };
+      // The reads KIFF asks for every call, as Approve reads them (its list's class, or the draft's tool_class or gate): Coach's
+      // skill says so on the notice, so the fake's gate lines do too.
+      const draftCards = (s.drafts.drf_1?.cards ?? []) as Array<{ grants?: Array<{ action?: string; tool_class?: string; gate?: string }> }>;
+      for (const t of theTools as Array<{ tool: string; name: string; read_only?: boolean }>) {
+        if (!t.read_only) continue;
+        const listed = ((s.connections ?? []) as Array<{ name?: string; class?: string }>).some((c) => c.name === t.name && c.class === "money");
+        const carded = draftCards.some((c) => (c.grants ?? []).some((g) => g.action === t.name && (g.tool_class === "money" || g.gate === "asks")));
+        if (listed || carded) w.agents.gatedAsks.add(t.tool);
+      }
       w.agents.show(w.stored, gated ? notice : ungated(notice));
       w.agents.show(w.stored, { type: "confirm", id: `ok-${id}`, text: "Agree?", agrees: id, options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       if (!agree) return;
@@ -4976,6 +4985,49 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
+  // Every way KIFF asks for a read the rules say goes ahead is a gate the words must say: its served class, a numbered or
+  // job-named tool (mapped by ruleOf, as the other checks map it), and KIFF's own gate on the draft. Matched word for word:
+  // a case-only difference, a notice with no text, or a field beside the words changes nothing; agreed again with the lines
+  // in the same conversation, it's signed.
+  it("asks for the gate KIFF applies to a read, however KIFF says it asks, word for word, and takes it once agreed again", async () => {
+    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    const lookup = (extra: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "refuse", aggregates: [], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], ...extra }] });
+    const ASK = "Read charge: Asks you before each use.";
+    const refused = async (opts: { classes?: unknown[]; gate?: string; text?: string; extra?: Record<string, unknown> }) => {
+      const t = await setUp("refuse", theTools);
+      t.s.connections = opts.classes ?? [];
+      t.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], true, opts.text, undefined, undefined, false);
+      const shown = t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
+      if (opts.text === "") delete shown.text;
+      Object.assign(shown, opts.extra ?? {});
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup(opts.gate ? { gate: opts.gate } : {})];
+      return { t, r: await t.tap() };
+    };
+    // The numbered tool (read_charge_k3 on grant g_1) classed money in KIFF's list: its rule says nothing, KIFF asks.
+    const byClass = await refused({ classes: [{ name: "read_charge_k3", class: "money" }] });
+    expect(String(byClass.r.answer)).toContain(`"${ASK}"`);
+    expect(byClass.t.s.checks).toEqual([]);
+    // Classed a read, but KIFF's draft gates it "asks": the same line.
+    expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "read" }], gate: "asks" })).r.answer)).toContain(`"${ASK}"`);
+    // No text at all: every line is missing, never none.
+    expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "money" }], text: "" })).r.answer)).toContain(`"${ASK}"`);
+    // A case-only difference isn't the line, and a field beside the words changes nothing.
+    const lower = await refused({ classes: [{ name: "read_charge_k3", class: "money" }], text: `The rules. ${ASK.toLowerCase()}` });
+    expect(String(lower.r.answer)).toContain(`"${ASK}"`);
+    expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "money" }], extra: { gates_said: true, gate: ASK } })).r.answer)).toContain(`"${ASK}"`);
+    // Shown again in the same conversation with the line, as Coach hears it, and agreed again: the newest agreement is read,
+    // and it's signed.
+    const missing = String(byClass.r.answer).match(/"([^"]+: [^"]+)"/g)!.map((q) => q.slice(1, -1));
+    const again = await setUp("refuse", theTools);
+    again.s.connections = [{ name: "read_charge_k3", class: "money" }];
+    again.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], true, undefined, undefined, undefined, false);
+    again.rules("rules-2", [...RULES, { tool: "read_charge", over: "refuse" }], true, `${"Every refund asks you first."}\n${missing.join("\n")}`, undefined, undefined, false);
+    again.s.drafts.drf_1!.cards = [...cards("refuse"), lookup()];
+    // The gate check reads the newest agreement, which says every gate: it no longer refuses (other checks may still answer
+    // on this hand-built Card; the gate's own refusal is gone).
+    expect(String((await again.tap()).answer ?? "")).not.toContain("doesn't say what each rule does");
+  });
+
   // A failed read of KIFF's classes is never "no class": a read KIFF classes money would be said to go ahead. With a read-only
   // tool whose class no Card gives, Approve reads again and signs nothing; a Card's own tool_class is enough without the list.
   it("reads again, never signs, when KIFF's classes can't be read for a read the rules cover", async () => {
@@ -4987,7 +5039,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     down.s.drafts.drf_1!.cards = [...cards("refuse"), reads];
     expect(await down.tap()).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
     const checked = (await down.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: down.w.agents.events.get(down.w.stored.session) ?? [] })).body;
-    expect(checked).toMatchObject({ outcome: "read_again", code: "classes_unread" });
+    expect(checked).toMatchObject({ outcome: "read_again", code: "gates_unread" });
     expect(down.s.checks).toEqual([]);
   });
 
