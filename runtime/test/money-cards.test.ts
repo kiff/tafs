@@ -86,8 +86,8 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(opens).toEqual([[{ class: "money", within: true }], [{ class: "money", within: true }]]);
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
       expect(body).toContain('or a money lookup. A money write whose rule has figures: [{class: "money", within: true}].');
-    // What Coach tells the owner follows the same two bounds the notice's lines read
-    // (limit_lines.ts bounded): a rule with both runs alone within them, any other asks or is refused every call.
+    // What Coach tells the owner follows the same two bounds KIFF reads
+    // (BoundedMoney): a rule with both runs alone within them, any other asks or is refused every call.
     expect(body).toContain("Where its rule caps each call's amount and has a total above 0 over all its calls, on that amount or a count (none per item), KIFF runs a call within both on its own");
     expect(body).toContain("Say a money call runs on its own only under a rule with both");
     expect(body).not.toContain("asks before each one for now");
@@ -263,8 +263,8 @@ describe("a draft's money Cards are the built ones, compared on what limits them
   });
 
   // KIFF answers a money call by its Cards' bounds only where each covering money opening says `within` (kiff/cloud
-  // BoundedMoney), the words the owner read before signing (limit_lines.ts): a draft without it would ask on every call
-  // under figures the lines say run on their own, so it isn't the Cards the rules give.
+  // BoundedMoney), the rules the owner agreed before signing: a draft without it would ask on every call
+  // under figures the rules say run on their own, so it isn't the Cards the rules give.
   it("each money opening says within, and a draft without it, or with another value, isn't the built Cards", () => {
     for (const c of [REFUSED, HELD]) expect(c.grants[0].opens).toEqual([{ class: "money", within: true }]);
     const opens = (o: unknown[]) => ({ ...HELD, grants: [{ ...HELD.grants[0], opens: o }] });
@@ -408,7 +408,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
   it("the Cards a refusal prescribes pass as KIFF shows them today, with each grant's class, floor, kind mark and app", () => {
     const kiffMarks = (c: MoneyCard) => {
       const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
-      return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe", kind_unknown: true })) };
+      return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_choices: ["money"], kind_known: true, app: "stripe", kind_unknown: true })) };
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(kiffMarks)], agreed, AGENT)).toBeUndefined();
     // A Card that lowers a kind carries KIFF's kinds_said beside its lines: set aside on the Card, where KIFF writes it.
@@ -436,7 +436,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT)).toBeUndefined();
     // Each alone, too: a gate field KIFF writes is never a term.
-    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"]) {
+    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within", "kind_choices"]) {
       const one = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, [f]: "x" })) }));
       expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT), f).toBeUndefined();
     }
