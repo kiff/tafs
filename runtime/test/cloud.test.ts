@@ -12240,8 +12240,10 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
   it("tells a test account's e2e the first Setup message and skills a person's chat would start with, and no other account", async () => {
     const w = world();
     const test = { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } };
-    // Coach's live definition names the skills' versions: the answer names those.
-    await test.agents.putAgent("t_acme", "setup", { skills: [{ name: "set-up-a-taf", version: "9" }, { name: "connect-an-app", version: "4" }, { name: "cards-and-holds", version: "2" }] } as never);
+    // The e2e's Setup is this tafs's own definition (setupDefinition), never one production kiff/agents holds for the account:
+    // a stale one there must change nothing (Setup Eval run 24: none there, and every start named no skill).
+    await test.agents.putAgent("t_acme", "setup", { skills: [{ name: "set-up-a-taf", version: "9" }] } as never);
+    const at = (name: string) => `${name}@${setupDefinition("setup").skills.find((s) => s.name === name)!.version}`;
     const was = process.env.TAFS_CARD_LINES;
     try {
       process.env.TAFS_CARD_LINES = "t_acme";
@@ -12249,7 +12251,10 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
       const first = await start("ana", { text: "Answer my supplier emails", has_taf: false });
       expect(first.status).toBe(200);
       const a = first.body;
-      expect([...a.skills].sort()).toEqual(["connect-an-app@4", "set-up-a-taf@9"]);
+      expect(a.skills).toContain(at("set-up-a-taf"));
+      expect(a.skills).toContain(at("connect-an-app"));
+      expect(a.skills).toContain(at("usage-and-plans"));
+      expect(a.skills).not.toContain(at("cards-and-holds"));
       expect(a.text).toContain("The Card's lines are on for this account (from tafs cloud, cards).");
       expect(a.text.endsWith("The owner says: Answer my supplier emails")).toBe(true);
       // The person's language line, as every Coach message of a person's chat carries it (withLanguage): the e2e's Coach is told
@@ -12272,7 +12277,16 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
       // A taf of its own, read from tafs cloud's record (this account has Rae) or said in the body, as the e2e keeps its tafs
       // in kiff/agents: every start adds what an account with one has, whatever their order.
       const withTaf = [...(await start("ana", { text: "Answer my supplier emails" })).body.skills].sort();
-      expect(withTaf).toEqual(["cards-and-holds@2", "connect-an-app@4", "set-up-a-taf@9"]);
+      // Run 24's three, at the definition's versions.
+      for (const name of ["cards-and-holds", "halting", "usage-and-plans"]) expect(withTaf).toContain(at(name));
+      // The drift guard: the e2e's own definition's skills, sent, must be this tafs's; another version is refused, saying both.
+      const ours = setupDefinition("setup").skills.map((s) => ({ name: s.name, version: s.version }));
+      expect((await start("ana", { text: "Answer my supplier emails", definition_skills: ours })).status).toBe(200);
+      const stale = ours.map((s) => (s.name === "halting" ? { ...s, version: "0" } : s));
+      const refused = await start("ana", { text: "Answer my supplier emails", definition_skills: stale });
+      expect(refused.status).toBe(409);
+      expect(JSON.stringify(refused.body)).toContain(`halting 0 there, ${ours.find((s) => s.name === "halting")!.version} here`);
+      expect((await start("ana", { text: "Answer my supplier emails", definition_skills: ours.filter((s) => s.name !== "halting") })).status).toBe(409);
       expect([...(await start("ana", { text: "Answer my supplier emails", has_taf: true })).body.skills].sort()).toEqual(withTaf);
       // The Card's lines off for it: no line.
       process.env.TAFS_CARD_LINES = "t_other";
