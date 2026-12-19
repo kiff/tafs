@@ -326,7 +326,11 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
     // A digit inside a name with an underscore (a tool's, a window's: refund_charge_x7, rolling_1h) is part of the name,
     // never a figure. A currency code against its figure ("EUR30") is no such name: it's read, as "€30" is.
-    const written = numbersWritten(text.replace(/[\p{L}\p{N}]*_[\p{L}\p{N}_]*/gu, " "));
+    // A gate line's tool label ("Create refund gr2f: …", the rule's tool in words as toolNamed writes it, with its colon) is
+    // that name too: the digits of a connection's suffix are never a figure (cut 1's bench, tasks 08 and 19, where this
+    // check refused the very lines rules_gates_unsaid asked for).
+    const unlabelled = rules.map((r) => `${toolNamed(r.tool)}:`).reduce((t, label) => t.split(label).join(" "), text);
+    const written = numbersWritten(unlabelled.replace(/[\p{L}\p{N}]*_[\p{L}\p{N}_]*/gu, " "));
     // A window's own number ("in 24 hours", "7 days", in any language) is the window only in a line that also states a
     // figure its rule carries for that window: a bare number that equals one is a figure like any other ("24 a day"
     // against a count of 20). No word list decides it.
