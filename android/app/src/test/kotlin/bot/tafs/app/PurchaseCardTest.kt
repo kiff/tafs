@@ -2,6 +2,7 @@ package bot.tafs.app
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,6 +21,7 @@ import bot.tafs.app.model.HeldCall
 import bot.tafs.app.model.PurchaseApproval
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
+import bot.tafs.app.views.HELD_ASK
 import bot.tafs.app.views.HeldCallCard
 import bot.tafs.app.views.LocalApprovePurchase
 import java.io.File
@@ -81,8 +83,9 @@ class PurchaseCardTest {
     for (line in listOf(w.title, w.total, w.delivery, w.priceRule!!, w.grant!!, w.buysNow!!, w.nothingUntil!!)) {
       compose.onNodeWithText(line).assertExists()
     }
-    // The Card's own reason, as KIFF words it for a purchase, not the hold's generic one.
-    compose.onNodeWithText(w.reason!!).assertExists()
+    // The Card's own reason, as KIFF words it for a purchase, not the hold's generic one: in the ask's band above the answers,
+    // since the purchase's face doesn't draw it (the design book's page 3).
+    compose.onNodeWithTag(HELD_ASK).assertTextEquals(w.reason!!)
     compose.onAllNodesWithText("Over the limit").assertCountEquals(0)
     compose.onAllNodesWithTag("purchase-lines").assertCountEquals(0)
     compose.onNodeWithText("Show more").assertExists()

@@ -362,6 +362,35 @@ fun NeedsYouView(
   }
 }
 
+/** The held card's ask band (the design book's page 3). */
+internal const val HELD_ASK = "held-ask"
+
+/** The held card's summary: what the call does. */
+internal const val HELD_SUMMARY = "held-summary"
+
+/**
+ * Whether a held call's card leads with money: KIFF's amount, its line that it couldn't read one, or the proposed amount, the
+ * same branches as the amount drawn above the summary. Without one the summary leads, at an action's size (the design book's
+ * page 3, as the iPhone's `leadsWithMoney`).
+ */
+internal fun leadsWithMoney(call: HeldCall): Boolean {
+  val moves = call.moves
+  return (moves?.read == true && moves.text != null) || moves?.read == false || call.proposed.amount != null
+}
+
+/**
+ * KIFF's ask as the card's band draws it: a purchase's in its own words; a mail's on one line (the mail itself is drawn whole);
+ * otherwise every line KIFF wrote, else its one line. Null when there's none to say.
+ */
+internal fun heldAsk(call: HeldCall): String? {
+  val ask = when {
+    call.isPurchase -> call.purchase?.words?.reason.orEmpty()
+    call.mail != null -> call.reason
+    else -> call.reasonLines?.takeIf { it.isNotBlank() } ?: call.reason
+  }
+  return ask.takeIf { it.isNotBlank() }
+}
+
 @Composable
 fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, Answer) -> Unit) {
   val taf = state.holder(call.tafId)
@@ -444,26 +473,17 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
           moves?.read == false -> Text(Words.NeedsYou.movesUnread, style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("held-amount-unread"))
           else -> call.proposed.amount?.let { Text(it.formatted, style = amountStyle, modifier = Modifier.testTag("held-amount")) }
         }
-        Text(call.proposed.summary, style = scaled(16, FontWeight.SemiBold, Theme.ink))
+        // The whole summary, wrapped as long as it is. With no money it leads, at an action's size, so an identifier never reads
+        // as supporting text (the design book's page 3, as the iPhone's and the computers' cards).
+        Text(
+          call.proposed.summary,
+          style = if (leadsWithMoney(call)) scaled(16, FontWeight.SemiBold, Theme.ink) else scaled(22, FontWeight.Bold, Theme.ink),
+          modifier = Modifier.testTag(HELD_SUMMARY),
+        )
         if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
       }
-      // KIFF's reason, as a badge; none where there's none to say (Coach's install). A purchase's is in its own words.
-      val reason = if (call.isPurchase) purchase?.words?.reason.orEmpty() else call.reason
-      // A reason KIFF wrote on several lines (what a send sends, to whom) is read whole, in a box; a one-line one is a badge.
-      val lines = call.reasonLines?.takeIf { !call.isPurchase && it.isNotBlank() }
-      // A held mail send as it will leave (KIFF's `mail`): To, Subject and the body in place of the reason's lines.
-      val mail = call.mail
-      if (mail != null) HeldMailView(mail)
-      else if (lines != null) Text(
-        lines,
-        style = scaled(13, FontWeight.Medium, Theme.ink),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f))
-          .padding(horizontal = 12.dp, vertical = 10.dp).testTag("held-reason-lines"),
-      ) else if (reason.isNotBlank()) Text(
-        reason,
-        style = scaled(12, FontWeight.Medium, Theme.amberText),
-        modifier = Modifier.clip(CircleShape).background(Theme.amber.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 5.dp),
-      )
+      // A held mail send as it will leave (KIFF's `mail`): To, Subject and the body, under the face.
+      call.mail?.let { HeldMailView(it) }
     }
     // A step in the owner's Chrome: the site large, the origin small, planque's action words, what the page showed, a checkout's
     // lines, and which Chrome. Under KIFF's amount and reason, never in their place (docs/chrome.md, "The phone approval card").
@@ -485,6 +505,18 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
     // Part of what KIFF sent for this call didn't read: listed, said so, and only Refuse is offered.
     if (call.unreadable && !call.isPurchase) {
       Text(Words.NeedsYou.heldUnreadable, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(HELD_UNREADABLE))
+    }
+    // KIFF's ask, every line of it, in its own amber band right above the answers (the design book's page 3), not up with the
+    // amount; none where there's none to say (Coach's install). A purchase keeps its ask here too, in its own words: its face
+    // doesn't draw it. A mail KIFF named whole is drawn above as it leaves, so its ask stays one line here. Read in the card's
+    // order, as every other line: this card has no one sentence that says it already.
+    heldAsk(call)?.let { ask ->
+      Text(
+        ask,
+        style = scaled(14, FontWeight.Medium, Theme.amberText),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.14f))
+          .padding(horizontal = 12.dp, vertical = 10.dp).testTag(HELD_ASK),
+      )
     }
 
     val lasting = state.unanswerable[call.id]
