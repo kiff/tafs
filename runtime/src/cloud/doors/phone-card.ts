@@ -45,10 +45,14 @@ export function phoneLineClaimed(doors: ReadonlyArray<{ kind: string; address?: 
   return /^\d{4}$/.test(last4) && doors.some((d) => d.kind === "phone" && (d.address ?? "").replace(/\D/g, "").endsWith(last4));
 }
 
-/** The card as the apps draw it, in the person's language: the route while it waits, its outcome once it doesn't. */
-export function phoneLineShown(card: PhoneLineCard, state: PhoneLineState, lang: Lang) {
+/**
+ * The card as the apps draw it, in the person's language: the route while it waits, its outcome once it doesn't. Its line
+ * says the account's flow: with one approval (`one`, phoneOneApprovalOn), approving claims the number; otherwise the claim
+ * asks again.
+ */
+export function phoneLineShown(card: PhoneLineCard, state: PhoneLineState, lang: Lang, one = false) {
   const w = wordsIn(lang);
-  const words = { title: w.pl_title(card.taf.name), line: w.pl_intro(card.credits), open: w.pl_open };
+  const words = { title: w.pl_title(card.taf.name), line: one ? w.pl_one_intro(card.credits, card.taf.name) : w.pl_intro(card.credits), open: w.pl_open };
   if (state === "waiting") return { ...card, route: PHONE_LINE_ROUTE(card.taf.id), words, answer: undefined };
   const said = state === "claimed" ? w.pl_claimed(card.taf.name, card.last4) : w.pl_lapsed;
   return { ...card, route: undefined, words, answer: { state: "answered" as const, words: said } };

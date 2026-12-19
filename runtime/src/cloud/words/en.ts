@@ -1326,6 +1326,12 @@ export const en = {
   pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
   pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
   pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
+  // The phone line's one approval (phoneApproveStep): its intro, the notice as signed, the claim's Card line, and a claim
+  // that failed after it. Beside the step-by-step flow's pl_* lines, which still serve the apps that draw that flow.
+  pl_one_intro: (credits: number, taf: string) => `This number costs ${credits} credits a month. Approving claims it for ${taf} and covers this month, and nothing is charged until the claim goes through.`,
+  pl_one_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+  pl_one_claim: (taf: string, credits: number) => `Claim: takes this one number for ${taf}'s phone door, once, for this month's ${credits} credits.`,
+  pl_claim_failed: "The number couldn't be claimed, and nothing was charged. Coach can propose another.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
