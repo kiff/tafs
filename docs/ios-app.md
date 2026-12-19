@@ -702,7 +702,13 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   (`TafsCloud.HaltResponse`). The ⓘ is drawn only from a whole sheet, and the line only as served, under Resume; with
   neither, nothing is drawn, never the app's own words.
 - **A held call's card** (`HeldCallCard`, in Needs you) has the decision on its face: KIFF's
-  amount, the action, and the Card rule it crossed, from KIFF's record. Under them, **The taf
+  amount, the action, and the Card rule it crossed, from KIFF's record. The action leads (the design book's page 3):
+  - With no amount, the summary is drawn at an action's size (`leadsWithMoney`), so an identifier never reads as supporting
+    text. The taf's name, the summary and its context wrap however long they are, never shortened with an ellipsis.
+  - KIFF's ask sits in its own amber band right above the answers, after Details, with "nothing is sent" right before the
+    buttons. The card's one VoiceOver sentence already says the ask, so the band isn't read twice.
+  - Only the eligible primary action takes the filled style. The other choices (next steps, Change, Refuse) sit side by
+    side, and stack at the accessibility text sizes, so each stays in the card (`HeldMovesTests`). Under them, **The taf
   says**: what the call is on and the customer's reason, in the taf's own words, as KIFF keeps
   them with the hold (`taf_about`, a business reference such as "Order 1042"; `taf_reason`).
   - They may come from a customer's text, so each is one plain line, drawn verbatim
