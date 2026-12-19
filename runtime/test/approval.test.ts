@@ -780,6 +780,18 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toBeUndefined();
   });
 
+  it("the Cards over a connected vendor shown at another digest: read again, nothing signed; none shown, as before", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, { draft: "drf_1" });
+    const other = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", shown_digest: "sha256:another-connection" });
+    expect(other.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    const same = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", shown_digest: sha256(grant().request) });
+    expect(same.body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+  });
+
   // Gap 14: the Card's approval notes the grant's sending tools again, as its profile says now, so a connection
   // that changed since it was connected counts as it is when the taf's Card is approved.
   it("notes the connection's sending tools again as its Card is approved, as its profile says now", async () => {

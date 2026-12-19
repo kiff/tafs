@@ -699,7 +699,10 @@ things (`runtime/src/cloud/approval.ts`):
   notice said "a draft invoice for each one", the Card held 10 a day and 1 per order, and it was
   signed). Coach writes them so from `draft-the-card@41`.
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
-  or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
+  or KIFF's words for the connection aren't on the phone yet. On a connection already
+  connected, a card that names the digest it showed is out of date when that isn't the
+  connection's digest now, for the Cards and for tafs cloud's built set alike (an app that
+  names none is held to the draft's version). Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again.
 - **sign**: one message for the device's key, under Face ID or the fingerprint, with the
   prompt's words, and the call it goes into exactly as the phone must make it: planque's

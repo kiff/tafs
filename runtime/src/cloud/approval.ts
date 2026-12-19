@@ -2262,6 +2262,9 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     // report was lost. Approve again answers what holds, already approved, as the report would have.
     if (!ask.draft && ask.shown_digest && ask.shown_digest === grant.digest) return { outcome: "answered", answer: `already approved: ${vendor} is connected`, note: W.alreadyApproved, code: "already_approved" };
     if (!ask.draft) return { outcome: "answered", answer: `failed: ${vendor} is already connected; nothing new to approve`, note: W.nothingToApprove(vendor), code: "nothing_to_approve" };
+    // A card that drew the connection says which digest it showed: one that isn't what's connected now was read over another
+    // connection, so neither the Cards nor the built set is signed on it. An app that sends none is held to the draft's version.
+    if (ask.shown_digest !== undefined && ask.shown_digest !== grant.digest) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
     // A phone that signs tafs cloud's built set (3.2 step 4, way (ii)): Coach's draft is read for what it covers alone, and the
     // set the phone signs is the one tafs cloud builds from the brief, in place of Coach's Cards over the same tools, read by
     // every check. A question the agreed figures leave open goes to Coach, and nothing is signed. Nothing built (no rules

@@ -1,0 +1,1 @@
+- An approval on a connection that's already connected is read again when the card showed another digest than the connection's, for the Cards and the built set alike.
