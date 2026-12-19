@@ -65,6 +65,7 @@
   "record.extra_room": "Sinu antud lisaruum · {at} · {summary}",
   "record.extra_room_detail": "Selle Card sai selle kogusumma jaoks ruumi, kuni see lähtestub. Kui see ületab ka ühe päringu limiidi, peetakse päring selle tõttu uuesti kinni",
   "record.filter.all": "Kõik",
+  "record.filter.all_activity": "Kõik tegevused",
   "record.filter.done": "Tehtud",
   "record.filter.held": "Kinni peetud",
   "record.filter.money_moved": "Raha liikus",

@@ -3,8 +3,10 @@
 Our own runners are few and take one job at a time: the cloud Macs (a `cloud-mac-<hex>` or `release-<hex>` label per
 job, one job per host) and the PC (`pc-ci`). GitHub's runners are many. A job that asks for ours waits for it even
 while GitHub's sit free, so on 18 Dec ten iOS jobs and eight Android ones queued behind three machines. This counts
-the jobs already queued or running on a pool, across the workflows that use it, and sends the next job to GitHub's
-runner once the pool is full.
+the jobs already queued or running on a pool, across the workflows that use it. The next job stays on our runner only
+while none of the pool's jobs is waiting and one of its machines is free; else it goes to GitHub's runner at once, so
+no queue builds up behind our machines. A job handed to one of ours waits for it even after the hand-off starts, so a
+queued job always counts as waiting.
 
 A failed read keeps the job on our runner, the routing before this, so an API hiccup never moves work by surprise.
 
@@ -34,12 +36,31 @@ def busy(jobs, pool):
     return sum(1 for j in jobs if j.get("status") in ACTIVE and asks(j, pool))
 
 
+def waiting(jobs, pool):
+    return sum(1 for j in jobs if j.get("status") in ACTIVE - {"in_progress"} and asks(j, pool))
+
+
+def github_waiting(jobs, pool):
+    """GitHub's own queue for the same kind of machine: for cloud-mac, jobs queued on a macos-* label. GitHub caps how
+    many macOS jobs an organization runs at once, so its queue can be the longer one."""
+    if pool != "cloud-mac":
+        return None
+    return sum(1 for j in jobs if j.get("status") in ACTIVE - {"in_progress"}
+               and any(l.startswith("macos-") for l in (j.get("labels") or [])))
+
+
 def decide(jobs, pool, slots):
-    """(where, why): "own" while fewer than `slots` of the pool's jobs are queued or running, else "github"."""
-    n = busy(jobs, pool)
-    if n < slots:
-        return "own", f"{pool}: {n} of {slots} busy"
-    return "github", f"{pool}: {n} of {slots} busy, so GitHub's runner"
+    """(where, why): "own" while none of the pool's jobs waits and fewer than `slots` are queued or running; else
+    whichever queue is shorter: ours while it holds fewer waiting jobs than GitHub's own queue for that machine (a job
+    handed to one of our hosts shows as queued through GitHub's hand-off, so ours is never empty while hosts work); a
+    tie goes to GitHub, whose free runner starts at once, else "github"."""
+    n, w = busy(jobs, pool), waiting(jobs, pool)
+    if w == 0 and n < slots:
+        return "own", f"{pool}: {n} of {slots} busy, none waiting"
+    g = github_waiting(jobs, pool)
+    if g is not None and w < g:
+        return "own", f"{pool}: {n} of {slots} busy, {w} waiting; GitHub's queue is {g}, so ours (shorter)"
+    return "github", f"{pool}: {n} of {slots} busy, {w} waiting" + (f"; GitHub's queue is {g}" if g is not None else "") + ", so GitHub's runner"
 
 
 def gh(path):

@@ -591,7 +591,6 @@
     <string name="card_ended_on">انتهت %1$s</string>
     <string name="card_ends">تنتهي</string>
     <string name="card_extra_room">+%1$s مساحة إضافية %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s مساحة إضافية "</string>
     <string name="card_extra_room_until">+%1$s مساحة إضافية حتى %2$s</string>
     <string name="card_figure_left">المتبقي %1$s</string>
     <plurals name="card_heading">
@@ -737,6 +736,7 @@
     <string name="card_window_this_week">هذا الأسبوع</string>
     <string name="card_window_today">اليوم</string>
     <string name="card_within_card">ضمن الـ Card</string>
+    <string name="card_words_unread">تعذّرت قراءة كلمات KIFF لهذه الـ Card.</string>
     <string name="chat_answer_copy_label">نسخ هذا الرد</string>
     <string name="chat_answer_more">إجراءات أخرى</string>
     <string name="chat_answered_card_above">كُتبت رسالة بدلًا من ذلك</string>
@@ -1121,6 +1121,7 @@
     <string name="coach_improve_cant_find_work">لا يجد العمل الذي ينبغي أن يؤديه</string>
     <string name="coach_improve_how_is_it_going">كيف يسير العمل؟</string>
     <string name="coach_improve_why_refused">لماذا رُفض أو عُلّق شيء ما؟</string>
+    <string name="coach_improve_a_taf">تحسين taf</string>
     <string name="coach_improve_line">قل ما ينبغي تغييره، أو اسأل كيف يسير العمل. يبدأ وضع Coach مما فعله %1$s وما تسمح به الـ Card الخاصة به.</string>
     <string name="coach_improve_no_files">تذهب الملفات مع رسالتك التالية: أرسل هذه أولًا ثم أرفقها.</string>
     <string name="coach_improve_taf">تحسين %1$s</string>
@@ -2772,6 +2773,7 @@
     <string name="record_extra_room">مساحة إضافية منك · %1$s · %2$s</string>
     <string name="record_extra_room_detail">حصلت Card الخاصة به على المساحة لهذا الإجمالي، حتى يُعاد ضبطه. وإن تجاوز أيضًا حد الاستدعاء الواحد، يُعلَّق الاستدعاء مرة أخرى بسبب ذلك</string>
     <string name="record_filter_all">الكل</string>
+    <string name="record_filter_all_activity">كل النشاط</string>
     <string name="record_filter_done">تم</string>
     <string name="record_filter_held">معلّق</string>
     <string name="record_filter_money_moved">جرى تحويل مال</string>

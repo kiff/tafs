@@ -52,7 +52,6 @@
   "card.ended_on": "Bitdi: {date}",
   "card.ends": "Bitir",
   "card.extra_room": "+{extra} əlavə yer {window}",
-  "card.extra_room_prefix": "+{formatted} əlavə yer ",
   "card.extra_room_until": "+{extra} əlavə yer {ends} tarixinədək",
   "card.figure_left": "{figure} qalıb",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "bu ay",
   "card.window.this_week": "bu həftə",
   "card.window.today": "bu gün",
-  "card.within_card": "Card daxilində"
+  "card.within_card": "Card daxilində",
+  "card.words_unread": "KIFF-in bu Card üçün sözləri oxuna bilmədi."
 }

@@ -52,7 +52,6 @@
   "card.ended_on": "{date} को खत्म हुआ",
   "card.ends": "खत्म होता है",
   "card.extra_room": "+{extra} अतिरिक्त जगह {window}",
-  "card.extra_room_prefix": "+{formatted} अतिरिक्त जगह ",
   "card.extra_room_until": "+{extra} अतिरिक्त जगह {ends} तक",
   "card.figure_left": "{figure} बाकी",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "इस महीने",
   "card.window.this_week": "इस सप्ताह",
   "card.window.today": "आज",
-  "card.within_card": "Card के भीतर"
+  "card.within_card": "Card के भीतर",
+  "card.words_unread": "इस Card के लिए KIFF के शब्द पढ़े नहीं जा सके।"
 }

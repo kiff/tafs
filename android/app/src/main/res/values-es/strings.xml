@@ -523,7 +523,6 @@
     <string name="card_ended_on">Terminó el %1$s</string>
     <string name="card_ends">Termina</string>
     <string name="card_extra_room">+%1$s de margen extra %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s de margen extra "</string>
     <string name="card_extra_room_until">+%1$s de margen extra hasta %2$s</string>
     <string name="card_figure_left">Quedan %1$s</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">esta semana</string>
     <string name="card_window_today">hoy</string>
     <string name="card_within_card">dentro de la Card</string>
+    <string name="card_words_unread">No se pudieron leer las palabras de KIFF para esta Card.</string>
     <string name="chat_answer_copy_label">Copiar esta respuesta</string>
     <string name="chat_answer_more">Más acciones</string>
     <string name="chat_answered_card_above">Escribiste en su lugar</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">No encuentra el trabajo que debería hacer</string>
     <string name="coach_improve_how_is_it_going">¿Cómo va?</string>
     <string name="coach_improve_why_refused">¿Por qué algo fue rechazado o retenido?</string>
+    <string name="coach_improve_a_taf">Mejorar un taf</string>
     <string name="coach_improve_line">Di qué debería cambiar, o pregunta cómo va. El modo Coach parte de lo que hizo %1$s y de lo que permite su Card.</string>
     <string name="coach_improve_no_files">Los archivos van con tu próximo mensaje: envía primero este y luego adjúntalos.</string>
     <string name="coach_improve_taf">Mejorar %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Margen extra por ti · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Su Card obtuvo el margen para este total, hasta que se reinicie. Si también supera un límite por llamada, la llamada vuelve a quedar retenida por eso</string>
     <string name="record_filter_all">Todo</string>
+    <string name="record_filter_all_activity">Toda la actividad</string>
     <string name="record_filter_done">Hechas</string>
     <string name="record_filter_held">Retenidas</string>
     <string name="record_filter_money_moved">Dinero movido</string>

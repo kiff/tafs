@@ -506,7 +506,6 @@
     <string name="card_ended_on">สิ้นสุดเมื่อ %1$s</string>
     <string name="card_ends">สิ้นสุด</string>
     <string name="card_extra_room">+%1$s พื้นที่เพิ่ม %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s พื้นที่เพิ่ม "</string>
     <string name="card_extra_room_until">+%1$s พื้นที่เพิ่มจนถึง %2$s</string>
     <string name="card_figure_left">เหลือ %1$s</string>
     <plurals name="card_heading">
@@ -607,6 +606,7 @@
     <string name="card_window_this_week">สัปดาห์นี้</string>
     <string name="card_window_today">วันนี้</string>
     <string name="card_within_card">ภายใน Card</string>
+    <string name="card_words_unread">อ่านถ้อยคำของ KIFF สำหรับ Card นี้ไม่ได้</string>
     <string name="chat_answer_copy_label">คัดลอกคำตอบนี้</string>
     <string name="chat_answer_more">การดำเนินการเพิ่มเติม</string>
     <string name="chat_answered_card_above">คุณเขียนข้อความแทน</string>
@@ -951,6 +951,7 @@
     <string name="coach_improve_cant_find_work">มันหางานที่ควรทำไม่เจอ</string>
     <string name="coach_improve_how_is_it_going">เป็นอย่างไรบ้าง</string>
     <string name="coach_improve_why_refused">ทำไมบางสิ่งถูกปฏิเสธหรือพักไว้</string>
+    <string name="coach_improve_a_taf">ปรับปรุง taf</string>
     <string name="coach_improve_line">บอกว่าควรเปลี่ยนอะไร หรือถามว่าเป็นอย่างไรบ้าง โหมด Coach เริ่มจากสิ่งที่ %1$s ทำและสิ่งที่ Card ของมันอนุญาต</string>
     <string name="coach_improve_no_files">ไฟล์จะไปพร้อมข้อความถัดไปของคุณ: ส่งข้อความนี้ก่อน แล้วค่อยแนบ</string>
     <string name="coach_improve_taf">ปรับปรุง %1$s</string>
@@ -2382,6 +2383,7 @@
     <string name="record_extra_room">คุณเพิ่มพื้นที่ · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card ของมันได้รับพื้นที่สำหรับยอดรวมนี้ จนกว่าจะรีเซ็ต หากยังเกินขีดจำกัดสำหรับหนึ่งการเรียกด้วย การเรียกนั้นจะถูกพักไว้อีกครั้งเพราะเรื่องนั้น</string>
     <string name="record_filter_all">ทั้งหมด</string>
+    <string name="record_filter_all_activity">กิจกรรมทั้งหมด</string>
     <string name="record_filter_done">ทำแล้ว</string>
     <string name="record_filter_held">พักไว้</string>
     <string name="record_filter_money_moved">เงินเคลื่อนไหว</string>
