@@ -94,6 +94,9 @@
     <string name="approval_ask_paused">Ta računalnik zaenkrat ne more prositi naprave %1$s.</string>
     <string name="approval_ask_paused_row">Začasno ustavljeno: v eni uri so bile tri njegove prošnje zavrnjene, so ostale brez odgovora ali so bile preklicane.</string>
     <string name="approval_ask_paused_unnamed">Ta računalnik zaenkrat ne more prositi vašega telefona.</string>
+    <string name="approval_ask_stale">Zahteva se je spremenila, medtem ko je čakala v napravi %1$s. Nič ni bilo odobreno: prosite znova, da vidite novo.</string>
+    <string name="approval_ask_stale_asker">Ta zahteva se je spremenila, potem ko jo je naprava %1$s zahtevala. Nič ni bilo odobreno: prosite znova iz naprave %1$s, da vidite novo.</string>
+    <string name="approval_ask_stale_unnamed">Zahteva se je spremenila, medtem ko je čakala v vašem telefonu. Nič ni bilo odobreno: prosite znova, da vidite novo.</string>
     <string name="approval_ask_wait_left">Potrdite z obrazom ali prstnim odtisom. Še %1$s.</string>
     <string name="approval_asked_from_device">Zahtevo pošilja naprava %1$s.</string>
     <string name="approval_biometry_face">odklepanje z obrazom</string>
@@ -111,6 +114,7 @@
     <string name="approval_check_timed_out">Čas za preverjanje prstnega odtisa je potekel. Poskusite znova.</string>
     <string name="approval_continue_without">Nadaljuj brez odobritev</string>
     <string name="approval_device_can_not_approve_approve">Ta naprava ne more odobravati. Odobrite na drugi napravi, prijavljeni v vaš račun.</string>
+    <string name="approval_device_can_not_approve_phone">Ta naprava tega ne more odobriti. Odobrite v telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ali Touch ID</string>
@@ -570,7 +574,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Vsak klic najprej vpraša vas</string>
     <string name="card_held_for_each">" za vsak %1$s"</string>
-    <string name="card_held_for_each_join">" za vsak "</string>
     <string name="card_held_for_item">" za %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Prek njegove omejitve %1$s klica: to bi bil %2$s</item>

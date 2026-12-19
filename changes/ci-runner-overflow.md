@@ -1,0 +1,1 @@
+- **CI:** a pull request's queued Mac or PC job runs on GitHub's own runner only while ours are all busy; a push on main still waits for ours, so a release never reuses a test from GitHub's runner ([mac-app.md](docs/mac-app.md), [android-app.md](docs/android-app.md)).

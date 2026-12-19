@@ -467,7 +467,7 @@ fun TafRow(
         // Its labels, as chips (docs/android-app.md, Labels).
         LabelTags(tags)
       }
-      if (showState) StateChip(taf.state, onClick = onHalted?.takeIf { taf.state == TafState.halted })
+      if (showState && !taf.attention) StateChip(taf.state, onClick = onHalted?.takeIf { taf.state == TafState.halted })
     }
     val rule = taf.card.rules.firstOrNull { it.perWindow != null }
     val limit = rule?.perWindow

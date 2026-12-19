@@ -397,7 +397,14 @@ ordinary activity recreated then would drop the test's screen ("No compose hiera
 push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
-on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
+on GitHub's runners with nothing else changed.
+
+**Only while the PC is free.** A first job, `pc-pick`, counts the `pc-ci` jobs already queued or running
+(`scripts/runner_pick.py`, main's copy, with a read-only token). While there are `PC_CI_SLOTS` of them (1 when unset), the
+next `release-build` goes to GitHub's `ubuntu-latest` instead of queuing behind the PC. A failed or slow read keeps
+the PC.
+
+The runner takes one job at a time and never keeps anything between jobs:
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
   job `test` or `release-build`, on a pull request whose head is in this repository, never a push, and never one Dependabot
@@ -2190,10 +2197,10 @@ cloud marks each waiting approval card with `signs: {card, words?}` (read lenien
   `CARD_GRANT_READ_DELAYS`: 3 s apart for a minute, then 10 s, ten minutes in all), and a read KIFF refused or
   didn't answer says so on the card in KIFF's reason, with **Try again** (`AppModel.loadDraft`,
   `AppState.draftErrors`, `coach.card_draft_not_read`). It used to stay on "Reading KIFF's words…".
-  A Card that opens a category (K4: irreversible, delete, money; every door Card opens `irreversible`) or is scoped to
-  named values (`resources`: "only to: …") is drawn only in KIFF's lines, which word the opening ("May do what can't be
-  undone") and the scope. The app's own lines, for a KIFF that sends none, can't, so such a draft without them (a new
-  Card, the terms in force it revises, or a Card it retires) is refused when it's
+  A Card is drawn only in KIFF's lines (cardwords, in the reader's language), which word its limits, an opening ("May do
+  what can't be undone") and a scope. The app never words a Card itself (`DraftCard.lines` is KIFF's alone), so a draft
+  with a Card that has terms (grants or totals) and no line of KIFF's (a new Card, the terms in force it revises, or a
+  Card it retires) is refused when it's
   read, on every path that draws a Card before a confirmation (Coach's setup, a version, a trial): "KIFF's words for
   this Card are missing, so it can't be approved. Nothing was approved." (`KiffClient.draft`/`draftRaw`,
   `AgentDraft.opensUnworded`, `approval.card_words_missing`; `VersionsTest`, `PlanqueTest`). A draft signed already is

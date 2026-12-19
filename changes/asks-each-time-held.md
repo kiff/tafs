@@ -1,0 +1,1 @@
+- **Setup:** a read you agreed asks you each time is never signed on a Card that would run it without asking; Coach drafts it again first ([coach.md](docs/coach.md)).

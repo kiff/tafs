@@ -93,6 +93,9 @@
     <string name="approval_ask_paused">Deocamdată, acest computer nu poate cere nimic de la %1$s.</string>
     <string name="approval_ask_paused_row">În pauză: într-o oră, trei dintre cererile lui au fost refuzate, au rămas fără răspuns sau au fost anulate.</string>
     <string name="approval_ask_paused_unnamed">Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră.</string>
+    <string name="approval_ask_stale">Solicitarea s-a schimbat cât timp a așteptat pe %1$s. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă.</string>
+    <string name="approval_ask_stale_asker">Această solicitare s-a schimbat după ce %1$s a cerut-o. Nu s-a aprobat nimic: cereți din nou de pe %1$s ca să o vedeți pe cea nouă.</string>
+    <string name="approval_ask_stale_unnamed">Solicitarea s-a schimbat cât timp a așteptat pe telefonul dumneavoastră. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă.</string>
     <string name="approval_ask_wait_left">Confirmați cu fața sau cu amprenta. Au rămas %1$s.</string>
     <string name="approval_asked_from_device">Solicitarea vine de la %1$s.</string>
     <string name="approval_biometry_face">deblocarea facială</string>
@@ -110,6 +113,7 @@
     <string name="approval_check_timed_out">Timpul pentru verificarea amprentei a expirat. Încercați din nou.</string>
     <string name="approval_continue_without">Continuați fără aprobări</string>
     <string name="approval_device_can_not_approve_approve">Acest dispozitiv nu poate aproba. Aprobați pe alt dispozitiv conectat la contul dvs.</string>
+    <string name="approval_device_can_not_approve_phone">Acest dispozitiv nu poate aproba asta. Aprobați pe telefon.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s nu v-a recunoscut, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID sau Touch ID</string>
@@ -551,7 +555,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Fiecare apel vă întreabă mai întâi</string>
     <string name="card_held_for_each">" pentru fiecare %1$s"</string>
-    <string name="card_held_for_each_join">" pentru fiecare "</string>
     <string name="card_held_for_item">" pentru %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Peste limita sa de %1$s apel: acesta ar fi apelul %2$s</item>

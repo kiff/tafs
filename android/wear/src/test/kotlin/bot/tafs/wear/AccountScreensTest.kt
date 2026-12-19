@@ -95,8 +95,7 @@ class AccountModelTest {
 
   private fun v2(phone: PhoneLink, drafts: DraftStore? = null, tile: TileCount.Store? = null, signIn: WatchSignIn? = SignIn(), unlocked: () -> Boolean = { true }) =
     WatchModel(
-      phone, now = { t }, unlocked = unlocked, tile = tile?.let(::TileCount), newClientId = { "w_00000001" }, seen = mutableSetOf(),
-      reviewFirst = true, drafts = drafts, signIn = signIn,
+      phone, now = { t }, unlocked = unlocked, tile = tile?.let(::TileCount), newClientId = { "w_00000001" }, seen = mutableSetOf(), drafts = drafts, signIn = signIn,
     )
 
   @Test fun aCalendarDayIsTafsCloudsAndTodayIsThePhonesToday() = runTest {
