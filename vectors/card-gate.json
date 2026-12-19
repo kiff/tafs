@@ -1,11 +1,16 @@
 {
-  "about": "What a drafted grant's \"What this taf may do\" row draws from the gate KIFF serves on it, the same on every app. KIFF decides the gate (kiff/cloud `api/internal/handlers/card_gate.go`: `gateOf`, `baseGate`, `accessGate`, `withGateWhen`) and serves it on each grant with `tool_class`; an app never works it out again from the class or the openings. `rule` is the row's rule key, from `gate`: `none` the kind's own rule, `closed`, `asks` (`asks_always` for money), `limits` (`opened_guard_limit` with `gate_limit: guard`, KIFF's daily safety ceiling, never a line of the Card), `open`, `unknown` (\"not known\"); a grant with `tool_class` and no `gate` draws not known, never a softer line. `rule_when` true: `gate_when` came with it, so the rule is drawn inside `may_do.kind.rule_when`, its `{when}` KIFF's served text as served and its `{rule}` the rule key. `lines` are drawn under the row, in order, each a key and, for `access_else`, the `{rule}` it takes (`gate_else`'s, by the same map, `gate_limit` included). `why` is the not-known mark's why, or null. A case's grant names only the fields KIFF serves; `kind_unknown` and `kind_floor` are KIFF's too. `mark`, where a case names it, is the row's own mark: `may_do.kind.you_said_reads` where KIFF serves `gate_from: person_read` beside a `limits` gate for every call (no `gate_why`), the person having signed it only reads, drawn with no why and nothing to pick; null where the row has no such mark. `offers_read`, where a case names it, is whether the row offers \"It only reads\": never on a tool the person's Card already signs a read, marked or not. `group`, where a case names it, is the kind word its row's heading starts with: a read the person signed that KIFF marks goes under its class, as KIFF classes the tool, and a signed read with no mark under Reads. A case named \"not served today\" is a shape KIFF doesn't serve now (an `unknown` gate comes with no `gate_why`, and `access` is the only `gate_why`), drawn so that one never reads softer than not known: an access gate KIFF can't say yet draws neither access line, only what the other calls get; a `gate_why` no app reads draws not known, with no access lines and no mark.",
-  "source": "kiff/cloud 699fa7a",
+  "about": "What a drafted grant's \"What this taf may do\" row draws from the gate KIFF serves on it, the same on every app. KIFF decides the gate (kiff/cloud `api/internal/handlers/card_gate.go`: `gateOf`, `baseGate`, `accessGate`, `withGateWhen`) and serves it on each grant with `tool_class`; an app never works it out again from the class or the openings. `rule` is the row's rule key, from `gate`: `none` the kind's own rule, `closed`, `asks` (`asks_always` for money), `limits` (`opened_guard_limit` with `gate_limit: guard`, KIFF's daily safety ceiling, never a line of the Card), `open`, `unknown` (\"not known\"); a grant with `tool_class` and no `gate` draws not known, never a softer line. `rule_when` true: `gate_when` came with it, so the rule is drawn inside `may_do.kind.rule_when`, its `{when}` KIFF's served text as served and its `{rule}` the rule key. `lines` are drawn under the row, in order, each a key and, for `access_else`, the `{rule}` it takes (`gate_else`'s, by the same map, `gate_limit` included). `why` is the not-known mark's why, or null. A case's grant names only the fields KIFF serves; `kind_unknown`, `kind_floor` and `kind_choices` are KIFF's too: `kind_choices` is what the person may sign the grant as (kiff/cloud `handlers/kind_choices.go`, `kindChoices`), served on every grant with `tool_class` and read as served, never worked out again from the floor and the class; a row offers a kind only where it's listed (`offers_read` included). `mark`, where a case names it, is the row's own mark: `may_do.kind.you_said_reads` where KIFF serves `gate_from: person_read` beside a `limits` gate for every call (no `gate_why`), the person having signed it only reads, drawn with no why and nothing to pick; null where the row has no such mark. `offers_read`, where a case names it, is whether the row offers \"It only reads\": never on a tool the person's Card already signs a read, marked or not. `group`, where a case names it, is the kind word its row's heading starts with: a read the person signed that KIFF marks goes under its class, as KIFF classes the tool, and a signed read with no mark under Reads. A case named \"not served today\" is a shape KIFF doesn't serve now (an `unknown` gate comes with no `gate_why`, and `access` is the only `gate_why`), drawn so that one never reads softer than not known: an access gate KIFF can't say yet draws neither access line, only what the other calls get; a `gate_why` no app reads draws not known, with no access lines and no mark.",
+  "source": "kiff/cloud 699fa7a; kind_choices: kiff/cloud 2a98e93",
   "cases": [
     {
       "name": "a read: the kind's rule",
       "grant": {
         "tool_class": "read",
+        "kind_choices": [
+          "read",
+          "irreversible",
+          "delete"
+        ],
         "gate": "none"
       },
       "rule": "may_do.kind.read_rule",
@@ -17,6 +22,11 @@
       "name": "a change: the kind's rule",
       "grant": {
         "tool_class": "write",
+        "kind_choices": [
+          "write",
+          "irreversible",
+          "delete"
+        ],
         "gate": "none"
       },
       "rule": "may_do.kind.change_rule",
@@ -28,6 +38,9 @@
       "name": "a delete the Card doesn't open",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "closed"
       },
       "rule": "may_do.kind.closed",
@@ -39,6 +52,9 @@
       "name": "money, opened",
       "grant": {
         "tool_class": "money",
+        "kind_choices": [
+          "money"
+        ],
         "gate": "asks"
       },
       "rule": "may_do.kind.asks_always",
@@ -50,6 +66,10 @@
       "name": "can't be undone, opened, nothing counts it",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks"
       },
       "rule": "may_do.kind.asks_each",
@@ -61,6 +81,10 @@
       "name": "can't be undone, reviewed, opened and counted",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "kind_known": true,
         "gate": "limits"
       },
@@ -73,6 +97,9 @@
       "name": "counted only by KIFF's safety ceiling",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "limits",
         "gate_limit": "guard"
       },
@@ -85,6 +112,9 @@
       "name": "a delete opened that nothing counts",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "open"
       },
       "rule": "may_do.kind.opened_no_limit",
@@ -96,6 +126,9 @@
       "name": "KIFF can't say yet whether a call hands out access",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "unknown"
       },
       "rule": "may_do.kind.unknown",
@@ -106,7 +139,11 @@
     {
       "name": "no gate served",
       "grant": {
-        "tool_class": "irreversible"
+        "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ]
       },
       "rule": "may_do.kind.unknown",
       "rule_when": false,
@@ -117,6 +154,10 @@
       "name": "asks, for one argument's values",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks",
         "gate_when": "only when livemode is false"
       },
@@ -129,6 +170,9 @@
       "name": "money asks, for one argument's values",
       "grant": {
         "tool_class": "money",
+        "kind_choices": [
+          "money"
+        ],
         "gate": "asks",
         "gate_when": "only when livemode is false"
       },
@@ -141,6 +185,9 @@
       "name": "within the Card's limits, for one argument's values",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "limits",
         "gate_when": "only when livemode is false"
       },
@@ -153,6 +200,9 @@
       "name": "only KIFF's safety ceiling, for one argument's values",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "limits",
         "gate_limit": "guard",
         "gate_when": "only when livemode is false"
@@ -166,6 +216,9 @@
       "name": "open, for one argument's values",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "open",
         "gate_when": "only when livemode is false"
       },
@@ -178,6 +231,9 @@
       "name": "not known yet, for one argument's values",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "unknown",
         "gate_when": "only when livemode is false"
       },
@@ -190,6 +246,10 @@
       "name": "access asks, other calls within the Card's limits",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access",
         "gate_else": "limits"
@@ -211,6 +271,10 @@
       "name": "access asks, other calls only KIFF's safety ceiling",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access",
         "gate_else": "limits",
@@ -233,6 +297,9 @@
       "name": "access asks, other calls open",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access",
         "gate_else": "open"
@@ -254,6 +321,11 @@
       "name": "access asks, other calls as a change",
       "grant": {
         "tool_class": "write",
+        "kind_choices": [
+          "write",
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access",
         "gate_else": "none"
@@ -275,6 +347,11 @@
       "name": "access asks, other calls as a read",
       "grant": {
         "tool_class": "read",
+        "kind_choices": [
+          "read",
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access",
         "gate_else": "none"
@@ -296,6 +373,9 @@
       "name": "access asks, other calls closed",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access",
         "gate_else": "closed"
@@ -317,6 +397,11 @@
       "name": "access closed, other calls as a change",
       "grant": {
         "tool_class": "write",
+        "kind_choices": [
+          "write",
+          "irreversible",
+          "delete"
+        ],
         "gate": "closed",
         "gate_why": "access",
         "gate_else": "none"
@@ -338,6 +423,9 @@
       "name": "access closed, money's other calls ask",
       "grant": {
         "tool_class": "money",
+        "kind_choices": [
+          "money"
+        ],
         "gate": "closed",
         "gate_why": "access",
         "gate_else": "asks"
@@ -359,6 +447,9 @@
       "name": "access closed, other calls within the Card's limits",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "closed",
         "gate_why": "access",
         "gate_else": "limits"
@@ -380,6 +471,9 @@
       "name": "access closed, other calls open",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "closed",
         "gate_why": "access",
         "gate_else": "open"
@@ -401,6 +495,10 @@
       "name": "every call hands out access, asks",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access"
       },
@@ -417,6 +515,10 @@
       "name": "every call hands out access, closed",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "closed",
         "gate_why": "access"
       },
@@ -433,6 +535,10 @@
       "name": "access asks for one argument's values, other calls within the Card's limits",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "access",
         "gate_else": "limits",
@@ -457,6 +563,11 @@
         "tool_class": "irreversible",
         "kind_unknown": true,
         "kind_floor": "read",
+        "kind_choices": [
+          "read",
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks"
       },
       "rule": "may_do.kind.asks_each",
@@ -471,6 +582,10 @@
         "tool_class": "irreversible",
         "kind_unknown": true,
         "kind_floor": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "asks"
       },
       "rule": "may_do.kind.asks_each",
@@ -484,6 +599,10 @@
         "tool_class": "irreversible",
         "kind_unknown": true,
         "kind_floor": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "closed"
       },
       "rule": "may_do.kind.closed",
@@ -496,7 +615,11 @@
       "grant": {
         "tool_class": "irreversible",
         "kind_unknown": true,
-        "kind_floor": "irreversible"
+        "kind_floor": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ]
       },
       "rule": "may_do.kind.unknown",
       "rule_when": false,
@@ -509,6 +632,10 @@
         "tool_class": "irreversible",
         "kind_unknown": true,
         "kind_floor": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "unknown"
       },
       "rule": "may_do.kind.unknown",
@@ -522,6 +649,10 @@
         "tool_class": "irreversible",
         "kind": "read",
         "kind_floor": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "none"
       },
       "rule": "may_do.kind.unknown",
@@ -535,6 +666,11 @@
         "tool_class": "irreversible",
         "kind": "read",
         "kind_floor": "read",
+        "kind_choices": [
+          "read",
+          "irreversible",
+          "delete"
+        ],
         "kind_unknown": true,
         "gate": "limits",
         "gate_from": "person_read"
@@ -553,6 +689,11 @@
         "tool_class": "irreversible",
         "kind": "read",
         "kind_floor": "read",
+        "kind_choices": [
+          "read",
+          "irreversible",
+          "delete"
+        ],
         "kind_unknown": true,
         "gate": "unknown"
       },
@@ -570,6 +711,11 @@
         "tool_class": "irreversible",
         "kind": "read",
         "kind_floor": "read",
+        "kind_choices": [
+          "read",
+          "irreversible",
+          "delete"
+        ],
         "kind_unknown": true,
         "gate": "asks",
         "gate_why": "access",
@@ -595,6 +741,9 @@
       "name": "not served today: access with a gate KIFF can't say yet, other calls within the Card's limits",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "unknown",
         "gate_why": "access",
         "gate_else": "limits"
@@ -613,6 +762,10 @@
       "name": "not served today: access with a gate KIFF can't say yet, every call",
       "grant": {
         "tool_class": "irreversible",
+        "kind_choices": [
+          "irreversible",
+          "delete"
+        ],
         "gate": "unknown",
         "gate_why": "access"
       },
@@ -625,6 +778,9 @@
       "name": "not served today: a gate_why no app reads",
       "grant": {
         "tool_class": "delete",
+        "kind_choices": [
+          "delete"
+        ],
         "gate": "asks",
         "gate_why": "price",
         "gate_else": "limits"
@@ -640,6 +796,11 @@
         "tool_class": "irreversible",
         "kind": "read",
         "kind_floor": "read",
+        "kind_choices": [
+          "read",
+          "irreversible",
+          "delete"
+        ],
         "kind_unknown": true,
         "gate": "limits",
         "gate_why": "price",
