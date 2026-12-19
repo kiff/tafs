@@ -3,11 +3,15 @@
 // option and note is Coach's; the app adds "Something else…" under each, for the person's own words. Nothing here is sent.
 
 import { visible, visibleText } from "./record.js";
+import { shown } from "./held.js";
 
-/** Words that draw nothing: none, or only spaces and format characters. */
+/**
+ * Coach's words, or undefined when they'd draw nothing: none, or only spaces, format characters and the characters the
+ * shared table says draw nothing (`held.js` `shown`, tafs vectors/held-shown.json table B, such as U+2800 or a tag).
+ */
 function said(value) {
-  if (typeof value !== "string") return undefined;
-  return value.replace(/[\s\p{Cf}]/gu, "") ? value : undefined;
+  if (typeof value !== "string" || !value.replace(/[\s\p{Cf}]/gu, "")) return undefined;
+  return shown(value);
 }
 
 /**

@@ -22,6 +22,11 @@ test("a card's questions read whole, Coach's words with no direction character; 
   assert.equal(readQuestions("x"), null);
   assert.equal(readQuestions([...RAW, { text: "No id" }]), null, "a question with no id");
   assert.equal(readQuestions([...RAW, { id: "x", text: " \u200b" }]), null, "a question with no words");
+  // Characters the shared table says draw nothing are no words either: a blank braille cell, a Hangul filler, a tag.
+  assert.equal(readQuestions([...RAW, { id: "x", text: "\u2800\u3164\u{E0041}" }]), null, "a question of characters that draw nothing");
+  assert.equal(readQuestions([{ id: "a", text: "Go?", options: [{ value: "y", label: "\u2800" }, { value: "n", label: "No" }] }])[0].options.length, 1, "an option drawn as nothing isn't one");
+  assert.equal(readQuestions([{ id: "a", text: "Go?", options: [{ value: "y", label: "Yes", description: "\u115F" }] }])[0].options[0].description, undefined);
+  assert.equal(readQuestions([{ id: "a", text: "Go\u2800 on?", options: [] }])[0].text, "Go\u2800 on?", "inside real words it's drawn as sent");
   assert.equal(readQuestions([RAW[0], RAW[0]]), null, "an id twice");
 });
 
