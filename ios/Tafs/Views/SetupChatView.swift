@@ -135,6 +135,11 @@ struct SetupChatView: View {
         }
         .setupChrome(wide: sizeClass == .regular)
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
+        // tafs cloud's Cards built from what was agreed (`built_cards`): KIFF's preview after the card's Approve, signed only
+        // from its own Approve. Closed any other way, it's Cancel.
+        .sheet(item: Binding(get: { model.builtCards }, set: { if $0 == nil { model.answerBuiltCards(false) } })) {
+            BuiltCardsSheet(preview: $0).environmentObject(model)
+        }
         .sheet(isPresented: Binding(get: { toolsOpen || model.coachToolsAsked },
                                     set: { shown in if !shown { toolsOpen = false; model.notNowCoachTools() } })) {
             CoachToolsSheet(close: { toolsOpen = false; model.notNowCoachTools() }).environmentObject(model)

@@ -182,8 +182,7 @@ struct Offering: Decodable, Equatable {
 
     /// A line as drawn: no direction character, and none at all when nothing visible is left.
     static func visible(_ value: String) -> String? {
-        let clean = KIFFMapping.visible(value)
-        return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+        KIFFMapping.showsNothing(value) ? nil : KIFFMapping.visible(value)
     }
 
     fileprivate static func text<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> String? {

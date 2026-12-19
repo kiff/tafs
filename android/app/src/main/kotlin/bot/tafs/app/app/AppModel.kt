@@ -12454,6 +12454,60 @@ class AppModel(
   }
 
   /**
+   * Lets a computer whose asks KIFF paused ask this phone again ("Let this computer ask again", only on a row KIFF marks
+   * `ask_paused`): one fingerprint, its reason the button's words, then KIFF's lift, signed by the approval key. Whether it
+   * stands is KIFF's (only the phone the computer asks through lifts it): Devices is read again either way, so the row says
+   * what KIFF now holds. False when it didn't go through, why in [AppState.devicesError].
+   */
+  suspend fun liftAskPause(device: Device): Boolean {
+    val tenant = kiffTenant
+    if (_state.value.mode != Mode.kiff || tenant == null || device.thisDevice || !device.askPaused || !_state.value.sessionHasKey) return false
+    // One at a time for a device: a second call while one is on its way asks for no second fingerprint and sends nothing.
+    if (!liftingAskPause.add(device.id)) return false
+    try {
+      return liftAskPauseOnce(device, tenant)
+    } finally {
+      liftingAskPause.remove(device.id)
+    }
+  }
+
+  /** The devices whose asks are being let back now ([liftAskPause]). */
+  private val liftingAskPause = mutableSetOf<String>()
+
+  private suspend fun liftAskPauseOnce(device: Device, tenant: String): Boolean {
+    val generation = accountGeneration
+    val what = Words.Approval.letAskAgain
+    kiff.tenant = tenant
+    val signer = signer
+    try {
+      approvalReason = what
+      kiff.setupSigner = { signer.signConfirmed(it) }
+      kiff.liftAskPause(device.id)
+    } catch (e: SignerException) {
+      if (generation == accountGeneration) _state.update { it.copy(devicesError = notSigned(e, Words.Common.didntGoThroughUnconfirmed(what = what))) }
+      return false
+    } catch (_: KiffError.ApprovalKeyRequired) {
+      if (generation == accountGeneration) _state.update { it.copy(devicesError = KiffClient.APPROVAL_KEY_LOST) }
+      return false
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      // KIFF's refusal (another phone's computer, one gone) carries only a developer's message: the line every app shares.
+      if (generation == accountGeneration) {
+        // Read first, then say it: a fresh read clears the list's line, and this one must stay.
+        refreshDevices()
+        _state.update { it.copy(devicesError = Words.Common.didntGoThrough(what = what, why = ErrorWords.of(e))) }
+      }
+      return false
+    } finally {
+      kiff.setupSigner = null
+      approvalReason = Words.Approval.Prompt.approveOnKiff
+    }
+    refreshDevices()
+    return true
+  }
+
+  /**
    * Pairs the computer whose QR the person scanned and whose check code they said matches (KIFF's pairing contract):
    * the QR's fields, signed by the approval key behind its fingerprint, which names the computer. Whether it's paired is KIFF's:
    * the phone shows KIFF's answer, the computer then listed in Devices with Sign out. Null when it didn't go through, why in
