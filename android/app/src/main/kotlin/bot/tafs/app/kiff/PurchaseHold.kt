@@ -34,11 +34,11 @@ object PurchaseHold {
    */
   /**
    * KIFF's words as drawn ([KiffMapping.visible]), or none when they show nothing: only spaces, controls, direction marks and
-   * characters that draw nothing ([KiffMapping.isInvisible]). A shop, total, prompt or address of only U+200B is no word, so the
+   * characters that draw nothing ([KiffMapping.shows], with table B's B2i set). A shop, total, prompt or address of only U+200B is no word, so the
    * purchase isn't readable, as on the iPhone and the Mac.
    */
   private fun shown(text: String?): String? = text?.let(KiffMapping::visible)
-    ?.takeIf { v -> v.codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !KiffMapping.isInvisible(it) } }
+    ?.takeIf { v -> KiffMapping.shows(v) }
 
   fun read(block: JsonElement?): Read? {
     if (block == null || block is JsonNull) return null

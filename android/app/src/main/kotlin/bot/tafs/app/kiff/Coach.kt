@@ -950,13 +950,13 @@ data class SkippedFiring(
  */
 /**
  * A rules notice served as before (no rows of KIFF's): a row of its text that shows something for each of its rules, counting only
- * rows that draw something ([KiffMapping.visible], then not only whitespace and [KiffMapping.isInvisible]). Kept beside tafs cloud's
+ * rows that draw something ([KiffMapping.shows]: not only whitespace and [KiffMapping.drawsNothing]). Kept beside tafs cloud's
  * `agreeable` until tafs cloud counts rows with the same hidden set; a row of only U+200B is no row.
  */
 fun SetupComponent.rulesRowsShown(): Boolean {
   val count = (rules as? kotlinx.serialization.json.JsonArray)?.size ?: return false
   val rows = text.orEmpty().split("\n").count { row ->
-    KiffMapping.visible(row).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !KiffMapping.isInvisible(it) }
+    KiffMapping.shows(row)
   }
   return rows >= maxOf(count, 1)
 }

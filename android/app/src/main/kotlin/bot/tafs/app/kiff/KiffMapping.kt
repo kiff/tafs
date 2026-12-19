@@ -553,8 +553,18 @@ object KiffMapping {
   fun isInvisible(c: Int): Boolean = c == 0xAD || c == 0x180E || c in 0x200B..0x200D || c in 0x2060..0x2064 || c == 0xFEFF ||
     c in 0x206A..0x206F || c in 0xE0000..0xE007F
 
-  /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [isInvisible] (table B, B2b–B2h). */
-  fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !isInvisible(it) }
+  /**
+   * The characters that draw nothing as tafs cloud's own check counts them (its `HIDDEN`, table B row B2i), beside [isInvisible]:
+   * fillers, the blank braille cell, variation selectors, format and annotation marks. They count only for whether words show
+   * ([shows]); inside real words they're drawn as sent (B1h), so an emoji keeps its variation selector.
+   */
+  fun drawsNothing(c: Int): Boolean = isInvisible(c) || c == 0x34F || c in 0x600..0x605 || c == 0x61C || c == 0x6DD || c == 0x70F ||
+    c == 0x890 || c == 0x891 || c == 0x8E2 || c == 0x115F || c == 0x1160 || c == 0x17B4 || c == 0x17B5 || c in 0x180B..0x180D ||
+    c == 0x180F || c == 0x2800 || c == 0x3164 || c in 0xFE00..0xFE0F || c == 0xFFA0 || c in 0xFFF9..0xFFFB || c == 0x110BD ||
+    c == 0x110CD || c in 0x13430..0x1343F || c in 0x1BCA0..0x1BCA3 || c in 0x1D173..0x1D17A
+
+  /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [drawsNothing] (table B, B2b–B2i). */
+  fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !drawsNothing(it) }
 
   fun tafSays(reason: String?, max: Int = TAF_REASON_MAX): String? {
     if (reason == null) return null
