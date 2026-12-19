@@ -62,6 +62,7 @@ test("Something else clears the picks; a pick closes it; its words are the answe
   sel = writeOwn(sel, mode, "  300 € on weekdays ");
   assert.deepEqual(answerOf(sel, mode), { own: "300 € on weekdays" });
   assert.deepEqual(sel.picked.mode, [], "opening it took the pick away");
+  assert.equal(answerOf(writeOwn(sel, mode, "x".repeat(2500)), mode).own.length, 2000, "at most what the field takes");
   sel = pick(sel, mode, "live");
   assert.deepEqual(answerOf(sel, mode), { value: "live" }, "a pick closes the field");
   sel = toggleOwn(toggleOwn(sel, mode), mode);

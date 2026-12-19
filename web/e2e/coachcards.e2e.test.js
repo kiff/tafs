@@ -245,3 +245,26 @@ test("an answer that doesn't reach Setup says so and keeps the picks; Chat about
     fake.state.answerFail = undefined;
   }
 });
+
+test("an answer refused for want of the AI-data consent opens its screen; Allow sends the answer as it was refused", async () => {
+  try {
+    const { ctx, p, problems } = await coachOpen(questionsChat());
+    fake.state.aiConsent = "not_yet";
+    await p.click("#q-s1\\#q-mode-o0");
+    await p.click("#q-s1\\#q-days-o0");
+    fake.state.sent.length = 0;
+    await p.click("#q-send-s1\\#q");
+    await p.waitForSelector(".consent-screen");
+    // A pick changed behind the screen isn't what Allow sends.
+    await p.evaluate(() => document.getElementById("q-s1#q-mode-o1").click());
+    await p.click("#consent-allow");
+    await p.waitForSelector('[data-key="s1#q"] .card-outcome');
+    const answers = fake.state.sent.filter((s) => s.route === "components").map((s) => s.body.answer);
+    assert.deepEqual(answers, [{ mode: { value: "test" }, days: { values: ["mon"] } }, { mode: { value: "test" }, days: { values: ["mon"] } }], "refused, then sent again as refused");
+    assert.equal(fake.state.sent.filter((s) => s.route === "ai-consent").length, 1);
+    assert.deepEqual(problems.filter((x) => !/403/.test(x)), []);
+    await ctx.close();
+  } finally {
+    fake.state.aiConsent = "given";
+  }
+});

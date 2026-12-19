@@ -1429,8 +1429,9 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       redraw();
       document.getElementById(on ? "message" : `q-chat-${card.key}`)?.focus();
     },
-    send: async (card) => {
-      const answers = answersOf(askOf(card.key).sel, card.asked ?? []);
+    // `frozen`: the answer a consent refused, sent again after Allow exactly as it was refused.
+    send: async (card, frozen) => {
+      const answers = frozen ?? answersOf(askOf(card.key).sel, card.asked ?? []);
       if (answering || !answers || card.state !== undefined) return;
       answering = card.key;
       cardNotes.delete(card.key);
@@ -1448,7 +1449,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         if (e.code === "ai_consent_required") {
           // tafs cloud's consent screen says why; the card stays as chosen, and Allow sends it again.
           const screen = await readConsent(ctx).catch(() => undefined);
-          if (screen) consent = { screen, retry: () => questions.send(card), keys: { tabbed: false, lastKey: "" } };
+          if (screen) consent = { screen, retry: () => questions.send(card, answers), keys: { tabbed: false, lastKey: "" } };
           else cardNotes.set(card.key, w("coach.answer_did_not_reach_setup"));
         } else if (e.status !== 409) {
           // A card that no longer waits (409) is read again as it is; anything else, a refusal too, didn't reach Setup.

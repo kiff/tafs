@@ -740,7 +740,8 @@ export function handler(state) {
       if (chat[2] === "conversation") return json(res, 200, c);
       const body = JSON.parse(raw || "{}");
       state.sent.push({ id, route: chat[2].split("/")[0], body });
-      if (chat[2] === "messages" && state.aiConsent !== "given") {
+      // A turn, or a questions card's answers, that would start Coach's run wait for the AI-data consent.
+      if ((chat[2] === "messages" || (chat[3] && body.answer && typeof body.answer === "object")) && state.aiConsent !== "given") {
         const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;
         return json(res, 403, cases.find((c) => c.name === "a turn refused for want of it").body);
       }

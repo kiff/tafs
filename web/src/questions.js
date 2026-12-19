@@ -33,6 +33,9 @@ export function readQuestions(list) {
   return out;
 }
 
+/** The most an own answer holds, as its field's `maxlength` (tafs cloud takes up to 4,000). */
+export const OWN_MAX = 2000;
+
 /** What the person has picked so far: nothing. */
 export function noSelection() {
   return { picked: {}, own: {}, ownOpen: [] };
@@ -66,7 +69,8 @@ export function writeOwn(sel, q, words) {
  */
 export function answerOf(sel, q) {
   if (sel.ownOpen.includes(q.id)) {
-    const words = (sel.own[q.id] ?? "").trim();
+    // At most what the field takes (`maxlength`), however the words got there.
+    const words = (sel.own[q.id] ?? "").trim().slice(0, OWN_MAX).trim();
     return words ? { own: words } : undefined;
   }
   const chosen = q.options.map((o) => o.value).filter((v) => (sel.picked[q.id] ?? []).includes(v));

@@ -4,7 +4,7 @@
 // the phone's, and a choice is answered by writing in the chat.
 
 import { h } from "./dom.js";
-import { answeredCount } from "../questions.js";
+import { answeredCount, OWN_MAX } from "../questions.js";
 import { cardKind, currentStep, waitsForPerson, approvalState, approvalAnswer, approvalOutcome, signInState, replaced, setupShape, stepMark, grantOf } from "../coachcards.js";
 
 /** A one-line outcome, as the Mac's `outcomeLine`: its mark's tone and the words. */
@@ -228,7 +228,7 @@ function questionView(w, card, q, number, sel, busy, questions) {
       q.options.map((o, i) => option(o.label, o.description, picked.includes(o.value), () => questions.pick(card, q, o.value), `o${i}`)),
       option(w("coach.questions.something_else"), undefined, ownOpen, () => questions.own(card, q), "own")),
     ownOpen ? h("input", {
-      class: "q-own", type: "text", id: `${id}-words`, maxlength: 2000, value: sel.own[q.id] ?? "", disabled: busy,
+      class: "q-own", type: "text", id: `${id}-words`, maxlength: OWN_MAX, value: sel.own[q.id] ?? "", disabled: busy,
       placeholder: w("coach.own_answer"), "aria-label": w("coach.questions.own_answer_to", { text: q.text }),
       oninput: (e) => questions.write(card, q, e.target.value),
     }) : null,
