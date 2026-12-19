@@ -414,7 +414,7 @@ main.calendar { max-width: 1200px; }
 .cal-agenda-text .soft { font-size: 12px; }
 /* Plan & usage, as the Mac's: panels, the balance edged by its tone, its meter a thin capsule. */
 main.usage section.panel, main.usage .panel { margin-bottom: 10px; }
-.usage-balance.no { border: 1px solid var(--no); }
+.usage-balance.bad { border: 1px solid var(--no); }
 .usage-balance.amber { border: 1px solid var(--amber); }
 .strong { font-weight: 600; }
 progress.meter { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 999px; background: rgba(242, 242, 244, .1); overflow: hidden; }
@@ -441,21 +441,21 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .messages .coach-card-slot { list-style: none; }
 .coach-card { display: grid; gap: 8px; background: var(--raised); border: 1px solid transparent; border-radius: 18px; padding: 14px; justify-items: start; max-width: 72ch; }
 .coach-card p { margin: 0; }
-.coach-card.ok { border-color: rgba(46, 204, 143, .6); }
+.coach-card.good { border-color: rgba(46, 204, 143, .6); }
 .coach-card.amber { border-color: rgba(255, 176, 32, .6); }
-.coach-card.no { border-color: rgba(255, 107, 107, .6); }
+.coach-card.bad { border-color: rgba(255, 107, 107, .6); }
 .coach-card.asking { background: transparent; padding: 0; }
 .coach-card .eyebrow { font: 600 12px/1.4 ui-monospace, monospace; color: var(--soft); }
-.coach-card .eyebrow.ok, .coach-card.notice.ok .cc-title { color: #2ecc8f; }
+.coach-card .eyebrow.good, .coach-card.notice.good .cc-title { color: #2ecc8f; }
 .coach-card .eyebrow.amber, .coach-card .amber, .coach-card.notice.amber .cc-title { color: var(--amber); }
-.coach-card .eyebrow.no, .coach-card.notice.no .cc-title { color: var(--no); }
+.coach-card .eyebrow.bad, .coach-card.notice.bad .cc-title, .coach-card .bad { color: var(--no); }
 .coach-card .cc-title { font-size: 15px; font-weight: 600; }
 .coach-card .cc-big { font-size: 20px; font-weight: 700; }
 .coach-card .small { font-size: 12px; }
 .card-outcome { display: flex; align-items: flex-start; gap: 8px; background: var(--raised); border-radius: 12px; padding: 10px 12px; color: var(--soft); font-size: 14px; max-width: 72ch; }
 .card-outcome .mark { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--soft); }
-.card-outcome.ok .mark { background: #2ecc8f; }
-.card-outcome.no .mark { background: var(--no); }
+.card-outcome.good .mark { background: #2ecc8f; }
+.card-outcome.bad .mark { background: var(--no); }
 .coach-card.plan { justify-items: stretch; }
 .plan-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: transparent; border: 0; padding: 0; color: var(--ink); }
 .plan-words { display: grid; gap: 2px; }
@@ -495,7 +495,7 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .shape-tool-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .shape-tool-vendor { font-size: 15px; font-weight: 600; }
 .shape-tool-status { font-size: 12px; font-weight: 600; }
-.shape-tool-status.ok, .coach-card .cc-held.ok { color: #2ecc8f; }
+.shape-tool-status.good, .coach-card .cc-held.good { color: #2ecc8f; }
 .shape-tool-status.amber { color: var(--amber); }
 .shape-tool-status.no { color: var(--no); }
 .shape-tool-actions { font: 12px/1.4 ui-monospace, monospace; color: var(--soft); overflow-wrap: anywhere; }

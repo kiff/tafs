@@ -12,12 +12,12 @@ function balancePanel(x, { w, phone }) {
   if (!b) return h("p", { class: "soft", id: "usage-balance-reading" }, w("usage.reading"));
   const tone = balanceTone(b);
   return h("section", { class: `panel usage-balance ${tone}`, id: "usage-balance" },
-    h("p", { class: tone === "no" ? "no strong" : "strong", id: "usage-words" }, b.words),
+    h("p", { class: tone === "bad" ? "no strong" : "strong", id: "usage-words" }, b.words),
     b.meter !== undefined
-      ? h("progress", { class: tone === "ok" ? "meter ok" : "meter amber", id: "usage-meter", max: "100", value: String(b.meter), "aria-label": b.words }, `${b.meter}%`)
+      ? h("progress", { class: tone === "good" ? "meter ok" : "meter amber", id: "usage-meter", max: "100", value: String(b.meter), "aria-label": b.words }, `${b.meter}%`)
       : null,
     b.detail ? h("p", { class: "soft", id: "usage-detail" }, b.detail) : null,
-    b.warning ? h("p", { class: tone === "no" ? "no" : "amber", id: "usage-warning" }, b.warning) : null,
+    b.warning ? h("p", { class: tone === "bad" ? "no" : "amber", id: "usage-warning" }, b.warning) : null,
     phone ? h("p", { class: "soft", id: "usage-buy-phone" }, w("billing.credits_buy"), " ", w("billing.buy_on_phone")) : null);
 }
 

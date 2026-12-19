@@ -40,7 +40,7 @@ export function readBalance(a) {
 }
 
 /** The balance's tone: red while the tafs wait, amber with a warning. */
-export const balanceTone = (b) => (b.state === "waiting" ? "no" : b.state === "warning" || b.warning ? "amber" : "ok");
+export const balanceTone = (b) => (b.state === "waiting" ? "bad" : b.state === "warning" || b.warning ? "amber" : "good");
 
 /**
  * Where to buy, as every desktop decides it from the balance's `buy` (`Usage.whereToBuy`): the phone's line, for someone

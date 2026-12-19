@@ -34,7 +34,7 @@ export function coachCardView({ w, card, cards, drafts = {}, grants = [], planOp
   // Beside the chat while "Taking shape" shows (a wide Coach), the plan is the panel's: in the chat it shows only when narrow.
   if (kind === "plan") return planView(w, card, planOpen, onPlan);
   if (kind === "notice") {
-    const tone = { error: "no", warning: "amber", success: "ok" }[card.tone] ?? "soft";
+    const tone = { error: "bad", warning: "amber", success: "good" }[card.tone] ?? "soft";
     return panel(`notice ${tone}`, card.key,
       card.title ? h("p", { class: "cc-title" }, card.title) : null,
       card.text ? h("p", { class: "cc-text" }, card.text) : null);
@@ -44,12 +44,12 @@ export function coachCardView({ w, card, cards, drafts = {}, grants = [], planOp
   if (kind === "sign_in") return signIn(w, card, grants);
   if (kind === "approval") return approval(w, card, cards, card.draft ? drafts[card.draft] : undefined, grantOf(card, grants));
   if (kind === "questions") {
-    if (card.state === "answered") return outcome("ok", w("coach.questions.your_answers") + (card.answered ?? ""), card.key);
+    if (card.state === "answered") return outcome("good", w("coach.questions.your_answers") + (card.answered ?? ""), card.key);
     return asking(w, card);
   }
   if (kind === "drive") return drive(w, card);
   if (kind === "choice") {
-    if (card.answered) return outcome("ok", [card.title ?? card.text, card.answered].filter(Boolean).join(" · "), card.key);
+    if (card.answered) return outcome("good", [card.title ?? card.text, card.answered].filter(Boolean).join(" · "), card.key);
     return asking(w, card);
   }
   if (kind === "elsewhere" || kind === "other") {
@@ -76,10 +76,10 @@ function handOver(w, card, openTaf) {
   const name = card.tafName;
   const failed = card.outcome?.failed;
   const open = failed ? null : openTaf(card.tafAgent);
-  return panel("ok", card.key,
-    eyebrow("ok", w("coach.result.set_up", { taf: name })),
+  return panel("good", card.key,
+    eyebrow("good", w("coach.result.set_up", { taf: name })),
     card.text ? h("p", { class: "cc-text" }, card.text) : null,
-    failed ? h("p", { class: "no" }, w("coach.not_set_up", { name, why: failed })) : null,
+    failed ? h("p", { class: "bad" }, w("coach.not_set_up", { name, why: failed })) : null,
     failed ? h("p", { class: "soft" }, w("coach.coach_knows")) : null,
     !failed && card.outcome?.planNeeded ? h("p", { class: "amber" }, card.outcome.planNeeded) : null,
     failed ? null : open
@@ -93,11 +93,11 @@ function improvement(w, card, listedName) {
   const failed = o?.failed?.replace(/^[. ]+|[. ]+$/g, "");
   // The name the taf goes by, listed, else the result's own.
   const name = listedName ?? card.tafName ?? "";
-  return panel("ok", card.key,
-    eyebrow("ok", w("coach.result.new_version", { taf: card.tafName ?? "" })),
+  return panel("good", card.key,
+    eyebrow("good", w("coach.result.new_version", { taf: card.tafName ?? "" })),
     card.text ? h("p", { class: "cc-text" }, card.text) : null,
     card.tafNote ? h("p", { class: "soft" }, card.tafNote) : null,
-    failed ? h("p", { class: "no" }, w("coach.not_improved", { owner: name, why: failed })) : null,
+    failed ? h("p", { class: "bad" }, w("coach.not_improved", { owner: name, why: failed })) : null,
     failed ? h("p", { class: "soft" }, w("coach.coach_knows")) : null,
     !failed && o?.version !== undefined ? h("p", { class: "soft" }, w("coach.result.version_made", { version: o.version })) : null,
     !failed && o?.version === undefined ? h("p", { class: "soft" }, w("coach.result.preparing")) : null);
@@ -113,11 +113,11 @@ function signIn(w, card, grants) {
   if (card.answered !== undefined || !waitsForPerson(card)) {
     if (!card.answered) return null;
     const state = signInState(card, grants);
-    return outcome(state === "done" ? "ok" : state === "failed" ? "no" : "dim", [card.answered, vendor].filter(Boolean).join(" · "), card.key);
+    return outcome(state === "done" ? "good" : state === "failed" ? "bad" : "dim", [card.answered, vendor].filter(Boolean).join(" · "), card.key);
   }
   const state = signInState(card, grants);
-  if (state === "done") return outcome("ok", [w("coach.answer.signed_in"), vendor].filter(Boolean).join(" · "), card.key);
-  if (state === "failed") return outcome("no", [vendor, grant.statusWords ?? w("coach.shape.not_connected")].filter(Boolean).join(" · "), card.key);
+  if (state === "done") return outcome("good", [w("coach.answer.signed_in"), vendor].filter(Boolean).join(" · "), card.key);
+  if (state === "failed") return outcome("bad", [vendor, grant.statusWords ?? w("coach.shape.not_connected")].filter(Boolean).join(" · "), card.key);
   return panel("amber", card.key,
     eyebrow("amber", w("coach.sign_in.eyebrow")),
     h("p", { class: "cc-big" }, vendor ? w("coach.sign_in.at", { vendor }) : w("coach.sign_in.at_vendor")),
@@ -140,19 +140,19 @@ function approval(w, card, cards, draft, grant) {
     const a = approvalAnswer(card)?.kind;
     return outcome("dim", w(a === "approved" ? "coach.answer.approved_more_below" : a === "declined" ? "coach.answer.declined_again_below" : "coach.setup_changed_request_see_below"), card.key);
   }
-  if (state === "done" || state === "declined") return outcome(state === "done" ? "ok" : "dim", approvalOutcome(w, card, state, draft, grant), card.key);
+  if (state === "done" || state === "declined") return outcome(state === "done" ? "good" : "dim", approvalOutcome(w, card, state, draft, grant), card.key);
   if (state !== "failed" && !waitsForPerson(card)) return null;
   const failed = state === "failed";
   const refused = failed ? approvalAnswer(card)?.refused ?? (grant?.failed ? grant.statusWords : undefined) : undefined;
   // Connected first, or signed in and reading what the vendor offers: the request's words aren't shown again as if it waited.
   const held = !failed && grant ? (grant.connected ? w("coach.connected_keys_kept_sealed", { vendor: grant.vendor })
     : grant.listed ? w("coach.signed_reading_what_offers", { vendor: grant.vendor }) : undefined) : undefined;
-  return panel(failed ? "no" : "amber", card.key,
-    eyebrow(failed ? "no" : "amber", w(failed ? "coach.answer.failed_short" : "coach.needs_you_approve")),
+  return panel(failed ? "bad" : "amber", card.key,
+    eyebrow(failed ? "bad" : "amber", w(failed ? "coach.answer.failed_short" : "coach.needs_you_approve")),
     card.title ? h("p", { class: "cc-big" }, card.title) : null,
-    held ? h("p", { class: "cc-held ok" }, h("span", { class: "mark", "aria-hidden": "true" }), held) : null,
+    held ? h("p", { class: "cc-held good" }, h("span", { class: "mark", "aria-hidden": "true" }), held) : null,
     card.text && !held ? h("p", { class: "cc-text" }, card.text) : null,
-    refused ? h("p", { class: "no" }, refused) : null,
+    refused ? h("p", { class: "bad" }, refused) : null,
     failed ? null : h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve")));
 }
 
@@ -161,7 +161,7 @@ function drive(w, card) {
   const task = card.text ?? card.title ?? w("drive.drive_app");
   const answer = card.stored;
   if (answer === "declined") return outcome("dim", w("drive.declined_line"), card.key);
-  if (answer !== undefined || card.state === "answered") return outcome("ok", w("drive.coach_drove_app", { task }), card.key);
+  if (answer !== undefined || card.state === "answered") return outcome("good", w("drive.coach_drove_app", { task }), card.key);
   return panel("amber", card.key,
     eyebrow("amber", w("drive.needs_you_let_coach_drive")),
     h("p", { class: "cc-big" }, task),
@@ -210,10 +210,10 @@ export function setupShapeView(w, cards, drafts, grants = []) {
 
 /** Each connection's status, in the shared words and its tone (the Mac's `SetupShapePanel.status`). */
 const TOOL_STATUS = {
-  connected: ["connect.status.connected", "ok"],
+  connected: ["connect.status.connected", "good"],
   signed_in: ["coach.answer.signed_in", "amber"],
   waiting: ["chat.waiting_for_you", "amber"],
-  failed: ["coach.shape.not_connected", "no"],
+  failed: ["coach.shape.not_connected", "bad"],
 };
 
 /** The connections the conversation uses: the vendor, where it stands, its tools once connected, planque's words when it failed. */

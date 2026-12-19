@@ -89,7 +89,7 @@ test("each half alone: credits that can't be read say why with Read it again; a 
   await p.waitForSelector("#usage-credits-unread");
   assert.equal(await p.textContent("#usage-credits-unread p"), "Credits couldn't be read. Credits are being counted. Try again in a minute.");
   assert.equal(await p.textContent("#usage-words"), "588 credits left", "the balance still drawn");
-  assert.equal(await p.getAttribute("#usage-balance", "class"), "panel usage-balance no");
+  assert.equal(await p.getAttribute("#usage-balance", "class"), "panel usage-balance bad");
   assert.equal(await p.getAttribute("#usage-warning", "class"), "no");
   assert.equal(await p.$("#usage-buy-phone"), null, "a member doesn't buy");
   await p.waitForSelector("#usage-solo-renews");

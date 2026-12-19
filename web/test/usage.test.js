@@ -20,10 +20,10 @@ test("the balance needs its state and words; the meter is kept within 0 to 100, 
 });
 
 test("the balance's tone: red while the tafs wait, amber with a warning", () => {
-  assert.equal(balanceTone(readBalance(balance({ state: "waiting" }))), "no");
+  assert.equal(balanceTone(readBalance(balance({ state: "waiting" }))), "bad");
   assert.equal(balanceTone(readBalance(balance({ state: "warning" }))), "amber");
   assert.equal(balanceTone(readBalance(balance({ warning: "Running low" }))), "amber");
-  assert.equal(balanceTone(readBalance(balance())), "ok");
+  assert.equal(balanceTone(readBalance(balance())), "good");
 });
 
 test("the phone's line only for whoever manages billing, and only where buy offers packs or Solo", () => {
