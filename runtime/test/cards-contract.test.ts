@@ -137,6 +137,39 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(cardsFor(brief([write("send_reply", "write")], [{ tool: "send_reply", over: "refuse" }]))).toEqual([]);
   });
 
+  // 19 Dec, the Android 200 read-back: a reads-only scheduled taf agreed its reads as "KIFF adds it" (over refuse, no figure of
+  // the owner's), and its read Card carried only KIFF's own guard, held past it as KIFF holds it. Approve refused "differently
+  // past the limit" in a loop. A Card whose only figures on the tool are KIFF's guard (by its origin, never its number) holds
+  // nothing of the owner's, so its on_exceed is KIFF's. An owner's figure, even one equal to KIFF's count, is still matched.
+  it("never matches KIFF's own guard's on_exceed to a rule with no figure of the owner's, and still matches every owner's figure", () => {
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const reads: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse" }];
+    const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: [{ name: "outlook_query_emails", read_only: true }] } }] as unknown as ApprovalGrant[];
+    const readCard = (extra: Record<string, unknown>) => ({ id: `${AGENT}-reads`, subject: AGENT, domain: "gateway", grants: [{ action: "outlook_query_emails", gate: "limits" }], ...extra });
+    // KIFF's guard alone, held past it: no mismatch.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard] })], reads)).toBeUndefined();
+    // A Card with no figure at all is matched as before (never exempt): held where the rule refuses is refused.
+    expect(rulesMismatch(grants, [readCard({ aggregates: [] })], reads)).toMatchObject({ kind: "on_exceed" });
+    // Only a rule that refuses: one that asks each time is matched as before, guard or not.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "refuse", aggregates: [guard] })], [{ tool: "outlook_query_emails", over: "ask" }])).toMatchObject({ kind: "on_exceed" });
+    // The same count with no guard origin is a figure of the owner's: still matched, and refused.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] })], reads))
+      .toMatchObject({ kind: "on_exceed", over: "refuse", onExceed: "owner" });
+    // A per-call maximum beside the guard is the owner's: still matched.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard], grants: [{ action: "outlook_query_emails", gate: "limits", per_action_max: [{ quantity: "count", max: 5 }] }] })], reads))
+      .toMatchObject({ kind: "on_exceed" });
+    // Only where KIFF says the calls go ahead ("none" or "limits"): a read KIFF asks for each call (E2 run 12), one whose gate
+    // may ask for some calls, and one with no gate at all are matched as before.
+    for (const g of [{ gate: "asks" }, { gate: "limits", gate_else: "asks" }, { gate: "unknown" }, {}]) {
+      expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard], grants: [{ action: "outlook_query_emails", ...g }] })], reads), JSON.stringify(g))
+        .toMatchObject({ kind: "on_exceed" });
+    }
+    // A rule with a figure of the owner's is matched as before, guard or not.
+    const counted: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 50 }] }];
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard, { quantity: "count", limit: 50, window: "calendar_day" }] })], counted))
+      .toMatchObject({ kind: "on_exceed" });
+  });
+
   // B7. Limits carried exactly (run 10: a read signed on a 10,000/day count in place of the agreed 500 a day; run 14: a
   // revised Card without its opening). Each refused figure on the refused Card, as stated: the cap on each call, the day's total.
   it("B7: refused past €50 a call and €200 a day is one refused Card with exactly those figures", () => {

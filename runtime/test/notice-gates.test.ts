@@ -174,3 +174,48 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     }
   });
 });
+
+// 19 Dec, the Android 200 read-back: on Coach's chat the given titles are Coach's own tools', never the drafted taf's, so the
+// gate lines Approve asked for named a reads-only taf's tools by their catalog names, and Coach showed them as given:
+// "OUTLOOK QUERY EMAILS: Goes ahead without asking you" (legal-i18n: words nobody can agree to). The lines name the rule's own
+// title when no title is given, and a name written all in capitals reads as a sentence, wherever they're worded.
+describe("a gate line names its tool by the rule's title, never a catalog name in capitals", () => {
+  const reads = {
+    type: "notice", id: "n9",
+    text: "Finds new inbox emails each weekday at 07:00: KIFF adds it. Reads emails to summarise them: KIFF adds it.",
+    rules: [
+      { tool: "OUTLOOK_QUERY_EMAILS", title: "Find new emails in the inbox", over: "refuse" },
+      { tool: "OUTLOOK_GET_MESSAGE", title: "Read an email", over: "refuse" },
+    ],
+  };
+  it("asks for each line under the rule's title, and takes the notice once it says them", () => {
+    const missing = gatesUnsaid(reads, en, eur);
+    expect(missing).toEqual(["Find new emails in the inbox: Goes ahead without asking you.", "Read an email: Goes ahead without asking you."]);
+    expect(missing.join(" ")).not.toMatch(/OUTLOOK|QUERY EMAILS|GET MESSAGE/);
+    // Shown again with those lines, as Coach is told: nothing is missing.
+    expect(gatesUnsaid({ ...reads, text: `${reads.text} ${missing.join(" ")}` }, en, eur)).toEqual([]);
+  });
+  it("without a title, writes a capitals name as a sentence, never shouted", () => {
+    const untitled = { ...reads, rules: reads.rules.map(({ title: _t, ...r }) => r) };
+    expect(gatesUnsaid(untitled, en, eur)).toEqual(["Outlook query emails: Goes ahead without asking you.", "Outlook get message: Goes ahead without asking you."]);
+  });
+  it("keeps a given title over the rule's, and a title that shows nothing is no title", () => {
+    const given = new Map([["OUTLOOK_QUERY_EMAILS", "Find emails in a folder"]]);
+    expect(gatesUnsaid(reads, en, eur, given)[0]).toBe("Find emails in a folder: Goes ahead without asking you.");
+    const blank = { ...reads, rules: [{ ...reads.rules[0]!, title: "\u200b" }, reads.rules[1]!] };
+    expect(gatesUnsaid(blank, en, eur)[0]).toBe("Outlook query emails: Goes ahead without asking you.");
+  });
+  it("titles only a name written in capitals, and never by a title two rules share", () => {
+    // A lower-case name keeps its words as before.
+    expect(gatesUnsaid({ ...reads, rules: [{ tool: "create_refund", title: "Refunds", over: "ask" }] }, en, eur)[0]).toMatch(/^Create refund: /);
+    // Two rules with one title: each named by its own name, so no line reads as the other's.
+    const shared = { ...reads, rules: reads.rules.map((r) => ({ ...r, title: "Reads mail" })) };
+    expect(gatesUnsaid(shared, en, eur)).toEqual(["Outlook query emails: Goes ahead without asking you.", "Outlook get message: Goes ahead without asking you."]);
+  });
+  it("serves a notice's gate lines under the same title", () => {
+    const asked = { ...reads, rules: [{ tool: "OUTLOOK_SEND", title: "Send an email", over: "ask" }] };
+    const served = withGateWords(asked, en, eur) as { text: string };
+    expect(served.text).toContain("Send an email: ");
+    expect(gatesUnsaid(served, en, eur)).toEqual([]);
+  });
+});
