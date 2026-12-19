@@ -63,7 +63,7 @@ internal fun TafScreen(
 ) {
   var confirming by remember(open.tafId) { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
-  // Back: from the question to its settings, from its settings to its page (after its chat, 1A), and from its page or its chat
+  // Back: from the question to its settings, from its settings to its page (which comes after its chat), and from its page or its chat
   // to the pages.
   BackHandler {
     when {
@@ -84,7 +84,7 @@ internal fun TafScreen(
   // Its pages' dots at the foot, as the main pages have, so it's plain there are more to the side (Wear OS app quality).
   androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     HorizontalPager(pager, Modifier.fillMaxSize()) { i ->
-      // 1A: its chat first, then its page, then its settings.
+      // A taf's pages: its chat first, then its page, then its settings.
       val page = i - 1
       // The chat opens on its newest message, with the send bar under it, as a chat app does; older ones are above (the owner's call).
       val latest = if (page < 0) tafChatFocus(open) else 0
@@ -106,7 +106,7 @@ internal fun TafScreen(
 /** The taf page's Pin or Unpin. */
 internal const val TAF_PIN = "taf_pin"
 
-/** Where the taf's own page is among its pages: after its chat, before its settings (1A). */
+/** Where the taf's own page is among its pages: after its chat, before its settings. */
 internal const val TAF_PAGE = 1
 
 private fun ScalingLazyListScope.tafPage(
@@ -188,9 +188,9 @@ private fun ScalingLazyListScope.notReadTaf(open: WatchModel.OpenTaf, act: Actio
 }
 
 /**
- * A taf's chat (the owner's 1A): its state, the last turns as the phone shows them, this visit's turns with its answers, then
+ * A taf's chat, the first of its pages: its state, the last turns as the phone shows them, this visit's turns with its answers, then
  * Message {taf}, Type and Quick reply. Halted, nothing is sent: Resume on your phone. Paused, the message still goes, and it
- * answers now (2A). A long answer shows its first part with Read more, read whole only on the tap. Nothing here is kept.
+ * answers now. A long answer shows its first part with Read more, read whole only on the tap. Nothing here is kept.
  */
 private fun ScalingLazyListScope.tafChat(open: WatchModel.OpenTaf, act: Actions, chatOff: Boolean = false) {
   item { ListHeader { Text(open.name, textAlign = TextAlign.Center) } }

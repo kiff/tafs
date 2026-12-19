@@ -120,7 +120,6 @@
     <string name="watch_nothing_waits">待機中の項目はありません。</string>
     <string name="watch_open_on_phone">スマートフォンで開く</string>
     <string name="watch_opened_on_phone">スマートフォンで開きました</string>
-    <string name="watch_page_brief">ブリーフィング</string>
     <string name="watch_page_inbox">受信トレイ</string>
     <string name="watch_paused_still_answers">一時停止中：スケジュールはオフです。送ったメッセージには引き続き答えます。</string>
     <string name="watch_phone_could_not_reach_cloud">スマートフォンが tafs cloud に接続できませんでした。もう一度お試しください。</string>

@@ -3744,7 +3744,6 @@ object Words {
     val openOnPhone: String get() = Res.s(R.string.watch_open_on_phone)
     val openedOnPhone: String get() = Res.s(R.string.watch_opened_on_phone)
     object Page {
-      val brief: String get() = Res.s(R.string.watch_page_brief)
       val inbox: String get() = Res.s(R.string.watch_page_inbox)
     }
     val pausedStillAnswers: String get() = Res.s(R.string.watch_paused_still_answers)
