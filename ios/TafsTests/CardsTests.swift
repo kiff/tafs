@@ -18,7 +18,7 @@ final class CardsTests: XCTestCase {
               {"id":"live","title":"Refund a payment","environment":"production","live":true,"active":true,"expires":null,
                "rules":[{"action":"refund","label":"Refund a payment","outside":"hold","per_action":{"minor":5000,"unit":"EUR","scale":2},
                          "per_window":{"minor":80000,"unit":"EUR","scale":2},"count_per_window":null,"window":"day"}],
-               "total":{"limit":{"minor":80000,"unit":"EUR","scale":2},"used":{"minor":18000,"unit":"EUR","scale":2},"window":"day"},
+               "total":{"limit":{"minor":80000,"unit":"EUR","scale":2},"used":{"minor":18000,"unit":"EUR","scale":2},"remaining":{"minor":62000,"unit":"EUR","scale":2},"window":"day"},
                "calls":null,
                "counted":[{"tool":"refund","title":"Refund a payment","lines":["Refund a payment: moves money in Stripe.","Refund a payment: counted by its amount."]}]},
               {"id":"test","title":"Refund a payment","environment":"test","live":false,"active":true,"expires":null,
@@ -30,7 +30,7 @@ final class CardsTests: XCTestCase {
         let rae = KIFFMapping.taf(home.tafs[0], id: UUID(), owner: "You")
         let cards = try XCTUnwrap(rae.kiffCards)
         XCTAssertEqual(cards.map(\.id), ["live", "test"], "the live Card first, as tafs cloud sends them")
-        XCTAssertEqual(cards[0].total, CardTotal(limit: eur(80000), used: eur(18000), window: .day))
+        XCTAssertEqual(cards[0].total, CardTotal(limit: eur(80000), used: eur(18000), window: .day, remaining: eur(62000)))
         XCTAssertNil(cards[0].environmentLabel, "a Card that acts for real says no environment")
         XCTAssertEqual(cards[0].rules.first?.perAction, eur(5000))
         XCTAssertEqual(cards[1].environmentLabel, "TEST")
@@ -102,7 +102,7 @@ final class CardsTests: XCTestCase {
 
     func testTheBigFigureIsWhatIsLeft() {
         let card = TafCard(id: "c", title: "Refunds", rules: [CardRule(action: "refund", label: "Refunds", perAction: eur(5000))],
-                           total: CardTotal(limit: eur(80000), used: eur(18000), window: .day))
+                           total: CardTotal(limit: eur(80000), used: eur(18000), window: .day, remaining: eur(62000)))
         XCTAssertEqual(card.hero?.figure, eur(62000).formatted)
         XCTAssertEqual(card.hero?.words, "left today of \(eur(80000).formatted)")
         XCTAssertEqual(card.facts, ["up to \(eur(5000).formatted) each; more asks you first"])
@@ -113,7 +113,7 @@ final class CardsTests: XCTestCase {
     /// VoiceOver says each say it has no currency.
     func testAnAmountWithNoCurrencyNeverReadsLikeMoney() {
         let card = TafCard(id: "c", title: "Refunds", rules: [CardRule(action: "refund", label: "Refunds", perAction: .bare(5000))],
-                           total: CardTotal(limit: .bare(30000), used: .bare(0), window: .day))
+                           total: CardTotal(limit: .bare(30000), used: .bare(0), window: .day, remaining: .bare(30000)))
         let thirty = Money.bare(30000).figure
         XCTAssertEqual(card.hero?.figure, thirty)
         XCTAssertEqual(card.hero?.words, "left today of \(thirty) · no currency")
@@ -131,7 +131,7 @@ final class CardsTests: XCTestCase {
     /// A revoked Card: VoiceOver says "Revoked", never "No end date" or what's
     /// "left today" on a Card nothing can use; a live one keeps both.
     func testARevokedCardSaysRevokedAloneWithNoBalance() {
-        let card = TafCard(id: "c", title: "Replies", rules: [], calls: CardTotal(limit: 20, used: 0, window: .day))
+        let card = TafCard(id: "c", title: "Replies", rules: [], calls: CardTotal(limit: 20, used: 0, window: .day, remaining: 20))
         let revoked = TafCardFace.spoken(card, issuedBy: "Ana", revoked: true)
         XCTAssertTrue(revoked.contains(Words.Card.revoked), revoked)
         XCTAssertFalse(revoked.contains(Words.Card.noEndDate), revoked)
@@ -144,8 +144,8 @@ final class CardsTests: XCTestCase {
     /// kiff/tafs#309, where else a Card shows: the Overview's Card line, and the edge of a Card
     /// behind the front one in the stack.
     func testAnAmountWithNoCurrencyReadsSoOnTheOverviewAndTheStack() {
-        let front = TafCard(id: "calls", title: "Reads", rules: [], calls: CardTotal(limit: 1000, used: 2, window: .day))
-        let back = TafCard(id: "money", title: "Refunds", rules: [], total: CardTotal(limit: .bare(30000), used: .bare(0), window: .day))
+        let front = TafCard(id: "calls", title: "Reads", rules: [], calls: CardTotal(limit: 1000, used: 2, window: .day, remaining: 998))
+        let back = TafCard(id: "money", title: "Refunds", rules: [], total: CardTotal(limit: .bare(30000), used: .bare(0), window: .day, remaining: .bare(30000)))
         var taf = Taf(name: "Refunds", job: "Refunds", tools: [], colorIndex: 0, card: Card(rules: [], issuedBy: "You"))
         taf.kiffCards = [front, back]
         let thirty = Money.bare(30000).figure
@@ -154,7 +154,7 @@ final class CardsTests: XCTestCase {
         taf.kiffCards = [back, front]
         XCTAssertEqual(OverviewView.cardLine(taf), "\(thirty) left today of \(thirty) · no currency")
         // Behind another in the stack, a Card with no currency still says so on its edge.
-        taf.kiffCards = [TafCard(id: "money2", title: "Refunds", rules: [], total: CardTotal(limit: .usd(300), used: .usd(0), window: .day)), back]
+        taf.kiffCards = [TafCard(id: "money2", title: "Refunds", rules: [], total: CardTotal(limit: .usd(300), used: .usd(0), window: .day, remaining: .usd(300))), back]
         XCTAssertEqual(taf.shownCards.last?.id, "money")
         XCTAssertEqual(taf.shownCards.last?.leftLine, "\(thirty) (no currency) left")
     }
@@ -171,11 +171,11 @@ final class CardsTests: XCTestCase {
     func testACardWithNoMoneyTotalShowsItsCallsLeft() {
         let reads = TafCard(id: "r", title: "Read Stripe",
                             rules: [CardRule(action: "list", label: "List charges"), CardRule(action: "get", label: "Look up a charge")],
-                            calls: CardTotal(limit: 200, used: 20, window: .day))
+                            calls: CardTotal(limit: 200, used: 20, window: .day, remaining: 180))
         XCTAssertEqual(reads.hero?.figure, "180")
         XCTAssertEqual(reads.hero?.words, "calls left today of 200")
         XCTAssertEqual(reads.facts, ["2 tools"])
-        let last = TafCard(id: "r", title: "Read Stripe", rules: [], calls: CardTotal(limit: 200, used: 199, window: .day))
+        let last = TafCard(id: "r", title: "Read Stripe", rules: [], calls: CardTotal(limit: 200, used: 199, window: .day, remaining: 1))
         XCTAssertEqual(last.hero?.words, "call left today of 200")
     }
 
@@ -183,14 +183,14 @@ final class CardsTests: XCTestCase {
     /// language's own order (`card.calls_left_line`): in English as before, figure first; in Korean "오늘 200회 중
     /// 180회 남음", never "180 오늘 200회 중 남은 호출". A money Card keeps its figure, then its words.
     func testCallsLeftReadAsOneLineInTheLanguagesOrder() {
-        let reads = TafCard(id: "r", title: "Read Stripe", rules: [], calls: CardTotal(limit: 200, used: 20, window: .day))
+        let reads = TafCard(id: "r", title: "Read Stripe", rules: [], calls: CardTotal(limit: 200, used: 20, window: .day, remaining: 180))
         XCTAssertEqual(reads.heroLine, "180 calls left today of 200")
         XCTAssertEqual(reads.heroLine, "\(reads.hero!.figure) \(reads.hero!.words)", "English reads as it did")
-        let last = TafCard(id: "r", title: "Read Stripe", rules: [], calls: CardTotal(limit: 200, used: 199, window: .day))
+        let last = TafCard(id: "r", title: "Read Stripe", rules: [], calls: CardTotal(limit: 200, used: 199, window: .day, remaining: 1))
         XCTAssertEqual(last.heroLine, "1 call left today of 200")
         let unread = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 200, used: nil, window: .day))
         XCTAssertEqual(unread.heroLine, "200 calls a day · use unavailable")
-        let money = TafCard(id: "m", title: "Refunds", rules: [], total: CardTotal(limit: .usd(300), used: .usd(0), window: .day))
+        let money = TafCard(id: "m", title: "Refunds", rules: [], total: CardTotal(limit: .usd(300), used: .usd(0), window: .day, remaining: .usd(300)))
         XCTAssertEqual(money.heroLine, "\(money.hero!.figure) \(money.hero!.words)")
     }
 
@@ -200,7 +200,7 @@ final class CardsTests: XCTestCase {
     /// Fails when the second line starts with the name again (plant: `[card.title]` as the start of
     /// `CardBar.details`).
     func testACardBarSaysTheCardsNameOnce() {
-        let money = TafCard(id: "m", title: "Refunds", rules: [], total: CardTotal(limit: .usd(300), used: .usd(0), window: .day))
+        let money = TafCard(id: "m", title: "Refunds", rules: [], total: CardTotal(limit: .usd(300), used: .usd(0), window: .day, remaining: .usd(300)))
         XCTAssertEqual(CardBar.details(money, count: 1), "Refunds")
         let plain = TafCard(id: "t", title: "Tea email replies", rules: [])
         XCTAssertNil(plain.heroLine)
@@ -211,7 +211,7 @@ final class CardsTests: XCTestCase {
     /// A calls Card's figures are written as the line's language writes numbers, the
     /// limit too, so a 10,000-call Card never reads "9,999 … of 10000".
     func testACallsCardsFiguresAreAllWrittenAsNumbers() {
-        let big = TafCard(id: "b", title: "Reads", rules: [], calls: CardTotal(limit: 10000, used: 1, window: .day))
+        let big = TafCard(id: "b", title: "Reads", rules: [], calls: CardTotal(limit: 10000, used: 1, window: .day, remaining: 9999))
         XCTAssertEqual(big.heroLine, "\(Words.number(9999)) calls left today of \(Words.number(10000))")
         XCTAssertEqual(big.hero?.figure, Words.number(9999))
         XCTAssertEqual(big.hero?.words, "calls left today of \(Words.number(10000))")
@@ -231,6 +231,45 @@ final class CardsTests: XCTestCase {
         XCTAssertEqual(card.facts[2], "1 more")
     }
 
+    /// What's left is KIFF's own figure (tafs#3725 passes `remaining` on), never the limit less the use: a refused call's
+    /// pending use can take the use past the limit, and KIFF still says 0. Without KIFF's figure, the use is unavailable.
+    func testWhatsLeftIsKIFFsRemainingNeverLimitLessUsed() {
+        let over = TafCard(id: "m", title: "Refunds", rules: [],
+                           total: CardTotal(limit: eur(80000), used: eur(90000), window: .day, remaining: eur(0)))
+        XCTAssertEqual(over.hero?.figure, eur(0).formatted, "KIFF's 0, never below")
+        let unsaid = TafCard(id: "m", title: "Refunds", rules: [], total: CardTotal(limit: eur(80000), used: eur(18000), window: .day))
+        XCTAssertEqual(unsaid.hero?.figure, eur(80000).formatted, "no remaining from KIFF: the limit alone")
+        XCTAssertNotEqual(unsaid.hero?.figure, eur(62000).formatted, "never worked out")
+        let calls = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 200, used: 20, window: .day))
+        XCTAssertEqual(calls.hero?.words, Words.Card.Hero.callsUseUnavailable(window: "\(Window.day.label)"), "calls with no remaining")
+        // A figure in another unit than the limit's says nothing: the limit alone, never a USD figure under a EUR limit.
+        let usd = Money(minor: 5000, currency: "USD", scale: 2)
+        let otherUnit = TafCard(id: "m", title: "Refunds", rules: [],
+                                total: CardTotal(limit: eur(80000), used: eur(18000), window: .day, remaining: usd))
+        XCTAssertEqual(otherUnit.hero?.figure, eur(80000).formatted, "a USD remaining on a EUR limit")
+        XCTAssertNotEqual(otherUnit.hero?.figure, usd.formatted)
+        // KIFF never serves below zero; a figure that is reads as none, never "-€5 left" or "-3 calls left".
+        let negative = TafCard(id: "m", title: "Refunds", rules: [],
+                               total: CardTotal(limit: eur(80000), used: eur(80500), window: .day, remaining: eur(-500)))
+        XCTAssertEqual(negative.hero?.figure, eur(80000).formatted, "a negative remaining is no figure")
+        let negativeCalls = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 10, used: 13, window: .day, remaining: -3))
+        XCTAssertEqual(negativeCalls.hero?.words, Words.Card.Hero.callsUseUnavailable(window: "\(Window.day.label)"))
+        XCTAssertFalse(negativeCalls.heroLine?.contains("-3") ?? false)
+        // The edge of the stack says nothing either: never "10 calls left" from the limit drawn alone.
+        XCTAssertNil(negativeCalls.leftLine, "a negative calls figure leaves the Card's edge blank")
+        // The same currency at another scale is another unit: the limit alone, never 50 read as cents or euros.
+        let otherScale = TafCard(id: "m", title: "Refunds", rules: [],
+                                 total: CardTotal(limit: eur(80000), used: eur(18000), window: .day,
+                                                  remaining: Money(minor: 620, currency: "EUR", scale: 0)))
+        XCTAssertEqual(otherScale.hero?.figure, eur(80000).formatted, "a remaining at scale 0 under a scale-2 limit")
+        // Above the limit (extra room) is drawn as KIFF says it, never capped.
+        let above = TafCard(id: "m", title: "Refunds", rules: [],
+                            total: CardTotal(limit: eur(80000), used: eur(0), window: .day, remaining: eur(83000)))
+        XCTAssertEqual(above.hero?.figure, eur(83000).formatted, "not capped at the limit")
+        let said = TafCard(id: "c", title: "Reads", rules: [], calls: CardTotal(limit: 200, used: 20, window: .day, remaining: 7))
+        XCTAssertEqual(said.hero?.figure, Words.number(7), "KIFF's count, whatever the use says")
+    }
+
     func testOneCardFromATafsLinesWhenTafsCloudSendsNoCards() {
         var taf = Taf(name: "Refunds", job: "", tools: [], colorIndex: 0,
                       card: Card(rules: [CardRule(action: "refund", label: "Refunds", perAction: eur(5000), perWindow: eur(80000))],
@@ -238,7 +277,7 @@ final class CardsTests: XCTestCase {
         taf.used = ["refund": eur(30000)]
         XCTAssertEqual(taf.shownCards.count, 1)
         XCTAssertEqual(taf.shownCards[0].title, "Refunds")
-        XCTAssertEqual(taf.shownCards[0].total, CardTotal(limit: eur(80000), used: eur(30000), window: .day))
+        XCTAssertEqual(taf.shownCards[0].total, CardTotal(limit: eur(80000), used: eur(30000), window: .day, remaining: eur(50000)))
         XCTAssertTrue(taf.shownCards[0].live)
 
         taf.used = [:]

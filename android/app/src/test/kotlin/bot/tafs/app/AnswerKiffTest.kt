@@ -52,9 +52,12 @@ class AnswerKiffTest {
   private fun taf(agent: String, state: String = "waiting") =
     """{"id":"id_$agent","name":"A","kiff_agent":"$agent","color":1,"state":"$state","card":{"ids":["c_$agent"],"active":true,"tools":[],"rules":[]}}"""
 
+  /** KIFF's own words for why a call is held (`reason_text`): a hold without them is Refuse only, so every approvable fixture carries them. */
+  private val kiffWhy = "\"reason_text\":\"Over the Card's limit for one action\","
+
   private fun held(id: String = "ce_1", extra: String = "") =
     """{"id":"$id","subject":"a-1","action":"create_refund","title":"Refund a payment","entity_id":"tc-$id","proposal_id":"prop_$id","accounting_version":1,
-       "next_steps":["return first"],"breaches":[{"outcome":"per_action_exceeded","reason":"over","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
+       ${if ("reason_text" in extra) "" else kiffWhy}"next_steps":["return first"],"breaches":[{"outcome":"per_action_exceeded","reason":"over","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
        "parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},"arguments":{"payment_intent":"pi_$id"},
        "created_at":"$t0","expires_at":"2099-01-01T00:00:00Z"$extra}"""
 

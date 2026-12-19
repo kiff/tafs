@@ -34,7 +34,7 @@ class ContinueHeldTest {
   private val me = """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme Pay","capabilities":["holds.answer","cards.manage"]}"""
   private val held =
     """{"id":"ce_1","subject":"refunds-1","action":"create_refund","title":"Refund a payment","entity_id":"tc-1","proposal_id":"prop_1","accounting_version":1,
-       "breaches":[{"outcome":"per_action_exceeded","reason":"over","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
+       "reason_text":"Over the Card's limit for one action","breaches":[{"outcome":"per_action_exceeded","reason":"over","quantity":"sum(amount)","limit":10000,"unit":"EUR","scale":2}],
        "parameters":{"amount":15000},"parameter_units":{"amount":{"unit":"EUR","scale":2}},"arguments":{"payment_intent":"pi_1"},
        "created_at":"2026-10-28T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"}"""
 

@@ -83,7 +83,6 @@
   },
   "card.held.each_call_asks": "Vsak klic najprej vpraša vas",
   "card.held.for_each": " za vsak {name}",
-  "card.held.for_each_join": " za vsak ",
   "card.held.for_item": " za {item}",
   "card.held.over_count": {
     "one": "Prek njegove omejitve {count} klica: to bi bil {nth}",
