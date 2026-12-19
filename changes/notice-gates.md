@@ -1,0 +1,2 @@
+- A rules notice now says, for each tool, whether it asks you before each use, goes ahead, goes ahead within its limits, waits for you or is refused past them, naming each limit's figure. tafs cloud won't approve Cards on rules whose words leave one of these out: Coach shows them again with the missing lines, for you to agree.
+- A lookup asks you before each use only where KIFF classes it as money, never by its name.
