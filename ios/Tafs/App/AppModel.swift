@@ -9487,6 +9487,16 @@ final class AppModel: ObservableObject {
     }
 
     /// The picks KIFF offers for their grants in `draft` (`kind_choices`); none without the draft.
+    /// Whether the draft read now (`drawn`) no longer serves every pick kept for this version: then the picks and their
+    /// preview are dropped, so the owner picks again over what's served, and the confirm signs nothing meanwhile.
+    func dropsUnservedPicks(_ id: String, version: String, drawn: KIFFClient.AgentDraft?) -> Bool {
+        let key = Self.kindPicksKey(id, version: version)
+        guard let stored = kindPicks[key], Self.servedPicks(stored, in: drawn) != stored else { return false }
+        kindPicks[key] = nil
+        kindPreviews[key] = nil
+        return true
+    }
+
     nonisolated static func servedPicks(_ picks: [String: ToolKind], in draft: KIFFClient.AgentDraft?) -> [String: ToolKind] {
         var served: [String: [String]] = [:]
         for card in draft?.cards ?? [] { for g in card.grants ?? [] where served[g.action] == nil { served[g.action] = g.kindChoices ?? [] } }
@@ -11675,6 +11685,13 @@ final class AppModel: ObservableObject {
         // Face ID isn't spent on it; the card says it's still reading (as Android's `KindsToConfirm.Refused`).
         if let id = component.draft, let version = shownDraft, kindsWaiting(id, version: version) {
             cardNotes[component.id] = Words.Connect.readingRequest
+            return
+        }
+        // A pick the draft read now no longer serves: nothing is asked or signed (neither the picks left nor the plain draft,
+        // as neither was the preview shown). The picks and their preview go, and the card says it changed, as Android's and the
+        // Mac's.
+        if let id = component.draft, let version = shownDraft, dropsUnservedPicks(id, version: version, drawn: setupDrafts[id]) {
+            cardNotes[component.id] = Words.Version.outOfDateCard
             return
         }
         if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {
