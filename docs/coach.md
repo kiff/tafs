@@ -651,8 +651,11 @@ things (`runtime/src/cloud/approval.ts`):
   Its Cards are built from the rule alone, never from words. No list of phrases reads what Coach meant.
   `draft-the-card@104` says nothing in Coach's text may say a money call runs on its own (Eval 49994267521, 17 Dec, where
   "up to €5 each on its own" held every €4 refund). tafs cloud wrote no lines of its own for the figures: KIFF's rows
-  say them. Any `limit_lines` a notice brings, Coach's, is dropped before it's sent (`withLine`, `notice-rows.ts`): the apps
-  once read that key as tafs cloud's own.
+  say them. A notice's row keys are tafs cloud's alone: `cards`, `card_title`, `rows_digest`, `lines_error`, and
+  `limit_lines`, which the apps once read. Any a notice brings are Coach's, and are dropped from every notice, with rules
+  or none, switch on or off, before it's sent or an Agree is checked over it (`withoutRows`, `notice-rows.ts`). So no app
+  draws Coach's lines as KIFF's rows, and no Agree stands on a digest Coach wrote. With the switch on, a rules notice's
+  rows, title and digest are only what KIFF's preview gives; KIFF giving no title means none is served.
   **The figures the owner agreed.** A rule may also carry the figures the owner read,
   `limits: [{quantity, window, limit}]`, 1 to 4: `quantity` as a Card writes it (`count` or
   `sum(<arg>)`, the argument 1 to 64 letters, digits, `_` or `.`, as kiff/agents' schema takes it; matched exactly, so `sum( amount )` is another quantity), `window` `call` (each
