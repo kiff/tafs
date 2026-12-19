@@ -1,0 +1,238 @@
+{
+  "about": "Every tafs cloud route tafs on the web calls, each with only the methods it uses on it (docs/web.md, tafs cloud's CORS). tafs cloud lets the web's origin read these and no others (runtime/src/cloud/extension-cors.ts), and the web's fake refuses a call to any other, so a page that calls a new route fails its e2e until the route is added here. A {name} is one path segment.",
+  "routes": [
+    {
+      "path": "/v1/home",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/home/coach-waiting/set-aside",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/home/coach-waiting/{session}/set-aside",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/setup",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/calendar",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/connect/apps",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/halt",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/me/ai-consent",
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/v1/me/ai-consent/upgrade-seen",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/me/data-export",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/needs-you/sign-in/{grant}/{site}/later",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/recipes",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/recipes/gallery",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/record",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/record/receipts",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/record/cases/{about}",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/record/{id}/report",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/usage/balance",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/usage/credits",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/activity",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/calls",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/conversation",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/conversation/{chat}",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/messages",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/steer",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/components/{component}/answer",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/halt",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/held-sign-in/skip",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/promise",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/requests/{request}/deliveries/{delivery}/send",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/run",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/runs",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/runs/{session}",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/trial",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/trial/conversation",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/trial/messages",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/work",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/work/runs",
+      "methods": [
+        "GET"
+      ]
+    }
+  ]
+}

@@ -48,13 +48,25 @@ the way back (`web/src/signin.js`, `web/src/app.js`).
 KIFF and the phones take a `web` device only once KIFF's side is in: the platform, a way back bound to it, and CORS for
 this one origin. Until then the page runs against the local fake (below).
 
-**tafs cloud's CORS** lets `https://tafs.kiff.dev`, exactly, read the answers of the routes the page calls, and no more:
-Home; Coach's and a taf's conversation, a message, a steer, a card's answer and the AI consent
-(`runtime/src/cloud/extension-cors.ts`, beside the Chrome extension's). A route joins the list with the web change that
-first calls it, with the methods the page uses on it (GET for what it reads, POST for
-a message, a steer and a card's answer; both for the AI consent), so a route it only reads is never posted to from it.
-Its preflight allows `authorization`, `content-type`, `x-time-zone` and `x-tafs-app`. Never `*`, never credentials: the bearer rides in its
-header, and the KIFF session behind it is what tafs cloud checks.
+**tafs cloud's CORS** lets `https://tafs.kiff.dev`, exactly, read the answers of the routes the page calls, and no more
+(`runtime/src/cloud/extension-cors.ts`, beside the Chrome extension's). The routes are one list,
+[contracts/web-cloud-routes.json](../contracts/web-cloud-routes.json): each with only the methods the page uses on it, so a
+route it only reads (Coach's start) is never posted to from it. Its preflight allows `authorization`, `content-type`,
+`x-time-zone` and `x-tafs-app`. Never `*`, never credentials, never another origin: the bearer rides in its header, and the
+KIFF session behind it is what tafs cloud checks.
+
+- **The list holds what the page calls, both ways.** The local fake refuses a call to a route or method not on it, and that
+  fails the end-to-end test that made it; with `TAFS_WEB_ROUTES_LOG` set, the fake writes each route called, and
+  `web/scripts/routes-called.mjs` then fails on a listed route or method no test calls. A route joins the list with the web
+  change that first calls it.
+- **Never on it:** what the apps' approving device signs (a version made live, a trial installed, a removal, Setup's
+  discard), a draft's claim, archiving, files and attachments, and Coach's start as a POST. `runtime/test/extension-cors.test.ts`
+  pins the writes on the list, each with its one method.
+- **CORS is not the gate.** It only lets this origin read the answers. Each write is checked behind the bearer as it is for
+  the apps: a role that can't manage the account's tafs (`cards.manage`) is refused a halt, a run, a promise, a skipped run,
+  a send again and a payment's report; the taf's own writes need the person to manage that taf; a run needs the AI-data
+  consent; the data export is a person's own session only and its answers are `no-store` (`runtime/test/cloud.test.ts`,
+  "tafs on the web's writes").
 
 ## The device key and the session
 
@@ -282,8 +294,15 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
     cloud's words, where Reconnect opens Connect apps for whoever manages the taf and any other kind is its words alone;
     the next page once the list's end shows (`&cursor=`), an untitled first day carrying on the last, no call twice;
     and `end_words` under the last page. Calls that couldn't be read say so, with Try again.
-  - **Not yet:** a call's receipt sheet, a run opened, every run kept ("see all"), a request's own step card, and Ask
-    Coach from a call (they come with the Record's sheet, Needs you's step card on the taf page, and Coach mode).
+  - **A call's sheet**, as the iPad's `SourceActivityRow`: a call whose KIFF call names its taf (`actor_id`) is one button,
+    "Shows the receipt", that opens the Record's own sheet (`receiptSheet`, "A line's sheet" below) on this taf: its
+    facts, KIFF's receipt read and checked in this browser for a call that has one, Copy, and Report this payment where
+    tafs cloud offers it (the tafs and the Activity are read again once it's reported). Open the taf's chat closes it on
+    this page's Chat tab. Escape or Done closes it, and the focus goes back to the call. A call KIFF names no taf for, or
+    one that doesn't read as the Record's line, stays a plain row. The Record and the taf page share one set of the
+    sheet's actions (`receiptActions` in `app.js`).
+  - **Not yet:** a run opened, every run kept ("see all"), a request's own step card, and Ask Coach from a call (they
+    come with Needs you's step card on the taf page, and Coach mode).
 - **Card tab:** tafs cloud's words for its time zone, and in amber for a schedule kept in another; the wallet; what the
   front Card lets the taf do, as KIFF's own lines when it sent them for every Card shown, else each rule with what
   happens outside it (`card.outside_held`, `card.outside_refused`) and its limits in the shared words (held or refused
@@ -648,7 +667,7 @@ who is signed in, and its time zone with what uses it. **Back** goes to Account.
   - **An admin's download is the whole account's** (KIFF's `account.export`): other members' chats and records. A
     browser's key isn't held to the Mac's standard (any script on the page can sign with it, and a shared computer keeps
     it), so the web never signs or sends planque's `export` proof or KIFF's `kiff_signature`.
-    For an admin the row says to start it from tafs on their phone or computer (`export.download_account_elsewhere`), and
+    For an admin the row says to start it from tafs on their phone, tablet or computer (`export.download_account_elsewhere`), and
     once it's ready, Save works here. A test scans `web/src` for any code that builds either.
   - **Preparing** is read again every 5 seconds while the page shows; a refusal for the session ends it, one for the
     right says why under the row and stops reading.

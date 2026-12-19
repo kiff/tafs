@@ -1787,7 +1787,7 @@
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se ponovno.</string>
     <string name="export_device_not_saved">Ovaj uređaj (%1$s) nije mogao spremiti datoteke.</string>
     <string name="export_download_about">Vaši razgovori i bilješke, vaša odobrenja i uređaji te ono što vam vaša uloga dopušta vidjeti od tafova, Cardova i veza računa, u jednom preuzimanju.</string>
-    <string name="export_download_account_elsewhere">Preuzimanje za cijeli vaš račun pokreće se iz tafsa na telefonu ili računalu. Kad bude spremno, možete ga spremiti ovdje.</string>
+    <string name="export_download_account_elsewhere">Preuzimanje za cijeli vaš račun pokreće se iz tafsa na telefonu, tabletu ili računalu. Kad bude spremno, možete ga spremiti ovdje.</string>
     <string name="export_download_failed">Vaši podaci nisu se mogli pripremiti.</string>
     <string name="export_download_gone">Ovo se preuzimanje više ne čuva. Pokrenite novo putem Preuzmi moje podatke.</string>
     <string name="export_download_kept">Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamjenjuje.</string>

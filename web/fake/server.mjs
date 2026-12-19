@@ -6,7 +6,7 @@
 
 import http from "node:http";
 import { readFile } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash, createPublicKey, createVerify } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -112,6 +112,36 @@ export function fakeState() {
     haltSheet: { title: "Halt all", sections: [{ heading: "What it does", text: "Every taf stops at once." }, { heading: "What waits", text: "Mail that comes in is kept." }] } };
 }
 
+/**
+ * The tafs cloud routes the web may call (contracts/web-cloud-routes.json, the list tafs cloud's CORS lets its origin read),
+ * each as a pattern with its methods. A call to any other, or with another method, is refused here and fails the test that
+ * made it, so a page can't call what tafs cloud wouldn't let it read. With TAFS_WEB_ROUTES_LOG set to a folder, each route
+ * called is written there, one file per process, for scripts/routes-called.mjs: a listed route the web never calls fails too.
+ */
+const WEB_CLOUD_ROUTES = JSON.parse(readFileSync(path.join(ROOT, "contracts", "web-cloud-routes.json"), "utf8")).routes.map((r) => ({
+  route: r.path, methods: r.methods,
+  pattern: new RegExp("^" + r.path.split("/").map((seg) => (/^\{[a-z_]+\}$/.test(seg) ? "[^/]+" : seg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))).join("/") + "$"),
+}));
+const ROUTES_LOG = process.env.TAFS_WEB_ROUTES_LOG;
+const called = new Set();
+
+/** The listed route a cloud call is, or undefined; a call off the list is said loudly and fails the process's tests. */
+export function webCloudRoute(method, cloudPath) {
+  const hit = WEB_CLOUD_ROUTES.find((r) => r.pattern.test(cloudPath) && r.methods.includes(method));
+  if (!hit) {
+    console.error(`the web called ${method} ${cloudPath}, which isn't in contracts/web-cloud-routes.json`);
+    process.exitCode = 1;
+    return undefined;
+  }
+  const key = `${method} ${hit.route}`;
+  if (ROUTES_LOG && !called.has(key)) {
+    called.add(key);
+    mkdirSync(ROUTES_LOG, { recursive: true });
+    writeFileSync(path.join(ROUTES_LOG, `${process.pid}.txt`), [...called].join("\n") + "\n");
+  }
+  return hit.route;
+}
+
 const json = (res, status, body) => {
   res.writeHead(status, { "content-type": "application/json" });
   res.end(body === undefined ? "" : JSON.stringify(body));
@@ -155,6 +185,8 @@ export function handler(state) {
     const p = url.pathname;
     const raw = req.method === "GET" ? "" : await body(req);
     if (p.startsWith("/fake/")) state.calls.push(`${req.method} ${p}`);
+    // Only what tafs cloud lets the web's origin read: anything else is refused, as the browser would refuse its answer.
+    if (p.startsWith("/fake/cloud/") && !webCloudRoute(req.method, p.slice("/fake/cloud".length))) return json(res, 404, { error: "not_a_web_route" });
     if (p === "/fake/kiff/v1/auth/app/terms") return json(res, 200, { terms_version: state.terms });
     const bearer = (req.headers.authorization ?? "").replace(/^Bearer /, "");
 

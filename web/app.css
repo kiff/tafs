@@ -233,6 +233,15 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .call-main p, .call-when p { margin: 0; }
 .call-title { font-size: 15px; font-weight: 600; }
 .call-when { text-align: end; }
+/* A call that opens its sheet: the whole row is one button, its next step under it. */
+.call-row.opens { display: block; }
+.call-open { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.call-open:hover .call-title { text-decoration: underline; }
+.call-open:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
+.call-row.opens .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--amber); }
+.call-row.opens .dot.ok { background: #3ecf8e; }
+.call-row.opens .dot.no { background: var(--no); }
+.call-step { padding-inline-start: 18px; }
 .card-tab .rule { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .card-tab .rule p, .card-tab .kiff-lines p, .card-tab .unit-words p { margin: 0; }
 .card-tab .rule-label { font-weight: 600; }
