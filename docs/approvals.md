@@ -68,7 +68,7 @@ went through. This call is held again for a limit of its own: €60 is over the 
 for one call. Approve it once to let it go, or refuse it." (Android: `SecondStep`,
 `roomGiven`). A held call's reason is KIFF's `reason_text` wherever KIFF sends it. One KIFF writes on
 several lines (a per-send ask: what it sends, to whom, the subject, the message) keeps its line breaks on the card, drawn
-whole in a box, where a one-line reason is a pill (iPhone: `HeldCall.reasonLines`, from `KIFFMapping.visibleLines`, which keeps only the breaks and drops
+whole in a box, where a one-line reason is a pill (on Android, either sits in one amber band right above the answers, a purchase's too; iPhone: `HeldCall.reasonLines`, from `KIFFMapping.visibleLines`, which keeps only the breaks and drops
 direction marks and other controls as `visible` does). `reason` itself stays one line, for the notification, the watch,
 the Record and every sentence it's put in. **A held mail send KIFF names whole** (`mail` on the held call, read from the call's own arguments: cloud#407) is drawn
 as it will leave instead of the reason's lines (iPhone and Android: `HeldMailView`): To, and Cc, Bcc and From when sent; the subject on

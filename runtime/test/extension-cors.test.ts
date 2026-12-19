@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { extensionOrigin, extensionPreflight, withExtensionCORS } from "../src/cloud/extension-cors.js";
+import webRoutes from "../../contracts/web-cloud-routes.json" with { type: "json" };
+import { extensionOrigin, extensionPreflight, routePattern, withExtensionCORS } from "../src/cloud/extension-cors.js";
 import { handle, type Deps, type HTTPEvent, type HTTPResult } from "../src/cloud/handler.js";
 
 // The Chrome extension's side panel talks to Coach from its own origin with no host permission for tafs cloud, so Chrome
@@ -75,13 +76,53 @@ describe("the Chrome extension's side panel routes (extension-cors.ts)", () => {
 // origin exactly, its own routes, its bearer in a header, never `*`, never credentials.
 describe("tafs on the web's routes (extension-cors.ts)", () => {
   const WEB = "https://tafs.kiff.dev";
-  // Each route the web calls, with the methods it uses there: what it only reads is never posted to from it.
-  const WEB_ROUTES: Array<[string, string]> = [["/v1/home", "GET"], ["/v1/setup", "GET"], ["/v1/tafs/taf-1/conversation", "GET"],
-    ["/v1/tafs/taf-1/conversation/s-1", "GET"], ["/v1/tafs/taf-1/messages", "POST"], ["/v1/tafs/taf-1/steer", "POST"],
-    ["/v1/tafs/taf-1/components/c-1/answer", "POST"], ["/v1/me/ai-consent", "GET, POST"]];
+  // Each route the web calls, with the methods it uses there (contracts/web-cloud-routes.json), a sample path for each:
+  // what it only reads is never posted to from it.
+  const sample = (path: string) => path.replace(/\{([a-z_]+)\}/g, (_m, name: string) => `${name}-1`);
+  const WEB_ROUTES: Array<[string, string]> = webRoutes.routes.map((r) => [sample(r.path), r.methods.join(", ")]);
   const pre = (path: string, method: string, o = WEB): HTTPEvent => ({ rawPath: path, requestContext: { http: { method: "OPTIONS" } },
     headers: { origin: o, "access-control-request-method": method, "access-control-request-headers": "authorization,content-type" } });
   const call = (path: string, method: string, o = WEB): HTTPEvent => ({ rawPath: path, requestContext: { http: { method } }, headers: { origin: o } });
+
+  it("the list is the reviewed set: each route once, its methods its own and in order, nothing that signs, approves, archives or files", () => {
+    const paths = webRoutes.routes.map((r) => r.path);
+    expect(new Set(paths).size).toBe(paths.length);
+    for (const r of webRoutes.routes) {
+      expect(r.path, r.path).toMatch(/^\/v1(\/([a-z0-9-]+|\{[a-z_]+\}))+$/);
+      expect(r.methods.length, r.path).toBeGreaterThan(0);
+      expect(new Set(r.methods).size, r.path).toBe(r.methods.length);
+      for (const m of r.methods) expect(["GET", "POST", "PUT", "DELETE"], `${m} ${r.path}`).toContain(m);
+    }
+    // The apps' alone, never the web's: a version made live, a trial installed, a removal or a discard (each
+    // signed by the approving device), a draft's claim, archiving, files and attachments, a door's pair, and Coach's start as a
+    // POST. None is on the list in any form.
+    for (const p of paths) {
+      expect(p, p).not.toMatch(/\/(versions|install|live|claim|archive|archived|chats|files|attachments|doors|pair|drafts|discard|knobs|switch)(\/|$)/);
+    }
+    expect(paths).not.toContain("/v1/tafs/{taf}");
+    expect(webRoutes.routes.find((r) => r.path === "/v1/setup")?.methods).toEqual(["GET"]);
+    // Each write names its one method: a route the web only writes to is never read from it, and the other way.
+    const writes = Object.fromEntries(webRoutes.routes.filter((r) => r.methods.some((m) => m !== "GET")).map((r) => [r.path, r.methods.join(", ")]));
+    expect(writes).toEqual({
+      "/v1/home/coach-waiting/set-aside": "POST", "/v1/home/coach-waiting/{session}/set-aside": "POST",
+      "/v1/halt": "GET, POST", "/v1/me/ai-consent": "GET, POST, DELETE", "/v1/me/ai-consent/upgrade-seen": "POST",
+      "/v1/me/data-export": "GET, POST", "/v1/needs-you/sign-in/{grant}/{site}/later": "POST", "/v1/record/{id}/report": "POST",
+      "/v1/tafs/{taf}/messages": "POST", "/v1/tafs/{taf}/steer": "POST", "/v1/tafs/{taf}/components/{component}/answer": "POST",
+      "/v1/tafs/{taf}/halt": "GET, POST", "/v1/tafs/{taf}/held-sign-in/skip": "POST", "/v1/tafs/{taf}/promise": "PUT",
+      "/v1/tafs/{taf}/requests/{request}/deliveries/{delivery}/send": "POST", "/v1/tafs/{taf}/run": "POST", "/v1/tafs/{taf}/trial/messages": "POST",
+    });
+  });
+
+  it("a {name} is one path segment, never more and never none", () => {
+    const r = routePattern("/v1/tafs/{taf}/runs/{session}");
+    expect(r.test("/v1/tafs/t-1/runs/s-1")).toBe(true);
+    for (const p of ["/v1/tafs/t-1/runs/s-1/x", "/v1/tafs/t-1/runs/", "/v1/tafs//runs/s-1", "/v1/tafs/a/b/runs/s-1", "/x/v1/tafs/t-1/runs/s-1", "/v1/tafs/t-1/runs/s-1/"]) {
+      expect(r.test(p), p).toBe(false);
+    }
+    // The rest is as written: a dot or a dash in it is that character, not a pattern.
+    expect(routePattern("/v1/me/ai-consent").test("/v1/me/ai-consent")).toBe(true);
+    expect(routePattern("/v1/a.b").test("/v1/aXb")).toBe(false);
+  });
 
   it("answer its preflight from its one address, for each route's own methods: 204, its bearer, JSON, its zone and app headers, no credentials", () => {
     for (const [path, methods] of WEB_ROUTES) {
@@ -96,6 +137,7 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
         });
         const r = withExtensionCORS(call(path, m), answer());
         expect(r.headers["access-control-allow-origin"], `${m} ${path}`).toBe(WEB);
+        expect(r.headers.vary, `${m} ${path}`).toBe("Origin");
         expect(r.headers["access-control-allow-credentials"], `${m} ${path}`).toBeUndefined();
       }
     }
@@ -111,22 +153,33 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
     expect(extensionPreflight(pre("/v1/setup", "POST"))).toBeUndefined();
   });
 
-  it("never for another address, nor on a route it doesn't call, nor under one it does, and it isn't the extension", () => {
-    for (const o of ["https://tafs.kiff.dev.evil.example", "http://tafs.kiff.dev", "https://tafs.kiff.dev:8443", "https://x.tafs.kiff.dev", "https://kiff.dev", "null", ""]) {
-      expect(extensionPreflight(pre("/v1/home", "GET", o)), o).toBeUndefined();
-      expect(withExtensionCORS(call("/v1/home", "GET", o), answer()).headers["access-control-allow-origin"], o).toBeUndefined();
+  it("never for another address, on any of its routes: a look-alike, http, a port, a subdomain, the parent, null, none", () => {
+    for (const o of ["https://tafs.kiff.dev.evil.test", "https://tafs.kiff.dev.evil.example", "http://tafs.kiff.dev", "https://tafs.kiff.dev:8443",
+      "https://x.tafs.kiff.dev", "https://kiff.dev", "https://TAFS.KIFF.DEV", "https://tafs.kiff.dev/", "null", "", "*"]) {
+      for (const [path, methods] of WEB_ROUTES) {
+        const m = methods.split(", ")[0]!;
+        expect(extensionPreflight(pre(path, m, o)), `${o} ${m} ${path}`).toBeUndefined();
+        expect(withExtensionCORS(call(path, m, o), answer()).headers["access-control-allow-origin"], `${o} ${m} ${path}`).toBeUndefined();
+      }
     }
-    // Nor a route the web doesn't call yet (the batch that first calls it adds it), nor a route under Home's or another of
-    // its own: Home's set-aside and discard are the apps' (each pattern is anchored at both ends).
-    for (const path of ["/v1/recipes", "/v1/usage/balance", "/v1/halt", "/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments",
-      "/v1/tafs/taf-1/chats/s-1/archive", "/v1/connect/grants/g/check", "/v1/me/ai-consent/x", "/v1/home/coach-waiting/c-1/set-aside",
-      "/v1/home/setting-up/t-1/discard", "/v1/home/", "/x/v1/home", "/v1/setup/claim", "/v1/tafs/taf-1/steer/x"]) {
-      for (const m of ["GET", "POST"]) {
+  });
+
+  it("never on a route it doesn't call, nor under one it does, and it isn't the extension", () => {
+    // Nor a route the web doesn't call (the change that first calls it adds it), nor a route under one of its own: Home's
+    // discard and a taf's archive are the apps' (each pattern is anchored at both ends).
+    for (const path of ["/v1/tafs", "/v1/tafs/taf-1", "/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/versions/3/live",
+      "/v1/tafs/taf-1/trial/install", "/v1/tafs/taf-1/chats/s-1/archive", "/v1/connect/grants/g/check", "/v1/me/ai-consent/x", "/v1/home/coach-waiting",
+      "/v1/home/setting-up/t-1/discard", "/v1/home/", "/x/v1/home", "/v1/setup/claim", "/v1/tafs/taf-1/steer/x", "/v1/files", "/v1/logos/abc",
+      "/v1/me/data-export/x", "/v1/record/r-1/report/x", "/v1/halt/x"]) {
+      for (const m of ["GET", "POST", "PUT", "DELETE"]) {
         expect(extensionPreflight(pre(path, m)), `${m} ${path}`).toBeUndefined();
         expect(withExtensionCORS(call(path, m), answer()).headers["access-control-allow-origin"], `${m} ${path}`).toBeUndefined();
       }
     }
     // The language rule for a request from the extension (its browser's language says nothing) isn't the web's.
     expect(extensionOrigin(ev("GET", "/v1/setup", WEB))).toBeUndefined();
+    // And the extension's own routes are as they were: the web's list adds nothing to its origin.
+    expect(extensionPreflight(ev("OPTIONS", "/v1/home", EXT))).toBeUndefined();
+    expect(extensionPreflight(ev("OPTIONS", "/v1/halt", EXT))).toBeUndefined();
   });
 });

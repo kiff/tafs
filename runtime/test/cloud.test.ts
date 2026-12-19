@@ -14399,3 +14399,55 @@ describe("Coach's improve builds on the newest version", () => {
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
   });
 });
+
+// tafs on the web (its CORS list, contracts/web-cloud-routes.json) gains no authority: CORS only lets its origin read the
+// answers. Each write it may send is checked behind the bearer as it is for the apps: a reader's session can't halt, run,
+// promise, skip, send again or report; a view-only device's (the web's, an iPad's) does what its role lets, as the iPad does,
+// and nothing that's signed; the data export stays a person's own session's, never stored.
+describe("tafs on the web's writes: the same checks as the apps', its origin read and nothing more", () => {
+  const WEB = "https://tafs.kiff.dev";
+  const send = async (w: World, method: string, path: string, token: string, body: unknown = {}) => {
+    const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, origin: WEB },
+      body: JSON.stringify(body) }, depsOf(w));
+    return { status: r.statusCode, headers: r.headers, body: typeof r.body === "string" ? r.body : "" };
+  };
+
+  it("a reader's session, from the web, changes nothing: each write it may send is refused (403) by the role, its origin still read", async () => {
+    const w = world();
+    const writes: Array<[string, string, unknown]> = [
+      ["POST", "/v1/halt", {}], ["POST", `/v1/tafs/${RAE}/halt`, {}], ["PUT", `/v1/tafs/${RAE}/promise`, { hours: 4 }],
+      ["POST", `/v1/tafs/${RAE}/run`, {}], ["POST", `/v1/tafs/${RAE}/held-sign-in/skip`, {}], ["POST", "/v1/record/01KTRACE/report", {}],
+      ["POST", `/v1/tafs/${RAE}/requests/run-1/deliveries/door_reply/send`, {}],
+    ];
+    const before = JSON.stringify([...w.tafs.held.entries()]);
+    for (const [method, path, body] of writes) {
+      const r = await send(w, method, path, "viewer", body);
+      expect(r.status, `${method} ${path}`).toBe(403);
+      expect(r.headers["access-control-allow-origin"], `${method} ${path}`).toBe(WEB);
+      expect(r.headers["access-control-allow-credentials"], `${method} ${path}`).toBeUndefined();
+    }
+    expect(JSON.stringify([...w.tafs.held.entries()])).toBe(before);
+    expect(w.agents.calls.filter((c) => /^(halt|startRun|runByKey) /.test(c))).toEqual([]);
+  });
+
+  it("a view-only device's session, from the web, sets a promise as the iPad does, and a version made live without the phone is refused", async () => {
+    const w = world();
+    const ok = await send(w, "PUT", `/v1/tafs/${RAE}/promise`, "ana_view", { hours: 4 });
+    expect(ok.status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.respondWithin).toBe(4);
+    // Not on the web's list, and refused anyway behind it: the approving device signs a version made live.
+    const live = await send(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, "ana_view");
+    expect(live.status).toBeGreaterThanOrEqual(400);
+    expect(live.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+
+  it("the data export, from the web: a person's own session only, and its answer is never stored", async () => {
+    const w = world();
+    const r = await send(w, "GET", "/v1/me/data-export", "ana_view");
+    expect(r.headers["cache-control"]).toBe("no-store");
+    expect(r.headers["access-control-allow-origin"]).toBe(WEB);
+    const key = await send(w, "POST", "/v1/me/data-export", "key_rae");
+    expect(key.headers["cache-control"]).toBe("no-store");
+    expect([403, 404]).toContain(key.status);
+  });
+});
