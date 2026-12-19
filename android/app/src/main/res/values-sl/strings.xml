@@ -1847,6 +1847,7 @@
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se znova.</string>
     <string name="export_device_not_saved">Ta %1$s ni mogel shraniti datotek.</string>
     <string name="export_download_about">Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
+    <string name="export_download_account_elsewhere">Prenos za vaš celoten račun se zažene v tafs v telefonu ali na Macu. Ko bo pripravljen, ga lahko shranite tukaj.</string>
     <string name="export_download_failed">Vaših podatkov ni bilo mogoče pripraviti.</string>
     <string name="export_download_gone">Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke.</string>
     <string name="export_download_kept">Prenos se hrani 24 ur. Nov prenos ga nadomesti.</string>

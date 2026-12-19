@@ -70,7 +70,7 @@ test("a sealed fill isn't refused from here: its answer signs a browser block th
 import { asksOnce } from "../src/held.js";
 
 test("Approve once is offered only where the Mac and Android offer it: each case that leaves it out fails closed", () => {
-  const base = { id: "a", created_at: "2026-12-18T07:00:00Z", accounting_version: 3, action: "refund", summary: "Refund", details: ["x"] };
+  const base = { id: "a", created_at: "2026-12-18T07:00:00Z", accounting_version: 3, action: "refund", summary: "Refund", details: ["x"], reason_text: "Over €500 a call" };
   assert.equal(asksOnce(base), true);
   for (const [why, extra] of [
     ["KIFF says no", { can_approve_once: false }],
@@ -96,4 +96,55 @@ test("Approve once is offered only where the Mac and Android offer it: each case
   assert.equal(readHolds({ exceptions: [base] }).holds[0].approveOnce, false);
   assert.equal(readHolds({ exceptions: [{ ...base, askable: false, askable_reason: "expired" }] }).holds[0].approveOnce, false);
   assert.equal(readHolds({ exceptions: [{ ...base, askable: "true" }] }).holds[0].approveOnce, false);
+  // Approved only as it's shown: with no reason of KIFF's that draws, Refuse only.
+  assert.equal(readHolds({ exceptions: [{ ...base, askable: true, reason_text: undefined }] }).holds[0].approveOnce, false);
+});
+
+import { readFileSync } from "node:fs";
+import { shown } from "../src/held.js";
+import { outcomeLine } from "../src/sidebar.js";
+import { makeWords, loadTable } from "../src/words.js";
+
+const englishWords = async () => {
+  const fsFetch = async (url) => {
+    try { const text = readFileSync(new URL(url)); return { ok: true, json: async () => JSON.parse(text) }; } catch { return { ok: false }; }
+  };
+  return makeWords(await loadTable(fsFetch, new URL("../../app/strings", import.meta.url).href, "en"), "en");
+};
+
+// The shared held-shown table (tafs vectors/held-shown.json, E1 table B), read by every app. KIFF serves `askable` and an
+// accounting version on every held call the web reads; the row's own fields decide the rest.
+test("every row of the shared held-shown table draws as it says, as the apps draw it", async () => {
+  const table = JSON.parse(readFileSync(new URL("../../vectors/held-shown.json", import.meta.url)));
+  assert.ok(table.rows.length >= 13, "the table holds every row");
+  const w = await englishWords();
+  for (const row of table.rows) {
+    const { holds, unread } = readHolds({ exceptions: [{ askable: true, accounting_version: 1, ...row.hold }] });
+    assert.equal(unread, 0, `${row.id}: the hold reads`);
+    const hold = holds[0], expect = row.expect;
+    if (expect.reason !== undefined) {
+      assert.equal(hold.reason, expect.reason, `${row.id}: one line`);
+      assert.equal(hold.reasonLines, expect.reason_lines ?? expect.reason, `${row.id}: the card`);
+    }
+    if (expect.outcome !== undefined) {
+      assert.equal(shown(row.hold.reason_text), undefined, `${row.id}: no reason of KIFF's read`);
+      assert.equal(hold.reason, undefined, `${row.id}: no reason drawn`);
+      assert.equal(hold.outcome ?? "", expect.outcome, `${row.id}: outcome`);
+      assert.ok(outcomeLine(hold.outcome, w), `${row.id}: drawn in the shared words`);
+    }
+    assert.equal(hold.approveOnce, expect.approve_once, `${row.id}: approve once`);
+  }
+});
+
+// The rows the table takes next, as the Linux and Windows readers carry them: U+2028 and U+2029 break the card, and words
+// made only of characters that draw nothing are no words. One inside real words is drawn as sent.
+test("line separators break the card, and words that draw nothing are no reason", () => {
+  const hold = (why) => readHolds({ exceptions: [{ id: "h", created_at: "2026-10-30T22:50:00Z", askable: true, accounting_version: 1, can_approve_once: true, action: "taf_results", breaches: [{ outcome: "limit_reached" }], reason_text: why }] }).holds[0];
+  const b1g = hold("Sends to:\u2028shop A\u2029shop B");
+  assert.deepEqual([b1g.reason, b1g.reasonLines, b1g.approveOnce], ["Sends to: shop A shop B", "Sends to:\nshop A\nshop B", true]);
+  for (const why of ["\u200B", "\u2060 \uFEFF", "\u200E\u200B\u0007  \uFEFF", "\u00AD\u180E\u200C\u200D \u2061\u2064\u206A\u206F\u{E0000}\u{E007F}"]) {
+    const h = hold(why);
+    assert.deepEqual([h.reason, h.outcome, h.approveOnce], [undefined, "limit_reached", false], JSON.stringify(why));
+  }
+  for (const why of ["Over\u200Bthe limit", "Soft\u00ADware"]) assert.deepEqual([hold(why).reason, hold(why).approveOnce], [why, true]);
 });

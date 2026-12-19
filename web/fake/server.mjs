@@ -6,12 +6,13 @@
 
 import http from "node:http";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { createHash, createPublicKey, createVerify } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const SERVED = ["web/", "chrome/src/", "app/strings/", "contracts/"];
+const SERVED = ["web/", "chrome/src/", "app/strings/", "contracts/", "vectors/currency-digits.json"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml" };
 
 /** KIFF's held calls for the fake: a refund over its Card, a purchase, and one that doesn't read. */
@@ -24,8 +25,91 @@ export function defaultHolds() {
   ];
 }
 
+/**
+ * A taf's work (`GET /v1/tafs/{id}/work`) in tafs cloud's shape (runtime/src/cloud/work.ts; it has no contract file): a run
+ * that needs the person, a skipped firing, and a run whose door reply wasn't sent, with the oldest case past its promise.
+ */
+export function defaultWork() {
+  return {
+    time_zone: "Europe/Paris",
+    summary: { status: "idle", line: "Next run Thu 19:00", needs_you: 1 },
+    requests: [
+      { id: "run-2", at: "2026-11-01T11:00:00.000Z", state: "needs_you", line: "Waiting for you: a refund of €640", deliveries: [], credits: { credits: 3, counted: true, words: "Used 3 credits" } },
+      { id: "run-1", at: "2026-11-01T09:00:00.000Z", state: "done", line: "Answered 2 cases", deliveries: [{ place: "door_reply", state: "not_sent", line: "The reply wasn't sent after 3 tries", send_again: true }] },
+    ],
+    skipped: [{ due: "2026-11-01T10:00:00.000Z", why: "busy", words: "10:00 was skipped: the last run was still working" }],
+    oldest_waiting: { words: "Oldest case waiting 5 h", late: true },
+    promise: { hours: 4 },
+  };
+}
+
+/** The runs it kept (`GET /v1/tafs/{id}/work/runs`), as work.ts's `runsPage` writes a first page. */
+export function defaultKept() {
+  return { requests: [{ id: "run-1", at: "2026-11-01T09:00:00.000Z", state: "done", line: "Answered 2 cases", deliveries: [{ place: "door_reply", state: "sent", line: "Replied in Slack" }], credits: { words: "Used 2 credits" } }],
+    title: "Its runs", more_title: "See all runs", end_words: "That's every run it kept" };
+}
+
+/** The period's credits, as tafs cloud's `CreditsView` writes them: this period and the last. */
+export function defaultCredits() {
+  return {
+    current: { period: { start: "2026-12-01", end: "2026-12-31", current: true }, credits: 412, runs: 58, words: "412 credits used this period",
+      tafs: [{ taf: "taf-aaaa0000000000000000", credits: 400, runs: 50, words: "Rae · 400 credits · 50 runs", pace: "At this pace, about 640 this month" }, { taf: null, credits: 12, runs: 8, words: "Removed tafs · 12 credits" }, { words: "" }],
+      coach: { credits: 30, runs: 3, words: "Coach, past what's included · 30 credits" },
+      not_counted: { runs: 19, words: "19 runs weren't counted", lines: [{ why: "coach_included", runs: 16, words: "Coach, included · 16 runs" }, { why: "failed", runs: 3, words: "Failed runs · 3 runs" }, { why: "x" }] },
+      note: "Credits are counted when a run ends." },
+    previous: { period: { start: "2026-11-01", end: "2026-11-30", current: false }, credits: 950, runs: 120, words: "950 credits used last period",
+      tafs: [{ taf: "taf-aaaa0000000000000000", credits: 950, runs: 120, words: "Rae · 950 credits · 120 runs" }], coach: null,
+      not_counted: { runs: 0, words: "", lines: [] }, note: "" },
+  };
+}
+
 export function fakeState() {
-  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined };
+  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined,
+    // The sidebar's reads: KIFF's access by agent, the gallery (the iPad's sample), and the balance (no plan line unless a test sets one).
+    access: { agents: { rae: { use: true, oversee: true, manage: true } } }, gallery: "ios/Tafs/Samples/gallery.json",
+    balance: { balance: { state: "ok", meter_pct: 41, words: "588 credits left", detail: "Solo · 1,000 credits a month, renews 1 January", warning: null, raise: null,
+      buy: { solo: false, packs: true, tiers: false, first_month: null, coach: "Coach is included." }, credits_panel: true }, plan_line: "Solo", plan_tone: "ok", home_line: null },
+    // The Overview's reads: each taf's runs and its report from tafs cloud's contracts; KIFF's people, groups and grants.
+    runs: "taf-runs.json", report: "taf-run-report.json",
+    // `GET /v1/recipes`: tafs cloud's contract for Home's part, with the jobs and categories of the iPad's gallery sample
+    // (the contract leaves the recipes out); a test may change it with `editRecipes`.
+    editRecipes: undefined,
+    groups: [{ id: "g_everyone", name: "Everyone", everyone: true, members: [{ subject: "sub_fake", role: "manager" }, { subject: "sub_ana", role: "member" }], agents: ["rae"] }, { id: "g_support", name: "Support", members: [{ subject: "sub_ana", role: "member" }, { subject: "sub_bo", role: "member" }], agents: ["rae"] }],
+    members: [{ subject: "sub_fake", role: "owner", status: "active", email: "you@example.com", you: true }, { subject: "sub_ana", role: "member", status: "active", email: "ana@example.com" }, { subject: "sub_bo", role: "member", status: "active" }],
+    grants: { rae: [{ group: "g_support" }, { subject: "sub_ana" }] },
+    // A taf's Activity tab: the Activity from tafs cloud's contract (a test may set `activity` to its own pages by cursor,
+    // or to null for one that fails), its work and the runs it kept (null fails), and Run now's answer.
+    activity: undefined, work: defaultWork(), kept: defaultKept(), runNow: { status: 200, body: { session: "s_run" } },
+    // Halts, as tafs cloud's `/v1/halt` and `/v1/tafs/{id}/halt` serve them, the account's under "": running until halted.
+    // A halt is Halting at its POST and Halted at the next read; `haltRefused` answers a POST with its status and body.
+    // `haltSheet` is Halt all's ⓘ sheet, served beside the account's halt.
+    halts: {}, haltRefused: undefined, haltHeldLine: "2 messages wait: they run as soon as you resume, oldest first.",
+    // A taf's open trial (`GET /v1/tafs/{id}/trial`, null for none) and its own chat; a message to it is kept in `sent`.
+    trial: null, trialMessages: [],
+    // KIFF's capabilities for the session (`/v1/me`), none sent unless a test sets them.
+    meCapabilities: undefined, meAccount: "Fake Shop", meZone: "Europe/Paris",
+    // Download my data (`/v1/me/data-export`, contracts/data-export.json): its state; `dataExportOff` answers 404; a start
+    // is `preparing` for `dataExportReads` reads, then ready; `dataExportFail` refuses each start with that status.
+    dataExport: { status: "none" }, dataExportOff: false, dataExportReads: 1, dataExportFail: undefined,
+    // planque's list of the account's connections (`GET /v1/accounts/{tenant}/grants`), as planque answers it.
+    planqueGrants: [],
+    // KIFF's drafts of Cards by id, as `GET /v1/me/agent-drafts/{id}` answers them; one not here is 404.
+    drafts: {},
+    // The Record (`GET /v1/record`), as tafs cloud answers it: `record` holds every call, newest first; a page is
+    // `recordPage` calls; `recordFail` answers each read with that status; `recordChanged` refuses the next cursor (409);
+    // `recordSlowFor` answers that search late, after a newer one.
+    record: defaultRecord(), recordPage: 20, recordFail: undefined, recordChanged: false, recordSlowFor: undefined,
+    // Export receipts: how many calls have no receipt yet, and a status that refuses the export.
+    exportMissing: 1, exportFail: undefined,
+    // Plan & usage: the period's credits by period, a status refusing them, and KIFF's usage (who bills the plan).
+    credits: defaultCredits(), creditsFail: undefined, kiffUsage: { plan: "solo", billing: { source: "apple" }, requests: [] },
+    // The Calendar: the account's zone its days are in, a status that refuses each read, and a halted account.
+    calendarZone: "Europe/Paris", calendarFail: undefined, calendarHalted: false,
+    // KIFF's receipts by trace, as the bytes it answers (`GET /v1/receipts/{trace}`): the shared signed test receipt,
+    // checked against the fake's test signer; `receiptFail` answers each with that status. A taf's calls (`tafCalls`, by
+    // taf id) name the lines; `reportFail` answers Report this payment with that status.
+    receipts: { "01KTRACE": SIGNED_RECEIPT }, receiptFail: undefined, tafCalls: {}, reportFail: undefined,
+    haltSheet: { title: "Halt all", sections: [{ heading: "What it does", text: "Every taf stops at once." }, { heading: "What waits", text: "Mail that comes in is kept." }] } };
 }
 
 const json = (res, status, body) => {
@@ -45,6 +129,12 @@ async function startChat(id) {
   return {
     messages: [{ id: "m1", at: "2026-12-18T04:00:00.000Z", from: "taf", kind: "message", text: "I found **2 refunds** to check.", session: "s1" }],
     components: [{ run: "run1", session: "s1", component: { type: "ask_owner", id: "q1", title: "Which first?", text: "Pick the refund to look at first.", options: [{ label: "The oldest", value: "oldest" }, { label: "The largest", value: "largest" }] } }],
+    // KIFF's held calls where the taf made them: the refund Needs you lists, and one answered since, which it no longer lists.
+    items: [
+      { type: "message", message: { id: "m1" } },
+      { type: "held", held: { at: "2026-12-18T03:59:00.000Z", session: "s1", run: "run1", exception: "exc_answered_0" } },
+      { type: "held", held: { at: "2026-12-18T04:00:30.000Z", session: "s1", run: "run1", exception: "exc_refund_1" } },
+    ],
     working: null,
   };
 }
@@ -182,7 +272,58 @@ export function handler(state) {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
-      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web" });
+      // KIFF's own fields (cloud api/internal/handlers/me.go): the account's slug and name, the zone, and the role.
+      return json(res, 200, { subject: "sub_fake", tenant_id: s.tenant, tenant_slug: "fake-shop", tenant_display_name: state.meAccount, time_zone: state.meZone,
+        member_role: "owner", approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com", ...(state.meCapabilities ? { capabilities: state.meCapabilities } : {}) });
+    }
+    // A draft of Cards (`GET /v1/me/agent-drafts/{id}`), signed by the device key as every KIFF read.
+    const draft = /^\/fake\/kiff\/v1\/me\/agent-drafts\/([^/]+)$/.exec(p);
+    if (draft && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const id = decodeURIComponent(draft[1]);
+      state.sent.push({ route: "kiff/draft", id });
+      return state.drafts[id] ? json(res, 200, state.drafts[id]) : json(res, 404, { error: "not_found" });
+    }
+    // KIFF's usage (`GET /v1/me/usage`), signed by the device key as every KIFF read: who bills the plan (`kiffUsage`).
+    if (p === "/fake/kiff/v1/me/usage" && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, "/v1/me/usage", raw)) return json(res, 401, { error: "bad_signature" });
+      state.sent.push({ route: "kiff/usage" });
+      return state.kiffUsage ? json(res, 200, state.kiffUsage) : json(res, 503, { error: "unavailable" });
+    }
+    if (p === "/fake/kiff/v1/me/access" && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, "/v1/me/access", raw)) return json(res, 401, { error: "bad_signature" });
+      return state.access ? json(res, 200, state.access) : json(res, 404, { error: "not_found" });
+    }
+    // KIFF's people and a taf's grants, each read signed.
+    const people = { "/fake/kiff/v1/groups": () => ({ groups: state.groups }), "/fake/kiff/v1/tenant/members": () => ({ members: state.members }) };
+    const grantsOf = /^\/fake\/kiff\/v1\/agents\/([^/]+)\/grants$/.exec(p);
+    if ((people[p] || grantsOf) && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      if (people[p]) return json(res, 200, people[p]());
+      const grants = state.grants?.[decodeURIComponent(grantsOf[1])];
+      return grants ? json(res, 200, { grants }) : json(res, 404, { error: "not_found" });
+    }
+    // One receipt, as KIFF wrote it: its bytes, never re-encoded.
+    const receipt = /^\/fake\/kiff\/v1\/receipts\/([^/]+)$/.exec(p);
+    if (receipt && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      const trace = decodeURIComponent(receipt[1]);
+      state.sent.push({ route: "kiff/receipt", trace });
+      if (state.receiptFail) return json(res, state.receiptFail, { error: "unavailable" });
+      const bytes = state.receipts[trace];
+      if (bytes === undefined) return json(res, 404, { error: "not_found" });
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(bytes);
     }
     if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
       const s = state.sessions.get(bearer);
@@ -232,6 +373,21 @@ export function handler(state) {
       }
       const view = state.planqueOffOrigin ? "https://evil.example/view" : `${base}/view/${hand ?? grant}`;
       return json(res, 200, { view, words: "Sign in on the page that opens." });
+    }
+    // planque's list of the account's connections, read by Coach's chat: signed as planque checks a device's read (`d=`
+    // KIFF's id for this browser), with no session token. `state.planqueGrants` is its list; `state.planqueGrantsFail` a refusal.
+    const pqGrants = /^\/fake\/planque(\/v1\/accounts\/([^/]+)\/grants)$/.exec(p);
+    if (pqGrants && req.method === "GET") {
+      const [, uri, tenant] = pqGrants;
+      const m = /^t=([^,]+),v1=([^,]+),d=(.+)$/.exec(req.headers["planque-device-signature"] ?? "");
+      if (!m || m[3] !== "dev_fake_web") return json(res, 401, { error: "unsigned", code: "unsigned" });
+      const message = ["planque.request.v1", `http://${req.headers.host}/fake/planque`, decodeURIComponent(tenant), "GET", uri, createHash("sha256").update("").digest("hex"), m[1]].join("\n");
+      const signer = [...state.sessions.values()].find((x) => x.tenant === decodeURIComponent(tenant)
+        && createVerify("SHA256").update(message).verify(createPublicKey({ key: Buffer.from(x.pub, "base64url"), format: "der", type: "spki" }), Buffer.from(m[2], "base64")));
+      if (!signer) return json(res, 401, { error: "bad signature", code: "bad_signature" });
+      state.sent.push({ route: "planque/grants", zone: req.headers["x-time-zone"] ?? null, authorization: req.headers.authorization ?? null, cookie: req.headers.cookie ?? null });
+      if (state.planqueGrantsFail) return json(res, state.planqueGrantsFail, { error: "refused" });
+      return json(res, 200, { grants: state.planqueGrants ?? [] });
     }
     if (/^\/fake\/planque\/view\/[^/]+$/.test(p)) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end("<!doctype html><title>planque view</title><p>planque's live view</p>");
@@ -296,6 +452,57 @@ export function handler(state) {
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+    // The gallery and the balance the sidebar reads; a test that sets either to null gets a tafs cloud without it (404).
+    if (p === "/fake/cloud/v1/recipes/gallery" && req.method === "GET") {
+      if (!state.gallery) return json(res, 404, { error: "not_found" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, state.gallery), "utf8")));
+    }
+    // A taf's runs, then a run's report, from tafs cloud's contracts; a test sets `state.runs` to null for runs that don't read.
+    const runsOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/runs(?:\/([^/]+))?$/.exec(p);
+    if (runsOf && req.method === "GET") {
+      const file = runsOf[2] ? state.report : state.runs;
+      if (!file) return json(res, 500, { error: "internal" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
+    if (p === "/fake/cloud/v1/recipes" && req.method === "GET") {
+      const home = JSON.parse(await readFile(path.join(ROOT, "contracts", "recipes-home.json"), "utf8")).answer;
+      const gallery = JSON.parse(await readFile(path.join(ROOT, "ios/Tafs/Samples/gallery.json"), "utf8"));
+      const answer = { ...home, categories: gallery.categories, recipes: gallery.recipes };
+      return json(res, 200, state.editRecipes ? state.editRecipes(answer) : answer);
+    }
+    // The period's credits, tafs cloud's shape (`GET /v1/usage/credits`, `?period=previous`): `credits` by period, a
+    // status in `creditsFail` refusing each read.
+    if (p === "/fake/cloud/v1/usage/credits" && req.method === "GET") {
+      const period = url.searchParams.get("period") === "previous" ? "previous" : "current";
+      state.sent.push({ route: "usage/credits", period });
+      if (state.creditsFail) return json(res, state.creditsFail, { error: "unavailable", words: "Credits are being counted. Try again in a minute." });
+      return json(res, 200, state.credits[period]);
+    }
+    // Download my data: tafs cloud's answer, with a start's planque proof checked as planque checks a device's read.
+    if (p === "/fake/cloud/v1/me/data-export") {
+      if (state.dataExportOff) return json(res, 404, { error: "data_export_off" });
+      if (req.method === "POST") {
+        const sent = JSON.parse(raw || "{}");
+        const tenant = [...state.sessions.values()][0]?.tenant ?? "";
+        const uri = `/v1/accounts/${encodeURIComponent(tenant)}/export/mine`;
+        const m = /^t=([^,]+),v1=([^,]+),d=(.+)$/.exec(sent.planque_signatures?.mine ?? "");
+        const message = m && ["planque.request.v1", `http://${req.headers.host}/fake/planque`, tenant, "GET", uri, createHash("sha256").update("").digest("hex"), m[1]].join("\n");
+        const mine = Boolean(m && m[3] === "dev_fake_web" && [...state.sessions.values()].some((x) =>
+          createVerify("SHA256").update(message).verify(createPublicKey({ key: Buffer.from(x.pub, "base64url"), format: "der", type: "spki" }), Buffer.from(m[2], "base64"))));
+        state.sent.push({ route: "data-export/start", keys: Object.keys(sent).sort(), proofs: Object.keys(sent.planque_signatures ?? {}).sort(), mine });
+        if (state.dataExportFail) return json(res, state.dataExportFail, { error: "refused" });
+        state.dataExport = { status: "preparing", at: "2026-12-19T15:00:00.000Z", reads: state.dataExportReads };
+        return json(res, 200, { status: "preparing", at: state.dataExport.at });
+      }
+      const d = state.dataExport;
+      if (d.status === "preparing" && --d.reads < 0) state.dataExport = { status: "ready", at: d.at, size: 48213504, url: "https://downloads.example/exp_1", expires: "2026-12-19T15:01:00.000Z" };
+      const { reads, ...answer } = state.dataExport;
+      state.sent.push({ route: "data-export/read", status: answer.status });
+      return json(res, 200, answer);
+    }
+    if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
+      return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });
+    }
     // Setup: Coach, or with `state.noCoach` the first start tafs cloud builds for an account with none, from its contract.
     if (p === "/fake/cloud/v1/setup") {
       if (!state.noCoach) return json(res, 200, { setup: { id: "coach-1" } });
@@ -364,6 +571,160 @@ export function handler(state) {
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
     }
+    // One case: every call about the same thing, oldest first, and the latest step that didn't go through; none is 404.
+    const rc = /^\/fake\/cloud\/v1\/record\/cases\/([^/]+)$/.exec(p);
+    if (rc && req.method === "GET") {
+      const about = decodeURIComponent(rc[1]);
+      state.sent.push({ route: "record/case", about });
+      if (state.recordFail) return json(res, state.recordFail, { error: "unavailable" });
+      const steps = state.record.filter((e) => e.about?.toLowerCase() === about.toLowerCase()).reverse();
+      if (!steps.length) return json(res, 404, { error: "not found", words: "No call of yours is about that." });
+      const bad = [...steps].reverse().find((e) => e.kind === "not_done" || e.kind === "refused");
+      return json(res, 200, { about: steps.at(-1).about, steps, ...(bad ? { failed: { id: bad.id, words: `${bad.title} didn't go through: ${bad.detail}` } } : {}) });
+    }
+    // The Calendar, tafs cloud's shape (`GET /v1/calendar?from=&to=`): every occurrence still to come in the range, each
+    // with its day, time and minute in the account's zone (`calendarZone`). Rae runs every day at 09:00; on the day after
+    // tomorrow a dense check is folded into one event ×108 at 06:30; a taf this person doesn't list (Bo) follows up at
+    // 19:30 tomorrow. `calendarFail` answers with that status; `calendarHalted` serves the halted line.
+    if (p === "/fake/cloud/v1/calendar" && req.method === "GET") {
+      const from = url.searchParams.get("from") ?? "", to = url.searchParams.get("to") ?? "";
+      state.sent.push({ route: "calendar", from, to });
+      if (state.calendarFail) return json(res, state.calendarFail, { error: "unavailable" });
+      const zone = state.calendarZone;
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      const plus = (n) => new Date(Date.parse(today + "T12:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+      const ev = (taf, name, color, kind, day, time, words, count) => ({ taf, name, color, kind, at: `${day}T${time}:00Z`, day, time, minute: Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), words, ...(count ? { count } : {}) });
+      const events = [];
+      if (state.calendarHalted) return json(res, 200, { time_zone: zone, events: [], words: "Halted: nothing runs until it's resumed", more: false, halted: true });
+      for (let d = from; d && d <= to; d = new Date(Date.parse(d + "T12:00:00Z") + 86_400_000).toISOString().slice(0, 10)) {
+        if (d < today) continue;
+        events.push(ev("taf-aaaa0000000000000000", "Rae", 0, "schedule", d, "09:00", "Every day at 09:00"));
+        if (d === plus(2)) events.push(ev("taf-aaaa0000000000000000", "Rae", 0, "schedule", d, "06:30", "Every 5 minutes", 108));
+        if (d === plus(1)) events.push(ev("taf-bbbb0000000000000000", "Bo", 1, "follow_up", d, "19:30", "A follow-up it set"));
+      }
+      events.push({ taf: "broken" });
+      return json(res, 200, { time_zone: zone, events, words: `${events.length - 1} to come`, more: false, halted: false });
+    }
+    // Export receipts, tafs cloud's shape: the range it covers, KIFF's receipts as issued, their CSV, and how many calls
+    // have none yet. At most 92 days; `exportFail` answers with that status and a refusal's words.
+    if (p === "/fake/cloud/v1/record/receipts" && req.method === "GET") {
+      const from = url.searchParams.get("from") ?? "", to = url.searchParams.get("to") ?? "";
+      state.sent.push({ route: "record/receipts", from, to, signed: Boolean(req.headers["kiff-device-signature"] || req.headers["planque-device-signature"]) });
+      if (state.exportFail) return json(res, state.exportFail, { error: "forbidden", words: "Only someone who sees every taf's Record can export its receipts." });
+      const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+      if (!(days >= 1 && days <= 92)) return json(res, 400, { error: "a range is 1 to 92 days" });
+      const receipts = state.record.filter((e) => e.call?.receipt?.status === "signed").map((e) => ({ trace_id: e.call.receipt.trace_id, at: e.at }));
+      const csv = "at,taf,title,amount,receipt\n" + state.record.filter((e) => e.call?.receipt).map((e) => [e.at, e.taf.name, e.title, e.amount_text ?? "", e.call.receipt.trace_id].join(",")).join("\n") + "\n";
+      return json(res, 200, { from, to, receipts, csv, missing: state.exportMissing });
+    }
+    // The Record, tafs cloud's shape: the calls found, the same calls by day, a cursor, the end's words, nothing found's.
+    if (p === "/fake/cloud/v1/record" && req.method === "GET") {
+      const q = (url.searchParams.get("q") ?? "").trim(), cursor = url.searchParams.get("cursor");
+      state.sent.push({ route: "record", query: Object.fromEntries(url.searchParams) });
+      if (state.recordFail) return json(res, state.recordFail, { error: "unavailable" });
+      if (q.length > 100) return json(res, 400, { error: "a search is at most 100 characters" });
+      if (cursor && state.recordChanged) { state.recordChanged = false; return json(res, 409, { error: "The Record changed; search again to see the newest", code: "record_changed" }); }
+      if (state.recordSlowFor && q === state.recordSlowFor) await new Promise((r) => setTimeout(r, 800));
+      const found = state.record.filter((e) => !q || [e.title, e.detail, e.about, e.amount_text].some((x) => typeof x === "string" && x.toLowerCase().includes(q.toLowerCase())));
+      const from = cursor ? Number(cursor.slice(4)) : 0;
+      const entries = found.slice(from, from + state.recordPage), more = from + state.recordPage < found.length;
+      const groups = [];
+      for (const e of entries) {
+        const day = e.at.slice(0, 10);
+        let g = groups.find((x) => x.id === day);
+        if (!g) groups.push((g = { id: day, title: day, entries: [] }));
+        g.entries.push(e);
+      }
+      return json(res, 200, { q, hint: "Search by order, invoice, amount or action", entries, groups,
+        ...(more ? { next_cursor: `cur_${from + state.recordPage}` } : { end_words: "That's everything." }),
+        ...(!entries.length && !more && q ? { none_words: `Nothing matches “${q}”.` } : {}) });
+    }
+    // A taf's calls, by KIFF's key for each and the value it acted on: what names a Record line.
+    const tc = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/calls$/.exec(p);
+    if (tc && req.method === "GET") {
+      const id = decodeURIComponent(tc[1]);
+      state.sent.push({ route: "taf/calls", id });
+      return json(res, 200, { calls: state.tafCalls[id] ?? [] });
+    }
+    // Report this payment: no body, nothing signed; tafs cloud has KIFF mark the receipt and halts the taf.
+    const rp = /^\/fake\/cloud\/v1\/record\/([^/]+)\/report$/.exec(p);
+    if (rp && req.method === "POST") {
+      const trace = decodeURIComponent(rp[1]);
+      state.sent.push({ route: "record/report", trace, signed: Boolean(req.headers["kiff-device-signature"] || req.headers["planque-device-signature"]) });
+      if (state.reportFail) return json(res, state.reportFail, { error: "unavailable" });
+      for (const e of state.record) if (e.report?.trace_id === trace) { e.reported_at = new Date().toISOString(); delete e.report; }
+      return json(res, 200, { reported: true });
+    }
+    // A taf's open trial and its own chat. Starting one, Install and Go back aren't the web's: the fake answers none.
+    const tr = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/trial(?:\/(conversation|messages))?$/.exec(p);
+    if (tr) {
+      const id = decodeURIComponent(tr[1]);
+      if (!tr[2] && req.method === "GET") return json(res, 200, { trial: state.trial });
+      if (!state.trial) return json(res, 409, { error: "no open trial" });
+      if (tr[2] === "conversation" && req.method === "GET") return json(res, 200, { messages: state.trialMessages, components: [], working: false, steering: [] });
+      if (tr[2] === "messages" && req.method === "POST") {
+        const b = JSON.parse(raw || "{}");
+        state.sent.push({ id, route: "trial/messages", body: b });
+        state.trialMessages.push({ id: `tm_${state.trialMessages.length + 1}`, from: "owner", text: b.text, at: new Date().toISOString() },
+          { id: `tm_${state.trialMessages.length + 2}`, from: "taf", text: "Version 2 here: done.", at: new Date().toISOString() });
+        return json(res, 200, { session: state.trial.session ?? "s_trial" });
+      }
+      return json(res, 404, { error: "not found" });
+    }
+    // A halt, a taf's or the account's: read, or halted with one call and no key. Resume is never asked of the fake.
+    const halt = /^\/fake\/cloud\/v1\/(?:tafs\/([^/]+)\/)?halt$/.exec(p);
+    if (halt) {
+      const key = halt[1] ? decodeURIComponent(halt[1]) : "";
+      const now = state.halts[key] ?? { state: "running", halted_at: null, runtime: false, kiff: false, planque: false, account: false, stopped: 0 };
+      if (req.method === "GET") {
+        state.sent.push({ id: key, route: "halt", method: "GET" });
+        // Halting at the POST, Halted once read again: every part holds it.
+        if (now.state === "halting") state.halts[key] = { ...now, state: "halted", halted_at: "2026-12-19T09:00:00Z", kiff: true, planque: true };
+        return json(res, 200, { halt: now, held_count: 0, ...(key === "" && state.haltSheet ? { sheet: state.haltSheet } : {}), ...(now.state === "halted" && state.haltHeldLine ? { held_line: state.haltHeldLine } : {}) });
+      }
+      if (req.method === "POST") {
+        state.sent.push({ id: key, route: "halt", method: "POST", body: JSON.parse(raw || "{}") });
+        if (state.haltRefused) return json(res, state.haltRefused.status, state.haltRefused.body);
+        state.halts[key] = { ...now, state: "halting", runtime: true };
+        return json(res, 200, { halt: state.halts[key] });
+      }
+      return json(res, 404, { error: "not found" });
+    }
+    // A taf's Activity tab: its calls, its work and the runs it kept; Run now, Answer within and Send again, each kept in `sent`.
+    const tab = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(activity|work|work\/runs|run|promise|requests\/([^/]+)\/deliveries\/([^/]+)\/send)$/.exec(p);
+    if (tab) {
+      const id = decodeURIComponent(tab[1]);
+      const route = tab[2].startsWith("requests/") ? "send" : tab[2];
+      if (req.method === "GET") state.sent.push({ id, route, query: Object.fromEntries(url.searchParams) });
+      if (route === "activity" && req.method === "GET") {
+        if (state.activity === null) return json(res, 503, { error: "unavailable" });
+        if (state.activity) {
+          const page = state.activity[url.searchParams.get("cursor") ?? ""];
+          return page ? json(res, 200, page) : json(res, 400, { error: "bad_cursor" });
+        }
+        const answer = JSON.parse(await readFile(path.join(ROOT, "contracts", "taf-activity.json"), "utf8")).answer;
+        return json(res, 200, { ...answer, filter: url.searchParams.get("filter") ?? "all" });
+      }
+      if (route === "work" && req.method === "GET") return state.work ? json(res, 200, { taf: id, ...state.work }) : json(res, 503, { error: "unavailable" });
+      if (route === "work/runs" && req.method === "GET") return state.kept ? json(res, 200, state.kept) : json(res, 503, { error: "unavailable" });
+      const b = JSON.parse(raw || "{}");
+      if (route === "run" && req.method === "POST") {
+        state.sent.push({ id, route, body: b });
+        return json(res, state.runNow.status, state.runNow.body);
+      }
+      if (route === "promise" && req.method === "PUT") {
+        state.sent.push({ id, route, body: b });
+        if (b.hours !== null && !(Number.isInteger(b.hours) && b.hours >= 1 && b.hours <= 168)) return json(res, 400, { error: "hours is a whole number from 1 to 168, or null for no promise" });
+        if (b.hours === null) delete state.work.promise; else state.work.promise = { hours: b.hours };
+        return json(res, 200, { taf: id, promise: b.hours === null ? null : { hours: b.hours } });
+      }
+      if (route === "send" && req.method === "POST") {
+        state.sent.push({ id, route, run: decodeURIComponent(tab[3]), place: decodeURIComponent(tab[4]) });
+        const r = state.work?.requests.find((x) => x.id === decodeURIComponent(tab[3]));
+        for (const d of r?.deliveries ?? []) if (d.send_again) { delete d.send_again; d.state = "sent"; d.line = "Replied in Slack"; }
+        return json(res, 200, { sent: true });
+      }
+    }
     // A chat by its session (`/conversation/{session}`): a new conversation's only messages are its own.
     const one = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/conversation\/([^/]+)$/.exec(p);
     if (one) {
@@ -422,4 +783,23 @@ export function serve(port = 0, state = fakeState()) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve(Number(process.env.PORT ?? 8787));
   console.log(`tafs on the web, against the fake: ${url}/web/?fake`);
+}
+
+/** The Record's calls for the fake: today a payment done, two reads and a held call; yesterday a refusal; before, a call
+ * done in tafs. Each is tafs cloud's `RecordEntry`. */
+/** The shared signed test receipt (tafs-windows' fixture), as bytes: signed by the test key, never KIFF's. */
+export const SIGNED_RECEIPT = readFileSync(path.join(ROOT, "web", "test", "receipt-signed.json"));
+
+export function defaultRecord(now = Date.now()) {
+  const at = (hoursAgo) => new Date(now - hoursAgo * 3600_000).toISOString();
+  const taf = { id: "taf-aaaa0000000000000000", name: "Rae" }, other = { id: "taf-bbbb0000000000000000", name: "Bo" };
+  return [
+    { id: "r1", at: at(0.1), kind: "done", title: "Paid invoice 1042", detail: "Within its Card · done", time: "09:12", amount_text: "€150.00", about: "Invoice 1042", taf,
+      call: { read_only: false, proposal_id: "p1", actor_id: "agt_rae", amount: { value: "150.00", unit: "EUR" }, receipt: { trace_id: "01KTRACE", status: "signed" } }, report: { trace_id: "01KTRACE", at: at(0.1) } },
+    { id: "r2", at: at(0.2), kind: "done", title: "Read the orders", detail: "Within its Card · done", time: "09:10", taf, call: { read_only: true } },
+    { id: "r3", at: at(0.3), kind: "done", title: "Read the customers", detail: "Within its Card · done", time: "09:08", taf, call: { read_only: true } },
+    { id: "r4", at: at(0.4), kind: "held", title: "Refund order 1042", detail: "Waiting for you", time: "09:05", amount_text: "€40.00", about: "Order 1042", taf },
+    { id: "r5", at: at(26), kind: "refused", title: "Refund order 977", detail: "Refused by its Card", time: "Yesterday", amount_text: "€900.00", about: "Order 977", taf: other },
+    { id: "r6", at: at(74), kind: "in_tafs", title: "Wrote the weekly summary", detail: "Done in tafs", time: "Mon", taf },
+  ];
 }

@@ -1,5 +1,6 @@
-// Where tafs on the web sends its requests (docs/web.md, "Hosts"): KIFF's API, tafs cloud's and planque's (Your turn and
-// Sign in again only), the hosts every tafs app names. On this machine only (localhost, for the preview and the tests), `?fake` points both at the local fake
+// Where tafs on the web sends its requests (docs/web.md, "Hosts"): KIFF's API, tafs cloud's and planque's (Your turn, Sign
+// in again, the connections Coach's cards name, and the person's own export proof), the hosts every tafs app names. On
+// this machine only (localhost, for the preview and the tests), `?fake` points all three at the local fake
 // (web/fake/server.mjs), which answers from contracts/. No other page can point the app anywhere else.
 
 export const HOSTS = Object.freeze({ kiff: "https://api.kiff.dev", cloud: "https://cloud.tafs.kiff.dev", planque: "https://planque.kiff.dev" });
@@ -24,7 +25,9 @@ export const PAIRING_LIVE = true;
 /** The hosts and the way back for this page: the real ones, or the local fake's, on this machine with `?fake` only. */
 export function hostsFor(location) {
   if (LOCAL.has(location.hostname) && new URLSearchParams(location.search).has("fake")) {
-    return { kiff: location.origin + "/fake/kiff", cloud: location.origin + "/fake/cloud", planque: location.origin + "/fake/planque", back: location.origin + location.pathname + "?fake", pairing: true };
+    return { kiff: location.origin + "/fake/kiff", cloud: location.origin + "/fake/cloud", planque: location.origin + "/fake/planque", back: location.origin + location.pathname + "?fake", pairing: true,
+      // The fake's receipts are signed by the shared test key (tafs-windows' fixture), never KIFF's: only here.
+      receiptSigner: "0x2c7536e3605d9c16a7a3d7b1898e529396a65c23" };
   }
   return { ...HOSTS, back: RETURN, ...(PAIRING_LIVE ? { pairing: true } : {}) };
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chatClient, clientID, sendKind } from "../src/chat.js";
+import { chatClient, clientID, sendKind, placed } from "../src/chat.js";
 
 test("words to a taf's run at work are written to that run; otherwise, and always to Coach, they're a message", () => {
   assert.equal(sendKind({ working: "s1", run: "run1" }, false), "steer");
@@ -85,4 +85,24 @@ test("Not now on what's new: kept, a 409 with what's new again, anything else by
   const a = await allow(at(409, earlier), "4");
   assert.equal(a.status, 409);
   assert.ok(a.screen && a.upgrade, "Allow's 409 gives the screen and what's new");
+});
+
+test("a held call goes where the taf made it: before the first message later than it, the thread's own first on a tie", () => {
+  const m = (id, at) => ({ id, at });
+  const x = (exception, at) => ({ exception, at });
+  const order = (slots) => slots.map((s) => s.message?.id ?? s.extra.exception);
+  const messages = [m("a", "2026-12-18T04:00:00Z"), m("b", "2026-12-18T04:02:00Z"), m("c", undefined), m("d", "2026-12-18T04:05:00Z")];
+  assert.deepEqual(order(placed(messages, [x("late", "2026-12-18T05:00:00Z"), x("first", "2026-12-18T03:00:00Z"), x("tie", "2026-12-18T04:02:00Z"), x("mid", "2026-12-18T04:01:00Z")])),
+    ["first", "a", "mid", "b", "c", "tie", "d", "late"], "a message with no time keeps its place after the one before it");
+  assert.deepEqual(order(placed(messages, [x("no time", undefined)])), ["a", "b", "c", "d", "no time"], "one with no time comes last");
+  assert.deepEqual(order(placed([], [x("only", "2026-12-18T04:00:00Z")])), ["only"]);
+});
+
+test("a taf's thread keeps KIFF's held calls where the taf made them; one that doesn't read is left out", async () => {
+  const body = { messages: [], items: [{ type: "message", message: { id: "m1" } }, { type: "held", held: { at: "2026-12-18T04:00:30Z", exception: "exc_1", run: "r" } },
+    { type: "held", held: { exception: "exc_no_time" } }, { type: "held", held: { at: "2026-12-18T04:00:30Z" } }, { type: "held" }] };
+  const c = chatClient({ fetch: async () => ({ ok: true, status: 200, json: async () => body }), base: "https://cloud.test", session: { token: "t" }, lang: "en" });
+  assert.deepEqual((await c.tafThread("taf-a")).held, [{ exception: "exc_1", at: "2026-12-18T04:00:30Z" }]);
+  body.items = undefined;
+  assert.deepEqual((await c.tafThread("taf-a")).held, []);
 });

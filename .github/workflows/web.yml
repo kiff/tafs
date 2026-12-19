@@ -5,9 +5,9 @@ name: Web
 on:
   push:
     branches: [main]
-    paths: ["web/**", "chrome/src/**", "app/strings/**", "contracts/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "chrome/src/**", "app/strings/**", "contracts/**", "ios/Tafs/Samples/gallery.json", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["web/**", "chrome/src/**", "app/strings/**", "contracts/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "chrome/src/**", "app/strings/**", "contracts/**", "ios/Tafs/Samples/gallery.json", ".github/workflows/web.yml"]
   # By hand, on a pull request's branch, when its pull_request run never started (an Actions outage): the same checks,
   # whatever paths the branch changed.
   workflow_dispatch:

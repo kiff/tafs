@@ -15,3 +15,8 @@ export const legal = {
   tafsTerms: (l) => at(l, "tafs/terms"),
   tafsPrivacy: (l) => at(l, "tafs/privacy"),
 };
+
+/** A link's words, saying the page is in English only when it opens in English and the page's lines aren't, as the iPad's `Legal.label`. */
+export function legalLabel(w, words, lang) {
+  return site(lang) === "en" || SITES.has(site(lang)) ? words : w("settings.legal_in_english", { label: words });
+}

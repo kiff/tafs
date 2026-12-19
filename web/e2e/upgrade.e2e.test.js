@@ -31,6 +31,7 @@ async function signedIn() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   return { ctx, p, problems };
 }
@@ -94,7 +95,7 @@ test("a tafs cloud that doesn't keep Not now yet (404) still closes it for this 
   await p.waitForSelector(".consent-screen .whats-new");
   await p.click("#consent-not-now");
   await p.waitForFunction(() => !document.querySelector(".consent-screen"));
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".chat-title");
   await p.click("#back");
   await p.waitForSelector("tr[data-taf]");
