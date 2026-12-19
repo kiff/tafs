@@ -1,1 +1,2 @@
 - **Android: with no strong biometric set up, the approvals line no longer says only a fingerprint will do.** It now reads "Approving needs a fingerprint on this phone, or a face unlock that apps can use." That's true on a phone whose strong biometric is its face, and on one whose face unlock is too weak to approve. Every language.
+- Android: when the phone doesn't say whether a fingerprint is set up, the words name "your face or fingerprint" instead of guessing one. Every language.

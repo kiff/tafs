@@ -1,1 +1,0 @@
-- Android: when the phone doesn't say whether a fingerprint is set up, the words name "your face or fingerprint" instead of guessing one. Every language.
