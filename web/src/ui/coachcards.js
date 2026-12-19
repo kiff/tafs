@@ -1,0 +1,163 @@
+// Coach's cards in its chat (docs/web.md, "Coach's cards"; the Mac's `CoachView.card`, `ApprovalLines`, `DriveAsk` and
+// `ImprovementCard`): the plan, a note, the hand-over, a new version, and what an approval, a sign-in, a drive, a choice or
+// questions ask. Nothing here answers a card: an approval, a sign-in and a drive are the phone's, and a choice or a
+// question is answered by writing in the chat.
+
+import { h } from "./dom.js";
+import { cardKind, currentStep, waitsForPerson, approvalState, approvalAnswer, approvalOutcome, signInState, replaced } from "../coachcards.js";
+
+/** A one-line outcome, as the Mac's `outcomeLine`: its mark's tone and the words. */
+function outcome(tone, words, key) {
+  return h("div", { class: `card-outcome ${tone}`, "data-card": key }, h("span", { class: "mark", "aria-hidden": "true" }), h("span", {}, words));
+}
+
+/** "Needs you · …", amber, with its dot, as the Mac's `waiting`. */
+function waiting(words) {
+  return h("p", { class: "held-needs" }, h("span", { class: "dot", "aria-hidden": "true" }), words);
+}
+
+function panel(tone, key, ...children) {
+  return h("section", { class: `coach-card ${tone}`, "data-card": key }, ...children);
+}
+
+function eyebrow(tone, words) {
+  return h("p", { class: `eyebrow ${tone}` }, words);
+}
+
+/**
+ * One card, or null for none. `cards` is the chat's cards (for an approval a newer one replaced); `planOpen` whether the
+ * plan shows every step; `openTaf(agent)` opens a listed taf's page, or is null for one not listed.
+ */
+export function coachCardView({ w, card, cards, planOpen, onPlan, openTaf }) {
+  const kind = cardKind(card);
+  if (kind === "plan") return planView(w, card, planOpen, onPlan);
+  if (kind === "notice") {
+    const tone = { error: "no", warning: "amber", success: "ok" }[card.tone] ?? "soft";
+    return panel(`notice ${tone}`, card.key,
+      card.title ? h("p", { class: "card-title" }, card.title) : null,
+      card.text ? h("p", { class: "card-text" }, card.text) : null);
+  }
+  if (kind === "handover") return handOver(w, card, openTaf);
+  if (kind === "improvement") return improvement(w, card);
+  if (kind === "sign_in") return signIn(w, card);
+  if (kind === "approval") return approval(w, card, cards);
+  if (kind === "questions") {
+    if (card.state === "answered") return outcome("ok", w("coach.questions.your_answers") + (card.answered ?? ""), card.key);
+    return asking(w, card);
+  }
+  if (kind === "drive") return drive(w, card);
+  if (kind === "choice") {
+    if (card.answered) return outcome("ok", [card.title ?? card.text, card.answered].filter(Boolean).join(" · "), card.key);
+    return asking(w, card);
+  }
+  if (kind === "elsewhere" || kind === "other") {
+    return panel("soft", card.key, h("p", { class: "card-text" }, w("coach.card_other_device")));
+  }
+  return null;
+}
+
+/** The plan: tafs cloud's line and the step in hand with its mark, opening to every step (the Mac's `plan`). */
+function planView(w, card, open, onPlan) {
+  const done = card.plan.filter((s) => s.status === "done").length;
+  const head = card.line ?? w("coach.plan.progress", { done, total: card.plan.length });
+  const current = currentStep(card.plan);
+  const button = h("button", { class: "plan-head quiet", "aria-expanded": String(Boolean(open)), "aria-label": w(open ? "coach.plan.fold" : "coach.plan.show"), "data-card": card.key, onclick: () => onPlan(card.key) },
+    !open && current ? h("span", { class: `step-mark ${current.status}`, "aria-hidden": "true" }) : null,
+    h("span", { class: "plan-words" }, h("span", { class: "eyebrow" }, head), !open && current ? h("span", { class: "step-now" }, current.label) : null));
+  const steps = open ? h("ol", { class: "plan-steps" }, card.plan.map((s) =>
+    h("li", { class: `step ${s.status}` }, h("span", { class: `step-mark ${s.status}`, "aria-hidden": "true" }), h("span", {}, s.label)))) : null;
+  return h("section", { class: "coach-card plan" }, button, steps);
+}
+
+/** A taf set up (the Mac's `handOver`): its name, tafs cloud's words, and See it once the taf is listed. */
+function handOver(w, card, openTaf) {
+  const name = card.tafName;
+  const failed = card.outcome?.failed;
+  const open = failed ? null : openTaf(card.tafAgent);
+  return panel("ok", card.key,
+    eyebrow("ok", w("coach.result.set_up", { taf: name })),
+    card.text ? h("p", { class: "card-text" }, card.text) : null,
+    failed ? h("p", { class: "no" }, w("coach.not_set_up", { name, why: failed })) : null,
+    failed ? h("p", { class: "soft" }, w("coach.coach_knows")) : null,
+    !failed && card.outcome?.planNeeded ? h("p", { class: "amber" }, card.outcome.planNeeded) : null,
+    failed ? null : open
+      ? h("button", { class: "approve", id: `see-taf-${card.key}`, onclick: open }, card.yes ?? w("coach.result.see_it", { taf: name }))
+      : h("p", { class: "soft" }, w("coach.setting_up", { name })));
+}
+
+/** A taf's next version (the Mac's `ImprovementCard`): made, not made (tafs cloud's why), or being made. */
+function improvement(w, card) {
+  const o = card.outcome;
+  const failed = o?.failed?.replace(/^[. ]+|[. ]+$/g, "");
+  return panel("ok", card.key,
+    eyebrow("ok", w("coach.result.new_version", { taf: card.tafName ?? "" })),
+    card.text ? h("p", { class: "card-text" }, card.text) : null,
+    card.tafNote ? h("p", { class: "soft" }, card.tafNote) : null,
+    failed ? h("p", { class: "no" }, failed) : null,
+    failed ? h("p", { class: "soft" }, w("coach.coach_knows")) : null,
+    !failed && o?.version !== undefined ? h("p", { class: "soft" }, w("coach.result.version_made", { version: o.version })) : null,
+    !failed && o?.version === undefined ? h("p", { class: "soft" }, w("coach.result.preparing")) : null);
+}
+
+/** A sign-in (the Mac's `signIn`): answered, one line; waiting, where to sign in, said to be done on another device. */
+function signIn(w, card) {
+  if (card.answered !== undefined || !waitsForPerson(card)) {
+    if (!card.answered) return null;
+    const state = signInState(card);
+    return outcome(state === "done" ? "ok" : state === "failed" ? "no" : "dim", [card.answered, card.service].filter(Boolean).join(" · "), card.key);
+  }
+  return panel("amber", card.key,
+    eyebrow("amber", w("coach.sign_in.eyebrow")),
+    h("p", { class: "card-big" }, card.service ? w("coach.sign_in.at", { vendor: card.service }) : w("coach.sign_in.at_vendor")),
+    card.note ?? card.text ? h("p", { class: "soft" }, card.note ?? card.text) : null,
+    h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve")));
+}
+
+/**
+ * An approval (the Mac's `approval`, with no grant or Card draft read): tafs cloud's note alone; one a newer request
+ * replaced, a line of history; answered, the line it folds to; waiting or failed, the card, approved on another device.
+ */
+function approval(w, card, cards) {
+  const state = approvalState(card);
+  if (state === "noted") {
+    const note = approvalAnswer(card)?.note;
+    return note ? outcome("dim", note, card.key) : null;
+  }
+  if (replaced(card, cards)) {
+    const a = approvalAnswer(card)?.kind;
+    return outcome("dim", w(a === "approved" ? "coach.answer.approved_more_below" : a === "declined" ? "coach.answer.declined_again_below" : "coach.setup_changed_request_see_below"), card.key);
+  }
+  if (state === "done" || state === "declined") return outcome(state === "done" ? "ok" : "dim", approvalOutcome(w, card, state), card.key);
+  if (state !== "failed" && !waitsForPerson(card)) return null;
+  const failed = state === "failed";
+  const refused = failed ? approvalAnswer(card)?.refused : undefined;
+  return panel(failed ? "no" : "amber", card.key,
+    eyebrow(failed ? "no" : "amber", w(failed ? "coach.answer.failed_short" : "coach.needs_you_approve")),
+    card.title ? h("p", { class: "card-big" }, card.title) : null,
+    card.text ? h("p", { class: "card-text" }, card.text) : null,
+    refused ? h("p", { class: "no" }, refused) : null,
+    failed ? null : h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve")));
+}
+
+/** Coach asking to drive the phone (the Mac's `DriveAsk`): approved on the phone only. */
+function drive(w, card) {
+  const task = card.text ?? card.title ?? w("drive.drive_app");
+  const answer = card.stored;
+  if (answer === "declined") return outcome("dim", w("drive.declined_line"), card.key);
+  if (answer !== undefined || card.state === "answered") return outcome("ok", w("drive.coach_drove_app", { task }), card.key);
+  return panel("amber", card.key,
+    eyebrow("amber", w("drive.needs_you_let_coach_drive")),
+    h("p", { class: "card-big" }, task),
+    h("p", { class: "soft small" }, w("approval.security_key.on_phone")));
+}
+
+/** What a choice or questions ask, as Coach wrote it, and "Needs you · a question" while it waits: answered by writing. */
+function asking(w, card) {
+  const parts = [
+    card.title ? h("p", { class: "card-title" }, card.title) : null,
+    card.text ? h("p", { class: "card-text" }, card.text) : null,
+    ...(card.questions ?? []).map((q) => h("p", { class: "card-text" }, q)),
+    waitsForPerson(card) ? waiting(w("coach.needs_you_question")) : null,
+  ].filter(Boolean);
+  return parts.length ? h("section", { class: "coach-card asking", "data-card": card.key }, ...parts) : null;
+}

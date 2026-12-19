@@ -1,26 +1,35 @@
 // A chat (docs/web.md, "Chats"; tafs-macos docs/coach.md and docs/taf.md): its name and Back, the messages (the taf's in the
 // apps' Markdown, the person's as written), the work in progress, a turn that failed in tafs cloud's words, a taf's question
-// with its choices, a card that waits on the phone, and the message box.
+// with its choices, Coach's cards where they came (a card that waits on the phone says so), and the message box.
 
 import { h } from "./dom.js";
 import { placed } from "../chat.js";
 import { render } from "../../../chrome/src/chatmd.js";
 import { setWords } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
+import { readCards } from "../coachcards.js";
+import { coachCardView } from "./coachcards.js";
 
 /**
  * `held(exception)`, on a taf's page: a held call's card where the taf made it, from Needs you's list; null for one Needs you
  * no longer lists (answered), and undefined, before Needs you is read, for its line alone.
  */
-export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held }) {
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held, coachCards }) {
   const screen = direction(w.lang);
   // On a taf's page the chat is its first tab: the page draws the taf's name, and there is no Back, as on the Mac.
   const top = embedded ? null : h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
   if (!thread && start) return h(embedded ? "div" : "main", { class: "chat" }, top, startAskView(w, start));
   if (!thread) return h(embedded ? "div" : "main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
   const list = h("ol", { class: "messages", "aria-live": "polite" });
-  const extras = held ? (thread.held ?? []) : [];
+  // Coach's chat draws its cards where tafs cloud placed them (docs/web.md, "Coach's cards"); a taf's, its held calls.
+  const cards = coachCards ? readCards(thread.cards) : [];
+  const extras = held ? (thread.held ?? []) : cards.map((card) => ({ at: card.at, card }));
   for (const slot of placed(thread.messages, extras)) {
+    if (slot.extra?.card) {
+      const drawn = coachCardView({ w, card: slot.extra.card, cards, ...coachCards });
+      if (drawn) list.append(h("li", { class: "coach-card-slot", "data-key": slot.extra.card.key }, drawn));
+      continue;
+    }
     if (slot.extra) {
       const card = held(slot.extra.exception);
       if (card === undefined) list.append(h("li", { class: "held-call", "data-held": slot.extra.exception }, needsYouLine(w)));
@@ -36,7 +45,8 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
   const parts = [top, list];
   if (thread.working) parts.push(h("p", { class: "soft working" }, w("chat.working")));
   if (thread.failed?.words) parts.push(h("p", { class: "no", role: "alert" }, thread.failed.words));
-  if (thread.waitsOnPhone) parts.push(h("p", { class: "needs-you" }, w("coach.needs_you_approve")));
+  // Each card says itself where Coach's cards are drawn; elsewhere one line says a card waits on the phone.
+  if (thread.waitsOnPhone && !coachCards) parts.push(h("p", { class: "needs-you" }, w("coach.needs_you_approve")));
   if (thread.question) {
     const q = thread.question;
     parts.push(h("section", { class: "question" },

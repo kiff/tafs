@@ -1,0 +1,99 @@
+// Coach's cards in its chat, end to end against the fake (docs/web.md, "Coach's cards"): each card where tafs cloud placed
+// it, drawn as the Mac draws it, and none answered here: an approval, a sign-in and a drive say to approve on another
+// device, a question waits for words written in the chat, and a hand-over opens the taf once the account lists it.
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { serve } from "../fake/server.mjs";
+
+let browser, fake;
+before(async () => {
+  fake = await serve(0);
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  fake?.server.close();
+});
+
+const at = (s) => `2026-12-19T10:00:${String(s).padStart(2, "0")}.000Z`;
+const card = (s, component, answer) => ({ type: "card", card: { at: at(s), session: "s1", run: "r1", key: "s1#" + component.id, component, ...(answer ? { answer } : {}) } });
+
+function coachChat() {
+  const messages = [
+    { id: "m0", at: at(0), from: "owner", kind: "message", text: "Set up refunds", session: "s1" },
+    { id: "m9", at: at(30), from: "taf", kind: "message", text: "Here is where it stands.", session: "s1" },
+  ];
+  const items = [
+    { type: "message", message: messages[0] },
+    card(2, { type: "steps", id: "plan", steps: [{ label: "Connect Stripe", status: "done" }, { label: "Agree the Card", status: "active" }, { label: "Try it", status: "pending" }] }),
+    card(4, { type: "notice", id: "n1", tone: "warning", title: "Heads up", text: "Refunds over €50 ask you." }),
+    card(6, { type: "approval", id: "old", grant: "g1", title: "Connect Stripe", waits: "owner" }, { state: "answered", words: "Approved", answer: "approved" }),
+    card(8, { type: "approval", id: "card", grant: "g1", title: "Refunds' Card", text: "Approve the Card for Refunds.", waits: "owner" }),
+    card(10, { type: "sign_in", id: "si", service: "Shippo", waits: "owner" }),
+    card(12, { type: "questions", id: "q", title: "Refunds' limits", questions: [{ id: "a", text: "Most for one refund?", options: [] }], waits: "owner" }),
+    card(14, { type: "drive", id: "dr", text: "Open the Stripe app", waits: "owner" }),
+    card(16, { type: "hologram", id: "new" }),
+    card(18, { type: "result", id: "done", text: "Rae is ready.", taf: { agent: "rae", name: "Rae" }, waits: "service" }, { state: "answered", words: "" }),
+    { type: "message", message: messages[1] },
+  ];
+  return { messages, components: items.filter((i) => i.type === "card").map((i) => i.card), items, working: null };
+}
+
+async function coachOpen() {
+  const ctx = await browser.newContext({ locale: "en-GB", timezoneId: "Europe/Paris" });
+  const p = await ctx.newPage();
+  const problems = [], sent = [];
+  p.on("pageerror", (e) => problems.push(String(e)));
+  p.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
+  await p.goto(`${fake.url}/web/?fake`);
+  await p.check("#consent");
+  await p.click("#continue");
+  await p.click("#approve");
+  await p.click("#lets-go");
+  await p.waitForSelector("tr[data-taf]");
+  fake.state.chats.set("coach-1", coachChat());
+  p.on("request", (r) => { if (r.method() !== "GET" && /\/fake\//.test(r.url())) sent.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+  await p.click("#side-coach");
+  await p.waitForSelector(".coach-card");
+  return { ctx, p, problems, sent };
+}
+
+test("every card where it came, drawn by its kind, with nothing to approve here", async () => {
+  const { ctx, p, problems, sent } = await coachOpen();
+  const order = await p.$$eval(".messages > li", (lis) => lis.map((li) => li.dataset.key ?? li.dataset.message));
+  assert.deepEqual(order, ["m0", "s1#plan", "s1#n1", "s1#old", "s1#card", "s1#si", "s1#q", "s1#dr", "s1#new", "s1#done", "m9"]);
+  const text = (key) => p.textContent(`[data-key="${key}"]`);
+  assert.match(await text("s1#plan"), /Plan · 1 of 3.*Agree the Card/);
+  assert.match(await text("s1#n1"), /Heads up.*Refunds over €50 ask you\./);
+  assert.equal(await text("s1#old"), "Approved · Setup asked for more below", "a request a newer one replaced is history");
+  assert.match(await text("s1#card"), /Needs you · approve.*Refunds' Card.*This device can't approve/);
+  assert.match(await text("s1#si"), /Needs you · sign in.*Sign in at Shippo.*This device can't approve/);
+  assert.match(await text("s1#q"), /Refunds' limits.*Most for one refund\?.*Needs you · a question/);
+  assert.match(await text("s1#dr"), /Needs you · let Coach drive.*Open the Stripe app.*Approve on your phone instead/);
+  assert.match(await text("s1#new"), /This needs a newer tafs/);
+  assert.match(await text("s1#done"), /Set up · Rae.*Rae is ready\./);
+  assert.equal(await p.locator(".coach-card button.approve:not([id^='see-taf'])").count(), 0, "no Approve on any card");
+  assert.equal(await p.locator(".chat > .needs-you").count(), 0, "each card says itself where it waits");
+  await p.waitForTimeout(300);
+  assert.deepEqual(sent, [], "drawing the cards sends nothing");
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
+test("the plan opens to every step and folds again; See it on Rae opens Rae's page", async () => {
+  const { ctx, p, problems } = await coachOpen();
+  await p.click(".plan-head");
+  assert.equal(await p.locator(".plan-steps .step").count(), 3);
+  assert.equal(await p.getAttribute(".plan-head", "aria-expanded"), "true");
+  assert.equal(await p.locator(".plan-steps .step.skipped, .plan-steps .step.active").count(), 1);
+  assert.equal(await p.evaluate(() => document.activeElement?.classList.contains("plan-head")), true, "focus stays on the plan");
+  await p.click(".plan-head");
+  assert.equal(await p.locator(".plan-steps").count(), 0);
+  await p.click("#see-taf-s1\\#done");
+  await p.waitForSelector(".taf-name");
+  assert.equal(await p.textContent(".taf-name"), "Rae");
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});

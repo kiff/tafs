@@ -1355,6 +1355,13 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     startState = undefined;
     redraw();
   };
+  // Coach's plan shows every step once opened, as the Mac's, for as long as this chat is on show.
+  let planOpen = false;
+  // A hand-over's See it: the taf's page once the account lists it (the Mac's `listed`), else none.
+  const listedTaf = (agent) => {
+    const t = agent ? side.home?.tafs?.find((x) => x.agent === agent) : undefined;
+    return t ? () => showChat({ id: t.id, name: t.name }) : null;
+  };
   // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
   let view = !taf && fresh ? FRESH : null;
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
@@ -1365,7 +1372,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const focusedID = document.activeElement?.id;
     const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
-    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined });
+    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined,
+      coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf } });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     if (taf) watchMore();
     const again = document.getElementById("message");

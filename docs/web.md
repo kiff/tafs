@@ -401,8 +401,8 @@ sidebar's Calendar item, read-only. Every word is a `calendar.*` key's or tafs c
 
 ## Plan & usage (`web/src/usage.js`, `web/src/ui/usage.js`)
 
-The sidebar's Plan & usage, as the Mac's (tafs-macos docs/usage.md, `Usage` and `KIFFUsage`), **read-only** (the PM's
-ruling: the web views, the phone approves and pays). Every line is tafs cloud's or KIFF's as sent, or a Strings key's.
+The sidebar's Plan & usage, as the Mac's (tafs-macos docs/usage.md, `Usage` and `KIFFUsage`), **read-only**: the web
+views, the phone approves and pays. Every line is tafs cloud's or KIFF's as sent, or a Strings key's.
 Each half is read on its own: one that can't be read says why (`usage.balance_not_read`, `usage.credits_not_read`) with
 Read it again (`usage.read_again`), and leaves the others.
 
@@ -438,8 +438,8 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
 - **Drawn:** its name and **Back** (Coach's; a taf's page draws its own head, with no Back); the messages, the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
   as written, each by the one right-to-left rule; "Working…" (`chat.working`) while it works; a turn that failed, in
   tafs cloud's words; **a taf's question** ("Needs you · a question", `coach.needs_you_question`) with its title, text
-  and choices; and "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the person's signature,
-  which is answered on the phone, never here.
+  and choices; and, in a taf's chat, "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the
+  person's signature, which is answered on the phone, never here. Coach's chat draws each card instead (below).
 - **A held call in a taf's chat,** where the taf made it (the thread's `items` of type `held`, placed among the messages
   by time, the thread's own first on a tie, as the Mac's `TafChatTimeline.placed`): drawn from Needs you's own list as
   the Mac's `TafChatHeldCard`, with KIFF's read of what it moves, what it is, KIFF's reason (else its outcome in the shared
@@ -466,6 +466,33 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   - While it waits: "Sent to {phone}" and **Cancel**, which withdraws it (Start again). Once it's over: its outcome, and
     **Ask again** where the shared words offer it. When the phone has signed, Coach's chat is read.
   - It needs KIFF to take a browser's asks (cloud#833).
+
+### Coach's cards
+
+Coach's chat draws each card where tafs cloud placed it (the thread's `items` of type `card`, `chrome/src/coach.js`
+`cardsOf`, placed among the messages by time as a held call is), read and drawn as the Mac's `CoachView.card`
+(`web/src/coachcards.js`, `web/src/ui/coachcards.js`; tafs-macos `Thread.Card`, `ApprovalLines`, `DriveAsk`,
+`ImprovementCard`). A card is read leniently: one with no id isn't read; an answer whose `state`, `words` or `by` isn't
+text is no answer; words that draw nothing are none. **Nothing here answers a card:** an approval, a sign-in and a drive
+are the phone's, and a choice or a question is answered by writing in the chat, which tafs cloud takes as its answer
+(docs/chat.md, "Cards that wait for an answer"). Drawing them sends nothing.
+
+| Card | Drawn |
+| --- | --- |
+| `steps` (the plan) | tafs cloud's `line`, else "Plan · {done} of {total}", and the step in hand with its mark; a click opens every step (done, active, failed, skipped struck through) and folds them again |
+| `notice` | its title in its tone's colour, and its text |
+| `result` with a taf | "Set up · {taf}", tafs cloud's words, and **See it on {taf}** (or the card's `yes`) once the account lists the taf, which opens its page; else "Setting up {name}…"; a failed outcome says why and that Coach knows; a plan needed says tafs cloud's words |
+| `result` improving a taf | "New version · {taf}", its words and what changed, then the version made, tafs cloud's why it wasn't, or "Preparing the new version…" |
+| `approval` | waiting: "Needs you · approve", its title and text, and "This device can't approve…"; answered: the one line it folds to (approved or declined with its title, already approved, or signed in to its vendor); approved only from tafs cloud's settled `answer` or its exact English, never by default; failed: "Didn't go through" with tafs cloud's line; a newer request for the same connection makes it a line of history; a note from tafs cloud (asked again, rules first) is that note alone |
+| `sign_in` | waiting: "Needs you · sign in", "Sign in at {vendor}", its note, and "This device can't approve…"; answered: its words and the vendor |
+| `drive` | waiting: "Needs you · let Coach drive", the task, "Approve on your phone instead"; answered: Coach drove the app, or Not now |
+| `questions`, `confirm`, a `result` with no taf | what it asks, in Coach's words, and "Needs you · a question" while it waits; answered: one line with what was chosen |
+| a door, a dial, an app event, a phone line | "This needs a newer tafs. Open it on another device, or update the app." while it waits |
+| a kind no app here knows | the same line, while it waits |
+
+Each card that waits says so itself, so Coach's chat has no "Needs you · approve" line under the messages.
+Not yet on the web: a rules notice's Card rows and its Agree, the questions card's own answers, and the "Taking shape"
+panel beside the chat, which read planque's grants and KIFF's drafts.
 
 ### The AI-data consent
 

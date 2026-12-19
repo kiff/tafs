@@ -73,6 +73,12 @@ function cardOf(c) {
   return c && typeof c.component === "object" && c.component ? c.component : c || {};
 }
 
+/** The chat's cards from its one ordered list (`items`, docs/chat.md "The thread in one order"), as tafs cloud sends each. */
+export function cardsOf(items) {
+  if (!Array.isArray(items)) return [];
+  return items.filter((x) => x && x.type === "card" && x.card && typeof x.card.component === "object" && x.card.component).map((x) => x.card);
+}
+
 /** Whether a card of the chat waits on the person's phone: an approval or a sign-in with no answer yet. */
 export function waitsOnPhoneOf(components) {
   return Array.isArray(components) && components.some((c) => c && !c.answer && ["approval", "sign_in"].includes(cardOf(c).type));
@@ -142,6 +148,8 @@ export class Coach {
       failed: failedOf(t),
       // A card that waits on the owner (an approval, a sign-in) is answered on the phone, never here.
       waitsOnPhone: waitsOnPhoneOf(t.components),
+      // The chat's cards as tafs cloud placed them (`items` of type `card`), for a page that draws each; this panel doesn't.
+      cards: cardsOf(t.items),
     };
   }
 
