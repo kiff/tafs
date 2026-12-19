@@ -1,4 +1,4 @@
-// qa-kiff's Security rows for tafs on the web, read against the code itself: the device key's one signer and what it
+// The Security rows for tafs on the web, read against the code itself: the device key's one signer and what it
 // refuses, every signing site in web/src, no markup from text, the page's CSP and the hosts it may reach, and no cookie.
 // The server's own refusals of a device-key approval are KIFF's (api/internal/handlers: TestAViewOnlySessionNeverApprovesAHeldCall,
 // TestTheWebCantSendWhatWouldApprove); the session forgotten at sign-out is m1's e2e row.
