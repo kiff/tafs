@@ -119,15 +119,12 @@ class WatchAskTest {
     assertTrue(transport.requests.last { it.method == "GET" && it.url.contains("/v1/watch/asks") }.url.endsWith("/v1/watch/asks?since=2026-11-16T19%3A00%3A00Z"))
   }
 
-  /** Row 13: tafs cloud's switch for chatting with a taf comes with the asks, so the watch says so before recording. */
-  @Test fun theTafChatSwitchComesWithTheAsks() = runTest {
+  /** Chatting with a taf from the watch is on for every account: an older tafs cloud's `taf_chat` is read past, never a switch. */
+  @Test fun theAsksCarryNoTafChatSwitch() = runTest {
     reads()
     val m = model()
     transport.answer("GET /v1/watch/asks", 200, """{"asks":[],"taf_chat":false}""")
-    assertEquals(WatchReply.AskList(emptyList(), tafChat = false), WatchRelay(model = { m }, now = { now }).ask(WatchRequest.Asks(now)))
-    // A tafs cloud before it says nothing: the watch learns it from a send's refusal, as before.
-    transport.answer("GET /v1/watch/asks", 200, """{"asks":[]}""")
-    assertEquals(WatchReply.AskList(emptyList(), tafChat = null), WatchRelay(model = { m }, now = { now }).ask(WatchRequest.Asks(now)))
+    assertEquals(WatchReply.AskList(emptyList()), WatchRelay(model = { m }, now = { now }).ask(WatchRequest.Asks(now)))
   }
 
   // MARK: The Inbox's marks (row 21)
@@ -221,11 +218,6 @@ class WatchAskTest {
         WatchRelay(model = { m }, now = { now }).ask(WatchRequest.Ask(now, "w_7f3a9c26", "Hello", tafId = "refunds-1")))
       assertEquals("$refusal reached tafs cloud", posted + 1, transport.requests.count { it.method == "POST" && it.url.endsWith("/v1/watch/asks") })
     }
-    // The account's switch off (row 13): its own reply, so the watch keeps the words and says so; never Coach's chat.
-    reads(home = withRefunds)
-    val m = model()
-    transport.answer("POST /v1/watch/asks", 404, """{"error":"off","code":"watch_taf_chat_off"}""")
-    assertEquals(WatchReply.TafChatOff, WatchRelay(model = { m }, now = { now }).ask(WatchRequest.Ask(now, "w_7f3a9c27", "Hello", tafId = "refunds-1")))
     // The rest as for an ask: the AI consent in the watch's words.
     assertEquals(WatchReply.Failed(bot.tafs.app.model.Words.Watch.askNeedsConsent), WatchRelay.refusedTafMessage(bot.tafs.app.kiff.CloudError(403, "Allow AI use first", code = "ai_consent_required")))
   }

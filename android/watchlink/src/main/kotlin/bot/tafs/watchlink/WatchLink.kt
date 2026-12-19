@@ -203,7 +203,7 @@ sealed interface WatchReply {
    * row 13): null from a tafs cloud or a phone before it, when the watch learns it from a send's refusal instead.
    */
   @Serializable @SerialName("asks")
-  data class AskList(val asks: List<AskLine>, @SerialName("taf_chat") val tafChat: Boolean? = null) : WatchReply
+  data class AskList(val asks: List<AskLine>) : WatchReply
 
   /**
    * One taf's page, in the phone's words: its state, its job, each of its Cards with today's use, as the phone's Card tab shows it,
@@ -276,13 +276,6 @@ sealed interface WatchReply {
   /** The Inbox's lines read and dismissed, as tafs cloud keeps them now (row 21): ids only, a dismissed one never also read. */
   @Serializable @SerialName("inbox_marks")
   data class InboxMarks(val read: List<String> = emptyList(), val dismissed: List<String> = emptyList()) : WatchReply
-
-  /**
-   * Chatting with a taf from the watch isn't on for this account (tafs cloud's `watch_taf_chat_off`, row 13): nothing was sent.
-   * The watch keeps the words and says so, never Open on phone. An older watch reads it as one it doesn't know (Open on phone).
-   */
-  @Serializable @SerialName("taf_chat_off")
-  data object TafChatOff : WatchReply
 }
 
 /**
