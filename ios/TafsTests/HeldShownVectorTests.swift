@@ -4,6 +4,7 @@ import XCTest
 /// The shared held-shown table (vectors/held-shown.json, table B of E1's link): a hold is approved only as it's shown, on
 /// every app. Each row is one hold as KIFF serves it; the iPhone and iPad draw it through `KIFFMapping.held` and must
 /// answer as the row says. A row answered otherwise is this app's bug.
+@MainActor
 final class HeldShownVectorTests: XCTestCase {
     func testEveryRowOfTheHeldShownTableDrawsAsItSays() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
