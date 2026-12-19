@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import bot.tafs.app.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -163,9 +164,8 @@ fun HomeView(
           // The welcome's line isn't repeated here: Home says what's running (the tagline is in Settings, About).
           Headline(state)
         }
-        state.held.firstOrNull()?.let { first ->
-          state.taf(first.tafId)?.let { taf -> item { NeedsYouStrip(first, taf, onNeedsYou) } }
-        }
+        // Needs you, one entrance (the design book's page 2, as the iPhone's): the count, then up to two waiting jobs whole.
+        homeQueue(state).takeIf { it.isNotEmpty() }?.let { queue -> item { NeedsYouQueue(state.needsYouWords, queue, onNeedsYou) } }
         item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { state.tafs.forEach { taf -> TafRow(taf, onHalted = { onHalted(taf.id) }) { onOpenTaf(taf.id) } } } }
         item { OutlineButton(Words.Sample.playNext, { pullScope.launch { onPlayNext() } }, Modifier.fillMaxWidth(), color = Theme.soft) }
         item {
@@ -202,9 +202,8 @@ fun HomeView(
         label?.mission?.takeIf { it.id.isNotBlank() && onMissionLog != null }?.let { mission ->
           item { MissionRow(mission) { onMissionLog?.invoke(mission) } }
         }
-        state.held.firstOrNull()?.let { first ->
-          state.taf(first.tafId)?.let { taf -> item { NeedsYouStrip(first, taf, onNeedsYou) } }
-        }
+        // Needs you, one entrance (the design book's page 2, as the iPhone's): the count, then up to two waiting jobs whole.
+        homeQueue(state).takeIf { it.isNotEmpty() }?.let { queue -> item { NeedsYouQueue(state.needsYouWords, queue, onNeedsYou) } }
         // Theirs first, then, apart, the ones shared with them to use (as on iPhone and iPad, kiff/tafs#306). Each keeps the
         // list's order, and the label filters both.
         val byId = onLabel(state.listedTafs, label?.id).associateBy { it.id }
@@ -394,31 +393,49 @@ private fun Headline(state: AppState, label: bot.tafs.app.kiff.HomeLabel? = null
     // tafs cloud's line, counted from the tafs it lists: a new taf with no schedule reads "1 taf ready.", never "0 tafs working."
     // Both in the screen's direction: they're in the app's language, but may start with a figure or "taf".
     Text(state.headlineWords, style = scaled(36, FontWeight.Bold, Theme.ink, display = true))
-    // tafs cloud's words for what Needs you holds, else the app's for its own count.
-    Text(state.needsYouWords, style = scaled(36, FontWeight.Bold, Theme.dim, display = true))
+    // tafs cloud's words for what Needs you holds, else the app's for its own count. While the queue's block shows, the count
+    // leads it there instead, so it's said once.
+    if (homeQueue(state).isEmpty()) Text(state.needsYouWords, style = scaled(36, FontWeight.Bold, Theme.dim, display = true))
   }
 }
 
+/** The held calls Home's queue shows: up to two, in Needs you's order, each with its taf. The rest are a tap away. */
+internal fun homeQueue(state: AppState): List<Pair<HeldCall, Taf>> =
+  state.held.mapNotNull { call -> state.taf(call.tafId)?.let { call to it } }.take(2)
+
+/**
+ * Needs you's one entrance on Home (the design book's page 2, as the iPhone's): tafs cloud's count with a forward caret, then each
+ * waiting job's taf and the action it asks, never cut short. The whole block opens Needs you; the reason and the deadline are
+ * on the call's card, one tap away.
+ */
 @Composable
-private fun NeedsYouStrip(call: HeldCall, taf: Taf, onClick: () -> Unit) {
+private fun NeedsYouQueue(count: String, calls: List<Pair<HeldCall, Taf>>, onClick: () -> Unit) {
   val shape = RoundedCornerShape(16.dp)
-  Row(
+  Column(
     Modifier
       .fillMaxWidth()
       .clip(shape)
       .background(Theme.amber.copy(alpha = 0.1f))
       .border(BorderStroke(1.dp, Theme.amber.copy(alpha = 0.4f)), shape)
       .tapping(onClick = onClick)
-      .padding(10.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
+      .semantics(mergeDescendants = true) {}
+      .padding(horizontal = 18.dp, vertical = 14.dp)
+      .testTag(HOME_QUEUE),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Dot(Theme.amber, 10.dp)
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text("${taf.name}: ${call.proposed.summary}", style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-      Text("${call.reason} · " + Words.NeedsYou.answerBy(answerByWords(call.expiresAt)), style = scaled(13, color = Theme.soft), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+      Text(count, style = scaled(17, FontWeight.SemiBold, Theme.amberText))
+      bot.tafs.app.design.Caret(bot.tafs.app.design.forward(), scaled(17, FontWeight.SemiBold, Theme.amberText), Modifier.clearAndSetSemantics {})
     }
-    Text(Words.NeedsYou.answer, style = scaled(14, FontWeight.Medium, Theme.amberText))
+    calls.forEach { (call, taf) ->
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        bot.tafs.app.design.TafFace(taf, 30.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(taf.name, style = scaled(13, FontWeight.SemiBold, Theme.soft))
+          Text(call.proposed.summary, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+        }
+      }
+    }
   }
 }
 
@@ -444,12 +461,15 @@ fun TafRow(
       .background(Theme.panel)
       .border(BorderStroke(1.dp, Theme.line), shape)
       .then(if (tappable) Modifier.tapping(onClick = onClick) else Modifier)
-      .padding(12.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+      .padding(18.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-      bot.tafs.app.design.TafFace(taf)
-      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    // One text edge for every row (the design book's page 2): an 18 dp inset, a 38 dp face and a 12 dp gap.
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+      bot.tafs.app.design.TafFace(taf, TAF_ROW_FACE)
+      // The state beside the name while both fit on their lines, else under them: a longer translation stacks, never cut (page 2).
+      BesideOrUnder(Modifier.weight(1f).testTag(TAF_ROW_TEXT), main = {
+      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
           Text(taf.name, style = scaled(15, FontWeight.SemiBold, Theme.ink))
           taf.badge?.let {
@@ -467,7 +487,7 @@ fun TafRow(
         // Its labels, as chips (docs/android-app.md, Labels).
         LabelTags(tags)
       }
-      if (showState && !taf.attention) StateChip(taf.state, onClick = onHalted?.takeIf { taf.state == TafState.halted })
+      }, trailing = { if (showState && !taf.attention) StateChip(taf.state, onClick = onHalted?.takeIf { taf.state == TafState.halted }) })
     }
     val rule = taf.card.rules.firstOrNull { it.perWindow != null }
     val limit = rule?.perWindow
@@ -531,6 +551,47 @@ fun DiscardSetup(agent: String, words: bot.tafs.app.kiff.HomeDiscardWords, onDis
     )
   }
 }
+
+/**
+ * [main] with [trailing] at its end while [main]'s lines fit unwrapped beside it, else [trailing] under [main] at its start: so a
+ * row's state goes under a long name in a longer language instead of either being cut (the design book's page 2). Placed in
+ * the layout's direction, so it mirrors right to left.
+ */
+@Composable
+internal fun BesideOrUnder(modifier: Modifier = Modifier, gap: androidx.compose.ui.unit.Dp = 8.dp, main: @Composable () -> Unit, trailing: @Composable () -> Unit) {
+  androidx.compose.ui.layout.Layout(contents = listOf(main, trailing), modifier = modifier) { (mains, trailings), c ->
+    val g = gap.roundToPx()
+    val t = trailings.firstOrNull()?.measure(c.copy(minWidth = 0))
+    val m0 = mains.first()
+    val beside = t == null || stateBeside(m0.maxIntrinsicWidth(c.maxHeight), t.width, g, c.maxWidth)
+    if (beside) {
+      val m = m0.measure(c.copy(minWidth = 0, maxWidth = if (t == null) c.maxWidth else c.maxWidth - t.width - g))
+      val h = maxOf(m.height, t?.height ?: 0)
+      layout(c.maxWidth, h) {
+        m.placeRelative(0, (h - m.height) / 2)
+        t?.placeRelative(c.maxWidth - t.width, (h - t.height) / 2)
+      }
+    } else {
+      val m = m0.measure(c.copy(minWidth = 0))
+      layout(c.maxWidth, m.height + g + t!!.height) {
+        m.placeRelative(0, 0)
+        t.placeRelative(0, m.height + g)
+      }
+    }
+  }
+}
+
+/** Whether a row's state fits beside its text: the text unwrapped, the gap and the state within the width. */
+internal fun stateBeside(textWidth: Int, stateWidth: Int, gap: Int, width: Int): Boolean = textWidth + gap + stateWidth <= width
+
+/** Home's queue: Needs you's one entrance (the design book's page 2). */
+internal const val HOME_QUEUE = "home.needs-you"
+
+/** A taf row's name, line and state, laid out together. */
+internal const val TAF_ROW_TEXT = "taf-row-text"
+
+/** A taf row's face (the design book's page 2: a 38 dp avatar on one text edge). */
+internal val TAF_ROW_FACE = 38.dp
 
 internal const val HOME_ASK_COACH = "home.ask_coach"
 internal const val HOME_HOW_IT_WORKS = "home.how_it_works"

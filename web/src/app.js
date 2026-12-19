@@ -662,7 +662,7 @@ async function showKiffAccount() {
     follow = setTimeout(async () => { if (await readState()) { redraw(); keepReading(); } else redraw(); }, DATA_EXPORT_POLL_MS);
   };
   // Start, the person's own click: this browser's read proof for planque's `export/mine` and nothing else (an admin's
-  // whole-account export is started on their phone or Mac, so the page draws no Start for them).
+  // whole-account export is started in tafs on their phone or computer, so the page draws no Start for them).
   async function start() {
     if (x.starting || !me || me.exportsAccount) return;
     x.starting = true;

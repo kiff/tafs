@@ -179,7 +179,7 @@ internal fun OnboardingPicture(page: OnboardingPage) {
         Text(Words.NeedsYou.nothingSent, style = scaled(13, color = Theme.dim))
         // As Needs you words and marks it on this phone (a driven touch is refused); the picture takes no taps.
         // It never says the screen lock approves: with no strong biometric, it names the fingerprint the phone would need.
-        PrimaryButton(Words.NeedsYou.approveOnceWith(bot.tafs.app.signing.Biometry.approvingWith(LocalBiometry.current)), {}, Modifier.padding(top = 8.dp).confirms())
+        PrimaryButton(approveOnceWords(LocalBiometry.current), {}, Modifier.padding(top = 8.dp).confirms())
       }
     }
     // The credits, as Plan & usage draws them: the sample's Solo line (260 of 500 left, as iPhone and iPad draw it) and its

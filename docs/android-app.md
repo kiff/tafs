@@ -387,7 +387,7 @@ is never re-run. Beside them,
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
 it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
-144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
+144 closed at every launch that way). A release goes to Play only after it passed. `release-start` runs whenever `release-build` passed (`!cancelled()` and its result), on a push to main and on a pull request alike: `pc-pick`, before `release-build`, is skipped on every push and while `PC_CI` is off, and a job with no status check in its `if` is skipped when any job before it was. Both emulator jobs boot from a cached AVD
 snapshot (`avd-34-google_apis-x86_64-v1`), made once on a miss. The UI
 tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which takes configuration
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
@@ -712,6 +712,17 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
 schedule, [api.md](api.md)); the app counts nothing for it (Android 1.27.6). A tafs cloud from before `headline`
 leaves the app's own count of the tafs at work.
 
+**Home, the design book's page 2** ("Make the light theme easier to scan", `HomeView.kt`):
+- **Needs you, one entrance** (`NeedsYouQueue`, as the iPhone's): while a held call waits, Home's amber block leads with the
+  count (`needsYouWords`) and a caret that points the way reading goes (`Caret(forward())`), then up to two waiting jobs in
+  Needs you's order (`homeQueue`), each its taf and the action it asks, whole, never cut short. The whole block opens Needs
+  you; the reason and the deadline are on the call's card, one tap away. While it shows, the headline drops the count, so
+  it's said once; with no held call the count is back in the headline.
+- **Each taf's row** has one text edge: an 18 dp inset, a 38 dp face (`TAF_ROW_FACE`) and a 12 dp gap. Its state sits at the
+  row's end while the name and line fit beside it, else under them (`BesideOrUnder`, `stateBeside`), so a longer
+  translation stacks instead of either being cut. The usage line keeps its meter and figures: Home gets no usage sentence
+  from tafs cloud, and the book's own rule is to keep them then.
+
 **Needs you's count** (Home's line and the tab's badge) is tafs cloud's (`needs_you`: its count and
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
 tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
@@ -734,9 +745,28 @@ The same `moves` on a held money call's decision in Your brief (tafs cloud copie
 under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), or KIFF's unread line; no other decision has one.
 
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
-action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
-badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
-whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
+action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). The action leads (the design
+book's page 3, as the iPhone's and the computers' cards):
+- With no amount (KIFF's, its "couldn't read the amount" line, or the proposed one: `leadsWithMoney`), the summary is
+  drawn at an action's size, 22 bold, so an identifier never reads as supporting text.
+- KIFF's ask is no badge up in the face. It sits in its own amber band (14 medium, full width) after Details, right above
+  "nothing is sent" and the answers (`heldAsk`, tag `held-ask`), and is read there in the card's order. A purchase keeps
+  its ask in the band too, in its own words (`purchase.words.reason`), since `PurchaseFace` doesn't draw it. Beside a held
+  mail the ask is one line, the mail itself being drawn under the face. Coach's install has none.
+- Its answers (the design book's page 4, "Read the amount and payee together"):
+  - Approve once names the method this phone will really ask: your fingerprint only when one is set up (`Biometry.of` asks
+    the fingerprint service, `USE_FINGERPRINT`), else face unlock where the phone has a face sensor, else no method
+    (`approveOnceWords`, from `Biometry.approvingMethod`). It's never named from the sensor alone, never the screen lock,
+    which never approves, and never an assumed fingerprint: with no method known, the button says plain "Approve once".
+    Install and Extra room do the same (`installWords`, `extraRoomWords`). `ApprovalGate` is unchanged; with no strong
+    biometric enrolled it draws what to do in the button's place.
+  - While an answer is on its way, the primary button says "Sending…" (`common.sending`) and every choice waits. What came
+    of it is tafs cloud's; the card never shows a success of its own.
+  - The other choices (next steps, Change, Refuse) sit side by side, and stack one per line, each the card's width, from
+    1.3× text (`choicesStack`), so none is cut short and Refuse stays in the card.
+
+One KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
+whole in the band, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
 feed is kept, a CR LF or a lone CR is one, every other control and direction mark goes as anywhere else, and KIFF's
 spaces stay as sent). The line and paragraph separators (U+2028, U+2029) are a break on the card and a space on one line
 (`KiffMapping.visible` makes them a space everywhere a line from KIFF is drawn). A reason that shows nothing once drawn

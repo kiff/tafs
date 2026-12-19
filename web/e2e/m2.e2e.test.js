@@ -55,6 +55,30 @@ test("a Home row opens its taf's page on its chat: its question answered by a ch
   await ctx.close();
 });
 
+test("a message typed while the taf's run works goes into that run (steer), never as a new message", async () => {
+  const { ctx, p, problems } = await signedIn();
+  const id = await p.getAttribute("tr[data-taf]", "data-taf");
+  await p.click("tr[data-taf]");
+  await p.waitForSelector(".msg.theirs");
+  // tafs cloud's chat as it reads while a run works: the run a message typed now is written to.
+  fake.state.chats.get(id).working = { session: "s1", run: "run-working" };
+  const before = fake.state.sent.filter((s) => s.route === "messages").length;
+  await p.click("#side-overview");
+  await p.waitForSelector("tr[data-taf]");
+  await p.click("tr[data-taf]");
+  await p.waitForSelector(".msg.theirs");
+  await p.fill("#message", "Do the oldest first");
+  await p.click("#send");
+  await p.waitForFunction(() => document.querySelector("#message")?.value === "");
+  const steer = fake.state.sent.filter((s) => s.route === "steer");
+  assert.equal(steer.length, 1);
+  assert.deepEqual({ run: steer[0].body.run, text: steer[0].body.text, hold: steer[0].body.hold }, { run: "run-working", text: "Do the oldest first", hold: true });
+  assert.equal(fake.state.sent.filter((s) => s.route === "messages").length, before, "no new message");
+  fake.state.chats.get(id).working = null;
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
 test("Ask Coach opens Coach's chat, drawn as its contract writes it, and sends to it", async () => {
   const { ctx, p } = await signedIn();
   await p.click("#side-coach");

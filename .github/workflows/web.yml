@@ -37,6 +37,10 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
-      - name: The end-to-end tests
+      - name: The end-to-end tests, and every route the web may call is called (contracts/web-cloud-routes.json)
         working-directory: web
-        run: node --test e2e/*.e2e.test.js
+        env:
+          TAFS_WEB_ROUTES_LOG: ${{ runner.temp }}/web-routes
+        run: |
+          node --test e2e/*.e2e.test.js
+          node scripts/routes-called.mjs "$TAFS_WEB_ROUTES_LOG"

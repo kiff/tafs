@@ -106,7 +106,7 @@ export function tapFailedKey(status) {
  * planque's read of the person's own data (`export/mine`), the one proof the web signs for Download my data. The whole
  * account's export (planque's `export` and KIFF's `kiff_signature` over `GET /v1/me/export`) carries other members' chats
  * and records: a browser's key isn't held to the Mac's standard (any script on the page can sign with it, a shared
- * computer keeps it), so the web never signs or sends either, and an admin starts it on their phone or Mac.
+ * computer keeps it), so the web never signs or sends either, and an admin starts it in tafs on their phone or computer.
  */
 export function exportMinePath(tenant) {
   return `/v1/accounts/${escaped(tenant)}/export/mine`;

@@ -51,6 +51,33 @@ def diff_step(text):
     return "\n".join(body)
 
 
+GENERATED = {"ios/Tafs/Design/Words.swift", "ios/Tafs/Localizable.xcstrings"}
+
+
+def watch_sources_from_the_app():
+    """The iPhone app's files (ios/Tafs/...) that a watchOS target in ios/project.yml lists in its sources."""
+    with open(os.path.join(ROOT, "ios", "project.yml"), encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    found, watch_targets, target, in_sources = [], set(), None, False
+    for line in lines:
+        named = re.match(r"^  (\w[\w-]*):\s*$", line)
+        if named:
+            target, in_sources = named.group(1), False
+        elif target is None:
+            continue
+        elif re.match(r"^    platform:\s*watchOS\s*$", line):
+            watch_targets.add(target)
+        elif re.match(r"^    sources:\s*$", line):
+            in_sources = True
+        elif re.match(r"^    \S", line):
+            in_sources = False
+        elif in_sources:
+            item = re.match(r"^      - (?:path:\s*)?(\S+)\s*$", line)
+            if item and item.group(1).startswith("Tafs/"):
+                found.append((target, "ios/" + item.group(1)))
+    return sorted({path for t, path in found if t in watch_targets})
+
+
 def outputs(files, event="pull_request", full=False, base=True):
     """What the step writes to GITHUB_OUTPUT for these changed files, with `git` answering from them."""
     with open(WORKFLOW, encoding="utf-8") as f:
@@ -147,6 +174,18 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
     def test_the_watchs_own_code_still_starts_the_watch(self):
         self.assertEqual(outputs(WORDS + ["ios/TafsWatch/ContentView.swift"], full=True)["watch"], "true")
         self.assertEqual(outputs(WORDS + ["ios/WatchShared/Relay.swift"], event="push")["watch"], "true")
+
+    def test_every_file_the_watch_takes_from_the_iphone_app_starts_the_watch(self):
+        # A watchOS target in ios/project.yml that builds one of the iPhone app's files (ios/Tafs/...) breaks when that
+        # file changes, so a change to it builds the watch on main. tafs#3819 changed VoiceCall.swift, which the filter
+        # didn't list, and main's watch build broke unseen until a release run.
+        shared = watch_sources_from_the_app()
+        self.assertIn("ios/Tafs/KIFF/VoiceCall.swift", shared)
+        self.assertIn("ios/Tafs/KIFF/DrawsNothing.swift", shared)
+        for path in shared:
+            if path in GENERATED:
+                continue  # the generated words start nothing, by design (the tests above)
+            self.assertEqual(outputs([path], event="push")["watch"], "true", path)
 
     def test_a_push_to_main_reads_the_same_way(self):
         got = outputs(WORDS, event="push")
