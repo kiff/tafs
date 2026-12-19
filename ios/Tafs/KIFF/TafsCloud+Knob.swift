@@ -454,7 +454,7 @@ extension TafsCloud {
                 // tafs cloud's words through `visible`, as every other line of theirs: no direction character reaches a row.
                 func words(_ k: CodingKeys) -> String? {
                     ((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil)
-                        .map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+                        .map { KIFFMapping.shownText($0) }.flatMap { $0.isEmpty ? nil : $0 }
                 }
                 name = words(.name)
                 subtitle = words(.subtitle)
@@ -465,7 +465,7 @@ extension TafsCloud {
                 connectedFlag = ((try? c.decodeIfPresent(Bool.self, forKey: .connectedFlag)) ?? nil) ?? false
                 // [{taf, name}], each by tafs cloud's name; anything else reads as none sent.
                 usedBy = ((try? c.decodeIfPresent([Named].self, forKey: .usedBy)) ?? nil)?
-                    .compactMap { $0.name.map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) } }.filter { !$0.isEmpty }
+                    .compactMap { $0.name.map { KIFFMapping.shownText($0) } }.filter { !$0.isEmpty }
                 // A list it can't read is none sent: every taf you manage, as before, never a guess from half a list.
                 neededBy = ((try? c.decodeIfPresent([UsedBy].self, forKey: .neededBy)) ?? nil)?.filter { !$0.taf.isEmpty }
                 misplaced = ((try? c.decodeIfPresent([Misplaced].self, forKey: .misplaced)) ?? nil) ?? []
@@ -516,7 +516,7 @@ extension TafsCloud {
             /// tafs cloud's words through `visible`, as every other line of theirs; empty is none.
             static func words<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ k: K) -> String? {
                 ((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil)
-                    .map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+                    .map { KIFFMapping.shownText($0) }.flatMap { $0.isEmpty ? nil : $0 }
             }
         }
         /// One of an app's connections, under the taf it's for (`connections`): what Remove access removes (`grant`), the taf,

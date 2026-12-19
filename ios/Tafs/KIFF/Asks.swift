@@ -40,8 +40,8 @@ struct Ask: Decodable, Equatable, Identifiable {
     /// The computer it comes from, as the person named it, else KIFF's id for it: the only words of the computer's drawn.
     /// Through `KIFFMapping.visible`, as every other served name: no direction mark or control character drawn.
     var from: String {
-        let name = KIFFMapping.visible(computerName).trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? KIFFMapping.visible(computer).trimmingCharacters(in: .whitespacesAndNewlines) : name
+        let name = KIFFMapping.shownText(computerName)
+        return name.isEmpty ? KIFFMapping.shownText(computer) : name
     }
 
     /// KIFF's list of the asks waiting on this phone, each read on its own: one that doesn't read is left out, never the list.

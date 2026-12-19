@@ -182,6 +182,20 @@ class PurchaseHoldTest {
     val noDelivery = PurchaseHold.read(KiffClient.json.parseToJsonElement(approval.toString().replace(Regex(""""delivery":"[^"]*","""), "")))
     assertTrue(noDelivery is PurchaseHold.Read.Unreadable && noDelivery.line != null)
 
+    // Words that draw nothing (U+200B, U+2060, U+FEFF, a soft hyphen, with spaces and a direction mark) aren't words: a shop,
+    // total, prompt or address of only these leaves the purchase unreadable, so it's refused only, never approved (table B, B2g/B2h).
+    val blank = "\\u200B\\u2060\\uFEFF \\u00AD\\u200E"
+    for (key in listOf("title", "total", "prompt", "delivery")) {
+      // A lambda: a replacement string would read the backslashes as its own escapes.
+      val json = approval.toString().replace(Regex(""""$key":"[^"]*"""")) { """"$key":"$blank"""" }
+      assertTrue(key, json != approval.toString())
+      val read = PurchaseHold.read(KiffClient.json.parseToJsonElement(json))
+      assertTrue(key, read is PurchaseHold.Read.Unreadable && read.line != null)
+    }
+    // Inside a word it's drawn as sent: the purchase reads.
+    val inside = approval.toString().replace(Regex(""""title":"([^"]*)"""")) { """"title":"Sh\\u200Bop"""" }
+    assertTrue(PurchaseHold.read(KiffClient.json.parseToJsonElement(inside)) is PurchaseHold.Read.Readable)
+
     // A digest that isn't one: no line can be signed, so nothing is answered at all.
     assertEquals(PurchaseHold.Read.Unreadable(null), PurchaseHold.read(KiffClient.json.parseToJsonElement(approval.toString().replace(Regex("\"digest\":\"[0-9a-f]+\""), "\"digest\":\"x\""))))
     assertEquals(PurchaseHold.Read.Unreadable(null), PurchaseHold.read(KiffClient.json.parseToJsonElement("\"not an object\"")))
