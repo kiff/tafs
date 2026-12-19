@@ -9,7 +9,11 @@ The code is in `web/`. It is plain ES modules with no framework, no bundler and 
 extension's stack. It imports the extension's modules in place (`chrome/src/crypto.js`, `kiff.js`, `store.js`,
 `paragraphs.js`, `direction.js`), so each concept has one version.
 
-**Built so far: signing in, adding the browser with a phone, Home, the chats (a taf's and Coach's, and Coach's start),
+**The signed-in page is the iPad app's, shown in a browser:** its sidebar, which stays, and the screen chosen in it
+beside (see The sidebar). "Done" is the person able to do here everything they do on the iPad, but what ends at the
+phone (approving, a Card, a built set, a pick) and what needs a device's own hardware.
+
+**Built so far: signing in, adding the browser with a phone, the sidebar, Home, the chats (a taf's and Coach's, and Coach's start),
 Needs you with asking the phone, Settings, Connected apps, and the hosting.** Not served yet: publishing waits on its
 approval (see Hosting).
 
@@ -68,6 +72,45 @@ header, and the KIFF session behind it is what tafs cloud checks.
 - **Sign out** (`POST /v1/auth/device/logout`, the shared sign-out flow): the session is forgotten only once KIFF ended
   it (a 2xx, or 401). Otherwise it stays and the page says why (`sign_in.not_signed_out_device`). Once it's ended, the
   device key is forgotten too and a new one made: a computer may be shared, so the next sign-in here is a new device.
+
+## The sidebar
+
+Signed in, the page is the iPad's split view (ios `HomeSplitView.swift`) as the Mac ports it (tafs-macos
+`ShellView.swift`): a 300-wide sidebar on the raised ground, and the screen chosen in it beside
+(`web/src/ui/shell.js`, read by `web/src/sidebar.js`). Before sign-in, and on the welcome after sign-out, the page is the
+screen alone. The sidebar is a `nav` named "tafs"; the row of the screen open is marked `aria-current="page"` and greyed.
+
+| Drawn, top to bottom | From | Opens |
+|---|---|---|
+| The mark and "tafs" | `app.name` | The Overview (Home) |
+| The screens, in the iPad's order: Needs you, Record, Calendar, Plan & usage, Connect apps | `needs_you.title`, `record.title`, `calendar.heading`, `usage.title`, `connect.apps.title` | Each its screen; a screen this page doesn't draw yet isn't listed |
+| Needs you's count, at its row's end | Home's `needs_you.count`, read out as `needs_you.count` | |
+| Halt all | `halt_all.title` | Halt all, once drawn |
+| The held calls, under Needs you's amber eyebrow: "Taf: what it asks", then why · answer by | KIFF's `GET /v1/me/card-exceptions?status=held`: `summary`, `reason_text` else the breach's outcome in `card.outcome.*`, `expires_at` (`home.reason_answer_by`, `needs_you.answer_by`) | The taf's page when Home lists its taf (`subject`), else Needs you |
+| **Your tafs**: the person's own tafs relevant now, then those being set up | Home's `tafs` and `setting_up` | A taf's page |
+| **Shared with you**: tafs shared to use, not to manage | KIFF's `GET /v1/me/access`: an agent with `use` and not `manage` | A taf's page |
+| Explore jobs; the strip's title, its jobs with their category's colour, See all jobs | tafs cloud's `GET /v1/recipes/gallery` (`words.explore`, `strip`, `categories`, `words.see_all` else `words.all`) | The gallery, once drawn |
+| + Start a new taf | `home.start_new_taf` | A new conversation in Coach (the gallery, once drawn, where tafs cloud sends it) |
+| Can't reach KIFF · trying again, and Status | `home.cant_reach_kiff` or `home.couldnt_load_from_kiff`, `home.status_retrying`, `home.status` | `https://status.kiff.dev` |
+| The plan's line (red when its tone waits, else amber) and Plan & usage | tafs cloud's `GET /v1/usage/balance`: `home_line`, `plan_tone` | Plan & usage, once drawn |
+| Coach | `coach.title` | Coach's chat |
+| Account and the person's email | `settings.title`; KIFF's `/v1/me` `email`, else `account` | Account |
+
+- **Relevant now** (the owner's layout, the Mac's `Home.Taf.relevant`): tafs cloud's `relevant_now` whenever Home sends
+  it; else a taf with a held call, waiting on the person, or that ran or changed (`last_run`, `last_change`) in the last
+  24 hours. The taf whose page is open stays listed. The rest are on the Overview, which lists them all.
+- **A taf being set up** is listed by name, with `finish.words` in amber.
+- **A taf's line** is what went wrong (red when its health is failing, else amber), else a setup stopped partway (amber),
+  else its Now.
+- **Each read on its own:** an access answer whose agent doesn't have three booleans leaves that agent out (not shared);
+  a gallery colour is drawn only when both of the category's shades are `#RRGGBB` (the bar is set through the element's
+  style object, which `style-src 'self'` allows); a job is led by its `headline`, else its title; Explore only with a job
+  to browse, See all only when there's more than the strip shows; a hold that doesn't read isn't a row.
+- **When it's read:** with the Overview (KIFF's `/v1/me` first: a refused read ends the session there; then Home, the
+  held calls, access, the gallery and the balance together), and every minute while signed in. When Home can't be
+  read, the line at the foot says so and the page tries again after 2, 10, 30, 60 and 120 seconds, then waits for the next
+  read. A read that fails keeps what was drawn.
+- **Narrow windows** (under 760 wide) draw the sidebar above the screen.
 
 ## Home
 
@@ -404,20 +447,26 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   on this machine, reaching nothing. Its chats are Coach's from `contracts/coach-conversation.json` and a taf's with a
   question; its AI-data consent answers from `contracts/ai-consent.json`. Its sign-in page goes back with a code bound to the trip. Its token route checks
   PKCE, the way back, the client, the Terms version and a view-only `web` device, as KIFF does. Its `/v1/me` checks the
-  read's signature against the key the sign-in sent. Its Home answers from `contracts/home*.json`.
+  read's signature against the key the sign-in sent. Its Home answers from `contracts/home*.json`. For the sidebar, its
+  `/v1/me/access` (signed) answers `state.access`, its gallery the iPad's `ios/Tafs/Samples/gallery.json`, and its
+  balance `state.balance` (no plan line by default); a test sets either of the last two to null for a tafs cloud
+  without it.
 - **Unit tests** (`web/test/`): the signed request against KIFF's worked example, a planted body that fails it, and a key
   that can't be exported; the trip, the authorize address, the way back taken once and only with its state, the token
   request's fields, a non-view session signed out, and KIFF's refusals; Home from every whole `contracts/home*.json`,
   Now for every state, what went wrong, and the order; the language, values and plural forms, and every key in every
   shipped language; the hosts, the session's watch, path escaping, a refusal's words, the browser's name and the legal
   links; a chat send's kind, its id, the client's bearer and language, a browser's `fetch` reaching it bound, and the
-  consent's screen from its contract.
+  consent's screen from its contract; the sidebar's readers (relevant now, access, setting up, the gallery from the
+  iPad's sample, the plan line, the held rows and their lines, KIFF's outcome words, Account's line).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
   session KIFF ended; Terms that changed; a session that could approve, signed out; a stranger's return redeeming
   nothing; Sign out, with the next sign-in under a new key; French; Arabic mirrored; words that can't be read; a Home
   row opening its taf's chat, its question answered by a choice, a message sent and Back; Coach's chat from its contract;
-  the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; and no console
-  error, CSP refusals included.
+  the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
+  (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
+  opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it
+  away, and a taf's name and a call's words drawn as text); and no console error, CSP refusals included.
 - CI: `.github/workflows/web.yml`, on any change to `web/`, the `chrome/src` modules it imports, `app/strings`,
-  `contracts/home*.json`, `contracts/coach-conversation.json` or `contracts/ai-consent.json`.
+  `contracts/**` or the iPad's `ios/Tafs/Samples/gallery.json`.

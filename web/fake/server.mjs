@@ -25,7 +25,9 @@ export function defaultHolds() {
 }
 
 export function fakeState() {
-  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined };
+  return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined,
+    // The sidebar's reads: KIFF's access by agent, the gallery (the iPad's sample), and the balance (no plan line unless a test sets one).
+    access: { agents: { rae: { use: true, oversee: true, manage: true } } }, gallery: "ios/Tafs/Samples/gallery.json", balance: {} };
 }
 
 const json = (res, status, body) => {
@@ -182,7 +184,13 @@ export function handler(state) {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
-      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web" });
+      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com" });
+    }
+    if (p === "/fake/kiff/v1/me/access" && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, "/v1/me/access", raw)) return json(res, 401, { error: "bad_signature" });
+      return state.access ? json(res, 200, state.access) : json(res, 404, { error: "not_found" });
     }
     if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
       const s = state.sessions.get(bearer);
@@ -296,6 +304,14 @@ export function handler(state) {
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+    // The gallery and the balance the sidebar reads; a test that sets either to null gets a tafs cloud without it (404).
+    if (p === "/fake/cloud/v1/recipes/gallery" && req.method === "GET") {
+      if (!state.gallery) return json(res, 404, { error: "not_found" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, state.gallery), "utf8")));
+    }
+    if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
+      return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });
+    }
     // Setup: Coach, or with `state.noCoach` the first start tafs cloud builds for an account with none, from its contract.
     if (p === "/fake/cloud/v1/setup") {
       if (!state.noCoach) return json(res, 200, { setup: { id: "coach-1" } });

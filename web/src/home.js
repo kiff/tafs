@@ -1,6 +1,8 @@
 // Home's Overview (docs/web.md, "Home"; tafs-macos docs/overview.md): `GET /v1/home` on tafs cloud, which counts and words
 // everything. The web reads it as the macOS 12 app's `Home` does, and draws it.
 
+import { readSettingUp } from "./sidebar.js";
+
 /** A taf as drawn, or undefined for one that doesn't read (no id or name). */
 function tafOf(t) {
   if (!t || typeof t !== "object" || typeof t.id !== "string" || typeof t.name !== "string") return undefined;
@@ -15,6 +17,9 @@ function tafOf(t) {
     nextRunWords: str(t.next_run_words),
     nextRun: str(t.next_run),
     lastRun: str(t.last_run),
+    lastChange: str(t.last_change),
+    // Whether it belongs in the sidebar now, as tafs cloud decides for every app; undefined from a tafs cloud that sends none.
+    relevantNow: typeof t.relevant_now === "boolean" ? t.relevant_now : undefined,
     jobSummary: str(t.job_summary),
     waiting: Number.isInteger(t.waiting) ? t.waiting : 0,
     workLine: str(t.work?.line),
@@ -25,7 +30,10 @@ function tafOf(t) {
   };
 }
 
-/** Home as drawn: `{tafs, headline, needsYou}`, or `{unreadable: true}` when the list of tafs doesn't read (never "No tafs yet"). */
+/**
+ * Home as drawn: `{tafs, headline, needsYou, settingUp}`, or `{unreadable: true}` when the list of tafs doesn't read
+ * (never "No tafs yet").
+ */
 export function readHome(answer) {
   if (!answer || !Array.isArray(answer.tafs)) return { unreadable: true };
   const tafs = answer.tafs.map(tafOf);
@@ -33,7 +41,7 @@ export function readHome(answer) {
   const headline = typeof answer.headline?.words === "string" ? answer.headline.words : undefined;
   const n = answer.needs_you;
   const needsYou = n && Number.isInteger(n.count) && typeof n.words === "string" ? { count: n.count, words: n.words } : undefined;
-  return { tafs: order(tafs), headline, needsYou };
+  return { tafs: order(tafs), headline, needsYou, settingUp: readSettingUp(answer.setting_up) };
 }
 
 /**

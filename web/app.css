@@ -70,3 +70,47 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .apps .status.ok { color: #4ccf8a; font-weight: 600; }
 .apps .usage { font-size: 12px; }
 .apps .search input { background: var(--raised); color: var(--ink); border: 1px solid #2a2d38; border-radius: 18px; padding: 8px 14px; }
+/* The signed-in page, as the iPad's split view: a 300 wide sidebar on the raised ground that stays, the screen beside. */
+.shell { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+.sidebar { background: var(--raised); display: flex; flex-direction: column; padding: 0 28px 16px; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.detail { min-width: 0; }
+.sidebar button { background: none; color: var(--ink); border-radius: 10px; padding: 0; text-align: start; width: 100%; }
+.sidebar button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar .mark { display: flex; align-items: center; gap: 10px; padding: 34px 0 22px; font: 700 22px/1 system-ui; }
+.sidebar .mascot { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); }
+.sidebar .item { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; margin: 0 -12px; width: calc(100% + 24px); font-size: 15px; font-weight: 600; }
+.sidebar .item .title { flex: 1; }
+.sidebar .count { color: var(--soft); font-weight: 400; }
+.sidebar .item[aria-current="page"], .sidebar .row[aria-current="page"] { background: rgba(242, 239, 233, .10); }
+.sidebar .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 26px; }
+.sidebar .eyebrow { margin: 10px 0 0; }
+.sidebar .eyebrow.amber { color: var(--amber); }
+.sidebar .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin: 0 -10px; width: calc(100% + 20px); border-radius: 16px; font-weight: 400; }
+.sidebar .lines { display: grid; gap: 2px; min-width: 0; }
+.sidebar .lines .title { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar .lines .line { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar .amber { color: var(--amber); }
+.sidebar .no { color: var(--no); }
+.sidebar .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; }
+.sidebar .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.sidebar .job .bar { flex: none; width: 4px; height: 28px; border-radius: 2px; background: #2a2d38; }
+.sidebar .job .title { font-size: 14px; }
+.sidebar .foot { display: grid; gap: 8px; padding-top: 12px; }
+.sidebar .foot-button { padding: 10px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+.sidebar .foot-button.new { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); color: #fff; }
+.sidebar .foot-button.coach { background: var(--ink); color: var(--ground); }
+.sidebar .plan-line { display: grid; gap: 2px; font-size: 12px; }
+.sidebar .plan-line .title { color: var(--amber); font-weight: 600; }
+.sidebar .plan-line.no .line { color: var(--no); }
+.sidebar .plan-line.amber .line { color: var(--amber); }
+.sidebar .unreachable { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--soft); margin: 0; }
+.sidebar .account { display: grid; gap: 1px; padding-top: 8px; }
+.sidebar .account .title { font-size: 14px; font-weight: 600; }
+.sidebar .account .line { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A narrow window: the sidebar above the screen, as long as it needs. */
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; overflow: visible; }
+  .sidebar .list { overflow: visible; }
+}

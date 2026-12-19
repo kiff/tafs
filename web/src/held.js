@@ -40,6 +40,19 @@ export function asksOnce(c) {
   return !partly;
 }
 
+/**
+ * The breach the reason is about, as the Mac's `HeldCall.reasonOutcome`: a hold that can't be approved once
+ * (`can_approve_once` false) is over a total, so its first breach that isn't one action's; else its first.
+ */
+function reasonOutcome(c) {
+  const all = Array.isArray(c.breaches) ? c.breaches.map((b) => b?.outcome).filter((o) => typeof o === "string") : [];
+  if (c.can_approve_once === false) {
+    const total = all.find((o) => o !== "per_action_exceeded");
+    if (total) return total;
+  }
+  return all[0];
+}
+
 /** One held call as drawn, or undefined when it doesn't read (no id or time): counted, never dropped silently. */
 function holdOf(c) {
   if (!c || typeof c !== "object" || !str(c.id) || !str(c.created_at)) return undefined;
@@ -57,6 +70,7 @@ function holdOf(c) {
     reason: str(c.reason_text),
     tafAbout: str(c.taf_about),
     tafReason: str(c.taf_reason),
+    outcome: reasonOutcome(c),
     expiresAt: str(c.expires_at),
     version: Number.isInteger(c.accounting_version) ? c.accounting_version : undefined,
     purchase: c.purchase !== undefined && c.purchase !== null,

@@ -270,7 +270,8 @@ test("Back while Allow is on its way: nothing is sent from Home", async () => {
   const held = new Promise((r) => { release = r; });
   await p.route("**/fake/cloud/v1/me/ai-consent", async (r) => { if (r.request().method() !== "POST") return r.continue(); await held; await r.continue(); });
   await p.click("#consent-allow");
-  await p.click("#back", { force: true });
+  // Back itself, under the screen: the screen sits over the page's middle, which the sidebar moved Back under.
+  await p.locator("#back").dispatchEvent("click");
   await p.waitForSelector("tr[data-taf]");
   release();
   await p.waitForTimeout(800);

@@ -31,6 +31,8 @@ import { startPairing, keepPaired } from "./pair.js";
 import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
+import { shellLayout, sidebarView } from "./ui/shell.js";
+import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, RETRY_WAITS } from "./sidebar.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
 
@@ -66,12 +68,94 @@ let keyPair = await deviceKey(store);
 const watch = sessionWatch({ store, onEnded: () => signIn(w("error.signed_out")) });
 const time = (iso) => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
-const draw = (view) => root.replaceChildren(view);
+// The signed-in page is the iPad's: the sidebar, which stays, and the screen chosen in it beside (ui/shell.js). Before
+// sign-in, and on the words' failure, the page is the screen alone.
+let layout = null;
+const drawBare = (view) => { stopSide(); layout = null; root.replaceChildren(view); };
+const draw = (...views) => {
+  if (!layout || !layout.element.isConnected) {
+    layout = shellLayout();
+    layout.aside.setAttribute("aria-label", w("app.name"));
+    root.replaceChildren(layout.element);
+    drawSide();
+    startSide();
+  }
+  layout.detail.replaceChildren(...views.flat().filter(Boolean));
+};
+
+// What the sidebar draws, as read (sidebar.js), and the screen chosen in it: `overview`, a screen's id, `account`, `coach`,
+// or `{taf}` for a taf's page.
+const side = { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false };
+let chosen = "overview";
+const choose = (what) => { chosen = what; drawSide(); };
+const sideActions = {
+  overview: () => showHome(),
+  screen: { needsYou: () => showNeedsYou(), connectApps: () => showApps() },
+  taf: (t) => showChat({ id: t.id, name: t.name }),
+  // + New, as the iPad's `startNewTaf`: a new conversation in Coach (the gallery, where tafs cloud sends it, comes with it).
+  newTaf: () => showChat(null, { fresh: true }),
+  coach: () => showChat(null),
+  account: () => showSettings(),
+};
+
+/** The sidebar drawn again from what was read; focus stays on the row it was on. */
+function drawSide() {
+  if (!layout) return;
+  side.lists = sidebarLists({ tafs: side.home?.tafs ?? [], held: side.holds, access: side.access, open: chosen?.taf });
+  const a = document.activeElement, inSide = a && layout.aside.contains(a);
+  const key = inSide ? ["id", "data-side-taf", "data-side-hold", "data-side-recipe"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
+  layout.aside.replaceChildren(...sidebarView({ w, time, side, chosen, on: sideActions }));
+  if (key) [...layout.aside.querySelectorAll(`[${key[0]}]`)].find((el) => el.getAttribute(key[0]) === key[1])?.focus();
+}
+
+// The sidebar's reads: KIFF's account first (a refused read ends the session there), then Home, the held calls and KIFF's
+// access, the gallery and the balance together. Read again every minute while signed in; after a Home read that failed,
+// again after each of `RETRY_WAITS`, the line at the foot saying so meanwhile.
+let sideTimer, sideTries = 0;
+const startSide = () => { if (!sideTimer) sideTimer = setInterval(() => loadSide(), 60_000); };
+function stopSide() { clearInterval(sideTimer); clearTimeout(sideRetry); sideTimer = undefined; sideRetry = undefined; }
+let sideRetry;
+
+/** Reads what the sidebar draws: Home as read (`readHome`'s answer, or `{unreadable}`), or null once the session ended. */
+async function loadSide() {
+  const session = watch.get();
+  if (!session) return null;
+  const me = await read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 }));
+  if (await watch.read(me.status, session.token)) return null;
+  if (me.status === 200) side.account = accountLine(me.data);
+  const cloud = (path) => cloudGet({ fetch, base: hosts.cloud, session, path, lang, timeZone }).catch(() => ({ status: 0 }));
+  const kiff = (path) => read_({ fetch, base: hosts.kiff, session, keyPair, path }).catch(() => ({ status: 0 }));
+  const [r, held, access, gallery, balance] = await Promise.all([cloud("/v1/home"), kiff("/v1/me/card-exceptions?status=held"), kiff("/v1/me/access"), cloud("/v1/recipes/gallery"), cloud("/v1/usage/balance")]);
+  for (const x of [r, held, access, gallery, balance]) if (await watch.read(x.status, session.token)) return null;
+  const home = r.status === 200 ? readHome(r.data) : { unreadable: true };
+  clearTimeout(sideRetry);
+  if (!home.unreadable) {
+    side.home = home;
+    side.unreachable = undefined;
+    sideTries = 0;
+  } else {
+    // As the Mac's `Unreachable`: the network's failure says KIFF can't be reached; an answer that was an error, that it
+    // couldn't load. The page tries again on its own a few times, then waits for the next read.
+    side.unreachable = r.status === 0 ? w("home.cant_reach_kiff") : w("home.couldnt_load_from_kiff");
+    const wait = RETRY_WAITS[sideTries++];
+    side.retrying = wait !== undefined;
+    if (side.retrying) sideRetry = setTimeout(() => loadSide(), wait * 1000);
+  }
+  if (held.status === 200) {
+    const holds = readHolds(held.data);
+    if (!holds.unreadable) side.holds = holds.holds;
+  }
+  if (access.status === 200) side.access = readAccess(access.data);
+  if (gallery.status === 200) side.gallery = readGallery(gallery.data);
+  if (balance.status === 200) side.plan = readPlanLine(balance.data);
+  drawSide();
+  return home;
+}
 
 /** The welcome: tick, then Continue goes to KIFF's page with a fresh trip. */
 function signIn(note) {
   let ticked = false;
-  const redraw = (n = note) => draw(signInView({ w, device, ticked, note: n, onTick, onContinue }));
+  const redraw = (n = note) => drawBare(signInView({ w, device, ticked, note: n, onTick, onContinue }));
   const onTick = (on) => { ticked = on; redraw(); };
   const onContinue = async () => {
     try {
@@ -95,7 +179,7 @@ async function signInReturned(back) {
   const r = await exchange({ fetch, kiff: hosts.kiff, body: await tokenBody({ ...back, redirect: hosts.back, keyPair, name }) }).catch(() => ({ error: "offline" }));
   if (r.session) {
     await watch.keep(r.session);
-    return draw(connectedView({ w, onGo: showHome }));
+    return drawBare(connectedView({ w, onGo: showHome }));
   }
   if (r.error === "terms_outdated") return signIn(w("onboarding.terms_changed"));
   if (r.error === "unsupported_client") return signIn(r.words ?? w("sign_in.in_app_not_on"));
@@ -104,18 +188,18 @@ async function signInReturned(back) {
 }
 
 async function showHome() {
+  stopChat();
+  let left = false;
+  stopChat = () => { left = true; };
+  choose("overview");
   draw(homeView({ w, home: null, time, onAccount: showSettings }));
-  const session = watch.get();
-  // KIFF's account first: a refused read ends the session here (the session's watch), before tafs cloud is asked.
-  const me = await read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 }));
-  if (await watch.read(me.status, session.token)) return;
-  const r = await cloudGet({ fetch, base: hosts.cloud, session, path: "/v1/home", lang, timeZone }).catch(() => ({ status: 0 }));
-  if (await watch.read(r.status, session.token)) return;
-  const home = r.status === 200 ? readHome(r.data) : { unreadable: true };
+  // The sidebar's reads are the Overview's: KIFF's account first, then Home (loadSide).
+  const home = await loadSide();
+  if (!home || left) return;
   lastTafs = home.tafs ?? lastTafs;
   const drawn = homeView({ w, home, time, onRetry: showHome, onAccount: showSettings, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou });
   draw(drawn);
-  if (!upgradeAnswered) offerUpgrade(session, drawn);
+  if (!upgradeAnswered) offerUpgrade(watch.get(), drawn);
 }
 
 // What's new on the AI-data consent, answered (Allow or Not now) on this page: not asked again until it's loaded again.
@@ -190,7 +274,8 @@ async function showSettings() {
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
   let me = null, consent, consentNote, consentBusy = false, confirming = false, left = false;
   stopChat = () => { left = true; };
-  const redraw = () => root.replaceChildren(...[
+  choose("account");
+  const redraw = () => draw(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
       version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onPair: hosts.pairing ? showPair : undefined, onApps: showApps,
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
@@ -233,7 +318,8 @@ async function showApps() {
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
   let page = null, note, loading = true, query = "", left = false, asked = 0;
   stopChat = () => { left = true; };
-  const redraw = () => root.replaceChildren(appsView({ w, page, note, loading, query, onBack: showSettings,
+  choose("connectApps");
+  const redraw = () => draw(appsView({ w, page, note, loading, query, onBack: showSettings,
     onSearch: (q) => { query = q.trim(); page = null; load(); }, onMore: () => load(page?.next), onRetry: () => load(),
     onAsk: (app) => showChat(null, { fresh: true, draft: app ? w("connect.apps.ask_coach_first_message", { app: app.name }) : undefined }) }));
   // Each read answers only the search it was asked for: a newer one wins.
@@ -298,6 +384,7 @@ function showConsentFromSettings(screen, redraw, keep) {
  */
 async function showNeedsYou() {
   stopChat();
+  choose("needsYou");
   const session = watch.get();
   let list = null, home, note, confirming = null, clearing = null, tick, deviceId;
   const stepNotes = {}, stepBusy = {}, coachBusy = {}, handNotes = {};
@@ -352,7 +439,7 @@ async function showNeedsYou() {
     read();
   };
   const onBack = () => { stopChat(); showHome(); };
-  const redraw = () => root.replaceChildren(...[
+  const redraw = () => draw(...[
     needsYouView({ w, list, home, tafs: lastTafs, note,
       onOpenCoach: () => showChat(null), onOpenTaf: (r) => showChat({ id: r.taf.id, name: r.taf.name }), onApps: () => showApps(),
       coachBusy, onSetAside: (c) => putAside(c.session, c.session), handNotes,
@@ -468,6 +555,7 @@ let stopChat = () => {};
  */
 async function showChat(taf, { draft, fresh = false } = {}) {
   stopChat();
+  choose(taf ? { taf: taf.id } : "coach");
   const session = watch.get();
   const coach = chatClient({ fetch, base: hosts.cloud, session, lang });
   const title = taf ? taf.name : w("coach.title");
@@ -535,7 +623,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const kept = box ? { value: box.value, start: box.selectionStart, end: box.selectionEnd, focused: document.activeElement === box } : null;
     const focusedID = document.activeElement?.id;
     if (consent) consent.keys.redrawing = true;
-    root.replaceChildren(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea() }), consentDrawn()].filter(Boolean));
+    draw(...[chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea() }), consentDrawn()].filter(Boolean));
     const again = document.getElementById("message");
     if (kept && again && !cleared) {
       again.value = kept.value;
@@ -702,7 +790,8 @@ async function signOut() {
   const session = watch.get();
   const { ended, status } = await signOutAt({ fetch, base: hosts.kiff, session });
   // Not ended at KIFF: the session stays, so one KIFF still holds is never forgotten here while it goes on working.
-  if (!ended) return root.prepend(h("p", { class: "no", role: "alert" }, w("sign_in.not_signed_out_device", { device, why: status || w("error.offline") })));
+  if (!ended) return (layout?.detail ?? root).prepend(h("p", { class: "no", role: "alert" }, w("sign_in.not_signed_out_device", { device, why: status || w("error.offline") })));
+  stopSide();
   await watch.forget();
   // A computer may be shared: the next sign-in here is a new device, with a new key.
   await store.forget("device_key");
