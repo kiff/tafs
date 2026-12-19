@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s थप ठाउँमध्ये %1$s बाँकी%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">सीमा अहिले यहाँबाट बढाउन सकिँदैन।</string>
     <string name="card_limit_raised_read_balance_again">सीमा बढाइयो। फेरि बढाउनुअघि बाँकी फेरि पढ्नुहोस्।</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s कल%3$s</item>
-        <item quantity="other">%2$s %1$s कल%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ</string>
-    <string name="card_line_then_asks">, त्यसपछि तपाईंलाई सोध्छ</string>
-    <string name="card_line_total_in_window">%2$s जम्मा %1$s%3$s</string>
-    <string name="card_line_up_to_each">प्रति एक %1$s सम्म</string>
     <plurals name="card_more">
         <item quantity="one">थप %1$s</item>
         <item quantity="other">थप %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">संस्करण %1$s हेर्नुहोस्</string>
     <string name="coach_result_set_up">सेट भयो · %1$s</string>
     <string name="coach_result_version_made">संस्करण %1$s बनाइयो।</string>
+    <string name="coach_rules_not_agreeable">यी नियमहरूमा अहिले सहमति दिन सकिँदैन।</string>
     <string name="coach_rules_not_shown">नियमहरू आइपुगेनन्, त्यसैले अहिले सहमति दिनुपर्ने केही छैन।</string>
     <string name="coach_send_when_answer_done">यो जवाफ सकिएपछि पठाउनुहोस्</string>
     <string name="coach_setting_up">%1$s सेट गर्दैछ…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">त्यो कोड पहिल्यै प्रयोग भइसकेको छ। आफ्नो कम्प्युटरमा नयाँ देखाउनुहोस्।</string>
     <string name="settings_devices_pair_yes">हो, जोड्नुहोस्</string>
     <string name="settings_devices_passkey_add">यो फोनमा पासकी थप्नुहोस्</string>
+    <string name="settings_devices_passkey_add_on_phone">पासकी थप्न आफ्नो फोन प्रयोग गर्नुहोस्: खाता › उपकरणहरू।</string>
     <string name="settings_devices_passkey_added">यो फोनको पासकी थपियो।</string>
     <string name="settings_devices_passkey_admins_only">खाताका मालिक र एडमिनले मात्र पासकी थप्न सक्छन्।</string>
     <string name="settings_devices_passkey_needs_approver">पासकी थप्न स्वीकृत गर्न सक्ने उपकरण प्रयोग गर्नुहोस्।</string>

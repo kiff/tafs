@@ -737,10 +737,15 @@ under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), 
 action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
 badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
 whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
-feed is kept, every other control and direction mark goes as anywhere else). Home's row, the watch and the Record
+feed is kept, a CR LF or a lone CR is one, every other control and direction mark goes as anywhere else, and KIFF's
+spaces stay as sent). The line and paragraph separators (U+2028, U+2029) are a break on the card and a space on one line
+(`KiffMapping.visible` makes them a space everywhere a line from KIFF is drawn). A reason that shows nothing once drawn
+(only spaces, controls, direction marks and the characters that draw nothing, the iPhone's set: U+00AD, U+180E,
+U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F and the tags U+E0000–U+E007F; `KiffMapping.shows`)
+is none: the outcome's words, and Refuse only. One of those characters inside real words is drawn as sent. Home's row, the watch and the Record
 keep the reason on one line. With no words of KIFF's (none, blank, or only direction marks and control characters once
 drawn), the reason is KIFF's outcome in the shared words, and the call is Refuse only. The table every app reads,
-`vectors/held-shown.json`, holds each case: KIFF's words, none, invisible ones, line breaks kept, and which breach decides
+`vectors/held-shown.json`, holds each case: KIFF's words, none, invisible ones, line breaks kept (CR LF and a lone CR too), spaces as sent, separators as breaks on the card, words that show nothing as none, and which breach decides
 the words (`HeldShownVectorTest`). Under it,
 when KIFF kept the taf's words with the call, **The taf says** (`needs_you.taf_says`) shows them
 under their own heading:
@@ -1691,16 +1696,18 @@ the thread still reads.
 
 ## Coach's rules and the Agree
 
-A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
-and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). A confirm that agrees to rules offers its
-options only when the newest card with the id it names in `agrees`, in the same conversation and at or before it, is that
-notice with its `text`, and that notice carries a `rules` list with at least as many non-blank rows in its `text` as
-rules, and at least one (`rulesShownWhole`), as tafs cloud checks at Agree; a confirm that offers `agree` but names no notice
-offers no Agree (`agreedNoticeShown`). Otherwise it
-draws no Agree, so nothing is agreed to unseen, and says so under its question: "The rules didn't come through, so there's
-nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
-(`rereadThread`, `AppModel.retryCards`), so Agree shows under the notice if it arrives; a taf's own chat has no such read and
-no Try again. A confirm under its notice, or one that offers no Agree, says nothing of missing rules. A notice Coach shows again under the same id with
+A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept. Where tafs
+cloud serves KIFF's rows (`cards`, or a `lines_error`), the `text` is only the lead-in, and KIFF's `card_title` (left out under a
+`lines_error`), each rule's `title` and KIFF's lines for its Cards are drawn under it (`NoticeRows`). Its `lines` are data for
+tafs cloud's checks and are never drawn. Whether a confirm offers Agree is tafs
+cloud's answer, served on the confirm as `agreeable`: the same check its Agree meets (the notice it agrees to, drawn above
+it in this conversation with its rules). The app draws that answer and never works it out. With no answer (a tafs cloud
+from before it serves `agreeable`), only a confirm that agrees to no rules and offers no `agree` is offered. Otherwise it
+draws no Agree, so nothing is agreed to unseen, and says why under its question. Under rules drawn above it (`agreedNotice`):
+"These rules can't be agreed to yet." (`coach.rules_not_agreeable`); under rules this phone didn't draw: "The rules didn't
+come through, so there's nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
+(`rereadThread`, `AppModel.retryCards`), so Agree shows once tafs cloud takes it; a taf's own chat has no such read and
+no Try again. A confirm tafs cloud takes, or one that offers no Agree, says nothing of missing rules. A notice Coach shows again under the same id with
 other words is drawn at its new time, right above its confirm, and a question or confirm shown again later is a new showing
 at its new time with the server's answer for it (`CoachWords.fold`, as the iPhone and the Mac draw them); kept at the first
 one's time, the new rules were drawn far above and the confirm stood alone (30 Nov). With its rules missing, a confirm
@@ -1728,13 +1735,14 @@ and tafs cloud then lists `reconnects` ([api.md](api.md), Home), one per taf and
 only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has none.
 
 **Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and when tafs cloud
-names the sign-in's `entry`, that app's own sign-in starts there as its row's would (`startConnectApp`: for an app that needs
-signing in again, the approval sheet on the grant it has, over Connect apps). It reads tafs cloud's list afresh for the tap,
-never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and starts only if that read lists the entry as one
-that needs signing in again, on its grant: a row signed in again elsewhere is no longer one, so Sign in again never starts a
-new connection. A
+names both the sign-in's `entry` and the taf's own signed-out connection (`grant`, on the brief's `ref` and on the row), that
+connection's sign-in starts there as its row's would (`startConnectApp`: the approval sheet on that grant, over Connect apps).
+It reads tafs cloud's list afresh for the tap, never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and
+starts only if that read lists the entry as one that needs signing in again **on the named grant**: a row signed in again
+elsewhere is no longer one, so Sign in again never starts a new connection, and with two tafs on one app a row carrying the
+other taf's grant never opens. With no grant named, nothing opens over Connect apps: the person picks the row. A
 second tap replaces the wait, and closing Connect apps ends it (`endConnectAppsSignIn`), so nothing opens later over another
-screen. With no entry, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
+screen. With no entry, no grant, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
 answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always does
 (`ReconnectTest`).
 

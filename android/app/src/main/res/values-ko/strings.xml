@@ -545,13 +545,6 @@
     <string name="card_left_extra_room">%2$s + 추가 허용 %3$s%4$s 중 %1$s 남음%5$s</string>
     <string name="card_limit_can_not_raised_right">지금은 여기서 한도를 올릴 수 없습니다.</string>
     <string name="card_limit_raised_read_balance_again">한도를 올렸습니다. 다시 올리기 전에 잔액을 다시 확인하세요.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s 호출 %1$s회%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; 그 이상은 먼저 나에게 묻습니다</string>
-    <string name="card_line_then_asks">, 그 이상은 나에게 묻습니다</string>
-    <string name="card_line_total_in_window">%2$s 합계 %1$s%3$s</string>
-    <string name="card_line_up_to_each">건당 최대 %1$s</string>
     <plurals name="card_more">
         <item quantity="other">%1$s개 더</item>
     </plurals>
@@ -1013,6 +1006,7 @@
     <string name="coach_result_see_version">버전 %1$s 보기</string>
     <string name="coach_result_set_up">설정됨 · %1$s</string>
     <string name="coach_result_version_made">버전 %1$s을(를) 만들었습니다.</string>
+    <string name="coach_rules_not_agreeable">이 규칙에는 아직 동의할 수 없습니다.</string>
     <string name="coach_rules_not_shown">규칙이 전달되지 않아 아직 동의할 내용이 없습니다.</string>
     <string name="coach_send_when_answer_done">이 답변이 끝나면 보내기</string>
     <string name="coach_setting_up">%1$s 설정하는 중…</string>
@@ -2760,6 +2754,7 @@
     <string name="settings_devices_pair_used">이미 사용된 코드입니다. 컴퓨터에 새 코드를 표시하세요.</string>
     <string name="settings_devices_pair_yes">예, 페어링</string>
     <string name="settings_devices_passkey_add">이 휴대폰에 패스키 추가</string>
+    <string name="settings_devices_passkey_add_on_phone">패스키를 추가하려면 휴대폰을 사용하세요: 계정 › 기기.</string>
     <string name="settings_devices_passkey_added">이 휴대폰의 패스키가 추가되었습니다.</string>
     <string name="settings_devices_passkey_admins_only">계정 소유자와 관리자만 패스키를 추가할 수 있습니다.</string>
     <string name="settings_devices_passkey_needs_approver">패스키를 추가하려면 승인할 수 있는 기기를 사용하세요.</string>

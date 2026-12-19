@@ -545,13 +545,6 @@
     <string name="card_left_extra_room">còn %1$s trong %2$s + %3$s dư địa thêm%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Hiện chưa thể nâng giới hạn từ đây.</string>
     <string name="card_limit_raised_read_balance_again">Giới hạn đã được nâng. Hãy đọc lại số dư trước khi nâng thêm lần nữa.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s lượt gọi %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; nhiều hơn thì hỏi bạn trước</string>
-    <string name="card_line_then_asks">, sau đó nó hỏi bạn</string>
-    <string name="card_line_total_in_window">tổng cộng %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">tối đa %1$s mỗi lần</string>
     <plurals name="card_more">
         <item quantity="other">thêm %1$s</item>
     </plurals>
@@ -1013,6 +1006,7 @@
     <string name="coach_result_see_version">Xem phiên bản %1$s</string>
     <string name="coach_result_set_up">Đã thiết lập · %1$s</string>
     <string name="coach_result_version_made">Phiên bản %1$s đã được tạo.</string>
+    <string name="coach_rules_not_agreeable">Chưa thể đồng ý với các quy tắc này.</string>
     <string name="coach_rules_not_shown">Các quy tắc chưa đến, nên chưa có gì để đồng ý.</string>
     <string name="coach_send_when_answer_done">Gửi khi câu trả lời này xong</string>
     <string name="coach_setting_up">Đang thiết lập %1$s…</string>
@@ -2760,6 +2754,7 @@
     <string name="settings_devices_pair_used">Mã đó đã được dùng. Hãy hiện mã mới trên máy tính của bạn.</string>
     <string name="settings_devices_pair_yes">Có, ghép đôi</string>
     <string name="settings_devices_passkey_add">Thêm khóa truy cập trên điện thoại này</string>
+    <string name="settings_devices_passkey_add_on_phone">Để thêm khóa truy cập, hãy dùng điện thoại của bạn: Tài khoản › Thiết bị.</string>
     <string name="settings_devices_passkey_added">Khóa truy cập của điện thoại này đã được thêm.</string>
     <string name="settings_devices_passkey_admins_only">Chỉ chủ sở hữu và quản trị viên của tài khoản mới thêm được khóa truy cập.</string>
     <string name="settings_devices_passkey_needs_approver">Để thêm khóa truy cập, hãy dùng một thiết bị có thể phê duyệt.</string>

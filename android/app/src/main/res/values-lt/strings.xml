@@ -608,16 +608,6 @@
     <string name="card_left_extra_room">liko %1$s iš %2$s + %3$s papildomo rezervo%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Šiuo metu limito čia padidinti negalima.</string>
     <string name="card_limit_raised_read_balance_again">Limitas padidintas. Prieš didindami dar kartą, iš naujo nuskaitykite likutį.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s užklausa %2$s%3$s</item>
-        <item quantity="few">%1$s užklausos %2$s%3$s</item>
-        <item quantity="many">%1$s užklausų %2$s%3$s</item>
-        <item quantity="other">%1$s užklausų %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; daugiau – pirmiausia klausia jūsų</string>
-    <string name="card_line_then_asks">, paskui klausia jūsų</string>
-    <string name="card_line_total_in_window">%1$s iš viso %2$s%3$s</string>
-    <string name="card_line_up_to_each">iki %1$s vienu kartu</string>
     <plurals name="card_more">
         <item quantity="one">Dar %1$s</item>
         <item quantity="few">Dar %1$s</item>
@@ -1115,6 +1105,7 @@
     <string name="coach_result_see_version">Žiūrėti %1$s versiją</string>
     <string name="coach_result_set_up">Nustatyta · %1$s</string>
     <string name="coach_result_version_made">%1$s versija sukurta.</string>
+    <string name="coach_rules_not_agreeable">Su šiomis taisyklėmis kol kas negalima sutikti.</string>
     <string name="coach_rules_not_shown">Taisyklės negautos, todėl kol kas nėra su kuo sutikti.</string>
     <string name="coach_send_when_answer_done">Siųsti, kai šis atsakymas bus baigtas</string>
     <string name="coach_setting_up">Nustatoma: %1$s…</string>
@@ -3012,6 +3003,7 @@
     <string name="settings_devices_pair_used">Tas kodas jau panaudotas. Parodykite naują kompiuteryje.</string>
     <string name="settings_devices_pair_yes">Taip, susieti</string>
     <string name="settings_devices_passkey_add">Pridėti prieigos raktą šiame telefone</string>
+    <string name="settings_devices_passkey_add_on_phone">Norėdami pridėti prieigos raktą, naudokite telefoną: Paskyra › Įrenginiai.</string>
     <string name="settings_devices_passkey_added">Šio telefono prieigos raktas pridėtas.</string>
     <string name="settings_devices_passkey_admins_only">Prieigos raktą pridėti gali tik paskyros savininkai ir administratoriai.</string>
     <string name="settings_devices_passkey_needs_approver">Norėdami pridėti prieigos raktą, naudokite įrenginį, kuris gali tvirtinti.</string>

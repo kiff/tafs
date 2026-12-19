@@ -95,14 +95,6 @@
   "card.left_extra_room": "noch {current} von {own} + {extra} Zusatzspielraum{until}{note}",
   "card.limit_can_not_raised_right": "Das Limit lässt sich gerade nicht von hier aus erhöhen.",
   "card.limit_raised_read_balance_again": "Das Limit wurde erhöht. Lies das Guthaben erneut, bevor du es noch einmal erhöhst.",
-  "card.line.calls_in_window": {
-    "one": "{count} Aufruf {window}{then}",
-    "other": "{count} Aufrufe {window}{then}"
-  },
-  "card.line.more_asks": "; für mehr fragt er dich zuerst",
-  "card.line.then_asks": ", dann fragt er dich",
-  "card.line.total_in_window": "{amount} insgesamt {window}{then}",
-  "card.line.up_to_each": "bis zu {amount} pro Aufruf",
   "card.more": {
     "one": "{count} weitere",
     "other": "{count} weitere"

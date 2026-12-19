@@ -1085,18 +1085,6 @@ enum Words {
         static var limitCanNotRaisedRight: String { Words.line("card.limit_can_not_raised_right") }
         /// The limit was raised. Read the balance again before raising it once more.
         static var limitRaisedReadBalanceAgain: String { Words.line("card.limit_raised_read_balance_again") }
-        enum Line {
-            /// {count} calls {window}{then}
-            static func callsInWindow(count: Int, window: String, then: String) -> String { Words.count("card.line.calls_in_window", count, window, then) }
-            /// ; more asks you first
-            static var moreAsks: String { Words.line("card.line.more_asks") }
-            /// , then it asks you
-            static var thenAsks: String { Words.line("card.line.then_asks") }
-            /// {amount} in total {window}{then}
-            static func totalInWindow(amount: String, window: String, then: String) -> String { Words.line("card.line.total_in_window", amount, window, then) }
-            /// up to {amount} each
-            static func upToEach(amount: String) -> String { Words.line("card.line.up_to_each", amount) }
-        }
         /// {count} more
         static func more(count: Int) -> String { Words.count("card.more", count) }
         /// No actions yet
@@ -2029,6 +2017,8 @@ enum Words {
             /// Version {version} is made.
             static func versionMade(version: String) -> String { Words.line("coach.result.version_made", version) }
         }
+        /// These rules can't be agreed to yet.
+        static var rulesNotAgreeable: String { Words.line("coach.rules_not_agreeable") }
         /// The rules didn't come through, so there's nothing to agree to yet.
         static var rulesNotShown: String { Words.line("coach.rules_not_shown") }
         /// Send when this answer is done
@@ -5614,6 +5604,8 @@ enum Words {
             static var pairYes: String { Words.line("settings.devices.pair_yes") }
             /// Add a passkey on this phone
             static var passkeyAdd: String { Words.line("settings.devices.passkey_add") }
+            /// To add a passkey, use your phone: Account › Devices.
+            static var passkeyAddOnPhone: String { Words.line("settings.devices.passkey_add_on_phone") }
             /// This phone's passkey is added.
             static var passkeyAdded: String { Words.line("settings.devices.passkey_added") }
             /// Only the account's owners and admins can add a passkey.

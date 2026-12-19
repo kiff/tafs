@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">%1$s kaldı, %2$s + %3$s ek pay içinden%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit şu anda buradan yükseltilemiyor.</string>
     <string name="card_limit_raised_read_balance_again">Limit yükseltildi. Bir kez daha yükseltmeden önce bakiyeyi tekrar okuyun.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çağrı%3$s</item>
-        <item quantity="other">%2$s %1$s çağrı%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; fazlası önce size sorar</string>
-    <string name="card_line_then_asks">, sonra size sorar</string>
-    <string name="card_line_total_in_window">%2$s toplam %1$s%3$s</string>
-    <string name="card_line_up_to_each">her biri için en fazla %1$s</string>
     <plurals name="card_more">
         <item quantity="one">%1$s tane daha</item>
         <item quantity="other">%1$s tane daha</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s. sürümü gör</string>
     <string name="coach_result_set_up">Kuruldu · %1$s</string>
     <string name="coach_result_version_made">%1$s. sürüm oluşturuldu.</string>
+    <string name="coach_rules_not_agreeable">Bu kurallar henüz onaylanamıyor.</string>
     <string name="coach_rules_not_shown">Kurallar ulaşmadı, bu yüzden henüz onaylanacak bir şey yok.</string>
     <string name="coach_send_when_answer_done">Bu yanıt bitince gönder</string>
     <string name="coach_setting_up">%1$s kuruluyor…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">O kod zaten kullanıldı. Bilgisayarınızda yeni bir kod gösterin.</string>
     <string name="settings_devices_pair_yes">Evet, eşleştir</string>
     <string name="settings_devices_passkey_add">Bu telefona bir geçiş anahtarı ekle</string>
+    <string name="settings_devices_passkey_add_on_phone">Bir geçiş anahtarı eklemek için telefonunuzu kullanın: Hesap › Cihazlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonun geçiş anahtarı eklendi.</string>
     <string name="settings_devices_passkey_admins_only">Geçiş anahtarını yalnızca hesabın sahipleri ve yöneticileri ekleyebilir.</string>
     <string name="settings_devices_passkey_needs_approver">Bir geçiş anahtarı eklemek için onay verebilen bir cihaz kullanın.</string>

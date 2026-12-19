@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s goşmaça ýerden %1$s galdy%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Çägi häzir bu ýerden ýokary galdyryp bolmaýar.</string>
     <string name="card_limit_raised_read_balance_again">Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çagyryş%3$s</item>
-        <item quantity="other">%2$s %1$s çagyryş%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; has köp bolsa ilki sizden soraýar</string>
-    <string name="card_line_then_asks">, soňra ol sizden soraýar</string>
-    <string name="card_line_total_in_window">%2$s jemi %1$s%3$s</string>
-    <string name="card_line_up_to_each">her biri %1$s çenli</string>
     <plurals name="card_more">
         <item quantity="one">ýene %1$s</item>
         <item quantity="other">ýene %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s wersiýany görüň</string>
     <string name="coach_result_set_up">Guruldy · %1$s</string>
     <string name="coach_result_version_made">%1$s wersiýa edildi.</string>
+    <string name="coach_rules_not_agreeable">Bu düzgünler bilen entek ylalaşyp bolmaýar.</string>
     <string name="coach_rules_not_shown">Düzgünler gelmedi, şonuň üçin entek ylalaşmaly zat ýok.</string>
     <string name="coach_send_when_answer_done">Bu jogap gutaranda iberiň</string>
     <string name="coach_setting_up">%1$s gurulýar…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Ol kod eýýäm ulanyldy. Kompýuteriňizde täzesini görkeziň.</string>
     <string name="settings_devices_pair_yes">Hawa, goşalaň</string>
     <string name="settings_devices_passkey_add">Bu telefonda passkey goşuň</string>
+    <string name="settings_devices_passkey_add_on_phone">Passkey goşmak üçin telefonyňyzy ulanyň: Hasap › Enjamlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonyň passkey-i goşuldy.</string>
     <string name="settings_devices_passkey_admins_only">Diňe hasabyň eýeleri we adminleri passkey goşup biler.</string>
     <string name="settings_devices_passkey_needs_approver">Passkey goşmak üçin tassyklap biljek enjamy ulanyň.</string>

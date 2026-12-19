@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "استُخدم ذلك الرمز بالفعل. اعرض رمزًا جديدًا على كمبيوترك.",
   "settings.devices.pair_yes": "نعم، أقرنه",
   "settings.devices.passkey_add": "إضافة مفتاح مرور على هذا الهاتف",
+  "settings.devices.passkey_add_on_phone": "لإضافة مفتاح مرور، استخدم هاتفك: الحساب › الأجهزة.",
   "settings.devices.passkey_added": "تمت إضافة مفتاح مرور هذا الهاتف.",
   "settings.devices.passkey_admins_only": "لا يضيف مفتاح مرور إلا مالكو الحساب ومسؤولوه.",
   "settings.devices.passkey_needs_approver": "لإضافة مفتاح مرور، استخدم جهازًا يستطيع الموافقة.",

@@ -587,15 +587,6 @@
     <string name="card_left_extra_room">atlicis %1$s no %2$s + %3$s papildu rezerve%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limitu pašlaik nevar palielināt no šejienes.</string>
     <string name="card_limit_raised_read_balance_again">Limits tika palielināts. Pirms to palielini vēlreiz, vēlreiz nolasi atlikumu.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="zero">%1$s izsaukumi %2$s%3$s</item>
-        <item quantity="one">%1$s izsaukums %2$s%3$s</item>
-        <item quantity="other">%1$s izsaukumi %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; par vairāk tas vispirms jautā tev</string>
-    <string name="card_line_then_asks">, pēc tam tas jautā tev</string>
-    <string name="card_line_total_in_window">%1$s kopā %2$s%3$s</string>
-    <string name="card_line_up_to_each">līdz %1$s par katru</string>
     <plurals name="card_more">
         <item quantity="zero">vēl %1$s</item>
         <item quantity="one">vēl %1$s</item>
@@ -1081,6 +1072,7 @@
     <string name="coach_result_see_version">Skatīt versiju %1$s</string>
     <string name="coach_result_set_up">Iestatīts · %1$s</string>
     <string name="coach_result_version_made">Versija %1$s ir izveidota.</string>
+    <string name="coach_rules_not_agreeable">Šiem noteikumiem vēl nevar piekrist.</string>
     <string name="coach_rules_not_shown">Noteikumi nav saņemti, tāpēc vēl nav, kam piekrist.</string>
     <string name="coach_send_when_answer_done">Sūtīt, kad šī atbilde būs gatava</string>
     <string name="coach_setting_up">Iestata %1$s…</string>
@@ -2928,6 +2920,7 @@
     <string name="settings_devices_pair_used">Šis kods jau ir izmantots. Parādi jaunu savā datorā.</string>
     <string name="settings_devices_pair_yes">Jā, savienot pārī</string>
     <string name="settings_devices_passkey_add">Pievienot piekļuves atslēgu šajā tālrunī</string>
+    <string name="settings_devices_passkey_add_on_phone">Lai pievienotu piekļuves atslēgu, izmanto savu tālruni: Konts › Ierīces.</string>
     <string name="settings_devices_passkey_added">Šī tālruņa piekļuves atslēga ir pievienota.</string>
     <string name="settings_devices_passkey_admins_only">Piekļuves atslēgu var pievienot tikai konta īpašnieki un administratori.</string>
     <string name="settings_devices_passkey_needs_approver">Lai pievienotu piekļuves atslēgu, izmanto ierīci, kas var apstiprināt.</string>

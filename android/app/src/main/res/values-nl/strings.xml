@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">over %1$s van %2$s + %3$s extra ruimte%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">De limiet kan nu niet vanaf hier worden verhoogd.</string>
     <string name="card_limit_raised_read_balance_again">De limiet is verhoogd. Lees het saldo opnieuw voordat je hem nog eens verhoogt.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s aanroep %2$s%3$s</item>
-        <item quantity="other">%1$s aanroepen %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; meer vraagt het je eerst</string>
-    <string name="card_line_then_asks">, daarna vraagt het jou</string>
-    <string name="card_line_total_in_window">%1$s in totaal %2$s%3$s</string>
-    <string name="card_line_up_to_each">tot %1$s per keer</string>
     <plurals name="card_more">
         <item quantity="one">nog %1$s</item>
         <item quantity="other">nog %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">Versie %1$s bekijken</string>
     <string name="coach_result_set_up">Ingesteld · %1$s</string>
     <string name="coach_result_version_made">Versie %1$s is gemaakt.</string>
+    <string name="coach_rules_not_agreeable">Met deze regels kan nog niet worden ingestemd.</string>
     <string name="coach_rules_not_shown">De regels zijn niet doorgekomen, dus er is nog niets om mee in te stemmen.</string>
     <string name="coach_send_when_answer_done">Verzend zodra dit antwoord klaar is</string>
     <string name="coach_setting_up">%1$s instellen…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Die code is al gebruikt. Toon een nieuwe op je computer.</string>
     <string name="settings_devices_pair_yes">Ja, koppelen</string>
     <string name="settings_devices_passkey_add">Passkey op deze telefoon toevoegen</string>
+    <string name="settings_devices_passkey_add_on_phone">Gebruik je telefoon om een passkey toe te voegen: Account › Apparaten.</string>
     <string name="settings_devices_passkey_added">De passkey van deze telefoon is toegevoegd.</string>
     <string name="settings_devices_passkey_admins_only">Alleen eigenaars en beheerders van het account kunnen een passkey toevoegen.</string>
     <string name="settings_devices_passkey_needs_approver">Gebruik een apparaat dat kan goedkeuren om een passkey toe te voegen.</string>

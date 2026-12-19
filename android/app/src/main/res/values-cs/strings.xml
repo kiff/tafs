@@ -608,16 +608,6 @@
     <string name="card_left_extra_room">zbývá %1$s z %2$s + %3$s prostoru navíc%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit teď odsud nelze zvýšit.</string>
     <string name="card_limit_raised_read_balance_again">Limit byl zvýšen. Než ho zvýšíte znovu, načtěte zůstatek znovu.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s volání %2$s%3$s</item>
-        <item quantity="few">%1$s volání %2$s%3$s</item>
-        <item quantity="many">%1$s volání %2$s%3$s</item>
-        <item quantity="other">%1$s volání %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; víc se vás nejdřív zeptá</string>
-    <string name="card_line_then_asks">, pak se zeptá vás</string>
-    <string name="card_line_total_in_window">celkem %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">až %1$s za každé</string>
     <plurals name="card_more">
         <item quantity="one">ještě %1$s</item>
         <item quantity="few">ještě %1$s</item>
@@ -1115,6 +1105,7 @@
     <string name="coach_result_see_version">Zobrazit verzi %1$s</string>
     <string name="coach_result_set_up">Nastaveno · %1$s</string>
     <string name="coach_result_version_made">Verze %1$s je vytvořená.</string>
+    <string name="coach_rules_not_agreeable">S těmito pravidly zatím nelze souhlasit.</string>
     <string name="coach_rules_not_shown">Pravidla nedorazila, takže zatím není s čím souhlasit.</string>
     <string name="coach_send_when_answer_done">Odeslat, až bude tato odpověď hotová</string>
     <string name="coach_setting_up">Nastavuji %1$s…</string>
@@ -3012,6 +3003,7 @@
     <string name="settings_devices_pair_used">Ten kód už byl použit. Zobrazte na počítači nový.</string>
     <string name="settings_devices_pair_yes">Ano, spárovat</string>
     <string name="settings_devices_passkey_add">Přidat přístupový klíč v tomto telefonu</string>
+    <string name="settings_devices_passkey_add_on_phone">Chcete-li přidat přístupový klíč, použijte telefon: Účet › Zařízení.</string>
     <string name="settings_devices_passkey_added">Přístupový klíč tohoto telefonu je přidaný.</string>
     <string name="settings_devices_passkey_admins_only">Přístupový klíč mohou přidat jen vlastníci a správci účtu.</string>
     <string name="settings_devices_passkey_needs_approver">Chcete-li přidat přístupový klíč, použijte zařízení, které může schvalovat.</string>

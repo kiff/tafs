@@ -386,6 +386,43 @@ test("the call's end logs Voice Live's token counts with its seconds, and nothin
     frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0, voice_alone: 0, voice_alone_long: 0, cut_in: 0, cut_in_stopped: 0, cut_in_car: 0, all_to_taf: 0 });
 });
 
+// 19 Dec: the owner's call took about 10 s to start listening, and the end's line couldn't say where they went (the
+// greeting playing, a route change, Voice Live's first turn). It now times each first point from the voice's open, once,
+// with times only: never a word of the transcript.
+test("the call's end times its first speech, first transcript, greeting's end and route change from the open, once, with no words", async () => {
+  const r = await relay();
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  r.voice.emit({ type: "response.output_audio.done" });
+  r.ws.send(JSON.stringify({ type: "mic", buffers: 1, converted: 1, failed: 0, bytes: 960, channels: 1, rate: 24000, sent: 1, send_failed: 0, route_changes: 1 }));
+  r.voice.emit({ type: "input_audio_buffer.speech_started" });
+  r.voice.emit({ type: "conversation.item.input_audio_transcription.completed", item_id: "i1", transcript: "qq-words-qq" });
+  // Later ones change nothing: each is the first.
+  await new Promise((done) => setTimeout(done, 20));
+  r.voice.emit({ type: "input_audio_buffer.speech_started" });
+  r.voice.emit({ type: "response.output_audio.done" });
+  r.ws.send(JSON.stringify({ type: "mic", buffers: 2, converted: 2, failed: 0, bytes: 1920, channels: 1, rate: 24000, sent: 2, send_failed: 0, route_changes: 2 }));
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+  const end = r.logs.find((l) => l.event === "ended") as Record<string, unknown>;
+  for (const k of ["ms_to_speech", "ms_to_transcript", "ms_to_greeting_end", "ms_to_route_change"]) {
+    assert.equal(typeof end[k], "number", k);
+    assert.ok((end[k] as number) >= 0 && (end[k] as number) < 20, `${k} is the first one's, not a later one's: ${end[k]}`);
+  }
+  assert.equal(JSON.stringify(r.logs).includes("qq-words-qq"), false);
+});
+
+// A call that never reached a point leaves it out, so an absent field says "never".
+test("the call's end leaves out a first it never reached", async () => {
+  const r = await relay();
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+  const end = r.logs.find((l) => l.event === "ended") as Record<string, unknown>;
+  for (const k of ["ms_to_speech", "ms_to_transcript", "ms_to_greeting_end", "ms_to_route_change"]) assert.equal(k in end, false, k);
+});
+
 // An iPad call once ended on quiet with no trace of whether its audio arrived: the token counts come only from
 // the voice's replies, so a call with none read 0 either way. The end's line now counts what reached it.
 test("the call's end logs the app's audio frames and bytes, those before the voice opened, and each start of speech heard", async () => {

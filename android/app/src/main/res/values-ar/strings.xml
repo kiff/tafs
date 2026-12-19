@@ -650,18 +650,6 @@
     <string name="card_left_extra_room">المتبقي %1$s من %2$s + %3$s مساحة إضافية%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">لا يمكن رفع الحد من هنا الآن.</string>
     <string name="card_limit_raised_read_balance_again">تم رفع الحد. اقرأ الرصيد مرة أخرى قبل رفعه مرة أخرى.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="zero">لا استدعاءات %2$s%3$s</item>
-        <item quantity="one">استدعاء واحد %2$s%3$s</item>
-        <item quantity="two">استدعاءان %2$s%3$s</item>
-        <item quantity="few">%1$s استدعاءات %2$s%3$s</item>
-        <item quantity="many">%1$s استدعاءً %2$s%3$s</item>
-        <item quantity="other">%1$s استدعاء %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">؛ والمزيد يسألك أولًا</string>
-    <string name="card_line_then_asks">، ثم يسألك</string>
-    <string name="card_line_total_in_window">%1$s إجمالًا %2$s%3$s</string>
-    <string name="card_line_up_to_each">حتى %1$s لكل استدعاء</string>
     <plurals name="card_more">
         <item quantity="zero">لا مزيد</item>
         <item quantity="one">واحد آخر</item>
@@ -1183,6 +1171,7 @@
     <string name="coach_result_see_version">عرض النسخة %1$s</string>
     <string name="coach_result_set_up">تم الإعداد · %1$s</string>
     <string name="coach_result_version_made">تم إنشاء النسخة %1$s.</string>
+    <string name="coach_rules_not_agreeable">لا يمكن الموافقة على هذه القواعد بعد.</string>
     <string name="coach_rules_not_shown">لم تصل القواعد، لذا لا يوجد بعد ما توافق عليه.</string>
     <string name="coach_send_when_answer_done">أرسل عندما ينتهي هذا الرد</string>
     <string name="coach_setting_up">جارٍ إعداد %1$s…</string>
@@ -3180,6 +3169,7 @@
     <string name="settings_devices_pair_used">استُخدم ذلك الرمز بالفعل. اعرض رمزًا جديدًا على كمبيوترك.</string>
     <string name="settings_devices_pair_yes">نعم، أقرنه</string>
     <string name="settings_devices_passkey_add">إضافة مفتاح مرور على هذا الهاتف</string>
+    <string name="settings_devices_passkey_add_on_phone">لإضافة مفتاح مرور، استخدم هاتفك: الحساب › الأجهزة.</string>
     <string name="settings_devices_passkey_added">تمت إضافة مفتاح مرور هذا الهاتف.</string>
     <string name="settings_devices_passkey_admins_only">لا يضيف مفتاح مرور إلا مالكو الحساب ومسؤولوه.</string>
     <string name="settings_devices_passkey_needs_approver">لإضافة مفتاح مرور، استخدم جهازًا يستطيع الموافقة.</string>

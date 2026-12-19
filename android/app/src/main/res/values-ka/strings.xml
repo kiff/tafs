@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">დარჩა %1$s %2$s-დან + %3$s დამატებითი სივრცე%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ლიმიტი ახლა აქედან ვერ გაიზრდება.</string>
     <string name="card_limit_raised_read_balance_again">ლიმიტი გაიზარდა. წაიკითხეთ ბალანსი ხელახლა, სანამ კიდევ გაზრდით.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s ზარი %2$s%3$s</item>
-        <item quantity="other">%1$s ზარი %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; მეტისთვის ჯერ გეკითხებათ</string>
-    <string name="card_line_then_asks">, შემდეგ გეკითხებათ</string>
-    <string name="card_line_total_in_window">%1$s სულ %2$s%3$s</string>
-    <string name="card_line_up_to_each">%1$s-მდე თითო ზარზე</string>
     <plurals name="card_more">
         <item quantity="one">კიდევ %1$s</item>
         <item quantity="other">კიდევ %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">ნახეთ ვერსია %1$s</string>
     <string name="coach_result_set_up">დაყენდა · %1$s</string>
     <string name="coach_result_version_made">ვერსია %1$s შეიქმნა.</string>
+    <string name="coach_rules_not_agreeable">ამ წესებზე დათანხმება ჯერ შეუძლებელია.</string>
     <string name="coach_rules_not_shown">წესები ვერ მოვიდა, ამიტომ ჯერ დასათანხმებელი არაფერია.</string>
     <string name="coach_send_when_answer_done">გააგზავნეთ, როცა ეს პასუხი დასრულდება</string>
     <string name="coach_setting_up">ყენდება %1$s…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">ის კოდი უკვე გამოყენებულია. აჩვენეთ ახალი თქვენს კომპიუტერზე.</string>
     <string name="settings_devices_pair_yes">დიახ, დააწყვილეთ</string>
     <string name="settings_devices_passkey_add">დაამატეთ პასკი ამ ტელეფონზე</string>
+    <string name="settings_devices_passkey_add_on_phone">პასკის დასამატებლად გამოიყენეთ ტელეფონი: ანგარიში › მოწყობილობები.</string>
     <string name="settings_devices_passkey_added">ამ ტელეფონის პასკი დაემატა.</string>
     <string name="settings_devices_passkey_admins_only">პასკის დამატება მხოლოდ ანგარიშის მფლობელებს და ადმინისტრატორებს შეუძლიათ.</string>
     <string name="settings_devices_passkey_needs_approver">პასკის დასამატებლად გამოიყენეთ მოწყობილობა, რომელსაც დამტკიცება შეუძლია.</string>

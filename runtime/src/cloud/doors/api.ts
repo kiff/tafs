@@ -91,22 +91,8 @@ export const apiKeys = {
   ref: (tenant: string, ref: string) => `${tenant}#door-api-ref#${ref}`,
 };
 
-/**
- * Whether doors from another application are on for the account: `TAFS_API_DOORS` is "on" for every account, or the
- * accounts it's on for (a test account first), joined with "+" or ";"; anything else is off. Never commas:
- * infra/aws.sh passes tafs cloud's environment to Lambda as a comma-separated list, so a comma would split the value
- * there (it refuses one). A comma is still read here, for a value set by hand.
- */
-export function apiDoorsOn(tenant?: string): boolean {
-  const v = (process.env.TAFS_API_DOORS ?? "").trim();
-  if (v === "on") return true;
-  if (!v || v === "off" || !tenant) return false;
-  return v.split(/[+;,]/).map((t) => t.trim()).filter(Boolean).includes(tenant);
-}
-
-/** The caller's routes. Off (404) unless `TAFS_API_DOORS` is on for the door's account. */
+/** The caller's routes. */
 export async function apiDoorRequest(req: { method: string; path: string; query: URLSearchParams; header: (name: string) => string; body: string }, ctx: DoorsContext, publicURL: string): Promise<APIAnswer> {
-  if (!(process.env.TAFS_API_DOORS ?? "").trim() || process.env.TAFS_API_DOORS === "off") return refused(404, "not_found", "not found");
   const m = PATH.exec(req.path);
   if (!m) return refused(404, "not_found", "not found");
   const [, doorID, requestID] = m;
@@ -116,7 +102,7 @@ export async function apiDoorRequest(req: { method: string; path: string; query:
   if (!key) return refused(401, "unauthorized", "send the door's key as Authorization: Bearer tafs_api_…");
   const found = await keyedDoor(ctx, key, doorID!);
   // Off for the door's account answers as a door that isn't there.
-  if (!found || !apiDoorsOn(found.tenant)) return refused(404, "not_found", "not found");
+  if (!found) return refused(404, "not_found", "not found");
   // Its door removed, or being removed (the mark goes first, its keys after): a poll, a request and a replay of an
   // Idempotency-Key are each the same 404, so nothing it kept is read again.
   if (await goneDoor(ctx, found.tenant, found.door.id)) return refused(404, "not_found", "not found");

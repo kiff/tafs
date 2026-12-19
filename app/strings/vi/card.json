@@ -84,13 +84,6 @@
   "card.left_extra_room": "còn {current} trong {own} + {extra} dư địa thêm{until}{note}",
   "card.limit_can_not_raised_right": "Hiện chưa thể nâng giới hạn từ đây.",
   "card.limit_raised_read_balance_again": "Giới hạn đã được nâng. Hãy đọc lại số dư trước khi nâng thêm lần nữa.",
-  "card.line.calls_in_window": {
-    "other": "{count} lượt gọi {window}{then}"
-  },
-  "card.line.more_asks": "; nhiều hơn thì hỏi bạn trước",
-  "card.line.then_asks": ", sau đó nó hỏi bạn",
-  "card.line.total_in_window": "tổng cộng {amount} {window}{then}",
-  "card.line.up_to_each": "tối đa {amount} mỗi lần",
   "card.more": {
     "other": "thêm {count}"
   },

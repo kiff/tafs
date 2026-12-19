@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">rimanenti %1$s su %2$s + %3$s di margine extra%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Il limite non può essere aumentato da qui in questo momento.</string>
     <string name="card_limit_raised_read_balance_again">Il limite è stato aumentato. Rileggi il saldo prima di aumentarlo ancora.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s chiamata %2$s%3$s</item>
-        <item quantity="other">%1$s chiamate %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; oltre, ti chiede prima</string>
-    <string name="card_line_then_asks">, poi ti chiede</string>
-    <string name="card_line_total_in_window">%1$s in totale %2$s%3$s</string>
-    <string name="card_line_up_to_each">fino a %1$s ciascuna</string>
     <plurals name="card_more">
         <item quantity="one">%1$s in più</item>
         <item quantity="other">%1$s in più</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">Vedi la versione %1$s</string>
     <string name="coach_result_set_up">Configurato · %1$s</string>
     <string name="coach_result_version_made">La versione %1$s è pronta.</string>
+    <string name="coach_rules_not_agreeable">Queste regole non si possono ancora accettare.</string>
     <string name="coach_rules_not_shown">Le regole non sono arrivate, quindi non c\'è ancora nulla da accettare.</string>
     <string name="coach_send_when_answer_done">Invia quando questa risposta è terminata</string>
     <string name="coach_setting_up">Configurazione di %1$s…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Quel codice è già stato usato. Mostrane uno nuovo sul tuo computer.</string>
     <string name="settings_devices_pair_yes">Sì, associalo</string>
     <string name="settings_devices_passkey_add">Aggiungi una passkey su questo telefono</string>
+    <string name="settings_devices_passkey_add_on_phone">Per aggiungere una passkey, usa il tuo telefono: Account › Dispositivi.</string>
     <string name="settings_devices_passkey_added">La passkey di questo telefono è stata aggiunta.</string>
     <string name="settings_devices_passkey_admins_only">Solo i proprietari e gli amministratori dell\'account possono aggiungere una passkey.</string>
     <string name="settings_devices_passkey_needs_approver">Per aggiungere una passkey, usa un dispositivo che può approvare.</string>

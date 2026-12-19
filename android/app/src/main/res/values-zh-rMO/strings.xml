@@ -545,13 +545,6 @@
     <string name="card_left_extra_room">剩餘 %1$s，共 %2$s + %3$s 額外額度%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">目前無法從這裡提高上限。</string>
     <string name="card_limit_raised_read_balance_again">上限已提高。再次提高之前，請重新讀取餘額。</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s %1$s 次呼叫%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">；超過的部分會先詢問您</string>
-    <string name="card_line_then_asks">，之後它會詢問您</string>
-    <string name="card_line_total_in_window">%2$s合計 %1$s%3$s</string>
-    <string name="card_line_up_to_each">每次最多 %1$s</string>
     <plurals name="card_more">
         <item quantity="other">另有 %1$s 項</item>
     </plurals>
@@ -1013,6 +1006,7 @@
     <string name="coach_result_see_version">查看版本 %1$s</string>
     <string name="coach_result_set_up">已設定 · %1$s</string>
     <string name="coach_result_version_made">版本 %1$s 已建立。</string>
+    <string name="coach_rules_not_agreeable">目前還無法同意這些規則。</string>
     <string name="coach_rules_not_shown">未收到規則，因此目前還沒有可同意的內容。</string>
     <string name="coach_send_when_answer_done">待此回覆完成後傳送</string>
     <string name="coach_setting_up">正在設定 %1$s…</string>
@@ -2760,6 +2754,7 @@
     <string name="settings_devices_pair_used">該代碼已被使用。請在您的電腦上顯示新的代碼。</string>
     <string name="settings_devices_pair_yes">是，配對</string>
     <string name="settings_devices_passkey_add">在這部手機上新增密碼金鑰</string>
+    <string name="settings_devices_passkey_add_on_phone">若要新增密碼金鑰，請使用您的手機：帳號 › 裝置。</string>
     <string name="settings_devices_passkey_added">這部手機的密碼金鑰已新增。</string>
     <string name="settings_devices_passkey_admins_only">只有帳號擁有者和管理員可以新增密碼金鑰。</string>
     <string name="settings_devices_passkey_needs_approver">若要新增密碼金鑰，請使用可以核准的裝置。</string>

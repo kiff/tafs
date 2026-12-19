@@ -1,0 +1,7 @@
+- **Connect apps (iPad):** an iPad signed in after the phone set connected tools up lists the account's connections, with planque's words for each ("signed out on …"), instead of "Start from Connected apps on this iPad first", as Android does ([connect-apps.md](docs/connect-apps.md)).
+- **Sign in again (iPhone, iPad):** the sheet reads the connections when it opens on one this device hadn't listed, and if it still can't, it says why and offers Close, never a blank sheet ([connect-apps.md](docs/connect-apps.md)).
+- **Your Chrome (iPad):** Pair a Chrome shows on an iPad as on the iPhone, once planque lists the account's Chromes to it; an iPad that never set connected tools up itself is set up first, behind its own Face ID ([chrome.md](docs/chrome.md)).
+- **Account › Devices (iPad):** under Passkeys, an iPad says where to add one: on the phone, in Account › Devices.
+- **Receipts (iPhone, iPad):** the On row is drawn as Android's, and a receipt not signed yet has Check again, as on Android.
+- **Overview (iPad, Mac):** opened again within five minutes, it shows who uses each taf at once, without reading the people and each taf's sharing again; a pull reads them again.
+- **A taf whose work needs attention (iPhone, iPad, Apple Watch):** its line ("Outlook needs you to sign in again") is its status everywhere, on the Tafs list, the Overview, its page and the Watch's list and page, with no "Ready" or "Working" and no next run, as tafs cloud's rule says ([api.md](docs/api.md)).

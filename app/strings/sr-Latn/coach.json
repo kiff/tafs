@@ -155,6 +155,7 @@
   "coach.result.see_version": "Pogledajte verziju {version}",
   "coach.result.set_up": "Podešeno · {taf}",
   "coach.result.version_made": "Verzija {version} je napravljena.",
+  "coach.rules_not_agreeable": "Sa ovim pravilima još nije moguće složiti se.",
   "coach.rules_not_shown": "Pravila nisu stigla, pa još nema sa čim da se složite.",
   "coach.send_when_answer_done": "Pošaljite kad ovaj odgovor završi",
   "coach.setting_up": "Podešavanje: {name}…",

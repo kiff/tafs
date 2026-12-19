@@ -9257,7 +9257,7 @@ class AppModel(
     // A connection to sign in again opens Connect apps, and that app's sign-in there when tafs cloud names its entry.
     if (open == BriefRoutes.CONNECT_APPS) {
       _state.update { it.copy(briefOpen = null) }
-      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null })
+      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null }, decision.ref.grant)
       return
     }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
@@ -9274,21 +9274,25 @@ class AppModel(
    * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
    * tafs cloud names by its id ([tafCloudId]). It reads tafs cloud's list afresh for this tap (never one kept from earlier,
    * which may be stale), at most [SIGN_IN_AGAIN_WAIT_MS], and starts it only if that read lists the entry as one that needs
-   * signing in again, on the grant it has: never a new connection from a Sign in again (a row signed in again elsewhere isn't
-   * one). With no entry, or one the read doesn't hold that way,
+   * signing in again on the very [grant] tafs cloud names for that taf: never a new connection from a Sign in again (a row signed
+   * in again elsewhere isn't one), and never another taf's connection on the same app. With no entry, no grant named, or a
+   * read that doesn't hold it that way,
    * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
    * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
    */
-  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?) {
+  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?, grant: String? = null) {
     open(AppRoute.AccountApps)
     connectAppsSignInJob?.cancel()
     val wanted = entry?.takeIf(String::isNotBlank) ?: return
+    // Only the signed-out connection tafs cloud names for this taf: with two tafs on one app, the app's row may carry the other
+    // taf's grant, so with no grant named nothing opens over Connect apps, and the person picks the row.
+    val named = grant?.takeIf(String::isNotBlank) ?: return
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
     connectAppsSignInJob = scope.launch {
       val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
         try {
-          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) }
+          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) && it.grant == named }
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
@@ -9363,6 +9367,11 @@ class AppModel(
   /** The owner's answer to one of Coach's cards. */
   fun answerCoach(type: String, id: String, answer: String) {
     viewModelScope.launch { answerCard(type, id, answer) }
+  }
+
+  /** The owner's Agree on one of Coach's confirms, over the rows the screen drew (their digest, or none). */
+  fun agreeCoach(id: String, drawn: String?) {
+    viewModelScope.launch { answerCard("confirm", id, "agree", drawn = drawn, fromScreen = true) }
   }
 
   // MARK: Coach drives the app (docs/drive.md)
@@ -9471,7 +9480,7 @@ class AppModel(
    * run that goes on is followed like any run at work, so Coach's next words show without leaving it. A questions card's
    * answer is its JSON. A card that no longer waits (409) is read again as it is. Only signed in: the sample has no Coach.
    */
-  suspend fun answerCard(type: String, id: String, answer: String, chat: String = COACH_CHAT): Boolean {
+  suspend fun answerCard(type: String, id: String, answer: String, chat: String = COACH_CHAT, drawn: String? = null, fromScreen: Boolean = false): Boolean {
     if (_state.value.mode != Mode.kiff) return false
     val coach = chat == COACH_CHAT
     val cloudId = (if (coach) _state.value.coachCloudId else _state.value.taf(chat)?.cloudId) ?: return false
@@ -9481,13 +9490,24 @@ class AppModel(
     val session = shown?.session?.ifEmpty { null } ?: if (coach) _state.value.coachChat else null
     val key = shown?.ref ?: CoachWords.cardKey(session, id)
     if (key in _state.value.cardsAnswering) return false
+    // On its way from here: the proof read below suspends, and a second tap in that wait must find it answering, never send twice.
+    _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
     val value: kotlinx.serialization.json.JsonElement =
       if (type == "questions") runCatching { KiffClient.json.parseToJsonElement(answer) }.getOrElse { kotlinx.serialization.json.JsonPrimitive(answer) }
       else kotlinx.serialization.json.JsonPrimitive(answer)
-    _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
+    // An Agree goes with the digest of the rows drawn above it, when its notice is served with KIFF's rows: tafs cloud takes it
+    // over exactly those rows, and reads a 409 (`rows_changed`, `rows_none`) as other rows, so the thread is read again.
+    // From the screen, the digest it drew (none when it drew no rows), never the thread as it reads now: a reload between the draw and
+    // the tap would otherwise agree to rows the owner didn't see.
+    val rowsDigest = if (type != "confirm" || answer != "agree") null
+      else if (fromScreen) drawn
+      else shown?.let { bot.tafs.app.kiff.agreedNotice(it, cards) }?.component?.rowsDigest
+    // With it, a fresh planque read proof: tafs cloud builds the rows again from this phone's grants, and takes each proof once,
+    // so it's signed now, never the thread read's. Without one (no planque here), tafs cloud answers 409 `rows_none`.
+    val rowsProof = if (rowsDigest != null) coachReadProof() else null
     val generation = accountGeneration
     val answered = try {
-      cloud.answerCard(cloudId, id, value, session)
+      cloud.answerCard(cloudId, id, value, session, rowsDigest, rowsProof)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

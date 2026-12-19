@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">mbeten %1$s nga %2$s + %3$s hapësirë shtesë%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Kufiri nuk mund të rritet që këtu tani.</string>
     <string name="card_limit_raised_read_balance_again">Kufiri u rrit. Lexoni sërish gjendjen para se ta rrisni edhe një herë.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s thirrje %2$s%3$s</item>
-        <item quantity="other">%1$s thirrje %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; për më shumë ju pyet më parë</string>
-    <string name="card_line_then_asks">, pastaj ju pyet</string>
-    <string name="card_line_total_in_window">%1$s gjithsej %2$s%3$s</string>
-    <string name="card_line_up_to_each">deri në %1$s për thirrje</string>
     <plurals name="card_more">
         <item quantity="one">edhe %1$s</item>
         <item quantity="other">edhe %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">Shihni versionin %1$s</string>
     <string name="coach_result_set_up">Konfiguruar · %1$s</string>
     <string name="coach_result_version_made">Versioni %1$s u krijua.</string>
+    <string name="coach_rules_not_agreeable">Këto rregulla ende nuk mund të pranohen.</string>
     <string name="coach_rules_not_shown">Rregullat nuk mbërritën, prandaj ende nuk ka asgjë për të pranuar.</string>
     <string name="coach_send_when_answer_done">Dërgoni kur kjo përgjigje të mbarojë</string>
     <string name="coach_setting_up">Po konfigurohet %1$s…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Ai kod është përdorur tashmë. Shfaqni një të ri në kompjuterin tuaj.</string>
     <string name="settings_devices_pair_yes">Po, çiftojeni</string>
     <string name="settings_devices_passkey_add">Shtoni një çelës kalimi në këtë telefon</string>
+    <string name="settings_devices_passkey_add_on_phone">Për të shtuar një çelës kalimi, përdorni telefonin tuaj: Llogaria › Pajisjet.</string>
     <string name="settings_devices_passkey_added">Çelësi i kalimit i këtij telefoni u shtua.</string>
     <string name="settings_devices_passkey_admins_only">Vetëm pronarët dhe administratorët e llogarisë mund të shtojnë një çelës kalimi.</string>
     <string name="settings_devices_passkey_needs_approver">Për të shtuar një çelës kalimi, përdorni një pajisje që mund të miratojë.</string>

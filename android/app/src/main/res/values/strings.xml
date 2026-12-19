@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">left %1$s of %2$s + %3$s extra room%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">The limit can\'t be raised from here right now.</string>
     <string name="card_limit_raised_read_balance_again">The limit was raised. Read the balance again before raising it once more.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s call %2$s%3$s</item>
-        <item quantity="other">%1$s calls %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; more asks you first</string>
-    <string name="card_line_then_asks">, then it asks you</string>
-    <string name="card_line_total_in_window">%1$s in total %2$s%3$s</string>
-    <string name="card_line_up_to_each">up to %1$s each</string>
     <plurals name="card_more">
         <item quantity="one">%1$s more</item>
         <item quantity="other">%1$s more</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">See version %1$s</string>
     <string name="coach_result_set_up">Set up · %1$s</string>
     <string name="coach_result_version_made">Version %1$s is made.</string>
+    <string name="coach_rules_not_agreeable">These rules can\'t be agreed to yet.</string>
     <string name="coach_rules_not_shown">The rules didn\'t come through, so there\'s nothing to agree to yet.</string>
     <string name="coach_send_when_answer_done">Send when this answer is done</string>
     <string name="coach_setting_up">Setting up %1$s…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">That code was used already. Show a new one on your computer.</string>
     <string name="settings_devices_pair_yes">Yes, pair it</string>
     <string name="settings_devices_passkey_add">Add a passkey on this phone</string>
+    <string name="settings_devices_passkey_add_on_phone">To add a passkey, use your phone: Account › Devices.</string>
     <string name="settings_devices_passkey_added">This phone\'s passkey is added.</string>
     <string name="settings_devices_passkey_admins_only">Only the account\'s owners and admins can add a passkey.</string>
     <string name="settings_devices_passkey_needs_approver">To add a passkey, use a device that can approve.</string>

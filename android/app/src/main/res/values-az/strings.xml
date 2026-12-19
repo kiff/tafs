@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">qalıb %1$s, %2$s + %3$s əlavə yerdən%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit hazırda buradan artırıla bilmir.</string>
     <string name="card_limit_raised_read_balance_again">Limit artırıldı. Yenidən artırmazdan əvvəl balansı bir daha oxuyun.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çağırış%3$s</item>
-        <item quantity="other">%2$s %1$s çağırış%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; çoxu əvvəlcə sizdən soruşur</string>
-    <string name="card_line_then_asks">, sonra sizdən soruşur</string>
-    <string name="card_line_total_in_window">%2$s cəmi %1$s%3$s</string>
-    <string name="card_line_up_to_each">hər biri %1$s-dək</string>
     <plurals name="card_more">
         <item quantity="one">daha %1$s</item>
         <item quantity="other">daha %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s versiyasına baxın</string>
     <string name="coach_result_set_up">Quraşdırıldı · %1$s</string>
     <string name="coach_result_version_made">%1$s versiyası hazırlandı.</string>
+    <string name="coach_rules_not_agreeable">Bu qaydalarla hələ razılaşmaq olmur.</string>
     <string name="coach_rules_not_shown">Qaydalar gəlmədi, ona görə də hələ razılaşmalı heç nə yoxdur.</string>
     <string name="coach_send_when_answer_done">Bu cavab bitəndə göndərin</string>
     <string name="coach_setting_up">%1$s qurulur…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Bu koddan artıq istifadə olunub. Kompüterinizdə yenisini göstərin.</string>
     <string name="settings_devices_pair_yes">Bəli, cütləşdirin</string>
     <string name="settings_devices_passkey_add">Bu telefonda giriş açarı əlavə edin</string>
+    <string name="settings_devices_passkey_add_on_phone">Giriş açarı əlavə etmək üçün telefonunuzdan istifadə edin: Hesab › Cihazlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonun giriş açarı əlavə edildi.</string>
     <string name="settings_devices_passkey_admins_only">Giriş açarını yalnız hesabın sahibləri və administratorları əlavə edə bilər.</string>
     <string name="settings_devices_passkey_needs_approver">Giriş açarı əlavə etmək üçün təsdiq edə bilən cihazdan istifadə edin.</string>

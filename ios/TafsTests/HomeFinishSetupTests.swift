@@ -114,7 +114,7 @@ final class HomeFinishSetupTests: XCTestCase {
             XCTAssertTrue(try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8).contains("ForEach(model.settingUp)"), file)
         }
         let home = try String(contentsOf: views.appendingPathComponent("HomeView.swift"), encoding: .utf8)
-        XCTAssertTrue(home.contains("} else if !taf.settingUp, !(taf.attention && (taf.state == .working || taf.state == .idle)) {"), "no state chip")
+        XCTAssertTrue(home.contains("} else if !taf.settingUp, taf.showsStateChip {"), "no state chip")
     }
 
     /// Discard, for the person whose setup it was (kiff/tafs#905): its Cards are revoked in KIFF

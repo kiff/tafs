@@ -1488,8 +1488,8 @@ struct SetupComponentView: View {
         case .signIn: signIn(c)
         case .result: result(c)
         case .knob: KnobDraftCard(component: c)
-        // Coach's drafted door "From another application", approved signed (APIDoorViews.swift). Coach drafts one only
-        // where tafs cloud offers them (`TAFS_API_DOORS`): its switch alone decides, never the app.
+        // Coach's drafted door "From another application", approved signed (APIDoorViews.swift). tafs cloud offers them,
+        // never the app.
         case .door: DoorDraftCard(component: c)
         case .drive: DriveCard(shown: shown)
         case .appEvent: AppEventCard(component: c)
@@ -1504,6 +1504,21 @@ struct SetupComponentView: View {
         return VStack(alignment: .leading, spacing: 4) {
             if let title = c.title { Text(title).scaledFont(14, weight: .semibold).foregroundColor(color) }
             Text(c.text ?? "").scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            // A rules notice: KIFF's own rows for each Card its rules make, the rows an Agree under it stands on.
+            if let groups = c.agreeableRows {
+                if let cardTitle = TafsCloud.Handling.shown(c.cardTitle) {
+                    Text(cardTitle).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink).padding(.top, 6)
+                }
+                ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let title = group.title { Text(title).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink) }
+                        ForEach(Array(group.rows.joined().enumerated()), id: \.offset) { _, line in
+                            Text(line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

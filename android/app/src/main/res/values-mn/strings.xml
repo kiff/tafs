@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s нэмэлт зайнаас %1$s үлдсэн%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Хязгаарыг яг одоо эндээс нэмэгдүүлэх боломжгүй.</string>
     <string name="card_limit_raised_read_balance_again">Хязгаарыг нэмэгдүүлсэн. Дахин нэмэгдүүлэхээсээ өмнө үлдэгдлийг дахин уншина уу.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s дуудлага%3$s</item>
-        <item quantity="other">%2$s %1$s дуудлага%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; түүнээс илүүд эхлээд танаас асууна</string>
-    <string name="card_line_then_asks">, дараа нь танаас асууна</string>
-    <string name="card_line_total_in_window">%2$s нийт %1$s%3$s</string>
-    <string name="card_line_up_to_each">тус бүр %1$s хүртэл</string>
     <plurals name="card_more">
         <item quantity="one">дахин %1$s</item>
         <item quantity="other">дахин %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s-р хувилбарыг харах</string>
     <string name="coach_result_set_up">Тохируулсан · %1$s</string>
     <string name="coach_result_version_made">%1$s-р хувилбар үүсгэгдсэн.</string>
+    <string name="coach_rules_not_agreeable">Эдгээр дүрмийг одоогоор зөвшөөрөх боломжгүй.</string>
     <string name="coach_rules_not_shown">Дүрмүүд ирээгүй тул зөвшөөрөх зүйл одоогоор алга.</string>
     <string name="coach_send_when_answer_done">Энэ хариу дуусмагц илгээх</string>
     <string name="coach_setting_up">%1$s-ийг тохируулж байна…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Тэр кодыг аль хэдийн ашигласан. Компьютер дээрээ шинийг харуулна уу.</string>
     <string name="settings_devices_pair_yes">Тийм, хослуул</string>
     <string name="settings_devices_passkey_add">Энэ утсан дээр нэвтрэх түлхүүр нэмэх</string>
+    <string name="settings_devices_passkey_add_on_phone">Нэвтрэх түлхүүр нэмэхийн тулд утсаа ашиглана уу: Бүртгэл › Төхөөрөмжүүд.</string>
     <string name="settings_devices_passkey_added">Энэ утасны нэвтрэх түлхүүр нэмэгдлээ.</string>
     <string name="settings_devices_passkey_admins_only">Зөвхөн бүртгэлийн эзэмшигч болон админууд нэвтрэх түлхүүр нэмж чадна.</string>
     <string name="settings_devices_passkey_needs_approver">Нэвтрэх түлхүүр нэмэхийн тулд зөвшөөрч чадах төхөөрөмж ашиглана уу.</string>

@@ -195,8 +195,20 @@ function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
  */
 export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number; address?: { field: string; value: string } }
 
+/**
+ * A clock time as a rules notice writes when a taf runs: hours 0-23, then a colon (or the full-width one), minutes and
+ * seconds if given, or an "h" and minutes ("7h30", as French writes it: no currency writes an h); not inside a longer
+ * number (punctuation after it, "at 07:00: …", is no digit). A shape, never words, so it reads alike in every language.
+ * A dotted time ("7.30") is money's own shape, so it stays a figure: Coach writes every time of day as HH:MM, 24-hour,
+ * in every language (draft-the-card@121, pinned in coach-skills.test.ts).
+ */
+const CLOCK_TIME = /(?<!\d|\d[.,:：])(?:[01]?\d|2[0-3])(?:[:：][0-5]\d(?:[:：][0-5]\d)?|h[0-5]\d)(?!\d|[.,:：]\d)/g;
+
 /** Each number the text writes, with every value its separators allow (as numbersIn reads them), and whether it's money. */
-function numbersWritten(text: string): Array<{ values: number[]; money: MoneyMark; written: string }> {
+function numbersWritten(written: string): Array<{ values: number[]; money: MoneyMark; written: string }> {
+  // A clock time ("at 07:00", "8:30", "19：00") says when, never a figure: blanked, at its own length so every other
+  // number keeps its place for moneyAround (19 Dec: a rules notice saying "weekdays at 07:00" was refused for "07").
+  const text = written.replace(CLOCK_TIME, (t) => " ".repeat(t.length));
   const out: Array<{ values: number[]; money: MoneyMark; written: string }> = [];
   for (const m of text.matchAll(/\d(?:[\d\s.,\u00a0\u202f']*\d)?/g)) {
     const raw = m[0].replace(/[\s\u00a0\u202f']/g, "");
@@ -286,8 +298,10 @@ export interface FigureLineOff { text: string; tool?: string; figure: string }
  * amount's limit or its hundredth, a count by a count's, never one by the other; a figure that may be either is held only
  * where a rule carries it both ways. A window's number is the window in a line stating its rule's figure; a digit inside
  * a name is never a figure. A notice with a pay delivering to an address is payLineOffOf's alone, as it cuts the address.
+ * `extra.counts` are counts a draft's own Cards hold beside the rules (its item Cards'), read as KIFF's count is, on a
+ * line naming no tool or one of `extra.tools` (theirs).
  */
-export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): FigureLineOff | undefined {
+export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[], extra: { counts?: readonly number[]; tools?: readonly string[] } = {}): FigureLineOff | undefined {
   if (rules.some((r) => isCheckoutPay({ tool: r.tool }) && r.deliver_to)) return undefined;
   const units = (list: readonly AgreedRule[]) => {
     const limits = list.flatMap((r) => r.limits ?? []);
@@ -304,6 +318,11 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     if (tools.some((t) => isCheckoutPay({ tool: t }))) continue;
     const named = tools.length ? rules.filter((r) => tools.includes(fold(r.tool))) : rules;
     const held = units(named);
+    // Counts a Card of tafs cloud's own holds in this draft (its item Cards' daily counts, approval.ts): figures the
+    // notice may say as tafs cloud's, never the owner's, held only where the draft carries those Cards, and only on a
+    // line about them: one naming no tool (a notice's words read whole), or one naming one of their tools. A line naming
+    // another tool is held to that tool's rules alone, so "at most 500 replies a day" is still refused.
+    if (!tools.length || tools.some((t) => (extra.tools ?? []).map(fold).includes(t))) for (const n of extra.counts ?? []) held.plain.add(n);
     const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
     // A digit inside a name with an underscore (a tool's, a window's: refund_charge_x7, rolling_1h) is part of the name,
     // never a figure. A currency code against its figure ("EUR30") is no such name: it's read, as "€30" is.
@@ -581,6 +600,23 @@ function sameLimits(a: AgreedLimit[] | undefined, b: AgreedLimit[] | undefined):
   return key(a) === key(b);
 }
 
+/**
+ * Whether the only figures a Card carries for the tool `name` are KIFF's own guard (isKiffsGuard, by its origin, never its
+ * number), and KIFF says the tool's calls go ahead on it: no per-call maximum on the tool's grant, at least one total, each
+ * KIFF's guard, and KIFF's gate on the grant "none" or "limits" (card_gate.go: not a gated class, or within the Card's count),
+ * never one that asks or may ask ("asks", or "asks" for some calls), refuses, is open or unknown, or a grant with no gate.
+ * A Card with no figure at all isn't one: its on_exceed is still matched to its rule's.
+ */
+function kiffsGuardOnly(raw: unknown, name: string): boolean {
+  const card = (raw ?? {}) as { grants?: unknown; aggregates?: unknown };
+  const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown; per_action_max?: unknown; gate?: unknown; gate_else?: unknown }>;
+  const mine = grants.filter((g) => fold(g.action) === name);
+  if (!mine.length || mine.some((g) => Array.isArray(g.per_action_max) && g.per_action_max.length > 0)) return false;
+  if (!mine.every((g) => (fold(g.gate) === "none" || fold(g.gate) === "limits") && fold(g.gate_else) !== "asks")) return false;
+  const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
+  return totals.length > 0 && totals.every((a) => isKiffsGuard(a));
+}
+
 export type RulesMismatch =
   | { kind: "on_exceed"; tool: string; over: "ask" | "refuse"; onExceed: "owner" | "refuse" }
   | { kind: "mixed"; tool: string }
@@ -611,6 +647,11 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
         continue;
       }
       for (const raw of covering) {
+        // A rule with no figure of the owner's ("KIFF adds it", a read) on a Card whose only figures on the tool are KIFF's own
+        // guard, by its data (origin "guard", isKiffsGuard), never by its number: what happens past it is KIFF's, never the
+        // owner's to agree, so its on_exceed isn't theirs to match (19 Dec, the Android 200 read-back: a reads-only scheduled
+        // taf refused "differently past the limit" in a loop). A figure of the owner's, or one only equal to KIFF's, still is.
+        if (rule.over === "refuse" && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
         // What happens past this Card's limits: the `over` of the agreed figures it carries, else the tool's. On a held
         // Card, a refused call's cap that a refusing Card covering the tool also carries, at the same figure, is that
         // Card's: KIFF needs every Card on a money tool to bound its amount, and a call past it is refused, since a
@@ -1186,9 +1227,9 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
 // Eval's Setup chat over the refunds taf, agents run 49720116756). KIFF also writes which of a money grant's openings run
 // within the Cards' figures while its gate asks (gate_within), read only, for the Card's lines. And the kinds the person
 // may sign it as (kind_choices), from its floor up, for the apps' kind choice: KIFF refuses a draft that carries it.
-const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
-const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
-const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
+export const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
+export const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
+export const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */
 function kiffShownAside(raw: unknown): unknown {
@@ -1662,6 +1703,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
 export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
+  titles = ruleTitled(notice, titles);
   const givenText = notice.text;
   const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
   const lines = (Array.isArray(notice.lines) ? notice.lines : []) as Array<{ text?: unknown; tools?: unknown }>;
@@ -1700,7 +1742,33 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
 
 /** A tool as a gate line names it: its title (KIFF's, `titles`), else its own name in words ("read_charge" → "Read charge"). */
 export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): string {
-  return titles?.get(tool) ?? tool.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+  const words = tool.replace(/_/g, " ");
+  // A name written all in capitals ("OUTLOOK_QUERY_EMAILS", as some catalogs name tools) reads as a sentence, never shouted.
+  const plain = /\p{Lu}/u.test(words) && !/\p{Ll}/u.test(words) ? words.toLowerCase() : words;
+  return titles?.get(tool) ?? plain.replace(/^./, (c) => c.toUpperCase());
+}
+
+/**
+ * The titles a rules notice's gate lines name its tools by: the given ones (KIFF's, as the taf's Cards read), then, for a
+ * tool named only in capitals (a catalog's name, "OUTLOOK_QUERY_EMAILS") that they don't title, the notice's own rule's
+ * `title` when no other rule there has it. On Coach's chat the given titles are Coach's own tools', never the drafted taf's,
+ * so such a tool's gate line read "OUTLOOK QUERY EMAILS: Goes ahead without asking you" (19 Dec, the Android 200
+ * read-back: words nobody can agree to). Any other name keeps its words as before ("create_refund" → "Create
+ * refund"), and a title two rules share would make a line read as either's, so it's none. Read alike where the notice is
+ * served and where Approve checks it.
+ */
+function ruleTitled(notice: Record<string, unknown>, titles?: ReadonlyMap<string, string>): ReadonlyMap<string, string> | undefined {
+  const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; title?: unknown }>;
+  const titleOf = (r: { title?: unknown }) => (typeof r.title === "string" ? r.title.trim() : "");
+  const count = new Map<string, number>();
+  for (const r of given) { const t = titleOf(r).toLowerCase(); if (t) count.set(t, (count.get(t) ?? 0) + 1); }
+  const out = new Map(titles ?? []);
+  for (const r of given) {
+    if (typeof r?.tool !== "string" || out.has(r.tool) || /\p{Ll}/u.test(r.tool)) continue;
+    const title = titleOf(r);
+    if (title && showsWords(title) && title.length <= 120 && count.get(title.toLowerCase()) === 1) out.set(r.tool, title);
+  }
+  return out.size ? out : titles;
 }
 
 /** Every name a gate line may give a tool: its title and its own name in words (toolNamed with and without the titles). */
@@ -1726,6 +1794,7 @@ export function gatesUnsaid(notice: Record<string, unknown>, words: GateWords, m
   // The rules as Approve reads them (`parsed`: readsCountDropped's, where a read's only figure was KIFF's own count goes ahead).
   const rules = parsed ?? rulesOf(notice);
   if (!rules?.length) return [];
+  titles = ruleTitled(notice, titles);
   const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; currency?: unknown }>;
   // A notice with rules and no text says no gate at all: every line is missing.
   const text = typeof notice.text === "string" ? notice.text : "";

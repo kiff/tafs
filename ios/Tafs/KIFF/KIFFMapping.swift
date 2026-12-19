@@ -165,7 +165,7 @@ enum KIFFMapping {
         // What went wrong last, before its next run: tafs cloud flags it (`attention`), and an idle
         // taf that isn't healthy says it too.
         if let work = h.work, work.attention || (work.status == "idle" && h.health?.needsAttention == true),
-           !work.line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+           !showsNothing(work.line) {
             taf.healthNow = visible(work.line)
             taf.attention = work.attention
         }
@@ -365,6 +365,8 @@ enum KIFFMapping {
         call.tafReason = tafWords(e.tafReason, max: 280)
         call.agent = e.subject
         call.breachOutcomes = e.breaches.map(\.outcome)
+        // "Allow this from now on" only where KIFF says so, and never on a hold read only in part (as Android).
+        call.kiffAllowable = e.allowable?.value == true && !e.partlyRead ? true : nil
         // The summary stays KIFF's: planque's words for the act carry the element's own label, which the page wrote,
         // so they're drawn only in the block's page part, never as what the card asks.
         call.browser = browserStep(e.browser)

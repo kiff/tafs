@@ -1115,7 +1115,7 @@ final class AppModel: ObservableObject {
         remembered?.removeObject(forKey: Self.listKey) // an earlier session's tafs never show in this one
         unfinishedRemovals = []
         doorsOffered = []
-        grants = []
+        grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
         asks = []; askFrames = [:]; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
@@ -1129,7 +1129,8 @@ final class AppModel: ObservableObject {
         answerBuiltCards(false)
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
-        groups = []; people = []; access = [:]; peopleError = nil
+        groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
+        knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
@@ -1412,9 +1413,54 @@ final class AppModel: ObservableObject {
         return hasher.finalize()
     }
 
-    /// Reads the account's groups, its people and this person's access to each taf.
-    func refreshPeople() async {
-        guard mode == .kiff else { groups = []; people = []; access = [:]; return }
+    /// How long the people and each taf's shares, once read, count as fresh: the Overview opened again within it draws what
+    /// it has and asks KIFF nothing (the owner's iPad: nine calls in a row on every visit, its lines filling one by one).
+    nonisolated static let peopleFreshFor: TimeInterval = 5 * 60
+
+    /// Whether a read made at `lastRead` is still fresh at `now`: never read, read longer ago than `peopleFreshFor`, or
+    /// read "after" now (the clock moved back) isn't.
+    nonisolated static func fresh(_ lastRead: Date?, now: Date) -> Bool {
+        guard let lastRead else { return false }
+        let age = now.timeIntervalSince(lastRead)
+        return age >= 0 && age < peopleFreshFor
+    }
+
+    /// When the people and groups were last read, this account; nil until they are.
+    private var peopleLastRead: Date?
+    /// Who each taf is shared with, by its KIFF agent, as last read this account: the Overview's "· 1 person" lines.
+    @Published private(set) var sharesByAgent: [String: [KIFFClient.Share]] = [:]
+    /// When each agent's shares were last read.
+    private var sharesLastRead: [String: Date] = [:]
+
+    /// Reads who a taf is shared with, unless it was read within `peopleFreshFor` (or `force`, after this device changed it):
+    /// the list as now kept, nil when it couldn't be read and none is kept.
+    @discardableResult
+    func refreshShares(agent: String, force: Bool = false) async -> [KIFFClient.Share]? {
+        guard mode == .kiff else { return nil }
+        if !force, Self.fresh(sharesLastRead[agent], now: clock()) { return sharesByAgent[agent] }
+        let gen = accountGeneration
+        guard let list = try? await kiff.shares(agent: agent) else { return gen == accountGeneration ? sharesByAgent[agent] : nil }
+        guard gen == accountGeneration else { return nil }
+        sharesByAgent[agent] = list
+        sharesLastRead[agent] = clock()
+        return list
+    }
+
+    /// The Overview's reads as it opens (and on a pull, `force`): the people, each taf's shares, then each taf's report.
+    /// What was read within `peopleFreshFor` is drawn as kept and not asked again; a report already read is kept.
+    func loadOverview(force: Bool = false) async {
+        await refreshPeople(force: force)
+        for taf in listedTafs {
+            if manages(taf.id), let agent = kiffAgent(for: taf.id) { await refreshShares(agent: agent, force: force) }
+            if let cloud = cloudTaf(for: taf.id), reports[cloud.id] == nil { await loadReport(cloud) }
+        }
+    }
+
+    /// Reads the account's groups, its people and this person's access to each taf. `force: false` (the Overview opening)
+    /// skips it when they were read within `peopleFreshFor`.
+    func refreshPeople(force: Bool = true) async {
+        guard mode == .kiff else { groups = []; people = []; access = [:]; peopleLastRead = nil; return }
+        if !force, Self.fresh(peopleLastRead, now: clock()) { return }
         let gen = accountGeneration
         await refreshAccess(gen: gen)
         do {
@@ -1425,6 +1471,7 @@ final class AppModel: ObservableObject {
             self.groups = groups.sorted { ($0.everyone == true ? 0 : 1, $0.name.lowercased()) < ($1.everyone == true ? 0 : 1, $1.name.lowercased()) }
             self.people = people.filter(\.active).sorted { $0.label.lowercased() < $1.label.lowercased() }
             peopleError = nil
+            peopleLastRead = clock()
         } catch {
             guard gen == accountGeneration else { return }
             peopleError = Words.People.notRead(why: "\(error.localizedDescription)")
@@ -1497,7 +1544,7 @@ final class AppModel: ObservableObject {
     /// The pictures kept for a taf Activity row's Chrome steps, by its operation (`RecordEntry.proposalID`): none on any failure,
     /// so a row that is not a Chrome step, or a planque that keeps none, shows nothing.
     func chromeShots(op: String) async -> [PlanqueClient.ChromeShotRef] {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return [] }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return [] }
         let gen = accountGeneration
         let signer = self.signer
         planque.tenant = tenant
@@ -1510,7 +1557,7 @@ final class AppModel: ObservableObject {
     /// The picture kept before one Chrome step: nil when none is kept; an error when planque can't be reached or the
     /// picture doesn't check out.
     func chromeScreenshot(step: String) async throws -> PlanqueClient.ChromeScreenshot? {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return nil }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return nil }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1519,7 +1566,7 @@ final class AppModel: ObservableObject {
     }
 
     func refreshChromes() async {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { chromes = nil; return }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { chromes = nil; return }
         let gen = accountGeneration
         let signer = self.signer
         planque.tenant = tenant
@@ -1590,10 +1637,15 @@ final class AppModel: ObservableObject {
     /// match code worked out, for the owner to compare with the side panel's before Face ID.
     func claimChromeQR(_ text: String, typed: Bool) async -> ChromeQROutcome {
         guard let code = typed ? ChromePairing.QR.code(typed: String(text.prefix(40))) : ChromePairing.QR.code(qr: text) else { return .notACode }
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return .failed(Words.Error.ours) }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return .failed(Words.Error.ours) }
         // Only the approval key pairs a Chrome, as with the phone's own code.
         let phoneKey = signer.approvalPublicKeyDER
         guard !phoneKey.isEmpty else { return .failed(Words.Approval.viewOnly) }
+        // A device planque lists the account to that never set itself up (an iPad signed in after the phone did) is set up
+        // first, behind its own Face ID, as a connection's approval sets it up: planque's writes stay behind enrolment.
+        if !planqueReady {
+            guard await enrolThisPhone(tenant: tenant) else { return .failed(quietStop ?? lastError ?? Words.Error.ours) }
+        }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1637,12 +1689,19 @@ final class AppModel: ObservableObject {
     }
 
     func openChromePairing() async -> ChromePairingInProgress? {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return nil }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return nil }
         // Only the approval key pairs a Chrome: the extension later opens a sealed sign-in only on that key's release, and
         // only that key checks the Face ID itself. A phone without one says so, as Android does.
         guard !signer.approvalPublicKeyDER.isEmpty else {
             chromesError = Words.Chrome.pairNotStarted(why: Words.Approval.viewOnly)
             return nil
+        }
+        // Set up first where this device never was (as `claimChromeQR`): a declined Face ID stops quietly.
+        if !planqueReady {
+            guard await enrolThisPhone(tenant: tenant) else {
+                chromesError = lastError.map { Words.Chrome.pairNotStarted(why: $0) }
+                return nil
+            }
         }
         let signer = self.signer
         planque.tenant = tenant
@@ -1848,7 +1907,14 @@ final class AppModel: ObservableObject {
     /// Unpairs a Chrome: planque deletes its key at once, and the extension wipes itself at its next connect. Removing
     /// takes power away, so this phone's own signature is enough.
     func removeChrome(_ chrome: PlanqueClient.Chrome) async {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return }
+        // Another account while the set-up's Face ID was up: nothing is written, never under the old tenant.
+        let setUpGen = accountGeneration
+        guard await setUpForWrite(tenant: tenant) else {
+            chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.shownName))", why: "\($0)") }
+            return
+        }
+        guard setUpGen == accountGeneration else { return }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1864,7 +1930,7 @@ final class AppModel: ObservableObject {
     /// this phone's own signature, the phone signs those sites for that Chrome under one Face ID (`ChromePairing.switchBytes`), then planque's `PUT …/grants/{grant}/chrome` moves it. Its sites
     /// and Card stay. Says why when it didn't go through (`chromesError`); true when planque moved it.
     func switchChrome(_ grant: PlanqueClient.Grant, to chrome: PlanqueClient.Chrome) async -> Bool {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, ChromeSwitch.action(of: grant) != nil else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, ChromeSwitch.action(of: grant) != nil else { return false }
         if approvalViewOnly { chromesError = approvalKeyLostWords; return false }
         chromesError = nil
         let signer = self.signer
@@ -1874,7 +1940,14 @@ final class AppModel: ObservableObject {
                                                        why: "\(PlanqueClient.PlanqueError.digestMismatch.localizedDescription)")
             return false
         }
+        // Set up only once the move can be signed here: the sites verify under this device's own key. The account is the one
+        // read before the set-up's Face ID: another one since signs and writes nothing.
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant) else {
+            chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.shownName))", why: "\($0)") }
+            return false
+        }
+        guard gen == accountGeneration else { return false }
         let reason = Words.Chrome.switchPrompt(name: chrome.shownName)
         let signature: String
         do {
@@ -2245,7 +2318,7 @@ final class AppModel: ObservableObject {
         remembered?.removeObject(forKey: Self.listKey)
         unfinishedRemovals = []
         doorsOffered = []
-        grants = []
+        grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
         asks = []; askFrames = [:]; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
@@ -2259,7 +2332,8 @@ final class AppModel: ObservableObject {
         answerBuiltCards(false)
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
-        groups = []; people = []; access = [:]; peopleError = nil
+        groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
+        knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
         forgetAIConsent()
@@ -4165,7 +4239,7 @@ final class AppModel: ObservableObject {
     }
 
     func giveKey(grantID: String, shown: String?, key: String) async -> Bool {
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant else {
+        guard planqueReads, sessionHasKey, let tenant = kiffTenant else {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return false
         }
@@ -4179,6 +4253,9 @@ final class AppModel: ObservableObject {
             return false
         }
         guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        // A device that lists this connection but never set itself up is set up first (`setUpForWrite`), on this account only.
+        let setUpGen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), setUpGen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.connect.v1|\(tenant)|\(grant.id)|\(grant.digest)".utf8),
                                       reason: giveKeyPrompt(grant), grants: true)
@@ -4186,6 +4263,8 @@ final class AppModel: ObservableObject {
             quietStop = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
             return false
         }
+        // Another account while this Face ID was up: the key is never given, least of all to the tenant read before it.
+        guard setUpGen == accountGeneration else { return false }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -4204,7 +4283,21 @@ final class AppModel: ObservableObject {
     @Published private(set) var knobs: [UUID: TafsCloud.Knob] = [:]
 
     /// Reads the taf's dial from tafs cloud.
+    /// The dial reads in flight, by taf: every knob or app-event card in a chat asks for its taf's dial when it appears, and
+    /// those asking while one read runs share it (the owner's ask: one call, not one per card). A read that has ended is never
+    /// reused, so a card that appears later reads the dial as it is then.
+    private var knobReads: [UUID: Task<Void, Never>] = [:]
+
     func loadKnob(_ tafID: UUID) async {
+        if let running = knobReads[tafID] { await running.value; return }
+        let read = Task { await readKnob(tafID) }
+        knobReads[tafID] = read
+        await read.value
+        // Only this read's own place: one an account change already cleared, or a newer read in it, is left as it is.
+        if knobReads[tafID] == read { knobReads[tafID] = nil }
+    }
+
+    private func readKnob(_ tafID: UUID) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
         let gen = accountGeneration, presentation = presentationGeneration
         do {
@@ -8695,6 +8788,28 @@ final class AppModel: ObservableObject {
         Keychain.save(tenant, for: Self.planqueAccount)
     }
 
+    /// The account whose connections planque last listed to this device's own signature, this session. A second device of the
+    /// account (an iPad signed in after the phone set connected tools up) never enrols itself: Coach is started and its apps are
+    /// connected already, so nothing on it asks. planque shows the account's connections to any device KIFF knows
+    /// (kiff/planque#10, `loadDeviceID`), so it reads them as Android does, and once planque answers, it lists them, its Chromes
+    /// too. Enrolment (`planqueReady`) stays what a connection's approval checks and asks for first.
+    private var planqueReadFor: String?
+
+    /// Whether this device reads the account's connections and Chromes from planque: set up with it, or listed to by it.
+    var planqueReads: Bool {
+        guard mode == .kiff, let tenant = kiffTenant else { return false }
+        return planqueReady || planqueReadFor == tenant
+    }
+
+    /// Before one of planque's writes from a list this device reads (`planqueReads`): a device that never set itself up is set
+    /// up first, behind its own Face ID, as Pair a Chrome and a sign-in's approval set it up, so no button it draws does
+    /// nothing. True when it's set up; a declined Face ID stops quietly (`quietStop`), a failure says why (`lastError`).
+    private func setUpForWrite(tenant: String) async -> Bool {
+        if planqueReady { return true }
+        lastError = nil
+        return await enrolThisPhone(tenant: tenant)
+    }
+
     /// A taf's connections: the grants made for its KIFF agent that are connected, whose
     /// sign-in planque holds while Setup chooses the tools, so the owner can end it, or that
     /// its vendor signed out, so the owner signs in again.
@@ -8814,7 +8929,9 @@ final class AppModel: ObservableObject {
     @discardableResult
     func refreshConnections() async -> Bool {
         let gen = accountGeneration
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant else { return false }
+        // Not only a device set up with planque: a second one of the account's reads them too, as Android does (`planqueReads`).
+        guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
+        let wasReading = planqueReads
         await loadDeviceID()
         guard gen == accountGeneration else { return false }
         let signer = self.signer
@@ -8823,15 +8940,34 @@ final class AppModel: ObservableObject {
         let list: [PlanqueClient.Grant]
         do {
             list = try await planque.grants(signedBy: { try signer.signConfirmed($0) })
+        } catch let error as PlanqueClient.PlanqueError where !planqueReady && Self.notListedHere(error) {
+            // planque doesn't list them to this device (or KIFF named no device to sign as): Connect apps' line says where to
+            // start, never an error.
+            if gen == accountGeneration { planqueReadFor = nil; connectionsReadError = nil }
+            return false
         } catch {
             if gen == accountGeneration { connectionsReadError = error.localizedDescription }
             return false
         }
         guard gen == accountGeneration else { return false }
         grants = list
+        planqueReadFor = tenant
         grantsReadFor.formUnion(cards)
         connectionsReadError = nil
+        // Account and Connect apps read the Chromes as they open, and a read before planque listed to this device gets
+        // nothing: the first time it does, they're read, so Pair a Chrome shows (as Android's `refreshConnections`).
+        if !wasReading, chromes == nil { await refreshChromes() }
         return true
+    }
+
+    /// planque's answers to a device it doesn't list the account's connections to: unknown (401, 403), no account (404), or no
+    /// device id from KIFF to sign as. As Android's `refreshConnections`.
+    nonisolated static func notListedHere(_ error: PlanqueClient.PlanqueError) -> Bool {
+        switch error {
+        case .server(let status, _, _): return [401, 403, 404].contains(status)
+        case .noDevice: return true
+        default: return false
+        }
     }
 
     /// Why the last read of the connections failed, for a line that says so; nil once one goes through.
@@ -9199,9 +9335,9 @@ final class AppModel: ObservableObject {
     /// The account's live connections to a Connect apps entry: by the app planque names for
     /// each (its `entry`, which planque gives every grant, a vendor's own sign-in included), or
     /// the grant tafs cloud named for it.
-    /// Whether this device reads the account's connections: set up with planque, with a session that
-    /// holds its key. Without, an app's connections can't be listed here, and the detail says so.
-    var readsConnections: Bool { planqueReady && sessionHasKey }
+    /// Whether this device reads the account's connections: set up with planque or listed to by it (`planqueReads`), with a
+    /// session that holds its key. Without, an app's connections can't be listed here, and the detail says so.
+    var readsConnections: Bool { planqueReads && sessionHasKey }
 
     func connections(of app: TafsCloud.ConnectApps.App) -> [PlanqueClient.Grant] {
         Self.connections(of: app, in: grants)
@@ -9325,7 +9461,7 @@ final class AppModel: ObservableObject {
     func clearRemovedConnections(_ ids: [String]) async -> Bool {
         let plan = Self.clearPlan(ids, grants: grants, listed: removedListed)
         let asked = plan.ending.count + plan.keptFor.count
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, asked > 0, !clearingRemoved else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, asked > 0, !clearingRemoved else { return false }
         let keptNames = plan.keptFor.flatMap { $0 }.map(\.name)
         guard !plan.ending.isEmpty else {
             clearNote = ConnectionGroupWords.cleared(done: 0, kept: plan.keptFor.count, keptFor: keptNames, left: 0)
@@ -9335,6 +9471,7 @@ final class AppModel: ObservableObject {
         clearingRemoved = true
         clearNote = nil
         defer { if gen == accountGeneration { clearingRemoved = false } }
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.disconnect.v1|\(tenant)|\(plan.ending.map(\.id).joined(separator: ","))".utf8),
                                       reason: ConnectionGroupWords.clearTitle(plan.ending.count))
@@ -9395,8 +9532,9 @@ final class AppModel: ObservableObject {
     /// Disconnects a vendor: planque removes its tools from KIFF and revokes the sign-in at
     /// the vendor. Asks for Face ID.
     func disconnect(grantID: String) async -> Bool {
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant, let grant = grants.first(where: { $0.id == grantID }) else { return false }
+        guard planqueReads, sessionHasKey, let tenant = kiffTenant, let grant = grants.first(where: { $0.id == grantID }) else { return false }
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.disconnect.v1|\(tenant)|\(grantID)".utf8), reason: DisconnectWords.title(grant.vendor, taf: tafOf(grant), alsoStops: alsoStops(grant)))
         } catch { return false }
@@ -11660,16 +11798,31 @@ final class AppModel: ObservableObject {
            !(setupThread.components.last(where: { $0.ref == ref }).map { setupThread.mayOffer(text, on: $0) } ?? false) { return }
         answered.insert(ref)
         cardNotes[component.id] = nil
-        let session = setupThread.components.last { $0.ref == ref }?.session
+        let shown = setupThread.components.last { $0.ref == ref }
+        let session = shown?.session
+        // An Agree over KIFF's rows names the rows drawn; a 409 (they changed, or there are none) reads the thread again.
+        let rowsDigest = text == "agree" ? shown.flatMap { setupThread.notice(agreedBy: $0)?.rowsDigest } : nil
         let gen = accountGeneration
+        // An Agree, and only an Agree, carries a fresh signed read of planque's grants (docs/coach.md, the rows): tafs cloud
+        // rebuilds KIFF's rows from it; without it an Agree over rows is `rows_none`.
+        var proof: String?
+        if text == "agree", rowsDigest != nil, planqueReady, sessionHasKey {
+            let signer = self.signer
+            planque.tenant = kiffTenant
+            proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
+        }
+        guard gen == accountGeneration else { return }
         do {
-            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session)
+            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session, rowsDigest: rowsDigest,
+                                               proof: proof)
             guard gen == accountGeneration else { return }
             settleSetupChat(r.session)
             await followAnswered(s.id, run: r.run, gen: gen)
         } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
+            // KIFF's rows changed, or there are none to agree to: tafs cloud's words say so, over the card read again.
+            if e.code == "rows_changed" || e.code == "rows_none" { cardNotes[component.id] = TafsCloud.Handling.shown(e.words) }
             await loadSetupThread()
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the card stays as
@@ -12908,10 +13061,14 @@ final class AppModel: ObservableObject {
     /// and they replace the connection's. Until then the old files stay. Closing the page without picking changes nothing.
     @discardableResult
     func changePicked(_ grant: PlanqueClient.Grant) async -> Bool {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
         if approvalViewOnly { pickedErrors[grant.id] = approvalKeyLostWords; return false }
         pickedErrors[grant.id] = nil
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else {
+            pickedErrors[grant.id] = lastError
+            return false
+        }
         let ask = Words.Connect.Picked.change
         do {
             _ = try await signer.sign(Data("tafs.picking.v1|\(tenant)|\(grant.id)".utf8), reason: ask, grants: true)

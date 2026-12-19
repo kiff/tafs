@@ -1,0 +1,1 @@
+- **The voice relay's end-of-call line says where a slow start's seconds went:** the time from the voice's open to the first speech heard, the first transcript, the end of the greeting and the first audio route change. Times only, never a word.

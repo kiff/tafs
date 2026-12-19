@@ -587,13 +587,6 @@ object Words {
     fun leftExtraRoom(current: String, own: String, extra: String, until: String, note: String): String = Res.s(R.string.card_left_extra_room, current, own, extra, until, note)
     val limitCanNotRaisedRight: String get() = Res.s(R.string.card_limit_can_not_raised_right)
     val limitRaisedReadBalanceAgain: String get() = Res.s(R.string.card_limit_raised_read_balance_again)
-    object Line {
-      fun callsInWindow(count: Int, window: String, then: String): String = Res.p(R.plurals.card_line_calls_in_window, count, Res.number(count), window, then)
-      val moreAsks: String get() = Res.s(R.string.card_line_more_asks)
-      val thenAsks: String get() = Res.s(R.string.card_line_then_asks)
-      fun totalInWindow(amount: String, window: String, then: String): String = Res.s(R.string.card_line_total_in_window, amount, window, then)
-      fun upToEach(amount: String): String = Res.s(R.string.card_line_up_to_each, amount)
-    }
     fun more(count: Int): String = Res.p(R.plurals.card_more, count, Res.number(count))
     val noActions: String get() = Res.s(R.string.card_no_actions)
     val noActionsShort: String get() = Res.s(R.string.card_no_actions_short)
@@ -1089,6 +1082,7 @@ object Words {
       fun setUp(taf: String): String = Res.s(R.string.coach_result_set_up, taf)
       fun versionMade(version: String): String = Res.s(R.string.coach_result_version_made, version)
     }
+    val rulesNotAgreeable: String get() = Res.s(R.string.coach_rules_not_agreeable)
     val rulesNotShown: String get() = Res.s(R.string.coach_rules_not_shown)
     val sendWhenAnswerDone: String get() = Res.s(R.string.coach_send_when_answer_done)
     fun settingUp(name: String): String = Res.s(R.string.coach_setting_up, name)
@@ -3027,6 +3021,7 @@ object Words {
       val pairUsed: String get() = Res.s(R.string.settings_devices_pair_used)
       val pairYes: String get() = Res.s(R.string.settings_devices_pair_yes)
       val passkeyAdd: String get() = Res.s(R.string.settings_devices_passkey_add)
+      val passkeyAddOnPhone: String get() = Res.s(R.string.settings_devices_passkey_add_on_phone)
       val passkeyAdded: String get() = Res.s(R.string.settings_devices_passkey_added)
       val passkeyAdminsOnly: String get() = Res.s(R.string.settings_devices_passkey_admins_only)
       val passkeyNeedsApprover: String get() = Res.s(R.string.settings_devices_passkey_needs_approver)

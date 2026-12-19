@@ -644,6 +644,16 @@ things (`runtime/src/cloud/approval.ts`):
   `rows_digest` it drew; tafs cloud builds the rows again for the tap and refuses one that names none, or other rows
   (409 `rows_changed`), or a notice with no rows (409 `rows_none`), and the app reads the notice again. The Agree (`POST /v1/tafs/{id}/components/{component}/answer`, `{answer: "agree", session, rows_digest}`) carries a fresh `Planque-Device-Signature`, the same signed planque read the phone sends on the conversation's read and on an approval (`readGrants` takes each once, so it's a new one, never the read's): the rows are built again from the grants it reads, so an Agree without it is a notice with no rows (409 `rows_none`), as is one whose proof planque refuses. No app sends it or `rows_digest` with an answer yet, so each app's rows change sends both with an Agree, and only an Agree, before the switch is on for an account. One read of the grants serves a whole request, the waiting cards' marks and the notice's rows alike, since planque takes each proof once. When planque is late, the same person's grants as last read (held at most `HELD_GRANTS_MS`) can build the rows instead; the Agree's `rows_digest` must still match them, so nothing is agreed that wasn't drawn. KIFF's preview
   is kept ten minutes by account and draft. Off, the notice is served as below.
+
+  **KIFF's rows, on Android.** Where a notice is served with `cards` (or a `lines_error`), Android draws its `text` as the
+  lead-in, KIFF's `card_title`, then each rule's `title` with KIFF's `lines` for the Cards whose `rule` names it, and the
+  Cards under no rule after them (`rowsByRule`; every Card served is drawn). Whether Agree is offered is tafs cloud's
+  `agreeable` on the confirm: the notice it agrees to isn't blank (its rules, with a row of its text for each) and is the
+  one shown above the confirm (`agreeRefused`). The app keeps no copy of that rule. A notice served with `lines_error` has
+  no rows, and tafs cloud answers any Agree on it with `rows_none`, so its confirm offers no Agree whatever `agreeable` says. KIFF's rows are checked when the Agree
+  is answered, not in `agreeable`: tafs cloud takes it only over the rows drawn (`rows_digest`, below). The Agree sends the notice's `rows_digest` with a fresh planque read proof
+  (`Planque-Device-Signature`, signed then, never the thread read's). The card is marked as answering before that proof is
+  signed, so a second tap meanwhile sends nothing. A 409 (`rows_changed`, `rows_none`) reads the thread again. Served with neither, the notice draws its text, as above, and Agree is still tafs cloud's `agreeable`. iPhone, iPad, Mac, Windows and Linux follow.
   **A money tool's lines.** The notice's own lines naming a money tool (a rule with a figure on an amount, a checkout's
   pay aside) are dropped from what tafs cloud sends (`rules.ts`, `withoutMoneyLines`), whatever their `kept` says
   (Approve still reads the notice as stored, a connection's line held to the grant's pins), but the text the apps draw
@@ -1561,7 +1571,7 @@ Coach must never call read-only first.
 The result is posted as one line: the app, `connected`, the read's tool and a count, with no ids or account
 names. Then kiff.dev's apps list marks the app as working, and a tafs PR adds it to `CONNECTS_TODAY`, with a
 test that its jobs are listed. That list is moving to one source: planque's catalog marks each entry a check
-connected with `proved: {at, link}`, and with `TAFS_PROVED_FROM_CATALOG=on` tafs cloud reads the apps that
+connected with `proved: {at, link}`, and tafs cloud reads the apps that
 connect today from it (`connectsOf`), for the recipes, the gallery and the app each job draws, so a proof is
 one data change. A catalog that can't be read, or that marks nothing proved yet, keeps `CONNECTS_TODAY`, so no
 read empties the gallery. The flag stays off until kiff.dev reads the same mark. A proof covers the account it ran on: an app whose accounts live in another

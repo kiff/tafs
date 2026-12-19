@@ -608,16 +608,6 @@
     <string name="card_left_extra_room">zostało %1$s z %2$s + %3$s dodatkowego zapasu%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limitu nie można teraz podnieść stąd.</string>
     <string name="card_limit_raised_read_balance_again">Limit został podniesiony. Odczytaj saldo ponownie, zanim podniesiesz go jeszcze raz.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s wywołanie %2$s%3$s</item>
-        <item quantity="few">%1$s wywołania %2$s%3$s</item>
-        <item quantity="many">%1$s wywołań %2$s%3$s</item>
-        <item quantity="other">%1$s wywołania %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; przy większej kwocie najpierw pyta Ciebie</string>
-    <string name="card_line_then_asks">, potem pyta Ciebie</string>
-    <string name="card_line_total_in_window">%1$s łącznie %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s za każde</string>
     <plurals name="card_more">
         <item quantity="one">jeszcze %1$s</item>
         <item quantity="few">jeszcze %1$s</item>
@@ -1115,6 +1105,7 @@
     <string name="coach_result_see_version">Zobacz wersję %1$s</string>
     <string name="coach_result_set_up">Skonfigurowano · %1$s</string>
     <string name="coach_result_version_made">Wersja %1$s jest gotowa.</string>
+    <string name="coach_rules_not_agreeable">Na te zasady nie można się jeszcze zgodzić.</string>
     <string name="coach_rules_not_shown">Zasady nie dotarły, więc nie ma jeszcze na co się zgodzić.</string>
     <string name="coach_send_when_answer_done">Wyślij, gdy ta odpowiedź się zakończy</string>
     <string name="coach_setting_up">Konfigurowanie: %1$s…</string>
@@ -3012,6 +3003,7 @@
     <string name="settings_devices_pair_used">Ten kod został już użyty. Wyświetl nowy na komputerze.</string>
     <string name="settings_devices_pair_yes">Tak, sparuj</string>
     <string name="settings_devices_passkey_add">Dodaj klucz dostępu na tym telefonie</string>
+    <string name="settings_devices_passkey_add_on_phone">Aby dodać klucz dostępu, użyj telefonu: Konto › Urządzenia.</string>
     <string name="settings_devices_passkey_added">Klucz dostępu tego telefonu został dodany.</string>
     <string name="settings_devices_passkey_admins_only">Tylko właściciele i administratorzy konta mogą dodać klucz dostępu.</string>
     <string name="settings_devices_passkey_needs_approver">Aby dodać klucz dostępu, użyj urządzenia, które może zatwierdzać.</string>

@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">остава %1$s от %2$s + %3$s допълнителен лимит%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Лимитът не може да бъде увеличен оттук в момента.</string>
     <string name="card_limit_raised_read_balance_again">Лимитът беше увеличен. Прочетете наличността отново, преди да го увеличите пак.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s заявка %2$s%3$s</item>
-        <item quantity="other">%1$s заявки %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; за повече първо ви пита</string>
-    <string name="card_line_then_asks">, след това ви пита</string>
-    <string name="card_line_total_in_window">общо %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">до %1$s всяко</string>
     <plurals name="card_more">
         <item quantity="one">още %1$s</item>
         <item quantity="other">още %1$s</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">Вижте версия %1$s</string>
     <string name="coach_result_set_up">Настроено · %1$s</string>
     <string name="coach_result_version_made">Версия %1$s е създадена.</string>
+    <string name="coach_rules_not_agreeable">С тези правила все още не може да се изрази съгласие.</string>
     <string name="coach_rules_not_shown">Правилата не пристигнаха, така че все още няма с какво да се съгласите.</string>
     <string name="coach_send_when_answer_done">Изпращане, когато този отговор е готов</string>
     <string name="coach_setting_up">Настройване на %1$s…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Този код вече е използван. Покажете нов на компютъра си.</string>
     <string name="settings_devices_pair_yes">Да, сдвояване</string>
     <string name="settings_devices_passkey_add">Добавяне на ключ за достъп на този телефон</string>
+    <string name="settings_devices_passkey_add_on_phone">За да добавите ключ за достъп, използвайте телефона си: Акаунт › Устройства.</string>
     <string name="settings_devices_passkey_added">Ключът за достъп на този телефон е добавен.</string>
     <string name="settings_devices_passkey_admins_only">Само собствениците и администраторите на акаунта могат да добавят ключ за достъп.</string>
     <string name="settings_devices_passkey_needs_approver">За да добавите ключ за достъп, използвайте устройство, което може да одобрява.</string>

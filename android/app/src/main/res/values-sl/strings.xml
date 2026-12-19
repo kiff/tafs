@@ -608,16 +608,6 @@
     <string name="card_left_extra_room">ostane %1$s od %2$s + %3$s dodatnega prostora%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Omejitve trenutno ni mogoče zvišati od tu.</string>
     <string name="card_limit_raised_read_balance_again">Omejitev je bila zvišana. Preden jo znova zvišate, znova preberite stanje.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s klic %2$s%3$s</item>
-        <item quantity="two">%1$s klica %2$s%3$s</item>
-        <item quantity="few">%1$s klici %2$s%3$s</item>
-        <item quantity="other">%1$s klicev %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; več najprej vpraša vas</string>
-    <string name="card_line_then_asks">, nato vpraša vas</string>
-    <string name="card_line_total_in_window">skupno %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s vsak</string>
     <plurals name="card_more">
         <item quantity="one">še %1$s</item>
         <item quantity="two">še %1$s</item>
@@ -1115,6 +1105,7 @@
     <string name="coach_result_see_version">Poglej različico %1$s</string>
     <string name="coach_result_set_up">Nastavljeno · %1$s</string>
     <string name="coach_result_version_made">Različica %1$s je ustvarjena.</string>
+    <string name="coach_rules_not_agreeable">S temi pravili se še ni mogoče strinjati.</string>
     <string name="coach_rules_not_shown">Pravila niso prispela, zato se še ni s čim strinjati.</string>
     <string name="coach_send_when_answer_done">Pošlji, ko bo ta odgovor končan</string>
     <string name="coach_setting_up">Nastavljam %1$s…</string>
@@ -3012,6 +3003,7 @@
     <string name="settings_devices_pair_used">Ta koda je bila že uporabljena. Na računalniku prikažite novo.</string>
     <string name="settings_devices_pair_yes">Da, seznani</string>
     <string name="settings_devices_passkey_add">Dodaj ključ za dostop v tem telefonu</string>
+    <string name="settings_devices_passkey_add_on_phone">Za dodajanje ključa za dostop uporabite telefon: Račun › Naprave.</string>
     <string name="settings_devices_passkey_added">Ključ za dostop tega telefona je dodan.</string>
     <string name="settings_devices_passkey_admins_only">Ključ za dostop lahko dodajo samo lastniki in skrbniki računa.</string>
     <string name="settings_devices_passkey_needs_approver">Za dodajanje ključa za dostop uporabite napravo, ki lahko odobrava.</string>

@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">noch %1$s von %2$s + %3$s Zusatzspielraum%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Das Limit lässt sich gerade nicht von hier aus erhöhen.</string>
     <string name="card_limit_raised_read_balance_again">Das Limit wurde erhöht. Lies das Guthaben erneut, bevor du es noch einmal erhöhst.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s Aufruf %2$s%3$s</item>
-        <item quantity="other">%1$s Aufrufe %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; für mehr fragt er dich zuerst</string>
-    <string name="card_line_then_asks">, dann fragt er dich</string>
-    <string name="card_line_total_in_window">%1$s insgesamt %2$s%3$s</string>
-    <string name="card_line_up_to_each">bis zu %1$s pro Aufruf</string>
     <plurals name="card_more">
         <item quantity="one">%1$s weitere</item>
         <item quantity="other">%1$s weitere</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">Version %1$s ansehen</string>
     <string name="coach_result_set_up">Eingerichtet · %1$s</string>
     <string name="coach_result_version_made">Version %1$s ist erstellt.</string>
+    <string name="coach_rules_not_agreeable">Diesen Regeln kann noch nicht zugestimmt werden.</string>
     <string name="coach_rules_not_shown">Die Regeln sind nicht angekommen, also gibt es noch nichts zuzustimmen.</string>
     <string name="coach_send_when_answer_done">Senden, wenn diese Antwort fertig ist</string>
     <string name="coach_setting_up">%1$s wird eingerichtet…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Dieser Code wurde schon verwendet. Lass einen neuen auf deinem Computer anzeigen.</string>
     <string name="settings_devices_pair_yes">Ja, koppeln</string>
     <string name="settings_devices_passkey_add">Passkey auf diesem Telefon hinzufügen</string>
+    <string name="settings_devices_passkey_add_on_phone">Um einen Passkey hinzuzufügen, nutze dein Telefon: Konto › Geräte.</string>
     <string name="settings_devices_passkey_added">Der Passkey dieses Telefons ist hinzugefügt.</string>
     <string name="settings_devices_passkey_admins_only">Nur Inhaber und Admins des Kontos können einen Passkey hinzufügen.</string>
     <string name="settings_devices_passkey_needs_approver">Um einen Passkey hinzuzufügen, nutze ein Gerät, das genehmigen kann.</string>

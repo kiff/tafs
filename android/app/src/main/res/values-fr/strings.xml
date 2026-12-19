@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">restants %1$s sur %2$s + %3$s de marge supplémentaire%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">La limite ne peut pas être relevée d\'ici pour le moment.</string>
     <string name="card_limit_raised_read_balance_again">La limite a été relevée. Relisez le solde avant de la relever encore.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s appel %2$s%3$s</item>
-        <item quantity="other">%1$s appels %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">" ; au-delà, il vous demande d\'abord"</string>
-    <string name="card_line_then_asks">, puis il vous demande</string>
-    <string name="card_line_total_in_window">%1$s au total %2$s%3$s</string>
-    <string name="card_line_up_to_each">jusqu\'à %1$s chacun</string>
     <plurals name="card_more">
         <item quantity="one">%1$s de plus</item>
         <item quantity="other">%1$s de plus</item>
@@ -1047,6 +1039,7 @@
     <string name="coach_result_see_version">Voir la version %1$s</string>
     <string name="coach_result_set_up">Configuré · %1$s</string>
     <string name="coach_result_version_made">La version %1$s est créée.</string>
+    <string name="coach_rules_not_agreeable">Ces règles ne peuvent pas encore être acceptées.</string>
     <string name="coach_rules_not_shown">Les règles ne sont pas arrivées, il n\'y a donc encore rien à accepter.</string>
     <string name="coach_send_when_answer_done">Envoyer quand cette réponse sera terminée</string>
     <string name="coach_setting_up">Configuration de %1$s…</string>
@@ -2844,6 +2837,7 @@
     <string name="settings_devices_pair_used">Ce code a déjà été utilisé. Affichez-en un nouveau sur votre ordinateur.</string>
     <string name="settings_devices_pair_yes">Oui, l\'associer</string>
     <string name="settings_devices_passkey_add">Ajouter une clé d\'accès sur ce téléphone</string>
+    <string name="settings_devices_passkey_add_on_phone">Pour ajouter une clé d\'accès, utilisez votre téléphone : Compte › Appareils.</string>
     <string name="settings_devices_passkey_added">La clé d\'accès de ce téléphone est ajoutée.</string>
     <string name="settings_devices_passkey_admins_only">Seuls les propriétaires et les administrateurs du compte peuvent ajouter une clé d\'accès.</string>
     <string name="settings_devices_passkey_needs_approver">Pour ajouter une clé d\'accès, utilisez un appareil qui peut approuver.</string>
