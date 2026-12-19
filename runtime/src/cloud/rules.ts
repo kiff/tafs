@@ -328,8 +328,11 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     // never a figure. A currency code against its figure ("EUR30") is no such name: it's read, as "€30" is.
     // A gate line's tool label ("Create refund gr2f: …", the rule's tool in words as toolNamed writes it, with its colon) is
     // that name too: the digits of a connection's suffix are never a figure (cut 1's bench, tasks 08 and 19, where this
-    // check refused the very lines rules_gates_unsaid asked for).
-    const unlabelled = rules.map((r) => `${toolNamed(r.tool)}:`).reduce((t, label) => t.split(label).join(" "), text);
+    // check refused the very lines rules_gates_unsaid asked for). Only as a sentence's own lead (at the start, or after a line,
+    // a sentence or a colon ends), only exactly as toolNamed writes it, and only for this notice's own rules: the same words
+    // anywhere else are read, so a grant named like a limit never slips a figure in.
+    const unlabelled = rules.map((r) => toolNamed(r.tool)).reduce((t, label) =>
+      t.replace(new RegExp(`(^|[\\n.!?:]\\s*)${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:`, "g"), "$1 "), text);
     const written = numbersWritten(unlabelled.replace(/[\p{L}\p{N}]*_[\p{L}\p{N}_]*/gu, " "));
     // A window's own number ("in 24 hours", "7 days", in any language) is the window only in a line that also states a
     // figure its rule carries for that window: a bare number that equals one is a figure like any other ("24 a day"
