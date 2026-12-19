@@ -1034,8 +1034,6 @@ enum Words {
             static var eachCallAsks: String { Words.line("card.held.each_call_asks") }
             ///  for each {name}
             static func forEach(name: String) -> String { Words.line("card.held.for_each", name) }
-            ///  for each 
-            static var forEachJoin: String { Words.line("card.held.for_each_join") }
             ///  for {item}
             static func forItem(item: String) -> String { Words.line("card.held.for_item", item) }
             /// Over its limit of {count} calls: this would be the {nth}

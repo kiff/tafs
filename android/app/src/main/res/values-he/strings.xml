@@ -555,7 +555,6 @@
     </plurals>
     <string name="card_held_each_call_asks">כל קריאה שואלת אותך קודם</string>
     <string name="card_held_for_each">" לכל %1$s"</string>
-    <string name="card_held_for_each_join">" לכל "</string>
     <string name="card_held_for_item">" עבור %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">מעבר למגבלה של קריאה אחת: זו תהיה ה-%2$s</item>

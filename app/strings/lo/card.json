@@ -56,7 +56,6 @@
   },
   "card.held.each_call_asks": "ທຸກການໂທຖາມທ່ານກ່ອນ",
   "card.held.for_each": " ສຳລັບແຕ່ລະ {name}",
-  "card.held.for_each_join": " ສຳລັບແຕ່ລະ ",
   "card.held.for_item": " ສຳລັບ {item}",
   "card.held.over_count": {
     "other": "ເກີນຂີດຈຳກັດ {count} ການໂທ: ນີ້ຈະເປັນ{nth}"

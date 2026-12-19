@@ -536,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Ogni chiamata ti chiede prima</string>
     <string name="card_held_for_each">" per ogni %1$s"</string>
-    <string name="card_held_for_each_join">" per ogni "</string>
     <string name="card_held_for_item">" per %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Oltre il suo limite di %1$s chiamata: questa sarebbe la %2$s</item>

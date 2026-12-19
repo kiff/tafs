@@ -555,7 +555,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Svaki poziv najprije pita vas</string>
     <string name="card_held_for_each">" za svaki: %1$s"</string>
-    <string name="card_held_for_each_join">" za svaki: "</string>
     <string name="card_held_for_item">" za: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Iznad ograničenja od %1$s poziva: ovo bi bio %2$s poziv</item>
