@@ -2,8 +2,8 @@ import Foundation
 
 /// What a taf may do, by kind (design/coach-tool-kinds.md §2, §3): each tool of a drafted Card, grouped by the kind it signs,
 /// marked known (KIFF's floor is the tool's class: a reviewed row, the app's mark, money, access) or guessed (KIFF may let the
-/// person lower it one step), with the kinds the person may pick, from KIFF's `kind_floor` up. Never worked out from names
-/// here: KIFF serves the class and the floor, and checks them again at issue and on every call.
+/// person lower it one step), with the kinds the person may pick: KIFF's own `kind_choices`, as served. Never worked out from
+/// names or the floor here: KIFF serves the class, the floor and the choices, and checks them again at issue and on every call.
 enum ToolKind: String, CaseIterable, Comparable {
     case read, write, irreversible, delete, money
 
@@ -103,7 +103,7 @@ enum ToolKinds {
                 // read-only and the Card counts its calls, its class elsewhere. Never inferred from the floor.
                 let sureness: ToolKindRow.Sureness = g.kindKnown ? .known
                     : (g.kindUnknown ? .unknown : (floor < cls ? .guessed : .unmarked))
-                let these = choices(floor: floor, toolClass: cls)
+                let these = choices(served: g.kindChoices)
                 let pick = picks[g.action].flatMap { these.contains($0) ? $0 : nil }
                 // The gate the sheet draws: the picks' preview's, once read, else the draft's.
                 let served = previewed[g.action] ?? g
@@ -133,10 +133,11 @@ enum ToolKinds {
 
     /// From the floor up to delete; money stays money. On a `read` floor above a read class, `read` or the class and
     /// stricter, never `write`: KIFF refuses a change there (`kindBelowFloor`).
-    static func choices(floor: ToolKind, toolClass: ToolKind) -> [ToolKind] {
-        if toolClass == .money || floor == .money { return [.money] }
-        if floor == .read, toolClass > .read { return [.read] + ToolKind.allCases.filter { $0 >= toolClass && $0 <= .delete } }
-        return ToolKind.allCases.filter { $0 >= floor && $0 <= .delete }
+    /// The kinds the person may pick: KIFF's own `kind_choices` for the grant, in its order, any kind this app doesn't know
+    /// dropped. Never worked out here (the old ladder offered `write` on a `read` floor, which KIFF won't issue). None served
+    /// is no choice: the row shows its kind, and nothing is offered to change it.
+    static func choices(served: [String]?) -> [ToolKind] {
+        (served ?? []).compactMap(ToolKind.init(rawValue:))
     }
 
     /// How many tools here KIFF doesn't know, for the section's count (`may_do.kind.unknown_count`).
