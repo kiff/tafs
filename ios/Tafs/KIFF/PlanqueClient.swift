@@ -407,8 +407,8 @@ final class PlanqueClient {
         /// nil (the row then says the app). Never the provider's id for a managed app, which planque
         /// sends as `account` only to be sent back.
         var name: String? {
-            if let t = title?.trimmingCharacters(in: .whitespaces), !t.isEmpty { return t }
-            if request.connector == nil, let a = account?.trimmingCharacters(in: .whitespaces), !a.isEmpty { return a }
+            if let t = title.map(KIFFMapping.shownText), !t.isEmpty { return t }
+            if request.connector == nil, let a = account.map(KIFFMapping.shownText), !a.isEmpty { return a }
             return nil
         }
         var connected: Bool { status == "connected" || connectedNow }
@@ -455,7 +455,7 @@ final class PlanqueClient {
         var shownAgentName: String? { Self.shown(agentName) }
         /// A server's words for a row: `visible`, and none when nothing's left. The value itself stays as sent.
         static func shown(_ text: String?) -> String? {
-            text.map(KIFFMapping.visible).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            text.flatMap { KIFFMapping.showsNothing($0) ? nil : KIFFMapping.visible($0) }
         }
         /// A sign-in planque holds that no taf uses yet: the owner can see and end it.
         var holdsSignIn: Bool { listed || (status == "pending" && signedIn == true) }

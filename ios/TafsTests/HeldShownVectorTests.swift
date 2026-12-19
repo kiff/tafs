@@ -64,5 +64,10 @@ final class HeldShownVectorTests: XCTestCase {
     func testWordsThatShowNothingAreNoneWhereverTheyAreRead() throws {
         XCTAssertEqual(KIFFMapping.shownText("\u{200B}\u{FEFF} \u{2060}"), "")
         XCTAssertEqual(KIFFMapping.shownText(" Ana\u{200B}Lopez "), "Ana\u{200B}Lopez")
+        // The readers that keep a value as sent: none when it draws nothing, the value itself when it draws something.
+        XCTAssertNil(Offering.visible("\u{200B}\u{2060}"))
+        XCTAssertEqual(Offering.visible(" Pro "), " Pro ")
+        XCTAssertNil(PlanqueClient.Grant.shown("\u{FEFF}\u{00AD}"))
+        XCTAssertEqual(PlanqueClient.Grant.shown("Refunds"), "Refunds")
     }
 }

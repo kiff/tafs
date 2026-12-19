@@ -1104,9 +1104,8 @@ final class KIFFClient {
 
                 /// A line of KIFF's as drawn: no direction character, and none at all when nothing visible is left.
                 static func words(_ value: String?) -> String? {
-                    guard let value else { return nil }
-                    let clean = KIFFMapping.visible(value)
-                    return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+                    guard let value, !KIFFMapping.showsNothing(value) else { return nil }
+                    return KIFFMapping.visible(value)
                 }
             }
 
@@ -1898,7 +1897,7 @@ final class KIFFClient {
         /// character a space), and a line left blank dropped. None when KIFF sent none, or only blank ones: the app never
         /// words a Card's actions or limits from its figures.
         var lines: [String] {
-            (kiffLines ?? []).map(KIFFMapping.visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            (kiffLines ?? []).filter { !KIFFMapping.showsNothing($0) }.map(KIFFMapping.visible)
         }
     }
 
