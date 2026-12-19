@@ -134,7 +134,8 @@ cd android && ./gradlew :watchlink:test :wear:testDebugUnitTest :wear:assembleDe
 
 The watch doesn't show Your brief. It was built behind a switch that never shipped on, and on 17 Dec it was deleted
 rather than turned on: the brief stays the phone's (in Needs you's place there). The phone no longer answers a `brief` read, and a
-watch that asked for one would be refused as any unknown path (`WatchLinkTest.theBriefsPathIsGone`).
+watch that asked for one would be refused as any unknown path (`WatchLinkTest.theBriefsPathIsGone`). Its page's word (`watch.page.brief`)
+went with it, in every language and from each app's generated words, since nothing read it.
 
 ## Version 2 (every build)
 
@@ -375,7 +376,7 @@ to them:
 **Back** (`BackHandler`, `WatchBackTest`): the system's back gesture, a swipe from the left edge, closes what's drawn over the
 pages, through the same action as its own Cancel or Close, and never the app. The menu and Quick reply close (nothing picked);
 Choose which to halt goes from the question to the choice, then to the menu (`cancelPick`); a taf's page goes from Halt this
-taf's question to its settings, from its settings to its page (after its chat, 1A), then to the pages, as from its chat; a held call, the hand-off, the calendar
+taf's question to its settings, from its settings to its page (which comes after its chat), then to the pages, as from its chat; a held call, the hand-off, the calendar
 (`closeCalendar`) and Sign out's question close, nothing answered or signed out; a result's card closes; on the microphone's
 screens (Ready, recording, the review, and v1's after them) back is Cancel (`closeVoice`), so the review's recording is erased as
 it's left. While the words are being sent, or a Halt is, back is taken and does nothing: the phone's answer is shown when it
@@ -582,7 +583,7 @@ whose next raise has a plain name.
 direction character from a server reaches the watch (#1549). To `wear:internal` on merge, with its notes in the 8
 languages and Korean (ko-KR, the listing's language since 20 Nov).
 
-**400,000,007 (0.4.2)** turns chatting with a taf on (`WATCH_TAF_CHAT`, the owner's picks 1A, 2A and Read more), with
+**400,000,007 (0.4.2)** turns chatting with a taf on (`WATCH_TAF_CHAT`: the chat first among a taf's pages, a paused taf still answering, and Read more), with
 a taf's message never kept for later (#1515), for the owner's tap-to-text timing on the Galaxy Watch. tafs cloud's switch
 stays per account. To `wear:internal` on merge, with its notes in 8 languages.
 
@@ -851,8 +852,8 @@ The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/wat
   a send is tried again only while its linking screen shows, at most about 22 times in 10 minutes; the phone puts the taf list
   only when it changes, never on a timer. None of it runs with the app put away.
 
-**Chatting with a taf, the phone's half** (behind tafs cloud's `TAFS_WATCH_TAF_CHAT`, off; the wrist's screens follow the
-owner's picks; docs/watch-ask.md). An `ask` with `taf_id` names the phone's taf: the phone sends that taf's tafs cloud id as
+**Chatting with a taf, the phone's half** (behind tafs cloud's `TAFS_WATCH_TAF_CHAT`, off; the wrist's screens are below;
+docs/watch-ask.md). An `ask` with `taf_id` names the phone's taf: the phone sends that taf's tafs cloud id as
 `taf_id`, inside the bytes its device key signs (`TafsCloud.watchAsk`), so it can't be changed after. The words go only into
 that taf's own chat. A taf the phone doesn't list sends nothing, and tafs cloud's refusals that say the phone has it (its switch
 off, `watch_taf_chat_off` or `watch_off`; `no_taf`; `coach_taf`) are Open on phone (`WatchRelay.refusedTafMessage`): never
@@ -865,8 +866,8 @@ Coach. Nothing of a taf's chat is kept on the watch (`WatchAskTest`, `WatchLinkT
 **Chatting with a taf, the wrist** (**on since 0.4.2**, once the privacy paragraph was live (kiff/cloud#19), with no switch of
 the watch's own; tafs cloud's `TAFS_WATCH_TAF_CHAT` decides per account: where it's off, the chat says so before recording (`taf_chat`)
 and a refused message's words stay in Check before sending, never Coach's;
-the owner's picks of 20 Nov; `TafScreens.kt` `tafChat`, `WatchModel` `TafChat`; tested in `TafChatModelTest`,
-`TafChatScreenTest`). **1A:** a taf opens its own chat, then its page, then its settings, in its pager (Wear's pager is
+`TafScreens.kt` `tafChat`, `WatchModel` `TafChat`; tested in `TafChatModelTest`,
+`TafChatScreenTest`). **Its pages:** a taf opens its own chat, then its page, then its settings, in its pager (Wear's pager is
 sideways, so "one swipe below" on Apple Watch is one swipe on here). The chat shows its state, its last turns as the phone shows
 them (`taf-chat`, read only, the last 30, each cut as an answer is, with "The rest is on your phone"; it opens on the newest,
 the send bar under it, `tafChatLatest`), the turns sent from the watch (each
@@ -879,7 +880,7 @@ then a quick reply in its own words. Each start names its taf (`readyToRecord(ta
 starts name none, so words never go to a taf by another start. The review is titled "Message {taf}". Sent, the turn shows in
 the chat: the person's words with "HH:mm ✓" under them (when they were sent, in the watch's 12- or 24-hour setting, and ✓ once
 tafs cloud took them, named "Sent" for TalkBack, as on the Apple Watch; `SentFoot`), then "{taf} is answering", then its answer; held, **Approve on your phone** (the watch never approves).
-**2A:** a paused taf still takes the message, with "Paused: its schedule is off. It still answers what you send." Halted,
+**Paused:** a paused taf still takes the message, with "Paused: its schedule is off. It still answers what you send." Halted,
 nothing is sent: Resume on your phone. **Read more:** a long answer shows its first part; one tap reads the whole from tafs
 cloud (`ask-full`, `?full=1`'s top-level `text`), shown in place; without it, the rest is on the phone. **Kept as Coach's is**
 ("What the watch keeps"): opened, it shows its kept thread at once and reads the phone behind it. A taf chat's request (`kind: "taf"`, or sent from a chat this session) never reaches the Inbox or

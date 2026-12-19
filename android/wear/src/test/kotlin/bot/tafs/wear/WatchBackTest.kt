@@ -164,7 +164,7 @@ class WatchBackTest {
   @Test fun backGoesFromATafsSettingsToItsPageThenThePages() {
     var open by mutableStateOf<WatchModel.OpenTaf?>(WatchModel.OpenTaf("taf_1", parcels, WatchModel.TafRead.Read(page)))
     show(Page.Tafs, act = actions(closeTaf = { did += "close taf"; open = null }), taf = { open })
-    // A taf opens on its chat (1A): one swipe to its page.
+    // A taf opens on its chat: one swipe to its page.
     compose.onRoot().performTouchInput { swipeLeft() }
     compose.waitForIdle()
     compose.onNodeWithText("${Words.Watch.itsSettings} ›").performClick()

@@ -2276,6 +2276,129 @@ class PlanqueTest {
     assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/preview").isEmpty())
   }
 
+  // MARK: The built set is offered only to the shared bar, failing closed
+
+  /**
+   * Runs the card's Approve with [shown] as the digest the owner saw, and says whether the built set was asked for, drawn or sent.
+   * A screen that comes up anyway is cancelled, so a broken check fails the row instead of hanging it.
+   */
+  private suspend fun kotlinx.coroutines.test.TestScope.builtAskedDrawnOrSent(shown: String? = digest): Boolean {
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), shown, "v3") }
+    runCurrent()
+    val drawn = m.builtCardsShown.value != null
+    if (drawn) m.answerBuiltCards(false)
+    run.await()
+    val asked = transport.requestsTo(askRoute).any { r -> bodyOf(r)["can"].toString().let { "built_cards" in it || "built_combined" in it } }
+    return drawn || asked || transport.requestsTo("POST /v1/me/agent-drafts").isNotEmpty() ||
+      transport.requestsTo("POST /v1/me/agent-drafts/preview").isNotEmpty()
+  }
+
+  /** The bar's two that offer: a grant in no browser, and one in planque's hosted browser (a browser with no driver). */
+  @Test fun theBuiltSetIsOfferedForAGrantInNoBrowserOrTheHostedOne() = runTest {
+    builtReads()
+    assertTrue("no browser", builtAskedDrawnOrSent())
+  }
+
+  @Test fun theBuiltSetIsOfferedForAGrantInPlanquesHostedBrowser() = runTest {
+    request = request.dropLast(1) + ""","browser":{"sites":["shop.example"]}}"""
+    builtReads()
+    assertTrue("hosted: a browser with no driver", builtAskedDrawnOrSent())
+  }
+
+  @Test fun theBuiltSetIsOfferedForADriverWrittenOutAsNull() = runTest {
+    request = request.dropLast(1) + ""","browser":{"driver":null,"sites":["shop.example"]}}"""
+    builtReads()
+    assertTrue("a driver written out as null is none", builtAskedDrawnOrSent())
+  }
+
+  /**
+   * A driver this app doesn't read as hosted is never offered: the owner's own Chrome written another way, "hosted" written out,
+   * an empty one, or one it doesn't know. Fails when the browser check is a deny-list again (plant: `!request.usesOwnChrome`).
+   */
+  @Test fun theBuiltSetIsNeverOfferedForADriverOtherThanNone() = runTest {
+    val base = request
+    for (driver in listOf("Extension", "hosted", "", "selenium")) {
+      request = base.dropLast(1) + ""","browser":{"driver":"$driver","sites":["shop.example"]}}"""
+      builtReads()
+      assertFalse("driver \"$driver\"", builtAskedDrawnOrSent())
+    }
+  }
+
+  /** A browser that doesn't read drops the grant, so the built set is never offered for it. */
+  @Test fun theBuiltSetIsNeverOfferedForABrowserThatDoesntRead() = runTest {
+    val base = request
+    for (browser in listOf("\"chrome\"", "[\"extension\"]", "7")) {
+      request = base.dropLast(1) + ""","browser":$browser}"""
+      builtReads()
+      assertFalse("browser $browser", builtAskedDrawnOrSent())
+    }
+  }
+
+  /**
+   * A grant whose digest isn't the hash of the request this phone shows is never offered the built set, even when the owner was
+   * shown that same digest. Fails without the `digestMatches` check (plant: drop it from `builtOffered`).
+   */
+  @Test fun theBuiltSetIsNeverOfferedForAGrantWhoseDigestDoesntMatch() = runTest {
+    val wrong = "ab".repeat(32)
+    builtReads(held = grant(digest = wrong))
+    assertFalse(builtAskedDrawnOrSent(shown = wrong))
+  }
+
+  /**
+   * The built set is offered only for the digest the owner was shown: another one, or none, never. Fails without the shown digest
+   * check (plant: drop `it.digest == shownDigest` from `builtOffered`).
+   */
+  @Test fun theBuiltSetIsNeverOfferedForADigestTheOwnerWasntShown() = runTest {
+    builtReads()
+    assertFalse("another digest", builtAskedDrawnOrSent(shown = "cd".repeat(32)))
+    assertFalse("none shown", builtAskedDrawnOrSent(shown = null))
+    assertFalse("an empty one", builtAskedDrawnOrSent(shown = ""))
+  }
+
+  /**
+   * A re-ask of Setup's reads is never offered the built set, and neither is a grant whose re-ask doesn't read (it's dropped).
+   * Fails without the re-ask check (plant: drop `it.setupReadsAsk == null` from `builtOffered`).
+   */
+  @Test fun theBuiltSetIsNeverOfferedForAReaskOfSetupsReads() = runTest {
+    builtReads(held = grant(extra = ""","setup_reads_ask":{"tools":["list_charges"],"digest":"${"ef".repeat(32)}"}"""))
+    assertFalse("a re-ask", builtAskedDrawnOrSent())
+  }
+
+  /**
+   * The built set is held to the digest the owner was shown on the card, apart from the digest a step before re-read: on the key
+   * path, after planque took the key, the steps read the grant as planque holds it now, but a grant whose digest moved is never
+   * offered the built set. Fails when the offer reads the re-read digest (plant: `builtOffered(grantId, shownDigest)`).
+   */
+  @Test fun theBuiltSetIsHeldToTheDigestShownNotOneReadAgain() = runTest {
+    builtReads()
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3", builtShown = "ab".repeat(32)) }
+    runCurrent()
+    if (m.builtCardsShown.value != null) m.answerBuiltCards(false)
+    run.await()
+    val can = bodyOf(transport.requestsTo(askRoute).single())["can"].toString()
+    assertFalse("a digest the owner wasn't shown: $can", "built_cards" in can || "built_combined" in can)
+    assertTrue("the tools step stays: $can", "tools_and_cards" in can)
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  /** The key path hands the card's shown digest on for the built set after planque takes the key, never the digest read again. */
+  @Test fun theKeyPathHoldsTheBuiltSetToTheDigestGiveKeyChecked() {
+    val model = java.io.File("src/main/kotlin/bot/tafs/app/app/AppModel.kt").readText()
+    val at = model.indexOf("if (!giveKey(grantId, shownDigest, key)) return false")
+    assertTrue(at > 0)
+    val after = model.substring(at, model.indexOf("return true", at))
+    assertTrue(after, "approveCoach(c, digest, shownDraft, builtShown = shownDigest)" in after)
+  }
+
+  @Test fun theBuiltSetIsNeverOfferedForAReaskThatDoesntRead() = runTest {
+    builtReads(held = grant(extra = ""","setup_reads_ask":7"""))
+    assertFalse(builtAskedDrawnOrSent())
+  }
+
   /** A second Approve on the screen does nothing: one fingerprint, one draft sent. Fails when an answer can be taken twice. */
   @Test fun approvingTheBuiltCardsTwiceSignsOnce() = runTest {
     builtReads()

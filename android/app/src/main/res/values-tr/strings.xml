@@ -3525,7 +3525,6 @@
     <string name="watch_nothing_waits">Sizi bekleyen bir şey yok.</string>
     <string name="watch_open_on_phone">Telefonda aç</string>
     <string name="watch_opened_on_phone">Telefonunuzda açıldı</string>
-    <string name="watch_page_brief">Özet</string>
     <string name="watch_page_inbox">Gelen kutusu</string>
     <string name="watch_paused_still_answers">Duraklatıldı: zamanlaması kapalı. Gönderdiklerinize yine yanıt verir.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefonunuz tafs cloud\'a ulaşamadı. Tekrar deneyin.</string>
