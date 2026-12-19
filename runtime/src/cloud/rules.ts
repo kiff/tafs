@@ -1641,9 +1641,9 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
 
 /**
  * A rules notice with each rule's gate said by tafs cloud, from its data, in the text the owner reads, so the words they agree
- * to always say what the Cards will hold. Coach's text is kept. A rule whose line (the notice's `lines`, by its tool) is in the
- * text gets its gate right after that line; any other gets its own line at the end, named by the tool's title (`titles`, else
- * its name), since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
+ * to always say what the Cards will hold. Coach's text is kept. Every gate is named by its tool's title (`titles`, else its
+ * name). A rule whose line (the notice's `lines`, by its tool) is in the text gets its gate right after that line; any other
+ * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
 export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>): Record<string, unknown> {
@@ -1661,11 +1661,11 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     const said = gatesOf(r).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)).join(" ");
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";
-    if (anchor && notice.text.includes(anchor)) {
-      // A line about several tools says whose gate each is.
-      const own = (line!.tools as unknown[]).length > 1 ? `${named(r.tool)}: ${said}` : said;
-      byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
-    } else alone.push(`${anchor || `${named(r.tool)}:`} ${said}`);
+    // Every gate names its tool, so where it lands can never make it read as another tool's (a line Coach mapped to the
+    // wrong tool, or one about several).
+    const own = `${named(r.tool)}: ${said}`;
+    if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
+    else alone.push(anchor ? `${anchor} ${own}` : own);
   }
   let text = notice.text;
   for (const [anchor, owns] of byLine) {

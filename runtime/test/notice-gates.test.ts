@@ -37,8 +37,8 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
   it("adds run 23's missing ask after the read's own line, and every other rule's gate after its line", () => {
     const out = withGateWords(run23, en, eur);
     expect(out.text).toBe(
-      "A refund over €5 waits for your approval; refused past €50 a day. Within these limits, it goes ahead without asking you. "
-        + "Past €5 each, it waits for you. Past €50 a day, it's refused. Reads a charge to check it before refunding. Asks you before each use.",
+      "A refund over €5 waits for your approval; refused past €50 a day. Create refund: Within these limits, it goes ahead without asking you. "
+        + "Past €5 each, it waits for you. Past €50 a day, it's refused. Reads a charge to check it before refunding. Read charge: Asks you before each use.",
     );
     // The data, lines and everything else are unchanged.
     expect({ ...out, text: run23.text }).toEqual(run23);
@@ -70,6 +70,13 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect(withGateWords(out, en, eur)).toBe(out);
   });
 
+  it("names the tool in every gate, so a line Coach mapped to the wrong tool can't make a gate read as another tool's", () => {
+    const swapped = { ...run23, lines: [{ ...run23.lines[0], tools: ["read_charge"] }, { ...run23.lines[1], tools: ["create_refund"] }] };
+    const out = withGateWords(swapped, en, eur);
+    expect(out.text).toContain("A refund over €5 waits for your approval; refused past €50 a day. Read charge: Asks you before each use.");
+    expect(out.text).toContain("Reads a charge to check it before refunding. Create refund: Within these limits");
+  });
+
   it("never says a gate twice: once said, a notice is unchanged", () => {
     const once = withGateWords(run23, en, eur);
     expect(withGateWords(once, en, eur)).toBe(once);
@@ -77,7 +84,7 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
 
   it("gives a rule with no line in the text its own line at the end, named by its tool: Setup's notices carry no lines today", () => {
     const out = withGateWords({ type: "notice", text: "The rules.", lines: [{ text: "Looks up charges.", tools: ["list_charges"] }], rules: [{ tool: "list_charges", over: "ask" }] }, en, eur);
-    expect(out.text).toBe("The rules.\nLooks up charges. Asks you before each use.");
+    expect(out.text).toBe("The rules.\nLooks up charges. List charges: Asks you before each use.");
     const bare = withGateWords({ type: "notice", text: "Refunds under €5 go ahead.", rules: [{ tool: "list_charges", over: "ask" }, { tool: "read_charge", over: "ask" }] }, en, eur);
     expect(bare.text).toBe("Refunds under €5 go ahead.\nList charges: Asks you before each use.\nRead charge: Asks you before each use.");
     const titled = withGateWords({ type: "notice", text: "The rules.", rules: [{ tool: "read_charge", over: "ask" }] }, en, eur, new Map([["read_charge", "Read one charge"]]));
@@ -94,9 +101,9 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
 
   it("serves the gates in the app's language, on the path the apps and the Eval read (withLine)", () => {
     const fr = withLine(run23, "fr") as { text: string };
-    expect(fr.text).toContain("Reads a charge to check it before refunding. Vous demande avant chaque utilisation.");
+    expect(fr.text).toContain("Reads a charge to check it before refunding. Read charge: Vous demande avant chaque utilisation.");
     const shown = withLine(run23, "en") as { text: string };
-    expect(shown.text).toContain("Reads a charge to check it before refunding. Asks you before each use.");
+    expect(shown.text).toContain("Reads a charge to check it before refunding. Read charge: Asks you before each use.");
   });
 
   it("has every gate's words in every full language", () => {
