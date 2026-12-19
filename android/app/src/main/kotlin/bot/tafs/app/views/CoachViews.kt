@@ -489,6 +489,12 @@ internal fun StepMark(status: String) {
 class CoachActions(
   /** The owner's answer to a card: its type, its id and the answer. */
   val answer: (String, String, String) -> Unit,
+  /**
+   * The owner's Agree on a confirm, with the digest of KIFF's rows this screen drew above it (none: no rows drawn). It goes as drawn,
+   * never as the thread reads at the send, so a reload between the draw and the tap can't agree to rows the owner didn't see: tafs
+   * cloud refuses other rows (409 `rows_changed`) and the thread is read again.
+   */
+  val agree: (String, String?) -> Unit = { id, _ -> answer("confirm", id, "agree") },
   /** Approves a card's connection or Cards, as shown: its grant's digest and its draft's version. */
   val approve: (SetupComponent, String?, String?) -> Unit,
   /** The owner gave up waiting on the vendor's sign-in page. */
@@ -564,12 +570,18 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
       // tafs cloud's `agreeable` reads the notice in its own record of the chat, not whether this phone drew it: a confirm that agrees
       // to a notice this phone doesn't hold (its read behind or paged, or the id not matching) offers no Agree, whatever it says.
       val notice = if (c.agrees != null) bot.tafs.app.kiff.agreedNotice(shown, state.coachComponents + state.tafCards.values.flatten()) else null
-      val agreeable = (c.agrees == null || notice != null) && notice?.component?.linesError == null &&
+      // Over a notice tafs cloud served rows on (`cards`, `lines_error` or a digest), Agree stands only on rows drawn (servesRows), as
+      // the iPhone's `drawn && agreeable`; a notice served as before (none of them) leaves tafs cloud's verdict alone.
+      val rowsKept = notice?.component?.let { n -> (n.cards == null && n.linesError == null && n.rowsDigest == null) || n.servesRows() } ?: true
+      val agreeable = (c.agrees == null || notice != null) && notice?.component?.linesError == null && rowsKept &&
         (c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" }))
       // Whether the rules it agrees to are drawn above it: then a refused Agree says the rules can't be agreed to yet, never that
       // they weren't shown.
       val rulesDrawn = notice != null
-      ConfirmCard(c, answered, error, actions.answer, agreeable = agreeable, rulesDrawn = rulesDrawn, onTryAgain = actions.rereadThread)
+      // The digest of the rows drawn now, kept with this drawing: the Agree sends it.
+      val drawn = notice?.component?.takeIf { it.servesRows() }?.rowsDigest
+      val onAnswer: (String, String, String) -> Unit = { type, id, value -> if (value == "agree") actions.agree(id, drawn) else actions.answer(type, id, value) }
+      ConfirmCard(c, answered, error, onAnswer, agreeable = agreeable, rulesDrawn = rulesDrawn, onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
     bot.tafs.app.app.ASK_OWNER -> AskOwnerCard(c, answered, error, actions.answer)
@@ -820,14 +832,14 @@ private fun NoticeCard(c: SetupComponent) {
  */
 @Composable
 private fun NoticeRows(c: SetupComponent) {
-  // Every word as served words are drawn (KiffMapping.visible, shownLines): direction marks out, a line left empty dropped.
-  c.cardTitle?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() }?.let {
+  // Every word as served words are drawn (shownRow): direction marks and characters that draw nothing out, a line left empty dropped.
+  bot.tafs.app.kiff.shownRow(c.cardTitle)?.let {
     Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NOTICE_CARD_TITLE))
   }
   c.rowsByRule().forEach { (title, under) ->
     title?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 6.dp).testTag(NOTICE_RULE_TITLE)) }
     under.forEach { card ->
-      bot.tafs.app.kiff.KiffMapping.shownLines(card.lines).forEach { line ->
+      bot.tafs.app.kiff.rowLines(card.lines).forEach { line ->
         Text(line, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_ROW))
       }
     }

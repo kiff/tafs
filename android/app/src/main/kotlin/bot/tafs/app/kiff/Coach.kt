@@ -950,7 +950,22 @@ data class SkippedFiring(
  */
 fun SetupComponent.servesRows(): Boolean =
   linesError == null && !rowsDigest.isNullOrBlank() && rules is kotlinx.serialization.json.JsonArray &&
-    !cards.isNullOrEmpty() && cards.all { KiffMapping.shownLines(it.lines).isNotEmpty() }
+    !cards.isNullOrEmpty() && cards.all { rowLines(it.lines).isNotEmpty() }
+
+/**
+ * Served words on a rules notice as drawn (a row, a rule's heading, KIFF's title): direction marks and every character that draws
+ * nothing ([KiffMapping.isInvisible]) out, a control a space, trimmed; none when nothing is left. The iPhone's `Handling.shown` and
+ * the Mac's `Card.served`.
+ */
+fun shownRow(text: String?): String? {
+  if (text == null) return null
+  val out = StringBuilder(text.length)
+  KiffMapping.visible(text).codePoints().forEach { if (!KiffMapping.isInvisible(it)) out.appendCodePoint(it) }
+  return out.toString().trim().ifEmpty { null }
+}
+
+/** KIFF's lines for one Card as drawn ([shownRow]), a line with nothing left dropped. */
+fun rowLines(lines: List<String>?): List<String> = lines.orEmpty().mapNotNull(::shownRow)
 
 /**
  * A rules notice's rows as drawn: for each rule, in order, its title and the Cards under it; then the Cards under no rule (or a
@@ -962,8 +977,7 @@ fun SetupComponent.rowsByRule(): List<Pair<String?, List<NoticeRowCard>>> {
   val titled = rules.indices.mapNotNull { i ->
     val under = all.filter { it.rule == i }
     if (under.isEmpty()) null
-    else ((rules[i] as? kotlinx.serialization.json.JsonObject)?.get("title") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNullSafe()
-      ?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() } to under
+    else shownRow(((rules[i] as? kotlinx.serialization.json.JsonObject)?.get("title") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNullSafe()) to under
   }
   val loose = all.filter { it.rule == null || it.rule !in rules.indices }
   return titled + if (loose.isEmpty()) emptyList() else listOf<Pair<String?, List<NoticeRowCard>>>(null to loose)

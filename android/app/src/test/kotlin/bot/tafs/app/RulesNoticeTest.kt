@@ -101,7 +101,7 @@ class RulesNoticeTest {
       {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1",
        "rules":[{"tool":"list_charges","title":"Reading\u202E charges"},{"tool":"create_refund","title":"\u200F"}],
        "card_title":"\u2066\u2069",
-       "cards":[{"id":"c-read","rule":0,"lines":["May read\u202E your charges","\u200E"]},{"id":"c-refund","rule":1,"lines":["May refund"]}]}
+       "cards":[{"id":"c-read","rule":0,"lines":["May read\u202E your charges","\u200E"]},{"id":"c-refund","rule":1,"lines":["May re\u200Bfund"]}]}
     """.trimIndent())
     compose.setContent { TafsTheme { CoachCard(shown(notice), AppState(), actions) } }
     val text = { tag: String -> compose.onAllNodesWithTag(tag).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString() } }
@@ -131,8 +131,13 @@ class RulesNoticeTest {
       {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1","rules":[{"tool":"x","title":"X"}],
        "cards":[{"id":"c1","rule":0,"lines":["May read"]},{"id":"c2","rule":0,"lines":["\u200E"]}]}
     """.trimIndent())
+    // A Card whose only line is characters that draw nothing (table B's hidden set), as the iPhone's and the Mac's: no rows.
+    val zeroWidth = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1","rules":[{"tool":"x","title":"X"}],
+       "cards":[{"id":"c1","rule":0,"lines":["May read"]},{"id":"c2","rule":0,"lines":["\u200B\u2060\uFEFF \u00AD"]}]}
+    """.trimIndent())
     val notices = listOf(""","rows_digest":"d1","lines_error":"KIFF couldn't word one Card"""", ""","rows_digest":"d1","lines_error":""""",
-      "", ""","rows_digest":"  """").map { it to rowsNotice(it) } + ("a blank Card" to blank)
+      "", ""","rows_digest":"  """").map { it to rowsNotice(it) } + ("a blank Card" to blank) + ("a zero-width Card" to zeroWidth)
     val showing = androidx.compose.runtime.mutableStateOf(notices.first().second)
     compose.setContent { TafsTheme { CoachCard(shown(showing.value), AppState(), actions) } }
     for ((name, n) in notices) {
@@ -158,6 +163,59 @@ class RulesNoticeTest {
   }
 
   @Test fun overKiffsRowsTafsCloudTakingItOffersAgree() = overRows(true)
+
+  /**
+   * Agree follows the rows: over a notice served with rows that aren't drawn (no digest, a Card that draws nothing, no rules list),
+   * no Agree, even where tafs cloud's `agreeable` says yes, as the iPhone's `drawn && agreeable`. The way out stays.
+   */
+  @Test fun agreeStandsOnlyOnRowsDrawn() {
+    val zeroWidth = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1","rules":[{"tool":"x","title":"X"}],
+       "cards":[{"id":"c1","rule":0,"lines":["\u200B"]}]}
+    """.trimIndent())
+    val noRules = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1","cards":[{"id":"c1","lines":["May read"]}]}
+    """.trimIndent())
+    val held = listOf(rowsNotice(""), zeroWidth, noRules)
+    val thread = androidx.compose.runtime.mutableStateOf(listOf(shown(held[0]), shown(confirm.copy(agreeable = true), at = "03:25")))
+    compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { thread.value.forEach { CoachCard(it, AppState(coachComponents = thread.value), actions) } } } }
+    for (n in held) {
+      thread.value = listOf(shown(n), shown(confirm.copy(agreeable = true), at = "03:25"))
+      compose.waitForIdle()
+      assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+      compose.onNodeWithText("Change something").assertIsDisplayed()
+    }
+    // Drawn: Agree.
+    thread.value = listOf(shown(rowsNotice()), shown(confirm.copy(agreeable = true), at = "03:25"))
+    compose.waitForIdle()
+    assertEquals(1, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+  }
+
+  /**
+   * The Agree goes with the digest of the rows drawn when it was tapped (CoachActions.agree), read with the drawing, never the
+   * thread as AppModel reads it at the send. Over a notice served with no rows, it carries none, and other answers go as before.
+   */
+  @Test fun anAgreeCarriesTheDigestOfTheRowsDrawn() {
+    val sent = mutableListOf<Pair<String, String?>>()
+    val answered = mutableListOf<String>()
+    val acts = CoachActions(answer = { _, _, v -> answered += v }, agree = { id, d -> sent += id to d }, approve = { _, _, _ -> }, cancelSignIn = {})
+    val drawnThread = listOf(shown(rowsNotice(""","rows_digest":"d-drawn"""")), shown(confirm.copy(agreeable = true), at = "03:25"))
+    val thread = androidx.compose.runtime.mutableStateOf(drawnThread)
+    compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { thread.value.forEach { CoachCard(it, AppState(coachComponents = thread.value), acts) } } } }
+    compose.onNodeWithText("Agree").performClick()
+    compose.onNodeWithText("Change something").performClick()
+    assertEquals(listOf("agree-1" to "d-drawn"), sent)
+    assertEquals(listOf("change"), answered)
+    // A notice served as before, with no rows (the switch off): the Agree names none.
+    sent.clear()
+    val plain = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","text":"Reads charges.","rules":[{"tool":"list_charges","title":"Reading charges"}]}
+    """.trimIndent())
+    thread.value = listOf(shown(plain), shown(confirm.copy(agreeable = true), at = "03:25"))
+    compose.waitForIdle()
+    compose.onNodeWithText("Agree").performClick()
+    assertEquals(listOf<Pair<String, String?>>("agree-1" to null), sent)
+  }
 
   @Test fun overKiffsRowsTafsCloudRefusingItOffersNoAgreeButDrawsTheRows() = overRows(false)
 
