@@ -2307,6 +2307,12 @@ class PlanqueTest {
     assertTrue("hosted: a browser with no driver", builtAskedDrawnOrSent())
   }
 
+  @Test fun theBuiltSetIsOfferedForADriverWrittenOutAsNull() = runTest {
+    request = request.dropLast(1) + ""","browser":{"driver":null,"sites":["shop.example"]}}"""
+    builtReads()
+    assertTrue("a driver written out as null is none", builtAskedDrawnOrSent())
+  }
+
   /**
    * A driver this app doesn't read as hosted is never offered: the owner's own Chrome written another way, "hosted" written out,
    * an empty one, or one it doesn't know. Fails when the browser check is a deny-list again (plant: `!request.usesOwnChrome`).
@@ -2322,9 +2328,12 @@ class PlanqueTest {
 
   /** A browser that doesn't read drops the grant, so the built set is never offered for it. */
   @Test fun theBuiltSetIsNeverOfferedForABrowserThatDoesntRead() = runTest {
-    request = request.dropLast(1) + ""","browser":"chrome"}"""
-    builtReads()
-    assertFalse(builtAskedDrawnOrSent())
+    val base = request
+    for (browser in listOf("\"chrome\"", "[\"extension\"]", "7")) {
+      request = base.dropLast(1) + ""","browser":$browser}"""
+      builtReads()
+      assertFalse("browser $browser", builtAskedDrawnOrSent())
+    }
   }
 
   /**
@@ -2345,6 +2354,7 @@ class PlanqueTest {
     builtReads()
     assertFalse("another digest", builtAskedDrawnOrSent(shown = "cd".repeat(32)))
     assertFalse("none shown", builtAskedDrawnOrSent(shown = null))
+    assertFalse("an empty one", builtAskedDrawnOrSent(shown = ""))
   }
 
   /**
@@ -2354,6 +2364,34 @@ class PlanqueTest {
   @Test fun theBuiltSetIsNeverOfferedForAReaskOfSetupsReads() = runTest {
     builtReads(held = grant(extra = ""","setup_reads_ask":{"tools":["list_charges"],"digest":"${"ef".repeat(32)}"}"""))
     assertFalse("a re-ask", builtAskedDrawnOrSent())
+  }
+
+  /**
+   * The built set is held to the digest the owner was shown on the card, apart from the digest a step before re-read: on the key
+   * path, after planque took the key, the steps read the grant as planque holds it now, but a grant whose digest moved is never
+   * offered the built set. Fails when the offer reads the re-read digest (plant: `builtOffered(grantId, shownDigest)`).
+   */
+  @Test fun theBuiltSetIsHeldToTheDigestShownNotOneReadAgain() = runTest {
+    builtReads()
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3", builtShown = "ab".repeat(32)) }
+    runCurrent()
+    if (m.builtCardsShown.value != null) m.answerBuiltCards(false)
+    run.await()
+    val can = bodyOf(transport.requestsTo(askRoute).single())["can"].toString()
+    assertFalse("a digest the owner wasn't shown: $can", "built_cards" in can || "built_combined" in can)
+    assertTrue("the tools step stays: $can", "tools_and_cards" in can)
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  /** The key path hands the card's shown digest on for the built set after planque takes the key, never the digest read again. */
+  @Test fun theKeyPathHoldsTheBuiltSetToTheDigestGiveKeyChecked() {
+    val model = java.io.File("src/main/kotlin/bot/tafs/app/app/AppModel.kt").readText()
+    val at = model.indexOf("if (!giveKey(grantId, shownDigest, key)) return false")
+    assertTrue(at > 0)
+    val after = model.substring(at, model.indexOf("return true", at))
+    assertTrue(after, "approveCoach(c, digest, shownDraft, builtShown = shownDigest)" in after)
   }
 
   @Test fun theBuiltSetIsNeverOfferedForAReaskThatDoesntRead() = runTest {
