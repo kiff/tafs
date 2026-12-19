@@ -1,0 +1,1 @@
+- Android: a held call's Approve once names only the method this phone will really ask (face unlock or your fingerprint), never the screen lock, and says "Sending…" while the answer goes. At large text the other choices stack, so none is cut short.

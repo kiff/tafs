@@ -143,10 +143,12 @@ object Biometry {
   }
 
   /**
-   * What an approve button names, from [name]: never the screen lock, which never approves. A real approve button sits in
-   * `ApprovalGate`, which asks for a fingerprint in its place; a picture of one (the first-run card) names the fingerprint.
+   * The method an approve button names, from [name]: the strong biometric this phone will really ask for, or none when it's
+   * the screen lock, which never approves (an approval takes a strong biometric only). Never an assumed fingerprint: with
+   * none, the button names no method (the design book's page 4, "Name the actual method"). Words only: what `ApprovalGate`
+   * lets through, and what the approval key signs with, are unchanged.
    */
-  fun approvingWith(name: String): String = if (name == Words.Approval.Biometry.screenLock) Words.Approval.Biometry.fingerprint else name
+  fun approvingMethod(name: String): String? = name.takeIf { it != Words.Approval.Biometry.screenLock }
 
   fun of(context: Context): String {
     val strong = BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS

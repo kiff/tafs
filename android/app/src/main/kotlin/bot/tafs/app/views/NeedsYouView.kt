@@ -74,6 +74,7 @@ import java.time.Instant
 import kotlinx.coroutines.delay
 import bot.tafs.app.design.PageWidth
 import bot.tafs.app.design.pageColumn
+import bot.tafs.app.signing.Biometry
 
 /** While a call waits: nothing the call asks for happens until someone approves it. */
 val NOTHING_SENT get() = Words.NeedsYou.nothingSent
@@ -365,6 +366,22 @@ fun NeedsYouView(
 /** The held card's ask band (the design book's page 3). */
 internal const val HELD_ASK = "held-ask"
 
+/** The held card's primary answer: Approve once. */
+internal const val HELD_APPROVE = "held-approve"
+
+/** The held card's other choices: next steps, Change, Refuse. */
+internal const val HELD_CHOICES = "held-choices"
+
+/**
+ * Approve once's words: with the strong biometric this phone will ask for, or plain "Approve once" when it would be the screen
+ * lock, which never approves (book page 4: name the actual method, never an assumed fingerprint).
+ */
+internal fun approveOnceWords(biometry: String): String =
+  Biometry.approvingMethod(biometry)?.let(Words.NeedsYou::approveOnceWith) ?: Words.NeedsYou.approveOnce
+
+/** Whether the held card's other choices stack, one per line: at the large text sizes, 1.3× and up. */
+internal fun choicesStack(fontScale: Float): Boolean = fontScale >= 1.3f
+
 /** The held card's summary: what the call does. */
 internal const val HELD_SUMMARY = "held-summary"
 
@@ -607,14 +624,23 @@ private fun Answers(
         }
       } else if (call.install != null) {
         // Installing is approving: the version goes live, then Coach hears. Not offered where it can't be done.
-        if (install != null) ApprovalGate { PrimaryButton(if (sending) Words.Version.installing else Words.Version.installWith(biometry), install, enabled = !sending) }
+        if (install != null) ApprovalGate {
+          val method = Biometry.approvingMethod(biometry)
+          PrimaryButton(if (sending) Words.Version.installing else method?.let(Words.Version::installWith) ?: Words.Version.install, install, enabled = !sending)
+        }
       } else if (call.approvableOnce) {
         // Back after extra room: the first step went through, and this is the second, said plainly with KIFF's reason.
         if (call.kiffId != null && call.kiffId in state.roomGiven) {
           Text(SecondStep.words(call.reason), style = scaled(13, color = Theme.amberText))
         }
         ApprovalGate {
-          PrimaryButton(Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) }, Modifier, enabled = !sending)
+          // While the answer is on its way, the button says so; what came of it is tafs cloud's, never assumed here (book page 4).
+          PrimaryButton(
+            if (sending) Words.Common.sending else approveOnceWords(biometry),
+            approvePurchase ?: { send(Answer.ApproveOnce) },
+            Modifier.testTag(HELD_APPROVE),
+            enabled = !sending,
+          )
         }
       } else {
         // Over a total the Card keeps across calls: approving once can't pass it (kiff/tafs#138, item 49). Extra room
@@ -629,18 +655,36 @@ private fun Answers(
         )
         // How much of its totals is from calls the tool refused, in KIFF's words: they count until KIFF confirms nothing moved.
         state.taf(call.tafId)?.let(::pendingLines)?.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
-        if (state.canManageCards) ApprovalGate { PrimaryButton(Words.NeedsYou.extraRoomWith(biometry), { send(Answer.ExtraRoom) }, enabled = !sending) }
+        if (state.canManageCards) ApprovalGate {
+          val method = Biometry.approvingMethod(biometry)
+          PrimaryButton(
+            if (sending) Words.Common.sending else method?.let(Words.NeedsYou::extraRoomWith) ?: Words.NeedsYou.extraRoom,
+            { send(Answer.ExtraRoom) },
+            enabled = !sending,
+          )
+        }
         // A lasting change is Coach's: a new conversation about this taf (kiff/tafs#107).
         improveInCoach?.let { improve ->
           OutlineButton(Words.NeedsYou.changeLimit, { improve(call.tafId) }, Modifier.fillMaxWidth(), enabled = !sending)
         }
       }
-      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      // The other choices side by side; at large text they stack, each the card's width, so none is cut short and Refuse stays
+      // in the card (the design book's pages 4 and 9, as the iPhone's).
+      val stacked = choicesStack(androidx.compose.ui.platform.LocalDensity.current.fontScale)
+      @Composable
+      fun Choices(content: @Composable (Modifier) -> Unit) {
+        if (stacked) {
+          Column(Modifier.fillMaxWidth().testTag(HELD_CHOICES), verticalArrangement = Arrangement.spacedBy(8.dp)) { content(Modifier.fillMaxWidth()) }
+        } else {
+          Row(Modifier.fillMaxWidth().testTag(HELD_CHOICES), horizontalArrangement = Arrangement.spacedBy(6.dp)) { content(Modifier.weight(1f)) }
+        }
+      }
+      Choices { each ->
         // Read only in part: Refuse alone, no next step and no Change, even on a mail that read.
-        if (!call.isPurchase && !call.unreadable) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, Modifier.weight(1f).confirms(), enabled = !sending) }
+        if (!call.isPurchase && !call.unreadable) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, each.confirms(), enabled = !sending) }
         // On a mail send, Change refuses it with the person's own words for the taf; it opens their box, it answers nothing yet.
-        if (call.mail != null && !call.unreadable) OutlineButton(Words.NeedsYou.change, { changing = true }, Modifier.weight(1f).testTag(HELD_MAIL_CHANGE), enabled = !sending)
-        OutlineButton(Words.NeedsYou.refuse, { send(Answer.Refuse) }, Modifier.weight(1f).confirms(), color = Theme.no, enabled = !sending)
+        if (call.mail != null && !call.unreadable) OutlineButton(Words.NeedsYou.change, { changing = true }, each.testTag(HELD_MAIL_CHANGE), enabled = !sending)
+        OutlineButton(Words.NeedsYou.refuse, { send(Answer.Refuse) }, each.confirms(), color = Theme.no, enabled = !sending)
       }
       if (changing) ChangeDialog(sending, onClose = { changing = false }) { note -> changing = false; send(Answer.Change(note)) }
     } else {

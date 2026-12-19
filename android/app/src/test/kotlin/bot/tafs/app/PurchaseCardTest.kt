@@ -21,6 +21,7 @@ import bot.tafs.app.model.HeldCall
 import bot.tafs.app.model.PurchaseApproval
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
+import bot.tafs.app.views.HELD_APPROVE
 import bot.tafs.app.views.HELD_ASK
 import bot.tafs.app.views.HeldCallCard
 import bot.tafs.app.views.LocalApprovePurchase
@@ -128,8 +129,9 @@ class PurchaseCardTest {
     // No next step, no third answer.
     compose.onAllNodesWithText("return_first").assertCountEquals(0)
     compose.onAllNodesWithText(Words.NeedsYou.allowFromNowOn).assertCountEquals(0)
-    compose.onNodeWithText(Words.NeedsYou.approveOnceWith(Words.Approval.Biometry.screenLock), substring = true, useUnmergedTree = true)
-      .performClick()
+    // The phone in a test reads as having the screen lock only, which never approves: the button names no method (book page 4).
+    compose.onNodeWithTag(HELD_APPROVE).assertTextEquals(Words.NeedsYou.approveOnce)
+    compose.onNodeWithTag(HELD_APPROVE).performClick()
     compose.waitForIdle()
     assertEquals(listOf(call.purchase), approved)
   }
@@ -139,6 +141,6 @@ class PurchaseCardTest {
     draw(call)
     compose.onNodeWithText(Words.Purchase.unreadable).assertExists()
     compose.onAllNodesWithText(Words.NeedsYou.refuse).assertCountEquals(1)
-    assertTrue(compose.onAllNodesWithText(Words.NeedsYou.approveOnceWith(Words.Approval.Biometry.screenLock), substring = true).fetchSemanticsNodes().isEmpty())
+    compose.onAllNodesWithTag(HELD_APPROVE).assertCountEquals(0)
   }
 }
