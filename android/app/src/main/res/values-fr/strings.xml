@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">restants %1$s sur %2$s + %3$s de marge supplémentaire%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">La limite ne peut pas être relevée d\'ici pour le moment.</string>
     <string name="card_limit_raised_read_balance_again">La limite a été relevée. Relisez le solde avant de la relever encore.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s appel %2$s%3$s</item>
-        <item quantity="other">%1$s appels %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">" ; au-delà, il vous demande d\'abord"</string>
-    <string name="card_line_then_asks">, puis il vous demande</string>
-    <string name="card_line_total_in_window">%1$s au total %2$s%3$s</string>
-    <string name="card_line_up_to_each">jusqu\'à %1$s chacun</string>
     <plurals name="card_more">
         <item quantity="one">%1$s de plus</item>
         <item quantity="other">%1$s de plus</item>

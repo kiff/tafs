@@ -117,16 +117,6 @@
   "card.left_extra_room": "ostane {current} od {own} + {extra} dodatnega prostora{until}{note}",
   "card.limit_can_not_raised_right": "Omejitve trenutno ni mogoče zvišati od tu.",
   "card.limit_raised_read_balance_again": "Omejitev je bila zvišana. Preden jo znova zvišate, znova preberite stanje.",
-  "card.line.calls_in_window": {
-    "one": "{count} klic {window}{then}",
-    "two": "{count} klica {window}{then}",
-    "few": "{count} klici {window}{then}",
-    "other": "{count} klicev {window}{then}"
-  },
-  "card.line.more_asks": "; več najprej vpraša vas",
-  "card.line.then_asks": ", nato vpraša vas",
-  "card.line.total_in_window": "skupno {amount} {window}{then}",
-  "card.line.up_to_each": "do {amount} vsak",
   "card.more": {
     "one": "še {count}",
     "two": "še {count}",

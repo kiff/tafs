@@ -1,5 +1,5 @@
 {
-  "about": "A hold is approved only as it's shown (E1, the apps' link, table B). Each row is one hold as KIFF serves it in /v1/me/exceptions. 'reason' is KIFF's reason_text exactly as drawn on one line; 'outcome' is KIFF's outcome code, drawn in the app's shared words for it (an empty code is 'outside the Card'); 'reason_lines' is the card's text when KIFF's words keep line breaks; 'approve_once' false means Refuse only. A row an app answers otherwise is that app's bug, fixed in the same batch.",
+  "about": "A hold is approved only as it's shown (E1, the apps' link, table B). Each row is one hold as KIFF serves it in /v1/me/exceptions, with the fields KIFF always sends (entity_id, status) and its expires_at. 'reason' is KIFF's reason_text exactly as drawn on one line; 'outcome' is KIFF's outcome code, drawn in the app's shared words for it (an empty code is 'outside the Card'); 'reason_lines' is the card's text when KIFF's words keep line breaks; 'approve_once' false means Refuse only. A row an app answers otherwise is that app's bug, fixed in the same batch.",
   "rows": [
     {
       "id": "B1a",
@@ -7,8 +7,11 @@
       "hold": {
         "id": "ce_b1a",
         "subject": "setup-acme",
+        "entity_id": "call_b1a",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -34,8 +37,11 @@
       "hold": {
         "id": "ce_b1b",
         "subject": "setup-acme",
+        "entity_id": "call_b1b",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -62,8 +68,11 @@
       "hold": {
         "id": "ce_b1c",
         "subject": "setup-acme",
+        "entity_id": "call_b1c",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -89,8 +98,11 @@
       "hold": {
         "id": "ce_b1d",
         "subject": "setup-acme",
+        "entity_id": "call_b1d",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": false,
         "breaches": [
           {
@@ -111,13 +123,138 @@
       }
     },
     {
+      "id": "B1e",
+      "says": "KIFF's spaces are drawn as sent: none folded, none trimmed",
+      "hold": {
+        "id": "ce_b1e",
+        "subject": "setup-acme",
+        "entity_id": "call_b1e",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "  Over  the day's 20 calls "
+      },
+      "expect": {
+        "reason": "  Over  the day's 20 calls ",
+        "approve_once": true
+      }
+    },
+    {
+      "id": "B1f",
+      "says": "A CR LF or a lone CR is one line break on the card, and each is a space on one line, as any control",
+      "hold": {
+        "id": "ce_b1f",
+        "subject": "setup-acme",
+        "entity_id": "call_b1f",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "Sends to:\r\nshop A\rshop B"
+      },
+      "expect": {
+        "reason": "Sends to:  shop A shop B",
+        "reason_lines": "Sends to:\nshop A\nshop B",
+        "approve_once": true
+      }
+    },
+    {
+      "id": "B1g",
+      "says": "The line and paragraph separators (U+2028, U+2029) are one line break on the card, as a line feed is, and a space on one line",
+      "hold": {
+        "id": "ce_b1g",
+        "subject": "setup-acme",
+        "entity_id": "call_b1g",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "Sends to:\u2028shop A\u2029shop B"
+      },
+      "expect": {
+        "reason": "Sends to: shop A shop B",
+        "reason_lines": "Sends to:\nshop A\nshop B",
+        "approve_once": true
+      }
+    },
+    {
+      "id": "B1h",
+      "says": "A character that draws nothing inside real words is drawn as sent: the words still count",
+      "hold": {
+        "id": "ce_b1h",
+        "subject": "setup-acme",
+        "entity_id": "call_b1h",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "Over\u200bthe day's 20 calls"
+      },
+      "expect": {
+        "reason": "Over\u200bthe day's 20 calls",
+        "approve_once": true
+      }
+    },
+    {
       "id": "B2a",
       "says": "no reason_text: the outcome's words, Refuse only",
       "hold": {
         "id": "ce_b2a",
         "subject": "setup-acme",
+        "entity_id": "call_b2a",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -142,8 +279,11 @@
       "hold": {
         "id": "ce_b2b",
         "subject": "setup-acme",
+        "entity_id": "call_b2b",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -169,8 +309,11 @@
       "hold": {
         "id": "ce_b2c",
         "subject": "setup-acme",
+        "entity_id": "call_b2c",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -196,8 +339,11 @@
       "hold": {
         "id": "ce_b2d",
         "subject": "setup-acme",
+        "entity_id": "call_b2d",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -223,8 +369,11 @@
       "hold": {
         "id": "ce_b2e",
         "subject": "setup-acme",
+        "entity_id": "call_b2e",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -250,8 +399,11 @@
       "hold": {
         "id": "ce_b2f",
         "subject": "setup-acme",
+        "entity_id": "call_b2f",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -272,13 +424,76 @@
       }
     },
     {
+      "id": "B2g",
+      "says": "Words of only characters that draw nothing (U+200B, U+2060, U+FEFF), alone or with spaces, direction marks or controls, are no words: the outcome's words, and Refuse only",
+      "hold": {
+        "id": "ce_b2g",
+        "subject": "setup-acme",
+        "entity_id": "call_b2g",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "\u200b \u2060\u2066\ufeff\u0007"
+      },
+      "expect": {
+        "outcome": "limit_reached",
+        "approve_once": false
+      }
+    },
+    {
+      "id": "B2h",
+      "says": "Words of only other characters that draw nothing (U+00AD, U+180E, U+200C, U+200D, U+2061 to U+2064, U+206A to U+206F, the tags U+E0000 to U+E007F) are no words too: the outcome's words, and Refuse only",
+      "hold": {
+        "id": "ce_b2h",
+        "subject": "setup-acme",
+        "entity_id": "call_b2h",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "\u00ad\u180e\u200c\u200d\u2061\u2064\u206a\u206f\udb40\udc41\udb40\udc7f"
+      },
+      "expect": {
+        "outcome": "limit_reached",
+        "approve_once": false
+      }
+    },
+    {
       "id": "B3a",
       "says": "can't be approved once: the first breach that isn't one action's decides",
       "hold": {
         "id": "ce_b3a",
         "subject": "setup-acme",
+        "entity_id": "call_b3a",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": false,
         "breaches": [
           {
@@ -311,8 +526,11 @@
       "hold": {
         "id": "ce_b3b",
         "subject": "setup-acme",
+        "entity_id": "call_b3b",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": true,
         "breaches": [
           {
@@ -345,8 +563,11 @@
       "hold": {
         "id": "ce_b3c",
         "subject": "setup-acme",
+        "entity_id": "call_b3c",
+        "status": "held",
         "action": "taf_results",
         "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
         "can_approve_once": false,
         "breaches": []
       },

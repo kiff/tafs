@@ -587,15 +587,6 @@
     <string name="card_left_extra_room">preostalo %1$s od %2$s + %3$s dodatnog prostora%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Ograničenje trenutno ne može da se podigne odavde.</string>
     <string name="card_limit_raised_read_balance_again">Ograničenje je podignuto. Ponovo pročitajte stanje pre nego što ga podignete još jednom.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s poziv %2$s%3$s</item>
-        <item quantity="few">%1$s poziva %2$s%3$s</item>
-        <item quantity="other">%1$s poziva %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; za više prvo pita vas</string>
-    <string name="card_line_then_asks">, zatim pita vas</string>
-    <string name="card_line_total_in_window">%1$s ukupno %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s po pozivu</string>
     <plurals name="card_more">
         <item quantity="one">još %1$s</item>
         <item quantity="few">još %1$s</item>

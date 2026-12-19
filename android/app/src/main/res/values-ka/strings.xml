@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">დარჩა %1$s %2$s-დან + %3$s დამატებითი სივრცე%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ლიმიტი ახლა აქედან ვერ გაიზრდება.</string>
     <string name="card_limit_raised_read_balance_again">ლიმიტი გაიზარდა. წაიკითხეთ ბალანსი ხელახლა, სანამ კიდევ გაზრდით.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s ზარი %2$s%3$s</item>
-        <item quantity="other">%1$s ზარი %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; მეტისთვის ჯერ გეკითხებათ</string>
-    <string name="card_line_then_asks">, შემდეგ გეკითხებათ</string>
-    <string name="card_line_total_in_window">%1$s სულ %2$s%3$s</string>
-    <string name="card_line_up_to_each">%1$s-მდე თითო ზარზე</string>
     <plurals name="card_more">
         <item quantity="one">კიდევ %1$s</item>
         <item quantity="other">კიდევ %1$s</item>

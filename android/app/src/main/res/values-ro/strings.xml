@@ -587,15 +587,6 @@
     <string name="card_left_extra_room">rămas %1$s din %2$s + %3$s spațiu suplimentar%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limita nu poate fi mărită de aici acum.</string>
     <string name="card_limit_raised_read_balance_again">Limita a fost mărită. Citiți din nou soldul înainte de a o mări încă o dată.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s apel %2$s%3$s</item>
-        <item quantity="few">%1$s apeluri %2$s%3$s</item>
-        <item quantity="other">%1$s de apeluri %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; pentru mai mult vă întreabă mai întâi</string>
-    <string name="card_line_then_asks">, apoi vă întreabă</string>
-    <string name="card_line_total_in_window">%1$s în total %2$s%3$s</string>
-    <string name="card_line_up_to_each">până la %1$s fiecare</string>
     <plurals name="card_more">
         <item quantity="one">încă %1$s</item>
         <item quantity="few">încă %1$s</item>

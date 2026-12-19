@@ -545,13 +545,6 @@
     <string name="card_left_extra_room">%2$s + 추가 허용 %3$s%4$s 중 %1$s 남음%5$s</string>
     <string name="card_limit_can_not_raised_right">지금은 여기서 한도를 올릴 수 없습니다.</string>
     <string name="card_limit_raised_read_balance_again">한도를 올렸습니다. 다시 올리기 전에 잔액을 다시 확인하세요.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s 호출 %1$s회%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; 그 이상은 먼저 나에게 묻습니다</string>
-    <string name="card_line_then_asks">, 그 이상은 나에게 묻습니다</string>
-    <string name="card_line_total_in_window">%2$s 합계 %1$s%3$s</string>
-    <string name="card_line_up_to_each">건당 최대 %1$s</string>
     <plurals name="card_more">
         <item quantity="other">%1$s개 더</item>
     </plurals>

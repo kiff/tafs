@@ -545,13 +545,6 @@
     <string name="card_left_extra_room">%2$s＋追加枠%3$s%4$s中、残り%1$s%5$s</string>
     <string name="card_limit_can_not_raised_right">現在、ここから上限を引き上げることはできません。</string>
     <string name="card_limit_raised_read_balance_again">上限を引き上げました。もう一度引き上げる前に残高を再確認してください。</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s%1$s回%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">、それ以上はまずあなたに確認します</string>
-    <string name="card_line_then_asks">、それを超えるとあなたに確認します</string>
-    <string name="card_line_total_in_window">%2$s合計%1$s%3$s</string>
-    <string name="card_line_up_to_each">1件あたり最大%1$s</string>
     <plurals name="card_more">
         <item quantity="other">他%1$s件</item>
     </plurals>

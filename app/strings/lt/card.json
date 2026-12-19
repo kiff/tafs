@@ -106,15 +106,6 @@
   "card.left_extra_room": "liko {current} iš {own} + {extra} papildomo rezervo{until}{note}",
   "card.limit_can_not_raised_right": "Šiuo metu limito čia padidinti negalima.",
   "card.limit_raised_read_balance_again": "Limitas padidintas. Prieš didindami dar kartą, iš naujo nuskaitykite likutį.",
-  "card.line.calls_in_window": {
-    "one": "{count} užklausa {window}{then}",
-    "few": "{count} užklausos {window}{then}",
-    "other": "{count} užklausų {window}{then}"
-  },
-  "card.line.more_asks": "; daugiau – pirmiausia klausia jūsų",
-  "card.line.then_asks": ", paskui klausia jūsų",
-  "card.line.total_in_window": "{amount} iš viso {window}{then}",
-  "card.line.up_to_each": "iki {amount} vienu kartu",
   "card.more": {
     "one": "Dar {count}",
     "few": "Dar {count}",

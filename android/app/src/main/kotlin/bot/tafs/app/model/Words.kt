@@ -587,13 +587,6 @@ object Words {
     fun leftExtraRoom(current: String, own: String, extra: String, until: String, note: String): String = Res.s(R.string.card_left_extra_room, current, own, extra, until, note)
     val limitCanNotRaisedRight: String get() = Res.s(R.string.card_limit_can_not_raised_right)
     val limitRaisedReadBalanceAgain: String get() = Res.s(R.string.card_limit_raised_read_balance_again)
-    object Line {
-      fun callsInWindow(count: Int, window: String, then: String): String = Res.p(R.plurals.card_line_calls_in_window, count, Res.number(count), window, then)
-      val moreAsks: String get() = Res.s(R.string.card_line_more_asks)
-      val thenAsks: String get() = Res.s(R.string.card_line_then_asks)
-      fun totalInWindow(amount: String, window: String, then: String): String = Res.s(R.string.card_line_total_in_window, amount, window, then)
-      fun upToEach(amount: String): String = Res.s(R.string.card_line_up_to_each, amount)
-    }
     fun more(count: Int): String = Res.p(R.plurals.card_more, count, Res.number(count))
     val noActions: String get() = Res.s(R.string.card_no_actions)
     val noActionsShort: String get() = Res.s(R.string.card_no_actions_short)

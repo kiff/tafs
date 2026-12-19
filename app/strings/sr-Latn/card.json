@@ -106,15 +106,6 @@
   "card.left_extra_room": "preostalo {current} od {own} + {extra} dodatnog prostora{until}{note}",
   "card.limit_can_not_raised_right": "Ograničenje trenutno ne može da se podigne odavde.",
   "card.limit_raised_read_balance_again": "Ograničenje je podignuto. Ponovo pročitajte stanje pre nego što ga podignete još jednom.",
-  "card.line.calls_in_window": {
-    "one": "{count} poziv {window}{then}",
-    "few": "{count} poziva {window}{then}",
-    "other": "{count} poziva {window}{then}"
-  },
-  "card.line.more_asks": "; za više prvo pita vas",
-  "card.line.then_asks": ", zatim pita vas",
-  "card.line.total_in_window": "{amount} ukupno {window}{then}",
-  "card.line.up_to_each": "do {amount} po pozivu",
   "card.more": {
     "one": "još {count}",
     "few": "još {count}",

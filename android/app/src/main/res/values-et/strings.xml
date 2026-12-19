@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">jäänud %1$s, limiit %2$s + %3$s lisaruumi%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limiiti ei saa praegu siit suurendada.</string>
     <string name="card_limit_raised_read_balance_again">Limiiti suurendati. Enne uuesti suurendamist loe saldo uuesti.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s päring %2$s%3$s</item>
-        <item quantity="other">%1$s päringut %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; rohkema korral küsib see kõigepealt sinult</string>
-    <string name="card_line_then_asks">, siis küsib see sinult</string>
-    <string name="card_line_total_in_window">%1$s kokku %2$s%3$s</string>
-    <string name="card_line_up_to_each">kuni %1$s korraga</string>
     <plurals name="card_more">
         <item quantity="one">veel %1$s</item>
         <item quantity="other">veel %1$s</item>

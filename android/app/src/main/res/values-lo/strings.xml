@@ -545,13 +545,6 @@
     <string name="card_left_extra_room">ເຫຼືອ %1$s ຈາກ %2$s + %3$s ພື້ນທີ່ເພີ່ມ%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ດຽວນີ້ເພີ່ມຂີດຈຳກັດຈາກບ່ອນນີ້ບໍ່ໄດ້.</string>
     <string name="card_limit_raised_read_balance_again">ເພີ່ມຂີດຈຳກັດແລ້ວ. ອ່ານຍອດຄົງເຫຼືອອີກກ່ອນເພີ່ມອີກຄັ້ງ.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s ການໂທ %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; ຫຼາຍກວ່ານັ້ນຖາມທ່ານກ່ອນ</string>
-    <string name="card_line_then_asks">" ແລ້ວມັນຖາມທ່ານ"</string>
-    <string name="card_line_total_in_window">%1$s ທັງໝົດ %2$s%3$s</string>
-    <string name="card_line_up_to_each">ສູງສຸດ %1$s ຕໍ່ເທື່ອ</string>
     <plurals name="card_more">
         <item quantity="other">ອີກ %1$s</item>
     </plurals>

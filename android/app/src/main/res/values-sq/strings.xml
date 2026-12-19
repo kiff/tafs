@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">mbeten %1$s nga %2$s + %3$s hapësirë shtesë%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Kufiri nuk mund të rritet që këtu tani.</string>
     <string name="card_limit_raised_read_balance_again">Kufiri u rrit. Lexoni sërish gjendjen para se ta rrisni edhe një herë.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s thirrje %2$s%3$s</item>
-        <item quantity="other">%1$s thirrje %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; për më shumë ju pyet më parë</string>
-    <string name="card_line_then_asks">, pastaj ju pyet</string>
-    <string name="card_line_total_in_window">%1$s gjithsej %2$s%3$s</string>
-    <string name="card_line_up_to_each">deri në %1$s për thirrje</string>
     <plurals name="card_more">
         <item quantity="one">edhe %1$s</item>
         <item quantity="other">edhe %1$s</item>

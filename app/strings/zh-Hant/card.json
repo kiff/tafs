@@ -84,13 +84,6 @@
   "card.left_extra_room": "剩餘 {current}，共 {own} + {extra} 額外額度{until}{note}",
   "card.limit_can_not_raised_right": "目前無法從這裡提高上限。",
   "card.limit_raised_read_balance_again": "上限已提高。再次提高之前，請重新讀取餘額。",
-  "card.line.calls_in_window": {
-    "other": "{window} {count} 次呼叫{then}"
-  },
-  "card.line.more_asks": "；超過的部分會先詢問您",
-  "card.line.then_asks": "，之後它會詢問您",
-  "card.line.total_in_window": "{window}合計 {amount}{then}",
-  "card.line.up_to_each": "每次最多 {amount}",
   "card.more": {
     "other": "另有 {count} 項"
   },
