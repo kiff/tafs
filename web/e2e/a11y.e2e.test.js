@@ -64,12 +64,12 @@ test("every screen: each control named, one main landmark, a heading, no tabinde
   await p.waitForSelector("#message");
   await check("a taf's chat");
   await p.click("#back");
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector("#message");
   await check("Coach's chat");
   await p.click("#back");
-  await p.waitForSelector("#needs-you");
-  await p.click("#needs-you");
+  await p.waitForSelector("#side-needsYou");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-hold]");
   await check("Needs you");
   await p.locator("[data-hold=exc_refund_1] button.refuse").click();

@@ -131,3 +131,24 @@ test("a sidebar row's words are drawn as text, never as markup", async () => {
   await ctx.close();
   fake.state.holds = defaultHolds();
 });
+
+test("signed out, nothing read for the last person is drawn for the next", async () => {
+  fake.state.holds = defaultHolds();
+  const { ctx, p } = await signedIn();
+  await p.click("#side-account");
+  await p.click("#sign-out");
+  await p.click("#sign-out-confirm");
+  await p.waitForSelector("#continue");
+  fake.state.holds = [];
+  await p.check("#consent");
+  await p.click("#continue");
+  await p.click("#approve");
+  await p.click("#lets-go");
+  // The sidebar is drawn before its reads land: no held row of the last session in it, ever.
+  await p.waitForSelector("nav#sidebar");
+  assert.equal(await p.locator("[data-side-hold]").count(), 0);
+  await p.waitForSelector("tr[data-taf]");
+  assert.equal(await p.locator("[data-side-hold]").count(), 0);
+  await ctx.close();
+  fake.state.holds = defaultHolds();
+});

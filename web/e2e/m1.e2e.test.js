@@ -116,7 +116,7 @@ test("Sign out ends the session at KIFF and forgets it here", async () => {
   await p.click("#lets-go");
   await p.waitForSelector("tr[data-taf]");
   const keyBefore = fake.state.tokens.at(-1).public_key;
-  await p.click("#account");
+  await p.click("#side-account");
   await p.click("#sign-out");
   await p.click("#sign-out-confirm");
   await p.waitForSelector("#continue");

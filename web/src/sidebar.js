@@ -127,7 +127,7 @@ export function outcomeLine(outcome, w) {
 export function heldRows(holds = [], tafs = []) {
   return holds.map((hold) => {
     const listed = tafs.find((t) => t.agent && t.agent === hold.agent);
-    return { id: hold.id, title: listed ? `${listed.name}: ${hold.title}` : hold.title, taf: listed, reason: hold.reason, outcome: hold.outcome, expiresAt: hold.expiresAt };
+    return { id: hold.id, title: listed ? `${listed.name}: ${hold.title}` : hold.title, asks: hold.title, taf: listed, reason: hold.reason, outcome: hold.outcome, expiresAt: hold.expiresAt };
   });
 }
 

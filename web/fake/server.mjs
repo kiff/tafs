@@ -27,7 +27,12 @@ export function defaultHolds() {
 export function fakeState() {
   return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined,
     // The sidebar's reads: KIFF's access by agent, the gallery (the iPad's sample), and the balance (no plan line unless a test sets one).
-    access: { agents: { rae: { use: true, oversee: true, manage: true } } }, gallery: "ios/Tafs/Samples/gallery.json", balance: {} };
+    access: { agents: { rae: { use: true, oversee: true, manage: true } } }, gallery: "ios/Tafs/Samples/gallery.json", balance: {},
+    // The Overview's reads: each taf's runs and its report from tafs cloud's contracts; KIFF's people, groups and grants.
+    runs: "taf-runs.json", report: "taf-run-report.json",
+    groups: [{ id: "g_everyone", name: "Everyone", everyone: true, members: [{ subject: "sub_fake", role: "manager" }, { subject: "sub_ana", role: "member" }], agents: ["rae"] }, { id: "g_support", name: "Support", members: [{ subject: "sub_ana", role: "member" }, { subject: "sub_bo", role: "member" }], agents: ["rae"] }],
+    members: [{ subject: "sub_fake", role: "owner", status: "active", email: "you@example.com", you: true }, { subject: "sub_ana", role: "member", status: "active", email: "ana@example.com" }, { subject: "sub_bo", role: "member", status: "active" }],
+    grants: { rae: [{ group: "g_support" }, { subject: "sub_ana" }] } };
 }
 
 const json = (res, status, body) => {
@@ -192,6 +197,17 @@ export function handler(state) {
       if (!signedBy(req, s, "/v1/me/access", raw)) return json(res, 401, { error: "bad_signature" });
       return state.access ? json(res, 200, state.access) : json(res, 404, { error: "not_found" });
     }
+    // KIFF's people and a taf's grants, each read signed.
+    const people = { "/fake/kiff/v1/groups": () => ({ groups: state.groups }), "/fake/kiff/v1/tenant/members": () => ({ members: state.members }) };
+    const grantsOf = /^\/fake\/kiff\/v1\/agents\/([^/]+)\/grants$/.exec(p);
+    if ((people[p] || grantsOf) && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, p.replace("/fake/kiff", ""), raw)) return json(res, 401, { error: "bad_signature" });
+      if (people[p]) return json(res, 200, people[p]());
+      const grants = state.grants?.[decodeURIComponent(grantsOf[1])];
+      return grants ? json(res, 200, { grants }) : json(res, 404, { error: "not_found" });
+    }
     if (p === "/fake/kiff/v1/me/card-exceptions" && req.method === "GET") {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
@@ -308,6 +324,13 @@ export function handler(state) {
     if (p === "/fake/cloud/v1/recipes/gallery" && req.method === "GET") {
       if (!state.gallery) return json(res, 404, { error: "not_found" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, state.gallery), "utf8")));
+    }
+    // A taf's runs, then a run's report, from tafs cloud's contracts; a test sets `state.runs` to null for runs that don't read.
+    const runsOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/runs(?:\/([^/]+))?$/.exec(p);
+    if (runsOf && req.method === "GET") {
+      const file = runsOf[2] ? state.report : state.runs;
+      if (!file) return json(res, 500, { error: "internal" });
+      return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
     }
     if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
       return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });

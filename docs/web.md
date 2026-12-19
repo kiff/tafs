@@ -112,27 +112,43 @@ screen alone. The sidebar is a `nav` named "tafs"; the row of the screen open is
   read. A read that fails keeps what was drawn.
 - **Narrow windows** (under 760 wide) draw the sidebar above the screen.
 
-## Home
+## Home (the Overview)
 
-`GET /v1/home` on tafs cloud, read as the macOS 12 app's `Home` (`web/src/home.js`, `web/src/ui/home.js`; tafs-macos
-`docs/overview.md`). tafs cloud counts and words everything; the page draws it.
+`GET /v1/home` on tafs cloud, read as the Mac's `Home` and drawn as its Overview (`web/src/home.js`,
+`web/src/overview.js`, `web/src/ui/home.js`; tafs-macos `docs/overview.md`). tafs cloud counts and words everything,
+and KIFF's numbers are KIFF's; the page draws them. The screens, Coach and Account are the sidebar's, so the Overview has
+no buttons of its own.
 
 | Drawn | From |
 |---|---|
 | The title and its line | `home.overview.title`, `home.overview.subtitle` |
 | The first line ("1 taf working.") | `headline.words` |
-| What waits for the person (amber) | `needs_you.words`, when `needs_you.count` is above 0 |
-| A taf's name, colour and what it does | `name`, `color`, `job_summary` |
-| **Now** | By `state`, as the Mac's `Home.Taf.now`: waiting "Waiting for you"; paused "Paused"; halted "Halted · resume it from Halt"; working and `unscheduled`, the work line else "Works from its chat"; working, `next_run_words`, else "Next run {time}", else "Running"; idle "Acting under KIFF"; any other "Card not active". A setup stopped partway says `finish.words`. |
-| **What went wrong** (amber, in Now's place) | `work.line` when `work.attention`, or an idle taf's health that isn't `healthy` |
+| **NEEDS YOU** (amber), when anything waits | A row per call KIFF held ("Taf · what it asks", "answer by {time}"); then, when tafs cloud counts more than the held calls, `needs_you.words` with a chevron. Every row opens Needs you. |
+| The labels' chips | `labels` (`{id, name, color, count, waiting}`, in Home's order) and `labels_words.all`, else `home.labels_all` |
+| **Taf**: its square (colour, first letter), name, who uses it, two labels then "+N" | `color`, `name`; KIFF's grants (below); `labels` |
+| **Now**, amber when tafs cloud flags the work | By `state`, as the Mac's `Home.Taf.now`: waiting "Waiting for you"; paused "Paused"; halted "Halted · resume it from Halt"; working and `unscheduled`, the work line else "Works from its chat"; working, `next_run_words`, else "Next run {time}", else "Running"; idle "Acting under KIFF"; any other "Card not active". A setup stopped partway says `finish.words`. Amber with `work.attention`. |
+| **Card** | The first of `card.cards`, as the Mac's `TafCard.line`: what's left of its money total ("€800 left today of €1,000", `card.hero.left_of`), else of its calls (`card.hero.calls_left_of`), else "–". A money total whose use KIFF couldn't read, or in another unit, says nothing, never its calls in its place. The window is the app's words for a window it knows (`card.window.*`), else tafs cloud's `window_words.now`. |
+| **Last result** | Below |
+| The tafs being set up, under the table | `setting_up`: name, colour, `finish.words` in amber |
 
 - **The order** is the apps' `ListOrder`: a taf waiting on the person first, then the most recent `last_run`, then tafs
-  cloud's order.
-- A list whose tafs don't read says "Couldn't load your tafs" with **Try again**, never "No tafs yet."
+  cloud's order. A chip filters the table to the tafs carrying it, in that order (filtering never reorders); pressed
+  again, or a label that's gone, shows them all. "+N" shows the rest of the chips. Focus stays on the chip pressed.
+- **Last result**, read while the Overview is shown, once a taf: its runs (`GET /v1/tafs/{id}/runs`), then the report of
+  its newest run with a chat (`GET /v1/tafs/{id}/runs/{session}`). The report's first line without Markdown's marks;
+  else why the run stopped; else "Last ran at {time}" by the list's `last_run`, else by the run; else "Nothing yet".
+  Before they're read, the list's `last_run` says it. Runs that can't be read say so (`report.runs_not_loaded`).
+- **Who uses it**, only for a taf the person manages (KIFF's access): KIFF's grants for its agent
+  (`GET /v1/agents/{agent}/grants`), named from the account's groups (`GET /v1/groups`; the default group in the app's
+  words) and people (`GET /v1/tenant/members`; their email, else KIFF's id): "Support, ana@acme.com · 4 people", the count
+  held together by no-break spaces; "Not shared" with no grant; nothing until read, or when it can't be.
+- A list whose tafs don't read says "Couldn't load your tafs" with **Try again**, never "No tafs yet." With no taf the
+  Overview says "No tafs yet." and where shared tafs show (`home.empty.shared`).
 - Words from outside the catalog (a name, a line) read by the one right-to-left rule (`chrome/src/paragraphs.js`).
-- **A row opens its taf's chat** (click or Return), and "Each line opens the taf." says so under the table. **Ask
-  Coach** opens Coach's chat.
-- **Not yet:** the Card column (from KIFF's served lines), Last result, labels, and the first-taf card.
+- **A row opens its taf's page** (click or Return), and "Each line opens the taf." says so under the table.
+- It is drawn again when the sidebar's minute read brings a new Home. Signed out, every read is forgotten.
+- **Not yet:** Discard on a taf being set up (it signs, so it asks the phone: waiting on the Mac's request), the first
+  taf to try and the recipes with no taf (item 5).
 
 ## Chats
 
@@ -447,7 +463,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   on this machine, reaching nothing. Its chats are Coach's from `contracts/coach-conversation.json` and a taf's with a
   question; its AI-data consent answers from `contracts/ai-consent.json`. Its sign-in page goes back with a code bound to the trip. Its token route checks
   PKCE, the way back, the client, the Terms version and a view-only `web` device, as KIFF does. Its `/v1/me` checks the
-  read's signature against the key the sign-in sent. Its Home answers from `contracts/home*.json`. For the sidebar, its
+  read's signature against the key the sign-in sent. Its Home answers from `contracts/home*.json`; a taf's runs and report from `contracts/taf-runs.json` and
+  `taf-run-report.json`; KIFF's groups, members and grants (signed) from its state. For the sidebar, its
   `/v1/me/access` (signed) answers `state.access`, its gallery the iPad's `ios/Tafs/Samples/gallery.json`, and its
   balance `state.balance` (no plan line by default); a test sets either of the last two to null for a tafs cloud
   without it.
@@ -458,7 +475,9 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   shipped language; the hosts, the session's watch, path escaping, a refusal's words, the browser's name and the legal
   links; a chat send's kind, its id, the client's bearer and language, a browser's `fetch` reaching it bound, and the
   consent's screen from its contract; the sidebar's readers (relevant now, access, setting up, the gallery from the
-  iPad's sample, the plan line, the held rows and their lines, KIFF's outcome words, Account's line).
+  iPad's sample, the plan line, the held rows and their lines, KIFF's outcome words, Account's line); the Overview's
+  (money as each language writes it, the Card's line from `home.json` and every fallback, Last result from the runs and
+  report contracts, labels and their filter, who uses a taf).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
   session KIFF ended; Terms that changed; a session that could approve, signed out; a stranger's return redeeming
@@ -467,6 +486,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it
-  away, and a taf's name and a call's words drawn as text); and no console error, CSP refusals included.
+  away, nothing of the last person's drawn for the next, and a taf's name and a call's words drawn as text); the Overview
+  (`overview.e2e.test.js`: the four columns, NEEDS YOU's rows opening Needs you, the chips filtering, runs that can't be
+  read, no who-uses line for a taf the person doesn't manage); and no console error, CSP refusals included.
 - CI: `.github/workflows/web.yml`, on any change to `web/`, the `chrome/src` modules it imports, `app/strings`,
   `contracts/**` or the iPad's `ios/Tafs/Samples/gallery.json`.

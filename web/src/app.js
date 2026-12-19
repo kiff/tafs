@@ -7,7 +7,7 @@ import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
 const read_ = read;
-import { cloudGet, cloudSend } from "./cloud.js";
+import { cloudGet, cloudSend, escaped } from "./cloud.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -32,7 +32,8 @@ import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from 
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
 import { shellLayout, sidebarView } from "./ui/shell.js";
-import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, RETRY_WAITS } from "./sidebar.js";
+import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, RETRY_WAITS } from "./sidebar.js";
+import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy } from "./overview.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
 
@@ -71,7 +72,14 @@ const time = (iso) => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2
 // The signed-in page is the iPad's: the sidebar, which stays, and the screen chosen in it beside (ui/shell.js). Before
 // sign-in, and on the words' failure, the page is the screen alone.
 let layout = null;
-const drawBare = (view) => { stopSide(); layout = null; root.replaceChildren(view); };
+const drawBare = (view) => { stopSide(); forgetSignedIn(); layout = null; root.replaceChildren(view); };
+// Signed out (or not yet in): nothing read for the last person stays to be drawn for the next.
+function forgetSignedIn() {
+  Object.assign(side, { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false });
+  Object.assign(overview, { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined });
+  chosen = "overview";
+  sideTries = 0;
+}
 const draw = (...views) => {
   if (!layout || !layout.element.isConnected) {
     layout = shellLayout();
@@ -149,6 +157,7 @@ async function loadSide() {
   if (gallery.status === 200) side.gallery = readGallery(gallery.data);
   if (balance.status === 200) side.plan = readPlanLine(balance.data);
   drawSide();
+  afterSide?.();
   return home;
 }
 
@@ -187,19 +196,90 @@ async function signInReturned(back) {
   signIn(w("sign_in.didnt_work"));
 }
 
+// What the Overview keeps (tafs-macos docs/overview.md): the chip chosen and whether every chip shows, each taf's Last
+// result once read (once a taf, as the Mac's), and who uses each taf the person manages, read each time it opens.
+const overview = { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined };
+let afterSide;
+
 async function showHome() {
   stopChat();
   let left = false;
-  stopChat = () => { left = true; };
+  stopChat = () => { left = true; afterSide = undefined; };
   choose("overview");
-  draw(homeView({ w, home: null, time, onAccount: showSettings }));
-  // The sidebar's reads are the Overview's: KIFF's account first, then Home (loadSide).
-  const home = await loadSide();
-  if (!home || left) return;
+  let home = null;
+  const redraw = () => {
+    if (left) return;
+    refocus(() => draw(homeView({ w, home, time, held: heldRows(side.holds, home?.tafs ?? []), chosen: overview.chosen,
+      lastResult: (t) => overview.lastResults[t.id],
+      usedBy: (t) => (side.access[t.agent]?.manage ? usedBy(overview.grants[t.agent], overview.groups, overview.people, w) : undefined),
+      onRetry: showHome, onOpen: (t) => showChat({ id: t.id, name: t.name }), onNeedsYou: showNeedsYou,
+      onLabel: (id) => { overview.chosen.label = id; redraw(); },
+      onMoreLabels: () => { overview.chosen.expanded = true; redraw(); document.querySelector("[data-label]:last-of-type")?.focus(); } })));
+  };
+  redraw();
+  // The sidebar's reads are the Overview's: KIFF's account first, then Home (loadSide); each later read draws it again.
+  const read = await loadSide();
+  if (!read || left) return;
+  home = read;
   lastTafs = home.tafs ?? lastTafs;
-  const drawn = homeView({ w, home, time, onRetry: showHome, onAccount: showSettings, onOpen: (t) => showChat({ id: t.id, name: t.name }), onCoach: () => showChat(null), onNeedsYou: showNeedsYou });
-  draw(drawn);
-  if (!upgradeAnswered) offerUpgrade(watch.get(), drawn);
+  afterSide = () => { if (side.home && side.home !== home) { home = side.home; lastTafs = home.tafs; redraw(); } };
+  redraw();
+  if (!upgradeAnswered) offerUpgrade(watch.get(), { get isConnected() { return !left; } });
+  if (!home.unreadable) { readShares(home, () => left, redraw); readLastResults(home, () => left, redraw); }
+}
+
+/** Each listed taf's Last result not read yet, in the list's order: its runs, then its newest run's report. */
+async function readLastResults(home, gone, redraw) {
+  const session = watch.get();
+  const clock = (iso) => time(iso);
+  for (const t of home.tafs) {
+    if (gone()) return;
+    if (overview.lastResults[t.id] !== undefined) continue;
+    const r = await cloudGet({ fetch, base: hosts.cloud, session, path: `/v1/tafs/${escaped(t.id)}/runs`, lang, timeZone }).catch(() => ({ status: 0 }));
+    if (await watch.read(r.status, session.token)) return;
+    const runs = r.status === 200 ? readRuns(r.data) : undefined;
+    if (!runs) {
+      overview.lastResults[t.id] = w("report.runs_not_loaded", { why: r.status ? w("error.cloud_answered", { status: r.status }) : w("error.offline") });
+      redraw();
+      continue;
+    }
+    const latest = latestRun(runs);
+    let report;
+    if (latest) {
+      const rep = await cloudGet({ fetch, base: hosts.cloud, session, path: `/v1/tafs/${escaped(t.id)}/runs/${escaped(latest.session)}`, lang, timeZone }).catch(() => ({ status: 0 }));
+      if (await watch.read(rep.status, session.token)) return;
+      report = rep.status === 200 ? readReport(rep.data) : undefined;
+    }
+    overview.lastResults[t.id] = lastResultLine({ latest, newest: runs[0], report, lastRun: t.lastRun }, w, clock);
+    redraw();
+  }
+}
+
+/** Who uses each taf the person manages (KIFF's grants), named from the account's groups and people. One unread shows no line. */
+async function readShares(home, gone, redraw) {
+  const managed = home.tafs.filter((t) => t.agent && side.access[t.agent]?.manage).map((t) => t.agent);
+  if (!managed.length) return;
+  const session = watch.get();
+  const kiff = (path) => read_({ fetch, base: hosts.kiff, session, keyPair, path }).catch(() => ({ status: 0 }));
+  const [g, m] = await Promise.all([kiff("/v1/groups"), kiff("/v1/tenant/members")]);
+  for (const x of [g, m]) if (await watch.read(x.status, session.token)) return;
+  if (g.status === 200) overview.groups = readGroups(g.data) ?? overview.groups;
+  if (m.status === 200) overview.people = readMembers(m.data) ?? overview.people;
+  for (const agent of managed) {
+    if (gone()) return;
+    const r = await kiff(`/v1/agents/${escaped(agent)}/grants`);
+    if (await watch.read(r.status, session.token)) return;
+    const grants = r.status === 200 ? readGrants(r.data) : undefined;
+    if (grants) { overview.grants[agent] = grants; redraw(); }
+  }
+}
+
+/** Draws again with focus kept where it was in the screen beside the sidebar: by id, else by the row's data key. */
+function refocus(render) {
+  const a = document.activeElement, inDetail = layout && a && layout.detail.contains(a);
+  const key = inDetail ? ["id", "data-taf", "data-label", "data-needs-hold", "data-hold"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
+  render();
+  if (key) [...layout.detail.querySelectorAll(`[${key[0]}]`)].find((el) => el.getAttribute(key[0]) === key[1])?.focus();
 }
 
 // What's new on the AI-data consent, answered (Allow or Not now) on this page: not asked again until it's loaded again.

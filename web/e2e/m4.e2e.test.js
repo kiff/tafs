@@ -29,7 +29,7 @@ async function account() {
   await p.click("#approve");
   await p.click("#lets-go");
   await p.waitForSelector("tr[data-taf]");
-  await p.click("#account");
+  await p.click("#side-account");
   await p.waitForSelector("#consent-given");
   return { ctx, p, problems };
 }

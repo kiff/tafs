@@ -55,7 +55,7 @@ test("a Home row opens its taf's chat: its question answered by a choice, a mess
 
 test("Ask Coach opens Coach's chat, drawn as its contract writes it, and sends to it", async () => {
   const { ctx, p } = await signedIn();
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   assert.equal(await p.textContent(".chat-title"), "Coach");
   assert.match(await p.textContent(".messages"), /Set up refunds for my shop/);
@@ -69,7 +69,7 @@ test("Ask Coach opens Coach's chat, drawn as its contract writes it, and sends t
 test("a message refused for want of the AI-data consent opens tafs cloud's screen; Allow sends the version read, then the message", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "Hello Coach");
   await p.click("#send");
@@ -94,7 +94,7 @@ test("a message refused for want of the AI-data consent opens tafs cloud's scree
 test("Not now allows nothing and sends nothing more", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "Not yet");
   await p.click("#send");
@@ -129,7 +129,7 @@ test("a half-typed message survives the chat being read again", async () => {
 test("two quick clicks on Allow send the message once, with the id it had at Send", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "Only once");
   await p.click("#send");
@@ -152,7 +152,7 @@ test("two quick clicks on Allow send the message once, with the id it had at Sen
 test("the keyboard alone can give the consent, once the person Tabs to Allow; a key elsewhere never does", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "By keyboard");
   await p.click("#send");
@@ -170,7 +170,7 @@ test("the keyboard alone can give the consent, once the person Tabs to Allow; a 
 test("Allow clicked while offline works again once back online", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "After the outage");
   await p.click("#send");
@@ -189,7 +189,7 @@ test("Allow clicked while offline works again once back online", async () => {
 test("a re-read while the consent screen is up keeps the person's focus and their Tab", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "Kept focus");
   await p.click("#send");
@@ -212,7 +212,7 @@ test("while Allow is on its way, Not now waits for its answer: one consent, one 
   const problems = [];
   p.on("pageerror", (e) => problems.push(String(e)));
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "Slow allow");
   await p.click("#send");
@@ -240,7 +240,7 @@ test("words that changed (409) open a fresh screen: Not now in focus, the earlie
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
   fake.state.wordsChangeTo = "6";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "New words");
   await p.click("#send");
@@ -261,7 +261,7 @@ test("words that changed (409) open a fresh screen: Not now in focus, the earlie
 test("Back while Allow is on its way: nothing is sent from Home", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "Left mid-allow");
   await p.click("#send");
@@ -285,7 +285,7 @@ test("Back while Allow is on its way: nothing is sent from Home", async () => {
 test("Esc while Allow is on its way does nothing: the screen stays, one consent, one message", async () => {
   const { ctx, p } = await signedIn();
   fake.state.aiConsent = "not";
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector(".msg.theirs");
   await p.fill("#message", "Esc mid-allow");
   await p.click("#send");
@@ -311,7 +311,7 @@ test("Esc while Allow is on its way does nothing: the screen stays, one consent,
 
 test("the message box: Return sends, Shift-Return adds a line, and it grows to six lines, then scrolls", async () => {
   const { ctx, p } = await signedIn();
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector("#message");
   const one = await p.evaluate(() => document.getElementById("message").offsetHeight);
   await p.click("#message");
@@ -337,7 +337,7 @@ test("the message box: Return sends, Shift-Return adds a line, and it grows to s
 
 test("Return that ends an input method's composition never sends", async () => {
   const { ctx, p } = await signedIn();
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector("#message");
   await p.fill("#message", "こんにちは");
   const before = fake.state.sent.filter((s) => s.route === "messages").length;

@@ -2,6 +2,7 @@
 // everything. The web reads it as the macOS 12 app's `Home` does, and draws it.
 
 import { readSettingUp } from "./sidebar.js";
+import { readLabels, labelIDs } from "./overview.js";
 
 /** A taf as drawn, or undefined for one that doesn't read (no id or name). */
 function tafOf(t) {
@@ -27,11 +28,14 @@ function tafOf(t) {
     healthLevel: str(t.health?.level),
     healthLine: Array.isArray(t.health?.lines) ? str(t.health.lines[0]) : undefined,
     finishWords: str(t.finish?.words),
+    // Its Cards as tafs cloud sends them with the list (`card.cards`); the Overview's Card column says the first.
+    cards: Array.isArray(t.card?.cards) ? t.card.cards.filter((c) => c && typeof c === "object") : [],
+    labels: labelIDs(t.labels),
   };
 }
 
 /**
- * Home as drawn: `{tafs, headline, needsYou, settingUp}`, or `{unreadable: true}` when the list of tafs doesn't read
+ * Home as drawn: `{tafs, headline, needsYou, settingUp, labels, labelsAll}`, or `{unreadable: true}` when the list of tafs doesn't read
  * (never "No tafs yet").
  */
 export function readHome(answer) {
@@ -41,7 +45,8 @@ export function readHome(answer) {
   const headline = typeof answer.headline?.words === "string" ? answer.headline.words : undefined;
   const n = answer.needs_you;
   const needsYou = n && Number.isInteger(n.count) && typeof n.words === "string" ? { count: n.count, words: n.words } : undefined;
-  return { tafs: order(tafs), headline, needsYou, settingUp: readSettingUp(answer.setting_up) };
+  const labelsAll = typeof answer.labels_words?.all === "string" && answer.labels_words.all.trim() ? answer.labels_words.all.trim() : undefined;
+  return { tafs: order(tafs), headline, needsYou, settingUp: readSettingUp(answer.setting_up), labels: readLabels(answer.labels), labelsAll };
 }
 
 /**
