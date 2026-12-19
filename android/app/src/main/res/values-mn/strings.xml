@@ -3418,6 +3418,7 @@
     <string name="voice_call_no_plan">Дуут дуудлага багцтай хамт ирдэг. taf-уудтайгаа ярихын тулд нэгийг сонгоно уу.</string>
     <string name="voice_call_note_label">Дуу хоолойн тэмдэглэл · таны taf руу илгээгдэхгүй</string>
     <string name="voice_call_only_output">Одоогоор зөвхөн %1$s байна. Энд сонгохын тулд чихэвч эсвэл AirPods холбоно уу.</string>
+    <string name="voice_call_only_output_headphones">Одоогоор зөвхөн %1$s байна. Энд сонгохын тулд чихэвч холбоно уу.</string>
     <string name="voice_call_output_phone">Утас</string>
     <string name="voice_call_output_speaker">Чанга яригч</string>
     <string name="voice_call_speaking">Ярьж байна…</string>

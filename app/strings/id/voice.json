@@ -32,6 +32,7 @@
   "voice.call.no_plan": "Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.",
   "voice.call.note_label": "Catatan dari suara · tidak dikirim ke taf Anda",
   "voice.call.only_output": "Untuk saat ini hanya ada {output}. Hubungkan headphone atau AirPods untuk memilihnya di sini.",
+  "voice.call.only_output_headphones": "Untuk saat ini hanya ada {output}. Hubungkan headphone untuk memilihnya di sini.",
   "voice.call.output_phone": "Ponsel",
   "voice.call.output_speaker": "Speaker",
   "voice.call.speaking": "Berbicara…",

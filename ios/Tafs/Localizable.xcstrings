@@ -855989,6 +855989,269 @@
         }
       }
     },
+    "voice.call.only_output_headphones": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ هو الخيار الوحيد حاليًا. وصِّل سماعات رأس لاختيارها هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hələlik yalnız %1$@ var. Onları burada seçmək üçün qulaqlıq qoşun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Засега е налично само %1$@. Свържете слушалки, за да ги изберете тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন শুধু %1$@ আছে। এখানে বেছে নিতে হেডফোন সংযুক্ত করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De moment només hi ha %1$@. Connecta uns auriculars per triar-los aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím je k dispozici jen %1$@. Připojte sluchátka a vyberte je zde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist im Moment die einzige Option. Verbinde Kopfhörer, um sie hier auszuwählen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is the only one for now. Connect headphones to choose them here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ es la única opción por ahora. Conecta auriculares para elegirlos aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ on praegu ainus valik. Ühenda kõrvaklapid, et need siin valida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est la seule option pour l'instant. Connectez un casque pour le choisir ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כרגע יש רק %1$@. אפשר לחבר אוזניות כדי לבחור בהן כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी सिर्फ़ %1$@ है। यहाँ चुनने के लिए हेडफ़ोन कनेक्ट करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zasad je dostupno samo %1$@. Povežite slušalice da biste ih odabrali ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egyelőre csak ez érhető el: %1$@. Csatlakoztass fejhallgatót, hogy itt kiválaszthasd."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Առայժմ միայն %1$@-ն է։ Միացրեք ականջակալներ՝ դրանք այստեղ ընտրելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk saat ini hanya ada %1$@. Hubungkan headphone untuk memilihnya di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è l'unica opzione per ora. Collega delle cuffie per sceglierle qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は%1$@のみです。ヘッドフォンを接続すると、ここで選べます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერჯერობით მხოლოდ %1$@ არის. ყურსასმენების ასარჩევად დააკავშირეთ ისინი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សម្រាប់ពេលនេះ មានតែ %1$@ ប៉ុណ្ណោះ។ ភ្ជាប់កាស ដើម្បីជ្រើសរើសវានៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 %1$@만 사용할 수 있습니다. 헤드폰을 연결하면 여기서 선택할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕອນນີ້ມີແຕ່ %1$@ ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kol kas yra tik %1$@. Prijunkite ausines, kad galėtumėte jas pasirinkti čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagaidām ir tikai %1$@. Pievieno austiņas, lai tās izvēlētos šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Засега има само %1$@. Поврзи слушалки за да ги избереш тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одоогоор зөвхөн %1$@ байна. Энд сонгохын тулд чихэвч холбоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अहिलेलाई %1$@ मात्र छ। यहाँ छान्न हेडफोन जोड्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is voorlopig de enige optie. Verbind een koptelefoon om die hier te kiezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ to na razie jedyna opcja. Podłącz słuchawki, aby wybrać je tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ é a única opção por agora. Ligue auscultadores para os escolher aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ é a única opção por enquanto. Conecte fones de ouvido para escolhê-los aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deocamdată este disponibil doar %1$@. Conectați căști pentru a le alege aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ je k dispozícii len %1$@. Pripojte slúchadlá a vyberte ich tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za zdaj je na voljo samo %1$@. Povežite slušalke, da jih izberete tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për momentin ka vetëm %1$@. Lidhni kufje për t'i zgjedhur këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zasad je dostupno samo %1$@. Povežite slušalice da biste ih izabrali ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอนนี้มีเพียง %1$@ เชื่อมต่อหูฟังเพื่อเลือกที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häzirlikçe diňe %1$@ bar. Olary şu ýerde saýlamak üçin nauşnik birikdiriň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdilik yalnızca %1$@ var. Burada seçmek için kulaklık bağlayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابھی صرف %1$@ ہے۔ یہاں منتخب کرنے کے لیے ہیڈ فونز جوڑیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chỉ có %1$@. Hãy kết nối tai nghe để chọn chúng ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前只有 %1$@。連接耳機後即可在這裡選擇。"
+          }
+        }
+      }
+    },
     "voice.call.output_phone": {
       "extractionState": "manual",
       "localizations": {

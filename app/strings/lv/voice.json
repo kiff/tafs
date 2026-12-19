@@ -36,6 +36,7 @@
   "voice.call.no_plan": "Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.",
   "voice.call.note_label": "Balss piezīme · netiek sūtīta tavam taf",
   "voice.call.only_output": "Pagaidām ir tikai {output}. Pievieno austiņas vai AirPods, lai tās izvēlētos šeit.",
+  "voice.call.only_output_headphones": "Pagaidām ir tikai {output}. Pievieno austiņas, lai tās izvēlētos šeit.",
   "voice.call.output_phone": "Tālrunis",
   "voice.call.output_speaker": "Skaļrunis",
   "voice.call.speaking": "Runā…",

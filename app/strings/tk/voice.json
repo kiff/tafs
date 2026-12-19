@@ -34,6 +34,7 @@
   "voice.call.no_plan": "Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.",
   "voice.call.note_label": "Sesiň belligi · taf-yňyza iberilmeýär",
   "voice.call.only_output": "Häzirlikçe diňe {output} bar. Olary şu ýerde saýlamak üçin nauşnik ýa-da AirPods birikdiriň.",
+  "voice.call.only_output_headphones": "Häzirlikçe diňe {output} bar. Olary şu ýerde saýlamak üçin nauşnik birikdiriň.",
   "voice.call.output_phone": "Telefon",
   "voice.call.output_speaker": "Dinamik",
   "voice.call.speaking": "Gürleýär…",

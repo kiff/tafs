@@ -3418,6 +3418,7 @@
     <string name="voice_call_no_plan">Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.</string>
     <string name="voice_call_note_label">Sesiň belligi · taf-yňyza iberilmeýär</string>
     <string name="voice_call_only_output">Häzirlikçe diňe %1$s bar. Olary şu ýerde saýlamak üçin nauşnik ýa-da AirPods birikdiriň.</string>
+    <string name="voice_call_only_output_headphones">Häzirlikçe diňe %1$s bar. Olary şu ýerde saýlamak üçin nauşnik birikdiriň.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Dinamik</string>
     <string name="voice_call_speaking">Gürleýär…</string>

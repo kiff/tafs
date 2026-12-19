@@ -26,4 +26,11 @@ class EdgeToEdgeSourceTest {
     val v35 = File(main, "res/values-v35/themes.xml").readText()
     assertTrue(!v35.contains("statusBarColor") && !v35.contains("navigationBarColor"))
   }
+
+  // Drawn edge to edge, a control in the status bar's band can't be tapped: the status bar takes the touch. The folded list's
+  // handle, the only way back to the list by touch on a wide screen, sits below it (found on a tablet emulator, 19 Dec).
+  @Test fun theFoldedListsHandleSitsBelowTheStatusBar() {
+    val handle = File(main, "kotlin/bot/tafs/app/MainActivity.kt").readText().substringAfter("private fun FoldHandle(").substringBefore("\n}\n")
+    assertTrue(handle.contains("Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp)"))
+  }
 }
