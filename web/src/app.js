@@ -10,6 +10,8 @@ const read_ = read;
 import { cloudGet, cloudSend, escaped, refusalWords } from "./cloud.js";
 import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
 import { readTrial } from "./trial.js";
+import { TYPING_PAUSE, merged, pageIsEmpty, readRecordPage, recordPath, shown } from "./record.js";
+import { recordView } from "./ui/record.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -188,7 +190,7 @@ const haltSheetActions = (taf, redraw, back) => ({
 });
 const sideActions = {
   overview: () => showHome(),
-  screen: { needsYou: () => showNeedsYou(), connectApps: () => showApps() },
+  screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), connectApps: () => showApps() },
   taf: (t) => showChat({ id: t.id, name: t.name }),
   // + New, as the iPad's `startNewTaf`: a new conversation in Coach (the gallery, where tafs cloud sends it, comes with it).
   newTaf: () => showChat(null, { fresh: true }),
@@ -543,6 +545,101 @@ async function showApps() {
     else note = r.status === 0 ? w("error.offline") : w("error.cloud_answered", { status: r.status });
     redraw();
   };
+  load();
+}
+
+/**
+ * The Record (docs/web.md, "The Record"), as the Mac's `RecordModel`: the list from its first page, the next page once its
+ * end comes into view, and a search once the person pauses typing (or presses Enter), shown in the list's place. A slower,
+ * older answer is dropped; a cursor tafs cloud refuses (409, a call made since) starts again from the top.
+ */
+async function showRecord() {
+  stopChat();
+  choose("record");
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  const m = { state: "loading", groups: [], filter: "all", taf: undefined, openReads: new Set(), search: "", hint: "", found: undefined };
+  let left = false, asked = 0, typing, observer;
+  stopChat = () => { left = true; clearTimeout(typing); observer?.disconnect(); };
+  const why = (r) => (r.status === 200 ? w("error.ours") : r.status ? refusalWords(r.status, r.data, w) : w("error.offline"));
+  const read = async (q, cursor) => {
+    const r = await cloudGet({ ...ctx, path: recordPath(q, cursor) }).catch(() => ({ status: 0 }));
+    if (r.status === 401 && (await watch.read(401, session.token))) return { gone: true };
+    const page = r.status === 200 ? readRecordPage(r.data) : undefined;
+    return page ? { page } : { status: r.status, why: why(r) };
+  };
+  const redraw = () => {
+    if (left) return;
+    // Typing goes on through a redraw: the box keeps its focus and its caret.
+    const box = document.activeElement?.id === "record-search" ? document.activeElement : null;
+    const caret = box ? [box.selectionStart, box.selectionEnd] : null;
+    const tafs = (side.home?.tafs ?? []).filter((t) => t.id);
+    draw(recordView({ w, m, tafs, lang, timeZone, now: new Date(), on }));
+    if (caret) { const again = document.getElementById("record-search"); again?.focus(); again?.setSelectionRange(...caret); }
+    observer?.disconnect();
+    const end = document.getElementById("record-continue");
+    if (end && !m.found) { observer = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) more(); }); observer.observe(end); }
+  };
+  const shownPage = (page) => {
+    if (page.hint) m.hint = page.hint;
+    m.noneWords = pageIsEmpty(page) && !m.groups.length ? page.noneWords : undefined;
+    m.endWords = page.nextCursor ? undefined : page.endWords;
+    m.cursor = page.nextCursor;
+    m.state = "loaded";
+  };
+  const load = async () => {
+    const mine = ++asked;
+    const r = await read("");
+    if (left || r.gone || mine !== asked) return;
+    if (r.page) { m.groups = shown(r.page); shownPage(r.page); } else { m.state = "unread"; m.why = r.why; }
+    redraw();
+  };
+  let continuing = false;
+  const more = async () => {
+    if (!m.cursor || continuing) return;
+    continuing = true;
+    const mine = asked;
+    const r = await read("", m.cursor);
+    continuing = false;
+    if (left || r.gone || mine !== asked) return;
+    if (r.status === 409) return load();
+    if (r.page) { m.groups = merged(m.groups, r.page); shownPage(r.page); } else { m.state = "unread"; m.why = r.why; }
+    redraw();
+  };
+  // A search, as the Mac's `find`: its words are the search's as soon as it starts; More reads its next page.
+  const find = async (words, again = false) => {
+    const q = words.trim();
+    if (!q) { m.found = undefined; return redraw(); }
+    const current = m.found?.q === q ? m.found : undefined;
+    if (again && (!current || current.loading || !current.pages.at(-1)?.nextCursor)) return;
+    const started = again ? current : { q, pages: [] };
+    m.found = { ...started, loading: true, error: undefined };
+    redraw();
+    const r = await read(q, again ? current.pages.at(-1).nextCursor : undefined);
+    if (left || r.gone || m.found?.q !== q) return;
+    if (again && r.status === 409) return find(q);
+    m.found = r.page ? { q, pages: [...(again ? m.found.pages : []), r.page], loading: false } : { ...m.found, loading: false, error: r.why };
+    if (r.page?.hint.trim()) m.hint = r.page.hint;
+    redraw();
+  };
+  const on = {
+    // The box as the person types, as the iPad's `recordQueryTyped`: searched once they pause; an emptied box shows the
+    // list again at once.
+    typed: (value) => {
+      m.search = value;
+      clearTimeout(typing);
+      const q = value.trim();
+      if (!q) { if (m.found) { m.found = undefined; redraw(); } return; }
+      typing = setTimeout(() => { if (m.found?.q !== q) find(q); }, TYPING_PAUSE);
+    },
+    submitted: () => { clearTimeout(typing); find(m.search); },
+    taf: (id) => { m.taf = id; redraw(); },
+    filter: (id) => { m.filter = id; redraw(); },
+    reads: (day) => { if (m.openReads.has(day)) m.openReads.delete(day); else m.openReads.add(day); redraw(); },
+    retry: () => { m.state = "loading"; redraw(); load(); },
+    more: () => find(m.found?.q ?? "", true),
+  };
+  redraw();
   load();
 }
 

@@ -390,3 +390,10 @@ test("an open trial's own chat is read and written as a taf's is: words only, to
   assert.deepEqual(calls.at(-1), ["POST", "/v1/tafs/taf%20a/trial/messages", { text: "Again" }]);
   await assert.rejects(c.sendToTrial("taf a", "   "), /nothing to send/);
 });
+
+test("an id that would move the path is refused before any request", async () => {
+  const { pathPart } = await import("../src/path.js");
+  for (const bad of ["", ".", "..", undefined, 7, null]) assert.throws(() => pathPart(bad), RangeError);
+  assert.equal(pathPart("a/b c"), "a%2Fb%20c");
+  assert.equal(pathPart("..."), "...");
+});

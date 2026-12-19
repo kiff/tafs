@@ -1863,6 +1863,9 @@ computer's passkey, which this Chrome has neither of.
   extension routes). It's read on each event: the panel shown, a taf picked, a send, a step seen in a run. Then every 4 s
   while the taf works or for a minute after a send, otherwise backing off from 60 s to 5 minutes, jittered (`idleDelay`),
   and never while the panel is hidden. Coach is read only while it's shown.
+- **Every id in a path goes through `pathPart`** (`chrome/src/path.js`): "", "." and ".." would move the path once a server
+  normalises it (an escaped `%2E%2E` normalises too), so they are refused before any request, as is anything that isn't a
+  string. The web's `escaped` builds on it.
 - **An open trial's own chat** (`Coach.trialThread`, `Coach.sendToTrial`: `GET /v1/tafs/{id}/trial/conversation`,
   `POST …/trial/messages {text}`, words only) is read and written as a taf's chat is. tafs on the web uses them for a taf
   with a trial open (docs/web.md, "A taf's page"); the panel doesn't draw trials.

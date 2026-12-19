@@ -1,0 +1,172 @@
+// The Record (docs/web.md, "The Record"; the Mac's docs/record.md and Record.swift): every call the person's tafs made,
+// newest first, found by what it's about, its action or its amount. tafs cloud finds and words; the web sends what's
+// typed and draws the answer as sent.
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const isStr = (v) => typeof v === "string";
+const filled = (v) => (isStr(v) && v.trim() ? v : undefined);
+
+/** The longest search tafs cloud takes. */
+export const LONGEST_SEARCH = 100;
+
+/** How long the Record waits after the last key before it searches what's typed, as the iPad's `recordTypingPause`. */
+export const TYPING_PAUSE = 400;
+
+/** tafs cloud's next step for a call that wasn't done (`{kind, words}`); one without either isn't one. */
+function readNext(n) {
+  return isObj(n) && filled(n.kind) && filled(n.words) ? { kind: n.kind, words: n.words } : undefined;
+}
+
+/**
+ * One call in the Record, as the Mac's `Record.Entry`: its id, when, kind, title, detail, time and taf are needed (a taf
+ * without a name reads as ""); its amount and what it's about are tafs cloud's words when sent; KIFF's `call` says
+ * whether it was a read of data. Undefined when it doesn't read.
+ */
+export function readRecordEntry(e) {
+  if (!isObj(e) || !isStr(e.id) || !isStr(e.at) || Number.isNaN(Date.parse(e.at)) || !isStr(e.kind)) return undefined;
+  if (!isStr(e.title) || !isStr(e.detail) || !isStr(e.time) || !isObj(e.taf) || !isStr(e.taf.id)) return undefined;
+  const call = isObj(e.call) ? e.call : {};
+  return {
+    id: e.id, at: e.at, kind: e.kind, title: e.title, detail: e.detail, time: e.time,
+    taf: { id: e.taf.id, name: isStr(e.taf.name) ? e.taf.name : "" },
+    amountText: filled(e.amount_text), about: filled(e.about),
+    readOnly: call.read_only === true,
+    next: readNext(e.next),
+  };
+}
+
+/** A list that must read whole: absent is empty; anything else that isn't a list, or holds one that doesn't read, is none. */
+function whole(list, read) {
+  if (list === undefined || list === null) return [];
+  if (!Array.isArray(list)) return undefined;
+  const out = list.map(read);
+  return out.some((x) => !x) ? undefined : out;
+}
+
+/** A group of calls as tafs cloud sends it: its id, its title ("" without one) and its calls, every one of which must read. */
+function readGroup(g) {
+  if (!isObj(g) || !isStr(g.id)) return undefined;
+  const entries = whole(g.entries, readRecordEntry);
+  return entries && { id: g.id, title: isStr(g.title) ? g.title : "", entries };
+}
+
+/**
+ * A page of the Record or of a search (`GET /v1/record`), as the Mac's `Record.Page`: its calls (every one must read,
+ * else the page doesn't), tafs cloud's groups, its hint for the search box, its next page, its end and its words for
+ * nothing found. Undefined when it doesn't read: never an empty Record.
+ */
+export function readRecordPage(a) {
+  if (!isObj(a) || !Array.isArray(a.entries)) return undefined;
+  const entries = whole(a.entries, readRecordEntry);
+  const groups = whole(a.groups, readGroup);
+  if (!entries || !groups) return undefined;
+  return {
+    hint: isStr(a.hint) ? a.hint : "", entries, groups,
+    nextCursor: isStr(a.next_cursor) ? a.next_cursor : undefined,
+    endWords: isStr(a.end_words) ? a.end_words : undefined,
+    noneWords: isStr(a.none_words) ? a.none_words : undefined,
+  };
+}
+
+/** tafs cloud's groups, or every call as one group when it sent none. */
+export const shown = (page) => (!page.groups.length && page.entries.length ? [{ id: "all", title: "", entries: page.entries }] : page.groups);
+
+/** A page with no call in it. */
+export const pageIsEmpty = (page) => !page.entries.length && page.groups.every((g) => !g.entries.length);
+
+/** The next page of the list added under what is shown: a group already shown takes its calls at its end. */
+export function merged(groups, page) {
+  const out = [...groups];
+  for (const group of shown(page)) {
+    const at = out.findIndex((g) => g.id === group.id);
+    if (at >= 0) out[at] = { id: group.id, title: group.title, entries: [...out[at].entries, ...group.entries] };
+    else out.push(group);
+  }
+  return out;
+}
+
+/** The groups with only one taf's calls, by its id at tafs cloud; none keeps every taf's. A group left with none is left out. */
+export function only(taf, groups) {
+  if (!taf) return groups;
+  return groups.map((g) => ({ ...g, entries: g.entries.filter((e) => e.taf.id === taf) })).filter((g) => g.entries.length);
+}
+
+/** The Record's filters, the iPad's: All, Money moved, Stopped and Waiting, each keeping calls of some kinds. */
+export const FILTERS = Object.freeze([
+  { id: "all", key: "record.filter.all" },
+  { id: "money_moved", key: "record.filter.money_moved" },
+  { id: "stopped", key: "record.filter.stopped" },
+  { id: "waiting", key: "record.filter.waiting" },
+]);
+
+export function keeps(filter, e) {
+  switch (filter) {
+    case "money_moved": return e.amountText !== undefined && ["done", "approved"].includes(e.kind);
+    case "stopped": return ["refused", "not_done", "revoked"].includes(e.kind);
+    case "waiting": return ["held", "sending", "unknown"].includes(e.kind);
+    default: return true;
+  }
+}
+
+/** The groups with only the calls the filter keeps; a group left with none is left out. */
+export function keeping(filter, groups) {
+  if (filter === "all") return groups;
+  return groups.map((g) => ({ ...g, entries: g.entries.filter((e) => keeps(filter, e)) })).filter((g) => g.entries.length);
+}
+
+/** A call's dot, in the iPad's kind colours: done, approved and started green; refused, revoked and not done red. */
+export function tone(kind) {
+  if (["done", "approved", "started"].includes(kind)) return "ok";
+  if (["refused", "revoked", "not_done"].includes(kind)) return "no";
+  if (kind === "in_tafs") return "dim";
+  return "amber";
+}
+
+/** Whether a line opens its sheet, as the iPad's `RecordRow`: every line but one done in tafs, which isn't a call. */
+export const opensSheet = (e) => e.kind !== "in_tafs";
+
+/** The calendar day of a moment in a time zone, as YYYY-MM-DD. */
+export function dayOf(iso, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(iso));
+  const v = (t) => parts.find((p) => p.type === t)?.value;
+  return `${v("year")}-${v("month")}-${v("day")}`;
+}
+
+/**
+ * The calls by day, newest first, as the Mac's `Record.days`: every call shown, whichever group tafs cloud sent it in,
+ * under the day it was made in the account's zone. With `foldingReads` (under All only), a day's reads go apart, in
+ * `reads`.
+ */
+export function days(groups, { timeZone, foldingReads = false }) {
+  const out = [];
+  for (const e of groups.flatMap((g) => g.entries).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))) {
+    const day = dayOf(e.at, timeZone);
+    if (out.at(-1)?.day !== day) out.push({ day, entries: [], reads: [] });
+    (foldingReads && e.readOnly ? out.at(-1).reads : out.at(-1).entries).push(e);
+  }
+  return out;
+}
+
+/** A day's title, as the Mac's `AccountTime.dayTitle`: "Today · Nov 15", "Yesterday · Nov 14", else "Friday · Nov 13". */
+export function dayTitle(day, { now = new Date(), timeZone, lang, w }) {
+  const at = new Date(`${day}T12:00:00Z`);
+  const date = new Intl.DateTimeFormat(lang, { month: "short", day: "numeric", timeZone: "UTC" }).format(at);
+  const today = dayOf(now.toISOString(), timeZone);
+  const yesterday = new Date(Date.parse(`${today}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  if (day === today) return w("calendar.today_date", { date });
+  if (day === yesterday) return w("calendar.yesterday_date", { date });
+  return `${new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(at)} · ${date}`;
+}
+
+/** A day's heading, as the Mac's `Record.dayHeading`: its title, then what it spent, in capitals. */
+export const dayHeading = (title, spent, lang) => [title, spent].filter(Boolean).join(" · ").toLocaleUpperCase(lang);
+
+/** The Record's path: what's searched, cut at what tafs cloud takes, and the cursor of the same search. */
+export function recordPath(q = "", cursor) {
+  // tafs cloud counts UTF-16 units; a pair is never cut in two.
+  let cut = String(q).slice(0, LONGEST_SEARCH);
+  if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
+  const p = new URLSearchParams({ q: cut });
+  if (cursor) p.set("cursor", cursor);
+  return `/v1/record?${p}`;
+}

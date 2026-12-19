@@ -269,6 +269,35 @@ the sidebar's Halt all.
   with the whole account says nothing more.
 - **Not yet:** the Mac's drawing for every taf halted (the web carries no boards yet).
 
+## The Record (`web/src/record.js`, `web/src/ui/record.js`)
+
+The Mac's `Record` and `RecordView`, from the iPad's: every call the person's tafs made, newest first, opened from the
+sidebar's Record row.
+
+- **Read:** `GET /v1/record?q=` (`recordPath`), then `cursor=` for the next page. A page reads whole or not at all: each
+  call needs its id, `at`, kind, title, detail, time and taf (a taf with no name reads as ""), and one that doesn't read
+  makes the page unreadable, never an empty Record. A group's title and calls may be missing. With no groups, every call
+  is one group. tafs cloud's `hint` goes in the search box (`record.search_hint` until it's read).
+- **The list:** "All tafs" and a chip for each listed taf, then All, Money moved, Stopped and Waiting, which keep the
+  iPad's kinds (Money moved: an amount, done or approved; Stopped: refused, not done or revoked; Waiting: held, sending
+  or unknown). Every call kept goes under the day it was made in the browser's zone, newest first, whichever group it
+  came in, titled "TODAY · DEC 19", "YESTERDAY · DEC 18" or "WEDNESDAY · DEC 16" (`calendar.today_date`,
+  `calendar.yesterday_date`). Under All, a day's reads of data (KIFF's `call.read_only`) fold into one line
+  (`record.reads`, Show and Hide), drawn after the day's other calls once shown. A call's line: its kind's dot (done,
+  approved and started green; refused, revoked and not done red; done in tafs dim; the rest amber), its taf's colour,
+  "Taf · what it did · amount", its time, then tafs cloud's words for it.
+- **More:** the next page loads once the list's end comes into view; a group already shown takes its calls at its end.
+  A cursor tafs cloud refuses (409, a call made since) reads the list again from the top. With no next page, the end's
+  words (`end_words`); with no call, `none_words`, else `common.nothing_yet`. A list that can't be read says so
+  (`home.couldnt_load_from_kiff`, why) with Try again.
+- **Search:** what's typed is searched once typing pauses for 400 ms, or at once on Enter: a word typed letter by letter
+  is one search. It's trimmed and cut at 100 UTF-16 units, never inside a pair. While a search is shown it stands in for
+  the list, each page's groups as tafs cloud sent them, never narrowed by the chips, with More for its next page, its
+  end, and tafs cloud's words when nothing matched. A slower, older answer is dropped. An emptied box shows the list
+  again at once, with nothing read. The box keeps its focus and caret through every redraw.
+- **Not yet:** a case's sheet, a call's receipt sheet and its second line (who decided, the result, what it acted on,
+  no longer waiting), a day's spent sum, and Export receipts.
+
 ## Chats
 
 A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place
@@ -614,8 +643,10 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   its fallbacks, KIFF's lines grouped, how it's counted, pending, the wallet's order and shade, who it's shared with); a
   halt (`halt.test.js`: its path, its read and a state that doesn't read, Halt all's sheet whole or none, the headline
   and what halting does, where Halt all shows, why a halt wasn't taken, the follow); a trial (`trial.test.js`: its read,
-  none and one that doesn't read, one with no Card of its own, the guide); an id that is a step up refused
-  (`small.test.js`); the jobs (the contract with the iPad's jobs, the strict
+  none and one that doesn't read, one with no Card of its own, the guide); the Record (`record.test.js`: a page whole or
+  not at all, what may be missing, groups shown and joined, the filters and the taf chip, days in the zone with reads
+  apart, the day's title, the search cut and its cursor); an id that is a step up refused, in the web and in Chrome's
+  Coach (`small.test.js`, `chrome/test/coach.test.js`); the jobs (the contract with the iPad's jobs, the strict
   read, the category picked, who may use Coach).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
@@ -634,7 +665,11 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   Halt all in the sidebar with its ⓘ in tafs cloud's words and its row in red; a halt not taken in tafs cloud's words;
   no Halt all for someone who doesn't manage the Cards); an open trial (`trial.e2e.test.js`: its bar over its own
   chat, the guide until its first message, a message to the trial only, neither Go back nor Install, nothing signed, the
-  live chat once it ends, and no bar without one); Coach's chat from its contract;
+  live chat once it ends, and no bar without one); the Record (`record.e2e.test.js`: the sidebar's row, days newest
+  first, a day's reads folded and shown, a call's line, the filters, a chip per listed taf, the end's words; the next
+  page as the end shows and a refused cursor read again from the top; a search once typing pauses with the box keeping
+  its focus, More, Enter, nothing found in tafs cloud's words and the list again; a slower search dropped; a Record
+  that can't be read, then Try again); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it

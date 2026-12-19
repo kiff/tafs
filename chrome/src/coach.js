@@ -4,6 +4,7 @@
 // or a taf works on a page, its first step there is to read it itself, through planque.
 
 import { workOf, reportBody } from "./chatrow.js";
+import { pathPart } from "./path.js";
 
 export const CLOUD = "https://cloud.tafs.kiff.dev";
 
@@ -134,7 +135,7 @@ export class Coach {
   async thread(session = null) {
     const id = await this.coach();
     if (!id) return null;
-    const t = await this.call("GET", "/v1/tafs/" + encodeURIComponent(id) + "/conversation" + (session ? "/" + encodeURIComponent(session) : ""));
+    const t = await this.call("GET", "/v1/tafs/" + pathPart(id) + "/conversation" + (session ? "/" + pathPart(session) : ""));
     return {
       messages: chatMessages(t.messages),
       working: t.working ? t.working.session : null,
@@ -171,7 +172,7 @@ export class Coach {
 
   /** A taf's own chat, as the phone reads it: the same shape as Coach's `thread`. */
   async tafThread(id) {
-    const t = await this.call("GET", "/v1/tafs/" + encodeURIComponent(id) + "/conversation");
+    const t = await this.call("GET", "/v1/tafs/" + pathPart(id) + "/conversation");
     return {
       messages: chatMessages(t.messages),
       working: t.working ? t.working.session : null,
@@ -193,7 +194,7 @@ export class Coach {
    * answers there, under a Card of its own, while the live version keeps working.
    */
   async trialThread(id) {
-    const t = await this.call("GET", "/v1/tafs/" + encodeURIComponent(id) + "/trial/conversation");
+    const t = await this.call("GET", "/v1/tafs/" + pathPart(id) + "/trial/conversation");
     return { messages: chatMessages(t.messages), working: t.working ? t.working.session : null, failed: failedOf(t), waitsOnPhone: waitsOnPhoneOf(t.components) };
   }
 
@@ -201,7 +202,7 @@ export class Coach {
   async sendToTrial(id, words) {
     const text = String(words || "").trim().slice(0, MAX_TEXT);
     if (!text) throw Object.assign(new Error("nothing to send"), { code: "empty" });
-    return this.call("POST", "/v1/tafs/" + encodeURIComponent(id) + "/trial/messages", { text });
+    return this.call("POST", "/v1/tafs/" + pathPart(id) + "/trial/messages", { text });
   }
 
   /**
@@ -213,7 +214,7 @@ export class Coach {
   async steerTaf(id, run, words, clientID) {
     const text = String(words || "").trim().slice(0, MAX_TEXT);
     if (!text || typeof run !== "string" || !run) throw Object.assign(new Error("nothing to write"), { code: "empty" });
-    return this.call("POST", "/v1/tafs/" + encodeURIComponent(id) + "/steer", { run, text, hold: true, client_message_id: clientID });
+    return this.call("POST", "/v1/tafs/" + pathPart(id) + "/steer", { run, text, hold: true, client_message_id: clientID });
   }
 
   /**
@@ -221,7 +222,7 @@ export class Coach {
    * the chat it waits in, as the phones send it: words, never an approval. A card that doesn't wait any more answers 409.
    */
   async answerQuestion(id, card, answer, session) {
-    return this.call("POST", "/v1/tafs/" + encodeURIComponent(id) + "/components/" + encodeURIComponent(card) + "/answer", { answer, session });
+    return this.call("POST", "/v1/tafs/" + pathPart(id) + "/components/" + pathPart(card) + "/answer", { answer, session });
   }
 
   /**
@@ -233,7 +234,7 @@ export class Coach {
     const files = fileIDs(attachments);
     if (!text && !files.length) throw Object.assign(new Error("nothing to send"), { code: "empty" });
     const body = { text, client_message_id: clientID, ...(files.length ? { attachments: files } : {}) };
-    return this.postWithPage("/v1/tafs/" + encodeURIComponent(id) + "/messages", body, text, page);
+    return this.postWithPage("/v1/tafs/" + pathPart(id) + "/messages", body, text, page);
   }
 
   /**
@@ -263,7 +264,7 @@ export class Coach {
     const taf = id || (await this.coach());
     if (!taf) throw Object.assign(new Error("Coach isn't started"), { code: "no_coach" });
     const body = { media_type: String(file.media_type || ""), name: String(file.name || "").slice(0, 200), size: Number(file.size), sha256: String(file.sha256 || "") };
-    return this.call("POST", "/v1/tafs/" + encodeURIComponent(taf) + "/attachments", body);
+    return this.call("POST", "/v1/tafs/" + pathPart(taf) + "/attachments", body);
   }
 
   /**
@@ -273,7 +274,7 @@ export class Coach {
   async chats() {
     const id = await this.coach();
     if (!id) return [];
-    const r = await this.call("GET", "/v1/tafs/" + encodeURIComponent(id) + "/chats");
+    const r = await this.call("GET", "/v1/tafs/" + pathPart(id) + "/chats");
     return (r.chats || [])
       .filter((c) => c && typeof c.session === "string" && c.session && !c.set_aside)
       .map((c) => ({ session: c.session, title: typeof c.title === "string" ? c.title : "", updated: c.updated }));
@@ -283,7 +284,7 @@ export class Coach {
   async archivedChats() {
     const id = await this.coach();
     if (!id) return [];
-    const r = await this.call("GET", "/v1/tafs/" + encodeURIComponent(id) + "/chats/archived");
+    const r = await this.call("GET", "/v1/tafs/" + pathPart(id) + "/chats/archived");
     return (r.chats || [])
       .filter((c) => c && typeof c.session === "string" && c.session)
       .map((c) => ({ session: c.session, title: typeof c.title === "string" ? c.title : "", updated: c.updated }));
@@ -298,7 +299,7 @@ export class Coach {
     const id = await this.coach();
     if (!id) throw Object.assign(new Error("Coach isn't started"), { code: "no_coach" });
     if (typeof session !== "string" || !session) throw Object.assign(new Error("no such chat"), { code: "bad_chat" });
-    return this.call("POST", "/v1/tafs/" + encodeURIComponent(id) + "/chats/" + encodeURIComponent(session) + "/" + (archived ? "archive" : "unarchive"));
+    return this.call("POST", "/v1/tafs/" + pathPart(id) + "/chats/" + pathPart(session) + "/" + (archived ? "archive" : "unarchive"));
   }
 
   /**
@@ -312,7 +313,7 @@ export class Coach {
     if (!body || typeof message !== "string" || !message) throw Object.assign(new Error("not a report tafs cloud takes"), { code: "bad_report" });
     const taf = id || (await this.coach());
     if (!taf) throw Object.assign(new Error("Coach isn't started"), { code: "no_coach" });
-    const { report } = await this.call("POST", "/v1/tafs/" + encodeURIComponent(taf) + "/messages/" + encodeURIComponent(message) + "/report", body);
+    const { report } = await this.call("POST", "/v1/tafs/" + pathPart(taf) + "/messages/" + pathPart(message) + "/report", body);
     return report || {};
   }
 
@@ -369,7 +370,7 @@ export class Coach {
     if (newChat) body.new_chat = true;
     else if (session) body.session = session;
     // The page in front, read on this send (aside.js): a page goes only with words (tafs cloud's rule), files alone without it.
-    return this.postWithPage("/v1/tafs/" + encodeURIComponent(id) + "/messages", body, text, page);
+    return this.postWithPage("/v1/tafs/" + pathPart(id) + "/messages", body, text, page);
   }
 }
 

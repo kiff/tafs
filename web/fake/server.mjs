@@ -71,6 +71,10 @@ export function fakeState() {
     trial: null, trialMessages: [],
     // KIFF's capabilities for the session (`/v1/me`), none sent unless a test sets them.
     meCapabilities: undefined,
+    // The Record (`GET /v1/record`), as tafs cloud answers it: `record` holds every call, newest first; a page is
+    // `recordPage` calls; `recordFail` answers each read with that status; `recordChanged` refuses the next cursor (409);
+    // `recordSlowFor` answers that search late, after a newer one.
+    record: defaultRecord(), recordPage: 20, recordFail: undefined, recordChanged: false, recordSlowFor: undefined,
     haltSheet: { title: "Halt all", sections: [{ heading: "What it does", text: "Every taf stops at once." }, { heading: "What waits", text: "Mail that comes in is kept." }] } };
 }
 
@@ -454,6 +458,28 @@ export function handler(state) {
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
     }
+    // The Record, tafs cloud's shape: the calls found, the same calls by day, a cursor, the end's words, nothing found's.
+    if (p === "/fake/cloud/v1/record" && req.method === "GET") {
+      const q = (url.searchParams.get("q") ?? "").trim(), cursor = url.searchParams.get("cursor");
+      state.sent.push({ route: "record", query: Object.fromEntries(url.searchParams) });
+      if (state.recordFail) return json(res, state.recordFail, { error: "unavailable" });
+      if (q.length > 100) return json(res, 400, { error: "a search is at most 100 characters" });
+      if (cursor && state.recordChanged) { state.recordChanged = false; return json(res, 409, { error: "The Record changed; search again to see the newest", code: "record_changed" }); }
+      if (state.recordSlowFor && q === state.recordSlowFor) await new Promise((r) => setTimeout(r, 800));
+      const found = state.record.filter((e) => !q || [e.title, e.detail, e.about, e.amount_text].some((x) => typeof x === "string" && x.toLowerCase().includes(q.toLowerCase())));
+      const from = cursor ? Number(cursor.slice(4)) : 0;
+      const entries = found.slice(from, from + state.recordPage), more = from + state.recordPage < found.length;
+      const groups = [];
+      for (const e of entries) {
+        const day = e.at.slice(0, 10);
+        let g = groups.find((x) => x.id === day);
+        if (!g) groups.push((g = { id: day, title: day, entries: [] }));
+        g.entries.push(e);
+      }
+      return json(res, 200, { q, hint: "Search by order, invoice, amount or action", entries, groups,
+        ...(more ? { next_cursor: `cur_${from + state.recordPage}` } : { end_words: "That's everything." }),
+        ...(!entries.length && !more && q ? { none_words: `Nothing matches “${q}”.` } : {}) });
+    }
     // A taf's open trial and its own chat. Starting one, Install and Go back aren't the web's: the fake answers none.
     const tr = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/trial(?:\/(conversation|messages))?$/.exec(p);
     if (tr) {
@@ -582,4 +608,19 @@ export function serve(port = 0, state = fakeState()) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve(Number(process.env.PORT ?? 8787));
   console.log(`tafs on the web, against the fake: ${url}/web/?fake`);
+}
+
+/** The Record's calls for the fake: today a payment done, two reads and a held call; yesterday a refusal; before, a call
+ * done in tafs. Each is tafs cloud's `RecordEntry`. */
+function defaultRecord(now = Date.now()) {
+  const at = (hoursAgo) => new Date(now - hoursAgo * 3600_000).toISOString();
+  const taf = { id: "taf-aaaa0000000000000000", name: "Rae" }, other = { id: "taf-bbbb0000000000000000", name: "Bo" };
+  return [
+    { id: "r1", at: at(0.1), kind: "done", title: "Paid invoice 1042", detail: "Within its Card · done", time: "09:12", amount_text: "€150.00", about: "Invoice 1042", taf, call: { read_only: false } },
+    { id: "r2", at: at(0.2), kind: "done", title: "Read the orders", detail: "Within its Card · done", time: "09:10", taf, call: { read_only: true } },
+    { id: "r3", at: at(0.3), kind: "done", title: "Read the customers", detail: "Within its Card · done", time: "09:08", taf, call: { read_only: true } },
+    { id: "r4", at: at(0.4), kind: "held", title: "Refund order 1042", detail: "Waiting for you", time: "09:05", amount_text: "€40.00", about: "Order 1042", taf },
+    { id: "r5", at: at(26), kind: "refused", title: "Refund order 977", detail: "Refused by its Card", time: "Yesterday", amount_text: "€900.00", about: "Order 977", taf: other },
+    { id: "r6", at: at(74), kind: "in_tafs", title: "Wrote the weekly summary", detail: "Done in tafs", time: "Mon", taf },
+  ];
 }

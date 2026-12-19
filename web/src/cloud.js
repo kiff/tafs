@@ -2,6 +2,7 @@
 // and time zone, saying which app asks, as tafs-macos `CloudClient` does. tafs cloud counts and words; the web draws.
 
 import { APP } from "./config.js";
+import { pathPart } from "../../chrome/src/path.js";
 
 /**
  * The path for an id, escaped as every app escapes it: what a path allows stays as it is, `/` and the rest are escaped. An
@@ -9,8 +10,7 @@ import { APP } from "./config.js";
  * would go to `/v1/halt`, every taf's.
  */
 export function escaped(id) {
-  if (id === "" || id === "." || id === ".." || typeof id !== "string") throw new RangeError("not an id");
-  return encodeURIComponent(id).replace(/%40/g, "@");
+  return pathPart(id).replace(/%40/g, "@");
 }
 
 /** A refusal's words, as every app says it: tafs cloud's `words`, else its `error`, else the app's line with the status. */
