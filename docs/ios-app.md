@@ -567,7 +567,7 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   owner knows a second approval follows, as on Android. With `card: true`, or no
   mark from an older tafs cloud, the card draws the Card as before. The mark comes on Setup's thread read with this
   phone's signed read of its connections (`Planque-Device-Signature`) and the steps it signs
-  (`?can=tools_and_cards,key_and_cards,signs`, `AppModel.stepsSignedHere`); without the proof, the cards come unmarked.
+  (`?can=tools_and_cards,key_and_cards,built_cards,signs`, `AppModel.stepsSignedHere`); without the proof, the cards come unmarked.
   `signs` says this phone draws the mark, on the read and on Approve: only then is a held sign-in's first tools asked
   with their Card in one fingerprint; a phone without it keeps two steps.
   At Approve, the step tafs cloud asks must sign the Card as the mark said (`AppModel.stepMatchesMark`): a Card drawn
@@ -643,6 +643,30 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     any approval.
   - It reports what came of both, and tafs cloud answers "approved" only when the tools are in and the Card is
     issued. Tools in with a Card that didn't follow leave the card asking for the Card alone.
+  **The Cards tafs cloud built from what the owner agreed** (`built_cards`, [secure-connection.md](secure-connection.md);
+  `AppModel.approveBuiltCards`), from Approve on Coach's card for a connected app with the taf's Card drafted:
+  - The phone says it can sign the step (`can: ["built_cards"]`) on the same condition as `tools_and_cards` (`cardDrawn`),
+    and on Setup's thread read, so the card is marked as taking Face ID.
+  - At Approve, a step the phone didn't offer on that tap (`can`) is never signed (`AppModel.stepWasOffered`), for
+    `tools_and_cards` and `key_and_cards` too.
+  - tafs cloud's ask is read from the answer's own bytes (`ApprovalDecision.Ask.Built.read`), strictly: no key beyond the
+    ask's own, `scheme` `kiff.request.v1`, an empty `message`, and a `request` of exactly `{id: "draft", method, path,
+    body}`, `POST /v1/me/agent-drafts` on KIFF's own API (`builtCardsRequest`). tafs cloud's relayed `preview` is never read.
+  - As Android's: the phone writes the body as its own canonical JSON (`JCS.canonical`), asks KIFF itself for its words
+    for exactly those bytes with its own session (`KIFFClient.previewDraft`), and holds them to that preview
+    (`builtCardsCheck`, `SignCheck.draft`): only a draft's keys, the agent of the draft this card shows as the phone read
+    it, at the top and as every Card's `subject` (a Card with none is refused), KIFF's digests, every Card worded, and
+    KIFF's `card_title`. Words missing are said in the "couldn't be read" words; anything else, or a preview that
+    failed, is said on the card as not this card's, and nothing is drawn, signed or reported (as Android: a refusal
+    before anything is signed reports nothing; a failure after the signature is reported `failed`).
+  - What the person reads is KIFF's title and lines from that preview, never Coach's draft and never tafs cloud's, on a
+    sheet of its own after the card's Approve (`BuiltCardsSheet`), blank lines dropped and no direction character.
+    Nothing is signed before that sheet's Approve, which asks for Face ID or Touch ID of its own. Cancel, the sheet
+    closed, or another account, sends and reports nothing; a second preview answers the first with Cancel.
+  - The approval key signs `kiff.request.v1` over the method, the path and those canonical bytes, and the KIFF client
+    sends them. The report names KIFF's new draft (`{result: "confirmed", draft}`); an answer with no draft id is
+    `failed`. tafs cloud answers "approved" only when KIFF's record says it's issued, for the same agent, with every
+    signed term.
 - **What a grant's digest covers** (`PlanqueClient.digestCovers`): the phone recomputes planque's
   digest before it shows or signs a grant, and refuses one that doesn't match. Without `digest_v`,
   it covers the request alone (v1). With `digest_v: 2`, it covers `{"lang", "request", "text"}`, so
