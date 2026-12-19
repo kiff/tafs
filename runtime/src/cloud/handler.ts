@@ -3027,7 +3027,8 @@ export const COACH_AGENT_ID = "setup";
 
 /**
  * Coach's first start under one fingerprint (KIFF taking `kiff.requests.v1` for the pair), where Coach doesn't talk
- * first (`TAFS_COACH_TALKS_FIRST` off, a session with no approval mode, or a view-only one tafs cloud can't open a sealed claim for): for an account with no Setup yet, the two requests the phone signs once. They are
+ * first (`TAFS_COACH_TALKS_FIRST` off, a session with no approval mode, or a view-only one tafs cloud can't open a
+ * sealed claim for): for an account with no Setup yet, the two requests the phone signs once. They are
  * Coach's tools batch, as `coachTools` gives it, and Coach's agent draft *with* its Cards, in place of an empty
  * draft now and a Cards draft later. The phone builds neither. It signs both hashes with one `signed_at`, sends the
  * batch first and the draft only once the batch answered (KIFF refuses a Card over an action no tool declares yet),
