@@ -74,7 +74,6 @@
   },
   "card.held.each_call_asks": "Každé volání se vás nejdřív zeptá",
   "card.held.for_each": " pro každé {name}",
-  "card.held.for_each_join": " pro každé ",
   "card.held.for_item": " pro {item}",
   "card.held.over_count": {
     "one": "Přes jeho limit {count} volání: tohle by bylo {nth}",

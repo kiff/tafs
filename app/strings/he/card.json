@@ -74,7 +74,6 @@
   },
   "card.held.each_call_asks": "כל קריאה שואלת אותך קודם",
   "card.held.for_each": " לכל {name}",
-  "card.held.for_each_join": " לכל ",
   "card.held.for_item": " עבור {item}",
   "card.held.over_count": {
     "one": "מעבר למגבלה של קריאה אחת: זו תהיה ה-{nth}",
