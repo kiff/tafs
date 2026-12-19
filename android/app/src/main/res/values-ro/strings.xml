@@ -540,7 +540,6 @@
     <string name="card_ended_on">Încheiat pe %1$s</string>
     <string name="card_ends">Se încheie</string>
     <string name="card_extra_room">+%1$s spațiu suplimentar %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s spațiu suplimentar "</string>
     <string name="card_extra_room_until">+%1$s spațiu suplimentar până la %2$s</string>
     <string name="card_figure_left">au rămas %1$s</string>
     <plurals name="card_heading">
@@ -588,15 +587,6 @@
     <string name="card_left_extra_room">rămas %1$s din %2$s + %3$s spațiu suplimentar%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limita nu poate fi mărită de aici acum.</string>
     <string name="card_limit_raised_read_balance_again">Limita a fost mărită. Citiți din nou soldul înainte de a o mări încă o dată.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s apel %2$s%3$s</item>
-        <item quantity="few">%1$s apeluri %2$s%3$s</item>
-        <item quantity="other">%1$s de apeluri %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; pentru mai mult vă întreabă mai întâi</string>
-    <string name="card_line_then_asks">, apoi vă întreabă</string>
-    <string name="card_line_total_in_window">%1$s în total %2$s%3$s</string>
-    <string name="card_line_up_to_each">până la %1$s fiecare</string>
     <plurals name="card_more">
         <item quantity="one">încă %1$s</item>
         <item quantity="few">încă %1$s</item>
@@ -659,6 +649,7 @@
     <string name="card_window_this_week">săptămâna aceasta</string>
     <string name="card_window_today">azi</string>
     <string name="card_within_card">în limitele Cardului</string>
+    <string name="card_words_unread">Textul KIFF pentru acest Card nu a putut fi citit.</string>
     <string name="chat_answer_copy_label">Copiați acest răspuns</string>
     <string name="chat_answer_more">Mai multe acțiuni</string>
     <string name="chat_answered_card_above">Ați scris în schimb</string>
@@ -1019,6 +1010,7 @@
     <string name="coach_improve_cant_find_work">Nu găsește lucrul pe care ar trebui să-l facă</string>
     <string name="coach_improve_how_is_it_going">Cum merge?</string>
     <string name="coach_improve_why_refused">De ce a fost ceva refuzat sau reținut?</string>
+    <string name="coach_improve_a_taf">Îmbunătățiți un taf</string>
     <string name="coach_improve_line">Spuneți ce ar trebui să se schimbe sau întrebați cum merge. Modul Coach pornește de la ce a făcut %1$s și ce îi permite Cardul.</string>
     <string name="coach_improve_no_files">Fișierele pleacă cu următorul mesaj: trimiteți-l mai întâi pe acesta, apoi atașați-le.</string>
     <string name="coach_improve_taf">Îmbunătățiți %1$s</string>
@@ -1080,6 +1072,7 @@
     <string name="coach_result_see_version">Vedeți versiunea %1$s</string>
     <string name="coach_result_set_up">Configurat · %1$s</string>
     <string name="coach_result_version_made">Versiunea %1$s a fost creată.</string>
+    <string name="coach_rules_not_agreeable">Aceste reguli nu pot fi încă acceptate.</string>
     <string name="coach_rules_not_shown">Regulile nu au ajuns, așa că încă nu este nimic de acceptat.</string>
     <string name="coach_send_when_answer_done">Trimiteți când e gata acest răspuns</string>
     <string name="coach_setting_up">Se configurează %1$s…</string>
@@ -2538,6 +2531,7 @@
     <string name="record_extra_room">Spațiu suplimentar de la dvs. · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Cardul său a primit spațiul pentru acest total, până se resetează. Dacă depășește și limita pentru un apel, apelul este reținut din nou pentru aceasta</string>
     <string name="record_filter_all">Toate</string>
+    <string name="record_filter_all_activity">Toată activitatea</string>
     <string name="record_filter_done">Făcute</string>
     <string name="record_filter_held">Reținute</string>
     <string name="record_filter_money_moved">Bani transferați</string>
@@ -2925,6 +2919,7 @@
     <string name="settings_devices_pair_used">Codul a fost deja folosit. Afișați unul nou pe computer.</string>
     <string name="settings_devices_pair_yes">Da, asociați-l</string>
     <string name="settings_devices_passkey_add">Adăugați o cheie de acces pe acest telefon</string>
+    <string name="settings_devices_passkey_add_on_phone">Pentru a adăuga o cheie de acces, folosiți telefonul: Cont › Dispozitive.</string>
     <string name="settings_devices_passkey_added">Cheia de acces a acestui telefon a fost adăugată.</string>
     <string name="settings_devices_passkey_admins_only">Doar proprietarii și administratorii contului pot adăuga o cheie de acces.</string>
     <string name="settings_devices_passkey_needs_approver">Pentru a adăuga o cheie de acces, folosiți un dispozitiv care poate aproba.</string>
@@ -3518,6 +3513,8 @@
     <string name="voice_call_no_plan">Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.</string>
     <string name="voice_call_note_label">Nota vocii · nu este trimisă tafului dvs.</string>
     <string name="voice_call_only_output">Deocamdată este disponibil doar %1$s. Conectați căști sau AirPods pentru a le alege aici.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Difuzor</string>
     <string name="voice_call_speaking">Vorbește…</string>
     <string name="voice_call_still_there">Mai sunteți acolo?</string>
     <string name="voice_call_tap_to_go_on">Atingeți pentru a continua</string>
@@ -3623,7 +3620,6 @@
     <string name="watch_nothing_waits">Nimic nu vă așteaptă.</string>
     <string name="watch_open_on_phone">Deschideți pe telefon</string>
     <string name="watch_opened_on_phone">Deschis pe telefon</string>
-    <string name="watch_page_brief">Rezumat</string>
     <string name="watch_page_inbox">Mesajele primite</string>
     <string name="watch_paused_still_answers">Întrerupt: programul său este dezactivat. Totuși răspunde la ce îi trimiteți.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefonul nu a putut contacta tafs cloud. Încercați din nou.</string>

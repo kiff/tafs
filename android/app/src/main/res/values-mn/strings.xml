@@ -523,7 +523,6 @@
     <string name="card_ended_on">%1$s-д дууссан</string>
     <string name="card_ends">Дуусна</string>
     <string name="card_extra_room">%2$s +%1$s нэмэлт зай</string>
-    <string name="card_extra_room_prefix">"+%1$s нэмэлт зай "</string>
     <string name="card_extra_room_until">%2$s хүртэл +%1$s нэмэлт зай</string>
     <string name="card_figure_left">%1$s үлдсэн</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s нэмэлт зайнаас %1$s үлдсэн%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Хязгаарыг яг одоо эндээс нэмэгдүүлэх боломжгүй.</string>
     <string name="card_limit_raised_read_balance_again">Хязгаарыг нэмэгдүүлсэн. Дахин нэмэгдүүлэхээсээ өмнө үлдэгдлийг дахин уншина уу.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s дуудлага%3$s</item>
-        <item quantity="other">%2$s %1$s дуудлага%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; түүнээс илүүд эхлээд танаас асууна</string>
-    <string name="card_line_then_asks">, дараа нь танаас асууна</string>
-    <string name="card_line_total_in_window">%2$s нийт %1$s%3$s</string>
-    <string name="card_line_up_to_each">тус бүр %1$s хүртэл</string>
     <plurals name="card_more">
         <item quantity="one">дахин %1$s</item>
         <item quantity="other">дахин %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">энэ долоо хоногт</string>
     <string name="card_window_today">өнөөдөр</string>
     <string name="card_within_card">Card-ын хүрээнд</string>
+    <string name="card_words_unread">Энэ Card-д зориулсан KIFF-ийн үгийг уншиж чадсангүй.</string>
     <string name="chat_answer_copy_label">Энэ хариуг хуулах</string>
     <string name="chat_answer_more">Бусад үйлдэл</string>
     <string name="chat_answered_card_above">Та оронд нь бичсэн</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Хийх ёстой ажлаа олохгүй байна</string>
     <string name="coach_improve_how_is_it_going">Хэрхэн явж байна вэ?</string>
     <string name="coach_improve_why_refused">Яагаад ямар нэг зүйлээс татгалзсан эсвэл түр барьсан бэ?</string>
+    <string name="coach_improve_a_taf">Taf-ыг сайжруулах</string>
     <string name="coach_improve_line">Юу өөрчлөгдөх ёстойг хэлээрэй, эсвэл хэрхэн явж байгааг асуугаарай. Coach горим %1$s-ийн хийсэн зүйл болон түүний Card-ын зөвшөөрсөн зүйлээс эхэлнэ.</string>
     <string name="coach_improve_no_files">Файлууд таны дараагийн мессежтэй хамт явна: эхлээд үүнийг илгээгээд дараа нь хавсаргана уу.</string>
     <string name="coach_improve_taf">%1$s-ыг сайжруулах</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s-р хувилбарыг харах</string>
     <string name="coach_result_set_up">Тохируулсан · %1$s</string>
     <string name="coach_result_version_made">%1$s-р хувилбар үүсгэгдсэн.</string>
+    <string name="coach_rules_not_agreeable">Эдгээр дүрмийг одоогоор зөвшөөрөх боломжгүй.</string>
     <string name="coach_rules_not_shown">Дүрмүүд ирээгүй тул зөвшөөрөх зүйл одоогоор алга.</string>
     <string name="coach_send_when_answer_done">Энэ хариу дуусмагц илгээх</string>
     <string name="coach_setting_up">%1$s-ийг тохируулж байна…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Та нэмэлт зай өгсөн · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Түүний Card энэ нийт дүнд зай авсан, шинэчлэгдэх хүртэл. Нэг дуудлагын хязгаараас бас хэтэрсэн бол дуудлагыг түүний төлөө дахин түр барина</string>
     <string name="record_filter_all">Бүгд</string>
+    <string name="record_filter_all_activity">Бүх үйл ажиллагаа</string>
     <string name="record_filter_done">Хийгдсэн</string>
     <string name="record_filter_held">Түр барьсан</string>
     <string name="record_filter_money_moved">Мөнгө шилжсэн</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">Тэр кодыг аль хэдийн ашигласан. Компьютер дээрээ шинийг харуулна уу.</string>
     <string name="settings_devices_pair_yes">Тийм, хослуул</string>
     <string name="settings_devices_passkey_add">Энэ утсан дээр нэвтрэх түлхүүр нэмэх</string>
+    <string name="settings_devices_passkey_add_on_phone">Нэвтрэх түлхүүр нэмэхийн тулд утсаа ашиглана уу: Бүртгэл › Төхөөрөмжүүд.</string>
     <string name="settings_devices_passkey_added">Энэ утасны нэвтрэх түлхүүр нэмэгдлээ.</string>
     <string name="settings_devices_passkey_admins_only">Зөвхөн бүртгэлийн эзэмшигч болон админууд нэвтрэх түлхүүр нэмж чадна.</string>
     <string name="settings_devices_passkey_needs_approver">Нэвтрэх түлхүүр нэмэхийн тулд зөвшөөрч чадах төхөөрөмж ашиглана уу.</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">Дуут дуудлага багцтай хамт ирдэг. taf-уудтайгаа ярихын тулд нэгийг сонгоно уу.</string>
     <string name="voice_call_note_label">Дуу хоолойн тэмдэглэл · таны taf руу илгээгдэхгүй</string>
     <string name="voice_call_only_output">Одоогоор зөвхөн %1$s байна. Энд сонгохын тулд чихэвч эсвэл AirPods холбоно уу.</string>
+    <string name="voice_call_output_phone">Утас</string>
+    <string name="voice_call_output_speaker">Чанга яригч</string>
     <string name="voice_call_speaking">Ярьж байна…</string>
     <string name="voice_call_still_there">Байгаа юу?</string>
     <string name="voice_call_tap_to_go_on">Үргэлжлүүлэхийн тулд товшино уу</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Таныг юу ч хүлээхгүй байна.</string>
     <string name="watch_open_on_phone">Утсан дээр нээх</string>
     <string name="watch_opened_on_phone">Утсан дээр нээгдлээ</string>
-    <string name="watch_page_brief">Товчлол</string>
     <string name="watch_page_inbox">Ирсэн</string>
     <string name="watch_paused_still_answers">Түр зогссон: хуваарь нь унтраастай. Таны илгээснийг одоо ч хариулна.</string>
     <string name="watch_phone_could_not_reach_cloud">Таны утас tafs cloud-тай холбогдож чадсангүй. Дахин оролдоно уу.</string>

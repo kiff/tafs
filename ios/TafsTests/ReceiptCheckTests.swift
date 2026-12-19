@@ -123,6 +123,8 @@ final class ReceiptCheckTests: XCTestCase {
         let raw = Data(withWords.utf8)
         XCTAssertEqual(ReceiptStepWords.read(from: raw), [1: "Gehalten"])
         XCTAssertEqual(ReceiptStepWords.read(from: Data(Self.signed.utf8)), [:])
+        let unseen = Self.signed.dropLast() + #","step_words":[{"sequence":1,"words":"\u200b"},{"sequence":2,"words":"Gehalten"}]}"#
+        XCTAssertEqual(ReceiptStepWords.read(from: Data(unseen.utf8)), [2: "Gehalten"], "words that draw nothing are none")
         XCTAssertEqual(ReceiptCheck.check(raw, signer: Self.testSigner), .verified(signer: Self.testSigner), "step_words sit outside the signature")
     }
 }

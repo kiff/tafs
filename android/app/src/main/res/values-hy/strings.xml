@@ -523,7 +523,6 @@
     <string name="card_ended_on">Ավարտվել է %1$s</string>
     <string name="card_ends">Ավարտվում է</string>
     <string name="card_extra_room">+%1$s լրացուցիչ տարածք %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s լրացուցիչ տարածք "</string>
     <string name="card_extra_room_until">+%1$s լրացուցիչ տարածք մինչև %2$s</string>
     <string name="card_figure_left">մնացել է՝ %1$s</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">մնացել է %1$s %2$s-ից + %3$s լրացուցիչ տարածք%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Սահմանաչափը հիմա այստեղից հնարավոր չէ բարձրացնել։</string>
     <string name="card_limit_raised_read_balance_again">Սահմանաչափը բարձրացվեց։ Նորից կարդացեք մնացորդը, նախքան կրկին բարձրացնելը։</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s զանգ %2$s%3$s</item>
-        <item quantity="other">%1$s զանգ %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">․ ավելիի համար նախ հարցնում է ձեզ</string>
-    <string name="card_line_then_asks">, ապա հարցնում է ձեզ</string>
-    <string name="card_line_total_in_window">%1$s ընդհանուր %2$s%3$s</string>
-    <string name="card_line_up_to_each">մինչև %1$s մեկ զանգի համար</string>
     <plurals name="card_more">
         <item quantity="one">ևս %1$s</item>
         <item quantity="other">ևս %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">այս շաբաթ</string>
     <string name="card_window_today">այսօր</string>
     <string name="card_within_card">Card-ի շրջանակներում</string>
+    <string name="card_words_unread">KIFF-ի բառերը այս Card-ի համար չկարողացան կարդացվել։</string>
     <string name="chat_answer_copy_label">Պատճենեք այս պատասխանը</string>
     <string name="chat_answer_more">Ավելի շատ գործողություններ</string>
     <string name="chat_answered_card_above">Դրա փոխարեն գրեցիք</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Չի գտնում այն աշխատանքը, որ պետք է անի</string>
     <string name="coach_improve_how_is_it_going">Ինչպե՞ս է ընթանում։</string>
     <string name="coach_improve_why_refused">Ինչու՞ մերժվեց կամ պահվեց ինչ-որ բան։</string>
+    <string name="coach_improve_a_taf">Բարելավեք taf-ը</string>
     <string name="coach_improve_line">Ասեք, թե ինչ պետք է փոխվի, կամ հարցրեք, թե ինչպես է ընթանում։ Coach-ի ռեժիմը սկսվում է նրանից, ինչ արեց %1$s-ը և ինչ թույլատրում է նրա Card-ը։</string>
     <string name="coach_improve_no_files">Ֆայլերը գնում են ձեր հաջորդ հաղորդագրության հետ․ նախ ուղարկեք սա, ապա կցեք դրանք։</string>
     <string name="coach_improve_taf">Բարելավեք %1$s-ը</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Տեսեք տարբերակ %1$s-ը</string>
     <string name="coach_result_set_up">Կարգավորվեց · %1$s</string>
     <string name="coach_result_version_made">Տարբերակ %1$s-ը ստեղծվեց։</string>
+    <string name="coach_rules_not_agreeable">Այս կանոններին դեռ հնարավոր չէ համաձայնել։</string>
     <string name="coach_rules_not_shown">Կանոնները չհասան, ուստի դեռ համաձայնելու բան չկա։</string>
     <string name="coach_send_when_answer_done">Ուղարկեք, երբ այս պատասխանը ավարտվի</string>
     <string name="coach_setting_up">%1$s-ը կարգավորվում է…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Լրացուցիչ տարածք՝ ձեր կողմից · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Նրա Card-ը ստացավ տարածք այս ընդհանուրի համար, մինչև վերակայումը։ Եթե գերազանցում է նաև մեկ զանգի սահմանաչափը, զանգը նորից պահվում է դրա համար</string>
     <string name="record_filter_all">Բոլորը</string>
+    <string name="record_filter_all_activity">Ամբողջ գործունեությունը</string>
     <string name="record_filter_done">Կատարված</string>
     <string name="record_filter_held">Պահված</string>
     <string name="record_filter_money_moved">Գումարը տեղափոխվեց</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">Այդ կոդն արդեն օգտագործվել է։ Ցույց տվեք նորը ձեր համակարգչում։</string>
     <string name="settings_devices_pair_yes">Այո, զուգակցեք</string>
     <string name="settings_devices_passkey_add">Ավելացրեք մուտքի բանալի այս հեռախոսում</string>
+    <string name="settings_devices_passkey_add_on_phone">Մուտքի բանալի ավելացնելու համար օգտագործեք ձեր հեռախոսը․ Հաշիվ › Սարքեր։</string>
     <string name="settings_devices_passkey_added">Այս հեռախոսի մուտքի բանալին ավելացվեց։</string>
     <string name="settings_devices_passkey_admins_only">Մուտքի բանալի կարող են ավելացնել միայն հաշվի սեփականատերերն ու ադմինիստրատորները։</string>
     <string name="settings_devices_passkey_needs_approver">Մուտքի բանալի ավելացնելու համար օգտագործեք սարք, որը կարող է հաստատել։</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։</string>
     <string name="voice_call_note_label">Ձայնի նշումը · չի ուղարկվում ձեր taf-ին</string>
     <string name="voice_call_only_output">Առայժմ միայն %1$s-ն է։ Միացրեք ականջակալներ կամ AirPods՝ դրանք այստեղ ընտրելու համար։</string>
+    <string name="voice_call_output_phone">Հեռախոս</string>
+    <string name="voice_call_output_speaker">Բարձրախոս</string>
     <string name="voice_call_speaking">Խոսում է…</string>
     <string name="voice_call_still_there">Դեռ այստե՞ղ եք</string>
     <string name="voice_call_tap_to_go_on">Հպեք՝ շարունակելու համար</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Ոչինչ չի սպասում ձեզ։</string>
     <string name="watch_open_on_phone">Բացեք հեռախոսում</string>
     <string name="watch_opened_on_phone">Բացվեց հեռախոսում</string>
-    <string name="watch_page_brief">Ամփոփում</string>
     <string name="watch_page_inbox">Մուտքային</string>
     <string name="watch_paused_still_answers">Դադարեցված է․ նրա ժամանակացույցը անջատված է։ Այն դեռ պատասխանում է նրան, ինչ ուղարկում եք։</string>
     <string name="watch_phone_could_not_reach_cloud">Ձեր հեռախոսը չկարողացավ կապվել tafs cloud-ի հետ։ Փորձեք նորից։</string>

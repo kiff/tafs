@@ -33,13 +33,15 @@ struct HeldReplyCard: View {
                 .background(Theme.raised).clipShape(RoundedRectangle(cornerRadius: 10))
                 .accessibilityIdentifier("held-reply-text")
             HStack(spacing: 8) {
-                Button(reply.words.send) { Task { await doors.send(reply) } }
-                    .buttonStyle(.drivablePlain)
-                    .scaledFont(14, weight: .semibold).foregroundColor(.white)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Theme.amber).clipShape(Capsule())
-                    .disabled(doors.busy)
-                    .accessibilityIdentifier("held-reply-send")
+                if reply.words.signable {
+                    Button(reply.words.send) { Task { await doors.send(reply) } }
+                        .buttonStyle(.drivablePlain)
+                        .scaledFont(14, weight: .semibold).foregroundColor(.white)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(Theme.amber).clipShape(Capsule())
+                        .disabled(doors.busy)
+                        .accessibilityIdentifier("held-reply-send")
+                }
                 Button(reply.words.discard) { Task { await doors.discard(reply) } }
                     .buttonStyle(OutlineButtonStyle())
                     .disabled(doors.busy)
@@ -99,7 +101,9 @@ struct UnansweredCard: View {
                         Button(words) { model.askCoachAbout(taf.id, words: setupText) }.buttonStyle(OutlineButtonStyle(inset: 12))
                     }
                     // Sized to their words in a flowing row, so each needs room inside its outline (`inset`).
-                    Button(writer.words.reply) { answering = true }.buttonStyle(OutlineButtonStyle(inset: 12))
+                    if writer.words.signable {
+                        Button(writer.words.reply) { answering = true }.buttonStyle(OutlineButtonStyle(inset: 12))
+                    }
                     Button(writer.words.ignore) { Task { await doors.ignore(writer) } }
                         .buttonStyle(OutlineButtonStyle(inset: 12))
                         .disabled(doors.busy)

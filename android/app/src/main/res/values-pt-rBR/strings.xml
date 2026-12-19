@@ -523,7 +523,6 @@
     <string name="card_ended_on">Terminou a %1$s</string>
     <string name="card_ends">Termina</string>
     <string name="card_extra_room">+%1$s de margem extra %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s de margem extra "</string>
     <string name="card_extra_room_until">+%1$s de margem extra até %2$s</string>
     <string name="card_figure_left">%1$s por usar</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">por usar %1$s de %2$s + %3$s de margem extra%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Neste momento não é possível aumentar o limite a partir daqui.</string>
     <string name="card_limit_raised_read_balance_again">O limite foi aumentado. Leia o saldo novamente antes de o aumentar outra vez.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s chamada %2$s%3$s</item>
-        <item quantity="other">%1$s chamadas %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; mais do que isso pergunta a você primeiro</string>
-    <string name="card_line_then_asks">, depois pergunta a você</string>
-    <string name="card_line_total_in_window">%1$s no total %2$s%3$s</string>
-    <string name="card_line_up_to_each">até %1$s cada</string>
     <plurals name="card_more">
         <item quantity="one">mais %1$s</item>
         <item quantity="other">mais %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">esta semana</string>
     <string name="card_window_today">hoje</string>
     <string name="card_within_card">dentro do Card</string>
+    <string name="card_words_unread">Não foi possível ler as palavras do KIFF para este Card.</string>
     <string name="chat_answer_copy_label">Copiar esta resposta</string>
     <string name="chat_answer_more">Mais ações</string>
     <string name="chat_answered_card_above">Você escreveu em vez disso</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Não encontra o trabalho que devia fazer</string>
     <string name="coach_improve_how_is_it_going">Como está indo?</string>
     <string name="coach_improve_why_refused">Porque é que algo foi recusado ou retido?</string>
+    <string name="coach_improve_a_taf">Melhorar um taf</string>
     <string name="coach_improve_line">Diga o que deve mudar, ou pergunte como está indo. O modo Coach parte do que %1$s fez e do que o seu Card permite.</string>
     <string name="coach_improve_no_files">Os arquivos vão com a próxima mensagem: envie primeiro esta e depois anexe-os.</string>
     <string name="coach_improve_taf">Melhorar %1$s</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Ver a versão %1$s</string>
     <string name="coach_result_set_up">Configurado · %1$s</string>
     <string name="coach_result_version_made">A versão %1$s está criada.</string>
+    <string name="coach_rules_not_agreeable">Ainda não é possível aceitar essas regras.</string>
     <string name="coach_rules_not_shown">As regras não chegaram, então ainda não há nada para aceitar.</string>
     <string name="coach_send_when_answer_done">Enviar quando esta resposta terminar</string>
     <string name="coach_setting_up">Configurando %1$s…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Margem extra dada por você · %1$s · %2$s</string>
     <string name="record_extra_room_detail">O seu Card recebeu a margem para este total, até ser reposto. Se também exceder um limite por chamada, a chamada fica novamente retida por isso</string>
     <string name="record_filter_all">Tudo</string>
+    <string name="record_filter_all_activity">Toda a atividade</string>
     <string name="record_filter_done">Concluídas</string>
     <string name="record_filter_held">Retidas</string>
     <string name="record_filter_money_moved">Dinheiro movimentado</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">Esse código já foi usado. Mostre um novo no seu computador.</string>
     <string name="settings_devices_pair_yes">Sim, associar</string>
     <string name="settings_devices_passkey_add">Adicionar uma chave de acesso neste telefone</string>
+    <string name="settings_devices_passkey_add_on_phone">Para adicionar uma chave de acesso, use o seu telefone: Conta › Dispositivos.</string>
     <string name="settings_devices_passkey_added">A chave de acesso deste telefone foi adicionada.</string>
     <string name="settings_devices_passkey_admins_only">Só os proprietários e administradores da conta podem adicionar uma chave de acesso.</string>
     <string name="settings_devices_passkey_needs_approver">Para adicionar uma chave de acesso, use um dispositivo que possa aprovar.</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs.</string>
     <string name="voice_call_note_label">Nota da voz · não é enviada ao seu taf</string>
     <string name="voice_call_only_output">%1$s é a única opção por enquanto. Conecte fones de ouvido ou AirPods para escolhê-los aqui.</string>
+    <string name="voice_call_output_phone">Telefone</string>
+    <string name="voice_call_output_speaker">Alto-falante</string>
     <string name="voice_call_speaking">Falando…</string>
     <string name="voice_call_still_there">Ainda está aí?</string>
     <string name="voice_call_tap_to_go_on">Toque para continuar</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Nada espera por você.</string>
     <string name="watch_open_on_phone">Abrir no celular</string>
     <string name="watch_opened_on_phone">Aberto no seu celular</string>
-    <string name="watch_page_brief">Resumo</string>
     <string name="watch_page_inbox">Caixa de entrada</string>
     <string name="watch_paused_still_answers">Em pausa: o agendamento está parado. Ainda assim responde ao que envia.</string>
     <string name="watch_phone_could_not_reach_cloud">O celular não conseguiu acessar o tafs cloud. Tente novamente.</string>

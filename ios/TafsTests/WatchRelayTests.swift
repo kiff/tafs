@@ -502,11 +502,11 @@ final class WatchRelayTests: XCTestCase {
 
     private let heldJSON = """
     {"exceptions":[{"id":"ce_2","proposal_id":"p2","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4503",
-      "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
+      "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
       "parameters":{"amount_cents":20000},"created_at":"2026-10-14T10:42:00Z","expires_at":"2026-10-14T10:58:00Z",
       "accounting_version":1},
      {"id":"ce_1","proposal_id":"p1","subject":"setup","action":"refund_order","entity_id":"ord_4502",
-      "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
+      "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
       "parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2026-10-14T10:51:00Z",
       "accounting_version":2}]}
     """
@@ -1103,4 +1103,23 @@ final class WatchRelayTests: XCTestCase {
         XCTAssertEqual(TafState(cloudState: "something new").label, Words.Taf.State.stopped)
     }
 
+
+    /// A taf whose work needs attention (a connection signed out): the Watch's row says tafs cloud's line, never its next run or
+    /// a state word. An old Watch's payload (no `paused`) still decodes, and the row carries nothing new for it to read.
+    func testATafUnderAttentionSendsItsLineToTheWatch() async throws {
+        let reading = kept(CurrentKeyOnly())
+        StubProtocol.responses["GET /v1/halt"] = (200, #"{"halt":{"state":"running","runtime":false,"kiff":false,"planque":false,"account":false}}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/halt"] = (200, #"{"halt":{"state":"running","runtime":false,"kiff":false,"planque":false,"account":false}}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active","next_run_words":"Next run Mon 08:00"}]}"#)
+        let entry = String(HomeJSON.entry(agent: "rae-k3f9", name: "Rae").dropLast())
+            + #","next_run_words":"Next run Mon 08:00","work":{"status":"idle","line":"Outlook needs you to sign in again","needs_you":0,"attention":true}}"#
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([entry]))
+        let tafs = try await reading.tafs()
+        XCTAssertEqual(tafs.first?.line, "Outlook needs you to sign in again")
+        XCTAssertFalse(tafs.first?.line?.contains("Next run") ?? true)
+        let old = try JSONDecoder().decode(WatchTaf.self, from: Data(#"{"id":"depl_1","name":"Rae","line":"Ready","halted":false}"#.utf8))
+        XCTAssertEqual(old, WatchTaf(id: "depl_1", name: "Rae", line: "Ready", halted: false))
+        let sent = try JSONDecoder().decode(WatchTaf.self, from: JSONEncoder().encode(try XCTUnwrap(tafs.first)))
+        XCTAssertEqual(sent.line, "Outlook needs you to sign in again")
+    }
 }

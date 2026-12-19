@@ -254,7 +254,7 @@ enum PhoneWait {
     }
 }
 
-/// The watch's own recording, to the phone and its text back (row 44, A; `WatchVoice`, behind its switch). The file goes
+/// The watch's own recording, to the phone and its text back (row 44, A; `WatchVoice`). The file goes
 /// over `transferFile`, queued and delivered even while tafs isn't open on the phone; `transcribe` then waits for its text,
 /// longer than a read since it covers the file's way and the recognizer. A transfer still on its way is called off when the
 /// recording is thrown away, so the phone never gets it.

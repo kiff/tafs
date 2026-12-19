@@ -130328,269 +130328,6 @@
         }
       }
     },
-    "card.extra_room_prefix": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ مساحة إضافية "
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ əlavə yer "
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ допълнителен лимит "
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ বাড়তি জায়গা "
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de marge addicional "
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ prostoru navíc "
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ Zusatzspielraum "
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ extra room "
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de margen extra "
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ lisaruumi "
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de marge supplémentaire "
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ מקום נוסף "
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ अतिरिक्त जगह "
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatnog prostora "
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ extra keret "
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ լրացուցիչ տարածք "
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ ruang tambahan "
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ di margine extra "
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "追加枠 +%1$@ "
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ დამატებითი სივრცე "
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ កន្លែងបន្ថែម "
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "추가 허용 +%1$@ "
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ ພື້ນທີ່ເພີ່ມ "
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ papildomas rezervas "
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ papildu rezerve "
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ дополнителен простор "
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ нэмэлт зай "
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ थप ठाउँ "
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ extra ruimte "
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatkowego zapasu "
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de margem extra "
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ de margem extra "
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ spațiu suplimentar "
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ priestoru navyše "
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatnega prostora "
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ hapësirë shtesë "
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dodatnog prostora "
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ พื้นที่เพิ่ม "
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ goşmaça ýer "
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ ek pay "
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ اضافی جگہ "
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$@ dư địa thêm "
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "額外額度 +%1$@ "
-          }
-        }
-      }
-    },
     "card.extra_room_until": {
       "extractionState": "manual",
       "localizations": {
@@ -140064,1652 +139801,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "上限已提高。再次提高之前，請重新讀取餘額。"
-          }
-        }
-      }
-    },
-    "card.line.calls_in_window|few": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ استدعاءات %2$@%3$@"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ volání %2$@%3$@"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ poziva %2$@%3$@"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ užklausos %2$@%3$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ wywołania %2$@%3$@"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ apeluri %2$@%3$@"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ volania %2$@%3$@"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ klici %2$@%3$@"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ poziva %2$@%3$@"
-          }
-        }
-      }
-    },
-    "card.line.calls_in_window|many": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ استدعاءً %2$@%3$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ wywołań %2$@%3$@"
-          }
-        }
-      }
-    },
-    "card.line.calls_in_window|one": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استدعاء واحد %2$@%3$@"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ çağırış%3$@"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ заявка %2$@%3$@"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@টি কল%3$@"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ crida %2$@%3$@"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ volání %2$@%3$@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ Aufruf %2$@%3$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ call %2$@%3$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ llamada %2$@%3$@"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ päring %2$@%3$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ appel %2$@%3$@"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "קריאה אחת %2$@%3$@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ कॉल%3$@"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ poziv %2$@%3$@"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ hívás %2$@%3$@"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ զանգ %2$@%3$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ chiamata %2$@%3$@"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ზარი %2$@%3$@"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ užklausa %2$@%3$@"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ izsaukums %2$@%3$@"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ барање %2$@%3$@"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ дуудлага%3$@"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ कल%3$@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ aanroep %2$@%3$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ wywołanie %2$@%3$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ chamada %2$@%3$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ chamada %2$@%3$@"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ apel %2$@%3$@"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ volanie %2$@%3$@"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ klic %2$@%3$@"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ thirrje %2$@%3$@"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ poziv %2$@%3$@"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ çagyryş%3$@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ çağrı%3$@"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ کال%3$@"
-          }
-        }
-      }
-    },
-    "card.line.calls_in_window|other": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ استدعاء %2$@%3$@"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ çağırış%3$@"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ заявки %2$@%3$@"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@টি কল%3$@"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ crides %2$@%3$@"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ volání %2$@%3$@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ Aufrufe %2$@%3$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ calls %2$@%3$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ llamadas %2$@%3$@"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ päringut %2$@%3$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ appels %2$@%3$@"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ קריאות %2$@%3$@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ कॉल%3$@"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ poziva %2$@%3$@"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ hívás %2$@%3$@"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ զանգ %2$@%3$@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ panggilan %2$@%3$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ chiamate %2$@%3$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@%1$@回%3$@"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ზარი %2$@%3$@"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ការហៅ %1$@ %2$@%3$@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ 호출 %1$@회%3$@"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ການໂທ %2$@%3$@"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ užklausų %2$@%3$@"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ izsaukumi %2$@%3$@"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ барања %2$@%3$@"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ дуудлага%3$@"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ कल%3$@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ aanroepen %2$@%3$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ wywołania %2$@%3$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ chamadas %2$@%3$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ chamadas %2$@%3$@"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ de apeluri %2$@%3$@"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ volaní %2$@%3$@"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ klicev %2$@%3$@"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ thirrje %2$@%3$@"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ poziva %2$@%3$@"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ การเรียก %2$@%3$@"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ çagyryş%3$@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ çağrı%3$@"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ کال%3$@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ lượt gọi %2$@%3$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ %1$@ 次呼叫%3$@"
-          }
-        }
-      }
-    },
-    "card.line.calls_in_window|two": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استدعاءان %2$@%3$@"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "שתי קריאות %2$@%3$@"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ klica %2$@%3$@"
-          }
-        }
-      }
-    },
-    "card.line.calls_in_window|zero": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا استدعاءات %2$@%3$@"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ izsaukumi %2$@%3$@"
-          }
-        }
-      }
-    },
-    "card.line.more_asks": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "؛ والمزيد يسألك أولًا"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; çoxu əvvəlcə sizdən soruşur"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; за повече първо ви пита"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; বেশি হলে আগে আপনাকে জিজ্ঞেস করে"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; més et pregunta primer"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; víc se vás nejdřív zeptá"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; für mehr fragt er dich zuerst"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; more asks you first"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; si es más, te pregunta primero"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; rohkema korral küsib see kõigepealt sinult"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " ; au-delà, il vous demande d'abord"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; יותר שואל אותך קודם"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; इससे ज़्यादा पर पहले आपसे पूछता है"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; više pita vas najprije"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; a több előbb téged kérdez"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "․ ավելիի համար նախ հարցնում է ձեզ"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; selebihnya bertanya kepada Anda lebih dulu"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; oltre, ti chiede prima"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "、それ以上はまずあなたに確認します"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; მეტისთვის ჯერ გეკითხებათ"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; លើសពីនេះសួរអ្នកជាមុន"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; 그 이상은 먼저 나에게 묻습니다"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; ຫຼາຍກວ່ານັ້ນຖາມທ່ານກ່ອນ"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; daugiau – pirmiausia klausia jūsų"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; par vairāk tas vispirms jautā tev"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; повеќе те прашува прво"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; түүнээс илүүд эхлээд танаас асууна"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; meer vraagt het je eerst"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; przy większej kwocie najpierw pyta Ciebie"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; mais do que isso pergunta-lhe primeiro"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; mais do que isso pergunta a você primeiro"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; pentru mai mult vă întreabă mai întâi"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; viac sa vás najprv opýta"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; več najprej vpraša vas"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; për më shumë ju pyet më parë"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; za više prvo pita vas"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; มากกว่านั้นจะถามคุณก่อน"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; has köp bolsa ilki sizden soraýar"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; fazlası önce size sorar"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "؛ اس سے زیادہ پر پہلے آپ سے پوچھتا ہے"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "; nhiều hơn thì hỏi bạn trước"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "；超過的部分會先詢問您"
-          }
-        }
-      }
-    },
-    "card.line.then_asks": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "، ثم يسألك"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", sonra sizdən soruşur"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", след това ви пита"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", তারপর আপনাকে জিজ্ঞেস করে"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", i després et pregunta"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", pak se zeptá vás"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", dann fragt er dich"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", then it asks you"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", después te pregunta"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", siis küsib see sinult"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", puis il vous demande"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", ואז הוא שואל אותך"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", फिर वह आपसे पूछता है"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", zatim pita vas"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", utána téged kérdez"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", ապա հարցնում է ձեզ"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", lalu ia bertanya kepada Anda"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", poi ti chiede"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "、それを超えるとあなたに確認します"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", შემდეგ გეკითხებათ"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " បន្ទាប់មកវាសួរអ្នក"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", 그 이상은 나에게 묻습니다"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " ແລ້ວມັນຖາມທ່ານ"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", paskui klausia jūsų"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", pēc tam tas jautā tev"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", потоа те прашува"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", дараа нь танаас асууна"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", त्यसपछि तपाईंलाई सोध्छ"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", daarna vraagt het jou"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", potem pyta Ciebie"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", depois pergunta-lhe"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", depois pergunta a você"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", apoi vă întreabă"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", potom sa opýta vás"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", nato vpraša vas"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", pastaj ju pyet"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", zatim pita vas"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " จากนั้นมันจะถามคุณ"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", soňra ol sizden soraýar"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", sonra size sorar"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "، پھر وہ آپ سے پوچھتا ہے"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ", sau đó nó hỏi bạn"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "，之後它會詢問您"
-          }
-        }
-      }
-    },
-    "card.line.total_in_window": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ إجمالًا %2$@%3$@"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ cəmi %1$@%3$@"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "общо %1$@ %2$@%3$@"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ মোট %1$@%3$@"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ en total %2$@%3$@"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "celkem %1$@ %2$@%3$@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ insgesamt %2$@%3$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ in total %2$@%3$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ en total %2$@%3$@"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ kokku %2$@%3$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ au total %2$@%3$@"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ בסך הכול %2$@%3$@"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ कुल %1$@%3$@"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ukupno %2$@%3$@"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "összesen %1$@ %2$@%3$@"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ընդհանուր %2$@%3$@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ total %2$@%3$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ in totale %2$@%3$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@合計%1$@%3$@"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ სულ %2$@%3$@"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "សរុប %1$@ %2$@%3$@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ 합계 %1$@%3$@"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ທັງໝົດ %2$@%3$@"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ iš viso %2$@%3$@"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ kopā %2$@%3$@"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ вкупно %2$@%3$@"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ нийт %1$@%3$@"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ जम्मा %1$@%3$@"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ in totaal %2$@%3$@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ łącznie %2$@%3$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ no total %2$@%3$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ no total %2$@%3$@"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ în total %2$@%3$@"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "spolu %1$@ %2$@%3$@"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "skupno %1$@ %2$@%3$@"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ gjithsej %2$@%3$@"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ ukupno %2$@%3$@"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "รวม %1$@ %2$@%3$@"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ jemi %1$@%3$@"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ toplam %1$@%3$@"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ کل %1$@%3$@"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tổng cộng %1$@ %2$@%3$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@合計 %1$@%3$@"
-          }
-        }
-      }
-    },
-    "card.line.up_to_each": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حتى %1$@ لكل استدعاء"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hər biri %1$@-dək"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "до %1$@ всяко"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "প্রতিটি %1$@ পর্যন্ত"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "fins a %1$@ cada un"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "až %1$@ za každé"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "bis zu %1$@ pro Aufruf"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "up to %1$@ each"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hasta %1$@ cada vez"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kuni %1$@ korraga"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "jusqu'à %1$@ chacun"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "עד %1$@ לכל אחד"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हर एक के लिए %1$@ तक"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "do %1$@ po pozivu"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "egyenként legfeljebb %1$@"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "մինչև %1$@ մեկ զանգի համար"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hingga %1$@ per panggilan"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "fino a %1$@ ciascuna"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1件あたり最大%1$@"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@-მდე თითო ზარზე"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "រហូតដល់ %1$@ ក្នុងមួយ"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "건당 최대 %1$@"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ສູງສຸດ %1$@ ຕໍ່ເທື່ອ"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iki %1$@ vienu kartu"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "līdz %1$@ par katru"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "до %1$@ за секое"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "тус бүр %1$@ хүртэл"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "प्रति एक %1$@ सम्म"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tot %1$@ per keer"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "do %1$@ za każde"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "até %1$@ cada"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "até %1$@ cada"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "până la %1$@ fiecare"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "do %1$@ za každé"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "do %1$@ vsak"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "deri në %1$@ për thirrje"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "do %1$@ po pozivu"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "สูงสุด %1$@ ต่อครั้ง"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "her biri %1$@ çenli"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "her biri için en fazla %1$@"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ہر ایک کے لیے %1$@ تک"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tối đa %1$@ mỗi lần"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每次最多 %1$@"
           }
         }
       }
@@ -155132,6 +153223,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Card 範圍內"
+          }
+        }
+      }
+    },
+    "card.words_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة كلمات KIFF لهذه الـ Card."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-in bu Card üçün sözləri oxuna bilmədi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текстът на KIFF за тази Card не можа да бъде прочетен."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Card-এর জন্য KIFF-এর কথা পড়া যায়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s'han pogut llegir les paraules de KIFF per a aquest Card."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slova KIFF k této Card se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFs Worte zu dieser Card konnten nicht gelesen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF's words for this Card couldn't be read."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer las palabras de KIFF para esta Card."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFi sõnu selle Cardi kohta ei õnnestunud lugeda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les textes de KIFF pour cette Card n'ont pas pu être lus."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לקרוא את המילים של KIFF ל-Card הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस Card के लिए KIFF के शब्द पढ़े नहीं जा सके।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ove riječi za ovu Card nije bilo moguće pročitati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF szövegét ehhez a Cardhoz nem sikerült beolvasni."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ի բառերը այս Card-ի համար չկարողացան կարդացվել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata-kata KIFF untuk Card ini tidak dapat dibaca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere le parole di KIFF per questa Card."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このCardに関するKIFFの説明を読み込めませんでした。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ Card-ისთვის KIFF-ის სიტყვები ვერ წაიკითხა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចអានពាក្យរបស់ KIFF សម្រាប់ Card នេះបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Card에 대한 KIFF의 설명을 읽지 못했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ບໍ່ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepavyko nuskaityti KIFF formuluotės šiai Card."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF formulējumu šai Card nevarēja nolasīt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зборовите на KIFF за оваа Card не можеа да се прочитаат."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Card-д зориулсан KIFF-ийн үгийг уншиж чадсангүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Card का लागि KIFF का शब्द पढ्न सकिएन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De woorden van KIFF voor deze Card konden niet worden gelezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odczytać opisu KIFF dla tej Card."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler as palavras do KIFF para este Card."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler as palavras do KIFF para este Card."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Textul KIFF pentru acest Card nu a putut fi citit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slová KIFF k tejto Card sa nepodarilo načítať."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besed KIFF za to Card ni bilo mogoče prebrati."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjalët e KIFF për këtë Card nuk u lexuan dot."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ove reči za ovu Card nije bilo moguće pročitati."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่านถ้อยคำของ KIFF สำหรับ Card นี้ไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Card üçin KIFF-iň sözleri okalyp bilinmedi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF'in bu Card için sözleri okunamadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس Card کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể đọc lời của KIFF cho Card này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取 KIFF 針對此 Card 的文字。"
           }
         }
       }
@@ -244048,6 +242402,269 @@
         }
       }
     },
+    "coach.improve_a_taf": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحسين taf"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf-ı təkmilləşdirin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подобряване на taf"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি taf উন্নত করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Millora un taf"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vylepšit taf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen taf verbessern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Improve a taf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejorar un taf"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täiusta tafi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Améliorer un taf"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שיפור taf"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी taf को बेहतर करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poboljšajte taf"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy taf javítása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բարելավեք taf-ը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tingkatkan taf"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migliora un taf"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafを改善"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გააუმჯობესეთ taf"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កែលម្អ taf"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf 개선"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປັບປຸງ taf"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tobulinti taf"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzlabot taf"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подобри taf"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf-ыг сайжруулах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एउटा taf सुधार्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een taf verbeteren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulepsz tafa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhorar um taf"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhorar um taf"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Îmbunătățiți un taf"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vylepšiť taf"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izboljšaj taf"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Përmirësoni një taf"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poboljšajte taf"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปรับปรุง taf"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf-y kämilleşdiriň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf'ı geliştir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کسی taf کو بہتر بنائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cải thiện một taf"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改進 taf"
+          }
+        }
+      }
+    },
     "coach.improve_line": {
       "extractionState": "manual",
       "localizations": {
@@ -260087,6 +258704,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本 %1$@ 已建立。"
+          }
+        }
+      }
+    },
+    "coach.rules_not_agreeable": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن الموافقة على هذه القواعد بعد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu qaydalarla hələ razılaşmaq olmur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С тези правила все още не може да се изрази съгласие."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই নিয়মগুলোতে এখনো সম্মতি দেওয়া যাচ্ছে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encara no es poden acceptar aquestes regles."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S těmito pravidly zatím nelze souhlasit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Regeln kann noch nicht zugestimmt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These rules can't be agreed to yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no se pueden aceptar estas reglas."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nende reeglitega ei saa veel nõustuda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces règles ne peuvent pas encore être acceptées."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אי אפשר להסכים לכללים האלה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इन नियमों पर अभी सहमति नहीं दी जा सकती।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S ovim pravilima još se nije moguće složiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezekhez a szabályokhoz még nem lehet hozzájárulni."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս կանոններին դեռ հնարավոր չէ համաձայնել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aturan ini belum bisa disetujui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queste regole non si possono ancora accettare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのルールにはまだ同意できません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ წესებზე დათანხმება ჯერ შეუძლებელია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនទាន់អាចយល់ព្រមលើច្បាប់ទាំងនេះបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 규칙에는 아직 동의할 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຍັງບໍ່ສາມາດຍອມຮັບກົດເຫຼົ່ານີ້ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su šiomis taisyklėmis kol kas negalima sutikti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šiem noteikumiem vēl nevar piekrist."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Со овие правила сè уште не може да се согласи."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эдгээр дүрмийг одоогоор зөвшөөрөх боломжгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यी नियमहरूमा अहिले सहमति दिन सकिँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met deze regels kan nog niet worden ingestemd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na te zasady nie można się jeszcze zgodzić."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não é possível aceitar estas regras."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não é possível aceitar essas regras."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceste reguli nu pot fi încă acceptate."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S týmito pravidlami zatiaľ nie je možné súhlasiť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S temi pravili se še ni mogoče strinjati."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Këto rregulla ende nuk mund të pranohen."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa ovim pravilima još nije moguće složiti se."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังยอมรับกฎเหล่านี้ไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu düzgünler bilen entek ylalaşyp bolmaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kurallar henüz onaylanamıyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ان قواعد سے ابھی اتفاق نہیں کیا جا سکتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa thể đồng ý với các quy tắc này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前還無法同意這些規則。"
           }
         }
       }
@@ -611821,6 +610701,269 @@
         }
       }
     },
+    "record.filter.all_activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل النشاط"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütün fəaliyyət"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цялата дейност"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব কার্যকলাপ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tota l'activitat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veškerá aktivita"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Aktivitäten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All activity"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda la actividad"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kõik tegevused"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute l'activité"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל הפעילות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सारी गतिविधि"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sva aktivnost"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Összes tevékenység"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ամբողջ գործունեությունը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua aktivitas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutta l'attività"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのアクティビティ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყველა აქტივობა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សកម្មភាពទាំងអស់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 활동"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກິດຈະກຳທັງໝົດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa veikla"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visas aktivitātes"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сета активност"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүх үйл ажиллагаа"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबै गतिविधि"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle activiteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cała aktywność"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda a atividade"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda a atividade"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toată activitatea"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetka aktivita"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vsa dejavnost"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I gjithë aktiviteti"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sva aktivnost"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กิจกรรมทั้งหมด"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähli işjeňlik"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm etkinlikler"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمام سرگرمی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi hoạt động"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有活動"
+          }
+        }
+      }
+    },
     "record.filter.done": {
       "extractionState": "manual",
       "localizations": {
@@ -709272,6 +708415,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "在這部手機上新增密碼金鑰"
+          }
+        }
+      }
+    },
+    "settings.devices.passkey_add_on_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لإضافة مفتاح مرور، استخدم هاتفك: الحساب › الأجهزة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş açarı əlavə etmək üçün telefonunuzdan istifadə edin: Hesab › Cihazlar."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да добавите ключ за достъп, използвайте телефона си: Акаунт › Устройства."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পাসকি যোগ করতে আপনার ফোন ব্যবহার করুন: অ্যাকাউন্ট › ডিভাইস।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per afegir una clau d'accés, utilitza el telèfon: Compte › Dispositius."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete-li přidat přístupový klíč, použijte telefon: Účet › Zařízení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um einen Passkey hinzuzufügen, nutze dein Telefon: Konto › Geräte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To add a passkey, use your phone: Account › Devices."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para añadir una llave de acceso, usa tu teléfono: Cuenta › Dispositivos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pääsuvõtme lisamiseks kasuta telefoni: Konto › Seadmed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour ajouter une clé d'accès, utilisez votre téléphone : Compte › Appareils."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי להוסיף מפתח גישה, יש להשתמש בטלפון: חשבון › התקנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passkey जोड़ने के लिए अपना फ़ोन उपयोग करें: खाता › डिवाइस।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da dodate pristupni ključ, upotrijebite telefon: Račun › Uređaji."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelkulcs hozzáadásához használd a telefonodat: Fiók › Eszközök."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մուտքի բանալի ավելացնելու համար օգտագործեք ձեր հեռախոսը․ Հաշիվ › Սարքեր։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk menambahkan kunci sandi, gunakan ponsel Anda: Akun › Perangkat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per aggiungere una passkey, usa il tuo telefono: Account › Dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスキーを追加するには、スマートフォンを使ってください：アカウント › デバイス。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პასკის დასამატებლად გამოიყენეთ ტელეფონი: ანგარიში › მოწყობილობები."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដើម្បីបន្ថែម passkey សូមប្រើទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패스키를 추가하려면 휴대폰을 사용하세요: 계정 › 기기."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພື່ອເພີ່ມ passkey ໃຫ້ໃຊ້ໂທລະສັບຂອງທ່ານ: ບັນຊີ › ອຸປະກອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Norėdami pridėti prieigos raktą, naudokite telefoną: Paskyra › Įrenginiai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai pievienotu piekļuves atslēgu, izmanto savu tālruni: Konts › Ierīces."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да додадеш клуч за пристап, користи го твојот телефон: Сметка › Уреди."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэвтрэх түлхүүр нэмэхийн тулд утсаа ашиглана уу: Бүртгэл › Төхөөрөмжүүд."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासकी थप्न आफ्नो फोन प्रयोग गर्नुहोस्: खाता › उपकरणहरू।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik je telefoon om een passkey toe te voegen: Account › Apparaten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby dodać klucz dostępu, użyj telefonu: Konto › Urządzenia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para adicionar uma chave de acesso, use o seu telefone: Conta › Dispositivos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para adicionar uma chave de acesso, use o seu telefone: Conta › Dispositivos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru a adăuga o cheie de acces, folosiți telefonul: Cont › Dispozitive."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak chcete pridať prístupový kľúč, použite telefón: Účet › Zariadenia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za dodajanje ključa za dostop uporabite telefon: Račun › Naprave."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për të shtuar një çelës kalimi, përdorni telefonin tuaj: Llogaria › Pajisjet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da dodate pristupni ključ, upotrebite telefon: Nalog › Uređaji."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการเพิ่มพาสคีย์ ให้ใช้โทรศัพท์ของคุณ: บัญชี › อุปกรณ์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkey goşmak üçin telefonyňyzy ulanyň: Hasap › Enjamlar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir geçiş anahtarı eklemek için telefonunuzu kullanın: Hesap › Cihazlar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاس کی شامل کرنے کے لیے اپنا فون استعمال کریں: اکاؤنٹ › ڈیوائسز۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để thêm khóa truy cập, hãy dùng điện thoại của bạn: Tài khoản › Thiết bị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要新增密碼金鑰，請使用您的手機：帳號 › 裝置。"
           }
         }
       }
@@ -856583,6 +855989,532 @@
         }
       }
     },
+    "voice.call.output_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهاتف"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефон"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফোন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléphone"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "טלפון"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ोन"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հեռախոս"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponsel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォン"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ტელეფონი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទូរសព្ទ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대전화"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໂທລະສັບ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tālrunis"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефон"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утас"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फोन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefone"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefón"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoni"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โทรศัพท์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فون"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điện thoại"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手機"
+          }
+        }
+      }
+    },
+    "voice.call.output_speaker": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكبّر الصوت"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinamik"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Високоговорител"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "স্পিকার"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altaveu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduktor"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lautsprecher"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaker"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altavoz"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kõlar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haut-parleur"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רמקול"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्पीकर"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvučnik"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangszóró"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բարձրախոս"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaker"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altoparlante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スピーカー"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დინამიკი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ឧបករណ៍បំពងសំឡេង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스피커"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລຳໂພງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garsiakalbis"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaļrunis"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звучник"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чанга яригч"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्पिकर"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luidspreker"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głośnik"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altifalante"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alto-falante"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difuzor"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduktor"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvočnik"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altoparlanti"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvučnik"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลำโพง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinamik"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoparlör"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسپیکر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loa"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喇叭"
+          }
+        }
+      }
+    },
     "voice.call.speaking": {
       "extractionState": "manual",
       "localizations": {
@@ -881310,269 +881242,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已在手機上開啟"
-          }
-        }
-      }
-    },
-    "watch.page.brief": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الملخص"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xülasə"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Резюме"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "সারসংক্ষেপ"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resum"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Přehled"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Briefing"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brief"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resumen"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kokkuvõte"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Résumé"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "סיכום"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ब्रीफ़"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sažetak"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Összefoglaló"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ամփոփում"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ringkasan"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riepilogo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ブリーフィング"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "მიმოხილვა"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "សេចក្តីសង្ខេប"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "브리핑"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ບົດສະຫຼຸບ"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suvestinė"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopsavilkums"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Преглед"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Товчлол"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सारांश"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Overzicht"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podsumowanie"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resumo"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resumo"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rezumat"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prehľad"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pregled"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Përmbledhja"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sažetak"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "สรุป"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gysgaça maglumat"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Özet"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بریف"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tóm tắt"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "摘要"
           }
         }
       }

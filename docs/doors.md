@@ -210,13 +210,13 @@ fields when they're present: `counts` (today, waiting), `last_request` (`{status
 and `last_used_at` (Android also takes a key's id as `key_id`), never the key.
 
 **An `api` door's keys are changed only signed** (iOS `DoorsModel.newKey`, `revoke`, `reopen` and `removeAPI`; offered
-where tafs cloud's `TAFS_API_DOORS` is on): New key (`POST …/{door}/keys`), Revoke (`DELETE …/{door}/keys/{key}`),
+for every account): New key (`POST …/{door}/keys`), Revoke (`DELETE …/{door}/keys/{key}`),
 opening a paused door again (`PATCH …/{door}` `{open: true}`) and removing the door (`DELETE …/{door}`, its keys with it,
 from the door's Remove, which never sends an `api` door's removal unsigned; nor does the door's open switch send its reopening unsigned) each send `KIFF-Device-Signature`, made by the approval key behind Face ID or Touch ID
 over `kiff.request.v1`: the method, the exact path and the exact bytes sent (`AppModel.signDoorRequest`, as a taf's
 removal). A key comes back in the answer that made it, is shown once on its screen, and is forgotten when that screen
 closes (`keyShown`); the list only ever has its last four. Pausing (`{open: false}`) isn't signed: stopping is always safe.
-**Android does the same** (`AppModel.newApiKey`, `revokeApiKey`, `reopenApiDoor` and `removeApiDoor`, drawn wherever tafs cloud sends them (tafs cloud's `TAFS_API_DOORS` alone decides, per account)), signed by the approval key behind the fingerprint (`TafsCloud.doorSignature`, as a taf's removal). Its plain
+**Android does the same** (`AppModel.newApiKey`, `revokeApiKey`, `reopenApiDoor` and `removeApiDoor`, drawn wherever tafs cloud sends them), signed by the approval key behind the fingerprint (`TafsCloud.doorSignature`, as a taf's removal). Its plain
 `setDoorOpen(open = true)` and `removeDoor` send nothing for an `api` door. The new key is held in `TafDoors.issued` until its
 screen closes (`apiKeyShown`). A door made, changed or removed (Coach's draft approved included) reads the taf's dial again, so Setup's "Starts when" never
 shows a door that's gone (`removingADoorReadsWhatStartsTheTafAgain`), and the list again, so the taf's line on Home is tafs
@@ -232,7 +232,7 @@ it, its last four characters and its SHA-256, never the key. `GET /v1/tafs/{id}/
 (100 by default, `API_DOOR`), `counts: {today, waiting}`, `last_request: {status, at, words}` (`words` tafs cloud's, one per
 state) and `keys: [{id, name, last4, made_at, last_used_at?}]` (`contracts/doors-api.json`).
 
-**Coach drafts it** (`taf_door_api {taf, draft}`, behind `TAFS_API_DOORS`): tafs cloud checks the draft as the route
+**Coach drafts it** (`taf_door_api {taf, draft}`): tafs cloud checks the draft as the route
 below does, refuses a second `api` door, and keeps it 7 days (`door-api-draft`), answering its `draft_id` and
 `next: show {type: "door", taf_id, draft_id}`. Nothing is made: Coach's Card for it (`coach-taf-door`, 20 a day) asks
 nothing, since the door is the owner's to make. The apps draw the card from tafs cloud's own copy,
@@ -244,7 +244,7 @@ the person's language; once lapsed, **404** `{code: "draft_lapsed", words}`, "Th
 apps show `words` as sent. A used draft makes nothing if sent again: approving it answers the same **410**
 `draft_used`, with its door and the words.
 
-**Making one and its keys** (`TAFS_API_DOORS` on: `on` for every account, or the accounts it's on for joined with `+` (or `;`), a test account first; never commas, which `infra/aws.sh` refuses, since it passes the environment to Lambda as a comma-separated list; off for the account, `POST …/doors` with `kind: "api"` is 400, Coach's `taf_door_api` drafts nothing, and the caller's routes answer 404): each step is checked
+**Making one and its keys** (for every account): each step is checked
 with KIFF as a taf's removal is (`POST /v1/me/device-signature`, the approval key behind the fingerprint, each signature
 taken once), and is 403 unsigned (`signature_missing`) or signed with the device key (`critical_key_required`, in the
 door's own words):
@@ -275,7 +275,7 @@ application" as its kind. A key is `tafs_api_` and 32 random bytes (base64url). 
 account, taf, door and key it is) and in the door, and never the key. Someone the taf is only shared with sees no
 door and changes none (403).
 
-**The caller's two routes** (`doors/api.ts`, behind `TAFS_API_DOORS`, 404 while it's off), with no sign-in: the key is
+**The caller's two routes** (`doors/api.ts`), with no sign-in: the key is
 the check. It's taken only when its lookup and the door's record agree (the path's door, a door still the taf's, the key
 there, not revoked, with this hash); anything else is the same 404 `not_found`. No key, or one that isn't of the form,
 is 401 `unauthorized`; anything in the query string is 400, so a key never lands in a URL. No answer carries a CORS
@@ -307,7 +307,7 @@ outcomes to end with. It's started with the door's `outcomes`, so kiff/agents gi
 those, and keeps the one it accepted on the run as `outcome`: that is the outcome, checked again against the door's list.
 Words that only say one, or none at all, are `failed` (`bad_outcome`). A run that ends in error is `failed` (`run_failed`); cancelled, `cancelled` (`halted`).
 
-**iPhone and iPad's screens for an `api` door** (`APIDoorViews.swift`, drawn for what tafs cloud sends, so `TAFS_API_DOORS` alone decides), from the owner's
+**iPhone and iPad's screens for an `api` door** (`APIDoorViews.swift`, drawn for what tafs cloud sends), from the owner's
 mockup v1.1, in the shared `door.api.*` words: the door's panel (its name, today's count against its cap, its last request
 in tafs cloud's words, paused or open); its keys, each by name, when made and last used and its last four, with Revoke
 (asked once more, in the owner's words: requests not started are cancelled, one running finishes) and New key (its name,
@@ -331,7 +331,7 @@ while tafs runs; Done forgets the key. API instructions show where to send reque
 host only, over HTTPS: a whole address elsewhere is its path on tafs cloud, `AppModel.apiEndpoint`, `endpointOn`) and the example, which reads the key from the caller's own `$TAFS_API_KEY` and never holds
 one. Removing an `api` door says its keys stop working and is signed (`ApiDoorScreensTest`).
 
-**Coach's drafted door, approved on the phone** (iOS `DoorDraftCard`, drawn when Coach sends the card, which it does only where `TAFS_API_DOORS` is on). Coach's `taf_door_api`
+**Coach's drafted door, approved on the phone** (iOS `DoorDraftCard`, drawn when Coach sends the card). Coach's `taf_door_api`
 shows a `door` card (`{taf_id, draft_id}`, no words of Coach's); the app reads the draft from tafs cloud
 (`GET /v1/tafs/{id}/doors/drafts/{draft}`, `contracts/doors-api-draft.json`) and draws it **from `body`, the bytes it signs and
 sends**, never from the copy beside it: the application's name, what it can do (`draft_scope`), what the taf does with its
@@ -340,7 +340,7 @@ signs `POST /v1/tafs/{id}/doors` over `body` in its canonical form (Face ID or T
 and shows the door's first key once, as New key does. A cancelled Face ID sends nothing.
 
 **Android draws Coach's drafted door** (`show {type: "door", taf_id, draft_id}`, `DoorDraftCard` in `views/ApiDoorViews.kt`,
-drawn wherever tafs cloud sends them (tafs cloud's `TAFS_API_DOORS` alone decides, per account)) as iOS does: it reads `GET /v1/tafs/{id}/doors/drafts/{draft}` (`contracts/doors-api-draft.json`)
+drawn wherever tafs cloud sends them) as iOS does: it reads `GET /v1/tafs/{id}/doors/drafts/{draft}` (`contracts/doors-api-draft.json`)
 and draws from `body`, never the `draft` copy beside it or Coach's words (`DoorDraft.read`): the application's name, what it may
 do, what the taf does, the fields it sends, the outcomes it gets back, its own words' risk when `text` is on, and the boundary.
 Approve, for whoever manages the taf, signs `POST …/doors` over `body` in its canonical form (RFC 8785, `Jcs`) with the
@@ -672,7 +672,7 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     `{country, type, numbers, offered_minutes}`. It claims and charges nothing.
   - A line KIFF doesn't price is a 400. With no phone settings it's a 404. If Connect doesn't answer, it's a 502, never an empty list.
 - **Which accounts** (`TAFS_PHONE_TENANTS`, `phoneLinesOn`): `on` for every account, or the accounts it's on for joined with
-  `+` (or `;`), as `TAFS_API_DOORS` is; unset or `off`, none. The doors secret's phone settings turn the relay on, and this
+  `+` (or `;`); unset or `off`, none. The doors secret's phone settings turn the relay on, and this
   says for whom: Coach's `taf_phone_line`, the search, `phone_connect`, the notice and claim routes and the relay's own
   calls all read it, so an account not on it gets nothing (404, or the relay's refusal) and Connect is never searched.
   Coach's own tools and Cards read it too (`coachOffers`): `taf_phone_line` and its Card (`coach-taf-phone`) are among
@@ -964,10 +964,10 @@ reads `{cases: []}`.
   leaves out an item whose `case` names a case it drew from the cases list, and shows any other; a build that draws no
   cases ignores the mark and shows every item as before. Answered either way, it's one answer: once its case closed it,
   its own route finds it gone.
-- **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
+- **The taf's proposal:** a door's message asks the taf to end its answer with one line,
   `TAFS_PROPOSAL <kind>: <reason>`, the kind one of `reply`, `archive` or `needs_you` and the reason one sentence in its
   own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
-  taf's chat, cases on or off. The line is matched as it reads: in any case, with up to three characters other than
+  taf's chat. The line is matched as it reads: in any case, with up to three characters other than
   letters or digits between its words (`_`, an escaped `\_`, a dash, a dot), and with invisible characters (zero-width,
   bidi controls, a soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to
   U+E007F) ignored; only a marked line changes, so every other line goes exactly as written. The
@@ -978,13 +978,11 @@ reads `{cases: []}`.
   with its reason, or, with none written, the message waits as one left for a person. A writer the taf couldn't answer may
   get a draft: the lines it writes under `TAFS_CANT_DO`, held as the owner's own reply, sent only by the owner and with no
   AI line. The reason is kept on the held reply or the case and served only through the reason's guards.
-- **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on` (kept across a rerun of
-  `infra/aws.sh`), which waits for the privacy page and the doors' impact assessment to name them, and for each app
-  (Android, iPhone and iPad, Mac, Windows, Linux) to draw a proposal's `concerns` above Send on the thread, with a
-  contract test. The account export
-  gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
-  draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
-  the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
+- **Kept for every account:** the privacy page and the doors' impact assessment name them, and each app (Android,
+  iPhone and iPad, Mac, Windows, Linux) draws a proposal's `concerns` above Send on the thread, with a contract test.
+  The account export gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)),
+  and a build that draws no cases still sees what they cover (above). Held replies and knocks still work through their
+  own routes too.
 - **What a case keeps:** who wrote, the subject, when it opened, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
   as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of

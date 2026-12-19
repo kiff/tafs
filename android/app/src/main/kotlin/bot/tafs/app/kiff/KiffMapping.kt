@@ -219,10 +219,10 @@ object KiffMapping {
           rules = c.rules.map(::rule),
           total = c.total?.let { t ->
             amount(t.limit)?.let { limit ->
-              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords)
+              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords, amount(t.remaining))
             }
           },
-          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText) },
+          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText, remaining = it.remaining) },
           counted = c.counted.orEmpty().filter { it.lines.isNotEmpty() },
           eachItem = c.eachItem.orEmpty().filter { it.isNotBlank() },
           // KIFF's own words for a single Card in force, each line with no direction character, as the signing screens draw them.
@@ -417,7 +417,7 @@ object KiffMapping {
     // shared words (`outcomeText`). Never KIFF's machine reason, and never the app's own wording of a breach's figures.
     // Decided as it's drawn (`visible`): a reason of only direction marks or control characters says nothing, so it's none. Kept as
     // KIFF sent it otherwise: its line breaks are drawn on the card (`visibleLines`), never folded into one line here.
-    val kiffWhy = e.reasonText?.takeIf { visible(it).isNotBlank() }
+    val kiffWhy = e.reasonText?.takeIf(::shows)
     val reason = kiffWhy ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
@@ -444,6 +444,8 @@ object KiffMapping {
       proposalId = e.proposalId,
       approvableOnce = (e.canApproveOnce ?: true) && !unread,
       unreadable = unread,
+      // KIFF decides whether a Card change can lift it; the app adds only that it read every field it would show.
+      allowable = e.allowable == true && !unread,
       accountingVersion = e.accountingVersion,
       nextSteps = e.nextSteps ?: emptyList(),
       details = if (installs != null) emptyList() else details(e),
@@ -508,8 +510,8 @@ object KiffMapping {
   /**
    * A line from KIFF, a vendor or a taf as an approval, the record, a notification or the watch draws it: no
    * direction character (U+202A–U+202E, U+2066–U+2069, U+200E, U+200F, U+061C, the set iOS's `FileText.isDirection` names), so a
-   * payee name can't reorder how an amount or an IBAN beside it looks; any other control character becomes a space. Right-to-left
-   * letters themselves stay.
+   * payee name can't reorder how an amount or an IBAN beside it looks; any other control character, and the line and paragraph
+   * separators (U+2028, U+2029), become a space. Right-to-left letters themselves stay.
    */
   fun visible(text: String): String {
     val out = StringBuilder(text.length)
@@ -518,7 +520,7 @@ object KiffMapping {
       val c = text.codePointAt(i)
       when {
         isDirection(c) -> Unit
-        Character.isISOControl(c) -> out.append(' ')
+        Character.isISOControl(c) || c == 0x2028 || c == 0x2029 -> out.append(' ')
         else -> out.appendCodePoint(c)
       }
       i += Character.charCount(c)
@@ -528,20 +530,45 @@ object KiffMapping {
 
   /**
    * As [visible], but a line break stays one: KIFF's ask for a held call can run to several lines (what it sends, to whom, the
-   * subject, the message), and the owner reads them as KIFF wrote them. Only the line feed is kept (a CR LF becomes one); every
-   * other control, and every direction mark, goes as in [visible].
+   * subject, the message), and the owner reads them as KIFF wrote them. A CR LF, a lone CR, or a line or paragraph separator (U+2028,
+   * U+2029) is one line break (table B, vectors/held-shown.json B1f, B1g); every other control, and every direction mark, goes as in [visible].
    */
   fun visibleLines(text: String): String =
-    text.replace("\r\n", "\n").split('\n').joinToString("\n") { visible(it) }
+    text.replace("\r\n", "\n").replace('\r', '\n').replace('\u2028', '\n').replace('\u2029', '\n').split('\n').joinToString("\n") { visible(it) }
 
   /**
-   * KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. The Card in force and every
-   * signing screen (a draft's Cards, Coach's Cards, versions to allow) read KIFF's lines through this alone.
+   * KIFF's lines as drawn: direction characters out, then a line that shows nothing dropped: blank, or only characters that draw
+   * nothing ([drawsNothing], table B's B2g to B2i), so a Card whose only line is U+200B or U+3164 has no words and is never drawn
+   * blank to sign.
+   * The Card in force and every signing screen (a draft's Cards, Coach's Cards, versions to allow) read KIFF's lines through this
+   * alone. Such a character inside a line is drawn as sent.
    */
-  fun shownLines(lines: List<String>?): List<String> = lines.orEmpty().map(::visible).filter { it.isNotBlank() }
+  fun shownLines(lines: List<String>?): List<String> = lines.orEmpty().map(::visible)
+    .filter { line -> line.codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !drawsNothing(it) } }
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C
+
+  /**
+   * A character that draws nothing: zero-width and invisible characters, deprecated format characters and tags (U+00AD, U+180E,
+   * U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F, U+E0000–U+E007F), the iPhone's `Handling.hidden`. Inside words it's drawn
+   * as sent; words of only these (with spaces, controls or direction marks) say nothing (table B, B2g and B2h).
+   */
+  fun isInvisible(c: Int): Boolean = c == 0xAD || c == 0x180E || c in 0x200B..0x200D || c in 0x2060..0x2064 || c == 0xFEFF ||
+    c in 0x206A..0x206F || c in 0xE0000..0xE007F
+
+  /**
+   * The characters that draw nothing as tafs cloud's own check counts them (its `HIDDEN`, table B row B2i), beside [isInvisible]:
+   * fillers, the blank braille cell, variation selectors, format and annotation marks. They count only for whether words show
+   * ([shows]); inside real words they're drawn as sent (B1h), so an emoji keeps its variation selector.
+   */
+  fun drawsNothing(c: Int): Boolean = isInvisible(c) || c == 0x34F || c in 0x600..0x605 || c == 0x61C || c == 0x6DD || c == 0x70F ||
+    c == 0x890 || c == 0x891 || c == 0x8E2 || c == 0x115F || c == 0x1160 || c == 0x17B4 || c == 0x17B5 || c in 0x180B..0x180D ||
+    c == 0x180F || c == 0x2800 || c == 0x3164 || c in 0xFE00..0xFE0F || c == 0xFFA0 || c in 0xFFF9..0xFFFB || c == 0x110BD ||
+    c == 0x110CD || c in 0x13430..0x1343F || c in 0x1BCA0..0x1BCA3 || c in 0x1D173..0x1D17A
+
+  /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [drawsNothing] (table B, B2b–B2i). */
+  fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !drawsNothing(it) }
 
   fun tafSays(reason: String?, max: Int = TAF_REASON_MAX): String? {
     if (reason == null) return null

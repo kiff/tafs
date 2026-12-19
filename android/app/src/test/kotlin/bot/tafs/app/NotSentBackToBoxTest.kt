@@ -53,7 +53,7 @@ class NotSentBackToBoxTest {
     sendChat = { text, _, _, notSent -> notSentLater = { notSent(text) } }, issuer = "KIFF",
     doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
     coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-    connections = ConnectionActions({}, { false }),
+    connections = ConnectionActions({ false }),
     setDraft = { id, text -> state.value = state.value.copy(drafts = state.value.drafts + (id to text)) },
   )
 

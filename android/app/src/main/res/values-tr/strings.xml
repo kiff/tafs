@@ -523,7 +523,6 @@
     <string name="card_ended_on">Sona erdi: %1$s</string>
     <string name="card_ends">Sona erer</string>
     <string name="card_extra_room">%2$s +%1$s ek pay</string>
-    <string name="card_extra_room_prefix">"+%1$s ek pay "</string>
     <string name="card_extra_room_until">%2$s tarihine kadar +%1$s ek pay</string>
     <string name="card_figure_left">%1$s kaldı</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">%1$s kaldı, %2$s + %3$s ek pay içinden%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limit şu anda buradan yükseltilemiyor.</string>
     <string name="card_limit_raised_read_balance_again">Limit yükseltildi. Bir kez daha yükseltmeden önce bakiyeyi tekrar okuyun.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çağrı%3$s</item>
-        <item quantity="other">%2$s %1$s çağrı%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; fazlası önce size sorar</string>
-    <string name="card_line_then_asks">, sonra size sorar</string>
-    <string name="card_line_total_in_window">%2$s toplam %1$s%3$s</string>
-    <string name="card_line_up_to_each">her biri için en fazla %1$s</string>
     <plurals name="card_more">
         <item quantity="one">%1$s tane daha</item>
         <item quantity="other">%1$s tane daha</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">bu hafta</string>
     <string name="card_window_today">bugün</string>
     <string name="card_within_card">Card içinde</string>
+    <string name="card_words_unread">KIFF\'in bu Card için sözleri okunamadı.</string>
     <string name="chat_answer_copy_label">Bu yanıtı kopyala</string>
     <string name="chat_answer_more">Diğer eylemler</string>
     <string name="chat_answered_card_above">Bunun yerine yazdınız</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Yapması gereken işi bulamıyor</string>
     <string name="coach_improve_how_is_it_going">Nasıl gidiyor?</string>
     <string name="coach_improve_why_refused">Bir şey neden reddedildi veya tutuldu?</string>
+    <string name="coach_improve_a_taf">Bir taf\'ı geliştir</string>
     <string name="coach_improve_line">Neyin değişmesi gerektiğini söyleyin veya nasıl gittiğini sorun. Coach modu, %1$s taf\'ının yaptıklarından ve Card\'ının izin verdiklerinden yola çıkar.</string>
     <string name="coach_improve_no_files">Dosyalar bir sonraki mesajınızla gider: önce bunu gönderin, sonra ekleyin.</string>
     <string name="coach_improve_taf">%1$s taf\'ını geliştir</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">%1$s. sürümü gör</string>
     <string name="coach_result_set_up">Kuruldu · %1$s</string>
     <string name="coach_result_version_made">%1$s. sürüm oluşturuldu.</string>
+    <string name="coach_rules_not_agreeable">Bu kurallar henüz onaylanamıyor.</string>
     <string name="coach_rules_not_shown">Kurallar ulaşmadı, bu yüzden henüz onaylanacak bir şey yok.</string>
     <string name="coach_send_when_answer_done">Bu yanıt bitince gönder</string>
     <string name="coach_setting_up">%1$s kuruluyor…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Sizden ek pay · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card\'ı bu toplam için payı sıfırlanana kadar aldı. Tek çağrı limitini de aşıyorsa çağrı bunun için tekrar tutulur</string>
     <string name="record_filter_all">Tümü</string>
+    <string name="record_filter_all_activity">Tüm etkinlikler</string>
     <string name="record_filter_done">Yapıldı</string>
     <string name="record_filter_held">Tutuldu</string>
     <string name="record_filter_money_moved">Para aktarıldı</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">O kod zaten kullanıldı. Bilgisayarınızda yeni bir kod gösterin.</string>
     <string name="settings_devices_pair_yes">Evet, eşleştir</string>
     <string name="settings_devices_passkey_add">Bu telefona bir geçiş anahtarı ekle</string>
+    <string name="settings_devices_passkey_add_on_phone">Bir geçiş anahtarı eklemek için telefonunuzu kullanın: Hesap › Cihazlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonun geçiş anahtarı eklendi.</string>
     <string name="settings_devices_passkey_admins_only">Geçiş anahtarını yalnızca hesabın sahipleri ve yöneticileri ekleyebilir.</string>
     <string name="settings_devices_passkey_needs_approver">Bir geçiş anahtarı eklemek için onay verebilen bir cihaz kullanın.</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">Sesli aramalar bir planla gelir. tafs\'larınızla konuşmak için bir plan seçin.</string>
     <string name="voice_call_note_label">Sesin notu · tafınıza gönderilmez</string>
     <string name="voice_call_only_output">Şimdilik yalnızca %1$s var. Burada seçmek için kulaklık veya AirPods bağlayın.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Hoparlör</string>
     <string name="voice_call_speaking">Konuşuyor…</string>
     <string name="voice_call_still_there">Hâlâ orada mısınız?</string>
     <string name="voice_call_tap_to_go_on">Devam etmek için dokunun</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Sizi bekleyen bir şey yok.</string>
     <string name="watch_open_on_phone">Telefonda aç</string>
     <string name="watch_opened_on_phone">Telefonunuzda açıldı</string>
-    <string name="watch_page_brief">Özet</string>
     <string name="watch_page_inbox">Gelen kutusu</string>
     <string name="watch_paused_still_answers">Duraklatıldı: zamanlaması kapalı. Gönderdiklerinize yine yanıt verir.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefonunuz tafs cloud\'a ulaşamadı. Tekrar deneyin.</string>

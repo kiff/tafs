@@ -7,7 +7,6 @@ import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.PurchaseHold
 import bot.tafs.app.model.Answer
-import bot.tafs.app.model.HoldAllow
 import bot.tafs.app.model.Words
 import bot.tafs.app.signing.ApprovalSigning
 import java.io.File
@@ -151,8 +150,8 @@ class PurchaseHoldTest {
     assertFalse(m.answer(call, Answer.NextStep("return_first")))
     assertTrue(auth.asked.isEmpty())
     assertTrue(transport.requests.none { it.method == "POST" })
-    // Nor a standing rule: a purchase is answered once.
-    assertFalse(HoldAllow.allowable(call))
+    // Nor a standing rule: a purchase is answered once (KIFF serves it not allowable: only the phone answers it).
+    assertFalse(call.allowable)
   }
 
   @Test fun refusingSignsTheCasesLineToo() = runTest {
@@ -182,6 +181,28 @@ class PurchaseHoldTest {
     // No delivery address: it's signed with the case, so the words aren't the case's.
     val noDelivery = PurchaseHold.read(KiffClient.json.parseToJsonElement(approval.toString().replace(Regex(""""delivery":"[^"]*","""), "")))
     assertTrue(noDelivery is PurchaseHold.Read.Unreadable && noDelivery.line != null)
+
+    // Words that draw nothing (U+200B, U+2060, U+FEFF, a soft hyphen, with spaces and a direction mark) aren't words: a shop,
+    // total, prompt or address of only these leaves the purchase unreadable, so it's refused only, never approved (table B, B2g/B2h).
+    val blank = "\\u200B\\u2060\\uFEFF \\u00AD\\u200E"
+    for (key in listOf("title", "total", "prompt", "delivery")) {
+      // A lambda: a replacement string would read the backslashes as its own escapes.
+      val json = approval.toString().replace(Regex(""""$key":"[^"]*"""")) { """"$key":"$blank"""" }
+      assertTrue(key, json != approval.toString())
+      val read = PurchaseHold.read(KiffClient.json.parseToJsonElement(json))
+      assertTrue(key, read is PurchaseHold.Read.Unreadable && read.line != null)
+    }
+    // B2i: the other characters tafs cloud counts as drawing nothing (Hangul fillers, the blank braille cell, a variation
+    // selector, U+034F) aren't words either.
+    val filler = "\\u3164\\uFFA0 \\u2800\\uFE0F\\u034F"
+    for (key in listOf("title", "total", "prompt", "delivery")) {
+      val json = approval.toString().replace(Regex(""""$key":"[^"]*"""")) { """"$key":"$filler"""" }
+      val read = PurchaseHold.read(KiffClient.json.parseToJsonElement(json))
+      assertTrue(key, read is PurchaseHold.Read.Unreadable && read.line != null)
+    }
+    // Inside a word it's drawn as sent: the purchase reads.
+    val inside = approval.toString().replace(Regex(""""title":"([^"]*)"""")) { """"title":"Sh\\u200Bop"""" }
+    assertTrue(PurchaseHold.read(KiffClient.json.parseToJsonElement(inside)) is PurchaseHold.Read.Readable)
 
     // A digest that isn't one: no line can be signed, so nothing is answered at all.
     assertEquals(PurchaseHold.Read.Unreadable(null), PurchaseHold.read(KiffClient.json.parseToJsonElement(approval.toString().replace(Regex("\"digest\":\"[0-9a-f]+\""), "\"digest\":\"x\""))))

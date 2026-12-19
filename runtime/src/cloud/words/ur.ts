@@ -311,6 +311,17 @@ export const ur: Partial<Words> = {
   doing_install: "اپ ڈیٹ تیار کر رہا ہے…",
   doing_titled: (title) => `${title}…`,
   signin_yes: "سائن ان کریں",
+  // A rules notice's gate for each rule, said by tafs cloud from the rule's data (rules.ts withGateWords), in the app's own
+  // terms (may_do.kind.asks_each, may_do.goes_ahead, card.check.never_allowed). A draft no native speaker has read yet.
+  gate_ask_each: "ہر استعمال سے پہلے آپ سے پوچھتا ہے۔",
+  gate_waits_past: "اس حد سے آگے، آپ کا انتظار کرتا ہے۔",
+  gate_refused_past: "اس حد سے آگے، رد کر دیا جاتا ہے۔",
+  gate_never: "کبھی اجازت نہیں۔",
+  gate_within: "ان حدوں کے اندر، آپ سے پوچھے بغیر آگے بڑھتا ہے۔",
+  gate_goes_ahead: "آپ سے پوچھے بغیر آگے بڑھتا ہے۔",
+  gate_waits_past_figure: (figure: string) => `${figure} سے آگے، آپ کا انتظار کرتا ہے۔`,
+  gate_refused_past_figure: (figure: string) => `${figure} سے آگے، رد کر دیا جاتا ہے۔`,
+  gate_each: "فی استعمال",
   signin_no: "ابھی نہیں",
   connect_again_title: "دوبارہ منسلک کریں",
   connect_again_words: (app, taf) => `${app} کا سائن ان ختم ہو گیا ہے، اس لیے ${taf} اسے استعمال نہیں کر سکتا۔ سائن ان کے لیے دوبارہ منسلک کریں۔`,

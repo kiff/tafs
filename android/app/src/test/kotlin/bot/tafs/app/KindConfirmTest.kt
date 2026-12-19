@@ -28,11 +28,12 @@ class KindConfirmTest {
   private val auth = FakeAuthenticator()
   private val signer = softwareSigner(auth)
   private val draftPath = "/v1/me/agent-drafts/d1"
-  private val rows = ToolKinds.rows(Json { ignoreUnknownKeys = true }.decodeFromString(
-    """[{"id":"rae-refund","grants":[{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}]""",
-  ))
+  private val cards = Json { ignoreUnknownKeys = true }.decodeFromString<List<bot.tafs.app.kiff.DraftCard>>(
+    """[{"id":"rae-refund","grants":[{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}]}]""",
+  )
+  private val rows = ToolKinds.rows(cards)
   private val picked = """{"id":"d1","version":"3","cards":[{"id":"rae-refund","kinds_said":"sha256:ab","lines":["You said details only reads."],""" +
-    """"grants":[{"action":"details","tool_class":"irreversible","kind":"read","kind_from":"person"}]}]}"""
+    """"grants":[{"action":"details","tool_class":"irreversible","kind":"read","kind_from":"person","kind_choices":["irreversible","delete"]}]}]}"""
 
   private suspend fun model(): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":[]}""")
@@ -61,7 +62,7 @@ class KindConfirmTest {
 
   @Test fun aConfirmCarriesOnlyPicksItReadThePreviewFor() = runTest {
     val m = model()
-    val draft = AgentDraft(id = "d1", version = "3")
+    val draft = AgentDraft(id = "d1", version = "3", cards = cards)
     val key = ToolKinds.pickKey(draft)
     assertNull("no picks: the confirm as before", m.kindsToConfirm(draft))
     transport.answer("GET $draftPath", 200, picked)
@@ -82,6 +83,33 @@ class KindConfirmTest {
     transport.answer("GET $draftPath", 503, "{}")
     m.readKindPreview(key)
     assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft))
+  }
+
+  /**
+   * A pick KIFF no longer serves is never confirmed: the same draft and version, read again without `read` in its grant's
+   * `kind_choices`, refuses the confirm even with the pick's preview kept, and drops that pick and its preview so the card draws
+   * what's offered now. A pick still served is kept. Fails without the check (plant: drop `served != picks` from `kindsToConfirm`).
+   */
+  @Test fun aPickKiffNoLongerServesIsNeverConfirmed() = runTest {
+    val m = model()
+    val draft = AgentDraft(id = "d1", version = "3", cards = cards)
+    val key = ToolKinds.pickKey(draft)
+    transport.answer("GET $draftPath", 200, picked)
+    m.pickKind(key, rows, "details", ToolKind.read)
+    m.readKindPreview(key)
+    assertTrue(m.kindsToConfirm(draft) is AppModel.KindsToConfirm.Picked)
+    val unserved = Json { ignoreUnknownKeys = true }.decodeFromString<List<bot.tafs.app.kiff.DraftCard>>(
+      """[{"id":"rae-refund","grants":[{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["irreversible","delete"]}]}]""",
+    )
+    assertEquals(AppModel.KindsToConfirm.Refused, m.kindsToConfirm(draft.copy(cards = unserved)))
+    assertNull("the unserved pick is dropped", m.kindPicks.value[key])
+    assertNull("and its preview with it", m.kindPreviews.value[key])
+    assertNull("no pick left: the confirm as before", m.kindsToConfirm(draft.copy(cards = unserved)))
+    // A pick still served is kept through a read of the same draft.
+    m.pickKind(key, rows, "details", ToolKind.read)
+    m.readKindPreview(key)
+    assertTrue(m.kindsToConfirm(draft) is AppModel.KindsToConfirm.Picked)
+    assertEquals(ToolKind.read, m.kindPicks.value[key]?.get("details"))
   }
 
   @Test fun theSetupConfirmRefusesPicksWithNoPreviewBeforeTheFingerprint() {

@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "ის კოდი უკვე გამოყენებულია. აჩვენეთ ახალი თქვენს კომპიუტერზე.",
   "settings.devices.pair_yes": "დიახ, დააწყვილეთ",
   "settings.devices.passkey_add": "დაამატეთ პასკი ამ ტელეფონზე",
+  "settings.devices.passkey_add_on_phone": "პასკის დასამატებლად გამოიყენეთ ტელეფონი: ანგარიში › მოწყობილობები.",
   "settings.devices.passkey_added": "ამ ტელეფონის პასკი დაემატა.",
   "settings.devices.passkey_admins_only": "პასკის დამატება მხოლოდ ანგარიშის მფლობელებს და ადმინისტრატორებს შეუძლიათ.",
   "settings.devices.passkey_needs_approver": "პასკის დასამატებლად გამოიყენეთ მოწყობილობა, რომელსაც დამტკიცება შეუძლია.",

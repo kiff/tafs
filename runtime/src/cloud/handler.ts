@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withoutMoneyLines } from "./rules.js";
+import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -17,7 +17,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { noticeDraft, noticeRowsOn, withError, withRows } from "./notice-rows.js";
+import { noticeDraft, noticeRowsOn, ROW_KEYS, withError, withoutRows, withRows } from "./notice-rows.js";
 import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
@@ -27,7 +27,7 @@ import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { stepPushLine } from "./step-push-words.js";
-import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
+import { definition, digest, keyRef, ownerNotesIn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
@@ -55,7 +55,7 @@ import { HOSTED_CHOICES_VERSION, hostedAnswered, hostedChoicesOf, hostedChoicesV
 export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
-import { allowOffer } from "./allow.js";
+import { allowOffer, money } from "./allow.js";
 import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, signedOutEntries, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
@@ -68,7 +68,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -88,13 +88,13 @@ import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToo
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
-import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
+import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, markUpgradeSeen, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
-import { plain, UNSEEN, withoutMarks } from "./plain.js";
+import { plain, showsWords, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
@@ -102,7 +102,7 @@ import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck,
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase, setGreeting, setPhoneMode, sweepLiveDoors } from "./doors/doors.js";
 import type { EmailProvider } from "./doors/email.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
-import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
+import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
 
 /**
@@ -179,7 +179,7 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
- *   POST /v1/test/setup-start           {text, has_taf?, agent?}: a test account's first Setup message and skills (testSetupStart)
+ *   POST /v1/test/setup-start           {text, has_taf?, agent?, definition_skills?}: a test account's first Setup message and skills (testSetupStart)
  *   POST /v1/test/setup-message         {text}: a test account's later Setup message, with the language line (testSetupMessage)
  *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
  *   GET  /v1/tafs
@@ -212,6 +212,7 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/me/suggestions             the account's "Show suggestions" setting, with its words
  *   GET  /v1/me/ai-consent              whether this person allowed AI use, with the consent screen's words
  *   POST /v1/me/ai-consent              {version}: they allow it; DELETE withdraws it (docs/accounts.md)
+ *   POST /v1/me/ai-consent/upgrade-seen {version}: Not now on what's new, kept for that version on their record
  *   GET  /v1/me/page-consent            whether this person lets Coach read the page in front with a message (docs/chrome.md)
  *   POST /v1/me/page-consent            {version}: they allow it, from the extension's own screen
  *   DELETE /v1/me/page-consent          they withdraw it
@@ -290,7 +291,7 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
  *   GET  /v1/tafs/{id}/doors            the taf's doors, the apps a door can open on here, and its open knocks
  *   POST /v1/tafs/{id}/doors            {app, code?, phone_number_id?, waba_id?}: turn a door on (a taf has none until then)
- *                                       or {kind: "api", draft_id, draft}: a door from another application and its first key, signed, from the draft Coach made and tafs cloud keeps, once (TAFS_API_DOORS)
+ *                                       or {kind: "api", draft_id, draft}: a door from another application and its first key, signed, from the draft Coach made and tafs cloud keeps, once
  *   PATCH /v1/tafs/{id}/doors/{door}    {open}
  *   DELETE /v1/tafs/{id}/doors/{door}
  *   POST /v1/tafs/{id}/doors/{door}/check  a Slack door made at install: whether its Slack app is in the channel now (Check again)
@@ -301,7 +302,7 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/tafs/{id}/cases/{case}     one case: its messages, the taf's proposal (a draft with its text_sha256, or what it needs), the actions
  *   POST /v1/tafs/{id}/cases/{case}/actions  {action: an id from the case's actions, text?, text_sha256?, say?}: send and reply_myself signed
  *   POST /v1/doors/email | /v1/doors/whatsapp | /v1/doors/call  the doors' webhooks (no sign-in: each provider's signature is the check; a call's is chutchut's, and the call is read back from it)
- *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check; TAFS_API_DOORS)
+ *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check)
  *   GET  /v1/doors/api/{door}/requests/{request}  how it went: its state and, once done, its outcome and the record's count
  *   GET  /doors/whatsapp/connect        the page WhatsApp's signup runs in
  */
@@ -411,21 +412,10 @@ export interface Deps {
    */
   sealedClaim?: { key: () => Promise<string | undefined>; open: HPKEOpen };
   /**
-   * "Download my data" (TAFS_DATA_EXPORT, data-export-job.ts): how the job starts, Lambda's invoke of this same function.
+   * "Download my data" (data-export-job.ts): how the job starts, Lambda's invoke of this same function.
    * Missing, or without Coach's store or kiff/agents' exports: /v1/me/data-export is 404 `data_export_off`.
    */
   dataExport?: { invoke: (payload: DataExportPayload) => Promise<void> };
-  /**
-   * Requests from the watch (docs/watch-ask.md): on only once kiff/agents holds a session to its `only` and
-   * keeps named-only skills out of read_skill. Off or missing: every /v1/watch route is 404 `watch_off`.
-   * A list of accounts: on for those alone, as for the owner's test on a real watch before it's on for all.
-   */
-  watchAsk?: boolean | readonly string[];
-  /**
-   * Chatting with a taf from the watch (TAFS_WATCH_TAF_CHAT, docs/watch-ask.md): a watch request with `taf_id` goes into
-   * that taf's own chat. Read only once watchAsk is on; off or missing, such a request is 404 `watch_taf_chat_off`.
-   */
-  watchTafChat?: boolean | readonly string[];
   /** The apps' served words, by language (app-words.ts): missing, the packs bundled with this runtime. */
   appWords?: (lang: string) => Promise<WordsPack | undefined>;
   /** How logos are fetched and drawn (logos.ts): the real ones when missing. */
@@ -442,11 +432,6 @@ export interface Deps {
   doors?: DoorsDeps;
   /** Voice calls with a taf (voice.ts): the switch, the relay, and the calls' records. None: no call starts. */
   voice?: VoiceDeps;
-  /**
-   * A taf's items (items.ts): off until every app draws them and their privacy words are live. Off, or missing: the
-   * item tools and routes answer not found.
-   */
-  items?: { on: boolean };
   /**
    * "What I'm handling" beside the taf's chat (handling.ts: TAFS_CHAT_HANDLING, and TAFS_CHAT_HANDLING_TENANTS for some
    * accounts only). Off, missing, or an account not in the list: the conversation read serves no `handling` field, and
@@ -1173,6 +1158,15 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       // Their tafs follow at once: paused on a withdrawal, resumed (and what waited started) on a yes.
       if (deps.aiConsent) await settleConsent(deps, me.tenantID).catch((err) => console.error(`consent: settle: ${errorKind(err)}`));
     }
+    return { consent: await consentView(await aiConsentOf(deps.coach, me.tenantID, me.subject), lang, me.tenantID, deps) };
+  }
+  if (parts.length === 4 && parts[1] === "me" && parts[2] === "ai-consent" && parts[3] === "upgrade-seen" && method === "POST") {
+    // Not now on what's new (consent.ts markUpgradeSeen): kept on the person's record, so no app keeps it on a device.
+    const me = await person(event, deps);
+    const lang = langOf(event);
+    if (!deps.coach) throw new HTTPError(503, "the consent can't be kept here");
+    const seen = await markUpgradeSeen(deps.coach, me.tenantID, me.subject, parseBody(event).version, deps.now?.() ?? new Date());
+    if (seen === "stale") throw new HTTPError(409, "the consent's words changed: read them again", { consent: await consentView(await aiConsentOf(deps.coach, me.tenantID, me.subject), lang, me.tenantID, deps) });
     return { consent: await consentView(await aiConsentOf(deps.coach, me.tenantID, me.subject), lang, me.tenantID, deps) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "page-consent" && (method === "GET" || method === "POST" || method === "DELETE")) {
@@ -3507,17 +3501,14 @@ function signedBy(event: HTTPEvent): { signature: string; passkey: string } {
  * signed; a computer's passkey assertion, KIFF-Passkey-Assertion, in its place), and KIFF says whether this phone signed it, each signature taken once (`checkSigned`). tafs cloud holds
  * no device key, and takes only the approval key, behind the screen lock each time (`critical_key_required` for
  * the device key or an approval window). A taf already being removed is finished unsigned: a signed DELETE began it, and the apps finish
- * what's left on their next read. Until both apps sign it, an unsigned DELETE still removes and is logged as
- * such; `TAFS_SIGNED_REMOVE=on` then refuses it (403, `signature_required`). A signature that's there but isn't
- * this phone's is refused either way.
+ * what's left on their next read. An unsigned DELETE is refused (403, `signature_required`), and so is a signature
+ * that's there but isn't this phone's.
  */
 async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<void> {
   if (taf.removing) return;
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_REMOVE === "on") throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
-    console.log(JSON.stringify({ event: "taf_remove", signed: false, taf: taf.id }));
-    return;
+    throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   // The approval key, behind the screen lock, each time: never the device key, nor an earlier unlock's window.
@@ -3744,11 +3735,6 @@ async function sweepLeftovers(me: { tenantID: string }, token: string, deps: Dep
   if (!await deps.coach.once(key, new Date(now.getTime() + SWEEP_EVERY_MS))) return;
   const live = new Set(tafs.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent));
   const agents = leftoverAgents(conns, live, archived, now);
-  // Until it's turned on (TAFS_SWEEP_LEFTOVERS=on), it ends nothing: it logs what it would end, for the owner to read first.
-  if (process.env.TAFS_SWEEP_LEFTOVERS !== "on") {
-    if (agents.length) console.log(JSON.stringify({ event: "connections_sweep", dry_run: true, agents: agents.length }));
-    return;
-  }
   let ended = 0;
   for (const agent of agents) {
     const r = await endConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, agent, token).catch(() => null);
@@ -4071,7 +4057,7 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
 /**
  * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on for this account (all of
  * them, or those TAFS_CHAT_HANDLING_TENANTS lists), and only for someone who
- * manages the taf, who can open its cases. Its open cases (when the doors keep cases) and its scheduled runs paused on
+ * manages the taf, who can open its cases. Its open cases and its scheduled runs paused on
  * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
  * that fails gives an empty list, never a failed chat.
  */
@@ -4587,7 +4573,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // Words the owner wrote while the card waited answered it: they show as their message, as sent. kiff/agents records
         // the whole turn Coach was given ([tafs coach lines], [tafs time zone]… then "The owner says: …"): only the owner's
         // words are theirs, the same as an owner_message's (go-to-market job 3, 13 Nov: the envelope showed as the owner's).
-        const wrote = typeof b.wrote === "string" ? ownerWords(b.wrote.trim()) : "";
+        const wrote = typeof b.wrote === "string" && showsWords(b.wrote) ? ownerWords(b.wrote.trim()) : "";
         if (wrote) {
           // Recorded also as the run's message, at the same time: one message, marked as the answer.
           const same = sameOwnerMessage(messages, r.session.id, iso(e.time), wrote);
@@ -4877,12 +4863,22 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (loop) return loop;
   // An approval card's "What this taf may do" never goes out: the apps draw KIFF's own lines (the owner's choice, 17 Dec).
   if (c && c.type === "approval" && "may_do" in c) { const { may_do: _dropped, ...rest } = c as Record<string, unknown>; return rest; }
-  // A notice's `limit_lines` was tafs cloud's own key, which the apps once read: any a notice brings, Coach's, is dropped,
-  // so no app reads Coach's words as tafs cloud's. A rules notice's own lines about a money tool are dropped from what's
-  // sent too (withoutMoneyLines); its text keeps them.
-  if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
-    const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    return withoutMoneyLines(given);
+  // A notice's row keys are tafs cloud's own (its rows, their title and digest, why there are none; and `limit_lines`, which
+  // the apps once read): any a notice brings are Coach's, and are dropped on every notice, rules or none, switch on or
+  // off (withoutRows), so no app draws Coach's words as KIFF's rows. noticeRowsShown sets them afterwards where they're
+  // KIFF's. A rules notice's own lines about a money tool are dropped from what's sent too (withoutMoneyLines); its text
+  // keeps them. Each rule's gate is said in the text from its data (withGateWords).
+  if (c && c.type === "notice" && ROW_KEYS.some((k) => k in c)) {
+    const given = withoutRows(c as Record<string, unknown>);
+    if (!("rules" in given)) return given;
+  }
+  if (c && c.type === "notice" && "rules" in c) {
+    const given = withoutRows(c as Record<string, unknown>);
+    // The gates in the notice's own language (its `lang`, the owner's), as Approve checks them (approval.ts gatesUnsaidOf), so
+    // what's served is what's stored: never a second gate in the reader's app language.
+    const own = typeof given.lang === "string" ? given.lang.trim().toLowerCase() : "";
+    const gl: Lang = (LANGUAGES as readonly string[]).includes(own) ? (own as Lang) : lang;
+    return withoutMoneyLines(withGateWords(given, wordsIn(gl), (m, u) => money(m, u, gl), titles));
   }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
@@ -5875,7 +5871,7 @@ async function rulesFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Threa
 /** An `answered` event's body as the app shows it. */
 function cardAnswer(b: { type?: unknown; answer?: unknown; words?: unknown; wrote?: unknown; unanswered?: unknown; answered_by?: unknown }, at: string, lang: Lang = "en"): CardAnswer {
   if (b.unanswered === true) return { state: "no_answer", words: "", at };
-  if (typeof b.wrote === "string" && b.wrote.trim()) return { state: "wrote", words: ownerWords(b.wrote.trim()), at };
+  if (typeof b.wrote === "string" && showsWords(b.wrote)) return { state: "wrote", words: ownerWords(b.wrote.trim()), at };
   const out: CardAnswer = { state: "answered", words: approvalAnswerWords(b, lang) ?? (typeof b.words === "string" ? b.words : ""), at };
   const settled = b.type === "approval" ? settledApprovalAnswer(b.answer) : undefined;
   if (settled) out.answer = settled;
@@ -6666,7 +6662,7 @@ export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): bo
  * still given).
  */
 function itemToolsMissing(event: HTTPEvent, there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
-  if (!deps.items?.on || !deps.publicURL || !checksItemTools(event)) return [];
+  if (!deps.publicURL || !checksItemTools(event)) return [];
   const plan = itemToolsPlan(there, `${deps.publicURL}/v1/items/mcp`);
   return plan.taken ? [] : plan.missing;
 }
@@ -6695,13 +6691,13 @@ function withItemTools<S extends { groups: unknown[] }>(step: S, items: typeof I
 }
 
 /**
- * Whether the account's item tools are ready, on tafs cloud's own read: TAFS_ITEMS on, and every one of the four
+ * Whether the account's item tools are ready, on tafs cloud's own read: every one of the four
  * connected at this server's /v1/items/mcp, control-marked, for its own tool (itemToolsPlan: none missing, none taken).
  * A read that fails reads as not ready.
  */
 async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
   // This server's address from its configuration alone (TAFS_PUBLIC_URL), never a request's Host header.
-  if (!deps.items?.on || !deps.publicURL) return false;
+  if (!deps.publicURL) return false;
   const plan = itemToolsPlan(await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway), `${deps.publicURL}/v1/items/mcp`);
   return !plan.taken && plan.missing.length === 0;
 }
@@ -7277,9 +7273,10 @@ export function agreeRefused(events: ReadonlyArray<{ kind: string; body?: unknow
       if (b.tool === "planque" && b.input?.action === "request") app = true;
     }
   });
+  // A row counts only where it shows something (plain.ts showsWords), never by trim() alone: table B's "has words".
   const blank = (n: { rules?: unknown; text?: unknown } | undefined): boolean => {
     if (!n || !Array.isArray(n.rules)) return true;
-    const rows = String(n.text ?? "").split("\n").filter((r) => r.trim() !== "").length;
+    const rows = String(n.text ?? "").split("\n").filter(showsWords).length;
     if (rows < Math.max(n.rules.length, 1)) return true;
     return app && n.rules.length === 0;
   };
@@ -7287,7 +7284,7 @@ export function agreeRefused(events: ReadonlyArray<{ kind: string; body?: unknow
   // other rules is agreed under its own confirm, never under the Agree given to the first.
   const same = (a: { rules?: unknown; text?: unknown } | undefined, b: { rules?: unknown; text?: unknown } | undefined): boolean =>
     a === b || (!!a && !!b && JSON.stringify(a.rules) === JSON.stringify(b.rules) && rowsOf(a) === rowsOf(b));
-  const rowsOf = (n: { text?: unknown }): string => String(n.text ?? "").split("\n").map((r) => r.trim()).filter((r) => r !== "").join("\n");
+  const rowsOf = (n: { text?: unknown }): string => String(n.text ?? "").split("\n").filter(showsWords).map((r) => r.trim()).join("\n");
   if (blank(above) || blank(newest)) return "blank";
   return same(above, newest) ? undefined : "changed";
 }
@@ -7346,7 +7343,9 @@ async function rowsAgreeOff(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: 
   const shown = events.findLast((e) => e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | null)?.id === card.agrees && (e.body as { type?: unknown }).type === "notice");
   // No such notice: the blind-Agree check answers it.
   if (!shown) return undefined;
-  const c: ThreadComponent = { at: iso(shown.time), session: card.session, run: shown.run, seq: shown.seq, component: shown.body as ThreadComponent["component"] };
+  // The stored notice as Coach wrote it, less any row key it brings (withoutRows): the rows an Agree stands on are only
+  // ever the ones built here, never a digest or a lines_error of Coach's.
+  const c: ThreadComponent = { at: iso(shown.time), session: card.session, run: shown.run, seq: shown.seq, component: withoutRows(shown.body as Record<string, unknown>) as ThreadComponent["component"] };
   noticeEvents.set(c, events);
   await noticeRowsShown(event, me, taf, [c], deps);
   const rows = c.component as { lines_error?: unknown; rows_digest?: unknown };
@@ -7613,14 +7612,16 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
     keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
-    deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
+    itemsReadyFor(event, deps).catch(() => false)]);
+  // No definition read: the chat starts with no skill loaded (Coach reads what it needs with read_skill). Said, so it's seen.
+  if (!live) console.log(JSON.stringify({ event: "coach_start_definition_unread", taf: taf.id }));
   const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
   if (start.skills.length) at.skills = start.skills;
   return start.text;
 }
 
 /**
- * `POST /v1/test/setup-start` {text, has_taf?, agent?}: a test account's first Setup chat as tafs cloud would start it,
+ * `POST /v1/test/setup-start` {text, has_taf?, agent?, definition_skills?}: a test account's first Setup chat as tafs cloud would start it,
  * the skills and the first message, from the same start a person's chat runs (startOf). Only for an account in
  * TAFS_TEST_TENANTS, signed in as its person (the e2e's own session), as a first message is: any other gets 404, and a key 403. It starts and writes nothing; the e2e,
  * which drives Setup in kiff/agents itself, sends the message with those skills. `has_taf` says the account has a taf
@@ -7635,12 +7636,28 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
   if (!text.trim()) throw new HTTPError(400, "text: the owner's first words");
   const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
   const entry = entryOf(text);
-  const [state, held, live, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
+  const [state, held, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
     entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps, false),
-    deps.agents.getAgent(me.tenantID, agent).catch(() => undefined),
-    deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
+    itemsReadyFor(event, deps).catch(() => false)]);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
-  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  // The e2e drives Setup in a kiff/agents of its own, from this tafs's own definition (setupDefinition, as the Eval writes
+  // it to defs/setup.json): the skills are named at that definition's versions, never at a definition production kiff/agents
+  // holds for the account. Setup Eval run 24: that one wasn't there, so every start named no skill and the taf step failed
+  // "skills not read" 3 of 3. A start that names fewer skills than it chose is refused, never sent short.
+  const named = setupDefinition(agent).skills ?? [];
+  // Drift guard: the skills the e2e's own definition names (`definition_skills`, from its defs/setup.json) must be this
+  // tafs's, or its Setup isn't the one these skills are for; refused, saying both. None sent: checked nothing, and said so.
+  const sent = Array.isArray(body.definition_skills) ? body.definition_skills as Array<{ name?: unknown; version?: unknown }> : undefined;
+  if (!sent) console.log(JSON.stringify({ event: "test_setup_start_unchecked", agent }));
+  else {
+    const ours = new Map(named.map((s) => [s.name, s.version]));
+    const theirs = new Map(sent.map((s) => [String(s?.name ?? ""), String(s?.version ?? "")]));
+    const off = [...new Set([...ours.keys(), ...theirs.keys()])].filter((k) => ours.get(k) !== theirs.get(k)).sort();
+    if (off.length) throw new HTTPError(409, `the e2e's Setup definition isn't this tafs cloud's: ${off.map((k) => `${k} ${theirs.get(k) ?? "none"} there, ${ours.get(k) ?? "none"} here`).join("; ")}`);
+  }
+  const start = startOf(me, text, entry, state, held, named, itemsReady);
+  const chosen = startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state);
+  if (start.skills.length < chosen.length) throw new HTTPError(500, "the start's skills aren't all named by Setup's definition");
   return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
 }
 
@@ -12921,7 +12938,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   ]);
   // planque's list of the account's connections, read once: a taf whose app needs signing in again says so (signedOutApp),
   // a check that couldn't read names the app it reads (only when one did), and Needs you's steps and reconnects use it.
-  const accountConns = deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]) : [];
+  // Read with their grant ids for Needs you's reconnect rows alone (signInConnections); every other reader here gets them
+  // without (AccountConnection never carries one).
+  const withGrants = deps.planqueBase ? await signInConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as SignInConnection[]) : [];
+  const accountConns: AccountConnection[] = withGrants.map(({ grant: _grant, ...c }) => c);
   const checkConns = fired.some((f) => f?.some((x) => x.outcome === "failed_check")) ? accountConns : [];
   const views = await Promise.all(tafs.map((t, i) => view(t, me, deps, undefined, { runs: recent[i] }, langOf(event))));
   // Each taf's open trial, its own entry in the app's menu (kiff/tafs#173). One that can't
@@ -13052,8 +13072,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     return [askingChat(me, t, r, deps).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
   })))).flat().sort((a, b) => a.since.localeCompare(b.since));
   // "Your turn" in planque's hosted browser (hands.ts): the hand-overs still waiting, each under its taf, read from
-  // planque while it offers them (TAFS_HOSTED_HANDS); a list that can't be read shows none.
-  const hands = process.env.TAFS_HOSTED_HANDS === "on" && deps.planqueBase
+  // planque; a list that can't be read shows none.
+  const hands = deps.planqueBase
     ? await accountHands(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [])
     : [];
   const yourTurns = handsOf(hands, tafs, langOf(event), me.timeZone ?? "UTC", now);
@@ -13073,7 +13093,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
   // An app connection a taf this person manages uses that needs signing in again (reconnects.ts), as the brief raises it:
   // only to an app that says it draws the row (?can=reconnect), so a build that doesn't never counts a row it can't show.
-  const reconnects = reconnecting ? reconnectsOf(conns, tafs.filter(managed), langOf(event)) : [];
+  const reconnects = reconnecting ? reconnectsOf(withGrants, tafs.filter(managed), langOf(event)) : [];
   // A phone line Coach proposed for a taf this person manages, while it waits (doors/phone-card.ts): its doors step is the
   // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account,
   // and only to an app that says it draws them (?can=phone_line): one that doesn't would count a line it shows no row for.
@@ -13347,7 +13367,8 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
     Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t))),
     deps.coach ? readLabels(deps.coach, me.tenantID).catch(() => undefined) : undefined,
     deps.coach ? deps.coach.get(briefLaterKey(me.tenantID, me.subject)).catch(() => undefined) : undefined,
-    deps.planqueBase ? accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [],
+    // With their grant ids, so a connection decision names this taf's own signed-out grant (signInConnections).
+    deps.planqueBase ? signInConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as SignInConnection[]) : [],
   ]);
   const known = new Set(labelSet?.labels.map((l) => l.id) ?? []);
   const tafOf = (t: Taf) => ({ id: t.id, name: t.name, labels: (t.labels ?? []).filter((id) => known.has(id)) });
@@ -13367,7 +13388,9 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
     ...[...conns.reduce((seen, c) => {
       const t = byAgent.get(c.agent);
       const d = t ? connectionDecision(c, tafOf(t), dw) : undefined;
-      if (d && (!seen.has(d.id) || (!seen.get(d.id)!.ref.entry && d.ref.entry))) seen.set(d.id, d);
+      // The one naming its sign-in's entry, then the one naming its signed-out grant.
+      const better = (a: BriefDecisionIn, b: BriefDecisionIn) => (!a.ref.entry && b.ref.entry) || (!!a.ref.entry === !!b.ref.entry && !a.ref.grant && !!b.ref.grant);
+      if (d && (!seen.has(d.id) || better(seen.get(d.id)!, d))) seen.set(d.id, d);
       return seen;
     }, new Map<string, BriefDecisionIn>()).values()],
     // A scheduled check that couldn't read at its last firings in a row (health.ts check_failing, counted across a version
@@ -13459,10 +13482,10 @@ async function missionLog(event: HTTPEvent, me: KIFFIdentity, id: string, deps: 
  * Your brief is ready (design v2.1 §7.5, 6): at each brief's time (08:00 and 18:00 in the zone of the account's last
  * brief read), one alert to the phones of the people who may answer, saying only that it's ready, in each phone's
  * language. Once per account and brief (a claim), within 10 minutes of its time; an account whose brief was never read
- * has no zone kept and gets none. Off until `TAFS_BRIEF_PUSH=on`, as the apps' brief tab ships.
+ * has no zone kept and gets none.
  */
 export async function sweepBriefs(deps: Deps): Promise<Array<{ tenant: string; at: string; sent: number }>> {
-  if (process.env.TAFS_BRIEF_PUSH !== "on" || !deps.coach) return [];
+  if (!deps.coach) return [];
   const now = deps.now?.() ?? new Date();
   const out: Array<{ tenant: string; at: string; sent: number }> = [];
   for (const tenant of await deps.tafs.tenants()) {
@@ -13589,13 +13612,11 @@ const DISCARDED_KEPT_MS = 30 * 24 * 3600_000;
 const DISCARD_REREADS = 3;
 const DISCARD_REREAD_MS = 700;
 
-/** A discard is signed by the phone as a removal is, under the same switch (TAFS_SIGNED_REMOVE). */
+/** A discard is signed by the phone as a removal is: unsigned, it's refused. */
 async function discardSigned(event: HTTPEvent, agent: string, deps: Deps): Promise<void> {
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_REMOVE === "on") throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
-    console.log(JSON.stringify({ event: "half_made_discard", signed: false, agent }));
-    return;
+    throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
@@ -14754,7 +14775,7 @@ async function callsNotDone(tenant: string, runs: Run[], taf: Taf, deps: Deps, p
     // Each tool's newest call KIFF let past its Card, for a reader that asks (taf_check): a later one clears an older closed refusal.
     if (past && typeof b.tool === "string" && typeof b.outcome === "string" && pastTheCard(b.outcome) && (past.get(b.tool) ?? "") < e.time) past.set(b.tool, e.time);
     if (typeof b.tool !== "string" || typeof b.outcome !== "string" || !notDone(b.outcome)) continue;
-    const said = typeof b.reason === "string" && b.reason.trim() ? b.reason.trim().slice(0, 300) : undefined;
+    const said = typeof b.reason === "string" && showsWords(b.reason) ? b.reason.trim().slice(0, 300) : undefined;
     const next = b.outcome === "failed" ? nextForCalled(b.tool, said, taf.name) : undefined;
     const list = out.get(e.run) ?? [];
     list.unshift({ tool: b.tool, outcome: b.outcome, at: e.time, ...(said ? { said } : {}), ...(next ? { next } : {}), ...(closedOnCard(b.outcome, said) ? { closed_on_card: true as const } : {}), ...(limitOnCard(b.outcome, said) ? { limit_on_card: true as const } : {}) });
@@ -15154,7 +15175,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   if (name === "taf_door_api") {
     // A door from another application, drafted: it makes nothing. The owner reads it in tafs and makes it with their
     // signed approval (POST …/doors {kind: "api", draft}), and its key is shown to them once, never to Coach.
-    if (!apiDoorsOn(call.tenant) || !deps.doors) throw new ToolRefusal("a door from another application isn't offered here yet: say so, and draft nothing");
+    if (!deps.doors) throw new ToolRefusal("a door from another application isn't offered here yet: say so, and draft nothing");
     if (may && !may.manage) throw new ToolRefusal(`${taf.name}'s doors are for the people who manage it`);
     if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no doors");
     let draft: APIDraft;
@@ -15644,7 +15665,7 @@ async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
   // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether items are on.
   await fromGateway(event, deps);
-  if (!deps.items?.on || !deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  if (!deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
   const issuer = deps.kiffBase ?? KIFF_API;
   kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
   const headers: Record<string, string | undefined> = {};
@@ -15709,7 +15730,7 @@ function lastTafMessageOfRuns(messages: readonly ThreadMessage[]): Map<string, T
  * Put on the run's last taf message in view. Nothing here is ever a reason the thread fails.
  */
 async function attachReadItems(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps, messages: ThreadMessage[], access: Map<string, Access> | undefined): Promise<void> {
-  if (!deps.items?.on || !deps.coach) return;
+  if (!deps.coach) return;
   const lastOf = lastTafMessageOfRuns(messages);
   if (!lastOf.size) return;
   const store = deps.coach;
@@ -15738,7 +15759,7 @@ async function attachReadItems(event: HTTPEvent, me: KIFFIdentity, taf: Taf, dep
  * words the taf quoted from someone outside, as for a case. Every word and value is served in the viewer's language.
  */
 async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
-  if (!deps.items?.on || !deps.coach || method !== "GET" || parts.length > 6 || (parts.length === 6 && parts[5] !== "preview")) throw new HTTPError(404, "not found");
+  if (!deps.coach || method !== "GET" || parts.length > 6 || (parts.length === 6 && parts[5] !== "preview")) throw new HTTPError(404, "not found");
   const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
   if (!listable(access, taf.kiffAgent)) throw new HTTPError(404, "no such taf");
   const manages = access.get(taf.kiffAgent)?.manage === true;
@@ -16588,7 +16609,7 @@ export const YOUR_STEP_REMIND_MS = 24 * 3600_000;
 export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string; taf: string; handoff: string; reminder: boolean }>> {
   const store = deps.coach;
   // Before tafs have the tool, no run can wait on a step: nothing is read.
-  if (!store || !yourStepOn()) return [];
+  if (!store) return [];
   const now = deps.now?.() ?? new Date();
   const told: Array<{ tenant: string; taf: string; handoff: string; reminder: boolean }> = [];
   for (const tenant of await deps.tafs.tenants()) {
@@ -17457,7 +17478,6 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   // application hand the taf work is signed on the phone. Pausing isn't: stopping is always safe.
   const kind = a && a !== "knocks" ? await doorKindOf(ctx, me.tenantID, taf.id, a) : undefined;
   if (parts.length === 4 && method === "POST" && body.kind === "api") {
-    if (!apiDoorsOn(me.tenantID)) throw new HTTPError(400, "that door isn't offered here");
     await doorSigned(event, me, deps);
     // Only the draft Coach made and tafs cloud keeps (design 4): the signed body names it by draft_id, it's the read's
     // body byte for byte (canonical), with no key the apps don't draw (vectors/door-draft-keys.json), and it's used once.
@@ -18030,7 +18050,6 @@ async function wholeCatalog(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pro
 }
 
 /** Whether the apps that connect today are read from planque's catalog (`proved`), not CONNECTS_TODAY: dark until planque and kiff.dev read it too. */
-const provedFromCatalog = () => process.env.TAFS_PROVED_FROM_CATALOG === "on";
 
 /** The recipes the account's tafs were built from (#671 keeps it on the taf): Setup and tafs being removed aside. */
 async function runningRecipes(me: KIFFIdentity, deps: Deps): Promise<{ live: boolean; running: Set<string> }> {
@@ -18056,7 +18075,7 @@ async function recipes(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   if (suggestions.reason !== "on") return { ...noRecipes(suggestions, lang, manages), ...welcomeVideo() };
   const read = await wholeCatalog(event, me, deps);
   const catalog = read?.apps;
-  const connects = connectsFor(connectsOf(read, provedFromCatalog()));
+  const connects = connectsFor(connectsOf(read));
   const view = recipesFor(catalog, lang, manages, connects);
   const logos = await nameLogos(deps.coach, iconsFor(view.recipes, catalog), new Date());
   const running = manages ? (await runningRecipes(me, deps)).running : undefined;
@@ -18073,7 +18092,7 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   const manages = me.capabilities.includes("cards.manage");
   const [read, suggestions, tafs] = await Promise.all([wholeCatalog(event, me, deps), suggestionsOf(me, deps, lang), runningRecipes(me, deps)]);
   const catalog = read?.apps;
-  const connects = connectsFor(connectsOf(read, provedFromCatalog()));
+  const connects = connectsFor(connectsOf(read));
   const all = recipesFor(catalog, lang, manages, connects).recipes;
   const logos = await nameLogos(deps.coach, iconsFor(all, catalog), new Date());
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);
@@ -18365,9 +18384,9 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   if (parts.length === 3 && method === "GET") {
     const raw = new URLSearchParams(event.rawQueryString ?? "").get("since") ?? "";
     const since = raw && !Number.isNaN(Date.parse(raw)) ? new Date(Date.parse(raw)) : new Date(now.getTime() - SINCE_DEFAULT_MS);
-    // `taf_chat`: whether this account's watch may send to a taf it chose (TAFS_WATCH_TAF_CHAT), read before any send, so a
-    // watch says it's off before the person records, never after (the owner's Watch 5 test, 25 Nov).
-    return { asks: (await recentAsks(store, me.tenantID, me.subject, since)).map((a) => shownAsk(a, lang)), taf_chat: onFor(deps.watchTafChat, me.tenantID) };
+    // `taf_chat`: a watch may send to a taf it chose. Always true now; watches read it before any send (the owner's
+    // Watch 5 test, 25 Nov), so it stays until none reads it.
+    return { asks: (await recentAsks(store, me.tenantID, me.subject, since)).map((a) => shownAsk(a, lang)), taf_chat: true };
   }
   if (parts.length === 4 && method === "GET") {
     const ask = await ownAsk(store, me.tenantID, me.subject, parts[3] ?? "");
@@ -18378,9 +18397,8 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   if (parts.length !== 3 || method !== "POST") throw new HTTPError(404, "not found");
   const body = parseBody(event);
   const extra = Object.keys(body).filter((k) => !["client_id", "text", "reply_to", "taf_id"].includes(k));
-  // A message to a taf the person chose: only where TAFS_WATCH_TAF_CHAT is on for the account.
+  // A message to a taf the person chose.
   const tafID = body.taf_id === undefined ? undefined : str(body.taf_id);
-  if (tafID !== undefined && !onFor(deps.watchTafChat, me.tenantID)) throw new HTTPError(404, "chatting with a taf from the watch isn't on yet", { code: "watch_taf_chat_off" });
   const client = str(body.client_id);
   // A typed ask can't carry a line of tafs' own either: only tafs cloud says those (docs/languages.md).
   const text = withoutTafsLines(str(body.text)).trim();
@@ -18446,21 +18464,14 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   return { ask: shownAsk(ask, lang) };
 }
 
-/** The person, when asking from the watch is on for their account (TAFS_WATCH_ASK); else every /v1/watch route is 404 `watch_off`. */
+/** The person asking from the watch; every /v1/watch route is 404 `watch_off` where tafs cloud keeps no store. */
 async function watchPerson(event: HTTPEvent, deps: Deps): Promise<{ me: KIFFIdentity; store: CoachStore }> {
-  if (!deps.watchAsk || !deps.coach) throw new HTTPError(404, "asking from the watch isn't on yet", { code: "watch_off" });
-  const me = await person(event, deps);
-  if (!onFor(deps.watchAsk, me.tenantID)) throw new HTTPError(404, "asking from the watch isn't on yet", { code: "watch_off" });
-  return { me, store: deps.coach };
-}
-
-/** A switch read as TAFS_WATCH_ASK is: on for every account, for the accounts listed, or off. */
-function onFor(on: boolean | readonly string[] | undefined, tenant: string): boolean {
-  return on === true || (Array.isArray(on) && on.includes(tenant));
+  if (!deps.coach) throw new HTTPError(404, "asking from the watch isn't on yet", { code: "watch_off" });
+  return { me: await person(event, deps), store: deps.coach };
 }
 
 /**
- * A message from the watch to a taf the person chose (TAFS_WATCH_TAF_CHAT, docs/watch-ask.md). The route has checked
+ * A message from the watch to a taf the person chose (docs/watch-ask.md). The route has checked
  * its shape, the phone's device signature, its client id and the person's AI consent. The words go into the taf's own
  * chat as the person, through the phone's own path (`message()`), so the watch can do nothing a phone's message can't:
  * held for an approval that waits, else the taf's run in the person's live chat, its client id the message's key so a
@@ -18727,7 +18738,7 @@ async function tellPersonsPhones(tenant: string, subject: string, n: Notificatio
 
 /**
  * The watch Inbox's read and dismissed, in step across the person's phones and watches (docs/watch-app.md, step iv):
- * ids alone, the person's own, kept 30 days after their last mark. It isn't behind TAFS_WATCH_ASK: the Inbox lists
+ * ids alone, the person's own, kept 30 days after their last mark. The Inbox lists
  * held calls whether or not the watch may ask. A mark changes no one's power, only what this person has seen, so the
  * phone's session is enough, with no signature. After a mark, the person's phones are told to read the marks again.
  */

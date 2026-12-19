@@ -379,7 +379,7 @@ class WatchModel(
   data class OpenTaf(val tafId: String, val listed: TafLine?, val read: TafRead, val chat: TafChat = TafChat()) {
     val name: String get() = (read as? TafRead.Read)?.page?.name ?: listed?.name.orEmpty()
     val halted: Boolean get() = (read as? TafRead.Read)?.page?.halted ?: listed?.halted ?: false
-    /** Its schedule is paused: a message still goes, and it answers it now (the owner's 2A). */
+    /** Its schedule is paused: a message still goes, and it answers it now. */
     val paused: Boolean get() = !halted && listed?.paused == true
   }
 
@@ -437,8 +437,8 @@ class WatchModel(
       TafChat(history = if (k.lines.isEmpty()) TafChat.History.Reading else TafChat.History.Read(k.lines), turns = k.turns.map { TafTurn(it.said.text, it.said.at, it.ask) })
     } ?: TafChat()
     _taf.value = OpenTaf(tafId, listed, TafRead.Asking, chat)
-    // Opened here: it's kept, and stays while it's opened within 30 days. tafs cloud's
-    // TAFS_WATCH_TAF_CHAT decides per account whether a message is the taf's.
+    // Opened here: it's kept, and stays while it's opened within 30 days. A message sent from it goes into the taf's own
+    // chat.
     keptWrite { all -> all + (tafThread(tafId) to (all[tafThread(tafId)] ?: KeptThread(now())).copy(openedAt = now())) }
     readTafChat(tafId)
     readTaf(tafId)

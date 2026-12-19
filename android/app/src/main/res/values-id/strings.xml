@@ -506,7 +506,6 @@
     <string name="card_ended_on">Berakhir %1$s</string>
     <string name="card_ends">Berakhir</string>
     <string name="card_extra_room">+%1$s ruang tambahan %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s ruang tambahan "</string>
     <string name="card_extra_room_until">+%1$s ruang tambahan hingga %2$s</string>
     <string name="card_figure_left">sisa %1$s</string>
     <plurals name="card_heading">
@@ -546,13 +545,6 @@
     <string name="card_left_extra_room">sisa %1$s dari %2$s + %3$s ruang tambahan%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Batas tidak dapat dinaikkan dari sini saat ini.</string>
     <string name="card_limit_raised_read_balance_again">Batas dinaikkan. Baca saldo lagi sebelum menaikkannya sekali lagi.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s panggilan %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; selebihnya bertanya kepada Anda lebih dulu</string>
-    <string name="card_line_then_asks">, lalu ia bertanya kepada Anda</string>
-    <string name="card_line_total_in_window">%1$s total %2$s%3$s</string>
-    <string name="card_line_up_to_each">hingga %1$s per panggilan</string>
     <plurals name="card_more">
         <item quantity="other">%1$s lagi</item>
     </plurals>
@@ -607,6 +599,7 @@
     <string name="card_window_this_week">minggu ini</string>
     <string name="card_window_today">hari ini</string>
     <string name="card_within_card">dalam Card</string>
+    <string name="card_words_unread">Kata-kata KIFF untuk Card ini tidak dapat dibaca.</string>
     <string name="chat_answer_copy_label">Salin jawaban ini</string>
     <string name="chat_answer_more">Tindakan lainnya</string>
     <string name="chat_answered_card_above">Anda menulis sebagai gantinya</string>
@@ -951,6 +944,7 @@
     <string name="coach_improve_cant_find_work">Tidak dapat menemukan pekerjaan yang harus dilakukan</string>
     <string name="coach_improve_how_is_it_going">Bagaimana perkembangannya?</string>
     <string name="coach_improve_why_refused">Mengapa sesuatu ditolak atau ditahan?</string>
+    <string name="coach_improve_a_taf">Tingkatkan taf</string>
     <string name="coach_improve_line">Katakan apa yang perlu diubah, atau tanyakan perkembangannya. Mode Coach dimulai dari apa yang dilakukan %1$s dan apa yang diizinkan Card-nya.</string>
     <string name="coach_improve_no_files">File ikut pesan Anda berikutnya: kirim yang ini dulu, lalu lampirkan.</string>
     <string name="coach_improve_taf">Tingkatkan %1$s</string>
@@ -1012,6 +1006,7 @@
     <string name="coach_result_see_version">Lihat versi %1$s</string>
     <string name="coach_result_set_up">Disiapkan · %1$s</string>
     <string name="coach_result_version_made">Versi %1$s dibuat.</string>
+    <string name="coach_rules_not_agreeable">Aturan ini belum bisa disetujui.</string>
     <string name="coach_rules_not_shown">Aturannya tidak sampai, jadi belum ada yang perlu disetujui.</string>
     <string name="coach_send_when_answer_done">Kirim saat jawaban ini selesai</string>
     <string name="coach_setting_up">Menyiapkan %1$s…</string>
@@ -2382,6 +2377,7 @@
     <string name="record_extra_room">Ruang tambahan dari Anda · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-nya mendapat ruang untuk total ini, sampai diatur ulang. Jika juga melebihi batas satu panggilan, panggilan itu ditahan lagi karenanya</string>
     <string name="record_filter_all">Semua</string>
+    <string name="record_filter_all_activity">Semua aktivitas</string>
     <string name="record_filter_done">Selesai</string>
     <string name="record_filter_held">Ditahan</string>
     <string name="record_filter_money_moved">Uang dipindahkan</string>
@@ -2757,6 +2753,7 @@
     <string name="settings_devices_pair_used">Kode itu sudah dipakai. Tampilkan yang baru di komputer Anda.</string>
     <string name="settings_devices_pair_yes">Ya, pasangkan</string>
     <string name="settings_devices_passkey_add">Tambahkan kunci sandi di ponsel ini</string>
+    <string name="settings_devices_passkey_add_on_phone">Untuk menambahkan kunci sandi, gunakan ponsel Anda: Akun › Perangkat.</string>
     <string name="settings_devices_passkey_added">Kunci sandi ponsel ini ditambahkan.</string>
     <string name="settings_devices_passkey_admins_only">Hanya pemilik dan admin akun yang dapat menambahkan kunci sandi.</string>
     <string name="settings_devices_passkey_needs_approver">Untuk menambahkan kunci sandi, gunakan perangkat yang dapat menyetujui.</string>
@@ -3326,6 +3323,8 @@
     <string name="voice_call_no_plan">Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.</string>
     <string name="voice_call_note_label">Catatan dari suara · tidak dikirim ke taf Anda</string>
     <string name="voice_call_only_output">Untuk saat ini hanya ada %1$s. Hubungkan headphone atau AirPods untuk memilihnya di sini.</string>
+    <string name="voice_call_output_phone">Ponsel</string>
+    <string name="voice_call_output_speaker">Speaker</string>
     <string name="voice_call_speaking">Berbicara…</string>
     <string name="voice_call_still_there">Masih di sana?</string>
     <string name="voice_call_tap_to_go_on">Ketuk untuk melanjutkan</string>
@@ -3423,7 +3422,6 @@
     <string name="watch_nothing_waits">Tidak ada yang menunggu Anda.</string>
     <string name="watch_open_on_phone">Buka di ponsel</string>
     <string name="watch_opened_on_phone">Dibuka di ponsel Anda</string>
-    <string name="watch_page_brief">Ringkasan</string>
     <string name="watch_page_inbox">Kotak Masuk</string>
     <string name="watch_paused_still_answers">Dijeda: jadwalnya mati. Ia tetap menjawab apa yang Anda kirim.</string>
     <string name="watch_phone_could_not_reach_cloud">Ponsel Anda tidak dapat menjangkau tafs cloud. Coba lagi.</string>

@@ -244,7 +244,7 @@ enum ReceiptStepWords {
         for case let entry as [String: Any] in list {
             guard let number = entry["sequence"] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
                   number.doubleValue == Double(number.intValue),
-                  let text = (entry["words"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { continue }
+                  let text = (entry["words"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(text) else { continue }
             words[number.intValue] = text
         }
         return words

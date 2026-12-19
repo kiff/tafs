@@ -47,7 +47,7 @@ describe("infra/aws.sh", () => {
       }
     };
     walk(new URL("../src", import.meta.url).pathname);
-    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_API_DOORS", "TAFS_PHONE_TENANTS", "TAFS_CARD_LINES"]));
+    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_PHONE_TENANTS", "TAFS_CARD_LINES"]));
     for (const flag of joined) {
       expect(script, `${flag} has no check refusing "," and "=" in infra/aws.sh`).toMatch(new RegExp(`case "\\$\\{${flag}:-\\}" in\\n  \\*,\\*\\|\\*=\\*\\)`));
     }
@@ -59,7 +59,7 @@ describe("infra/aws.sh", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
     const loop = script.match(/for g in ((?:tick-\d+ ?)+); do/);
     expect(loop?.[1]!.trim().split(/\s+/)).toEqual(Object.keys(GROUPS));
-    expect(script).toContain("remove-targets --rule tafs-cloud-deletions --ids tafs-cloud ");
+    expect(script).toContain("remove-targets --rule \"tafs-cloud$S-deletions\" --ids tafs-cloud ");
     expect(script).not.toMatch(/sweep\\+":\\+"deletions/);
   });
 });

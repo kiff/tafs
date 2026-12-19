@@ -1,0 +1,1 @@
+- **On the iPhone and iPad, "Allow this from now on" is offered where KIFF says a Card change lets the call go on.** The app no longer works this out from the held call's breaches itself, so it can't offer the button where KIFF would draft nothing, or miss it where KIFF would. A sign-in fill still never offers it.

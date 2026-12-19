@@ -16,6 +16,9 @@ extension TafsCloud {
             let prompt: String
             /// Why nothing went when the text changed since it was read.
             let changed: String
+            /// Send is drawn and signed only when its label and Face ID's prompt both show words (`KIFFMapping.showsNothing`):
+            /// nothing is ever signed under a prompt that draws nothing.
+            var signable: Bool { !KIFFMapping.showsNothing(send) && !KIFFMapping.showsNothing(prompt) }
         }
         let run: String
         let door: String
@@ -52,7 +55,7 @@ extension TafsCloud {
                 unread = true
                 return
             }
-            let read = raw.compactMap(\.value).map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            let read = raw.compactMap(\.value).map { KIFFMapping.shownText($0) }.filter { !$0.isEmpty }
             lines = read
             unread = read.count < raw.count
         }
@@ -73,6 +76,8 @@ extension TafsCloud {
             let prompt: String
             let changed: String
             enum CodingKeys: String, CodingKey { case line, connect, setup, reply, ignore, prompt, changed, setupText = "setup_text" }
+            /// Reply is drawn and signed only when its label and Face ID's prompt both show words (`KIFFMapping.showsNothing`).
+            var signable: Bool { !KIFFMapping.showsNothing(reply) && !KIFFMapping.showsNothing(prompt) }
         }
         let run: String
         let door: String

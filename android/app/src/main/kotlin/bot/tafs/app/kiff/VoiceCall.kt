@@ -24,8 +24,8 @@ data class VoiceConsentRead(
    * hash of exactly those words ([VoiceConsentWords.drawnSha256]). Without them nothing is drawn and no yes can be sent, never a
    * blank sheet, so a yes always names the words on the screen.
    */
-  val drawable: Boolean get() = words.version.isNotBlank() && words.version == versionInForce && words.title.isNotBlank() &&
-    words.body.isNotBlank() && words.allow.isNotBlank() && words.notNow.isNotBlank() && words.sha256 == words.drawnSha256
+  val drawable: Boolean get() = words.version.isNotBlank() && words.version == versionInForce && KiffMapping.shows(words.title) &&
+    KiffMapping.shows(words.body) && KiffMapping.shows(words.allow) && KiffMapping.shows(words.notNow) && words.sha256 == words.drawnSha256
 }
 
 /** Consent A as the person gave it: the version they said yes to and when. */

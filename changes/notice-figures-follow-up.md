@@ -1,0 +1,2 @@
+- **A time written as "7h30" no longer refuses a rules notice, and the item Cards' counts hold only on lines about items.** The check that a notice's figures are limits a Card holds now reads "7h30" and "07h00" as a time. It holds the item Cards' daily counts only on a line naming no tool or an item tool. A dotted "7.30" is still a figure (money's shape).
+- **Coach writes every time of day on a rules notice as 24-hour HH:MM** (draft-the-card@121), the shape tafs cloud reads as no figure, so a scheduled setup in any language isn't refused at Approve for its time.

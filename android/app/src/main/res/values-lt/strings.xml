@@ -557,7 +557,6 @@
     <string name="card_ended_on">Baigėsi %1$s</string>
     <string name="card_ends">Baigiasi</string>
     <string name="card_extra_room">+%1$s papildomas rezervas %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s papildomas rezervas "</string>
     <string name="card_extra_room_until">+%1$s papildomas rezervas iki %2$s</string>
     <string name="card_figure_left">Liko %1$s</string>
     <plurals name="card_heading">
@@ -609,16 +608,6 @@
     <string name="card_left_extra_room">liko %1$s iš %2$s + %3$s papildomo rezervo%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Šiuo metu limito čia padidinti negalima.</string>
     <string name="card_limit_raised_read_balance_again">Limitas padidintas. Prieš didindami dar kartą, iš naujo nuskaitykite likutį.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s užklausa %2$s%3$s</item>
-        <item quantity="few">%1$s užklausos %2$s%3$s</item>
-        <item quantity="many">%1$s užklausų %2$s%3$s</item>
-        <item quantity="other">%1$s užklausų %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; daugiau – pirmiausia klausia jūsų</string>
-    <string name="card_line_then_asks">, paskui klausia jūsų</string>
-    <string name="card_line_total_in_window">%1$s iš viso %2$s%3$s</string>
-    <string name="card_line_up_to_each">iki %1$s vienu kartu</string>
     <plurals name="card_more">
         <item quantity="one">Dar %1$s</item>
         <item quantity="few">Dar %1$s</item>
@@ -685,6 +674,7 @@
     <string name="card_window_this_week">šią savaitę</string>
     <string name="card_window_today">šiandien</string>
     <string name="card_within_card">Card ribose</string>
+    <string name="card_words_unread">Nepavyko nuskaityti KIFF formuluotės šiai Card.</string>
     <string name="chat_answer_copy_label">Kopijuoti šį atsakymą</string>
     <string name="chat_answer_more">Daugiau veiksmų</string>
     <string name="chat_answered_card_above">Vietoj to parašėte</string>
@@ -1053,6 +1043,7 @@
     <string name="coach_improve_cant_find_work">Jis neranda darbo, kurį turėtų atlikti</string>
     <string name="coach_improve_how_is_it_going">Kaip sekasi?</string>
     <string name="coach_improve_why_refused">Kodėl kažkas atmesta ar sulaikyta?</string>
+    <string name="coach_improve_a_taf">Tobulinti taf</string>
     <string name="coach_improve_line">Pasakykite, ką pakeisti, arba paklauskite, kaip sekasi. Coach režimas pradeda nuo to, ką padarė %1$s ir ką leidžia jo Card.</string>
     <string name="coach_improve_no_files">Failai siunčiami su kita jūsų žinute: pirmiausia išsiųskite šią, tada juos pridėkite.</string>
     <string name="coach_improve_taf">Tobulinti %1$s</string>
@@ -1114,6 +1105,7 @@
     <string name="coach_result_see_version">Žiūrėti %1$s versiją</string>
     <string name="coach_result_set_up">Nustatyta · %1$s</string>
     <string name="coach_result_version_made">%1$s versija sukurta.</string>
+    <string name="coach_rules_not_agreeable">Su šiomis taisyklėmis kol kas negalima sutikti.</string>
     <string name="coach_rules_not_shown">Taisyklės negautos, todėl kol kas nėra su kuo sutikti.</string>
     <string name="coach_send_when_answer_done">Siųsti, kai šis atsakymas bus baigtas</string>
     <string name="coach_setting_up">Nustatoma: %1$s…</string>
@@ -2616,6 +2608,7 @@
     <string name="record_extra_room">Papildomas rezervas iš jūsų · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jo Card gavo rezervą šiai bendrai sumai, kol ji bus atnaujinta. Jei viršijamas ir vienos užklausos limitas, užklausa dėl to vėl sulaikoma</string>
     <string name="record_filter_all">Visi</string>
+    <string name="record_filter_all_activity">Visa veikla</string>
     <string name="record_filter_done">Atlikta</string>
     <string name="record_filter_held">Sulaikyta</string>
     <string name="record_filter_money_moved">Pervesti pinigai</string>
@@ -3009,6 +3002,7 @@
     <string name="settings_devices_pair_used">Tas kodas jau panaudotas. Parodykite naują kompiuteryje.</string>
     <string name="settings_devices_pair_yes">Taip, susieti</string>
     <string name="settings_devices_passkey_add">Pridėti prieigos raktą šiame telefone</string>
+    <string name="settings_devices_passkey_add_on_phone">Norėdami pridėti prieigos raktą, naudokite telefoną: Paskyra › Įrenginiai.</string>
     <string name="settings_devices_passkey_added">Šio telefono prieigos raktas pridėtas.</string>
     <string name="settings_devices_passkey_admins_only">Prieigos raktą pridėti gali tik paskyros savininkai ir administratoriai.</string>
     <string name="settings_devices_passkey_needs_approver">Norėdami pridėti prieigos raktą, naudokite įrenginį, kuris gali tvirtinti.</string>
@@ -3614,6 +3608,8 @@
     <string name="voice_call_no_plan">Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf.</string>
     <string name="voice_call_note_label">Balso pastaba · nesiunčiama jūsų taf</string>
     <string name="voice_call_only_output">Kol kas yra tik %1$s. Prijunkite ausines arba AirPods, kad galėtumėte jas pasirinkti čia.</string>
+    <string name="voice_call_output_phone">Telefonas</string>
+    <string name="voice_call_output_speaker">Garsiakalbis</string>
     <string name="voice_call_speaking">Kalba…</string>
     <string name="voice_call_still_there">Vis dar čia?</string>
     <string name="voice_call_tap_to_go_on">Palieskite, kad tęstumėte</string>
@@ -3723,7 +3719,6 @@
     <string name="watch_nothing_waits">Niekas jūsų nelaukia.</string>
     <string name="watch_open_on_phone">Atidaryti telefone</string>
     <string name="watch_opened_on_phone">Atidaryta telefone</string>
-    <string name="watch_page_brief">Suvestinė</string>
     <string name="watch_page_inbox">Gautieji</string>
     <string name="watch_paused_still_answers">Pristabdyta: tvarkaraštis išjungtas. Jis vis tiek atsako į tai, ką siunčiate.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefonui nepavyko pasiekti tafs cloud. Bandykite dar kartą.</string>

@@ -18,7 +18,7 @@ extension TafsCloud {
         let words: String?
 
         var value: CheckMoved? {
-            func part(_ s: String?) -> String? { s.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 } }
+            func part(_ s: String?) -> String? { s.flatMap { KIFFMapping.showsNothing($0) ? nil : $0 } }
             guard let tool = part(tool), let grant = part(grant), let words = part(words) else { return nil }
             return CheckMoved(tool: tool, grant: grant, words: words)
         }

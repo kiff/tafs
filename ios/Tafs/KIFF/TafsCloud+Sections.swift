@@ -63,7 +63,7 @@ extension TafsCloud {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 func text(_ key: CodingKeys) -> String? {
                     guard let raw = (try? c.decodeIfPresent(String.self, forKey: key)) ?? nil else { return nil }
-                    let shown = KIFFMapping.visible(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+                    let shown = KIFFMapping.shownText(raw)
                     return shown.isEmpty ? nil : shown
                 }
                 id = (try? c.decode(String.self, forKey: .id)) ?? ""

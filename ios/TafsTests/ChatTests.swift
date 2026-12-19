@@ -727,7 +727,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -752,7 +752,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -775,7 +775,7 @@ final class ChatTests: XCTestCase {
         let (model, _) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -825,7 +825,7 @@ final class ChatTests: XCTestCase {
         await model.loadChat(id)
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -1370,7 +1370,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"stripe_refund","entity_id":"ord_4502",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
           "parameters":{"amount_cents":48000},"created_at":"2026-10-14T09:02:00Z","expires_at":"2099-10-14T10:51:00Z",
           "accounting_version":2}]}
         """)
@@ -1398,7 +1398,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_7","proposal_id":"p7","subject":"rae-k3f9","action":"stripe_refund","entity_id":"ch_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"cumulative_exceeded","quantity":"sum(amount_cents)","limit":2800}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"cumulative_exceeded","quantity":"sum(amount_cents)","limit":2800}],
           "parameters":{"amount_cents":2000},"created_at":"2026-10-14T08:00:00Z","expires_at":"2099-10-14T10:51:00Z",
           "accounting_version":2}]}
         """)
@@ -1520,6 +1520,17 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(LoopCardView.answeredLine("Stop here"), "Stop here")
         XCTAssertEqual(LoopCardView.answeredLine(""), Words.Coach.answered)
         XCTAssertEqual(LoopCardView.answeredLine("  \n"), Words.Coach.answered)
+    }
+
+    func testALoopOptionWhoseLabelDrawsNothingIsNotDrawn() async throws {
+        let (model, id) = await kiffModel()
+        let loop = #"{"at":"2026-10-14T09:02:00Z","session":"sesn_9","run":"r1","component":{"type":"confirm","id":"tafs-loop-1","loop":{"tool":"list_invoices","pages":5},"title":"Still reading","text":"It has read 5 pages of the same list.","options":[{"value":"tafs_loop_continue","label":"\u200b"},{"value":"tafs_loop_summarise","label":"Stop here"}]}}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, """
+        {"messages":[{"at":"2026-10-14T09:01:00Z","from":"owner","kind":"message","text":"List my invoices","session":"sesn_9"}],
+         "components":[\(loop)]}
+        """)
+        await model.loadChat(id)
+        XCTAssertEqual(model.chatState(id).loopCards.first?.options.map(\.label), ["Stop here"], "a label that draws nothing: that option isn't drawn")
     }
 
     func testALoopCardIsDrawnInTheTafsChatAndItsAnswerGoesToTheTafsRoute() async throws {
@@ -1864,7 +1875,7 @@ final class ChatTests: XCTestCase {
     /// the run that goes on is followed again. A second tap, or a value the card doesn't offer, sends nothing.
     func testATafsQuestionIsKeptFromTheThreadAndAChoiceGoesWithItsOwnChat() async throws {
         let (model, id) = await kiffModel()
-        let question = #"{"at":"2026-10-14T09:02:00Z","session":"s_q","component":{"type":"ask_owner","id":"q1","text":"Which shop should I search?","options":[{"value":"decathlon","label":"Decathlon"},{"value":"fnac","label":"Fnac"},{"label":"No value"}]}}"#
+        let question = #"{"at":"2026-10-14T09:02:00Z","session":"s_q","component":{"type":"ask_owner","id":"q1","text":"Which shop should I search?","options":[{"value":"decathlon","label":"Decathlon"},{"value":"fnac","label":"Fnac"},{"label":"No value"},{"value":"amazon","label":"\u200b"}]}}"#
         let words = #"{"at":"2026-10-14T09:03:00Z","session":"s_q","component":{"type":"ask_owner","id":"q2","text":"Anything to add?"}}"#
         StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, """
         {"messages":[{"at":"2026-10-14T09:01:00Z","from":"owner","kind":"message","text":"Find a USB-C cable","session":"s1"}],
@@ -1875,7 +1886,7 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(questions.map(\.id), ["q1", "q2"], "the thread keeps the taf's questions")
         let card = try XCTUnwrap(questions.first)
         XCTAssertEqual(card.text, "Which shop should I search?")
-        XCTAssertEqual(card.options.map(\.label), ["Decathlon", "Fnac"], "an option with no value is left out")
+        XCTAssertEqual(card.options.map(\.label), ["Decathlon", "Fnac"], "an option with no value, or a label that draws nothing, is left out")
         XCTAssertEqual(card.session, "s_q")
         XCTAssertNil(card.answered)
         XCTAssertEqual(questions[1].options, [], "a question answered in words has no choices")

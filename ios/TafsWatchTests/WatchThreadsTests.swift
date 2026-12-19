@@ -18,21 +18,12 @@ final class WatchThreadsTests: XCTestCase {
         super.tearDown()
     }
 
-    private func threads(on: Bool = true, lock: WristLock = Unlocked()) -> WatchThreads {
-        WatchThreads(url: url, on: on, lock: lock, clock: { self.now })
+    private func threads(lock: WristLock = Unlocked()) -> WatchThreads {
+        WatchThreads(url: url, lock: lock, clock: { self.now })
     }
 
     private func line(_ i: Int, mine: Bool = false) -> WatchChatLine {
         WatchChatLine(id: "m\(i)", mine: mine, at: now.addingTimeInterval(Double(i)), text: "Line \(i)", more: false)
-    }
-
-    /// On, as the privacy page says; a store switched off writes and reads nothing.
-    func testOnAsThePrivacyPageSaysAndOffKeepsNothing() {
-        XCTAssertTrue(WatchThreads.on)
-        let off = threads(on: false)
-        off.keep("coach", [line(1)])
-        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path), "nothing written")
-        XCTAssertEqual(off.lines("coach"), [])
     }
 
     /// A conversation deleted on the phone (`WatchPush.forget`): that thread's kept copy goes, the others stay.

@@ -591,7 +591,6 @@
     <string name="card_ended_on">انتهت %1$s</string>
     <string name="card_ends">تنتهي</string>
     <string name="card_extra_room">+%1$s مساحة إضافية %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s مساحة إضافية "</string>
     <string name="card_extra_room_until">+%1$s مساحة إضافية حتى %2$s</string>
     <string name="card_figure_left">المتبقي %1$s</string>
     <plurals name="card_heading">
@@ -651,18 +650,6 @@
     <string name="card_left_extra_room">المتبقي %1$s من %2$s + %3$s مساحة إضافية%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">لا يمكن رفع الحد من هنا الآن.</string>
     <string name="card_limit_raised_read_balance_again">تم رفع الحد. اقرأ الرصيد مرة أخرى قبل رفعه مرة أخرى.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="zero">لا استدعاءات %2$s%3$s</item>
-        <item quantity="one">استدعاء واحد %2$s%3$s</item>
-        <item quantity="two">استدعاءان %2$s%3$s</item>
-        <item quantity="few">%1$s استدعاءات %2$s%3$s</item>
-        <item quantity="many">%1$s استدعاءً %2$s%3$s</item>
-        <item quantity="other">%1$s استدعاء %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">؛ والمزيد يسألك أولًا</string>
-    <string name="card_line_then_asks">، ثم يسألك</string>
-    <string name="card_line_total_in_window">%1$s إجمالًا %2$s%3$s</string>
-    <string name="card_line_up_to_each">حتى %1$s لكل استدعاء</string>
     <plurals name="card_more">
         <item quantity="zero">لا مزيد</item>
         <item quantity="one">واحد آخر</item>
@@ -737,6 +724,7 @@
     <string name="card_window_this_week">هذا الأسبوع</string>
     <string name="card_window_today">اليوم</string>
     <string name="card_within_card">ضمن الـ Card</string>
+    <string name="card_words_unread">تعذّرت قراءة كلمات KIFF لهذه الـ Card.</string>
     <string name="chat_answer_copy_label">نسخ هذا الرد</string>
     <string name="chat_answer_more">إجراءات أخرى</string>
     <string name="chat_answered_card_above">كُتبت رسالة بدلًا من ذلك</string>
@@ -1121,6 +1109,7 @@
     <string name="coach_improve_cant_find_work">لا يجد العمل الذي ينبغي أن يؤديه</string>
     <string name="coach_improve_how_is_it_going">كيف يسير العمل؟</string>
     <string name="coach_improve_why_refused">لماذا رُفض أو عُلّق شيء ما؟</string>
+    <string name="coach_improve_a_taf">تحسين taf</string>
     <string name="coach_improve_line">قل ما ينبغي تغييره، أو اسأل كيف يسير العمل. يبدأ وضع Coach مما فعله %1$s وما تسمح به الـ Card الخاصة به.</string>
     <string name="coach_improve_no_files">تذهب الملفات مع رسالتك التالية: أرسل هذه أولًا ثم أرفقها.</string>
     <string name="coach_improve_taf">تحسين %1$s</string>
@@ -1182,6 +1171,7 @@
     <string name="coach_result_see_version">عرض النسخة %1$s</string>
     <string name="coach_result_set_up">تم الإعداد · %1$s</string>
     <string name="coach_result_version_made">تم إنشاء النسخة %1$s.</string>
+    <string name="coach_rules_not_agreeable">لا يمكن الموافقة على هذه القواعد بعد.</string>
     <string name="coach_rules_not_shown">لم تصل القواعد، لذا لا يوجد بعد ما توافق عليه.</string>
     <string name="coach_send_when_answer_done">أرسل عندما ينتهي هذا الرد</string>
     <string name="coach_setting_up">جارٍ إعداد %1$s…</string>
@@ -2772,6 +2762,7 @@
     <string name="record_extra_room">مساحة إضافية منك · %1$s · %2$s</string>
     <string name="record_extra_room_detail">حصلت Card الخاصة به على المساحة لهذا الإجمالي، حتى يُعاد ضبطه. وإن تجاوز أيضًا حد الاستدعاء الواحد، يُعلَّق الاستدعاء مرة أخرى بسبب ذلك</string>
     <string name="record_filter_all">الكل</string>
+    <string name="record_filter_all_activity">كل النشاط</string>
     <string name="record_filter_done">تم</string>
     <string name="record_filter_held">معلّق</string>
     <string name="record_filter_money_moved">جرى تحويل مال</string>
@@ -3177,6 +3168,7 @@
     <string name="settings_devices_pair_used">استُخدم ذلك الرمز بالفعل. اعرض رمزًا جديدًا على كمبيوترك.</string>
     <string name="settings_devices_pair_yes">نعم، أقرنه</string>
     <string name="settings_devices_passkey_add">إضافة مفتاح مرور على هذا الهاتف</string>
+    <string name="settings_devices_passkey_add_on_phone">لإضافة مفتاح مرور، استخدم هاتفك: الحساب › الأجهزة.</string>
     <string name="settings_devices_passkey_added">تمت إضافة مفتاح مرور هذا الهاتف.</string>
     <string name="settings_devices_passkey_admins_only">لا يضيف مفتاح مرور إلا مالكو الحساب ومسؤولوه.</string>
     <string name="settings_devices_passkey_needs_approver">لإضافة مفتاح مرور، استخدم جهازًا يستطيع الموافقة.</string>
@@ -3806,6 +3798,8 @@
     <string name="voice_call_no_plan">المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.</string>
     <string name="voice_call_note_label">ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك</string>
     <string name="voice_call_only_output">%1$s هو الخيار الوحيد حاليًا. وصِّل سماعات رأس أو AirPods لاختيارها هنا.</string>
+    <string name="voice_call_output_phone">الهاتف</string>
+    <string name="voice_call_output_speaker">مكبّر الصوت</string>
     <string name="voice_call_speaking">يتحدّث…</string>
     <string name="voice_call_still_there">هل ما زلت هنا؟</string>
     <string name="voice_call_tap_to_go_on">انقر للمتابعة</string>
@@ -3923,7 +3917,6 @@
     <string name="watch_nothing_waits">لا شيء بانتظارك.</string>
     <string name="watch_open_on_phone">فتح على الهاتف</string>
     <string name="watch_opened_on_phone">فُتح على هاتفك</string>
-    <string name="watch_page_brief">الملخص</string>
     <string name="watch_page_inbox">الوارد</string>
     <string name="watch_paused_still_answers">متوقف مؤقتًا: جدوله متوقف. ما زال يردّ على ما ترسله.</string>
     <string name="watch_phone_could_not_reach_cloud">تعذّر على هاتفك الوصول إلى tafs cloud. حاول مرة أخرى.</string>

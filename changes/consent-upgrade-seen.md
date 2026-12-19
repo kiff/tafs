@@ -1,0 +1,1 @@
+- **Your data and the AI:** Not now on what's new is kept with your account, so another phone or computer doesn't ask again for the same version.

@@ -130,7 +130,7 @@ object ToolKinds {
       val access = g.gateWhy == "access"
       // A gate_why this app doesn't read says the gate covers only some calls, in a way not drawn here: not known.
       val gate = if (g.gateWhy == null || access) ToolKindRow.Gate.of(g.gate) else ToolKindRow.Gate.missing
-      rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(floor, cls), g.kindUnknown,
+      rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(g.kindChoices), g.kindUnknown,
         gate = gate, gateWhen = g.gateWhen, access = access,
         // No gate_else with an access gate: every call of the tool can give someone access (KIFF's HandsOutEvery).
         gateElse = if (access) g.gateElse?.let { ToolKindRow.Gate.of(it) } else null, guardLimit = g.gateLimit == "guard",
@@ -157,14 +157,11 @@ object ToolKinds {
   }
 
   /**
-   * From the floor up to delete; money stays money. A read floor (a tool KIFF doesn't know that its app marks read-only) offers
-   * "it only reads" or the tool's own class and stricter, never a change in between: KIFF refuses `write` there (`kindBelowFloor`).
+   * The kinds a row offers: KIFF's `kind_choices` for the grant, in its order, never worked out here. None (so no change is
+   * offered) when KIFF serves no list, or one with a kind this app doesn't know.
    */
-  fun choices(floor: ToolKind, toolClass: ToolKind): List<ToolKind> = when {
-    toolClass == ToolKind.money || floor == ToolKind.money -> listOf(ToolKind.money)
-    floor == ToolKind.read && toolClass > ToolKind.read -> listOf(ToolKind.read) + ToolKind.entries.filter { it >= toolClass && it <= ToolKind.delete }
-    else -> ToolKind.entries.filter { it >= floor && it <= ToolKind.delete }
-  }
+  fun choices(served: List<String>?): List<ToolKind> =
+    served?.map { ToolKind.of(it) ?: return emptyList() }.orEmpty()
 
   /**
    * The person's picks after picking [kind] for [action] on the change sheet (design/coach-tool-kinds.md §3): only a kind the row

@@ -523,7 +523,6 @@
     <string name="card_ended_on">Приключила на %1$s</string>
     <string name="card_ends">Приключва</string>
     <string name="card_extra_room">+%1$s допълнителен лимит %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s допълнителен лимит "</string>
     <string name="card_extra_room_until">+%1$s допълнителен лимит до %2$s</string>
     <string name="card_figure_left">остават %1$s</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">остава %1$s от %2$s + %3$s допълнителен лимит%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Лимитът не може да бъде увеличен оттук в момента.</string>
     <string name="card_limit_raised_read_balance_again">Лимитът беше увеличен. Прочетете наличността отново, преди да го увеличите пак.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s заявка %2$s%3$s</item>
-        <item quantity="other">%1$s заявки %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; за повече първо ви пита</string>
-    <string name="card_line_then_asks">, след това ви пита</string>
-    <string name="card_line_total_in_window">общо %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">до %1$s всяко</string>
     <plurals name="card_more">
         <item quantity="one">още %1$s</item>
         <item quantity="other">още %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">тази седмица</string>
     <string name="card_window_today">днес</string>
     <string name="card_within_card">в рамките на Card</string>
+    <string name="card_words_unread">Текстът на KIFF за тази Card не можа да бъде прочетен.</string>
     <string name="chat_answer_copy_label">Копиране на този отговор</string>
     <string name="chat_answer_more">Още действия</string>
     <string name="chat_answered_card_above">Вместо това написахте</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Не намира работата, която трябва да свърши</string>
     <string name="coach_improve_how_is_it_going">Как върви?</string>
     <string name="coach_improve_why_refused">Защо нещо беше отказано или задържано?</string>
+    <string name="coach_improve_a_taf">Подобряване на taf</string>
     <string name="coach_improve_line">Кажете какво да се промени или попитайте как върви. Режимът Coach започва от това, което %1$s е направил, и от това, което позволява неговата Card.</string>
     <string name="coach_improve_no_files">Файловете отиват със следващото ви съобщение: първо изпратете това, после ги прикачете.</string>
     <string name="coach_improve_taf">Подобряване на %1$s</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Вижте версия %1$s</string>
     <string name="coach_result_set_up">Настроено · %1$s</string>
     <string name="coach_result_version_made">Версия %1$s е създадена.</string>
+    <string name="coach_rules_not_agreeable">С тези правила все още не може да се изрази съгласие.</string>
     <string name="coach_rules_not_shown">Правилата не пристигнаха, така че все още няма с какво да се съгласите.</string>
     <string name="coach_send_when_answer_done">Изпращане, когато този отговор е готов</string>
     <string name="coach_setting_up">Настройване на %1$s…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Допълнителен лимит от вас · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Неговата Card получи лимита за този общ лимит, докато не се нулира. Ако е и над лимита за една заявка, заявката се задържа отново заради това</string>
     <string name="record_filter_all">Всички</string>
+    <string name="record_filter_all_activity">Цялата дейност</string>
     <string name="record_filter_done">Направени</string>
     <string name="record_filter_held">Задържани</string>
     <string name="record_filter_money_moved">Преведени пари</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">Този код вече е използван. Покажете нов на компютъра си.</string>
     <string name="settings_devices_pair_yes">Да, сдвояване</string>
     <string name="settings_devices_passkey_add">Добавяне на ключ за достъп на този телефон</string>
+    <string name="settings_devices_passkey_add_on_phone">За да добавите ключ за достъп, използвайте телефона си: Акаунт › Устройства.</string>
     <string name="settings_devices_passkey_added">Ключът за достъп на този телефон е добавен.</string>
     <string name="settings_devices_passkey_admins_only">Само собствениците и администраторите на акаунта могат да добавят ключ за достъп.</string>
     <string name="settings_devices_passkey_needs_approver">За да добавите ключ за достъп, използвайте устройство, което може да одобрява.</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">Гласовите разговори идват с план. Изберете план, за да говорите с вашите tafs.</string>
     <string name="voice_call_note_label">Бележка на гласа · не се изпраща на вашия taf</string>
     <string name="voice_call_only_output">Засега е налично само %1$s. Свържете слушалки или AirPods, за да ги изберете тук.</string>
+    <string name="voice_call_output_phone">Телефон</string>
+    <string name="voice_call_output_speaker">Високоговорител</string>
     <string name="voice_call_speaking">Говори…</string>
     <string name="voice_call_still_there">Още ли сте там?</string>
     <string name="voice_call_tap_to_go_on">Докоснете, за да продължите</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Нищо не ви чака.</string>
     <string name="watch_open_on_phone">Отваряне на телефона</string>
     <string name="watch_opened_on_phone">Отворено на телефона</string>
-    <string name="watch_page_brief">Резюме</string>
     <string name="watch_page_inbox">Входящи</string>
     <string name="watch_paused_still_answers">На пауза: графикът му е изключен. Все пак отговаря на това, което изпращате.</string>
     <string name="watch_phone_could_not_reach_cloud">Телефонът ви не успя да се свърже с tafs cloud. Опитайте отново.</string>

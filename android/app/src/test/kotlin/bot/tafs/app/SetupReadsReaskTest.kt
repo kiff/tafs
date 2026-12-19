@@ -92,7 +92,7 @@ class SetupReadsReaskTest {
 
   @Test fun thePreviewAsksForTheReasksToolsAndThePicks() = runBlocking {
     val kiff = KiffClient(transport, token = "tok").also { it.tenant = "t_01" }
-    val card = """{"id":"setup-reads-grt_1","grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}],"kinds_said":"sha256:said","lines":["May list your records"]}"""
+    val card = """{"id":"setup-reads-grt_1","grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}],"kinds_said":"sha256:said","lines":["May list your records"]}"""
     transport.answer("GET /v1/me/setup-reads/preview", 200, card)
     val read = kiff.setupReadsPreview("grt_1", ask, mapOf("other_list" to "read"))
     val url = transport.requests.single().url

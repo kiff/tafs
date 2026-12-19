@@ -213,13 +213,12 @@ export const CONNECTS_TODAY: ReadonlySet<string> = new Set(["stripe", "shippo", 
 /**
  * The apps that connect today, read from planque's catalog: every app a check connected (rule 13), from the read's
  * top-level `proved` (every proof, an app proved by its key with no key entry included) and any entry marked `proved`,
- * so a proof is one data change and kiff.dev and the gallery can't disagree. Only when `fromCatalog`
- * (TAFS_PROVED_FROM_CATALOG=on, once planque and kiff.dev read the same mark); and never from a catalog that couldn't
+ * so a proof is one data change and kiff.dev and the gallery can't disagree. Never from a catalog that couldn't
  * be read, or one that marks nothing proved (a planque before the mark): those keep CONNECTS_TODAY, so the gallery is
  * never emptied by a read.
  */
-export function connectsOf(read: { apps: Pick<CatalogApp, "entry" | "vendor" | "proved">[]; proved?: Record<string, unknown> } | undefined, fromCatalog: boolean): ReadonlySet<string> {
-  if (!fromCatalog || !read) return CONNECTS_TODAY;
+export function connectsOf(read: { apps: Pick<CatalogApp, "entry" | "vendor" | "proved">[]; proved?: Record<string, unknown> } | undefined): ReadonlySet<string> {
+  if (!read) return CONNECTS_TODAY;
   const proved = [...Object.keys(read.proved ?? {}).map(fold), ...read.apps.filter((a) => a.proved).flatMap(vendorOf)];
   return proved.length ? new Set(proved) : CONNECTS_TODAY;
 }

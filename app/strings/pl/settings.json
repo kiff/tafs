@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Ten kod został już użyty. Wyświetl nowy na komputerze.",
   "settings.devices.pair_yes": "Tak, sparuj",
   "settings.devices.passkey_add": "Dodaj klucz dostępu na tym telefonie",
+  "settings.devices.passkey_add_on_phone": "Aby dodać klucz dostępu, użyj telefonu: Konto › Urządzenia.",
   "settings.devices.passkey_added": "Klucz dostępu tego telefonu został dodany.",
   "settings.devices.passkey_admins_only": "Tylko właściciele i administratorzy konta mogą dodać klucz dostępu.",
   "settings.devices.passkey_needs_approver": "Aby dodać klucz dostępu, użyj urządzenia, które może zatwierdzać.",

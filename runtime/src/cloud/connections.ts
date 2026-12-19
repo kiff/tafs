@@ -87,6 +87,18 @@ export async function accountConnections(fetchFn: Fetch, base: string, tenant: s
   return (await accountConnectionsAndChromes(fetchFn, base, tenant, bearer)).connections;
 }
 
+/**
+ * A connection as Sign in again reads it: an AccountConnection with planque's grant id, when it says one (GRANT_ID's
+ * shape), so the brief and Needs you name this taf's own signed-out grant. Its own reader: AccountConnection, the list
+ * Coach's lines and start are built from, never carries a grant id (connections.test.ts).
+ */
+export type SignInConnection = AccountConnection & { grant?: string };
+
+/** The account's connections with their grant ids (signInConnections), for the brief and Needs you alone. */
+export async function signInConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string): Promise<SignInConnection[]> {
+  return (await accountConnectionsAndChromes(fetchFn, base, tenant, bearer, true)).connections;
+}
+
 /** planque's list of a connection's tools is waited for this long; past it the list is unread, which refuses, never guesses. */
 export const GRANT_TOOLS_TIMEOUT_MS = 5000;
 
@@ -185,7 +197,7 @@ function chromesOf(rows: Record<string, unknown>[]): AccountChromes {
  * The account's connections and, while planque offers a taf in the owner's Chrome, its paired Chromes; while it offers
  * its hosted browser, whether that pays.
  */
-export async function accountConnectionsAndChromes(fetchFn: Fetch, base: string, tenant: string, bearer: string): Promise<{ connections: AccountConnection[]; chromes?: AccountChromes; browser?: AccountBrowser }> {
+export async function accountConnectionsAndChromes(fetchFn: Fetch, base: string, tenant: string, bearer: string, withGrant = false): Promise<{ connections: AccountConnection[]; chromes?: AccountChromes; browser?: AccountBrowser }> {
   const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/connections`, {
     headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
   });
@@ -198,17 +210,18 @@ export async function accountConnectionsAndChromes(fetchFn: Fetch, base: string,
   const browser = got.browser && typeof got.browser === "object" && !Array.isArray(got.browser)
     ? { pay: (got.browser as { pay?: unknown }).pay === true }
     : undefined;
-  return { connections: parseConnections(got.connections), ...(chromes ? { chromes } : {}), ...(browser ? { browser } : {}) };
+  return { connections: parseConnections(got.connections, withGrant), ...(chromes ? { chromes } : {}), ...(browser ? { browser } : {}) };
 }
 
-function parseConnections(list: unknown): AccountConnection[] {
+function parseConnections(list: unknown, withGrant = false): SignInConnection[] {
   if (!Array.isArray(list)) return [];
-  const out: AccountConnection[] = [];
+  const out: SignInConnection[] = [];
   for (const c of list as Record<string, unknown>[]) {
     if (!c || typeof c.agent !== "string" || !c.agent || typeof c.kind !== "string" || !KINDS.has(c.kind)) continue;
     const api = c.api && typeof c.api === "object" && typeof (c.api as { url?: unknown }).url === "string" ? { url: (c.api as { url: string }).url } : undefined;
     out.push({
       agent: c.agent, vendor: line(c.vendor, 60) || "an app", kind: c.kind as AccountConnection["kind"], status: line(c.status, 30),
+      ...(withGrant && typeof c.grant === "string" && GRANT_ID.test(c.grant) ? { grant: c.grant } : {}),
       ...(typeof c.server === "string" && c.server.startsWith("https://") ? { server: line(c.server, 300) } : {}),
       ...(typeof c.entry === "string" && c.entry ? { entry: line(c.entry, 300) } : {}),
       ...(api && api.url.startsWith("https://") ? { api: { url: line(api.url, 300) } } : {}),
@@ -442,7 +455,7 @@ function joined(text: string, lines: string[], company: string | undefined, guid
 }
 
 /**
- * What tafs cloud tells Coach when the account's item tools are ready on its own read (TAFS_ITEMS on, all four connected
+ * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected
  * here as ours): draft-the-card puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
  * same read (itemCardsRefusal), so text from anywhere else that says it gets no item Card signed.
  */

@@ -523,7 +523,6 @@
     <string name="card_ended_on">Terminata il %1$s</string>
     <string name="card_ends">Termina</string>
     <string name="card_extra_room">+%1$s di margine extra %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s di margine extra "</string>
     <string name="card_extra_room_until">+%1$s di margine extra fino al %2$s</string>
     <string name="card_figure_left">%1$s rimanenti</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">rimanenti %1$s su %2$s + %3$s di margine extra%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Il limite non può essere aumentato da qui in questo momento.</string>
     <string name="card_limit_raised_read_balance_again">Il limite è stato aumentato. Rileggi il saldo prima di aumentarlo ancora.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s chiamata %2$s%3$s</item>
-        <item quantity="other">%1$s chiamate %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; oltre, ti chiede prima</string>
-    <string name="card_line_then_asks">, poi ti chiede</string>
-    <string name="card_line_total_in_window">%1$s in totale %2$s%3$s</string>
-    <string name="card_line_up_to_each">fino a %1$s ciascuna</string>
     <plurals name="card_more">
         <item quantity="one">%1$s in più</item>
         <item quantity="other">%1$s in più</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">questa settimana</string>
     <string name="card_window_today">oggi</string>
     <string name="card_within_card">entro la Card</string>
+    <string name="card_words_unread">Non è stato possibile leggere le parole di KIFF per questa Card.</string>
     <string name="chat_answer_copy_label">Copia questa risposta</string>
     <string name="chat_answer_more">Altre azioni</string>
     <string name="chat_answered_card_above">Hai scritto invece</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Non trova il lavoro che dovrebbe fare</string>
     <string name="coach_improve_how_is_it_going">Come sta andando?</string>
     <string name="coach_improve_why_refused">Perché qualcosa è stato rifiutato o trattenuto?</string>
+    <string name="coach_improve_a_taf">Migliora un taf</string>
     <string name="coach_improve_line">Di\' cosa dovrebbe cambiare, o chiedi come sta andando. La modalità Coach parte da ciò che %1$s ha fatto e da ciò che la sua Card consente.</string>
     <string name="coach_improve_no_files">I file vanno con il prossimo messaggio: invia prima questo, poi allegali.</string>
     <string name="coach_improve_taf">Migliora %1$s</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Vedi la versione %1$s</string>
     <string name="coach_result_set_up">Configurato · %1$s</string>
     <string name="coach_result_version_made">La versione %1$s è pronta.</string>
+    <string name="coach_rules_not_agreeable">Queste regole non si possono ancora accettare.</string>
     <string name="coach_rules_not_shown">Le regole non sono arrivate, quindi non c\'è ancora nulla da accettare.</string>
     <string name="coach_send_when_answer_done">Invia quando questa risposta è terminata</string>
     <string name="coach_setting_up">Configurazione di %1$s…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Margine extra da te · %1$s · %2$s</string>
     <string name="record_extra_room_detail">La sua Card ha ricevuto il margine per questo totale, finché non si azzera. Se supera anche un limite per singola chiamata, la chiamata viene trattenuta di nuovo per quello</string>
     <string name="record_filter_all">Tutte</string>
+    <string name="record_filter_all_activity">Tutta l\'attività</string>
     <string name="record_filter_done">Fatte</string>
     <string name="record_filter_held">Trattenute</string>
     <string name="record_filter_money_moved">Denaro trasferito</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">Quel codice è già stato usato. Mostrane uno nuovo sul tuo computer.</string>
     <string name="settings_devices_pair_yes">Sì, associalo</string>
     <string name="settings_devices_passkey_add">Aggiungi una passkey su questo telefono</string>
+    <string name="settings_devices_passkey_add_on_phone">Per aggiungere una passkey, usa il tuo telefono: Account › Dispositivi.</string>
     <string name="settings_devices_passkey_added">La passkey di questo telefono è stata aggiunta.</string>
     <string name="settings_devices_passkey_admins_only">Solo i proprietari e gli amministratori dell\'account possono aggiungere una passkey.</string>
     <string name="settings_devices_passkey_needs_approver">Per aggiungere una passkey, usa un dispositivo che può approvare.</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">Le chiamate vocali sono incluse in un piano. Scegline uno per parlare con i tuoi tafs.</string>
     <string name="voice_call_note_label">Nota della voce · non inviata al tuo taf</string>
     <string name="voice_call_only_output">%1$s è l\'unica opzione per ora. Collega cuffie o AirPods per sceglierli qui.</string>
+    <string name="voice_call_output_phone">Telefono</string>
+    <string name="voice_call_output_speaker">Altoparlante</string>
     <string name="voice_call_speaking">Sta parlando…</string>
     <string name="voice_call_still_there">Ci sei ancora?</string>
     <string name="voice_call_tap_to_go_on">Tocca per continuare</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Niente ti aspetta.</string>
     <string name="watch_open_on_phone">Apri sul telefono</string>
     <string name="watch_opened_on_phone">Aperto sul telefono</string>
-    <string name="watch_page_brief">Riepilogo</string>
     <string name="watch_page_inbox">In arrivo</string>
     <string name="watch_paused_still_answers">In pausa: la sua pianificazione è ferma. Risponde comunque a ciò che invii.</string>
     <string name="watch_phone_could_not_reach_cloud">Il telefono non è riuscito a raggiungere tafs cloud. Riprova.</string>

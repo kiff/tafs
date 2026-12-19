@@ -1019,8 +1019,6 @@ enum Words {
         static var ends: String { Words.line("card.ends") }
         /// +{extra} extra room {window}
         static func extraRoom(extra: String, window: String) -> String { Words.line("card.extra_room", extra, window) }
-        /// +{formatted} extra room 
-        static func extraRoomPrefix(formatted: String) -> String { Words.line("card.extra_room_prefix", formatted) }
         /// +{extra} extra room until {ends}
         static func extraRoomUntil(extra: String, ends: String) -> String { Words.line("card.extra_room_until", extra, ends) }
         /// {figure} left
@@ -1087,18 +1085,6 @@ enum Words {
         static var limitCanNotRaisedRight: String { Words.line("card.limit_can_not_raised_right") }
         /// The limit was raised. Read the balance again before raising it once more.
         static var limitRaisedReadBalanceAgain: String { Words.line("card.limit_raised_read_balance_again") }
-        enum Line {
-            /// {count} calls {window}{then}
-            static func callsInWindow(count: Int, window: String, then: String) -> String { Words.count("card.line.calls_in_window", count, window, then) }
-            /// ; more asks you first
-            static var moreAsks: String { Words.line("card.line.more_asks") }
-            /// , then it asks you
-            static var thenAsks: String { Words.line("card.line.then_asks") }
-            /// {amount} in total {window}{then}
-            static func totalInWindow(amount: String, window: String, then: String) -> String { Words.line("card.line.total_in_window", amount, window, then) }
-            /// up to {amount} each
-            static func upToEach(amount: String) -> String { Words.line("card.line.up_to_each", amount) }
-        }
         /// {count} more
         static func more(count: Int) -> String { Words.count("card.more", count) }
         /// No actions yet
@@ -1197,6 +1183,8 @@ enum Words {
         }
         /// within the Card
         static var withinCard: String { Words.line("card.within_card") }
+        /// KIFF's words for this Card couldn't be read.
+        static var wordsUnread: String { Words.line("card.words_unread") }
     }
     enum Chat {
         enum Answer {
@@ -1897,6 +1885,8 @@ enum Words {
             /// Why was something refused or held?
             static var whyRefused: String { Words.line("coach.improve.why_refused") }
         }
+        /// Improve a taf
+        static var improveATaf: String { Words.line("coach.improve_a_taf") }
         /// Say what should change, or ask how it's going. Coach mode starts from what {name} did and what its Card allows.
         static func improveLine(name: String) -> String { Words.line("coach.improve_line", name) }
         /// Files go with your next message: send this one first, then attach them.
@@ -2027,6 +2017,8 @@ enum Words {
             /// Version {version} is made.
             static func versionMade(version: String) -> String { Words.line("coach.result.version_made", version) }
         }
+        /// These rules can't be agreed to yet.
+        static var rulesNotAgreeable: String { Words.line("coach.rules_not_agreeable") }
         /// The rules didn't come through, so there's nothing to agree to yet.
         static var rulesNotShown: String { Words.line("coach.rules_not_shown") }
         /// Send when this answer is done
@@ -4792,6 +4784,8 @@ enum Words {
         enum Filter {
             /// All
             static var all: String { Words.line("record.filter.all") }
+            /// All activity
+            static var allActivity: String { Words.line("record.filter.all_activity") }
             /// Done
             static var done: String { Words.line("record.filter.done") }
             /// Held
@@ -5608,6 +5602,8 @@ enum Words {
             static var pairYes: String { Words.line("settings.devices.pair_yes") }
             /// Add a passkey on this phone
             static var passkeyAdd: String { Words.line("settings.devices.passkey_add") }
+            /// To add a passkey, use your phone: Account › Devices.
+            static var passkeyAddOnPhone: String { Words.line("settings.devices.passkey_add_on_phone") }
             /// This phone's passkey is added.
             static var passkeyAdded: String { Words.line("settings.devices.passkey_added") }
             /// Only the account's owners and admins can add a passkey.
@@ -6778,6 +6774,10 @@ enum Words {
             static var noteLabel: String { Words.line("voice.call.note_label") }
             /// {output} is the only one for now. Connect headphones or AirPods to choose them here.
             static func onlyOutput(output: String) -> String { Words.line("voice.call.only_output", output) }
+            /// Phone
+            static var outputPhone: String { Words.line("voice.call.output_phone") }
+            /// Speaker
+            static var outputSpeaker: String { Words.line("voice.call.output_speaker") }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
             /// Still there?
@@ -6962,8 +6962,6 @@ enum Words {
         /// Opened on your phone
         static var openedOnPhone: String { Words.line("watch.opened_on_phone") }
         enum Page {
-            /// Brief
-            static var brief: String { Words.line("watch.page.brief") }
             /// Inbox
             static var inbox: String { Words.line("watch.page.inbox") }
         }

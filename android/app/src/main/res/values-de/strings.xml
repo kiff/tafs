@@ -523,7 +523,6 @@
     <string name="card_ended_on">Beendet am %1$s</string>
     <string name="card_ends">Endet</string>
     <string name="card_extra_room">+%1$s Zusatzspielraum %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s Zusatzspielraum "</string>
     <string name="card_extra_room_until">+%1$s Zusatzspielraum bis %2$s</string>
     <string name="card_figure_left">noch %1$s</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">noch %1$s von %2$s + %3$s Zusatzspielraum%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Das Limit lässt sich gerade nicht von hier aus erhöhen.</string>
     <string name="card_limit_raised_read_balance_again">Das Limit wurde erhöht. Lies das Guthaben erneut, bevor du es noch einmal erhöhst.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s Aufruf %2$s%3$s</item>
-        <item quantity="other">%1$s Aufrufe %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; für mehr fragt er dich zuerst</string>
-    <string name="card_line_then_asks">, dann fragt er dich</string>
-    <string name="card_line_total_in_window">%1$s insgesamt %2$s%3$s</string>
-    <string name="card_line_up_to_each">bis zu %1$s pro Aufruf</string>
     <plurals name="card_more">
         <item quantity="one">%1$s weitere</item>
         <item quantity="other">%1$s weitere</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">diese Woche</string>
     <string name="card_window_today">heute</string>
     <string name="card_within_card">innerhalb der Card</string>
+    <string name="card_words_unread">KIFFs Worte zu dieser Card konnten nicht gelesen werden.</string>
     <string name="chat_answer_copy_label">Diese Antwort kopieren</string>
     <string name="chat_answer_more">Weitere Aktionen</string>
     <string name="chat_answered_card_above">Du hast stattdessen geschrieben</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Er findet die Arbeit nicht, die er erledigen soll</string>
     <string name="coach_improve_how_is_it_going">Wie läuft es?</string>
     <string name="coach_improve_why_refused">Warum wurde etwas abgelehnt oder zurückgehalten?</string>
+    <string name="coach_improve_a_taf">Einen taf verbessern</string>
     <string name="coach_improve_line">Sag, was sich ändern soll, oder frag, wie es läuft. Der Coach-Modus geht davon aus, was %1$s getan hat und was seine Card erlaubt.</string>
     <string name="coach_improve_no_files">Dateien kommen mit deiner nächsten Nachricht: Sende zuerst diese, dann häng sie an.</string>
     <string name="coach_improve_taf">%1$s verbessern</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">Version %1$s ansehen</string>
     <string name="coach_result_set_up">Eingerichtet · %1$s</string>
     <string name="coach_result_version_made">Version %1$s ist erstellt.</string>
+    <string name="coach_rules_not_agreeable">Diesen Regeln kann noch nicht zugestimmt werden.</string>
     <string name="coach_rules_not_shown">Die Regeln sind nicht angekommen, also gibt es noch nichts zuzustimmen.</string>
     <string name="coach_send_when_answer_done">Senden, wenn diese Antwort fertig ist</string>
     <string name="coach_setting_up">%1$s wird eingerichtet…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Zusatzspielraum von dir · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Seine Card hat den Spielraum für diese Summe bekommen, bis sie zurückgesetzt wird. Liegt der Aufruf auch über einem Limit für einen Aufruf, wird er dafür erneut zurückgehalten</string>
     <string name="record_filter_all">Alle</string>
+    <string name="record_filter_all_activity">Alle Aktivitäten</string>
     <string name="record_filter_done">Erledigt</string>
     <string name="record_filter_held">Zurückgehalten</string>
     <string name="record_filter_money_moved">Geld bewegt</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">Dieser Code wurde schon verwendet. Lass einen neuen auf deinem Computer anzeigen.</string>
     <string name="settings_devices_pair_yes">Ja, koppeln</string>
     <string name="settings_devices_passkey_add">Passkey auf diesem Telefon hinzufügen</string>
+    <string name="settings_devices_passkey_add_on_phone">Um einen Passkey hinzuzufügen, nutze dein Telefon: Konto › Geräte.</string>
     <string name="settings_devices_passkey_added">Der Passkey dieses Telefons ist hinzugefügt.</string>
     <string name="settings_devices_passkey_admins_only">Nur Inhaber und Admins des Kontos können einen Passkey hinzufügen.</string>
     <string name="settings_devices_passkey_needs_approver">Um einen Passkey hinzuzufügen, nutze ein Gerät, das genehmigen kann.</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">Sprachanrufe gehören zu einem Tarif. Wähl einen, um mit deinen tafs zu sprechen.</string>
     <string name="voice_call_note_label">Notiz der Stimme · nicht an deinen taf gesendet</string>
     <string name="voice_call_only_output">%1$s ist im Moment die einzige Option. Verbinde Kopfhörer oder AirPods, um sie hier auszuwählen.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Lautsprecher</string>
     <string name="voice_call_speaking">Spricht…</string>
     <string name="voice_call_still_there">Noch da?</string>
     <string name="voice_call_tap_to_go_on">Tippen, um weiterzumachen</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Nichts wartet auf dich.</string>
     <string name="watch_open_on_phone">Auf dem Handy öffnen</string>
     <string name="watch_opened_on_phone">Auf deinem Telefon geöffnet</string>
-    <string name="watch_page_brief">Briefing</string>
     <string name="watch_page_inbox">Eingang</string>
     <string name="watch_paused_still_answers">Pausiert: Sein Zeitplan ist aus. Was du sendest, beantwortet er trotzdem.</string>
     <string name="watch_phone_could_not_reach_cloud">Dein Handy hat tafs cloud nicht erreicht. Versuch es erneut.</string>

@@ -374,12 +374,27 @@ struct KeptWatchReading: WatchReading {
         return words
     }
 
-    /// Each taf with its state: halted with the account, or on its own, then paused, then its
-    /// next run as tafs cloud words it, else its state as Home gives it ("Ready", "Stopped"), as the iPhone shows it.
+    /// Home's `work.line` for each taf it lists under attention (`Taf.statusLine`), by tafs cloud's id: what the Watch's row
+    /// says in place of a state or a next run, as the iPhone's does.
+    static func attentionLines(_ tafs: [TafsCloud.HomeTaf]) -> [String: String] {
+        var lines: [String: String] = [:]
+        for listed in tafs {
+            guard let id = listed.id else { continue }
+            let taf = KIFFMapping.taf(listed, id: UUID(), owner: "")
+            if taf.underAttention { lines[id] = taf.statusLine }
+        }
+        return lines
+    }
+
+    /// Each taf with its state: halted with the account, or on its own, then paused, then tafs cloud's line while its work
+    /// needs attention (no state, no next run), then its next run as tafs cloud words it, else its state as Home gives it
+    /// ("Ready", "Stopped"), as the iPhone shows it.
     func tafs() async throws -> [WatchTaf] {
         let listed = try await cloud.tafs()
         let all = try? await cloud.halted(nil)
-        let states = Self.homeStates((try? await cloud.home())?.tafs ?? [])
+        let home = (try? await cloud.home())?.tafs ?? []
+        let states = Self.homeStates(home)
+        let attention = Self.attentionLines(home)
         var tafs: [WatchTaf] = []
         for taf in listed {
             // Its own halt, unless the account's covers it: also when the account's couldn't be read.
@@ -388,7 +403,7 @@ struct KeptWatchReading: WatchReading {
             switch halt?.state {
             case .halted: line = Words.Taf.State.halted
             case .halting: line = Words.Taf.Halt.halting
-            case .running, nil: line = taf.paused ? Words.Taf.State.paused : (taf.nextRunWords ?? states[taf.id])
+            case .running, nil: line = taf.paused ? Words.Taf.State.paused : (attention[taf.id] ?? taf.nextRunWords ?? states[taf.id])
             }
             let halted = halt.map { $0.state != .running } ?? false
             tafs.append(WatchTaf(id: taf.id, name: taf.name, line: line, halted: halted, paused: !halted && taf.paused))
@@ -418,7 +433,7 @@ struct KeptWatchReading: WatchReading {
             WatchTafPage.Card(title: card.title, figure: card.hero?.figure, words: card.hero?.words,
                               rules: card.rules.map { Words.Card.ruleLine(rule: $0.label, summary: $0.summary) })
         }
-        return WatchTafPage(id: id, name: taf.name, state: halted ? Words.Taf.State.halted : taf.now, halted: halted,
+        return WatchTafPage(id: id, name: taf.name, state: halted ? Words.Taf.State.halted : taf.statusLine, halted: halted,
                             job: taf.job, cards: cards, waiting: waiting)
     }
 

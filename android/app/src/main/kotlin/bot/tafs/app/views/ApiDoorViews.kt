@@ -85,7 +85,7 @@ internal fun apiKeyLine(key: DoorKey): String {
 }
 
 /**
- * A door "From another application" (`api`), wherever tafs cloud sends one (its `TAFS_API_DOORS` decides): today against its cap,
+ * A door "From another application" (`api`), wherever tafs cloud sends one: today against its cap,
  * its last request in tafs cloud's words, its keys by name and last four, New key (named, signed, shown once), Revoke (asked
  * once more, signed), the boundary line, and Pause or Open (open is signed). Remove is the door's own, signed too.
  */

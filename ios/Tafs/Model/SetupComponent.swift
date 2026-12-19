@@ -128,7 +128,7 @@ struct SetupComponent: Decodable, Equatable {
         var words: String?
         /// tafs cloud's line, when it says the connection is done and gives words for it.
         var doneWords: String? {
-            guard done == true, let words, !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            guard done == true, let words, !KIFFMapping.showsNothing(words) else { return nil }
             return words
         }
     }
@@ -153,7 +153,7 @@ struct SetupComponent: Decodable, Equatable {
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             card = try? c.decodeIfPresent(Bool.self, forKey: .card)
-            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
             takes = try? c.decodeIfPresent(String.self, forKey: .takes)
         }
         /// The Card isn't signed by this approval: it comes next.
@@ -170,9 +170,24 @@ struct SetupComponent: Decodable, Equatable {
     /// Agree is offered only under that notice (`SetupThread.mayAgree`), so the owner never agrees to rules they weren't
     /// shown.
     var agrees: String? = nil
+    /// On a confirm that asks for an Agree, tafs cloud's verdict on whether it takes that Agree (`agreeable`, docs/coach.md):
+    /// the same check the Agree meets. Read leniently (`ServedFlag`): a value that isn't a Boolean never leaves the card
+    /// unread. Agree is offered only where it's `true` (`SetupThread.mayAgree`).
+    var agreeableFlag: ServedFlag? = nil
+    var agreeable: Bool? { agreeableFlag?.value }
     /// On a rules notice, how many rules tafs cloud listed (`rules`, tafs cloud's, never drawn): nil when it sent none, or
     /// none that reads as a list. An Agree under it stands only when its text has a row for each (`SetupThread.mayAgree`).
     var rules: RuleCount? = nil
+    /// On a rules notice, KIFF's own words for the Cards its rules make (the seat, docs/coach.md "The rules the owner
+    /// agreed"): KIFF's preview of the built Cards, each with its `lines`, under `card_title`. These rows, never Coach's
+    /// `text` (now only the lead-in), are what's drawn under the rules and what an Agree stands on.
+    var noticeCards: [NoticeCard]? = nil
+    var cardTitle: String? = nil
+    /// KIFF couldn't word the notice's Cards: nothing is drawn as agreed, and no Agree is offered under it.
+    var linesError: String? = nil
+    /// The digest of the rows drawn, as tafs cloud serves it: an Agree carries it, and tafs cloud builds the rows again at
+    /// the tap, refusing an Agree over rows that changed (409 `rows_changed`) or none (409 `rows_none`).
+    var rowsDigest: String? = nil
     /// When the card's ask ends, as tafs cloud serves it; read for a card this app can't draw (`Kind.other`).
     var expiresField: ServedTime? = nil
     var expires: Date? { expiresField?.date }
@@ -180,7 +195,48 @@ struct SetupComponent: Decodable, Equatable {
     /// A rules list read only for its length: a value that isn't a list counts as no list, so the notice still draws.
     struct RuleCount: Decodable, Hashable {
         let count: Int?
-        init(from decoder: Decoder) throws { count = (try? decoder.unkeyedContainer())?.count }
+        /// Each rule's heading (`title`), in order: the rows KIFF words for its Cards are drawn under it. Nil where a rule
+        /// has none that reads.
+        let titles: [String?]
+        init(from decoder: Decoder) throws {
+            struct Rule: Decodable { let title: String? }
+            let list = try? decoder.singleValueContainer().decode([Lenient<Rule>].self)
+            count = list?.count
+            // Drawn as served words are (`TafsCloud.Handling.shown`): direction marks and characters that draw nothing out.
+            titles = (list ?? []).map { $0.value?.title.flatMap(TafsCloud.Handling.shown) }
+        }
+    }
+
+    /// One element of a list read on its own: one that doesn't read is nil, never the list unread.
+    struct Lenient<T: Decodable>: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
+    /// A Card on a rules notice, as KIFF's preview words it (`lines`), and the rule it sits under (`rule`, an index into
+    /// the notice's `rules`; none for a Card under no rule).
+    /// A Boolean tafs cloud serves, read leniently: anything that isn't one is none.
+    struct ServedFlag: Decodable, Hashable {
+        let value: Bool?
+        init(_ value: Bool?) { self.value = value }
+        init(from decoder: Decoder) throws { value = try? decoder.singleValueContainer().decode(Bool.self) }
+    }
+
+    struct NoticeCard: Decodable, Hashable {
+        var lines: [String]?
+        var rule: Int?
+        /// KIFF's lines as served words are drawn (`TafsCloud.Handling.shown`): direction marks and every character that
+        /// draws nothing dropped, a control a space; a line with nothing left is dropped.
+        var kiffShown: [String] {
+            (lines ?? []).compactMap(TafsCloud.Handling.shown)
+        }
+    }
+
+    /// A rules notice's rows as drawn: each rule's heading with KIFF's rows for its Cards, in the rules' order, then the
+    /// Cards under no rule (or a rule the notice lacks), with no heading. Every Card served is drawn once.
+    struct RuleRows: Hashable {
+        let title: String?
+        let rows: [[String]]
     }
 
     struct Wider: Decodable, Hashable {
@@ -190,7 +246,7 @@ struct SetupComponent: Decodable, Equatable {
         /// Read leniently: a mark of another shape is no mark, never the card unread.
         init(from decoder: Decoder) throws {
             guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { words = nil; return }
-            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            words = (try? c.decodeIfPresent(String.self, forKey: .words))?.flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
         }
     }
 
@@ -206,7 +262,26 @@ struct SetupComponent: Decodable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger
+        case noticeCards = "cards", cardTitle = "card_title", linesError = "lines_error", rowsDigest = "rows_digest"
+        case agreeableFlag = "agreeable"
         case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version", expiresField = "expires"
+    }
+
+    /// A rules notice's rows the owner agrees to: each of KIFF's Cards with its own lines, grouped under its rule. Nil,
+    /// and no Agree, when KIFF sent no Cards, couldn't word them (`lines_error`), left any Card without a line, or tafs
+    /// cloud served no digest of them to agree to (`rows_digest`), as Android's.
+    var agreeableRows: [RuleRows]? {
+        // A rules list read, as tafs cloud serves rows only over one: rows with no rules aren't a rules notice's.
+        guard type == .notice, linesError == nil, rowsDigest?.isEmpty == false, rules?.count != nil, let cards = noticeCards, !cards.isEmpty,
+              !cards.contains(where: { $0.kiffShown.isEmpty }) else { return nil }
+        let titles = rules?.titles ?? []
+        var groups = titles.indices.compactMap { i -> RuleRows? in
+            let rows = cards.filter { $0.rule == i }.map(\.kiffShown)
+            return rows.isEmpty ? nil : RuleRows(title: titles[i], rows: rows)
+        }
+        let loose = cards.filter { $0.rule.map { !titles.indices.contains($0) } ?? true }.map(\.kiffShown)
+        if !loose.isEmpty { groups.append(RuleRows(title: nil, rows: loose)) }
+        return groups
     }
 
     /// An approval for a taf with no app (docs/api.md): it names KIFF's draft and no grant, so nothing of planque's
@@ -255,7 +330,7 @@ struct SetupComponent: Decodable, Equatable {
     /// What the card says when it's `unsignableNoApp`: tafs cloud's words for it when it sends some, else none.
     var unsignableWords: String? {
         guard unsignableNoApp, let words = signs?.words else { return nil }
-        let v = KIFFMapping.visible(words).trimmingCharacters(in: .whitespacesAndNewlines)
+        let v = KIFFMapping.shownText(words)
         return v.isEmpty ? nil : v
     }
 
@@ -273,7 +348,7 @@ struct SetupComponent: Decodable, Equatable {
     var noAppWords: NoAppWords? {
         guard isNoApp, signs?.card == true else { return nil }
         func line(_ s: String?) -> String? {
-            let v = KIFFMapping.visible(s ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let v = KIFFMapping.shownText(s ?? "")
             return v.isEmpty ? nil : v
         }
         guard let title = line(title), let text = line(text), let version = line(draftVersion) else { return nil }
@@ -331,16 +406,35 @@ struct SetupThread: Equatable {
     /// agreed blind: the card offers no Agree (`mayOffer`). A confirm that agrees to nothing is drawn as before. The same check as
     /// Android's and the Mac's; tafs cloud counts an `agree` only under a rules notice shown before it, so this is the
     /// second lock, the one the owner sees.
-    func mayAgree(_ confirm: ShownComponent) -> Bool {
-        guard let notice = confirm.component.agrees else { return true }
-        // The thread's order breaks a tie in time: the later card is the newer.
+    /// The newest rules notice a confirm agrees to, shown at or before it in the same conversation: the one tafs cloud
+    /// judges the agreement against. The thread's order breaks a tie in time: the later card is the newer.
+    func notice(agreedBy confirm: ShownComponent) -> SetupComponent? {
+        guard let id = confirm.component.agrees else { return nil }
         let newest = components.enumerated()
-            .filter { $0.element.session == confirm.session && $0.element.component.id == notice && $0.element.firstAt <= confirm.firstAt }
+            .filter { $0.element.session == confirm.session && $0.element.component.id == id && $0.element.firstAt <= confirm.firstAt }
             .max { ($0.element.firstAt, $0.offset) < ($1.element.firstAt, $1.offset) }?.element
-        guard let newest, newest.component.type == .notice, let rules = newest.component.rules?.count else { return false }
-        let rows = (newest.component.text ?? "").components(separatedBy: "\n")
-            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        return rows.count >= max(rules, 1)
+        guard let newest, newest.component.type == .notice else { return nil }
+        return newest.component
+    }
+
+    func mayAgree(_ confirm: ShownComponent) -> Bool {
+        guard confirm.component.agrees != nil else { return true }
+        guard let notice = notice(agreedBy: confirm) else { return false }
+        // KIFF's rows, once tafs cloud serves them (`cards`, or `lines_error` when KIFF couldn't word them): Agree stands
+        // only on those. A notice served as before (no `cards`) keeps today's check, a row of its text for each rule.
+        let drawn: Bool
+        if notice.noticeCards != nil || notice.linesError != nil {
+            drawn = notice.agreeableRows != nil
+        } else {
+            guard let rules = notice.rules?.count else { return false }
+            // A row that draws nothing (`KIFFMapping.showsNothing`) isn't a row, so it never counts toward the rules.
+            let rows = (notice.text ?? "").components(separatedBy: "\n").filter { !KIFFMapping.showsNothing($0) }
+            drawn = rows.count >= max(rules, 1)
+        }
+        // tafs cloud's own verdict on this confirm (`agreeable`, served on every confirm that asks for an Agree): Agree
+        // only where it says yes. A no, a value that isn't a Boolean, or none at all (tafs cloud couldn't judge it) offers
+        // no Agree, whatever this phone drew, as on Android.
+        return drawn && confirm.component.agreeable == true
     }
 
     /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in

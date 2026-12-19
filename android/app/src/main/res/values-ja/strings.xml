@@ -506,7 +506,6 @@
     <string name="card_ended_on">%1$sに終了</string>
     <string name="card_ends">終了日</string>
     <string name="card_extra_room">%2$s追加枠 +%1$s</string>
-    <string name="card_extra_room_prefix">"追加枠 +%1$s "</string>
     <string name="card_extra_room_until">%2$sまで追加枠 +%1$s</string>
     <string name="card_figure_left">残り%1$s</string>
     <plurals name="card_heading">
@@ -546,13 +545,6 @@
     <string name="card_left_extra_room">%2$s＋追加枠%3$s%4$s中、残り%1$s%5$s</string>
     <string name="card_limit_can_not_raised_right">現在、ここから上限を引き上げることはできません。</string>
     <string name="card_limit_raised_read_balance_again">上限を引き上げました。もう一度引き上げる前に残高を再確認してください。</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s%1$s回%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">、それ以上はまずあなたに確認します</string>
-    <string name="card_line_then_asks">、それを超えるとあなたに確認します</string>
-    <string name="card_line_total_in_window">%2$s合計%1$s%3$s</string>
-    <string name="card_line_up_to_each">1件あたり最大%1$s</string>
     <plurals name="card_more">
         <item quantity="other">他%1$s件</item>
     </plurals>
@@ -607,6 +599,7 @@
     <string name="card_window_this_week">今週</string>
     <string name="card_window_today">今日</string>
     <string name="card_within_card">Cardの範囲内</string>
+    <string name="card_words_unread">このCardに関するKIFFの説明を読み込めませんでした。</string>
     <string name="chat_answer_copy_label">この回答をコピー</string>
     <string name="chat_answer_more">その他の操作</string>
     <string name="chat_answered_card_above">代わりにメッセージを書きました</string>
@@ -951,6 +944,7 @@
     <string name="coach_improve_cant_find_work">すべき作業が見つからない</string>
     <string name="coach_improve_how_is_it_going">調子はどう？</string>
     <string name="coach_improve_why_refused">なぜ拒否または保留されたの？</string>
+    <string name="coach_improve_a_taf">tafを改善</string>
     <string name="coach_improve_line">変えたいことを伝えるか、調子を尋ねてください。Coachモードは、%1$sが行ったこととCardが許可する範囲から始まります。</string>
     <string name="coach_improve_no_files">ファイルは次のメッセージと一緒に送られます。先にこのメッセージを送ってから添付してください。</string>
     <string name="coach_improve_taf">%1$sを改善</string>
@@ -1012,6 +1006,7 @@
     <string name="coach_result_see_version">バージョン%1$sを見る</string>
     <string name="coach_result_set_up">設定完了・%1$s</string>
     <string name="coach_result_version_made">バージョン%1$sを作成しました。</string>
+    <string name="coach_rules_not_agreeable">これらのルールにはまだ同意できません。</string>
     <string name="coach_rules_not_shown">ルールを受け取れなかったため、まだ同意するものはありません。</string>
     <string name="coach_send_when_answer_done">この回答が終わったら送信</string>
     <string name="coach_setting_up">%1$sを設定しています…</string>
@@ -2382,6 +2377,7 @@
     <string name="record_extra_room">あなたが枠を追加・%1$s・%2$s</string>
     <string name="record_extra_room_detail">合計がリセットされるまで、この合計の枠がCardに追加されました。1回の呼び出しの上限も超える場合は、そのために再び保留されます</string>
     <string name="record_filter_all">すべて</string>
+    <string name="record_filter_all_activity">すべてのアクティビティ</string>
     <string name="record_filter_done">完了</string>
     <string name="record_filter_held">保留中</string>
     <string name="record_filter_money_moved">お金の移動</string>
@@ -2757,6 +2753,7 @@
     <string name="settings_devices_pair_used">そのコードはすでに使用されています。コンピュータに新しいコードを表示してください。</string>
     <string name="settings_devices_pair_yes">はい、ペアリングします</string>
     <string name="settings_devices_passkey_add">このスマートフォンにパスキーを追加</string>
+    <string name="settings_devices_passkey_add_on_phone">パスキーを追加するには、スマートフォンを使ってください：アカウント › デバイス。</string>
     <string name="settings_devices_passkey_added">このスマートフォンのパスキーを追加しました。</string>
     <string name="settings_devices_passkey_admins_only">パスキーを追加できるのは、アカウントの所有者と管理者のみです。</string>
     <string name="settings_devices_passkey_needs_approver">パスキーを追加するには、承認できるデバイスを使ってください。</string>
@@ -3326,6 +3323,8 @@
     <string name="voice_call_no_plan">音声通話はプランに含まれます。tafsと話すにはプランを選択してください。</string>
     <string name="voice_call_note_label">音声が書いたメモ・tafには送信されません</string>
     <string name="voice_call_only_output">今は%1$sのみです。ヘッドフォンかAirPodsを接続すると、ここで選べます。</string>
+    <string name="voice_call_output_phone">スマートフォン</string>
+    <string name="voice_call_output_speaker">スピーカー</string>
     <string name="voice_call_speaking">話しています…</string>
     <string name="voice_call_still_there">まだいますか？</string>
     <string name="voice_call_tap_to_go_on">タップして続ける</string>
@@ -3423,7 +3422,6 @@
     <string name="watch_nothing_waits">待機中の項目はありません。</string>
     <string name="watch_open_on_phone">スマートフォンで開く</string>
     <string name="watch_opened_on_phone">スマートフォンで開きました</string>
-    <string name="watch_page_brief">ブリーフィング</string>
     <string name="watch_page_inbox">受信トレイ</string>
     <string name="watch_paused_still_answers">一時停止中：スケジュールはオフです。送ったメッセージには引き続き答えます。</string>
     <string name="watch_phone_could_not_reach_cloud">スマートフォンが tafs cloud に接続できませんでした。もう一度お試しください。</string>

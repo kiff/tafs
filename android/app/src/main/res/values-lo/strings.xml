@@ -506,7 +506,6 @@
     <string name="card_ended_on">ສິ້ນສຸດ %1$s</string>
     <string name="card_ends">ສິ້ນສຸດ</string>
     <string name="card_extra_room">+%1$s ພື້ນທີ່ເພີ່ມ %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s ພື້ນທີ່ເພີ່ມ "</string>
     <string name="card_extra_room_until">+%1$s ພື້ນທີ່ເພີ່ມຈົນເຖິງ %2$s</string>
     <string name="card_figure_left">ເຫຼືອ %1$s</string>
     <plurals name="card_heading">
@@ -546,13 +545,6 @@
     <string name="card_left_extra_room">ເຫຼືອ %1$s ຈາກ %2$s + %3$s ພື້ນທີ່ເພີ່ມ%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ດຽວນີ້ເພີ່ມຂີດຈຳກັດຈາກບ່ອນນີ້ບໍ່ໄດ້.</string>
     <string name="card_limit_raised_read_balance_again">ເພີ່ມຂີດຈຳກັດແລ້ວ. ອ່ານຍອດຄົງເຫຼືອອີກກ່ອນເພີ່ມອີກຄັ້ງ.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s ການໂທ %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; ຫຼາຍກວ່ານັ້ນຖາມທ່ານກ່ອນ</string>
-    <string name="card_line_then_asks">" ແລ້ວມັນຖາມທ່ານ"</string>
-    <string name="card_line_total_in_window">%1$s ທັງໝົດ %2$s%3$s</string>
-    <string name="card_line_up_to_each">ສູງສຸດ %1$s ຕໍ່ເທື່ອ</string>
     <plurals name="card_more">
         <item quantity="other">ອີກ %1$s</item>
     </plurals>
@@ -607,6 +599,7 @@
     <string name="card_window_this_week">ອາທິດນີ້</string>
     <string name="card_window_today">ມື້ນີ້</string>
     <string name="card_within_card">ພາຍໃນ Card</string>
+    <string name="card_words_unread">ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ບໍ່ໄດ້.</string>
     <string name="chat_answer_copy_label">ສຳເນົາຄຳຕອບນີ້</string>
     <string name="chat_answer_more">ການກະທຳເພີ່ມ</string>
     <string name="chat_answered_card_above">ທ່ານໄດ້ຂຽນແທນ</string>
@@ -951,6 +944,7 @@
     <string name="coach_improve_cant_find_work">ມັນຊອກວຽກທີ່ຄວນເຮັດບໍ່ເຫັນ</string>
     <string name="coach_improve_how_is_it_going">ເປັນແນວໃດແລ້ວ?</string>
     <string name="coach_improve_why_refused">ເປັນຫຍັງບາງຢ່າງຈຶ່ງຖືກປະຕິເສດ ຫຼື ພັກໄວ້?</string>
+    <string name="coach_improve_a_taf">ປັບປຸງ taf</string>
     <string name="coach_improve_line">ບອກວ່າຄວນປ່ຽນຫຍັງ ຫຼື ຖາມວ່າເປັນແນວໃດແລ້ວ. ໂໝດ Coach ເລີ່ມຈາກສິ່ງທີ່ %1$s ເຮັດ ແລະ ສິ່ງທີ່ Card ຂອງມັນອະນຸຍາດ.</string>
     <string name="coach_improve_no_files">ໄຟລ໌ໄປກັບຂໍ້ຄວາມຕໍ່ໄປຂອງທ່ານ: ສົ່ງອັນນີ້ກ່ອນ ແລ້ວແນບໄຟລ໌.</string>
     <string name="coach_improve_taf">ປັບປຸງ %1$s</string>
@@ -1012,6 +1006,7 @@
     <string name="coach_result_see_version">ເບິ່ງເວີຊັນ %1$s</string>
     <string name="coach_result_set_up">ຕັ້ງແລ້ວ · %1$s</string>
     <string name="coach_result_version_made">ສ້າງເວີຊັນ %1$s ແລ້ວ.</string>
+    <string name="coach_rules_not_agreeable">ຍັງບໍ່ສາມາດຍອມຮັບກົດເຫຼົ່ານີ້ໄດ້.</string>
     <string name="coach_rules_not_shown">ກົດບໍ່ໄດ້ມາຮອດ ຈຶ່ງຍັງບໍ່ມີຫຍັງໃຫ້ຍອມຮັບ.</string>
     <string name="coach_send_when_answer_done">ສົ່ງເມື່ອຄຳຕອບນີ້ສຳເລັດ</string>
     <string name="coach_setting_up">ກຳລັງຕັ້ງ %1$s…</string>
@@ -2382,6 +2377,7 @@
     <string name="record_extra_room">ທ່ານເພີ່ມພື້ນທີ່ · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card ຂອງມັນໄດ້ພື້ນທີ່ສຳລັບຍອດລວມນີ້ ຈົນກວ່າຈະຕັ້ງໃໝ່. ຖ້າເກີນຂີດຈຳກັດຕໍ່ການໂທໜຶ່ງເທື່ອນຳ ການໂທຖືກພັກໄວ້ອີກສຳລັບອັນນັ້ນ</string>
     <string name="record_filter_all">ທັງໝົດ</string>
+    <string name="record_filter_all_activity">ກິດຈະກຳທັງໝົດ</string>
     <string name="record_filter_done">ສຳເລັດ</string>
     <string name="record_filter_held">ພັກໄວ້</string>
     <string name="record_filter_money_moved">ເງິນເຄື່ອນ</string>
@@ -2757,6 +2753,7 @@
     <string name="settings_devices_pair_used">ລະຫັດນັ້ນຖືກໃຊ້ແລ້ວ. ສະແດງອັນໃໝ່ໃນຄອມພິວເຕີຂອງທ່ານ.</string>
     <string name="settings_devices_pair_yes">ແມ່ນ, ຈັບຄູ່ມັນ</string>
     <string name="settings_devices_passkey_add">ເພີ່ມ passkey ໃນໂທລະສັບນີ້</string>
+    <string name="settings_devices_passkey_add_on_phone">ເພື່ອເພີ່ມ passkey ໃຫ້ໃຊ້ໂທລະສັບຂອງທ່ານ: ບັນຊີ › ອຸປະກອນ.</string>
     <string name="settings_devices_passkey_added">ເພີ່ມ passkey ຂອງໂທລະສັບນີ້ແລ້ວ.</string>
     <string name="settings_devices_passkey_admins_only">ມີແຕ່ເຈົ້າຂອງ ແລະ ຜູ້ດູແລບັນຊີທີ່ເພີ່ມ passkey ໄດ້.</string>
     <string name="settings_devices_passkey_needs_approver">ເພື່ອເພີ່ມ passkey ໃຫ້ໃຊ້ອຸປະກອນທີ່ອະນຸມັດໄດ້.</string>
@@ -3326,6 +3323,8 @@
     <string name="voice_call_no_plan">ການໂທດ້ວຍສຽງມາພ້ອມກັບແຜນ. ເລືອກແຜນໜຶ່ງເພື່ອລົມກັບ taf ຂອງທ່ານ.</string>
     <string name="voice_call_note_label">ບັນທຶກຂອງສຽງ · ບໍ່ໄດ້ສົ່ງຫາ taf ຂອງທ່ານ</string>
     <string name="voice_call_only_output">ຕອນນີ້ມີແຕ່ %1$s ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ຫຼື AirPods ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້.</string>
+    <string name="voice_call_output_phone">ໂທລະສັບ</string>
+    <string name="voice_call_output_speaker">ລຳໂພງ</string>
     <string name="voice_call_speaking">ກຳລັງເວົ້າ…</string>
     <string name="voice_call_still_there">ຍັງຢູ່ບໍ່?</string>
     <string name="voice_call_tap_to_go_on">ແຕະເພື່ອສືບຕໍ່</string>
@@ -3423,7 +3422,6 @@
     <string name="watch_nothing_waits">ບໍ່ມີຫຍັງລໍຖ້າທ່ານ.</string>
     <string name="watch_open_on_phone">ເປີດໃນໂທລະສັບ</string>
     <string name="watch_opened_on_phone">ເປີດຢູ່ໂທລະສັບແລ້ວ</string>
-    <string name="watch_page_brief">ບົດສະຫຼຸບ</string>
     <string name="watch_page_inbox">ກ່ອງຂໍ້ຄວາມ</string>
     <string name="watch_paused_still_answers">ຢຸດຊົ່ວຄາວ: ຕາຕະລາງຂອງມັນປິດ. ມັນຍັງຕອບສິ່ງທີ່ທ່ານສົ່ງ.</string>
     <string name="watch_phone_could_not_reach_cloud">ໂທລະສັບຂອງທ່ານເຊື່ອມຕໍ່ tafs cloud ບໍ່ໄດ້. ລອງໃໝ່.</string>

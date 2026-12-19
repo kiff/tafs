@@ -67,6 +67,7 @@
   "record.extra_room": "Papildomas rezervas iš jūsų · {at} · {summary}",
   "record.extra_room_detail": "Jo Card gavo rezervą šiai bendrai sumai, kol ji bus atnaujinta. Jei viršijamas ir vienos užklausos limitas, užklausa dėl to vėl sulaikoma",
   "record.filter.all": "Visi",
+  "record.filter.all_activity": "Visa veikla",
   "record.filter.done": "Atlikta",
   "record.filter.held": "Sulaikyta",
   "record.filter.money_moved": "Pervesti pinigai",

@@ -299,7 +299,7 @@ struct CardStepList: View {
             .buttonStyle(.drivablePlain)
             .accessibilityIdentifier("coach-card-step-exact")
             if !folded, let draft = start.draft, let kiffLines {
-                if let title = draft.cardTitle, !title.isEmpty {
+                if let title = draft.cardTitle.flatMap(Offering.visible) {
                     Text(Words.shown(title, direction)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(Array(kiffLines.enumerated()), id: \.offset) { _, lines in

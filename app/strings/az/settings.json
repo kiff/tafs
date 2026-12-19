@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Bu koddan artıq istifadə olunub. Kompüterinizdə yenisini göstərin.",
   "settings.devices.pair_yes": "Bəli, cütləşdirin",
   "settings.devices.passkey_add": "Bu telefonda giriş açarı əlavə edin",
+  "settings.devices.passkey_add_on_phone": "Giriş açarı əlavə etmək üçün telefonunuzdan istifadə edin: Hesab › Cihazlar.",
   "settings.devices.passkey_added": "Bu telefonun giriş açarı əlavə edildi.",
   "settings.devices.passkey_admins_only": "Giriş açarını yalnız hesabın sahibləri və administratorları əlavə edə bilər.",
   "settings.devices.passkey_needs_approver": "Giriş açarı əlavə etmək üçün təsdiq edə bilən cihazdan istifadə edin.",

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { briefOf, cardsFor, lookupsCardID, type BriefGrant } from "../src/cloud/cards.js";
-import { noticeDraft, noticeRowsOn, ruleIndexOf, rowsDigest, withError, withRows } from "../src/cloud/notice-rows.js";
+import { noticeDraft, noticeRowsOn, ROW_KEYS, ruleIndexOf, rowsDigest, withError, withoutRows, withRows } from "../src/cloud/notice-rows.js";
 import type { AgreedRule } from "../src/cloud/rules.js";
 
 // The seat (2.7 (c)): the rules notice's rows are KIFF's preview of the Cards tafs cloud builds from its rules, one row per
@@ -105,7 +105,48 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     const served = withLine(NOTICE) as Record<string, unknown>;
     expect(served).not.toHaveProperty("limit_lines");
     expect(served.rules).toEqual(NOTICE.rules);
-    expect(served.text).toBe(NOTICE.text);
+    // Coach's text is kept, with each rule's gate said after it by tafs cloud (withGateWords). The read with no figure would go
+    // ahead, but serving reads no KIFF class, and KIFF may ask for it: it's left to Approve, never said as "goes ahead".
+    expect(served.text).toBe(`${NOTICE.text}\nCreate refund: Within these limits, it goes ahead without asking you. Past this limit, it's refused.`);
+    expect(served.text).not.toContain("Never allowed.");
     expect(withLine({ type: "notice", id: "n", text: "t", limit_lines: [{ tool: "x", words: "Coach's own" }] })).toEqual({ type: "notice", id: "n", text: "t" });
+  });
+
+  // Coach writes a notice; only tafs cloud sets its rows. Any row key a notice brings is Coach's, and is never served as
+  // KIFF's: with the switch off (only withLine runs), on a notice with no rules, and under KIFF's own rows.
+  const PLANTED = { cards: [{ id: "c1", lines: ["Coach's own line"], rule: 0 }], card_title: "Coach's title", rows_digest: "c".repeat(64), lines_error: "preview" };
+  it("serves none of the row keys a notice brings, Coach's, on any notice", async () => {
+    const { withLine } = await import("../src/cloud/handler.js");
+    for (const [k, v] of Object.entries(PLANTED)) {
+      // Each key alone, on a rules notice and on one with no rules.
+      expect(withLine({ ...NOTICE, [k]: v })).not.toHaveProperty(k);
+      expect(withLine({ type: "notice", id: "n", text: "t", [k]: v })).toEqual({ type: "notice", id: "n", text: "t" });
+    }
+    const served = withLine({ ...NOTICE, ...PLANTED }) as Record<string, unknown>;
+    for (const k of ROW_KEYS) expect(served).not.toHaveProperty(k);
+    expect(served.rules).toEqual(NOTICE.rules);
+    // A notice with none is served as it came, and another card's own keys are its own.
+    expect(withLine({ type: "notice", id: "n", text: "t" })).toEqual({ type: "notice", id: "n", text: "t" });
+    expect(withLine({ type: "confirm", id: "k", text: "t", card_title: "x" })).toMatchObject({ card_title: "x" });
+    expect(withoutRows({ type: "notice", ...PLANTED, limit_lines: [] })).toEqual({ type: "notice" });
+  });
+
+  it("serves only KIFF's rows and title over Coach's, and no lines_error of Coach's beside them", () => {
+    const brief = briefOf(AGENT, [GRANT], CLASSES, RULES);
+    const draft = noticeDraft(brief);
+    if ("error" in draft) throw new Error(draft.error);
+    const { card_title: _t, ...untitled } = previewOf(draft.body.cards);
+    const served = withRows({ ...NOTICE, ...PLANTED }, draft.body.cards, brief, RULES, untitled);
+    // KIFF gave no title: none is served, never Coach's.
+    expect(served).not.toHaveProperty("card_title");
+    expect(served).not.toHaveProperty("lines_error");
+    expect(served).not.toHaveProperty("limit_lines");
+    expect((served.cards as Array<{ lines: string[] }>).every((c) => c.lines[0]!.startsWith("KIFF's words"))).toBe(true);
+    expect(served.rows_digest).toBe(rowsDigest(served.cards as unknown[]));
+    expect(withRows({ ...NOTICE, ...PLANTED }, draft.body.cards, brief, RULES, previewOf(draft.body.cards)).card_title).toBe("Refunds");
+    // Where there are no rows, none of Coach's either.
+    const none = withError({ ...NOTICE, ...PLANTED }, "no_grants");
+    expect(none).toMatchObject({ lines_error: "no_grants" });
+    for (const k of ["cards", "card_title", "rows_digest", "limit_lines"]) expect(none).not.toHaveProperty(k);
   });
 });

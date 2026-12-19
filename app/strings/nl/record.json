@@ -65,6 +65,7 @@
   "record.extra_room": "Extra ruimte door jou · {at} · {summary}",
   "record.extra_room_detail": "Zijn Card kreeg de ruimte voor dit totaal, tot het wordt gereset. Gaat de aanroep ook boven een limiet voor één aanroep, dan wordt hij daarvoor opnieuw vastgehouden",
   "record.filter.all": "Alles",
+  "record.filter.all_activity": "Alle activiteit",
   "record.filter.done": "Klaar",
   "record.filter.held": "Vastgehouden",
   "record.filter.money_moved": "Geld verplaatst",

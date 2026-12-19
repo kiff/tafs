@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Dieser Code wurde schon verwendet. Lass einen neuen auf deinem Computer anzeigen.",
   "settings.devices.pair_yes": "Ja, koppeln",
   "settings.devices.passkey_add": "Passkey auf diesem Telefon hinzufügen",
+  "settings.devices.passkey_add_on_phone": "Um einen Passkey hinzuzufügen, nutze dein Telefon: Konto › Geräte.",
   "settings.devices.passkey_added": "Der Passkey dieses Telefons ist hinzugefügt.",
   "settings.devices.passkey_admins_only": "Nur Inhaber und Admins des Kontos können einen Passkey hinzufügen.",
   "settings.devices.passkey_needs_approver": "Um einen Passkey hinzuzufügen, nutze ein Gerät, das genehmigen kann.",

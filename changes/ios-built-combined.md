@@ -1,0 +1,1 @@
+- iPhone and iPad: when an app's tools and its Card are approved together, the Card can now be the one tafs cloud built from what you agreed, shown in KIFF's own words first and signed with the tools under one Face ID, as on Android.

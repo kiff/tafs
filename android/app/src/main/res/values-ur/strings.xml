@@ -523,7 +523,6 @@
     <string name="card_ended_on">%1$s کو ختم ہوا</string>
     <string name="card_ends">ختم ہوتا ہے</string>
     <string name="card_extra_room">+%1$s اضافی جگہ %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s اضافی جگہ "</string>
     <string name="card_extra_room_until">+%1$s اضافی جگہ %2$s تک</string>
     <string name="card_figure_left">%1$s باقی</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s اضافی جگہ میں سے %1$s باقی%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">حد ابھی یہاں سے بڑھائی نہیں جا سکتی۔</string>
     <string name="card_limit_raised_read_balance_again">حد بڑھائی گئی۔ اسے دوبارہ بڑھانے سے پہلے بقیہ رقم دوبارہ پڑھیں۔</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s کال%3$s</item>
-        <item quantity="other">%2$s %1$s کال%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">؛ اس سے زیادہ پر پہلے آپ سے پوچھتا ہے</string>
-    <string name="card_line_then_asks">، پھر وہ آپ سے پوچھتا ہے</string>
-    <string name="card_line_total_in_window">%2$s کل %1$s%3$s</string>
-    <string name="card_line_up_to_each">ہر ایک کے لیے %1$s تک</string>
     <plurals name="card_more">
         <item quantity="one">%1$s اور</item>
         <item quantity="other">%1$s اور</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">اس ہفتے</string>
     <string name="card_window_today">آج</string>
     <string name="card_within_card">Card کے اندر</string>
+    <string name="card_words_unread">اس Card کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔</string>
     <string name="chat_answer_copy_label">اس جواب کو کاپی کریں</string>
     <string name="chat_answer_more">مزید اعمال</string>
     <string name="chat_answered_card_above">آپ نے اس کے بجائے لکھا</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">اسے وہ کام نہیں مل رہا جو اسے کرنا ہے</string>
     <string name="coach_improve_how_is_it_going">کیسا چل رہا ہے؟</string>
     <string name="coach_improve_why_refused">کچھ مسترد یا روکا کیوں گیا؟</string>
+    <string name="coach_improve_a_taf">کسی taf کو بہتر بنائیں</string>
     <string name="coach_improve_line">بتائیں کیا بدلنا چاہیے، یا پوچھیں کیسا چل رہا ہے۔ Coach موڈ اس سے شروع ہوتا ہے جو %1$s نے کیا اور جس کی اجازت اس کا Card دیتا ہے۔</string>
     <string name="coach_improve_no_files">فائلیں آپ کے اگلے پیغام کے ساتھ جاتی ہیں: پہلے یہ بھیجیں، پھر انہیں منسلک کریں۔</string>
     <string name="coach_improve_taf">%1$s کو بہتر بنائیں</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">ورژن %1$s دیکھیں</string>
     <string name="coach_result_set_up">سیٹ اپ · %1$s</string>
     <string name="coach_result_version_made">ورژن %1$s بن گیا۔</string>
+    <string name="coach_rules_not_agreeable">ان قواعد سے ابھی اتفاق نہیں کیا جا سکتا۔</string>
     <string name="coach_rules_not_shown">قواعد نہیں پہنچے، اس لیے ابھی متفق ہونے کے لیے کچھ نہیں ہے۔</string>
     <string name="coach_send_when_answer_done">اس جواب کے مکمل ہونے پر بھیجیں</string>
     <string name="coach_setting_up">%1$s سیٹ اپ ہو رہا ہے…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">آپ کی طرف سے اضافی گنجائش · %1$s · %2$s</string>
     <string name="record_extra_room_detail">اس کے Card کو اس کل کی گنجائش ملی، ری سیٹ ہونے تک۔ ایک کال کی حد سے بھی اوپر ہو تو کال اسی کے لیے دوبارہ روکی جاتی ہے</string>
     <string name="record_filter_all">سب</string>
+    <string name="record_filter_all_activity">تمام سرگرمی</string>
     <string name="record_filter_done">ہو گیا</string>
     <string name="record_filter_held">روکا گیا</string>
     <string name="record_filter_money_moved">رقم منتقل ہوئی</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">وہ کوڈ پہلے ہی استعمال ہو چکا ہے۔ اپنے کمپیوٹر پر نیا دکھائیں۔</string>
     <string name="settings_devices_pair_yes">ہاں، جوڑیں</string>
     <string name="settings_devices_passkey_add">اس فون پر پاس کی شامل کریں</string>
+    <string name="settings_devices_passkey_add_on_phone">پاس کی شامل کرنے کے لیے اپنا فون استعمال کریں: اکاؤنٹ › ڈیوائسز۔</string>
     <string name="settings_devices_passkey_added">اس فون کی پاس کی شامل ہو گئی۔</string>
     <string name="settings_devices_passkey_admins_only">پاس کی صرف اکاؤنٹ کے مالکان اور ایڈمنز شامل کر سکتے ہیں۔</string>
     <string name="settings_devices_passkey_needs_approver">پاس کی شامل کرنے کے لیے ایسی ڈیوائس استعمال کریں جو منظور کر سکتی ہو۔</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">وائس کالیں پلان کے ساتھ آتی ہیں۔ اپنے taf سے بات کرنے کے لیے پلان چنیں۔</string>
     <string name="voice_call_note_label">آواز کا نوٹ · آپ کے taf کو نہیں بھیجا جاتا</string>
     <string name="voice_call_only_output">ابھی صرف %1$s ہے۔ یہاں منتخب کرنے کے لیے ہیڈ فونز یا AirPods جوڑیں۔</string>
+    <string name="voice_call_output_phone">فون</string>
+    <string name="voice_call_output_speaker">اسپیکر</string>
     <string name="voice_call_speaking">بول رہا ہے…</string>
     <string name="voice_call_still_there">ابھی موجود ہیں؟</string>
     <string name="voice_call_tap_to_go_on">جاری رکھنے کے لیے ٹیپ کریں</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">کچھ آپ کا منتظر نہیں۔</string>
     <string name="watch_open_on_phone">فون پر کھولیں</string>
     <string name="watch_opened_on_phone">فون پر کھل گیا</string>
-    <string name="watch_page_brief">بریف</string>
     <string name="watch_page_inbox">ان باکس</string>
     <string name="watch_paused_still_answers">رکا ہوا: اس کا شیڈول بند ہے۔ آپ جو بھیجیں اس کا جواب پھر بھی دیتا ہے۔</string>
     <string name="watch_phone_could_not_reach_cloud">آپ کا فون tafs cloud تک نہیں پہنچ سکا۔ دوبارہ کوشش کریں۔</string>

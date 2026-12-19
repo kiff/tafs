@@ -283,4 +283,37 @@ final class ConnectRowTests: XCTestCase {
         let yours = try XCTUnwrap(source.range(of: "} header: { Text(Words.Connect.Apps.yours) }"))
         XCTAssertTrue(yours.upperBound < line.lowerBound && line.upperBound < discover.lowerBound, "inside Discover's section, not Yours'")
     }
+
+    /// Sign in again on a connection this device hasn't listed (the owner's iPad, from its brief): the sheet reads the
+    /// connections once, and still without it says why and offers Close, never a blank sheet or "Reading…" for ever.
+    func testTheApprovalSheetWithNoGrantIsNeverBlank() throws {
+        let device = "iPad"
+        let unread = ConnectApprovalSheet.noGrantLine(reads: false, readError: nil, device: device)
+        XCTAssertEqual(unread, Words.Connect.startConnectedToolsFirst(device: device))
+        XCTAssertEqual(ConnectApprovalSheet.noGrantLine(reads: true, readError: nil, device: device),
+                       Words.Connect.approveNotRead(why: Words.Connect.noSuchConnection))
+        XCTAssertEqual(ConnectApprovalSheet.noGrantLine(reads: true, readError: "offline", device: device),
+                       Words.Connect.approveNotRead(why: "offline"))
+        for line in [unread, ConnectApprovalSheet.noGrantLine(reads: true, readError: nil, device: device)] {
+            XCTAssertFalse(line.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let source = try String(contentsOf: views.appendingPathComponent("ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("} else if !grantRead {\n                        Text(Words.Connect.readingRequest)"), "Reading… only until the read")
+        XCTAssertTrue(source.contains("Text(Self.noGrantLine(reads: model.readsConnections, readError: model.connectionsReadError, device: \"\\(ThisDevice.kind)\"))"))
+        XCTAssertTrue(source.contains("Button(Words.Common.close) { dismiss() }\n                            .buttonStyle(PrimaryButtonStyle())\n                            .accessibilityIdentifier(\"connect.sheet.no-grant.close\")"))
+        XCTAssertTrue(source.contains("if grant == nil { await model.refreshConnections() }\n                grantRead = true"))
+    }
+
+    /// Connect apps' connections on a device that never set connected tools up itself (the iPad): it reads them when planque
+    /// lists them to it, not only once it enrolled.
+    func testReadingConnectionsIsntOnlyForTheDeviceThatSetThemUp() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/App")
+        let model = try String(contentsOf: app.appendingPathComponent("AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("var readsConnections: Bool { planqueReads && sessionHasKey }"))
+        XCTAssertTrue(model.contains("guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }\n        let wasReading = planqueReads"))
+        XCTAssertTrue(AppModel.notListedHere(.server(status: 403, message: "")))
+        XCTAssertTrue(AppModel.notListedHere(.noDevice))
+        XCTAssertFalse(AppModel.notListedHere(.server(status: 500, message: "")), "a failure that isn't planque's no says so")
+    }
 }

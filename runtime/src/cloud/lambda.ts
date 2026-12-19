@@ -4,7 +4,6 @@ import { chatLinesAccess } from "./chatlines.js";
 import { withCommit } from "./commit.js";
 import { type DataExportPayload, isDataExportJob, runDataExport } from "./data-export-job.js";
 import { invokeSelf } from "./self-invoke.js";
-import { watchAskOn } from "./watch-ask.js";
 import { deviceItem, deviceOf } from "./push-store.js";
 import { type AttributeValue, ConditionalCheckFailedException, DeleteItemCommand, DynamoDBClient, GetItemCommand, PutItemCommand, ScanCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { CreateSecretCommand, DeleteSecretCommand, GetSecretValueCommand, PutSecretValueCommand, ResourceExistsException, ResourceNotFoundException, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
@@ -23,7 +22,7 @@ import { type Deletion, type Deletions, httpPeer } from "./deletion.js";
 import type { DeletionHalt, DeletionHalts } from "./kiffdeletion.js";
 import { fcmSender } from "./fcm.js";
 import { KIFF_API } from "./kiff.js";
-import { PLANQUE } from "./setupdef.js";
+import { planqueURL } from "./setupdef.js";
 import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
@@ -719,8 +718,6 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     // The provider's API: Resend's unless the secret names another (email_api_base, https only). One it names that isn't
     // a usable https URL turns the email door off, never back to Resend with the other provider's key.
     const emailBase = emailAPIBase(k.email_api_base);
-    // Whether doors keep cases at all: off until the pages that name what a case keeps go live (cases.ts).
-    cfg.keepCases = process.env.DOORS_KEEP_CASES === "on";
     // Whether the owner's own door message goes to their run at work (doors/steer.ts): off unless set, some accounts or all.
     cfg.ownerSteer = doorSteerFrom(process.env);
     if (process.env.DOORS_EMAIL_DOMAIN && str("email_api_key") && str("email_webhook_secret")) {
@@ -870,7 +867,7 @@ const deletionHalts: DeletionHalts = {
 
 /** planque and KIFF, for a deletion: each checks the phone's signed intent itself. */
 const deletionPeers = {
-  planque: httpPeer(process.env.PLANQUE_URL ?? PLANQUE, "/v1/account-deletions"),
+  planque: httpPeer(planqueURL(), "/v1/account-deletions"),
   kiff: httpPeer(process.env.KIFF_API_URL ?? KIFF_API, "/v1/account-deletions"),
 };
 
@@ -881,7 +878,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

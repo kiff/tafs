@@ -23,7 +23,7 @@ import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, type Ph
 
 /**
  * Whether phone lines are offered to this account (`TAFS_PHONE_TENANTS`): `on` for every account, or the accounts it's on
- * for, joined with `+` (or `;`), as `TAFS_API_DOORS` is. Unset or `off`, no account: the doors secret's phone settings
+ * for, joined with `+` (or `;`). Unset or `off`, no account: the doors secret's phone settings
  * turn the relay on, and this says for whom. Every phone path reads it beside them: Coach's proposal, the search, the
  * steps, the claim and the relay's own calls.
  */

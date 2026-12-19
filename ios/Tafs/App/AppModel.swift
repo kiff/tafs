@@ -1115,7 +1115,9 @@ final class AppModel: ObservableObject {
         remembered?.removeObject(forKey: Self.listKey) // an earlier session's tafs never show in this one
         unfinishedRemovals = []
         doorsOffered = []
-        grants = []
+        grants = []; planqueReadFor = nil
+        // A computer's asks are this account's: none is drawn or answered under the next one.
+        asks = []; askFrames = [:]; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -1123,9 +1125,12 @@ final class AppModel: ObservableObject {
         setupStream?.cancel(); setupStream = nil; setupLive = nil
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
+        // KIFF's preview of built Cards still on screen is Cancel: nothing of it is signed for another account.
+        answerBuiltCards(false)
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
-        groups = []; people = []; access = [:]; peopleError = nil
+        groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
+        knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         planque.deviceID = nil
         forgetAIConsent()
         voice.signedOut()
@@ -1408,9 +1413,54 @@ final class AppModel: ObservableObject {
         return hasher.finalize()
     }
 
-    /// Reads the account's groups, its people and this person's access to each taf.
-    func refreshPeople() async {
-        guard mode == .kiff else { groups = []; people = []; access = [:]; return }
+    /// How long the people and each taf's shares, once read, count as fresh: the Overview opened again within it draws what
+    /// it has and asks KIFF nothing (the owner's iPad: nine calls in a row on every visit, its lines filling one by one).
+    nonisolated static let peopleFreshFor: TimeInterval = 5 * 60
+
+    /// Whether a read made at `lastRead` is still fresh at `now`: never read, read longer ago than `peopleFreshFor`, or
+    /// read "after" now (the clock moved back) isn't.
+    nonisolated static func fresh(_ lastRead: Date?, now: Date) -> Bool {
+        guard let lastRead else { return false }
+        let age = now.timeIntervalSince(lastRead)
+        return age >= 0 && age < peopleFreshFor
+    }
+
+    /// When the people and groups were last read, this account; nil until they are.
+    private var peopleLastRead: Date?
+    /// Who each taf is shared with, by its KIFF agent, as last read this account: the Overview's "· 1 person" lines.
+    @Published private(set) var sharesByAgent: [String: [KIFFClient.Share]] = [:]
+    /// When each agent's shares were last read.
+    private var sharesLastRead: [String: Date] = [:]
+
+    /// Reads who a taf is shared with, unless it was read within `peopleFreshFor` (or `force`, after this device changed it):
+    /// the list as now kept, nil when it couldn't be read and none is kept.
+    @discardableResult
+    func refreshShares(agent: String, force: Bool = false) async -> [KIFFClient.Share]? {
+        guard mode == .kiff else { return nil }
+        if !force, Self.fresh(sharesLastRead[agent], now: clock()) { return sharesByAgent[agent] }
+        let gen = accountGeneration
+        guard let list = try? await kiff.shares(agent: agent) else { return gen == accountGeneration ? sharesByAgent[agent] : nil }
+        guard gen == accountGeneration else { return nil }
+        sharesByAgent[agent] = list
+        sharesLastRead[agent] = clock()
+        return list
+    }
+
+    /// The Overview's reads as it opens (and on a pull, `force`): the people, each taf's shares, then each taf's report.
+    /// What was read within `peopleFreshFor` is drawn as kept and not asked again; a report already read is kept.
+    func loadOverview(force: Bool = false) async {
+        await refreshPeople(force: force)
+        for taf in listedTafs {
+            if manages(taf.id), let agent = kiffAgent(for: taf.id) { await refreshShares(agent: agent, force: force) }
+            if let cloud = cloudTaf(for: taf.id), reports[cloud.id] == nil { await loadReport(cloud) }
+        }
+    }
+
+    /// Reads the account's groups, its people and this person's access to each taf. `force: false` (the Overview opening)
+    /// skips it when they were read within `peopleFreshFor`.
+    func refreshPeople(force: Bool = true) async {
+        guard mode == .kiff else { groups = []; people = []; access = [:]; peopleLastRead = nil; return }
+        if !force, Self.fresh(peopleLastRead, now: clock()) { return }
         let gen = accountGeneration
         await refreshAccess(gen: gen)
         do {
@@ -1421,6 +1471,7 @@ final class AppModel: ObservableObject {
             self.groups = groups.sorted { ($0.everyone == true ? 0 : 1, $0.name.lowercased()) < ($1.everyone == true ? 0 : 1, $1.name.lowercased()) }
             self.people = people.filter(\.active).sorted { $0.label.lowercased() < $1.label.lowercased() }
             peopleError = nil
+            peopleLastRead = clock()
         } catch {
             guard gen == accountGeneration else { return }
             peopleError = Words.People.notRead(why: "\(error.localizedDescription)")
@@ -1493,7 +1544,7 @@ final class AppModel: ObservableObject {
     /// The pictures kept for a taf Activity row's Chrome steps, by its operation (`RecordEntry.proposalID`): none on any failure,
     /// so a row that is not a Chrome step, or a planque that keeps none, shows nothing.
     func chromeShots(op: String) async -> [PlanqueClient.ChromeShotRef] {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return [] }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return [] }
         let gen = accountGeneration
         let signer = self.signer
         planque.tenant = tenant
@@ -1506,7 +1557,7 @@ final class AppModel: ObservableObject {
     /// The picture kept before one Chrome step: nil when none is kept; an error when planque can't be reached or the
     /// picture doesn't check out.
     func chromeScreenshot(step: String) async throws -> PlanqueClient.ChromeScreenshot? {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return nil }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return nil }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1515,7 +1566,7 @@ final class AppModel: ObservableObject {
     }
 
     func refreshChromes() async {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { chromes = nil; return }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { chromes = nil; return }
         let gen = accountGeneration
         let signer = self.signer
         planque.tenant = tenant
@@ -1586,10 +1637,15 @@ final class AppModel: ObservableObject {
     /// match code worked out, for the owner to compare with the side panel's before Face ID.
     func claimChromeQR(_ text: String, typed: Bool) async -> ChromeQROutcome {
         guard let code = typed ? ChromePairing.QR.code(typed: String(text.prefix(40))) : ChromePairing.QR.code(qr: text) else { return .notACode }
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return .failed(Words.Error.ours) }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return .failed(Words.Error.ours) }
         // Only the approval key pairs a Chrome, as with the phone's own code.
         let phoneKey = signer.approvalPublicKeyDER
         guard !phoneKey.isEmpty else { return .failed(Words.Approval.viewOnly) }
+        // A device planque lists the account to that never set itself up (an iPad signed in after the phone did) is set up
+        // first, behind its own Face ID, as a connection's approval sets it up: planque's writes stay behind enrolment.
+        if !planqueReady {
+            guard await enrolThisPhone(tenant: tenant) else { return .failed(quietStop ?? lastError ?? Words.Error.ours) }
+        }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1633,12 +1689,19 @@ final class AppModel: ObservableObject {
     }
 
     func openChromePairing() async -> ChromePairingInProgress? {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return nil }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return nil }
         // Only the approval key pairs a Chrome: the extension later opens a sealed sign-in only on that key's release, and
         // only that key checks the Face ID itself. A phone without one says so, as Android does.
         guard !signer.approvalPublicKeyDER.isEmpty else {
             chromesError = Words.Chrome.pairNotStarted(why: Words.Approval.viewOnly)
             return nil
+        }
+        // Set up first where this device never was (as `claimChromeQR`): a declined Face ID stops quietly.
+        if !planqueReady {
+            guard await enrolThisPhone(tenant: tenant) else {
+                chromesError = lastError.map { Words.Chrome.pairNotStarted(why: $0) }
+                return nil
+            }
         }
         let signer = self.signer
         planque.tenant = tenant
@@ -1844,7 +1907,14 @@ final class AppModel: ObservableObject {
     /// Unpairs a Chrome: planque deletes its key at once, and the extension wipes itself at its next connect. Removing
     /// takes power away, so this phone's own signature is enough.
     func removeChrome(_ chrome: PlanqueClient.Chrome) async {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { return }
+        // Another account while the set-up's Face ID was up: nothing is written, never under the old tenant.
+        let setUpGen = accountGeneration
+        guard await setUpForWrite(tenant: tenant) else {
+            chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.shownName))", why: "\($0)") }
+            return
+        }
+        guard setUpGen == accountGeneration else { return }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -1860,7 +1930,7 @@ final class AppModel: ObservableObject {
     /// this phone's own signature, the phone signs those sites for that Chrome under one Face ID (`ChromePairing.switchBytes`), then planque's `PUT …/grants/{grant}/chrome` moves it. Its sites
     /// and Card stay. Says why when it didn't go through (`chromesError`); true when planque moved it.
     func switchChrome(_ grant: PlanqueClient.Grant, to chrome: PlanqueClient.Chrome) async -> Bool {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, ChromeSwitch.action(of: grant) != nil else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, ChromeSwitch.action(of: grant) != nil else { return false }
         if approvalViewOnly { chromesError = approvalKeyLostWords; return false }
         chromesError = nil
         let signer = self.signer
@@ -1870,7 +1940,14 @@ final class AppModel: ObservableObject {
                                                        why: "\(PlanqueClient.PlanqueError.digestMismatch.localizedDescription)")
             return false
         }
+        // Set up only once the move can be signed here: the sites verify under this device's own key. The account is the one
+        // read before the set-up's Face ID: another one since signs and writes nothing.
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant) else {
+            chromesError = lastError.map { Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.shownName))", why: "\($0)") }
+            return false
+        }
+        guard gen == accountGeneration else { return false }
         let reason = Words.Chrome.switchPrompt(name: chrome.shownName)
         let signature: String
         do {
@@ -2241,7 +2318,9 @@ final class AppModel: ObservableObject {
         remembered?.removeObject(forKey: Self.listKey)
         unfinishedRemovals = []
         doorsOffered = []
-        grants = []
+        grants = []; planqueReadFor = nil
+        // A computer's asks are this account's: none is drawn or answered under the next one.
+        asks = []; askFrames = [:]; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2249,9 +2328,12 @@ final class AppModel: ObservableObject {
         setupStream?.cancel(); setupStream = nil; setupLive = nil
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
+        // KIFF's preview of built Cards still on screen is Cancel: nothing of it is signed for another account.
+        answerBuiltCards(false)
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
-        groups = []; people = []; access = [:]; peopleError = nil
+        groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
+        knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
         forgetAIConsent()
@@ -3618,6 +3700,8 @@ final class AppModel: ObservableObject {
         case held(HeldCall)
         /// Coach's tools step: KIFF's own lines for this phone's own first start, never the computer's copy.
         case lines([String])
+        /// A connection's approve (3.1): the grant as this phone's own read of planque has it, never the computer's copy.
+        case grant(PlanqueClient.Grant)
     }
 
     /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
@@ -3633,7 +3717,9 @@ final class AppModel: ObservableObject {
     }
 
     /// What `ask` asks for, when this phone has a screen for it; nil draws it as one a phone can't approve.
-    func askAct(_ ask: Ask) -> AskAct? { Asks.act(ask, kiff: kiff.baseURL, tafs: cloud.baseURL, gateway: kiff.gatewayURL) }
+    func askAct(_ ask: Ask) -> AskAct? {
+        Asks.act(ask, kiff: kiff.baseURL, tafs: cloud.baseURL, gateway: kiff.gatewayURL, planque: planque.baseURL)
+    }
 
     /// Reads this phone's open asks again (`GET /v1/me/asks?for=me`), each with its frame. One read that fails leaves the
     /// list as it was.
@@ -3679,12 +3765,35 @@ final class AppModel: ObservableObject {
                 if setupTaf == nil, coachStart == nil, coachTools == nil { await loadSetup() }
                 else if setupTaf != nil, coachTools == nil { await loadCoachTools() }
                 return coachToolsAskFrame(ask)
+            case .planqueGrant(let tenant, let id):
+                // This phone's own read of planque, on its own account: a request nobody answered, its digest planque's, and
+                // this phone's own approve body byte for byte the ask's. Anything else is Decline only.
+                // KIFF closes the ask only on the approval key's signature: a phone without one draws Decline only.
+                guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
+                await refreshConnections()
+                guard let grant = Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
+                // A profile's words are read here, as the phone's own approval card reads them, and drawn before Approve; unread,
+                // Decline only.
+                if grant.profile != nil {
+                    await loadProfileWords(for: grant)
+                    guard shownWords(for: grant) != nil else { return nil }
+                }
+                return .grant(grant)
             case .newCard, .extraRoom, .trialInstall:
                 return nil
             }
         } catch {
             return nil
         }
+    }
+
+    /// The grant a computer's connection ask is drawn from (3.1): this phone's own read of it, on its own account, a request
+    /// nobody answered whose digest is planque's, and this phone's own approve body byte for byte the ask's. Else none:
+    /// Decline only.
+    static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
+        guard let grant, let own, tenant == own, grant.status == "pending", grant.digestMatches,
+              (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
+        return grant
     }
 
     /// Whether a computer's ask may draw `call` for Approve once: one the phone approves whole, here and now. Never a purchase
@@ -3723,7 +3832,7 @@ final class AppModel: ObservableObject {
               !KIFFClient.cardsUnworded(body: card.body, drawn: card.cards.map(\.lines)),
               let own = try? JCS.canonical(batch), let asked = try? JCS.canonical(Data(ask.body.utf8)), asked == own
         else { return nil }
-        let lines = card.cards.flatMap(\.lines).filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let lines = card.cards.flatMap(\.lines).filter { !KIFFMapping.showsNothing($0) }
         return lines.isEmpty ? nil : .lines(lines)
     }
 
@@ -3823,7 +3932,18 @@ final class AppModel: ObservableObject {
             return done
         }
         if case .coachTools? = askAct(ask) { return await approveCoachToolsAsk(ask, reason: reason) }
-        guard let act = askAct(ask), askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
+        if case .planqueGrant(_, let id)? = askAct(ask) {
+            // Through the connection's own approval, as this phone's own card would approve it: its Face ID, its vendor
+            // sign-in, here. The grant's digest is the one drawn.
+            guard case .grant(let drawn)? = askFrames[ask.id], drawn.id == id else { return false }
+            askError = nil
+            let connected = await connect(grantID: id, shown: drawn.digest, ask: ask)
+            if connected == nil, let why = lastError { askError = why }
+            await loadAsks()
+            return connected != nil
+        }
+        // planque's grant approve is never sent to KIFF or tafs cloud: it has its own way to planque, or none.
+        guard let act = askAct(ask), !act.onPlanque, askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
               let parts = URLComponents(string: ask.url) else { return false }
         let path = parts.percentEncodedPath
         let body = Data(ask.body.utf8)
@@ -4119,7 +4239,7 @@ final class AppModel: ObservableObject {
     }
 
     func giveKey(grantID: String, shown: String?, key: String) async -> Bool {
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant else {
+        guard planqueReads, sessionHasKey, let tenant = kiffTenant else {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return false
         }
@@ -4133,6 +4253,9 @@ final class AppModel: ObservableObject {
             return false
         }
         guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        // A device that lists this connection but never set itself up is set up first (`setUpForWrite`), on this account only.
+        let setUpGen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), setUpGen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.connect.v1|\(tenant)|\(grant.id)|\(grant.digest)".utf8),
                                       reason: giveKeyPrompt(grant), grants: true)
@@ -4140,6 +4263,8 @@ final class AppModel: ObservableObject {
             quietStop = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
             return false
         }
+        // Another account while this Face ID was up: the key is never given, least of all to the tenant read before it.
+        guard setUpGen == accountGeneration else { return false }
         let signer = self.signer
         planque.tenant = tenant
         planque.signer = { try signer.signConfirmed($0) }
@@ -4158,7 +4283,21 @@ final class AppModel: ObservableObject {
     @Published private(set) var knobs: [UUID: TafsCloud.Knob] = [:]
 
     /// Reads the taf's dial from tafs cloud.
+    /// The dial reads in flight, by taf: every knob or app-event card in a chat asks for its taf's dial when it appears, and
+    /// those asking while one read runs share it (the owner's ask: one call, not one per card). A read that has ended is never
+    /// reused, so a card that appears later reads the dial as it is then.
+    private var knobReads: [UUID: Task<Void, Never>] = [:]
+
     func loadKnob(_ tafID: UUID) async {
+        if let running = knobReads[tafID] { await running.value; return }
+        let read = Task { await readKnob(tafID) }
+        knobReads[tafID] = read
+        await read.value
+        // Only this read's own place: one an account change already cleared, or a newer read in it, is left as it is.
+        if knobReads[tafID] == read { knobReads[tafID] = nil }
+    }
+
+    private func readKnob(_ tafID: UUID) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
         let gen = accountGeneration, presentation = presentationGeneration
         do {
@@ -8649,6 +8788,28 @@ final class AppModel: ObservableObject {
         Keychain.save(tenant, for: Self.planqueAccount)
     }
 
+    /// The account whose connections planque last listed to this device's own signature, this session. A second device of the
+    /// account (an iPad signed in after the phone set connected tools up) never enrols itself: Coach is started and its apps are
+    /// connected already, so nothing on it asks. planque shows the account's connections to any device KIFF knows
+    /// (kiff/planque#10, `loadDeviceID`), so it reads them as Android does, and once planque answers, it lists them, its Chromes
+    /// too. Enrolment (`planqueReady`) stays what a connection's approval checks and asks for first.
+    private var planqueReadFor: String?
+
+    /// Whether this device reads the account's connections and Chromes from planque: set up with it, or listed to by it.
+    var planqueReads: Bool {
+        guard mode == .kiff, let tenant = kiffTenant else { return false }
+        return planqueReady || planqueReadFor == tenant
+    }
+
+    /// Before one of planque's writes from a list this device reads (`planqueReads`): a device that never set itself up is set
+    /// up first, behind its own Face ID, as Pair a Chrome and a sign-in's approval set it up, so no button it draws does
+    /// nothing. True when it's set up; a declined Face ID stops quietly (`quietStop`), a failure says why (`lastError`).
+    private func setUpForWrite(tenant: String) async -> Bool {
+        if planqueReady { return true }
+        lastError = nil
+        return await enrolThisPhone(tenant: tenant)
+    }
+
     /// A taf's connections: the grants made for its KIFF agent that are connected, whose
     /// sign-in planque holds while Setup chooses the tools, so the owner can end it, or that
     /// its vendor signed out, so the owner signs in again.
@@ -8768,7 +8929,9 @@ final class AppModel: ObservableObject {
     @discardableResult
     func refreshConnections() async -> Bool {
         let gen = accountGeneration
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant else { return false }
+        // Not only a device set up with planque: a second one of the account's reads them too, as Android does (`planqueReads`).
+        guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
+        let wasReading = planqueReads
         await loadDeviceID()
         guard gen == accountGeneration else { return false }
         let signer = self.signer
@@ -8777,15 +8940,34 @@ final class AppModel: ObservableObject {
         let list: [PlanqueClient.Grant]
         do {
             list = try await planque.grants(signedBy: { try signer.signConfirmed($0) })
+        } catch let error as PlanqueClient.PlanqueError where !planqueReady && Self.notListedHere(error) {
+            // planque doesn't list them to this device (or KIFF named no device to sign as): Connect apps' line says where to
+            // start, never an error.
+            if gen == accountGeneration { planqueReadFor = nil; connectionsReadError = nil }
+            return false
         } catch {
             if gen == accountGeneration { connectionsReadError = error.localizedDescription }
             return false
         }
         guard gen == accountGeneration else { return false }
         grants = list
+        planqueReadFor = tenant
         grantsReadFor.formUnion(cards)
         connectionsReadError = nil
+        // Account and Connect apps read the Chromes as they open, and a read before planque listed to this device gets
+        // nothing: the first time it does, they're read, so Pair a Chrome shows (as Android's `refreshConnections`).
+        if !wasReading, chromes == nil { await refreshChromes() }
         return true
+    }
+
+    /// planque's answers to a device it doesn't list the account's connections to: unknown (401, 403), no account (404), or no
+    /// device id from KIFF to sign as. As Android's `refreshConnections`.
+    nonisolated static func notListedHere(_ error: PlanqueClient.PlanqueError) -> Bool {
+        switch error {
+        case .server(let status, _, _): return [401, 403, 404].contains(status)
+        case .noDevice: return true
+        default: return false
+        }
     }
 
     /// Why the last read of the connections failed, for a line that says so; nil once one goes through.
@@ -8902,8 +9084,10 @@ final class AppModel: ObservableObject {
     /// signed.
     /// `again`: sign in again (gap 13). A connected grant goes through its vendor's sign-in again,
     /// kept apart by planque until this phone confirms it.
+    /// `ask`: a computer asked this phone for this approve. It then goes as the ask's own bytes, naming the ask, signed with
+    /// the approval key and never in a window, and only while this phone's own approve body is the ask's, byte for byte.
     func connect(grantID: String, shown: String?, draftID: String? = nil, shownDraft: String? = nil, again: Bool = false,
-                 fresh: Bool = false) async -> PlanqueClient.Grant? {
+                 fresh: Bool = false, ask: Ask? = nil) async -> PlanqueClient.Grant? {
         guard sessionHasKey, let tenant = kiffTenant else {
             lastError = Words.Connect.startConnectedToolsFirst(device: "\(ThisDevice.kind)")
             return nil
@@ -9003,6 +9187,15 @@ final class AppModel: ObservableObject {
             termsChanged()
             return nil
         }
+        // Asked by a computer: only the approve this phone would send itself, byte for byte, with its approval key (KIFF closes
+        // the ask on no other). Anything else is never signed.
+        if let ask {
+            guard sessionHasApprovalKey, !fresh, !again, !grant.reconnectsFresh, grant.status == "pending",
+                  (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else {
+                termsChanged()
+                return nil
+            }
+        }
         // A connection with a profile is approved only with KIFF's words for it shown.
         let words = shownWords(for: grant)
         if grant.profile != nil, words == nil {
@@ -9028,7 +9221,8 @@ final class AppModel: ObservableObject {
         // a drive, or with a KIFF without windows (404, 405), they go as before. Any other refusal of the open
         // stops here, with nothing sent to planque. The connection's window is closed when it ends.
         var windowed = false
-        if windowAvailable {
+        // An asked approve never opens a window: KIFF closes the ask only on the approval key's signature.
+        if windowAvailable, ask == nil {
             kiff.setupSigner = { try signer.signConfirmed($0) }
             do {
                 windowed = try await openWindow()
@@ -9071,6 +9265,7 @@ final class AppModel: ObservableObject {
             // which brings back every connection signed out on it: never a reconnect it would refuse first.
             let approved = try await inWindow { () async throws -> PlanqueClient.Approved in
                 if fresh || grant.reconnectsFresh { return try await planque.connectFresh(grant, words: words) }
+                if let ask { return try await planque.approveAsked(grant, ask: ask.id, words: words) }
                 return try await planque.approve(grant, words: words)
             }
             guard let signInURL = approved.signInURL else {
@@ -9140,9 +9335,9 @@ final class AppModel: ObservableObject {
     /// The account's live connections to a Connect apps entry: by the app planque names for
     /// each (its `entry`, which planque gives every grant, a vendor's own sign-in included), or
     /// the grant tafs cloud named for it.
-    /// Whether this device reads the account's connections: set up with planque, with a session that
-    /// holds its key. Without, an app's connections can't be listed here, and the detail says so.
-    var readsConnections: Bool { planqueReady && sessionHasKey }
+    /// Whether this device reads the account's connections: set up with planque or listed to by it (`planqueReads`), with a
+    /// session that holds its key. Without, an app's connections can't be listed here, and the detail says so.
+    var readsConnections: Bool { planqueReads && sessionHasKey }
 
     func connections(of app: TafsCloud.ConnectApps.App) -> [PlanqueClient.Grant] {
         Self.connections(of: app, in: grants)
@@ -9266,7 +9461,7 @@ final class AppModel: ObservableObject {
     func clearRemovedConnections(_ ids: [String]) async -> Bool {
         let plan = Self.clearPlan(ids, grants: grants, listed: removedListed)
         let asked = plan.ending.count + plan.keptFor.count
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, asked > 0, !clearingRemoved else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, asked > 0, !clearingRemoved else { return false }
         let keptNames = plan.keptFor.flatMap { $0 }.map(\.name)
         guard !plan.ending.isEmpty else {
             clearNote = ConnectionGroupWords.cleared(done: 0, kept: plan.keptFor.count, keptFor: keptNames, left: 0)
@@ -9276,6 +9471,7 @@ final class AppModel: ObservableObject {
         clearingRemoved = true
         clearNote = nil
         defer { if gen == accountGeneration { clearingRemoved = false } }
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.disconnect.v1|\(tenant)|\(plan.ending.map(\.id).joined(separator: ","))".utf8),
                                       reason: ConnectionGroupWords.clearTitle(plan.ending.count))
@@ -9336,8 +9532,9 @@ final class AppModel: ObservableObject {
     /// Disconnects a vendor: planque removes its tools from KIFF and revokes the sign-in at
     /// the vendor. Asks for Face ID.
     func disconnect(grantID: String) async -> Bool {
-        guard planqueReady, sessionHasKey, let tenant = kiffTenant, let grant = grants.first(where: { $0.id == grantID }) else { return false }
+        guard planqueReads, sessionHasKey, let tenant = kiffTenant, let grant = grants.first(where: { $0.id == grantID }) else { return false }
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else { return false }
         do {
             _ = try await signer.sign(Data("tafs.disconnect.v1|\(tenant)|\(grantID)".utf8), reason: DisconnectWords.title(grant.vendor, taf: tafOf(grant), alsoStops: alsoStops(grant)))
         } catch { return false }
@@ -9439,7 +9636,10 @@ final class AppModel: ObservableObject {
 
     /// The person's picks on a setup approval: kept, then KIFF's preview of the draft with them is read, so the lines drawn
     /// and signed are KIFF's. No picks: the draft as it is.
-    func pickKinds(_ picks: [String: ToolKind], for draft: KIFFClient.AgentDraft) {
+    /// Only a pick KIFF offers for its grant is kept (`kind_choices`, as `ToolKinds.rows` keeps them), so one it doesn't serve
+    /// is never previewed or signed, whatever was asked (`servedPicks`). KIFF checks again at issue.
+    func pickKinds(_ asked: [String: ToolKind], for draft: KIFFClient.AgentDraft) {
+        let picks = Self.servedPicks(asked, in: draft)
         let key = Self.kindPicksKey(draft)
         kindPicks[key] = picks.isEmpty ? nil : picks
         kindPickWhy[key] = nil
@@ -9481,6 +9681,23 @@ final class AppModel: ObservableObject {
         var said: [String: String] = [:]
         for card in kindPreviews[key]?.cards ?? [] { if let id = card.id, let digest = card.kindsSaid { said[id] = digest } }
         return KIFFClient.KindPicks(kinds: picks.mapValues(\.rawValue), kindsSaid: said)
+    }
+
+    /// Whether the draft read now (`drawn`) no longer serves every pick kept for this version: then the picks and their
+    /// preview are dropped, so the owner picks again over what's served, and the confirm signs nothing meanwhile.
+    func dropsUnservedPicks(_ id: String, version: String, drawn: KIFFClient.AgentDraft?) -> Bool {
+        let key = Self.kindPicksKey(id, version: version)
+        guard let stored = kindPicks[key], Self.servedPicks(stored, in: drawn) != stored else { return false }
+        kindPicks[key] = nil
+        kindPreviews[key] = nil
+        return true
+    }
+
+    /// The picks KIFF offers for their grants in `draft` (`kind_choices`); none without the draft.
+    nonisolated static func servedPicks(_ picks: [String: ToolKind], in draft: KIFFClient.AgentDraft?) -> [String: ToolKind] {
+        var served: [String: [String]] = [:]
+        for card in draft?.cards ?? [] { for g in card.grants ?? [] where served[g.action] == nil { served[g.action] = g.kindChoices ?? [] } }
+        return picks.filter { action, kind in served[action]?.contains(kind.rawValue) == true }
     }
 
     /// Whether this draft's version has a pick whose KIFF preview hasn't come: its confirm waits, signed by nothing.
@@ -10750,12 +10967,20 @@ final class AppModel: ObservableObject {
     }
 
     /// KIFF's lines for `start`'s draft when this phone's check of its exact bytes (and its batch's) passed; nil, and nothing is
-    /// drawn as signed nor signed, otherwise.
+    /// drawn as signed nor signed, otherwise. As drawn (`Offering.visible`, as `builtCardsCheck`): the check holds KIFF's raw
+    /// lines, but no direction character in one may reorder what the person reads before signing, and a Card with nothing
+    /// visible left is unworded, so nothing is drawn as signed nor signed.
     func coachDraftSigns(_ start: TafsCloud.CoachStart) -> [[String]]? {
-        guard let check = coachDraftCheck, case .sign(let lines) = check.out, let draft = start.draft,
+        guard let check = coachDraftCheck, case .sign(let raw) = check.out, let draft = start.draft,
               (try? JCS.canonical(draft.body)) == check.bytes,
               start.connect.flatMap({ try? JCS.canonical($0.body) }) == check.connections else { return nil }
-        return lines
+        return Self.drawnCardLines(raw)
+    }
+
+    /// KIFF's checked lines as the Card step draws them: each through `Offering.visible`; nil when a Card has none left.
+    nonisolated static func drawnCardLines(_ raw: [[String]]) -> [[String]]? {
+        let lines = raw.map { $0.compactMap(Offering.visible) }
+        return lines.contains(where: \.isEmpty) ? nil : lines
     }
 
     /// What a first start signs, as the bytes tafs cloud wrote: each request's method, path and body, in order.
@@ -11573,16 +11798,31 @@ final class AppModel: ObservableObject {
            !(setupThread.components.last(where: { $0.ref == ref }).map { setupThread.mayOffer(text, on: $0) } ?? false) { return }
         answered.insert(ref)
         cardNotes[component.id] = nil
-        let session = setupThread.components.last { $0.ref == ref }?.session
+        let shown = setupThread.components.last { $0.ref == ref }
+        let session = shown?.session
+        // An Agree over KIFF's rows names the rows drawn; a 409 (they changed, or there are none) reads the thread again.
+        let rowsDigest = text == "agree" ? shown.flatMap { setupThread.notice(agreedBy: $0)?.rowsDigest } : nil
         let gen = accountGeneration
+        // An Agree, and only an Agree, carries a fresh signed read of planque's grants (docs/coach.md, the rows): tafs cloud
+        // rebuilds KIFF's rows from it; without it an Agree over rows is `rows_none`.
+        var proof: String?
+        if text == "agree", rowsDigest != nil, planqueReady, sessionHasKey {
+            let signer = self.signer
+            planque.tenant = kiffTenant
+            proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
+        }
+        guard gen == accountGeneration else { return }
         do {
-            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session)
+            let r = try await cloud.answerCard(s.id, component: component.id, answer: value, session: session, rowsDigest: rowsDigest,
+                                               proof: proof)
             guard gen == accountGeneration else { return }
             settleSetupChat(r.session)
             await followAnswered(s.id, run: r.run, gen: gen)
         } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
+            // KIFF's rows changed, or there are none to agree to: tafs cloud's words say so, over the card read again.
+            if e.code == "rows_changed" || e.code == "rows_none" { cardNotes[component.id] = TafsCloud.Handling.shown(e.words) }
             await loadSetupThread()
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the card stays as
@@ -11667,6 +11907,13 @@ final class AppModel: ObservableObject {
             cardNotes[component.id] = Words.Connect.readingRequest
             return
         }
+        // A pick the draft read now no longer serves: nothing is asked or signed (neither the picks left nor the plain draft,
+        // as neither was the preview shown). The picks and their preview go, and the card says it changed, as Android's and the
+        // Mac's.
+        if let id = component.draft, let version = shownDraft, dropsUnservedPicks(id, version: version, drawn: setupDrafts[id]) {
+            cardNotes[component.id] = Words.Version.outOfDateCard
+            return
+        }
         if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {
             cardNotes[component.id] = Words.Connect.readingRequest
             return
@@ -11708,8 +11955,14 @@ final class AppModel: ObservableObject {
             // With the taf's Card drafted and drawn on the card (its lines, at the version shown), the phone can sign
             // the tools added to a connected app and that Card together; tafs cloud asks for it only when that's on,
             // and otherwise answers as before. A Card the card didn't draw is never signed with the tools.
+            // On the same condition, tafs cloud's Cards built from what the owner agreed (`built_cards`): shown as KIFF's
+            // own preview on their own sheet, then signed behind a Face ID of their own.
             let drawn = component.draft.flatMap { setupDrafts[$0] }
-            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.signs] : nil
+            // The built set only over a grant read here that `builtOffered` takes (an allowed browser, planque's digest matched
+            // and the one shown, no setup_reads_ask), as Windows: never the owner's own Chrome, whose approve needs the
+            // Chrome's own signed sites.
+            let grant = grants.first { $0.id == grantID }
+            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(grant: grant, shown: shown) : nil
             // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
             let decision = try await cloud.approval(s.id, component: component.id, body: .init(
                 grant: noApp ? nil : grantID, shownDigest: noApp ? nil : shown, draft: component.draft, shownDraft: shownDraft,
@@ -11740,12 +11993,31 @@ final class AppModel: ObservableObject {
                     await loadSetupThread()
                     return
                 }
+                // A step this phone didn't say it can sign on this tap (`can`) is never signed, whatever tafs cloud asks.
+                guard Self.stepWasOffered(ask.step, can: can) else {
+                    cardNotes[component.id] = Self.askNotThisCards
+                    return
+                }
                 let came: Came
-                if ask.step == RequestsTogether.toolsAndCards {
+                if ask.step == RequestsTogether.toolsAndCards, ask.kiff == nil {
+                    // The tools and tafs cloud's built Cards in place of Coach's draft (`built_combined`): KIFF's preview on its
+                    // own sheet, then one Face ID over both. Only where this tap said it can.
+                    guard can?.contains(RequestsTogether.builtCombined) == true,
+                          let together = try await approveToolsAndBuilt(ask, component: component, tenant: tenant,
+                                                                        shown: shown, words: words, gen: gen) else {
+                        if can?.contains(RequestsTogether.builtCombined) != true { cardNotes[component.id] = Self.askNotThisCards }
+                        return
+                    }
+                    came = together
+                } else if ask.step == RequestsTogether.toolsAndCards {
                     // The tools added to a connected app and the Card over them, under one Face ID.
                     guard let together = try await approveToolsAndCard(ask, component: component, tenant: tenant,
                                                                        shown: shown, shownDraft: shownDraft, words: words, gen: gen) else { return }
                     came = together
+                } else if ask.step == RequestsTogether.builtCards {
+                    // tafs cloud's Cards built from what the owner agreed: KIFF's preview on its own sheet, then its own Face ID.
+                    guard let built = await approveBuiltCards(ask, component: component, tenant: tenant, gen: gen) else { return }
+                    came = built
                 } else {
                     // The phone is the last check, not a signing service: it signs only the message this card
                     // implies, rebuilt from what it holds (its own account, the card's grant or draft, the ask's
@@ -11829,7 +12101,8 @@ final class AppModel: ObservableObject {
                 // signed request once, within minutes (a vendor sign-in can take longer).
                 let reportProof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
                 let outcome = try await cloud.approvalReport(s.id, component: component.id, ask: ask.id,
-                                                             body: .init(result: came.result, status: came.status, why: came.why, session: session),
+                                                             body: .init(result: came.result, status: came.status, why: came.why, session: session,
+                                                                         draft: came.draft),
                                                              proof: reportProof, tenant: tenant, signedBy: { try signer.signConfirmed($0) })
                 guard gen == accountGeneration else { return }
                 cardNotes[component.id] = outcome.note
@@ -11878,6 +12151,16 @@ final class AppModel: ObservableObject {
         guard let grantID = component.grant, let draftID = component.draft, let shown, let shownDraft, let s = setupTaf,
               planqueReady, sessionHasKey, let tenant = kiffTenant, connecting == nil else { return .notOffered }
         if approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return .failed }
+        // The Card's picks go in the confirm this Face ID signs with the key, so they're held to what `approveAsked` holds:
+        // none waiting for KIFF's lines, and every one still served by the draft read now. Else nothing is asked or signed.
+        if kindsWaiting(draftID, version: shownDraft) {
+            cardNotes[component.id] = Words.Connect.readingRequest
+            return .failed
+        }
+        if dropsUnservedPicks(draftID, version: shownDraft, drawn: setupDrafts[draftID]) {
+            cardNotes[component.id] = Words.Version.outOfDateCard
+            return .failed
+        }
         cardNotes[component.id] = nil
         lastError = nil
         connecting = grantID
@@ -11990,6 +12273,252 @@ final class AppModel: ObservableObject {
         return p.grant == grant && p.body.digest == shownDigest && k.draft == draft && k.version == shownDraft
     }
 
+    /// tafs cloud's Cards built from what the owner agreed, as one request (`built_cards`, docs/secure-connection.md, 3.2
+    /// step 4), as Android's `builtCards`. The phone is the last check: the ask must be KIFF's draft route on KIFF's own API
+    /// (`builtCardsRequest`); the phone writes its body as its own canonical JSON, asks KIFF itself for its words for exactly
+    /// those bytes with this phone's session, and holds them to it (`builtCardsCheck`: `SignCheck.draft`, the card's own
+    /// draft's agent on it and on every Card, KIFF's digests, every Card worded, KIFF's title). tafs cloud's relayed preview is
+    /// never drawn. KIFF's words go on their own sheet (`builtCards`), and only that sheet's Approve signs: the approval key,
+    /// behind a Face ID of its own, over `kiff.request.v1` and exactly those bytes, sent to KIFF. What came of it names KIFF's new
+    /// draft. An ask refused before anything is signed says why on the card and is never signed or reported, as Android; only a
+    /// failure after the signature is reported. Nil when nothing was sent and nothing is reported: a refusal, Cancel, or a Face ID
+    /// that didn't confirm (the card says so).
+    private func approveBuiltCards(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String, gen: Int) async -> Came? {
+        let signer = self.signer
+        let notThis = Words.Coach.askNotThisCards
+        // A refusal before anything is signed says so on the card and reports nothing, as Android's: nothing was tried.
+        // Only a failure after the signature is reported `failed`.
+        guard let request = Self.builtCardsRequest(ask), let bytes = try? JCS.canonical(request.body) else {
+            cardNotes[component.id] = notThis
+            return nil
+        }
+        // KIFF's own words for exactly the bytes to be signed, read with this phone's session: nothing of tafs cloud's is drawn.
+        let preview = try? await kiff.previewDraft(bytes)
+        guard gen == accountGeneration else { return nil }
+        let shown: BuiltCardsPreview
+        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
+        case .refused(let why):
+            cardNotes[component.id] = why
+            return nil
+        case .sign(let title, let lines):
+            shown = BuiltCardsPreview(component: component.id, cardTitle: title, lines: lines)
+        }
+        // KIFF's words on their own sheet: nothing is signed or sent before its Approve.
+        let approved = await askBuiltCards(shown)
+        guard gen == accountGeneration else { return nil }
+        guard approved else {
+            cardNotes[component.id] = Words.Approval.cancelled
+            return nil
+        }
+        let signedAt = SigningTime.next()
+        let prepared: KIFFClient.Prepared
+        do {
+            prepared = try kiff.prepare(method: request.method, path: request.path, body: bytes, gateway: false, signedAt: signedAt)
+        } catch {
+            // Not yet signed: the card's note, no report.
+            cardNotes[component.id] = error.localizedDescription
+            return nil
+        }
+        let signature: String
+        do {
+            signature = try await signer.signApproval(prepared.message, reason: ask.reason)
+        } catch {
+            guard gen == accountGeneration else { return nil }
+            cardNotes[component.id] = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
+            Haptics.warning()
+            return nil
+        }
+        guard gen == accountGeneration else { return nil }
+        let made: KIFFClient.AgentDraft
+        do {
+            made = try await kiff.submitDraft(prepared, signatureHeader: "t=\(signedAt),v1=\(signature)")
+        } catch {
+            return Came(result: "failed", why: error.localizedDescription)
+        }
+        guard gen == accountGeneration else { return nil }
+        // As the cards step: KIFF's alerts kept, under the Face ID that just confirmed this step.
+        kiff.setupSigner = { try signer.signConfirmed($0) }
+        await keepKIFFAlerts(tenant: tenant, gen: gen)
+        // tafs cloud approves it only on KIFF's record of the draft named: none named, nothing to check.
+        guard !made.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return Came(result: "failed", why: Words.Coach.noDraftNamed) }
+        return Came(result: "confirmed", draft: made.id)
+    }
+
+    /// The steps signed only where this phone said it can (`can`); `connect` and `cards` are always.
+    nonisolated static let stepsAskedOnlyIfOffered: Set<String> = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.builtCards]
+
+    /// Whether this tap may sign `step`: one of the steps only offered (`stepsAskedOnlyIfOffered`) must be in the `can` it sent.
+    nonisolated static func stepWasOffered(_ step: String, can: [String]?) -> Bool {
+        !stepsAskedOnlyIfOffered.contains(step) || (can ?? []).contains(step)
+    }
+
+    /// A `built_cards` ask's request, when it's the one this step may sign: read whole (`Built.read`), and `POST
+    /// /v1/me/agent-drafts`, which the KIFF client sends to KIFF's own API, never to the gateway or tafs cloud. Nil otherwise.
+    nonisolated static func builtCardsRequest(_ ask: TafsCloud.ApprovalDecision.Ask) -> TafsCloud.ApprovalDecision.Ask.Built? {
+        guard ask.step == RequestsTogether.builtCards, let built = ask.built,
+              built.method == "POST", built.path == builtCardsPath else { return nil }
+        return built
+    }
+
+    /// What the phone makes of the canonical bytes it would sign, against KIFF's own preview of them, before anything is drawn.
+    enum BuiltCardsCheck: Equatable {
+        /// Draw KIFF's title and each Card's lines, and sign exactly those bytes on the sheet's Approve.
+        case sign(title: String, lines: [[String]])
+        /// Nothing is drawn or signed; `why` is reported, and said on the card.
+        case refused(why: String)
+    }
+
+    /// Shown = signed for built Cards, as Coach's own start and Android's: `bytes` (the body's canonical JSON) held to `preview`,
+    /// KIFF's answer to this phone's own preview of them (nil: it failed), for `agent`, the agent of the draft this card shows as
+    /// this phone read it (nil: unread, so nothing is). `SignCheck.draft` holds a draft's keys, the agent at the top and as every
+    /// Card's `subject` (a Card with none is refused), KIFF's digests and every Card worded. KIFF's `card_title` must be there too.
+    /// Words missing are said in "couldn't be read" words; anything else is not this card's.
+    nonisolated static func builtCardsCheck(_ bytes: Data, preview: Data?, agent: String?) -> BuiltCardsCheck {
+        let notThis = BuiltCardsCheck.refused(why: Words.Coach.askNotThisCards)
+        let missing = BuiltCardsCheck.refused(why: Words.Approval.cardWordsMissing)
+        guard let agent, !agent.isEmpty else { return notThis }
+        let said: [[String]]
+        switch SignCheck.draft(bytes, preview: preview, expected: .init(agent: agent)) {
+        case .refuse(let why): return why == "unworded" ? missing : notThis
+        case .sign(let lines): said = lines
+        }
+        // KIFF's title, and each Card's lines, as drawn: a title or a Card with nothing visible left is never drawn blank.
+        guard let preview, case .object(let p)? = try? JCS.parse(preview), case .string(let raw)? = p["card_title"],
+              let title = Offering.visible(raw) else { return missing }
+        let lines = said.map { $0.compactMap(Offering.visible) }
+        guard !lines.contains(where: \.isEmpty) else { return missing }
+        return .sign(title: title, lines: lines)
+    }
+
+    /// KIFF's draft route, the one place a `built_cards` request may go.
+    nonisolated static let builtCardsPath = "/v1/me/agent-drafts"
+
+    /// KIFF's preview of tafs cloud's built Cards, waiting on the person's second Approve: its own sheet, drawn after the
+    /// card's Approve and before any Face ID. Answered once; a new one answers the one before it with Cancel.
+    struct BuiltCardsPreview: Identifiable {
+        let id = UUID()
+        /// The card whose Approve asked for it.
+        let component: String
+        /// KIFF's title for the Cards, and each Card's lines, from this phone's own preview.
+        let cardTitle: String
+        let lines: [[String]]
+        fileprivate var answer: (Bool) -> Void = { _ in }
+
+        init(component: String, cardTitle: String, lines: [[String]]) {
+            self.component = component; self.cardTitle = cardTitle; self.lines = lines
+        }
+    }
+
+    @Published private(set) var builtCards: BuiltCardsPreview?
+
+    /// Shows KIFF's preview and waits for its Approve (true) or Cancel (false), as `askTapInstall`.
+    func askBuiltCards(_ preview: BuiltCardsPreview) async -> Bool {
+        answerBuiltCards(false)
+        return await withCheckedContinuation { continuation in
+            var answered = false
+            var shown = preview
+            shown.answer = { ok in
+                guard !answered else { return }
+                answered = true
+                continuation.resume(returning: ok)
+            }
+            builtCards = shown
+        }
+    }
+
+    /// The person's answer on the preview's sheet; nothing when none is on screen.
+    func answerBuiltCards(_ ok: Bool) {
+        guard let asked = builtCards else { return }
+        builtCards = nil
+        asked.answer(ok)
+    }
+
+    /// Tools added to a connected app and tafs cloud's Cards built from what the owner agreed, in place of Coach's draft, under
+    /// one Face ID (`tools_and_cards` with `request`, E4 3a′, as Android's). The planque part is this card's, built by the phone
+    /// for the digest shown (`toolsAndBuiltIsThisCards`); the Card part is read as `built_cards` is: the request strictly
+    /// (`Built.readCombined`), its body as this phone's canonical JSON, held to this phone's own KIFF preview
+    /// (`builtCardsCheck`), and KIFF's words on their own sheet before anything is signed. Then one signature over both
+    /// (`kiff.requests.v1`): the tools go first, and the draft only once planque says the app is connected, so no Card is made
+    /// over tools that aren't in. What came of it names KIFF's new draft. A refusal before the signature notes the card and is
+    /// never reported; nil then, and for Cancel or a Face ID that didn't confirm.
+    private func approveToolsAndBuilt(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String,
+                                      shown: String?, words: ProfileWords?, gen: Int) async throws -> Came? {
+        let notThis = Self.askNotThisCards
+        let grant = component.grant.flatMap { id in grants.first { $0.id == id } }
+        guard let grant, let shown, let body = try? PlanqueClient.approveBody(grant, words: words),
+              Self.toolsAndBuiltIsThisCards(ask, grant: grant.id, body: body, shownDigest: shown),
+              let request = ask.built, request.method == "POST", request.path == Self.builtCardsPath,
+              let bytes = try? JCS.canonical(request.body) else {
+            cardNotes[component.id] = notThis
+            return nil
+        }
+        // KIFF's own words for exactly the bytes to be signed, read with this phone's session: nothing of tafs cloud's is drawn.
+        let preview = try? await kiff.previewDraft(bytes)
+        guard gen == accountGeneration else { return nil }
+        let shownCards: BuiltCardsPreview
+        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
+        case .refused(let why):
+            cardNotes[component.id] = why
+            return nil
+        case .sign(let title, let lines):
+            shownCards = BuiltCardsPreview(component: component.id, cardTitle: title, lines: lines)
+        }
+        guard await askBuiltCards(shownCards), gen == accountGeneration else {
+            if gen == accountGeneration { cardNotes[component.id] = Words.Approval.cancelled }
+            return nil
+        }
+        let signedAt = SigningTime.next()
+        let approveRequest: PlanqueClient.PreparedApprove, draft: KIFFClient.Prepared
+        do {
+            approveRequest = try planque.prepareApprove(grantID: grant.id, body: body, signedAt: signedAt)
+            draft = try kiff.prepare(method: request.method, path: request.path, body: bytes, gateway: false, signedAt: signedAt)
+        } catch {
+            cardNotes[component.id] = error.localizedDescription
+            return nil
+        }
+        let approveHash = RequestsTogether.hash(approveRequest.message), draftHash = RequestsTogether.hash(draft.message)
+        let signature: String
+        do {
+            signature = try await signer.signApproval(RequestsTogether.message(tenant: tenant, signedAt: signedAt, approveHash, draftHash),
+                                                      reason: ask.reason)
+        } catch {
+            guard gen == accountGeneration else { return nil }
+            cardNotes[component.id] = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
+            return nil
+        }
+        guard gen == accountGeneration else { return nil }
+        // The tools first, then the Cards.
+        let tools: Came
+        do {
+            let approved = try await planque.approve(approveRequest, signature: signature, with: draftHash)
+            tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
+        } catch VendorSignIn.SignInError.cancelled {
+            return Came(result: "sign_in_closed")
+        } catch {
+            return Came(result: "failed", why: error.localizedDescription)
+        }
+        guard tools.result == "connected", gen == accountGeneration else { return tools }
+        let made: KIFFClient.AgentDraft
+        do {
+            made = try await kiff.submitDraft(draft, signatureHeader: RequestsTogether.header(signedAt: signedAt, signature: signature, with: approveHash))
+        } catch {
+            return Came(result: "failed", why: error.localizedDescription)
+        }
+        guard gen == accountGeneration else { return nil }
+        await keepKIFFAlerts(tenant: tenant, gen: gen)
+        guard !made.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return Came(result: "failed", why: Words.Coach.noDraftNamed) }
+        return Came(result: "confirmed", draft: made.id)
+    }
+
+    /// Whether a `tools_and_cards` ask with built Cards is this card's: its grant, and planque's approve exactly as this phone
+    /// builds it for the digest shown (and KIFF's words for its profile), with no Coach draft in it. The Card part is checked
+    /// on its own (`builtCardsCheck`).
+    nonisolated static func toolsAndBuiltIsThisCards(_ ask: TafsCloud.ApprovalDecision.Ask, grant: String, body: PlanqueClient.ApproveBody,
+                                                     shownDigest: String) -> Bool {
+        guard ask.step == RequestsTogether.toolsAndCards, ask.kiff == nil, let p = ask.planque, ask.built != nil else { return false }
+        return p.grant == grant && p.body == body && body.digest == shownDigest
+    }
+
     /// Tools added to a connected app and the taf's Card over them, under one Face ID
     /// (`tools_and_cards`, docs/secure-connection.md). The phone checks the ask is this card's, for
     /// what the person was shown, builds planque's approve and KIFF's confirm itself with one
@@ -12057,16 +12586,39 @@ final class AppModel: ObservableObject {
     }
 
     /// Whether the step tafs cloud asks signs the Card as the card's mark said: `card: true` for a step that
-    /// signs it (`cards`, `key_and_cards`, `tools_and_cards`), `card: false` for one that doesn't. No mark: any.
+    /// signs it (`cards`, `key_and_cards`, `tools_and_cards`, `built_cards`), `card: false` for one that doesn't. No mark: any.
     nonisolated static func stepMatchesMark(_ signs: SetupComponent.Signs?, step: String) -> Bool {
         guard let card = signs?.card else { return true }
-        return card == ["cards", RequestsTogether.keyAndCards, RequestsTogether.toolsAndCards].contains(step)
+        return card == ["cards", RequestsTogether.keyAndCards, RequestsTogether.toolsAndCards, RequestsTogether.builtCards].contains(step)
+    }
+
+    /// The steps an approval offers to sign with a drawn Card: `built_cards` and `built_combined` only where `builtOffered`
+    /// takes the grant.
+    nonisolated static func canSign(grant: PlanqueClient.Grant?, shown: String?) -> [String] {
+        builtOffered(grant, shown: shown) ? [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.builtCombined, RequestsTogether.signs]
+                                          : [RequestsTogether.toolsAndCards, RequestsTogether.signs]
+    }
+
+    /// Whether tafs cloud's built set may be offered over `grant`, to the one bar every app holds to (Windows' `offerBuilt`,
+    /// the Mac's `canSign`):
+    /// - a grant read here (one planque sent that didn't read, an unreadable browser too, is none);
+    /// - planque's digest matched what it covers (`digestMatches`), and is the one the card showed (`shown`);
+    /// - no `setup_reads_ask` at all, read or not, which is answered on its own;
+    /// - a browser on the allow-list: none, or planque's hosted one, whose `driver` is absent (planque writes only
+    ///   `"extension"` there). The owner's own Chrome, whose approve needs the Chrome's own signed sites, and any other
+    ///   driver (`"hosted"` too) never are.
+    nonisolated static func builtOffered(_ grant: PlanqueClient.Grant?, shown: String?) -> Bool {
+        guard let grant, grant.digestMatches, let shown, grant.digest == shown, grant.setupReadsAsk == nil, grant.reask == nil
+        else { return false }
+        guard let browser = grant.request.browser else { return true }
+        return browser.driver == nil
     }
 
     /// What this phone says it can do beyond connect and cards: sign a key and its Card from the key's sheet,
-    /// and an app's tools and its Card from Coach's card; and draw tafs cloud's mark of what a fingerprint
-    /// signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
-    nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.signs]
+    /// an app's tools and its Card from Coach's card, and tafs cloud's Cards built from what the owner agreed
+    /// (`built_cards`, behind KIFF's preview and a Face ID of their own, so the card is marked as taking it); and draw tafs
+    /// cloud's mark of what a fingerprint signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
+    nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
 
     /// Whether a `tools_and_cards` ask is this card's, for what the person was shown: its grant,
     /// planque's approve exactly as this phone builds it for the digest shown (and KIFF's words for
@@ -12176,6 +12728,8 @@ final class AppModel: ObservableObject {
         let result: String
         var status: String? = nil
         var why: String? = nil
+        /// built_cards: the draft KIFF made from the signed request.
+        var draft: String? = nil
         /// planque refused it: signed in an approval window that had ended, so nothing was done.
         var windowEnded = false
     }
@@ -12507,10 +13061,14 @@ final class AppModel: ObservableObject {
     /// and they replace the connection's. Until then the old files stay. Closing the page without picking changes nothing.
     @discardableResult
     func changePicked(_ grant: PlanqueClient.Grant) async -> Bool {
-        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
+        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
         if approvalViewOnly { pickedErrors[grant.id] = approvalKeyLostWords; return false }
         pickedErrors[grant.id] = nil
         let gen = accountGeneration
+        guard await setUpForWrite(tenant: tenant), gen == accountGeneration else {
+            pickedErrors[grant.id] = lastError
+            return false
+        }
         let ask = Words.Connect.Picked.change
         do {
             _ = try await signer.sign(Data("tafs.picking.v1|\(tenant)|\(grant.id)".utf8), reason: ask, grants: true)

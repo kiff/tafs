@@ -52,7 +52,6 @@
   "card.ended_on": "{date} gutardy",
   "card.ends": "Gutarýar",
   "card.extra_room": "+{extra} goşmaça ýer {window}",
-  "card.extra_room_prefix": "+{formatted} goşmaça ýer ",
   "card.extra_room_until": "+{extra} goşmaça ýer {ends} çenli",
   "card.figure_left": "{figure} galdy",
   "card.heading": {
@@ -96,14 +95,6 @@
   "card.left_extra_room": "{own} + {extra} goşmaça ýerden {current} galdy{until}{note}",
   "card.limit_can_not_raised_right": "Çägi häzir bu ýerden ýokary galdyryp bolmaýar.",
   "card.limit_raised_read_balance_again": "Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çagyryş{then}",
-    "other": "{window} {count} çagyryş{then}"
-  },
-  "card.line.more_asks": "; has köp bolsa ilki sizden soraýar",
-  "card.line.then_asks": ", soňra ol sizden soraýar",
-  "card.line.total_in_window": "{window} jemi {amount}{then}",
-  "card.line.up_to_each": "her biri {amount} çenli",
   "card.more": {
     "one": "ýene {count}",
     "other": "ýene {count}"
@@ -161,5 +152,6 @@
   "card.window.this_month": "şu aýda",
   "card.window.this_week": "şu hepde",
   "card.window.today": "şu gün",
-  "card.within_card": "Card-yň çäginde"
+  "card.within_card": "Card-yň çäginde",
+  "card.words_unread": "Bu Card üçin KIFF-iň sözleri okalyp bilinmedi."
 }

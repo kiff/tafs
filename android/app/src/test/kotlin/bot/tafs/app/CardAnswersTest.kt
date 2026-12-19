@@ -6,7 +6,9 @@ import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.model.CoachWords
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -97,6 +99,87 @@ class CardAnswersTest {
     m.sendChat("And one more thing", COACH_CHAT) {}
     settle()
     assertNull(m.state.value.coachAnsweredCard)
+  }
+
+  /**
+   * An Agree to a rules notice served with KIFF's rows carries the digest of the rows drawn, so tafs cloud takes it over exactly
+   * those, and a fresh planque read proof signed by this device, from which tafs cloud builds the rows again (docs/coach.md):
+   * never the thread read's, which tafs cloud has already taken. Another answer, or an Agree over a notice with no rows, carries
+   * neither. Fails when the digest or the proof isn't sent (plants: either dropped from `cloud.answerCard`).
+   */
+  @Test fun anAgreeOverKiffsRowsCarriesTheirDigest() = runTest {
+    reads()
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
+    val notice = """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[{"tool":"r","title":"Refunds"}],""" +
+      """"cards":[{"id":"c-refund","rule":0,"lines":["May refund up to 5.00 EUR a call"]}],"rows_digest":"9f2c"}"""
+    val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
+    val thread = """{"messages":[],"components":[${shown("rules-1", notice)},${shown("c1", confirm)}]}"""
+    repeat(3) { transport.answer(conversation, 200, thread) }
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/setup_1/runs/r1/stream", 200, sse("end" to """{"status":"COMPLETED","stop":"end_turn"}"""))
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    assertTrue(m.answerCard("confirm", "c1", "agree"))
+    settle()
+    val agree = transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single()
+    assertEquals("""{"answer":"agree","session":"s1","rows_digest":"9f2c"}""", String(agree.body!!))
+    val proof = agree.headers["Planque-Device-Signature"]
+    assertTrue("a planque read proof signed by this device: $proof", proof != null && proof.contains(",v1=") && proof.endsWith(",d=dev_1"))
+    val reads = transport.requestsTo(conversation).mapNotNull { it.headers["Planque-Device-Signature"] }
+    assertTrue("a fresh one, never the thread read's", reads.none { it == proof })
+  }
+
+  /**
+   * A second tap on Agree while the first's planque proof is still being signed sends nothing: the card is answering from the first
+   * tap on, so exactly one answer goes. Fails when the card is marked answering only after the proof (plant: move the
+   * `cardsAnswering` update below `coachReadProof()`).
+   */
+  @Test fun aSecondTapOnAgreeWhileTheFirstsProofIsSignedSendsNothing() = runTest {
+    reads()
+    // The thread read in loadChat signs a read proof first: its devices read names no device, so nothing is cached and the
+    // next devices read is Agree's own.
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[]}""")
+    val notice = """{"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rules":[{"tool":"r","title":"Refunds"}],""" +
+      """"cards":[{"id":"c-refund","rule":0,"lines":["May refund up to 5.00 EUR a call"]}],"rows_digest":"9f2c"}"""
+    val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
+    val thread = """{"messages":[],"components":[${shown("rules-1", notice)},${shown("c1", confirm)}]}"""
+    repeat(3) { transport.answer(conversation, 200, thread) }
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/setup_1/runs/r1/stream", 200, sse("end" to """{"status":"COMPLETED","stop":"end_turn"}"""))
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    // Agree's proof reads the devices: held, so the first tap is mid-proof when the second comes.
+    val gate = transport.holdNext("GET /v1/me/devices")
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
+    val first = async { m.answerCard("confirm", "c1", "agree") }
+    runCurrent()
+    assertEquals("the first tap waits on its proof", 1, transport.holding.get())
+    assertFalse("the second tap sends nothing", m.answerCard("confirm", "c1", "agree"))
+    gate.complete(Unit)
+    assertTrue(first.await())
+    settle()
+    assertEquals(1, transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").size)
+  }
+
+  /** Change something agrees to nothing: it carries no digest and no proof. */
+  @Test fun anotherAnswerOnTheRulesCardCarriesNoDigest() = runTest {
+    reads()
+    val notice = """{"type":"notice","id":"rules-1","text":"Lead-in.","rules":[{"tool":"r","title":"Refunds"}],""" +
+      """"cards":[{"id":"c-refund","rule":0,"lines":["May refund"]}],"rows_digest":"9f2c"}"""
+    val confirm = """{"type":"confirm","id":"c1","agrees":"rules-1","options":[{"label":"Agree","value":"agree"},{"label":"Change something","value":"change"}]}"""
+    repeat(3) { transport.answer(conversation, 200, """{"messages":[],"components":[${shown("rules-1", notice)},${shown("c1", confirm)}]}""") }
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/setup_1/runs/r1/stream", 200, sse("end" to """{"status":"COMPLETED","stop":"end_turn"}"""))
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    assertTrue(m.answerCard("confirm", "c1", "change"))
+    settle()
+    val change = transport.requestsTo("POST /v1/tafs/setup_1/components/c1/answer").single()
+    assertEquals("""{"answer":"change","session":"s1"}""", String(change.body!!))
+    assertNull("no proof with an answer that agrees to nothing", change.headers["Planque-Device-Signature"])
   }
 
   @Test fun aNewConversationWithCoachLetsGoOfTheAnsweredCard() = runTest {

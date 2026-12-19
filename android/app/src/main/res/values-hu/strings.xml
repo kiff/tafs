@@ -523,7 +523,6 @@
     <string name="card_ended_on">Véget ért: %1$s</string>
     <string name="card_ends">Vége</string>
     <string name="card_extra_room">+%1$s extra keret %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra keret "</string>
     <string name="card_extra_room_until">+%1$s extra keret eddig: %2$s</string>
     <string name="card_figure_left">%1$s maradt</string>
     <plurals name="card_heading">
@@ -567,14 +566,6 @@
     <string name="card_left_extra_room">maradt %1$s, ennyiből: %2$s + %3$s extra keret%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">A limit most innen nem emelhető.</string>
     <string name="card_limit_raised_read_balance_again">A limit meg lett emelve. Mielőtt újra emeled, olvasd be újra az egyenleget.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s hívás %2$s%3$s</item>
-        <item quantity="other">%1$s hívás %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; a több előbb téged kérdez</string>
-    <string name="card_line_then_asks">, utána téged kérdez</string>
-    <string name="card_line_total_in_window">összesen %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">egyenként legfeljebb %1$s</string>
     <plurals name="card_more">
         <item quantity="one">még %1$s</item>
         <item quantity="other">még %1$s</item>
@@ -633,6 +624,7 @@
     <string name="card_window_this_week">ezen a héten</string>
     <string name="card_window_today">ma</string>
     <string name="card_within_card">a Cardon belül</string>
+    <string name="card_words_unread">A KIFF szövegét ehhez a Cardhoz nem sikerült beolvasni.</string>
     <string name="chat_answer_copy_label">A válasz másolása</string>
     <string name="chat_answer_more">További műveletek</string>
     <string name="chat_answered_card_above">Helyette írtál</string>
@@ -985,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Nem találja a munkát, amit el kellene végeznie</string>
     <string name="coach_improve_how_is_it_going">Hogy halad?</string>
     <string name="coach_improve_why_refused">Miért lett valami elutasítva vagy visszatartva?</string>
+    <string name="coach_improve_a_taf">Egy taf javítása</string>
     <string name="coach_improve_line">Mondd el, mi változzon, vagy kérdezd meg, hogy halad. A Coach mód abból indul, amit %1$s csinált, és amit a Cardja enged.</string>
     <string name="coach_improve_no_files">A fájlok a következő üzeneteddel mennek: előbb ezt küldd el, aztán csatold őket.</string>
     <string name="coach_improve_taf">%1$s javítása</string>
@@ -1046,6 +1039,7 @@
     <string name="coach_result_see_version">A(z) %1$s. verzió megtekintése</string>
     <string name="coach_result_set_up">Beállítva · %1$s</string>
     <string name="coach_result_version_made">A(z) %1$s. verzió elkészült.</string>
+    <string name="coach_rules_not_agreeable">Ezekhez a szabályokhoz még nem lehet hozzájárulni.</string>
     <string name="coach_rules_not_shown">A szabályok nem érkeztek meg, így még nincs mihez hozzájárulni.</string>
     <string name="coach_send_when_answer_done">Küldés, amikor ez a válasz kész</string>
     <string name="coach_setting_up">%1$s beállítása…</string>
@@ -2460,6 +2454,7 @@
     <string name="record_extra_room">Extra keret tőled · %1$s · %2$s</string>
     <string name="record_extra_room_detail">A Cardja megkapta a keretet ehhez az összesítőhöz, amíg le nem nullázódik. Ha az egy hívásra szóló limitet is túllépi, a hívás emiatt újra vissza lesz tartva</string>
     <string name="record_filter_all">Összes</string>
+    <string name="record_filter_all_activity">Összes tevékenység</string>
     <string name="record_filter_done">Kész</string>
     <string name="record_filter_held">Visszatartva</string>
     <string name="record_filter_money_moved">Pénzmozgás</string>
@@ -2841,6 +2836,7 @@
     <string name="settings_devices_pair_used">Ezt a kódot már felhasználták. Jeleníts meg egy újat a számítógépeden.</string>
     <string name="settings_devices_pair_yes">Igen, párosítás</string>
     <string name="settings_devices_passkey_add">Jelkulcs hozzáadása ezen a telefonon</string>
+    <string name="settings_devices_passkey_add_on_phone">Jelkulcs hozzáadásához használd a telefonodat: Fiók › Eszközök.</string>
     <string name="settings_devices_passkey_added">Ennek a telefonnak a jelkulcsa hozzáadva.</string>
     <string name="settings_devices_passkey_admins_only">Jelkulcsot csak a fiók tulajdonosai és adminjai adhatnak hozzá.</string>
     <string name="settings_devices_passkey_needs_approver">Jelkulcs hozzáadásához használj jóváhagyásra képes eszközt.</string>
@@ -3422,6 +3418,8 @@
     <string name="voice_call_no_plan">A hanghívás egy csomaggal jár. Válassz egyet, hogy beszélhess a tafjaiddal.</string>
     <string name="voice_call_note_label">A hang jegyzete · nem megy el a tafodnak</string>
     <string name="voice_call_only_output">Egyelőre csak ez érhető el: %1$s. Csatlakoztass fejhallgatót vagy AirPodst, hogy itt kiválaszthasd.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Hangszóró</string>
     <string name="voice_call_speaking">Beszél…</string>
     <string name="voice_call_still_there">Ott vagy még?</string>
     <string name="voice_call_tap_to_go_on">Koppints a folytatáshoz</string>
@@ -3523,7 +3521,6 @@
     <string name="watch_nothing_waits">Semmi sem vár rád.</string>
     <string name="watch_open_on_phone">Megnyitás a telefonon</string>
     <string name="watch_opened_on_phone">Megnyitva a telefonodon</string>
-    <string name="watch_page_brief">Összefoglaló</string>
     <string name="watch_page_inbox">Bejövő</string>
     <string name="watch_paused_still_answers">Szüneteltetve: az ütemezése ki van kapcsolva. Arra, amit küldesz, továbbra is válaszol.</string>
     <string name="watch_phone_could_not_reach_cloud">A telefonod nem érte el a tafs cloudot. Próbáld újra.</string>
