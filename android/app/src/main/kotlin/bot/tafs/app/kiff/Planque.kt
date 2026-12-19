@@ -408,10 +408,11 @@ class PlanqueClient(
    * What a grant's digest covers, as its `digest_v` says (docs/android-app.md › Connect apps). Without one, the request alone (v1).
    * With `digest_v: 2`, the request with the words the person reads and their language, `{"lang", "request", "text"}`, so the phone
    * proves the words it shows, in that language, are the ones signed. Null for a version this app doesn't know, or a v2 grant
-   * without its words or language: nothing is covered, so nothing matches and nothing is signed.
+   * without its words or language: nothing is covered, so nothing matches and nothing is signed. A request that isn't an object
+   * (null, which the grant's decode would read as an empty request, or a string, an array, a number) covers nothing either.
    */
   internal fun digestCovers(raw: JsonObject): JsonElement? {
-    val request = raw["request"] ?: return null
+    val request = raw["request"] as? JsonObject ?: return null
     return when (val v = raw["digest_v"]) {
       null -> request
       else -> {
@@ -1102,7 +1103,7 @@ class PlanqueClient(
      */
     fun mismatchCause(raw: JsonObject?, covered: JsonElement?): String = when {
       raw == null -> "not in the list as sent"
-      raw["request"] == null -> "no request"
+      raw["request"] !is JsonObject -> "no request"
       covered == null -> if ((raw["digest_v"] as? JsonPrimitive)?.let { !it.isString && it.content == "2" } == true) "v2 without its words or language" else "a digest_v the app doesn't know"
       else -> "the hash differs"
     }

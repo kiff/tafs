@@ -22,6 +22,20 @@ class GrantDigestVectorTest {
   private val vector = KiffClient.json.parseToJsonElement(File("../../vectors/grant-digest.json").readText()).jsonObject
   private val planque = PlanqueClient(FakeTransport(), "https://planque.example")
 
+  /**
+   * A request that isn't an object covers nothing, so it never matches: not null (the grant's decode reads it as an empty request,
+   * with no browser), nor a string, an array or a number, even with the digest of exactly that value. Fails when any value covers
+   * (plant: `raw["request"] ?: return null`).
+   */
+  @Test fun aRequestThatIsntAnObjectCoversNothing() {
+    for (value in listOf("null", "\"x\"", "[]", "7")) {
+      val request = KiffClient.json.parseToJsonElement(value)
+      val view = JsonObject(mapOf("request" to request, "digest" to kotlinx.serialization.json.JsonPrimitive(PlanqueClient.sha256Hex(Jcs.canonical(request).toByteArray()))))
+      assertNull("request $value", planque.digestCovers(view))
+      assertEquals("request $value", "no request", PlanqueClient.mismatchCause(view, null))
+    }
+  }
+
   @Test fun everyCaseCoversWhatTheVectorSays() {
     val request = vector["request"]!!
     var signable = 0

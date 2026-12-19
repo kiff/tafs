@@ -738,7 +738,10 @@ action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_
 badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
 whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
 feed is kept, every other control and direction mark goes as anywhere else). Home's row, the watch and the Record
-keep the reason on one line. Under it,
+keep the reason on one line. With no words of KIFF's (none, blank, or only direction marks and control characters once
+drawn), the reason is KIFF's outcome in the shared words, and the call is Refuse only. The table every app reads,
+`vectors/held-shown.json`, holds each case: KIFF's words, none, invisible ones, line breaks kept, and which breach decides
+the words (`HeldShownVectorTest`). Under it,
 when KIFF kept the taf's words with the call, **The taf says** (`needs_you.taf_says`) shows them
 under their own heading:
 - `taf_about`, what the call is on, as a business reference ("Order 1042");
@@ -1895,8 +1898,11 @@ doesn't know" sits at the top. Each pick reads the draft again with the picks wr
 `?kind=<action>:<kind>`), and the approval draws KIFF's Cards from that read, its "You said…" lines included, under the line
 "KIFF doesn't know {tool}. You're saying it only reads…" for each such pick. The setup confirm carries `kinds` and each Card's
 `kinds_said` from that read, under the same fingerprint (`AppModel.kindsToConfirm`); with picks but no read for exactly them,
-or a read without the digests, it refuses before the fingerprint and asks to read the Card again. Picks are kept by draft id
-and version, so a changed Card asks again, and go at sign-out. `ToolKindsTest` and `KindConfirmTest` pin it.
+or a read without the digests, it refuses before the fingerprint and asks to read the Card again. A pick the draft as read now
+doesn't serve (its grant's `kind_choices` no longer lists it, though the id and version are the same) is refused too, as on the
+computers (`servedPicks`): that pick and its preview are dropped, so the card draws what's offered now and nothing is signed
+unshown. Picks are kept by draft id and version, so a changed Card asks again, and go at sign-out. `ToolKindsTest` and
+`KindConfirmTest` pin it.
 
 **Setup's reads asked again** (planque's re-ask on a connection already signed in, `Grant.setupReadsAsk`: every Setup read on it,
 in KIFF's names, and the digest the owner signs). Coach's approval for that connected grant, with no draft, draws Setup's read
@@ -2284,7 +2290,12 @@ draft over tools that aren't declared.
 
 **The Cards tafs cloud built from the agreed rules** (`built_cards`, 3.2 step 4, docs/secure-connection.md). Approve's
 `can` names `built_cards` beside `tools_and_cards`, under the same conditions (a Card's draft, the approval key held and not
-lost, not a grant in the owner's own Chrome). When tafs cloud answers it (and only where this phone asked: the step checks the same conditions again), the ask carries no
+lost), and only for a grant that meets the built set's bar, the same on every app (`AppModel.builtOffered`), failing closed:
+this phone holds it; its digest is the hash of the request it shows (`digestMatches`) and is the one the owner was shown; it
+isn't a re-ask of Setup's reads (no `setup_reads_ask`); and its browser is none, or planque's hosted one (a browser with no
+driver). The owner's own Chrome, any other driver, a browser or a re-ask that doesn't read (the grant is dropped), a digest
+mismatch, or a digest not shown is never offered or signed, and the card's Approve signs Coach's Cards as before. A grant not
+yet in its list says nothing, so it's never offered. `PlanqueTest`'s must-not-offer rows pin each case. When tafs cloud answers it (and only where this phone asked: the step checks the same conditions again), the ask carries no
 message and one `request`, which
 must be KIFF's `POST /v1/me/agent-drafts` (`AppModel.expectedApprovalMessage`); anything else is never signed. The phone is the
 last check (`AppModel.builtCards`). It reads the card's own draft from KIFF for its agent and writes the built draft as its own
@@ -2297,6 +2308,17 @@ has the approval key sign `kiff.request.v1` over the route and those bytes behin
 signed, and sends them to KIFF. The report is `{result: "confirmed", draft: <the id KIFF answered>}`, or `failed` with why; tafs
 cloud approves it only on KIFF's record of that draft. A draft or preview KIFF doesn't answer says "Couldn't read what to
 approve" with why (`connect.approve_not_read`). The iPhone's is in review to the same rules.
+
+**The built set with the tools or the key** (`built_combined`, docs/secure-connection.md). Approve's `can` names
+`built_combined` beside `tools_and_cards` (with `built_cards`, under the same conditions) and beside `key_and_cards` when the
+card has a draft and its grant is offered the built set (`builtOffered`). A combined step may then carry tafs cloud's built set in place of Coach's draft: `request` (KIFF's
+`POST /v1/me/agent-drafts`) and no `kiff`. One with both, or neither, is never signed (`AppModel.expectedApprovalMessage`). The
+built half goes through exactly the `built_cards` checks and screen first (`AppModel.builtDraftApproved`): the card's own
+draft's agent, this phone's canonical bytes, KIFF's own preview of them held by `SignCheck.draft`, KIFF's title and lines on
+their own screen; Cancel there signs nothing on either side. Its Approve has the approval key sign `kiff.requests.v1` once
+over planque's request (the approve body the card showed, or the key) and KIFF's draft request over those bytes
+(`AppModel.cardsHalf`), each sent with the one signature and the other's hash. The tools or the key go first; the built Cards
+are sent only once planque says connected (`AppModel.cardsTogether`), and the report names the draft KIFF made.
 
 A browser connection's sheet (on a taf's Setup) offers tafs cloud's `site_sign_in` action, to
 whoever manages the taf: its `title` ("Sign in to a site") and its line. A tap asks planque, signed
