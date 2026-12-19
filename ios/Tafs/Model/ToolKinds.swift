@@ -131,11 +131,12 @@ enum ToolKinds {
         g.gateWhy == nil || g.gateWhy == "access" ? ToolKindRow.Gate.of(g.gate) : .missing
     }
 
-    /// The kinds the person may pick: KIFF's own `kind_choices` for the grant, in its order, any kind this app doesn't know
-    /// dropped. Never worked out here (the old ladder offered `write` on a `read` floor, which KIFF won't issue). None served
-    /// is no choice: the row shows its kind, and nothing is offered to change it.
+    /// The kinds the person may pick: KIFF's own `kind_choices` for the grant, in its order. Never worked out here (the old
+    /// ladder offered `write` on a `read` floor, which KIFF won't issue). None served, or a list with a kind this app doesn't
+    /// know, is no choice, as Android's: the row shows its kind, and nothing is offered to change it.
     static func choices(served: [String]?) -> [ToolKind] {
-        (served ?? []).compactMap(ToolKind.init(rawValue:))
+        let kinds = (served ?? []).compactMap(ToolKind.init(rawValue:))
+        return kinds.count == served?.count ? kinds : []
     }
 
     /// How many tools here KIFF doesn't know, for the section's count (`may_do.kind.unknown_count`).

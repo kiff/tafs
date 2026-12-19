@@ -11,8 +11,8 @@ final class ToolKindsTests: XCTestCase {
     }
 
     /// A tool's choices are KIFF's own `kind_choices`, as served: on a `read` floor KIFF never offers `write` (it won't issue
-    /// one), and the app never works the list out itself. None served offers nothing; a kind this app doesn't know is
-    /// dropped; a value that isn't a list is none, and never fails the grant.
+    /// one), and the app never works the list out itself. None served offers nothing, nor does a list with a kind this app
+    /// doesn't know; a value that isn't a list is none, and never fails the grant.
     func testTheChoicesAreKIFFsKindChoicesAsServed() throws {
         let rows = ToolKinds.rows(try cards("""
         {"action":"desk.reply","title":"Reply to a ticket","tool_class":"write","kind_floor":"read","kind_choices":["read","irreversible","delete"]},
@@ -26,7 +26,7 @@ final class ToolKindsTests: XCTestCase {
         let read = try XCTUnwrap(rows.first { $0.action == "desk.read" })
         XCTAssertEqual(read.choices, [], "none served: nothing is offered")
         XCTAssertFalse(read.readFloor)
-        XCTAssertEqual(rows.first { $0.action == "desk.tag" }?.choices, [.write, .delete], "a kind this app doesn't know is dropped")
+        XCTAssertEqual(rows.first { $0.action == "desk.tag" }?.choices, [], "a list with a kind this app doesn't know offers nothing, as Android")
         XCTAssertEqual(rows.first { $0.action == "desk.note" }?.choices, [], "not a list: none, and the grant is still read")
         // A pick of read is kept only where KIFF offers read.
         let picked = ToolKinds.rows(try cards("""
