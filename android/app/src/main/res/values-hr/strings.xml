@@ -2919,6 +2919,7 @@
     <string name="settings_devices_pair_used">Taj je kôd već upotrijebljen. Prikažite novi na računalu.</string>
     <string name="settings_devices_pair_yes">Da, uparite ga</string>
     <string name="settings_devices_passkey_add">Dodajte pristupni ključ na ovaj telefon</string>
+    <string name="settings_devices_passkey_add_on_phone">Da dodate pristupni ključ, upotrijebite telefon: Račun › Uređaji.</string>
     <string name="settings_devices_passkey_added">Pristupni ključ ovog telefona je dodan.</string>
     <string name="settings_devices_passkey_admins_only">Pristupni ključ mogu dodati samo vlasnici i administratori računa.</string>
     <string name="settings_devices_passkey_needs_approver">Da dodate pristupni ključ, upotrijebite uređaj koji može odobravati.</string>
@@ -3512,6 +3513,8 @@
     <string name="voice_call_no_plan">Glasovni pozivi dolaze uz plan. Odaberite ga kako biste razgovarali sa svojim tafovima.</string>
     <string name="voice_call_note_label">Bilješka glasa · ne šalje se vašem tafu</string>
     <string name="voice_call_only_output">Zasad je dostupno samo %1$s. Povežite slušalice ili AirPods da biste ih odabrali ovdje.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Zvučnik</string>
     <string name="voice_call_speaking">Govori…</string>
     <string name="voice_call_still_there">Jeste li još tu?</string>
     <string name="voice_call_tap_to_go_on">Dodirnite za nastavak</string>

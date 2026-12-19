@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "該代碼已被使用。請在您的電腦上顯示新的代碼。",
   "settings.devices.pair_yes": "是，配對",
   "settings.devices.passkey_add": "在這部手機上新增密碼金鑰",
+  "settings.devices.passkey_add_on_phone": "若要新增密碼金鑰，請使用您的手機：帳號 › 裝置。",
   "settings.devices.passkey_added": "這部手機的密碼金鑰已新增。",
   "settings.devices.passkey_admins_only": "只有帳號擁有者和管理員可以新增密碼金鑰。",
   "settings.devices.passkey_needs_approver": "若要新增密碼金鑰，請使用可以核准的裝置。",

@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Ezt a kódot már felhasználták. Jeleníts meg egy újat a számítógépeden.",
   "settings.devices.pair_yes": "Igen, párosítás",
   "settings.devices.passkey_add": "Jelkulcs hozzáadása ezen a telefonon",
+  "settings.devices.passkey_add_on_phone": "Jelkulcs hozzáadásához használd a telefonodat: Fiók › Eszközök.",
   "settings.devices.passkey_added": "Ennek a telefonnak a jelkulcsa hozzáadva.",
   "settings.devices.passkey_admins_only": "Jelkulcsot csak a fiók tulajdonosai és adminjai adhatnak hozzá.",
   "settings.devices.passkey_needs_approver": "Jelkulcs hozzáadásához használj jóváhagyásra képes eszközt.",

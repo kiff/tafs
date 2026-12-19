@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Този код вече е използван. Покажете нов на компютъра си.</string>
     <string name="settings_devices_pair_yes">Да, сдвояване</string>
     <string name="settings_devices_passkey_add">Добавяне на ключ за достъп на този телефон</string>
+    <string name="settings_devices_passkey_add_on_phone">За да добавите ключ за достъп, използвайте телефона си: Акаунт › Устройства.</string>
     <string name="settings_devices_passkey_added">Ключът за достъп на този телефон е добавен.</string>
     <string name="settings_devices_passkey_admins_only">Само собствениците и администраторите на акаунта могат да добавят ключ за достъп.</string>
     <string name="settings_devices_passkey_needs_approver">За да добавите ключ за достъп, използвайте устройство, което може да одобрява.</string>
@@ -3417,6 +3418,8 @@
     <string name="voice_call_no_plan">Гласовите разговори идват с план. Изберете план, за да говорите с вашите tafs.</string>
     <string name="voice_call_note_label">Бележка на гласа · не се изпраща на вашия taf</string>
     <string name="voice_call_only_output">Засега е налично само %1$s. Свържете слушалки или AirPods, за да ги изберете тук.</string>
+    <string name="voice_call_output_phone">Телефон</string>
+    <string name="voice_call_output_speaker">Високоговорител</string>
     <string name="voice_call_speaking">Говори…</string>
     <string name="voice_call_still_there">Още ли сте там?</string>
     <string name="voice_call_tap_to_go_on">Докоснете, за да продължите</string>

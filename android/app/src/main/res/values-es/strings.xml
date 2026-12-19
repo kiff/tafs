@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Ese código ya se usó. Muestra uno nuevo en tu ordenador.</string>
     <string name="settings_devices_pair_yes">Sí, vincularlo</string>
     <string name="settings_devices_passkey_add">Añadir una llave de acceso en este teléfono</string>
+    <string name="settings_devices_passkey_add_on_phone">Para añadir una llave de acceso, usa tu teléfono: Cuenta › Dispositivos.</string>
     <string name="settings_devices_passkey_added">La llave de acceso de este teléfono está añadida.</string>
     <string name="settings_devices_passkey_admins_only">Solo los propietarios y administradores de la cuenta pueden añadir una llave de acceso.</string>
     <string name="settings_devices_passkey_needs_approver">Para añadir una llave de acceso, usa un dispositivo que pueda aprobar.</string>
@@ -3417,6 +3418,8 @@
     <string name="voice_call_no_plan">Las llamadas de voz vienen con un plan. Elige uno para hablar con tus tafs.</string>
     <string name="voice_call_note_label">Nota de la voz · no se envía a tu taf</string>
     <string name="voice_call_only_output">%1$s es la única opción por ahora. Conecta auriculares o AirPods para elegirlos aquí.</string>
+    <string name="voice_call_output_phone">Teléfono</string>
+    <string name="voice_call_output_speaker">Altavoz</string>
     <string name="voice_call_speaking">Hablando…</string>
     <string name="voice_call_still_there">¿Sigues ahí?</string>
     <string name="voice_call_tap_to_go_on">Toca para seguir</string>

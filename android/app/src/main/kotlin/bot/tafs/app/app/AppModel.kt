@@ -9257,7 +9257,7 @@ class AppModel(
     // A connection to sign in again opens Connect apps, and that app's sign-in there when tafs cloud names its entry.
     if (open == BriefRoutes.CONNECT_APPS) {
       _state.update { it.copy(briefOpen = null) }
-      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null })
+      signInAgainOnConnectApps(decision.ref.entry, decision.ref.taf.ifBlank { null }, decision.ref.grant)
       return
     }
     // A taf's page isn't drawn over the brief: it opens on the tafs tab, as a door's alert does.
@@ -9274,21 +9274,25 @@ class AppModel(
    * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
    * tafs cloud names by its id ([tafCloudId]). It reads tafs cloud's list afresh for this tap (never one kept from earlier,
    * which may be stale), at most [SIGN_IN_AGAIN_WAIT_MS], and starts it only if that read lists the entry as one that needs
-   * signing in again, on the grant it has: never a new connection from a Sign in again (a row signed in again elsewhere isn't
-   * one). With no entry, or one the read doesn't hold that way,
+   * signing in again on the very [grant] tafs cloud names for that taf: never a new connection from a Sign in again (a row signed
+   * in again elsewhere isn't one), and never another taf's connection on the same app. With no entry, no grant named, or a
+   * read that doesn't hold it that way,
    * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
    * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
    */
-  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?) {
+  fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?, grant: String? = null) {
     open(AppRoute.AccountApps)
     connectAppsSignInJob?.cancel()
     val wanted = entry?.takeIf(String::isNotBlank) ?: return
+    // Only the signed-out connection tafs cloud names for this taf: with two tafs on one app, the app's row may carry the other
+    // taf's grant, so with no grant named nothing opens over Connect apps, and the person picks the row.
+    val named = grant?.takeIf(String::isNotBlank) ?: return
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
     connectAppsSignInJob = scope.launch {
       val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
         try {
-          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) }
+          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) && it.grant == named }
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
@@ -11632,7 +11636,7 @@ class AppModel(
   suspend fun sendHeldReply(tafId: String, reply: bot.tafs.app.kiff.HeldReply): Boolean {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
-    val words = reply.words?.takeIf { it.prompt.isNotBlank() } ?: return false
+    val words = reply.words?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it.prompt) } ?: return false
     // The fingerprint binds the text this phone drew: its own hash of it, which must be the one tafs cloud gave. If they differ,
     // what would go isn't what's shown, so nothing is asked or sent, and the reply is read again.
     val shown = bot.tafs.app.kiff.PlanqueClient.sha256Hex(reply.text.toByteArray(Charsets.UTF_8))
@@ -11713,7 +11717,7 @@ class AppModel(
     }
     val signature = if (action.signs) {
       // Only under tafs cloud's words for the prompt: the app has none of its own for an outside mail.
-      val prompt = action.prompt?.takeIf { it.isNotBlank() } ?: return false
+      val prompt = action.prompt?.takeIf(bot.tafs.app.kiff.KiffMapping::shows) ?: return false
       signDoor(tafId, "POST", cloud.caseActionPath(cloudId, view.id), body, prompt) ?: return false
     } else null
     val generation = accountGeneration
@@ -11767,7 +11771,7 @@ class AppModel(
   suspend fun answerUnanswered(tafId: String, writer: bot.tafs.app.kiff.Unanswered, text: String): Boolean {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
-    val words = writer.words?.takeIf { it.prompt.isNotBlank() } ?: return false
+    val words = writer.words?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it.prompt) } ?: return false
     if (text.isBlank()) return false
     val path = cloud.heldReplyPath(cloudId, writer.run)
     val body = cloud.ownReplyBody(text, bot.tafs.app.kiff.PlanqueClient.sha256Hex(text.toByteArray(Charsets.UTF_8)))
@@ -13742,7 +13746,8 @@ class AppModel(
      */
     fun noAppWords(c: SetupComponent): NoAppWords? {
       if (!isNoAppCard(c) || c.signs?.card != true || c.signs?.nothingToSign == true) return null
-      fun line(s: String?): String? = s?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotEmpty() }
+      // Words that show nothing once drawn (blank, or only characters that draw nothing) are none: no Approve under them.
+      fun line(s: String?): String? = s?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }
       return NoAppWords(line(c.title) ?: return null, line(c.text) ?: return null, line(c.draftVersion) ?: return null)
     }
 

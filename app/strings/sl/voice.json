@@ -38,6 +38,8 @@
   "voice.call.no_plan": "Glasovni klici so del naročnine. Izberite jo, da se boste lahko pogovarjali s svojimi tafi.",
   "voice.call.note_label": "Opomba glasu · ni poslana vašemu tafu",
   "voice.call.only_output": "Za zdaj je na voljo samo {output}. Povežite slušalke ali AirPods, da jih izberete tukaj.",
+  "voice.call.output_phone": "Telefon",
+  "voice.call.output_speaker": "Zvočnik",
   "voice.call.speaking": "Govori…",
   "voice.call.still_there": "Ste še tam?",
   "voice.call.tap_to_go_on": "Tapnite za nadaljevanje",

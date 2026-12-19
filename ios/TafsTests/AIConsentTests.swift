@@ -51,6 +51,11 @@ final class AIConsentTests: XCTestCase {
         XCTAssertFalse(TafsCloud.AIConsent(given: false, version: "1", words: .init(title: "T", lines: ["x"], allow: "Allow", notNow: " ", withdraw: "", given: "")).drawable,
                        "no Not now: no screen, as on Android")
         XCTAssertFalse(TafsCloud.AIConsent(given: false, version: "1", words: .init(title: "T", lines: [], allow: "Allow", notNow: "", withdraw: "", given: "")).drawable)
+        // Words that draw nothing are none: a title of only a zero-width space, or lines of only such characters.
+        XCTAssertFalse(TafsCloud.AIConsent(given: false, version: "1", words: .init(title: "\u{200B}", lines: ["x"], allow: "Allow", notNow: "Not now", withdraw: "", given: "")).drawable,
+                       "a title that draws nothing")
+        XCTAssertFalse(TafsCloud.AIConsent(given: false, version: "1", words: .init(title: "T", lines: ["\u{2060}\u{FEFF}"], allow: "Allow", notNow: "Not now", withdraw: "", given: "")).drawable,
+                       "lines that draw nothing")
     }
 
     /// After sign-in, a consent not given puts its screen up. Not now closes it, and a refresh

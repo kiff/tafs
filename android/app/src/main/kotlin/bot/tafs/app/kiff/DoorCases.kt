@@ -167,14 +167,15 @@ object DoorCases {
    * The buttons to draw: tafs cloud's, in its order, each this build can take and with a label. `edit` opens the app's editor and
    * `connect_app` Coach's add-app flow; the rest go to tafs cloud as they are.
    */
-  fun drawn(actions: List<CaseAction>): List<CaseAction> = actions.filter { it.id in KNOWN && it.label.isNotBlank() }
+  fun drawn(actions: List<CaseAction>): List<CaseAction> = actions.filter { it.id in KNOWN && KiffMapping.shows(it.label) }
 
   /**
    * The buttons one case draws: [drawn], less a signed action tafs cloud sent no prompt words for (nothing is signed under words of
    * the app's own), and less Edit when Send isn't drawn, since Edit only leads to Send.
    */
   fun drawn(view: CaseView): List<CaseAction> {
-    val shown = drawn(view.actions).filter { !it.signs || !it.prompt.isNullOrBlank() }
+    // Words that show nothing once drawn (blank, or only characters that draw nothing) are no words: nothing is signed under them.
+    val shown = drawn(view.actions).filter { !it.signs || it.prompt?.let(KiffMapping::shows) == true }
     return shown.filter { it.id != "edit" || shown.any { a -> a.id == "send" } }
   }
 

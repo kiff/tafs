@@ -16,8 +16,8 @@ describe("Coach's wording rules", () => {
     expect(COACH_WORDING).toEqual(contract);
     expect(setupDefinition("coach-x").wording).toEqual(contract);
     expect(setupDefinition("coach-x").show).toBe(true);
-    // A taf's own definition carries none: its cards aren't Coach's.
-    expect(definition("refunds-x", jobById("refunds")).wording).toBeUndefined();
+    // A taf's own definition carries its own (its note claims), never Coach's: its cards aren't Coach's.
+    expect(definition("refunds-x", jobById("refunds")).wording).not.toEqual(contract);
   });
 
   it("are within kiff/agents' limits, each pattern a whole RE2 expression with no capturing group but the next word's", () => {

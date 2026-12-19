@@ -2753,6 +2753,7 @@
     <string name="settings_devices_pair_used">รหัสนั้นถูกใช้ไปแล้ว แสดงรหัสใหม่บนคอมพิวเตอร์ของคุณ</string>
     <string name="settings_devices_pair_yes">ใช่ จับคู่</string>
     <string name="settings_devices_passkey_add">เพิ่มพาสคีย์บนโทรศัพท์เครื่องนี้</string>
+    <string name="settings_devices_passkey_add_on_phone">หากต้องการเพิ่มพาสคีย์ ให้ใช้โทรศัพท์ของคุณ: บัญชี › อุปกรณ์</string>
     <string name="settings_devices_passkey_added">เพิ่มพาสคีย์ของโทรศัพท์เครื่องนี้แล้ว</string>
     <string name="settings_devices_passkey_admins_only">เฉพาะเจ้าของและผู้ดูแลระบบของบัญชีเท่านั้นที่เพิ่มพาสคีย์ได้</string>
     <string name="settings_devices_passkey_needs_approver">หากต้องการเพิ่มพาสคีย์ ให้ใช้อุปกรณ์ที่อนุมัติได้</string>
@@ -3322,6 +3323,8 @@
     <string name="voice_call_no_plan">การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ</string>
     <string name="voice_call_note_label">บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ</string>
     <string name="voice_call_only_output">ตอนนี้มีเพียง %1$s เชื่อมต่อหูฟังหรือ AirPods เพื่อเลือกที่นี่</string>
+    <string name="voice_call_output_phone">โทรศัพท์</string>
+    <string name="voice_call_output_speaker">ลำโพง</string>
     <string name="voice_call_speaking">กำลังพูด…</string>
     <string name="voice_call_still_there">ยังอยู่ไหม</string>
     <string name="voice_call_tap_to_go_on">แตะเพื่อทำต่อ</string>

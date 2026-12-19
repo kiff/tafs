@@ -124,6 +124,9 @@ class ReceiptCheckTest {
       ""","step_words":[{"sequence":1,"code":"decision.held","words":"Angehalten: über 100 €"},{"sequence":2,"code":"x","words":"  "},{"sequence":"3","words":"no"}]}"""
     val steps = bot.tafs.app.kiff.ReceiptSteps.of(withWords.toByteArray())
     assertEquals(listOf("Angehalten: über 100 €", "settled"), steps.map { it.words })
+    // Row 15: words of only characters that draw nothing (U+200B, U+2060) read as none, as blank ones do: the signed message.
+    val invisible = signed.dropLast(1) + ""","step_words":[{"sequence":1,"words":"\u200B\u2060"}]}"""
+    assertEquals(listOf("held: over <€100> & more", "settled"), bot.tafs.app.kiff.ReceiptSteps.of(invisible.toByteArray()).map { it.words })
     assertEquals(listOf("held: over <€100> & more", "settled"), steps.map { it.message })
     // The words are outside what KIFF signed: the receipt still checks out as before.
     assertEquals(ReceiptCheck.Verified(testSigner), check(withWords))

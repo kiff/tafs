@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">That code was used already. Show a new one on your computer.</string>
     <string name="settings_devices_pair_yes">Yes, pair it</string>
     <string name="settings_devices_passkey_add">Add a passkey on this phone</string>
+    <string name="settings_devices_passkey_add_on_phone">To add a passkey, use your phone: Account › Devices.</string>
     <string name="settings_devices_passkey_added">This phone\'s passkey is added.</string>
     <string name="settings_devices_passkey_admins_only">Only the account\'s owners and admins can add a passkey.</string>
     <string name="settings_devices_passkey_needs_approver">To add a passkey, use a device that can approve.</string>
@@ -3417,6 +3418,8 @@
     <string name="voice_call_no_plan">Voice calls come with a plan. Choose one to talk to your tafs.</string>
     <string name="voice_call_note_label">The voice\'s note · not sent to your taf</string>
     <string name="voice_call_only_output">%1$s is the only one for now. Connect headphones or AirPods to choose them here.</string>
+    <string name="voice_call_output_phone">Phone</string>
+    <string name="voice_call_output_speaker">Speaker</string>
     <string name="voice_call_speaking">Speaking…</string>
     <string name="voice_call_still_there">Still there?</string>
     <string name="voice_call_tap_to_go_on">Tap to go on</string>

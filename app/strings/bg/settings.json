@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Този код вече е използван. Покажете нов на компютъра си.",
   "settings.devices.pair_yes": "Да, сдвояване",
   "settings.devices.passkey_add": "Добавяне на ключ за достъп на този телефон",
+  "settings.devices.passkey_add_on_phone": "За да добавите ключ за достъп, използвайте телефона си: Акаунт › Устройства.",
   "settings.devices.passkey_added": "Ключът за достъп на този телефон е добавен.",
   "settings.devices.passkey_admins_only": "Само собствениците и администраторите на акаунта могат да добавят ключ за достъп.",
   "settings.devices.passkey_needs_approver": "За да добавите ключ за достъп, използвайте устройство, което може да одобрява.",

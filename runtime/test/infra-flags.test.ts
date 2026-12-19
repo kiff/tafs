@@ -47,7 +47,7 @@ describe("infra/aws.sh", () => {
       }
     };
     walk(new URL("../src", import.meta.url).pathname);
-    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_API_DOORS", "TAFS_PHONE_TENANTS", "TAFS_CARD_LINES"]));
+    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_PHONE_TENANTS", "TAFS_CARD_LINES"]));
     for (const flag of joined) {
       expect(script, `${flag} has no check refusing "," and "=" in infra/aws.sh`).toMatch(new RegExp(`case "\\$\\{${flag}:-\\}" in\\n  \\*,\\*\\|\\*=\\*\\)`));
     }

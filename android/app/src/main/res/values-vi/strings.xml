@@ -2753,6 +2753,7 @@
     <string name="settings_devices_pair_used">Mã đó đã được dùng. Hãy hiện mã mới trên máy tính của bạn.</string>
     <string name="settings_devices_pair_yes">Có, ghép đôi</string>
     <string name="settings_devices_passkey_add">Thêm khóa truy cập trên điện thoại này</string>
+    <string name="settings_devices_passkey_add_on_phone">Để thêm khóa truy cập, hãy dùng điện thoại của bạn: Tài khoản › Thiết bị.</string>
     <string name="settings_devices_passkey_added">Khóa truy cập của điện thoại này đã được thêm.</string>
     <string name="settings_devices_passkey_admins_only">Chỉ chủ sở hữu và quản trị viên của tài khoản mới thêm được khóa truy cập.</string>
     <string name="settings_devices_passkey_needs_approver">Để thêm khóa truy cập, hãy dùng một thiết bị có thể phê duyệt.</string>
@@ -3322,6 +3323,8 @@
     <string name="voice_call_no_plan">Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn.</string>
     <string name="voice_call_note_label">Ghi chú của giọng nói · không gửi đến taf của bạn</string>
     <string name="voice_call_only_output">Hiện chỉ có %1$s. Hãy kết nối tai nghe hoặc AirPods để chọn chúng ở đây.</string>
+    <string name="voice_call_output_phone">Điện thoại</string>
+    <string name="voice_call_output_speaker">Loa</string>
     <string name="voice_call_speaking">Đang nói…</string>
     <string name="voice_call_still_there">Bạn vẫn ở đó chứ?</string>
     <string name="voice_call_tap_to_go_on">Nhấn để tiếp tục</string>

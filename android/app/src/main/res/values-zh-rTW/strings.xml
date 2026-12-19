@@ -2753,6 +2753,7 @@
     <string name="settings_devices_pair_used">該代碼已被使用。請在您的電腦上顯示新的代碼。</string>
     <string name="settings_devices_pair_yes">是，配對</string>
     <string name="settings_devices_passkey_add">在這部手機上新增密碼金鑰</string>
+    <string name="settings_devices_passkey_add_on_phone">若要新增密碼金鑰，請使用您的手機：帳號 › 裝置。</string>
     <string name="settings_devices_passkey_added">這部手機的密碼金鑰已新增。</string>
     <string name="settings_devices_passkey_admins_only">只有帳號擁有者和管理員可以新增密碼金鑰。</string>
     <string name="settings_devices_passkey_needs_approver">若要新增密碼金鑰，請使用可以核准的裝置。</string>
@@ -3322,6 +3323,8 @@
     <string name="voice_call_no_plan">語音通話包含在方案中。選擇方案即可和您的 taf 說話。</string>
     <string name="voice_call_note_label">語音寫下的備註 · 不會傳送給您的 taf</string>
     <string name="voice_call_only_output">目前只有 %1$s。連接耳機或 AirPods 後即可在這裡選擇。</string>
+    <string name="voice_call_output_phone">手機</string>
+    <string name="voice_call_output_speaker">喇叭</string>
     <string name="voice_call_speaking">正在說話…</string>
     <string name="voice_call_still_there">還在嗎？</string>
     <string name="voice_call_tap_to_go_on">輕觸以繼續</string>

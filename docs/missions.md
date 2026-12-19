@@ -87,7 +87,7 @@ Later at `POST /v1/brief/decisions/{id}/later` ([api.md](api.md)).
 - **Alerts**: each carries `brief_kind` (`brief` or `urgent`; not `kind`, which FCM's data uses already). On Android
   each kind has its own channel (tafs#1200): a held call stays on Needs you's, an urgent one without a hold goes on
   Urgent, and the brief's on Briefs. At each brief's time, the phones of the people who may answer get "Your 08:00 brief is ready."
-  in their own language, and nothing of what's in it. It's off until `TAFS_BRIEF_PUSH=on`, as the apps' brief tab ships.
+  in their own language, and nothing of what's in it.
   - The zone is the one the account's **last** brief read was in, kept for this: on an account whose people sit in two
     zones, the push follows whoever read last, as the brief itself does. KIFF's account zone, once the sweep can read
     it, settles that.
