@@ -68,7 +68,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -12938,7 +12938,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   ]);
   // planque's list of the account's connections, read once: a taf whose app needs signing in again says so (signedOutApp),
   // a check that couldn't read names the app it reads (only when one did), and Needs you's steps and reconnects use it.
-  const accountConns = deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]) : [];
+  // Read with their grant ids for Needs you's reconnect rows alone (signInConnections); every other reader here gets them
+  // without (AccountConnection never carries one).
+  const withGrants = deps.planqueBase ? await signInConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as SignInConnection[]) : [];
+  const accountConns: AccountConnection[] = withGrants.map(({ grant: _grant, ...c }) => c);
   const checkConns = fired.some((f) => f?.some((x) => x.outcome === "failed_check")) ? accountConns : [];
   const views = await Promise.all(tafs.map((t, i) => view(t, me, deps, undefined, { runs: recent[i] }, langOf(event))));
   // Each taf's open trial, its own entry in the app's menu (kiff/tafs#173). One that can't
@@ -13090,7 +13093,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
   // An app connection a taf this person manages uses that needs signing in again (reconnects.ts), as the brief raises it:
   // only to an app that says it draws the row (?can=reconnect), so a build that doesn't never counts a row it can't show.
-  const reconnects = reconnecting ? reconnectsOf(conns, tafs.filter(managed), langOf(event)) : [];
+  const reconnects = reconnecting ? reconnectsOf(withGrants, tafs.filter(managed), langOf(event)) : [];
   // A phone line Coach proposed for a taf this person manages, while it waits (doors/phone-card.ts): its doors step is the
   // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account,
   // and only to an app that says it draws them (?can=phone_line): one that doesn't would count a line it shows no row for.
@@ -13364,7 +13367,8 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
     Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t))),
     deps.coach ? readLabels(deps.coach, me.tenantID).catch(() => undefined) : undefined,
     deps.coach ? deps.coach.get(briefLaterKey(me.tenantID, me.subject)).catch(() => undefined) : undefined,
-    deps.planqueBase ? accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [],
+    // With their grant ids, so a connection decision names this taf's own signed-out grant (signInConnections).
+    deps.planqueBase ? signInConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as SignInConnection[]) : [],
   ]);
   const known = new Set(labelSet?.labels.map((l) => l.id) ?? []);
   const tafOf = (t: Taf) => ({ id: t.id, name: t.name, labels: (t.labels ?? []).filter((id) => known.has(id)) });
@@ -13384,7 +13388,9 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
     ...[...conns.reduce((seen, c) => {
       const t = byAgent.get(c.agent);
       const d = t ? connectionDecision(c, tafOf(t), dw) : undefined;
-      if (d && (!seen.has(d.id) || (!seen.get(d.id)!.ref.entry && d.ref.entry))) seen.set(d.id, d);
+      // The one naming its sign-in's entry, then the one naming its signed-out grant.
+      const better = (a: BriefDecisionIn, b: BriefDecisionIn) => (!a.ref.entry && b.ref.entry) || (!!a.ref.entry === !!b.ref.entry && !a.ref.grant && !!b.ref.grant);
+      if (d && (!seen.has(d.id) || better(seen.get(d.id)!, d))) seen.set(d.id, d);
       return seen;
     }, new Map<string, BriefDecisionIn>()).values()],
     // A scheduled check that couldn't read at its last firings in a row (health.ts check_failing, counted across a version
