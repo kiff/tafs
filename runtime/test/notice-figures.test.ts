@@ -52,6 +52,11 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(notice(undefined, "Keeps each morning's summary as an item, up to 501 a day."), READS, items)).toMatchObject({ figure: "501" });
     // As a count only: €500 is money, which no item Card holds.
     expect(figureLineOffOf(notice(undefined, "Refunds past €500 a day are refused."), READS, items)).toMatchObject({ figure: "500" });
+    // Only on a line about them: one naming another tool is held to its rules alone, one naming an item tool takes them.
+    const scoped = { ...items, tools: ["tafs_create_item", "tafs_update_item", "tafs_list_items", "tafs_read_item"] };
+    expect(figureLineOffOf(notice([{ text: "Replies: at most 500 a day.", tools: ["send_reply"], kept: "card" }]), REFUNDS, scoped)).toMatchObject({ tool: "send_reply", figure: "500" });
+    expect(figureLineOffOf(notice([{ text: "Keeps its results as items, up to 500 a day.", tools: ["tafs_create_item"], kept: "card" }]), REFUNDS, scoped)).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Keeps its results as items, up to 500 a day."), REFUNDS, scoped)).toBeUndefined();
   });
 
   // When a taf runs is a clock time, never a figure: "at 07:00" was read as 07, and every setup whose rules said a time
@@ -59,13 +64,19 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
   it("reads a clock time as no figure, in any language, and every other number as before", () => {
     const READS: AgreedRule[] = [{ tool: "search_mail", over: "refuse" }];
     for (const text of ["Finds new inbox emails each weekday at 07:00: KIFF adds it.", "Runs at 8:00.", "Every day at 08:00 and 17:30:15.",
-      "Chaque jour à 7:30.", "毎日 19：00 に実行します。", "Runs 07:00-09:00 on weekdays.", "Runs at 00:00 and 23:59."]) {
+      "Chaque jour à 7:30.", "毎日 19：00 に実行します。", "Runs 07:00-09:00 on weekdays.", "Runs at 00:00 and 23:59.",
+      "Chaque jour à 7h30.", "Du lundi au vendredi à 07h00."]) {
       expect(figureLineOffOf(notice(undefined, text), READS), text).toBeUndefined();
     }
     // Not a time: a figure as before (a bare hour, a ratio past a clock's, minutes past 59, a number around a time).
     expect(figureLineOffOf(notice(undefined, "Runs at 7, at most 30 a day."), READS)).toMatchObject({ figure: "7" });
     expect(figureLineOffOf(notice(undefined, "A split of 25:75."), READS)).toMatchObject({ figure: "25" });
     expect(figureLineOffOf(notice(undefined, "Runs at 7:61."), READS)).toMatchObject({ figure: expect.stringMatching(/^(7|61)$/) });
+    // A dotted time is money's own shape ("€7.30"), so it stays a figure: Coach writes times as HH:MM. And "7h" alone, or
+    // past a clock's minutes, isn't a time here.
+    expect(figureLineOffOf(notice(undefined, "Runs at 7.30."), READS)).toMatchObject({ figure: "7.30" });
+    expect(figureLineOffOf(notice(undefined, "Up to €7.30 a day."), READS)).toMatchObject({ figure: "7.30" });
+    expect(figureLineOffOf(notice(undefined, "Runs at 7h75."), READS)).toBeDefined();
     // A time beside a figure its rule carries, and money after a time, are read as before.
     expect(figureLineOffOf(notice(undefined, "At 07:00, refunds past €30 each are refused."), REFUNDS)).toMatchObject({ figure: "30" });
     expect(figureLineOffOf(notice(undefined, "At 07:00, refunds past €200 a day are refused."), REFUNDS)).toBeUndefined();

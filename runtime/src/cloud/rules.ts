@@ -196,11 +196,12 @@ function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
 export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number; address?: { field: string; value: string } }
 
 /**
- * A clock time as a rules notice writes when a taf runs: hours 0-23, a colon (or the full-width one), minutes, and
- * seconds if given; not inside a longer number (punctuation after it, "at 07:00: …", is no digit). A shape, never words, so it
- * reads alike in every language.
+ * A clock time as a rules notice writes when a taf runs: hours 0-23, then a colon (or the full-width one), minutes and
+ * seconds if given, or an "h" and minutes ("7h30", as French writes it: no currency writes an h); not inside a longer
+ * number (punctuation after it, "at 07:00: …", is no digit). A shape, never words, so it reads alike in every language.
+ * A dotted time ("7.30") is money's own shape, so it stays a figure: Coach writes times as HH:MM (draft-the-card).
  */
-const CLOCK_TIME = /(?<!\d|\d[.,:：])(?:[01]?\d|2[0-3])[:：][0-5]\d(?:[:：][0-5]\d)?(?!\d|[.,:：]\d)/g;
+const CLOCK_TIME = /(?<!\d|\d[.,:：])(?:[01]?\d|2[0-3])(?:[:：][0-5]\d(?:[:：][0-5]\d)?|h[0-5]\d)(?!\d|[.,:：]\d)/g;
 
 /** Each number the text writes, with every value its separators allow (as numbersIn reads them), and whether it's money. */
 function numbersWritten(written: string): Array<{ values: number[]; money: MoneyMark; written: string }> {
@@ -296,18 +297,16 @@ export interface FigureLineOff { text: string; tool?: string; figure: string }
  * amount's limit or its hundredth, a count by a count's, never one by the other; a figure that may be either is held only
  * where a rule carries it both ways. A window's number is the window in a line stating its rule's figure; a digit inside
  * a name is never a figure. A notice with a pay delivering to an address is payLineOffOf's alone, as it cuts the address.
- * `held.counts` are counts a draft's own Cards hold beside the rules (its item Cards'), read as KIFF's count is.
+ * `extra.counts` are counts a draft's own Cards hold beside the rules (its item Cards'), read as KIFF's count is, on a
+ * line naming no tool or one of `extra.tools` (theirs).
  */
-export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[], held: { counts?: readonly number[] } = {}): FigureLineOff | undefined {
+export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[], extra: { counts?: readonly number[]; tools?: readonly string[] } = {}): FigureLineOff | undefined {
   if (rules.some((r) => isCheckoutPay({ tool: r.tool }) && r.deliver_to)) return undefined;
   const units = (list: readonly AgreedRule[]) => {
     const limits = list.flatMap((r) => r.limits ?? []);
     const amount = (l: AgreedLimit) => l.quantity.startsWith("sum(");
     const plain = new Set(limits.filter((l) => !amount(l)).map((l) => l.limit));
     plain.add(KIFF_COUNT_A_DAY);
-    // Counts a Card of tafs cloud's own holds in this draft (its item Cards' daily counts, approval.ts): figures the
-    // notice may say as tafs cloud's, never the owner's, and held only where the draft carries those Cards.
-    for (const n of held.counts ?? []) plain.add(n);
     return { money: new Set(limits.filter(amount).flatMap((l) => [l.limit, l.limit / 100])), plain };
   };
   const lines: Array<Record<string, unknown>> = (Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }]).map((l) => (l ?? {}) as Record<string, unknown>);
@@ -318,6 +317,11 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     if (tools.some((t) => isCheckoutPay({ tool: t }))) continue;
     const named = tools.length ? rules.filter((r) => tools.includes(fold(r.tool))) : rules;
     const held = units(named);
+    // Counts a Card of tafs cloud's own holds in this draft (its item Cards' daily counts, approval.ts): figures the
+    // notice may say as tafs cloud's, never the owner's, held only where the draft carries those Cards, and only on a
+    // line about them: one naming no tool (a notice's words read whole), or one naming one of their tools. A line naming
+    // another tool is held to that tool's rules alone, so "at most 500 replies a day" is still refused.
+    if (!tools.length || tools.some((t) => (extra.tools ?? []).map(fold).includes(t))) for (const n of extra.counts ?? []) held.plain.add(n);
     const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
     // A digit inside a name with an underscore (a tool's, a window's: refund_charge_x7, rolling_1h) is part of the name,
     // never a figure. A currency code against its figure ("EUR30") is no such name: it's read, as "€30" is.
