@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "Praegu ei saa kasutada: {either}. Proovi hetke pärast uuesti.",
   "approval.cancelled": "Katkestatud. Midagi ei muutunud.",
   "approval.cancelled_nothing_approved_request_kept": "Katkestatud, seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.",
-  "approval.cant_approve.none_enrolled": "Kinnitamiseks on selles telefonis vaja sõrmejälge.",
+  "approval.cant_approve.none_enrolled": "Kinnitamiseks on selles telefonis vaja sõrmejälge või näoga avamist, mida rakendused saavad kasutada.",
   "approval.cant_approve.temporarily_unavailable": "Sõrmejäljeandurit ei saa praegu kasutada. Proovi hetke pärast uuesti.",
   "approval.cant_approve.unsupported": "See telefon ei saa kinnitada. Kinnita mõnest teisest toetatud seadmest.",
   "approval.card_words_missing": "KIFFi sõnad selle Cardi kohta puuduvad, seega ei saa seda kinnitada. Midagi ei kinnitatud.",

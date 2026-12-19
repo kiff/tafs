@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} teď nelze použít. Zkuste to za chvíli.",
   "approval.cancelled": "Zrušeno. Nic se nezměnilo.",
   "approval.cancelled_nothing_approved_request_kept": "Zrušeno, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.",
-  "approval.cant_approve.none_enrolled": "Schválení potřebuje v tomto telefonu otisk prstu.",
+  "approval.cant_approve.none_enrolled": "Schválení potřebuje v tomto telefonu otisk prstu, nebo odemknutí obličejem, které mohou používat aplikace.",
   "approval.cant_approve.temporarily_unavailable": "Čtečku otisků teď nelze použít. Zkuste to za chvíli.",
   "approval.cant_approve.unsupported": "Tento telefon nemůže schvalovat. Schvalte z jiného podporovaného zařízení.",
   "approval.card_words_missing": "Slova KIFF k této Card chybí, takže ji nelze schválit. Nic se neschválilo.",

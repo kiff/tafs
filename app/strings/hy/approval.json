@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either}-ը հիմա հնարավոր չէ օգտագործել։ Փորձեք մի պահ անց։",
   "approval.cancelled": "Չեղարկվեց։ Ոչինչ չփոխվեց։",
   "approval.cancelled_nothing_approved_request_kept": "Չեղարկվեց, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։",
-  "approval.cant_approve.none_enrolled": "Հաստատման համար այս հեռախոսում մատնահետք է պետք։",
+  "approval.cant_approve.none_enrolled": "Հաստատման համար այս հեռախոսում մատնահետք է պետք կամ դեմքով ապակողպում, որը հավելվածները կարող են օգտագործել։",
   "approval.cant_approve.temporarily_unavailable": "Մատնահետքի սենսորը հիմա հնարավոր չէ օգտագործել։ Փորձեք մի պահ անց։",
   "approval.cant_approve.unsupported": "Այս հեռախոսը չի կարող հաստատել։ Հաստատեք մեկ այլ աջակցվող սարքից։",
   "approval.card_words_missing": "KIFF-ի բառերը այս Card-ի համար բացակայում են, ուստի այն չի կարող հաստատվել։ Ոչինչ չհաստատվեց։",

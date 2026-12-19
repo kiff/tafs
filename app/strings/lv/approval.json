@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.",
   "approval.cancelled": "Atcelts. Nekas netika mainīts.",
   "approval.cancelled_nothing_approved_request_kept": "Atcelts, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.",
-  "approval.cant_approve.none_enrolled": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu.",
+  "approval.cant_approve.none_enrolled": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu vai sejas atbloķēšanu, ko var izmantot lietotnes.",
   "approval.cant_approve.temporarily_unavailable": "Pirkstu nospiedumu sensoru pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.",
   "approval.cant_approve.unsupported": "Šis tālrunis nevar apstiprināt. Apstiprini citā atbalstītā ierīcē.",
   "approval.card_words_missing": "Trūkst KIFF formulējuma šai Card, tāpēc to nevar apstiprināt. Nekas netika apstiprināts.",

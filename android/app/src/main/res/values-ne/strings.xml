@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">%1$s अहिले प्रयोग गर्न सकिँदैन। केही बेरमा फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_cancelled">रद्द गरियो। केही परिवर्तन भएन।</string>
     <string name="approval_cancelled_nothing_approved_request_kept">रद्द गरियो, त्यसैले केही स्वीकृत भएन। अनुरोध राखिएको छ: तयार हुँदा फेरि स्वीकृत गर्नुहोस्।</string>
-    <string name="approval_cant_approve_none_enrolled">स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट चाहिन्छ।</string>
+    <string name="approval_cant_approve_none_enrolled">स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट, वा एपहरूले प्रयोग गर्न सक्ने अनुहारले अनलक चाहिन्छ।</string>
     <string name="approval_cant_approve_temporarily_unavailable">फिंगरप्रिन्ट सेन्सर अहिले प्रयोग गर्न सकिँदैन। केही बेरमा फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_cant_approve_unsupported">यो फोनले स्वीकृत गर्न सक्दैन। अर्को समर्थित उपकरणबाट स्वीकृत गर्नुहोस्।</string>
     <string name="approval_card_words_missing">यो Card का लागि KIFF का शब्द छैनन्, त्यसैले यसलाई स्वीकृत गर्न सकिँदैन। केही स्वीकृत भएन।</string>

@@ -103,7 +103,7 @@
     <string name="approval_can_not_used_right_try">Hiện không dùng được %1$s. Hãy thử lại sau giây lát.</string>
     <string name="approval_cancelled">Đã hủy. Không có gì thay đổi.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Đã hủy nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
-    <string name="approval_cant_approve_none_enrolled">Phê duyệt cần có vân tay trên điện thoại này.</string>
+    <string name="approval_cant_approve_none_enrolled">Phê duyệt cần có vân tay trên điện thoại này, hoặc mở khóa bằng khuôn mặt mà ứng dụng có thể dùng.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Hiện không dùng được cảm biến vân tay. Hãy thử lại sau giây lát.</string>
     <string name="approval_cant_approve_unsupported">Điện thoại này không thể phê duyệt. Hãy phê duyệt từ một thiết bị được hỗ trợ khác.</string>
     <string name="approval_card_words_missing">Thiếu lời của KIFF cho Card này, nên không thể phê duyệt. Chưa phê duyệt gì.</string>

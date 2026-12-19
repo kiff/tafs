@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">%1$s non può essere usato in questo momento. Riprova tra un attimo.</string>
     <string name="approval_cancelled">Annullato. Non è cambiato nulla.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Annullato, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
-    <string name="approval_cant_approve_none_enrolled">Per approvare serve un\'impronta su questo telefono.</string>
+    <string name="approval_cant_approve_none_enrolled">Per approvare serve un\'impronta su questo telefono, o uno sblocco con il volto che le app possono usare.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Il sensore di impronte non può essere usato ora. Riprova tra un attimo.</string>
     <string name="approval_cant_approve_unsupported">Questo telefono non può approvare. Approva da un altro dispositivo supportato.</string>
     <string name="approval_card_words_missing">Mancano le parole di KIFF per questa Card, quindi non può essere approvata. Non è stato approvato nulla.</string>

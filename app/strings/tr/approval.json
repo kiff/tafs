@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "Şu anda kullanılamıyor: {either}. Biraz sonra tekrar deneyin.",
   "approval.cancelled": "İptal edildi. Hiçbir şey değişmedi.",
   "approval.cancelled_nothing_approved_request_kept": "İptal edildi, bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.",
-  "approval.cant_approve.none_enrolled": "Onaylamak için bu telefonda bir parmak izi gerekir.",
+  "approval.cant_approve.none_enrolled": "Onaylamak için bu telefonda bir parmak izi veya uygulamaların kullanabildiği yüz tanıma gerekir.",
   "approval.cant_approve.temporarily_unavailable": "Parmak izi sensörü şu anda kullanılamıyor. Biraz sonra tekrar deneyin.",
   "approval.cant_approve.unsupported": "Bu telefon onay veremez. Desteklenen başka bir cihazdan onaylayın.",
   "approval.card_words_missing": "Bu Card için KIFF'in sözleri eksik, bu yüzden onaylanamaz. Hiçbir şey onaylanmadı.",

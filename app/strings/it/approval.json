@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} non può essere usato in questo momento. Riprova tra un attimo.",
   "approval.cancelled": "Annullato. Non è cambiato nulla.",
   "approval.cancelled_nothing_approved_request_kept": "Annullato, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.",
-  "approval.cant_approve.none_enrolled": "Per approvare serve un'impronta su questo telefono.",
+  "approval.cant_approve.none_enrolled": "Per approvare serve un'impronta su questo telefono, o uno sblocco con il volto che le app possono usare.",
   "approval.cant_approve.temporarily_unavailable": "Il sensore di impronte non può essere usato ora. Riprova tra un attimo.",
   "approval.cant_approve.unsupported": "Questo telefono non può approvare. Approva da un altro dispositivo supportato.",
   "approval.card_words_missing": "Mancano le parole di KIFF per questa Card, quindi non può essere approvata. Non è stato approvato nulla.",

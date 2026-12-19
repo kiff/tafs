@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">Não é possível usar %1$s neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cancelled">Cancelado. Nada mudou.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
-    <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone.</string>
+    <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Não é possível usar o sensor de impressões digitais neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cant_approve_unsupported">Este telefone não pode aprovar. Aprove a partir de outro dispositivo compatível.</string>
     <string name="approval_card_words_missing">Faltam as palavras do KIFF para este Card, por isso não pode ser aprovado. Nada foi aprovado.</string>

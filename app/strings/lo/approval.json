@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "ດຽວນີ້ໃຊ້ {either} ບໍ່ໄດ້. ລອງໃໝ່ໃນອີກຄູ່.",
   "approval.cancelled": "ຍົກເລີກແລ້ວ. ບໍ່ມີຫຍັງປ່ຽນ.",
   "approval.cancelled_nothing_approved_request_kept": "ຍົກເລີກແລ້ວ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.",
-  "approval.cant_approve.none_enrolled": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້.",
+  "approval.cant_approve.none_enrolled": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້ ຫຼື ການປົດລັອກດ້ວຍໃບໜ້າທີ່ແອັບໃຊ້ໄດ້.",
   "approval.cant_approve.temporarily_unavailable": "ດຽວນີ້ໃຊ້ເຊັນເຊີລາຍນິ້ວມືບໍ່ໄດ້. ລອງໃໝ່ໃນອີກຄູ່.",
   "approval.cant_approve.unsupported": "ໂທລະສັບນີ້ອະນຸມັດບໍ່ໄດ້. ອະນຸມັດຈາກອຸປະກອນອື່ນທີ່ຮອງຮັບ.",
   "approval.card_words_missing": "ບໍ່ມີຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.",

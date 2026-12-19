@@ -346,7 +346,8 @@ needed, never only at a prompt that fails.
 - **The states,** each in one line where the approval would be (`ApprovalReadiness`,
   `ApprovalWords.cantApprove` on Android):
   - set up: approvals work, and nothing stands in the button's place;
-  - none enrolled: "Approving needs a fingerprint on this phone.", with **Open settings**, which
+  - none enrolled: "Approving needs a fingerprint on this phone, or a face unlock that apps can use." (a face unlock
+    the phone counts as weak can't approve, so the line never says any face will do), with **Open settings**, which
     on Android opens the phone's own screen to add one (`ACTION_BIOMETRIC_ENROLL`, asking for a
     strong biometric; its security settings where that screen isn't there), and **Check again**;
   - temporarily unavailable (the sensor locked after tries, busy, an update pending): try again

@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">%1$s не може да се използва в момента. Опитайте отново след малко.</string>
     <string name="approval_cancelled">Отменено. Нищо не се промени.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Отменено, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
-    <string name="approval_cant_approve_none_enrolled">Одобрението изисква пръстов отпечатък на този телефон.</string>
+    <string name="approval_cant_approve_none_enrolled">Одобрението изисква пръстов отпечатък на този телефон или отключване с лице, което приложенията могат да използват.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Сензорът за пръстови отпечатъци не може да се използва в момента. Опитайте отново след малко.</string>
     <string name="approval_cant_approve_unsupported">Този телефон не може да одобрява. Одобрявайте от друго поддържано устройство.</string>
     <string name="approval_card_words_missing">Текстът на KIFF за тази Card липсва, затова тя не може да бъде одобрена. Нищо не беше одобрено.</string>

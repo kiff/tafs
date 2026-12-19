@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} kann gerade nicht verwendet werden. Versuch es gleich noch einmal.",
   "approval.cancelled": "Abgebrochen. Nichts wurde geändert.",
   "approval.cancelled_nothing_approved_request_kept": "Abgebrochen, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.",
-  "approval.cant_approve.none_enrolled": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck.",
+  "approval.cant_approve.none_enrolled": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck oder eine Entsperrung per Gesicht, die Apps nutzen können.",
   "approval.cant_approve.temporarily_unavailable": "Der Fingerabdrucksensor kann gerade nicht verwendet werden. Versuch es gleich noch einmal.",
   "approval.cant_approve.unsupported": "Dieses Telefon kann nicht genehmigen. Genehmige auf einem anderen unterstützten Gerät.",
   "approval.card_words_missing": "KIFFs Worte zu dieser Card fehlen, deshalb kann sie nicht genehmigt werden. Es wurde nichts genehmigt.",

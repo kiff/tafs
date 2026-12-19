@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">%1$s no es pot utilitzar ara mateix. Torna-ho a provar d\'aquí a una estona.</string>
     <string name="approval_cancelled">Cancel·lat. No ha canviat res.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Cancel·lat, així que no s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
-    <string name="approval_cant_approve_none_enrolled">Aprovar necessita una empremta en aquest telèfon.</string>
+    <string name="approval_cant_approve_none_enrolled">Aprovar necessita una empremta en aquest telèfon, o un desbloqueig facial que les aplicacions puguin fer servir.</string>
     <string name="approval_cant_approve_temporarily_unavailable">El sensor d\'empremtes no es pot utilitzar ara mateix. Torna-ho a provar d\'aquí a una estona.</string>
     <string name="approval_cant_approve_unsupported">Aquest telèfon no pot aprovar. Aprova des d\'un altre dispositiu compatible.</string>
     <string name="approval_card_words_missing">Falten les paraules de KIFF per a aquest Card, així que no es pot aprovar. No s\'ha aprovat res.</string>

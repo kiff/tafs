@@ -103,7 +103,7 @@
     <string name="approval_can_not_used_right_try">%1$s tidak dapat digunakan saat ini. Coba lagi sebentar lagi.</string>
     <string name="approval_cancelled">Dibatalkan. Tidak ada yang berubah.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Dibatalkan, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
-    <string name="approval_cant_approve_none_enrolled">Persetujuan memerlukan sidik jari di ponsel ini.</string>
+    <string name="approval_cant_approve_none_enrolled">Persetujuan memerlukan sidik jari di ponsel ini, atau buka kunci dengan wajah yang bisa dipakai aplikasi.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sensor sidik jari tidak dapat digunakan saat ini. Coba lagi sebentar lagi.</string>
     <string name="approval_cant_approve_unsupported">Ponsel ini tidak dapat menyetujui. Setujui dari perangkat lain yang didukung.</string>
     <string name="approval_card_words_missing">Kata-kata KIFF untuk Card ini tidak ada, jadi Card ini tidak dapat disetujui. Tidak ada yang disetujui.</string>

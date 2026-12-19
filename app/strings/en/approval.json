@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} can't be used right now. Try again in a moment.",
   "approval.cancelled": "Cancelled. Nothing changed.",
   "approval.cancelled_nothing_approved_request_kept": "Cancelled, so nothing was approved. The request is kept: approve again when you're ready.",
-  "approval.cant_approve.none_enrolled": "Approving needs a fingerprint on this phone.",
+  "approval.cant_approve.none_enrolled": "Approving needs a fingerprint on this phone, or a face unlock that apps can use.",
   "approval.cant_approve.temporarily_unavailable": "The fingerprint sensor can't be used just now. Try again in a moment.",
   "approval.cant_approve.unsupported": "This phone can't approve. Approve from another supported device.",
   "approval.card_words_missing": "KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.",

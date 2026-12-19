@@ -105,7 +105,7 @@
     <string name="approval_can_not_used_right_try">%1$s pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.</string>
     <string name="approval_cancelled">Atcelts. Nekas netika mainīts.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Atcelts, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
-    <string name="approval_cant_approve_none_enrolled">Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu.</string>
+    <string name="approval_cant_approve_none_enrolled">Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu vai sejas atbloķēšanu, ko var izmantot lietotnes.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Pirkstu nospiedumu sensoru pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.</string>
     <string name="approval_cant_approve_unsupported">Šis tālrunis nevar apstiprināt. Apstiprini citā atbalstītā ierīcē.</string>
     <string name="approval_card_words_missing">Trūkst KIFF formulējuma šai Card, tāpēc to nevar apstiprināt. Nekas netika apstiprināts.</string>

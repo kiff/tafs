@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} trenutno ni mogoče uporabiti. Poskusite čez trenutek.",
   "approval.cancelled": "Preklicano. Nič se ni spremenilo.",
   "approval.cancelled_nothing_approved_request_kept": "Preklicano, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.",
-  "approval.cant_approve.none_enrolled": "Odobritev potrebuje prstni odtis v tem telefonu.",
+  "approval.cant_approve.none_enrolled": "Odobritev potrebuje prstni odtis v tem telefonu ali odklepanje z obrazom, ki ga lahko uporabljajo aplikacije.",
   "approval.cant_approve.temporarily_unavailable": "Bralnika prstnih odtisov trenutno ni mogoče uporabiti. Poskusite čez trenutek.",
   "approval.cant_approve.unsupported": "Ta telefon ne more odobravati. Odobrite z druge podprte naprave.",
   "approval.card_words_missing": "Besede KIFF za to Card manjkajo, zato je ni mogoče odobriti. Nič ni bilo odobreno.",

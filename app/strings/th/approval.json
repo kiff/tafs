@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "ตอนนี้ใช้ {either} ไม่ได้ ลองอีกครั้งในอีกสักครู่",
   "approval.cancelled": "ยกเลิกแล้ว ไม่มีอะไรเปลี่ยนแปลง",
   "approval.cancelled_nothing_approved_request_kept": "ยกเลิกแล้ว จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม",
-  "approval.cant_approve.none_enrolled": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้",
+  "approval.cant_approve.none_enrolled": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้ หรือการปลดล็อกด้วยใบหน้าที่แอปใช้ได้",
   "approval.cant_approve.temporarily_unavailable": "ตอนนี้ใช้เซนเซอร์ลายนิ้วมือไม่ได้ ลองอีกครั้งในอีกสักครู่",
   "approval.cant_approve.unsupported": "โทรศัพท์เครื่องนี้อนุมัติไม่ได้ ให้อนุมัติจากอุปกรณ์อื่นที่รองรับ",
   "approval.card_words_missing": "ไม่มีถ้อยคำของ KIFF สำหรับ Card นี้ จึงอนุมัติไม่ได้ ยังไม่ได้อนุมัติอะไร",

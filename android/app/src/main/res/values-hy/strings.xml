@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">%1$s-ը հիմա հնարավոր չէ օգտագործել։ Փորձեք մի պահ անց։</string>
     <string name="approval_cancelled">Չեղարկվեց։ Ոչինչ չփոխվեց։</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Չեղարկվեց, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
-    <string name="approval_cant_approve_none_enrolled">Հաստատման համար այս հեռախոսում մատնահետք է պետք։</string>
+    <string name="approval_cant_approve_none_enrolled">Հաստատման համար այս հեռախոսում մատնահետք է պետք կամ դեմքով ապակողպում, որը հավելվածները կարող են օգտագործել։</string>
     <string name="approval_cant_approve_temporarily_unavailable">Մատնահետքի սենսորը հիմա հնարավոր չէ օգտագործել։ Փորձեք մի պահ անց։</string>
     <string name="approval_cant_approve_unsupported">Այս հեռախոսը չի կարող հաստատել։ Հաստատեք մեկ այլ աջակցվող սարքից։</string>
     <string name="approval_card_words_missing">KIFF-ի բառերը այս Card-ի համար բացակայում են, ուստի այն չի կարող հաստատվել։ Ոչինչ չհաստատվեց։</string>

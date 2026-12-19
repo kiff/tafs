@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "Hiện không dùng được {either}. Hãy thử lại sau giây lát.",
   "approval.cancelled": "Đã hủy. Không có gì thay đổi.",
   "approval.cancelled_nothing_approved_request_kept": "Đã hủy nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.",
-  "approval.cant_approve.none_enrolled": "Phê duyệt cần có vân tay trên điện thoại này.",
+  "approval.cant_approve.none_enrolled": "Phê duyệt cần có vân tay trên điện thoại này, hoặc mở khóa bằng khuôn mặt mà ứng dụng có thể dùng.",
   "approval.cant_approve.temporarily_unavailable": "Hiện không dùng được cảm biến vân tay. Hãy thử lại sau giây lát.",
   "approval.cant_approve.unsupported": "Điện thoại này không thể phê duyệt. Hãy phê duyệt từ một thiết bị được hỗ trợ khác.",
   "approval.card_words_missing": "Thiếu lời của KIFF cho Card này, nên không thể phê duyệt. Chưa phê duyệt gì.",

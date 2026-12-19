@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} अभी उपयोग नहीं हो सकता। थोड़ी देर बाद फिर कोशिश करें।",
   "approval.cancelled": "रद्द हुआ। कुछ नहीं बदला।",
   "approval.cancelled_nothing_approved_request_kept": "रद्द हुआ, इसलिए कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।",
-  "approval.cant_approve.none_enrolled": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट चाहिए।",
+  "approval.cant_approve.none_enrolled": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट, या ऐसा चेहरे से अनलॉक चाहिए जिसे ऐप इस्तेमाल कर सकें।",
   "approval.cant_approve.temporarily_unavailable": "फ़िंगरप्रिंट सेंसर अभी उपयोग नहीं हो सकता। थोड़ी देर बाद फिर कोशिश करें।",
   "approval.cant_approve.unsupported": "यह फ़ोन मंज़ूर नहीं कर सकता। किसी और समर्थित डिवाइस से मंज़ूर करें।",
   "approval.card_words_missing": "इस Card के लिए KIFF के शब्द नहीं हैं, इसलिए इसे मंज़ूर नहीं किया जा सकता। कुछ मंज़ूर नहीं हुआ।",

@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} nu poate fi folosit acum. Încercați din nou peste câteva momente.",
   "approval.cancelled": "Anulat. Nimic nu s-a schimbat.",
   "approval.cancelled_nothing_approved_request_kept": "Anulat, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.",
-  "approval.cant_approve.none_enrolled": "Aprobarea are nevoie de o amprentă pe acest telefon.",
+  "approval.cant_approve.none_enrolled": "Aprobarea are nevoie de o amprentă pe acest telefon sau de o deblocare facială pe care o pot folosi aplicațiile.",
   "approval.cant_approve.temporarily_unavailable": "Senzorul de amprentă nu poate fi folosit acum. Încercați din nou peste câteva momente.",
   "approval.cant_approve.unsupported": "Acest telefon nu poate aproba. Aprobați de pe alt dispozitiv compatibil.",
   "approval.card_words_missing": "Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic.",

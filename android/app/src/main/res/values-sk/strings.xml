@@ -106,7 +106,7 @@
     <string name="approval_can_not_used_right_try">%1$s teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cancelled">Zrušené. Nič sa nezmenilo.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Zrušené, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
-    <string name="approval_cant_approve_none_enrolled">Schválenie potrebuje v tomto telefóne odtlačok prsta.</string>
+    <string name="approval_cant_approve_none_enrolled">Schválenie potrebuje v tomto telefóne odtlačok prsta alebo odomknutie tvárou, ktoré môžu používať aplikácie.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Snímač odtlačkov teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cant_approve_unsupported">Tento telefón nemôže schvaľovať. Schváľte z iného podporovaného zariadenia.</string>
     <string name="approval_card_words_missing">Slová KIFF k tejto Card chýbajú, takže ju nemožno schváliť. Nič sa neschválilo.</string>

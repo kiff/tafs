@@ -103,7 +103,7 @@
     <string name="approval_can_not_used_right_try">ດຽວນີ້ໃຊ້ %1$s ບໍ່ໄດ້. ລອງໃໝ່ໃນອີກຄູ່.</string>
     <string name="approval_cancelled">ຍົກເລີກແລ້ວ. ບໍ່ມີຫຍັງປ່ຽນ.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">ຍົກເລີກແລ້ວ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
-    <string name="approval_cant_approve_none_enrolled">ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້.</string>
+    <string name="approval_cant_approve_none_enrolled">ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້ ຫຼື ການປົດລັອກດ້ວຍໃບໜ້າທີ່ແອັບໃຊ້ໄດ້.</string>
     <string name="approval_cant_approve_temporarily_unavailable">ດຽວນີ້ໃຊ້ເຊັນເຊີລາຍນິ້ວມືບໍ່ໄດ້. ລອງໃໝ່ໃນອີກຄູ່.</string>
     <string name="approval_cant_approve_unsupported">ໂທລະສັບນີ້ອະນຸມັດບໍ່ໄດ້. ອະນຸມັດຈາກອຸປະກອນອື່ນທີ່ຮອງຮັບ.</string>
     <string name="approval_card_words_missing">ບໍ່ມີຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>

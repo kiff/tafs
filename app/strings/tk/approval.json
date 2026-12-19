@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.",
   "approval.cancelled": "Ýatyryldy. Hiç zat üýtgemedi.",
   "approval.cancelled_nothing_approved_request_kept": "Ýatyryldy, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.",
-  "approval.cant_approve.none_enrolled": "Tassyklamak üçin bu telefonda barmak yzy gerek.",
+  "approval.cant_approve.none_enrolled": "Tassyklamak üçin bu telefonda barmak yzy ýa-da programmalaryň ulanyp bilýän ýüz bilen açmagy gerek.",
   "approval.cant_approve.temporarily_unavailable": "Barmak yzy datçigi häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.",
   "approval.cant_approve.unsupported": "Bu telefon tassyklap bilmeýär. Goldanýan başga enjamdan tassyklaň.",
   "approval.card_words_missing": "Bu Card üçin KIFF-iň sözleri ýok, şonuň üçin ony tassyklap bolmaýar. Hiç zat tassyklanmady.",

@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "{either} no es pot utilitzar ara mateix. Torna-ho a provar d'aquí a una estona.",
   "approval.cancelled": "Cancel·lat. No ha canviat res.",
   "approval.cancelled_nothing_approved_request_kept": "Cancel·lat, així que no s'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.",
-  "approval.cant_approve.none_enrolled": "Aprovar necessita una empremta en aquest telèfon.",
+  "approval.cant_approve.none_enrolled": "Aprovar necessita una empremta en aquest telèfon, o un desbloqueig facial que les aplicacions puguin fer servir.",
   "approval.cant_approve.temporarily_unavailable": "El sensor d'empremtes no es pot utilitzar ara mateix. Torna-ho a provar d'aquí a una estona.",
   "approval.cant_approve.unsupported": "Aquest telèfon no pot aprovar. Aprova des d'un altre dispositiu compatible.",
   "approval.card_words_missing": "Falten les paraules de KIFF per a aquest Card, així que no es pot aprovar. No s'ha aprovat res.",

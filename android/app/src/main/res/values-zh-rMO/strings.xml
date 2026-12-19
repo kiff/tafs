@@ -103,7 +103,7 @@
     <string name="approval_can_not_used_right_try">目前無法使用%1$s。請稍後再試。</string>
     <string name="approval_cancelled">已取消。沒有任何變更。</string>
     <string name="approval_cancelled_nothing_approved_request_kept">已取消，因此未核准任何項目。請求仍保留：準備好時再次核准。</string>
-    <string name="approval_cant_approve_none_enrolled">核准需要在這部手機上設定指紋。</string>
+    <string name="approval_cant_approve_none_enrolled">核准需要在這部手機上設定指紋，或可供應用程式使用的臉部解鎖。</string>
     <string name="approval_cant_approve_temporarily_unavailable">目前無法使用指紋感應器。請稍後再試。</string>
     <string name="approval_cant_approve_unsupported">這部手機無法核准。請從另一部支援的裝置核准。</string>
     <string name="approval_card_words_missing">缺少 KIFF 針對此 Card 的文字，因此無法核准。未核准任何項目。</string>

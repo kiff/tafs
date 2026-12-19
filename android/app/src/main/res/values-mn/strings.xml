@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">%1$s-ийг яг одоо ашиглах боломжгүй. Түр хүлээгээд дахин оролдоно уу.</string>
     <string name="approval_cancelled">Цуцалсан. Юу ч өөрчлөгдөөгүй.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Цуцалсан тул юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
-    <string name="approval_cant_approve_none_enrolled">Зөвшөөрөхөд энэ утсан дээр хурууны хээ шаардлагатай.</string>
+    <string name="approval_cant_approve_none_enrolled">Зөвшөөрөхөд энэ утсан дээр хурууны хээ, эсвэл аппууд ашиглаж болох царайгаар түгжээ тайлах шаардлагатай.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Хурууны хээний мэдрэгчийг яг одоо ашиглах боломжгүй. Түр хүлээгээд дахин оролдоно уу.</string>
     <string name="approval_cant_approve_unsupported">Энэ утас зөвшөөрч чадахгүй. Дэмжигдсэн өөр төхөөрөмжөөс зөвшөөрнө үү.</string>
     <string name="approval_card_words_missing">Энэ Card-д зориулсан KIFF-ийн үг алга тул зөвшөөрөх боломжгүй. Юу ч зөвшөөрөгдсөнгүй.</string>

@@ -31,7 +31,7 @@
   "approval.can_not_used_right_try": "Šiuo metu negalima naudoti: {either}. Netrukus bandykite dar kartą.",
   "approval.cancelled": "Atšaukta. Niekas nepakeista.",
   "approval.cancelled_nothing_approved_request_kept": "Atšaukta, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.",
-  "approval.cant_approve.none_enrolled": "Tvirtinant šiame telefone reikia piršto atspaudo.",
+  "approval.cant_approve.none_enrolled": "Tvirtinant šiame telefone reikia piršto atspaudo arba atrakinimo veidu, kurį gali naudoti programos.",
   "approval.cant_approve.temporarily_unavailable": "Piršto atspaudo jutiklio šiuo metu naudoti negalima. Netrukus bandykite dar kartą.",
   "approval.cant_approve.unsupported": "Šis telefonas negali tvirtinti. Tvirtinkite kitame palaikomame įrenginyje.",
   "approval.card_words_missing": "Trūksta KIFF formuluotės šiai Card, todėl jos negalima patvirtinti. Niekas nepatvirtinta.",

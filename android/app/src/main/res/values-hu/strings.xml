@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">Ez most nem használható: %1$s. Próbáld újra egy pillanat múlva.</string>
     <string name="approval_cancelled">Megszakítva. Semmi sem változott.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Megszakítva, így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
-    <string name="approval_cant_approve_none_enrolled">A jóváhagyáshoz ujjlenyomat kell ezen a telefonon.</string>
+    <string name="approval_cant_approve_none_enrolled">A jóváhagyáshoz ujjlenyomat kell ezen a telefonon, vagy olyan arcalapú feloldás, amelyet az alkalmazások használhatnak.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Az ujjlenyomat-érzékelő most nem használható. Próbáld újra egy pillanat múlva.</string>
     <string name="approval_cant_approve_unsupported">Ez a telefon nem tud jóváhagyni. Hagyd jóvá egy másik támogatott eszközről.</string>
     <string name="approval_card_words_missing">Hiányzik a KIFF szövege ehhez a Cardhoz, ezért nem hagyható jóvá. Semmi sem lett jóváhagyva.</string>

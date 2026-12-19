@@ -27465,259 +27465,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تتطلب الموافقة بصمة على هذا الهاتف."
+            "value": "تتطلب الموافقة بصمة على هذا الهاتف، أو فتح القفل بالوجه الذي يمكن للتطبيقات استخدامه."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Təsdiq üçün bu telefonda barmaq izi lazımdır."
+            "value": "Təsdiq üçün bu telefonda barmaq izi və ya tətbiqlərin istifadə edə bildiyi üzlə kilid açma lazımdır."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрението изисква пръстов отпечатък на този телефон."
+            "value": "Одобрението изисква пръстов отпечатък на този телефон или отключване с лице, което приложенията могат да използват."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ লাগে।"
+            "value": "অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ, বা অ্যাপ ব্যবহার করতে পারে এমন মুখ দিয়ে আনলক লাগে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar necessita una empremta en aquest telèfon."
+            "value": "Aprovar necessita una empremta en aquest telèfon, o un desbloqueig facial que les aplicacions puguin fer servir."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválení potřebuje v tomto telefonu otisk prstu."
+            "value": "Schválení potřebuje v tomto telefonu otisk prstu, nebo odemknutí obličejem, které mohou používat aplikace."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck."
+            "value": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck oder eine Entsperrung per Gesicht, die Apps nutzen können."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approving needs a fingerprint on this phone."
+            "value": "Approving needs a fingerprint on this phone, or a face unlock that apps can use."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para aprobar se necesita una huella en este teléfono."
+            "value": "Para aprobar se necesita una huella en este teléfono, o un desbloqueo facial que las apps puedan usar."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kinnitamiseks on selles telefonis vaja sõrmejälge."
+            "value": "Kinnitamiseks on selles telefonis vaja sõrmejälge või näoga avamist, mida rakendused saavad kasutada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approuver nécessite une empreinte sur ce téléphone."
+            "value": "Approuver nécessite une empreinte sur ce téléphone, ou un déverrouillage par le visage que les applis peuvent utiliser."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "האישור דורש טביעת אצבע בטלפון הזה."
+            "value": "האישור דורש טביעת אצבע בטלפון הזה, או פתיחה בזיהוי פנים שאפליקציות יכולות להשתמש בה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट चाहिए।"
+            "value": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट, या ऐसा चेहरे से अनलॉक चाहिए जिसे ऐप इस्तेमाल कर सकें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu."
+            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu ili otključavanje licem koje aplikacije mogu koristiti."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A jóváhagyáshoz ujjlenyomat kell ezen a telefonon."
+            "value": "A jóváhagyáshoz ujjlenyomat kell ezen a telefonon, vagy olyan arcalapú feloldás, amelyet az alkalmazások használhatnak."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հաստատման համար այս հեռախոսում մատնահետք է պետք։"
+            "value": "Հաստատման համար այս հեռախոսում մատնահետք է պետք կամ դեմքով ապակողպում, որը հավելվածները կարող են օգտագործել։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Persetujuan memerlukan sidik jari di ponsel ini."
+            "value": "Persetujuan memerlukan sidik jari di ponsel ini, atau buka kunci dengan wajah yang bisa dipakai aplikasi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per approvare serve un'impronta su questo telefono."
+            "value": "Per approvare serve un'impronta su questo telefono, o uno sblocco con il volto che le app possono usare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "承認するには、このスマートフォンに指紋を登録する必要があります。"
+            "value": "承認するには、このスマートフォンに指紋か、アプリで使える顔認証を登録する必要があります。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დასამტკიცებლად ამ ტელეფონზე თითის ანაბეჭდია საჭირო."
+            "value": "დასამტკიცებლად ამ ტელეფონზე საჭიროა თითის ანაბეჭდი ან სახით განბლოკვა, რომელსაც აპები იყენებენ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ។"
+            "value": "ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ ឬការដោះសោដោយមុខដែលកម្មវិធីអាចប្រើបាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "승인하려면 이 휴대폰에 지문이 등록되어 있어야 합니다."
+            "value": "승인하려면 이 휴대폰에 지문이나 앱에서 쓸 수 있는 얼굴 인식이 등록되어 있어야 합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້."
+            "value": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້ ຫຼື ການປົດລັອກດ້ວຍໃບໜ້າທີ່ແອັບໃຊ້ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tvirtinant šiame telefone reikia piršto atspaudo."
+            "value": "Tvirtinant šiame telefone reikia piršto atspaudo arba atrakinimo veidu, kurį gali naudoti programos."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu."
+            "value": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu vai sejas atbloķēšanu, ko var izmantot lietotnes."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрувањето бара отисок на овој телефон."
+            "value": "Одобрувањето бара отисок на овој телефон или отклучување со лице што апликациите можат да го користат."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зөвшөөрөхөд энэ утсан дээр хурууны хээ шаардлагатай."
+            "value": "Зөвшөөрөхөд энэ утсан дээр хурууны хээ, эсвэл аппууд ашиглаж болох царайгаар түгжээ тайлах шаардлагатай."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट चाहिन्छ।"
+            "value": "स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट, वा एपहरूले प्रयोग गर्न सक्ने अनुहारले अनलक चाहिन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goedkeuren vereist een vingerafdruk op deze telefoon."
+            "value": "Goedkeuren vereist een vingerafdruk op deze telefoon, of gezichtsontgrendeling die apps kunnen gebruiken."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatwierdzenie wymaga odcisku palca na tym telefonie."
+            "value": "Zatwierdzenie wymaga odcisku palca na tym telefonie albo rozpoznawania twarzy, którego mogą używać aplikacje."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar requer uma impressão digital neste telefone."
+            "value": "Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar requer uma impressão digital neste telefone."
+            "value": "Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprobarea are nevoie de o amprentă pe acest telefon."
+            "value": "Aprobarea are nevoie de o amprentă pe acest telefon sau de o deblocare facială pe care o pot folosi aplicațiile."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválenie potrebuje v tomto telefóne odtlačok prsta."
+            "value": "Schválenie potrebuje v tomto telefóne odtlačok prsta alebo odomknutie tvárou, ktoré môžu používať aplikácie."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odobritev potrebuje prstni odtis v tem telefonu."
+            "value": "Odobritev potrebuje prstni odtis v tem telefonu ali odklepanje z obrazom, ki ga lahko uporabljajo aplikacije."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Miratimi kërkon një gjurmë gishti në këtë telefon."
+            "value": "Miratimi kërkon një gjurmë gishti në këtë telefon ose zhbllokim me fytyrë që aplikacionet mund ta përdorin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu."
+            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu ili otključavanje licem koje aplikacije mogu da koriste."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้"
+            "value": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้ หรือการปลดล็อกด้วยใบหน้าที่แอปใช้ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tassyklamak üçin bu telefonda barmak yzy gerek."
+            "value": "Tassyklamak üçin bu telefonda barmak yzy ýa-da programmalaryň ulanyp bilýän ýüz bilen açmagy gerek."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onaylamak için bu telefonda bir parmak izi gerekir."
+            "value": "Onaylamak için bu telefonda bir parmak izi veya uygulamaların kullanabildiği yüz tanıma gerekir."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "منظور کرنے کے لیے اس فون پر فنگر پرنٹ چاہیے۔"
+            "value": "منظور کرنے کے لیے اس فون پر فنگر پرنٹ، یا ایسا چہرے سے ان لاک چاہیے جسے ایپس استعمال کر سکیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phê duyệt cần có vân tay trên điện thoại này."
+            "value": "Phê duyệt cần có vân tay trên điện thoại này, hoặc mở khóa bằng khuôn mặt mà ứng dụng có thể dùng."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "核准需要在這部手機上設定指紋。"
+            "value": "核准需要在這部手機上設定指紋，或可供應用程式使用的臉部解鎖。"
           }
         }
       }

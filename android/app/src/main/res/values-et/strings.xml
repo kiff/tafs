@@ -104,7 +104,7 @@
     <string name="approval_can_not_used_right_try">Praegu ei saa kasutada: %1$s. Proovi hetke pärast uuesti.</string>
     <string name="approval_cancelled">Katkestatud. Midagi ei muutunud.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Katkestatud, seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.</string>
-    <string name="approval_cant_approve_none_enrolled">Kinnitamiseks on selles telefonis vaja sõrmejälge.</string>
+    <string name="approval_cant_approve_none_enrolled">Kinnitamiseks on selles telefonis vaja sõrmejälge või näoga avamist, mida rakendused saavad kasutada.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sõrmejäljeandurit ei saa praegu kasutada. Proovi hetke pärast uuesti.</string>
     <string name="approval_cant_approve_unsupported">See telefon ei saa kinnitada. Kinnita mõnest teisest toetatud seadmest.</string>
     <string name="approval_card_words_missing">KIFFi sõnad selle Cardi kohta puuduvad, seega ei saa seda kinnitada. Midagi ei kinnitatud.</string>
