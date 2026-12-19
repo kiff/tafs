@@ -960,7 +960,7 @@ final class KIFFClient {
         enum CodingKeys: String, CodingKey { case to, cc, bcc, from, subject, body, format, attachments, reply, draft, signature }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            func shown(_ s: String) -> String { KIFFMapping.visible(s).trimmingCharacters(in: .whitespacesAndNewlines) }
+            func shown(_ s: String) -> String { KIFFMapping.shownText(s) }
             func list(_ k: CodingKeys) throws -> [String] { try (c.decodeIfPresent([String].self, forKey: k) ?? []).map(shown) }
             var m = HeldMail()
             m.to = try list(.to)
@@ -1104,9 +1104,8 @@ final class KIFFClient {
 
                 /// A line of KIFF's as drawn: no direction character, and none at all when nothing visible is left.
                 static func words(_ value: String?) -> String? {
-                    guard let value else { return nil }
-                    let clean = KIFFMapping.visible(value)
-                    return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+                    guard let value, !KIFFMapping.showsNothing(value) else { return nil }
+                    return KIFFMapping.visible(value)
                 }
             }
 
@@ -1898,7 +1897,7 @@ final class KIFFClient {
         /// character a space), and a line left blank dropped. None when KIFF sent none, or only blank ones: the app never
         /// words a Card's actions or limits from its figures.
         var lines: [String] {
-            (kiffLines ?? []).map(KIFFMapping.visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            (kiffLines ?? []).filter { !KIFFMapping.showsNothing($0) }.map(KIFFMapping.visible)
         }
     }
 
@@ -2685,7 +2684,7 @@ struct HeldMoves: Codable, Hashable {
               case .number(let scale)? = o["scale"], scale >= 0, scale == scale.rounded(),
               case .string(let currency)? = o["currency"], currency.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil,
               case .string(let raw)? = o["text"] else { return nil }
-        let text = KIFFMapping.visible(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = KIFFMapping.shownText(raw)
         return text.isEmpty ? nil : HeldMoves(read: true, text: text)
     }
 }

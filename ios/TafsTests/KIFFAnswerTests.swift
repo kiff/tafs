@@ -326,7 +326,7 @@ final class KIFFAnswerTests: XCTestCase {
         XCTAssertEqual(HeldMailView.withSize(Words.NeedsYou.Mail.attachedFile(file: "uploads/payroll-2026.xlsx"), 2048).hasPrefix("File it sends: uploads/payroll-2026.xlsx · "), true)
 
         for broken in [#"{"to":[],"body":"x"}"#, #"{"body":"x"}"#, #"{"to":["a@example.com"]}"#, #"{"to":["a@example.com"],"body":7}"#,
-                       #"{"to":["  "],"body":"x"}"#, #"{"to":["a@example.com"],"body":"x","attachments":[{"name":" "}]}"#,
+                       #"{"to":["  "],"body":"x"}"#, #"{"to":["\u200b"],"body":"x"}"#, #"{"to":["a@example.com"],"body":"x","attachments":[{"name":" "}]}"#,
                        #"{"to":["a@example.com"],"body":"x","reply":"yes"}"#, #""not an object""#,
                        #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","size":"10"}]}"#,
                        #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":"ten"}]}"#,

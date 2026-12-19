@@ -32,6 +32,14 @@ object PurchaseHold {
    * Reads a hold's `purchase` block. Null when there's none (JSON null or absent). A block whose id, version or digest isn't one,
    * or whose title, total, delivery address or prompt is missing, is [Read.Unreadable]: drawn as such, never approved.
    */
+  /**
+   * KIFF's words as drawn ([KiffMapping.visible]), or none when they show nothing: only spaces, controls, direction marks and
+   * characters that draw nothing ([KiffMapping.isInvisible]). A shop, total, prompt or address of only U+200B is no word, so the
+   * purchase isn't readable, as on the iPhone and the Mac.
+   */
+  private fun shown(text: String?): String? = text?.let(KiffMapping::visible)
+    ?.takeIf { v -> v.codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !KiffMapping.isInvisible(it) } }
+
   fun read(block: JsonElement?): Read? {
     if (block == null || block is JsonNull) return null
     val o = block as? JsonObject ?: return Read.Unreadable(null)
@@ -44,11 +52,11 @@ object PurchaseHold {
       return Read.Unreadable(null)
     }
     val w = o["words"] as? JsonObject ?: return Read.Unreadable(line)
-    val title = w.text("title")?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() }
-    val total = w.text("total")?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() }
-    val prompt = w.text("prompt")?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() }
+    val title = shown(w.text("title"))
+    val total = shown(w.text("total"))
+    val prompt = shown(w.text("prompt"))
     // The delivery address is signed with the case: a purchase drawn without it isn't the case approved.
-    val delivery = w.text("delivery")?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() }
+    val delivery = shown(w.text("delivery"))
     if (title == null || total == null || prompt == null || delivery == null) return Read.Unreadable(line)
     val lines = (w["lines"] as? JsonArray).orEmpty().map { e ->
       val l = e as? JsonObject ?: return Read.Unreadable(line)
@@ -65,7 +73,7 @@ object PurchaseHold {
         amount = c.text("amount")?.let(KiffMapping::visible) ?: return Read.Unreadable(line),
       )
     }
-    fun say(key: String) = w.text(key)?.let(KiffMapping::visible)?.takeIf { it.isNotBlank() }
+    fun say(key: String) = shown(w.text(key))
     return Read.Readable(
       PurchaseApproval(
         caseId = caseId, version = version, digest = digest,
