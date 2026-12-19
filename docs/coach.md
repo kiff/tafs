@@ -70,7 +70,14 @@ On Android, Coach opens from ✦ Coach on the home list, as a screen of its own
 - **Previous conversations** lists them newest first. On Android, a long press asks about that chat by its title: Archive,
   or, under Archived, Put back. There's no menu that could open over another row.
 - **The empty chat** shows the same starts as iOS (`CoachWords.EXAMPLES`,
-  `IMPROVE_EXAMPLES`).
+  `IMPROVE_EXAMPLES`). On Android it starts with the job (the design book's page 5, `CoachStarts`):
+  - "Ask anything about your tafs" and its line lead, in Coach's own blue wash (`coach-intro`), which no other screen uses.
+  - Coach's tools card, when it's asked for, comes next, under the introduction instead of above the conversation
+    (`LocalCoachStartTools`). Once the conversation has begun it's back above it, as before.
+  - "Improve a taf" (`coach.improve_a_taf`) is said once, then each taf this person manages by its own name with a caret.
+    Each row is still read whole ("Improve Refunds") and still starts that taf's own conversation. With none, there's no
+    heading.
+  - Then tafs cloud's recipes by category, and the box, as before.
 - **Coach's news** of the tasks it handed tafs shows under the thread, with "While you
   were away" together (`CoachLines`).
 
@@ -605,7 +612,9 @@ things (`runtime/src/cloud/approval.ts`):
   from its data and KIFF's class alone (`rules.ts` `gatesOf`), never from Coach's words:
   - asks before each use (a count of 0 asked; a read KIFF classes money; a browser's fill and click);
   - goes ahead (no figure, or only KIFF's own count);
-  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window;
+  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window
+    (a figure kept per something, such as one invoice per order, is named only as "this limit": no word says what it's
+    kept per, and "1 in total" would promise less than the Card holds; Coach's text still says its digits, `rules_unsaid`);
   - never allowed (a count of 0 refused).
 
   Each gate is a line `Tool: gate.` (`gate_*` words), named by the tool, so where it sits can't make it read as another

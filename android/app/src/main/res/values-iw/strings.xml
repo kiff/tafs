@@ -1786,6 +1786,7 @@
     <string name="error_youre_signed_out">יצאת מהחשבון. יש להיכנס שוב.</string>
     <string name="export_device_not_saved">ההתקן הזה (%1$s) לא הצליח לשמור את הקבצים.</string>
     <string name="export_download_about">השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.</string>
+    <string name="export_download_account_elsewhere">ההורדה של כל החשבון מתחילה מ-tafs בטלפון או במחשב. כשהיא מוכנה, אפשר לשמור אותה כאן.</string>
     <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך.</string>
     <string name="export_download_gone">ההורדה הזו כבר לא נשמרת. יש להתחיל הורדה חדשה דרך «הורדת הנתונים שלי».</string>
     <string name="export_download_kept">ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.</string>

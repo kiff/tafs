@@ -146,6 +146,11 @@ fun CoachScreen(
                 ComposerLock(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title) { toolsOpen = true }
               else -> null
             }
+            // Coach's tools card: asked for, and not behind the open step, which draws the same words and its own Give. With no step
+            // words from tafs cloud, the locked box alone, as before, so the app's one line isn't drawn twice.
+            val toolsCard = !toolsOpen && !state.coachToolsAsked && !(lock != null && tools?.step == null)
+            // Coach's empty conversation, where its starts show (TafChatView's own test).
+            val startsShown = state.chatItems(COACH_CHAT).isEmpty() && !state.thinking(COACH_CHAT)
             // Not started on this phone: the conversation shows anyway, with what the person brought (a job's words) in its box,
             // and the first Send starts Coach behind one fingerprint. What Coach is, and that it asks once, stay above it.
             if (state.coachCloudId == null) StartNote(state, chats, wide = width >= WIDE_COACH)
@@ -155,7 +160,8 @@ fun CoachScreen(
                 // own locked line: the card says what's asked, the box why it waits. Never behind the open step, which draws the
                 // same words and its own Give; and with no step words from tafs cloud, the locked box alone, as before, so the
                 // app's one line isn't drawn twice.
-                if (!toolsOpen && !state.coachToolsAsked && !(lock != null && tools?.step == null)) CoachToolsCard(state) { toolsOpen = true }
+                // While Coach's conversation is empty its starts lead, and this card sits under them (the design book's page 5).
+                if (toolsCard && !startsShown) CoachToolsCard(state) { toolsOpen = true }
                 // Beside the conversation, the plan is in the panel.
                 if (!shaping) CoachWords.plan(state.coachComponents)?.let { PlanPanel(it.component, Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) }
               }
@@ -164,7 +170,14 @@ fun CoachScreen(
             if (state.coachCloudId != null && state.chats[COACH_CHAT].isNullOrEmpty() && coachFirst(state)) {
               bot.tafs.app.design.Illustrated(Modifier.padding(top = 12.dp), height = 150.dp) { bot.tafs.app.design.CoachStartArt(it) }
             }
-            androidx.compose.runtime.CompositionLocalProvider(LocalComposerLock provides lock) {
+            androidx.compose.runtime.CompositionLocalProvider(
+              LocalComposerLock provides lock,
+              LocalCoachStartTools provides if (state.coachCloudId != null && !folded && !keyboard && toolsCard && startsShown) {
+                { CoachToolsCard(state) { toolsOpen = true } }
+              } else {
+                null
+              },
+            ) {
               TafChatView(COACH_CHAT, state, actions, Modifier.weight(1f).nestedScroll(folding))
             }
           }

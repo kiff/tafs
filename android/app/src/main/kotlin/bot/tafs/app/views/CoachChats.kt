@@ -39,6 +39,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
@@ -229,16 +233,34 @@ fun CoachStarts(state: AppState, improve: (String) -> Unit = {}, fill: (String) 
   val improving = state.coachImproving?.let { state.taf(it)?.name }
   val sending = COACH_CHAT in state.chatSending
   Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text(improving?.let { Words.Coach.improveTaf(it) } ?: CoachWords.ASK_ANYTHING, style = scaled(26, FontWeight.Bold, Theme.ink, display = true))
-    Text(improving?.let(CoachWords::improveLine) ?: CoachWords.ASK_ANYTHING_LINE, style = scaled(15, color = Theme.soft))
-    // Or start on one taf, as iOS does: each taf this person manages, its own conversation.
-    if (improving == null) {
-      CoachWords.improvable(state).forEach { taf ->
-        Text(
-          Words.Coach.improveTaf(taf.name),
-          style = scaled(15, FontWeight.SemiBold, Theme.amberText),
-          modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(enabled = !sending) { improve(taf.id) }.padding(vertical = 10.dp),
-        )
+    // Start with the job (the design book's page 5): what Coach can help with leads, in Coach's own blue wash, which no other
+    // screen uses, so a setup conversation stays recognizable.
+    Column(
+      Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Theme.coachWash).padding(16.dp).testTag(COACH_INTRO),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Text(improving?.let { Words.Coach.improveTaf(it) } ?: CoachWords.ASK_ANYTHING, style = scaled(26, FontWeight.Bold, Theme.ink, display = true))
+      Text(improving?.let(CoachWords::improveLine) ?: CoachWords.ASK_ANYTHING_LINE, style = scaled(15, color = Theme.soft))
+    }
+    // Then Coach's tools, still in view, under what it can help with rather than over it.
+    if (improving == null) LocalCoachStartTools.current?.invoke()
+    // Or start on one taf, as iOS does: "Improve a taf" said once, then each taf this person manages, by its own name. Each
+    // row's action is still read whole ("Improve Refunds"), and a tap still starts that taf's own conversation.
+    val improvable = if (improving == null) CoachWords.improvable(state) else emptyList()
+    if (improvable.isNotEmpty()) {
+      Text(Words.Coach.improveATaf, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.semantics { heading() })
+      Column(Modifier.testTag(COACH_IMPROVE_LIST)) {
+        improvable.forEach { taf ->
+          Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).tapping(enabled = !sending) { improve(taf.id) }
+              .clearAndSetSemantics { contentDescription = Words.Coach.improveTaf(taf.name); role = androidx.compose.ui.semantics.Role.Button }
+              .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(taf.name, style = scaled(15, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
+            bot.tafs.app.design.Caret(bot.tafs.app.design.forward(), scaled(18, FontWeight.SemiBold, Theme.amberText))
+          }
+        }
       }
     }
     if (improving == null) {
@@ -264,6 +286,18 @@ fun CoachStarts(state: AppState, improve: (String) -> Unit = {}, fill: (String) 
     }
   }
 }
+
+/** Coach's introduction, in its own wash (the design book's page 5). */
+internal const val COACH_INTRO = "coach-intro"
+
+/** The tafs Coach can improve, under "Improve a taf". */
+internal const val COACH_IMPROVE_LIST = "coach-improve-list"
+
+/**
+ * Coach's tools card, handed to Coach's empty conversation so it's drawn under the introduction (the design book's page 5)
+ * instead of above it; null where the card isn't asked for, or once the conversation has begun and it stays on top.
+ */
+val LocalCoachStartTools = androidx.compose.runtime.compositionLocalOf<(@Composable () -> Unit)?> { null }
 
 /** One recipe, as tafs cloud words it: its title, and its line under it. */
 @Composable

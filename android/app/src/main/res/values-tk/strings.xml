@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
     <string name="export_device_not_saved">Bu %1$s faýllary saklap bilmedi.</string>
     <string name="export_download_about">Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
+    <string name="export_download_account_elsewhere">Ähli hasabyňyzyň göçürip alynmagy telefonyňyzdaky ýa-da kompýuteriňizdäki tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz.</string>
     <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady.</string>
     <string name="export_download_gone">Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al.</string>
     <string name="export_download_kept">Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.</string>

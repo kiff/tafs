@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Та гарсан байна. Дахин нэвтэрнэ үү.</string>
     <string name="export_device_not_saved">Энэ %1$s файлуудыг хадгалж чадсангүй.</string>
     <string name="export_download_about">Таны чат, тэмдэглэл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар.</string>
+    <string name="export_download_account_elsewhere">Таны бүх бүртгэлийн татан авалтыг утас эсвэл компьютер дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно.</string>
     <string name="export_download_failed">Таны өгөгдлийг бэлтгэж чадсангүй.</string>
     <string name="export_download_gone">Энэ татсан файл хадгалагдахаа больсон. Миний өгөгдлийг татах хэсгээс шинээр эхлүүлнэ үү.</string>
     <string name="export_download_kept">Татаж авсан файлыг 24 цаг хадгална. Шинээр татахад үүнийг солино.</string>

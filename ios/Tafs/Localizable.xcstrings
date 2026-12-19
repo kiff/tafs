@@ -426302,6 +426302,269 @@
         }
       }
     },
+    "export.download_account_elsewhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبدأ تنزيل حسابك بالكامل من تطبيق tafs على هاتفك أو كمبيوترك. عندما يصبح جاهزًا، يمكنك حفظه هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütün hesabınızın yüklənməsi telefonunuzdakı və ya kompüterinizdəki tafs-dan başladılır. Hazır olduqda onu burada saxlaya bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изтеглянето за целия ви акаунт се стартира от tafs на телефона или на компютъра. Когато е готово, можете да го запазите тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার পুরো অ্যাকাউন্টের ডাউনলোড আপনার ফোন বা কম্পিউটারের tafs থেকে শুরু করা হয়। তৈরি হয়ে গেলে আপনি এখানে সেটি সেভ করতে পারবেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La baixada de tot el teu compte s'inicia des de tafs al telèfon o a l'ordinador. Quan estigui a punt, la pots desar aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stahování za celý účet se spouští z tafs v telefonu nebo na počítači. Až bude připravené, můžete ho uložit tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Download deines gesamten Kontos wird in tafs auf deinem Telefon oder Computer gestartet. Sobald er bereit ist, kannst du ihn hier speichern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your whole account's download is started from tafs on your phone or computer. Once it's ready, you can save it here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La descarga de toda tu cuenta se inicia desde tafs en tu teléfono o tu ordenador. Cuando esté lista, puedes guardarla aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kogu konto allalaadimine alustatakse tafsis telefonis või arvutis. Kui see on valmis, saad selle siin salvestada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement de tout votre compte se lance depuis tafs sur votre téléphone ou votre ordinateur. Une fois prêt, vous pouvez l'enregistrer ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההורדה של כל החשבון מתחילה מ-tafs בטלפון או במחשב. כשהיא מוכנה, אפשר לשמור אותה כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके पूरे खाते का डाउनलोड आपके फ़ोन या कंप्यूटर पर tafs से शुरू किया जाता है। तैयार होने पर आप उसे यहाँ सेव कर सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preuzimanje za cijeli vaš račun pokreće se iz tafsa na telefonu ili računalu. Kad bude spremno, možete ga spremiti ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A teljes fiókod letöltését a telefonodon vagy a számítógépeden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր ամբողջ հաշվի ներբեռնումը սկսվում է tafs-ից՝ ձեր հեռախոսում կամ համակարգչում։ Երբ այն պատրաստ լինի, կարող եք պահել այստեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduhan seluruh akunmu dimulai dari tafs di ponsel atau komputer. Setelah siap, kamu bisa menyimpannya di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il download di tutto il tuo account si avvia da tafs sul telefono o sul computer. Quando è pronto, puoi salvarlo qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント全体のダウンロードは、スマートフォンまたはコンピュータのtafsから開始します。準備ができたら、ここで保存できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი მთლიანი ანგარიშის ჩამოტვირთვა იწყება tafs-იდან ტელეფონზე ან კომპიუტერზე. როცა მზად იქნება, აქ შეგიძლიათ შეინახოთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការទាញយកគណនីទាំងមូលរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ឬកុំព្យូទ័ររបស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 전체 다운로드는 휴대폰이나 컴퓨터의 tafs에서 시작합니다. 준비되면 여기에서 저장할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການດາວໂຫຼດບັນຊີທັງໝົດຂອງທ່ານເລີ່ມຈາກ tafs ໃນໂທລະສັບ ຫຼື ຄອມພິວເຕີຂອງທ່ານ. ເມື່ອພ້ອມແລ້ວ ທ່ານສາມາດບັນທຶກມັນໄວ້ທີ່ນີ້ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visos paskyros atsisiuntimas pradedamas tafs programėlėje telefone arba kompiuteryje. Kai jis bus paruoštas, galėsite jį išsaugoti čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa konta lejupielāde tiek sākta tafs lietotnē tālrunī vai datorā. Kad tā būs gatava, varēsi to saglabāt šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Преземањето за целата ваша сметка се започнува од tafs на телефонот или на компјутерот. Кога ќе биде подготвено, може да го зачувате тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны бүх бүртгэлийн татан авалтыг утас эсвэл компьютер дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको सम्पूर्ण खाताको डाउनलोड तपाईंको फोन वा कम्प्युटरमा रहेको tafs बाट सुरु गरिन्छ। तयार भएपछि तपाईं यसलाई यहाँ सेभ गर्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De download van je hele account start je in tafs op je telefoon of computer. Zodra die klaar is, kun je hem hier opslaan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobieranie danych całego konta uruchamia się w tafs na telefonie lub komputerze. Gdy będzie gotowe, możesz je zapisać tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A transferência de toda a sua conta é iniciada a partir do tafs no telemóvel ou no computador. Quando estiver pronta, pode guardá-la aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O download da sua conta inteira é iniciado pelo tafs no celular ou no computador. Quando estiver pronto, você pode salvá-lo aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descărcarea pentru întregul tău cont se pornește din tafs de pe telefon sau de pe computer. Când e gata, o poți salva aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sťahovanie za celý účet sa spúšťa z tafs v telefóne alebo na počítači. Keď bude pripravené, môžete ho uložiť tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenos za vaš celoten račun se zažene v tafs v telefonu ali na računalniku. Ko bo pripravljen, ga lahko shranite tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkarkimi i gjithë llogarisë tënde niset nga tafs në telefon ose në kompjuter. Kur të jetë gati, mund ta ruash këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preuzimanje za ceo vaš nalog pokreće se iz tafs-a na telefonu ili računaru. Kada bude spremno, možete ga sačuvati ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การดาวน์โหลดของทั้งบัญชีคุณเริ่มจาก tafs บนโทรศัพท์หรือคอมพิวเตอร์ เมื่อพร้อมแล้ว คุณบันทึกได้ที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ähli hasabyňyzyň göçürip alynmagy telefonyňyzdaky ýa-da kompýuteriňizdäki tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm hesabının indirmesi telefonundaki veya bilgisayarındaki tafs'tan başlatılır. Hazır olduğunda buradan kaydedebilirsin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے پورے اکاؤنٹ کا ڈاؤن لوڈ آپ کے فون یا کمپیوٹر پر tafs سے شروع کیا جاتا ہے۔ تیار ہونے پر آپ اسے یہاں محفوظ کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản tải xuống của toàn bộ tài khoản được bắt đầu từ tafs trên điện thoại hoặc máy tính của bạn. Khi đã sẵn sàng, bạn có thể lưu nó tại đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號的下載需從手機或電腦上的 tafs 開始。準備好後，你可以在這裡儲存。"
+          }
+        }
+      }
+    },
     "export.download_failed": {
       "extractionState": "manual",
       "localizations": {

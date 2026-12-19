@@ -27,8 +27,9 @@ test("Needs you draws KIFF's holds; Refuse asks first, signs with the device key
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-hold=exc_refund_1]");
   const card = p.locator("[data-hold=exc_refund_1]");
   assert.match(await card.textContent(), /Rae.*€640\.00.*Refund a payment.*Over the €500.*The taf says.*Order 1042.*Nothing is sent until you approve/s);
@@ -56,6 +57,7 @@ async function signedIn() {
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   return { ctx, p };
 }
@@ -64,7 +66,7 @@ test("add this browser with the phone: a new key's QR, the phone signs, the new 
   fake.state.holds = defaultHolds();
   const { ctx, p } = await signedIn();
   const oldToken = [...fake.state.sessions.keys()].pop();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("#pair");
   const offers = fake.state.offers.size;
   await p.click("#pair");
@@ -86,7 +88,7 @@ test("add this browser with the phone: a new key's QR, the phone signs, the new 
 test("Cancel on the QR changes nothing: the old key and session stay", async () => {
   const { ctx, p } = await signedIn();
   const token = [...fake.state.sessions.keys()].pop();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.click("#pair");
   await p.waitForSelector("#check-code");
   await p.click("#pair-cancel");
@@ -97,7 +99,7 @@ test("Cancel on the QR changes nothing: the old key and session stay", async () 
 
 async function pairedOnNeedsYou() {
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   const offers = fake.state.offers.size;
   await p.click("#pair");
   await p.waitForSelector("#check-code");
@@ -138,7 +140,7 @@ test("declined on the phone offers Ask again; Cancel withdraws the ask; a paused
   fake.state.holds = defaultHolds();
   fake.state.askRefusal = "asks_paused";
   await p.click("#back");
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-ask=exc_refund_1]");
   await p.click("[data-ask=exc_refund_1]");
   await p.waitForFunction(() => /can't ask Ana's iPhone for now/.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""));
@@ -169,7 +171,7 @@ test("a phone on another account never switches this browser: its session is sig
   fake.state.pairTenant = "01othertenant000000000000";
   const { ctx, p } = await signedIn();
   const before = fake.state.sessions.size;
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   const offers = fake.state.offers.size;
   await p.click("#pair");
   await p.waitForSelector("#check-code");
@@ -217,16 +219,15 @@ test("Needs you lists Home's parts before the held calls, in the Mac's order, ea
   fake.state.holds = defaultHolds();
   fake.state.homeNeeds = PARTS;
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-reply]");
   const order = await p.$$eval("main > section", (els) => els.map((e) => e.dataset.coach ? "coach" : e.dataset.reply ? "reply" : e.dataset.reconnect ? "reconnect" : e.dataset.hold ? "hold" : "other"));
   assert.deepEqual(order.filter((x) => x !== "other").slice(0, 4), ["coach", "reply", "reconnect", "hold"]);
   assert.match(await p.textContent("[data-reply]"), /Rae.*Rae asked you a question\..*Which order first\?/s);
   await p.click("[data-reply] button");
-  await p.waitForSelector(".chat-title");
-  assert.equal(await p.textContent(".chat-title"), "Rae");
-  await p.click("#back");
-  await p.click("#needs-you");
+  await p.waitForSelector(".taf-name");
+  assert.equal(await p.textContent(".taf-name"), "Rae");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-reconnect]");
   await p.click("[data-reconnect] button");
   await p.waitForSelector("[data-app]");
@@ -239,7 +240,7 @@ test("with no held call, Home's parts still show, and never \"Nothing needs you\
   fake.state.holds = [];
   fake.state.homeNeeds = { coach_waiting: PARTS.coach_waiting };
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-coach]");
   assert.doesNotMatch(await p.textContent("main"), /Nothing needs you/);
   await p.click("[data-coach] button");
@@ -257,7 +258,7 @@ test("Your step comes first; Done is signed over kiff.handoff.v1 (checked as KIF
   fake.state.homeNeeds = { your_steps: [STEP, { ...STEP, handoff: "hof_2" }] };
   fake.state.answeredSteps = [];
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-step=hof_1]");
   assert.equal(await p.$eval("main > section", (e) => e.dataset.step), "hof_1", "Your step is first");
   assert.match(await p.textContent("[data-step=hof_1]"), /Rae.*Your step.*Approve the transfer.*Only you may approve/s);
@@ -279,7 +280,7 @@ test("Coach's waiting chats: Set aside ends one; Set all aside asks first in taf
   fake.state.homeNeeds = { coach_waiting: two, coach_waiting_clear: { words: { button: "Set all aside", title: "Set all 3 aside?", text: "Their runs end. Nothing is approved.", yes: "Set all aside", no: "Not now" } } };
   fake.state.setAside = [];
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-set-aside=s9]");
   await p.click("[data-set-aside=s9]");
   await p.waitForFunction(() => !document.querySelector("[data-coach=s9]"));
@@ -293,7 +294,7 @@ test("Coach's waiting chats: Set aside ends one; Set all aside asks first in taf
   // With two left, tafs cloud still sends its clear words in this fake.
   fake.state.homeNeeds.coach_waiting_clear = { words: { button: "Set all aside", title: "Set both aside?", yes: "Set all aside", no: "Not now" } };
   await p.click("#back");
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("#set-all-aside");
   await p.click("#set-all-aside");
   await p.click("#set-all-yes");
@@ -312,7 +313,7 @@ test("sign-ins on Needs you: Why? in place; Skip this run and Later each answere
   fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
   fake.state.signInAnswers = [];
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-sign-in='grt_cloud/shop.example']");
   assert.match(await p.textContent("[data-sign-in='grt_cloud/shop.example']"), /Sign-in · stopped working.*Rae.*Your sign-in at shop\.example.*won't run with a broken sign-in/s);
   assert.equal(await p.locator("[data-sign-in] .why").count(), 0, "Why? is closed at first");
@@ -334,7 +335,7 @@ test("Your turn and held sends: Open signs at planque and opens its view in its 
   fake.state.homeNeeds = { your_turns: [structuredClone(TURN)], held_sends: [structuredClone(SEND), structuredClone(NOT_SHOWN)] };
   fake.state.planque = [];
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-turn=hnd_1]");
   assert.match(await p.textContent("[data-turn=hnd_1]"), /Your turn on portal\.example.*Type the code from your letter.*Open until 18:30/s);
   assert.equal(await p.locator("[data-turn=hnd_3] [data-turn-open]").count(), 0, "one planque couldn't show has its OK only");
@@ -379,7 +380,7 @@ test("a sign-in's Sign in again opens planque's sign-in view in its own tab, sig
   fake.state.homeNeeds = { sign_ins: structuredClone(signIns) };
   fake.state.planque = [];
   const { ctx, p } = await signedIn();
-  await p.click("#needs-you");
+  await p.click("#side-needsYou");
   await p.waitForSelector("[data-sign-in-open='grt_cloud/shop.example']");
   assert.equal(await p.textContent("[data-sign-in-open='grt_cloud/shop.example']"), "Sign in again");
   const [tab] = await Promise.all([ctx.waitForEvent("page"), p.click("[data-sign-in-open='grt_cloud/shop.example']")]);
@@ -402,7 +403,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   const { ctx, p } = await pairedOnNeedsYou();
   fake.state.noCoach = true;
   await p.click("#back");
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector("#coach-start-ask");
   assert.match(await p.textContent("#coach-start"), /This device can't approve.*Start/s);
   // A start KIFF refuses as not askable says "can't approve" once, not twice.
@@ -412,7 +413,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   assert.equal((await p.textContent("#coach-start")).split("This device can't approve").length - 1, 1);
   fake.state.askRefusal = undefined;
   await p.click("#back");
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForSelector("#coach-start-ask");
   await p.click("#coach-start-ask");
   await p.waitForSelector("#coach-start-cancel");
@@ -444,7 +445,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
 test("Coach's start on a view-only browser asks nothing: it says to start Coach on the phone", async () => {
   fake.state.noCoach = true;
   const { ctx, p } = await signedIn();
-  await p.click("#ask-coach");
+  await p.click("#side-coach");
   await p.waitForFunction(() => /Start Coach on your phone first/.test(document.querySelector("main")?.textContent ?? ""));
   assert.equal(await p.locator("#coach-start-ask").count(), 0);
   fake.state.noCoach = false;

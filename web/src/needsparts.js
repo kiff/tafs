@@ -5,6 +5,7 @@
 // is left out, never drawn half.
 
 import { readSteps } from "./yourstep.js";
+import { escaped } from "./cloud.js";
 import { readTurns } from "./hands.js";
 
 const text = (v) => (typeof v === "string" && v.trim() ? v : undefined);
@@ -69,7 +70,7 @@ export const anyPart = (p) => Boolean(p && (p.steps.length || p.coach.length || 
  * cards asked for (the Mac sends its signed planque read for that). `{ok}` (with tafs cloud's `done` words) or `{status}`.
  */
 export async function setAside(cloudSend, ctx, session) {
-  const path = "/v1/home/coach-waiting" + (session ? "/" + encodeURIComponent(session) : "") + "/set-aside";
+  const path = "/v1/home/coach-waiting" + (session ? "/" + escaped(session) : "") + "/set-aside";
   const r = await cloudSend({ ...ctx, method: "POST", path, body: {} });
   return r.status === 200 ? { ok: true, done: text(r.data?.words?.done) } : { status: r.status };
 }
@@ -81,8 +82,8 @@ export async function setAside(cloudSend, ctx, session) {
  */
 export async function answerSignIn(cloudSend, ctx, item) {
   const path = item.kind === "sign_in_soon"
-    ? `/v1/needs-you/sign-in/${encodeURIComponent(item.grant)}/${encodeURIComponent(item.site)}/later`
-    : `/v1/tafs/${encodeURIComponent(item.taf.id)}/held-sign-in/skip`;
+    ? `/v1/needs-you/sign-in/${escaped(item.grant)}/${escaped(item.site)}/later`
+    : `/v1/tafs/${escaped(item.taf.id)}/held-sign-in/skip`;
   const r = await cloudSend({ ...ctx, method: "POST", path, body: {} });
   return r.status === 200 || (item.kind === "sign_in_stopped" && r.status === 409) ? { ok: true } : { status: r.status };
 }
