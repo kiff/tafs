@@ -224,8 +224,18 @@ class SigningTest {
     assertEquals("your fingerprint", Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = true))
     // A fingerprint reader with no fingerprint set up, and a strong face unlock: the face, never an assumed fingerprint.
     assertEquals("face unlock", Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = false))
-    // A strong method that's neither: no method named on an approve button.
+    // A strong method that's neither: "your face or fingerprint", and no method named on an approve button.
+    assertEquals("your face or fingerprint", Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = false))
     assertNull(Biometry.approvingMethod(Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = false)))
+  }
+
+  /** The fingerprint service gave no answer: which strong method it is isn't known, so face unlock isn't named either. */
+  @Test fun noAnswerFromTheFingerprintServiceNamesNeitherMethod() {
+    assertEquals("your face or fingerprint", Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = null))
+    assertEquals("your face or fingerprint", Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = null))
+    assertNull(Biometry.approvingMethod(Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = null)))
+    // With no strong biometric it's still the screen lock, whatever the service says.
+    assertEquals("your screen lock", Biometry.name(strongEnrolled = false, face = true, fingerprintEnrolled = null))
   }
 
   @Test fun anApproveButtonNamesOnlyTheMethodThePhoneWillAsk() {
@@ -238,6 +248,5 @@ class SigningTest {
 
   @Test fun withoutAnEnrolledBiometricItIsTheScreenLock() {
     assertEquals("your screen lock", Biometry.name(strongEnrolled = false, face = true, fingerprintEnrolled = true))
-    assertEquals("your screen lock", Biometry.name(strongEnrolled = true, face = false, fingerprintEnrolled = false))
   }
 }

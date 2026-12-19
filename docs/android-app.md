@@ -754,9 +754,11 @@ book's page 3, as the iPhone's and the computers' cards):
   its ask in the band too, in its own words (`purchase.words.reason`), since `PurchaseFace` doesn't draw it. Beside a held
   mail the ask is one line, the mail itself being drawn under the face. Coach's install has none.
 - Its answers (the design book's page 4, "Read the amount and payee together"):
-  - Approve once names the method this phone will really ask: your fingerprint only when one is set up (`Biometry.of` asks
-    the fingerprint service, `USE_FINGERPRINT`), else face unlock where the phone has a face sensor, else no method
-    (`approveOnceWords`, from `Biometry.approvingMethod`). It's never named from the sensor alone, never the screen lock,
+  - Approve once names the method this phone will really ask: your fingerprint only when the fingerprint service says one
+    is set up (`Biometry.of`, `USE_FINGERPRINT`); face unlock only when it answered "none" and the phone has a face sensor;
+    otherwise, when it gives no answer or the strong method is neither, no method (`approveOnceWords`, from
+    `Biometry.approvingMethod`). Every other sentence that names the method ("Resume with …") then says "your face or
+    fingerprint" (`approval.biometry.face_or_fingerprint`), true either way since an approval takes one of them. It's never named from the sensor alone, never the screen lock,
     which never approves, and never an assumed fingerprint: with no method known, the button says plain "Approve once".
     Install and Extra room do the same (`installWords`, `extraRoomWords`). `ApprovalGate` is unchanged; with no strong
     biometric enrolled it draws what to do in the button's place.
