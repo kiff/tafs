@@ -4535,7 +4535,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       return (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
     };
     try {
-      // Off: as before, tafs cloud's own limit lines and no rows; KIFF's preview isn't asked.
+      // Off: as before, no rows; KIFF's preview isn't asked.
       expect(await notice()).not.toHaveProperty("cards");
       expect(t.s.previews ?? []).toEqual([]);
       process.env.TAFS_NOTICE_ROWS = "t_other";
@@ -4548,7 +4548,6 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(cards.every((c) => c.rule === 1 && c.lines[0] === `KIFF: ${c.id}`)).toBe(true);
       expect(on.card_title).toBe("Refunds");
       expect(typeof on.rows_digest).toBe("string");
-      expect(on).not.toHaveProperty("limit_lines");
       expect(on.rules).toEqual(list);
       // What KIFF was asked to word is the refund agent's draft, never Coach's.
       expect(t.s.previews).toHaveLength(1);
@@ -4626,7 +4625,6 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const down = await rows();
       expect(down).toMatchObject({ lines_error: "preview" });
       expect(down).not.toHaveProperty("cards");
-      expect(down).not.toHaveProperty("limit_lines");
       // KIFF answers again: its rows are served.
       t.s.previewDown = undefined;
       expect(await rows()).toHaveProperty("cards");
@@ -4634,41 +4632,6 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       delete process.env.TAFS_NOTICE_ROWS;
       forgetNoticePreviews();
     }
-  });
-
-  // The agreed notice's money figure is said in the currency its draft's Card holds it in, once the Card's approval is
-  // read to be signed: never the notice's own currency. With no unit on the Card, it stays unsaid.
-  it("says the agreed notice's money figure in its Card's unit, never the notice's currency", async () => {
-    const notice = async (unit?: string, asks = false) => {
-      const t = await setUp("refuse");
-      const day = { quantity: "sum(amount)", window: "calendar_day", limit: 5000 };
-      // With a figure that asks (past €5 a refund), the draft's Cards are the ones its rules build: the held Card KIFF asks
-      // the owner on, beside the refused one (rules.ts moneyCardsOf), each money figure in the Card's unit.
-      const list = [{ tool: "refund_charge", over: "refuse", title: "Refunds", currency: "USD", limits: [...(asks ? [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }] : []), day] }, { tool: "list_charges", over: "refuse" }];
-      if (asks) {
-        const built = cardsFromRules(t.s.grants, list as never, "refunds-x")[0]!;
-        const inUnit = (f: Record<string, unknown>) => (String(f.quantity).startsWith("sum(") && unit ? { ...f, unit, scale: 2 } : f);
-        const money = ("cards" in built ? built.cards : []).map((c) => ({ ...c, aggregates: c.aggregates.map(inUnit),
-          grants: c.grants.map((g) => ({ ...g, ...(g.per_action_max ? { per_action_max: g.per_action_max.map(inUnit) } : {}) })) }));
-        t.s.drafts.drf_1.cards = [...money, (t.s.drafts.drf_1.cards as unknown[])[1]];
-      } else Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", grants: OPEN_REFUND, aggregates: [{ ...day, ...(unit ? { unit, scale: 2 } : {}) }] });
-      t.rules("rules-1", list, true, asks ? "Every refund asks you first; refunds over €5 each ask you, and are refused past €50 a day." : "Every refund asks you first, and refunds are refused past €50 a day.");
-      const r = await t.w.call("GET", CHAT);
-      expect(r.status).toBe(200);
-      const comps = r.body.components as Array<{ component: { id?: string; signs?: unknown; limit_lines?: unknown } }>;
-      return { lines: comps.find((c) => c.component.id === "rules-1")?.component.limit_lines, signs: comps.find((c) => c.component.id === "a1")?.component.signs };
-    };
-    // Held past €5 a refund and refused past €50 a day: KIFF bounds each refund twice across its two Cards, so each
-    // figure is said as the owner agreed it, in the Card's EUR; with no unit on the Cards, neither is said.
-    const held = await notice("EUR", true);
-    expect(held.signs).toMatchObject({ card: true });
-    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €5.00 each time; past that, it asks you" },
-      { tool: "refund_charge", line: "Refunds: up to €50.00 a day; past that, it's refused" }]);
-    expect((await notice(undefined, true)).lines ?? []).toEqual([]);
-    // Its one figure a day's total, refused, with no cap on each refund: KIFF refuses every refund. One line, with no
-    // figure, whatever the Card's unit.
-    expect((await notice("EUR")).signs).toMatchObject({ card: true });
-    for (const unit of ["EUR", undefined]) expect((await notice(unit)).lines).toEqual([{ tool: "refund_charge", line: "Refunds: every one is refused" }]);
   });
 
   // Setup alone (runs 49794504345, 49801994722), replayed: the notice wrote the charge lookup as a read that refuses, and
@@ -5590,7 +5553,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // An Eval, 26 Nov, run 2: the owner agreed "up to €5 each, by itself; over €5 asks you first", with the €5 cap inheriting
     // the rule's ask. KIFF asks before every refund, €4 ones too (Eval 49994267521, 17 Dec). The Cards are built from the
     // rules alone, never from the notice's words: the same rules give the same answer whatever the words say, and what the
-    // owner reads about the refund is tafs cloud's own lines (limit-lines.test.ts), Coach's lines about it dropped.
+    // owner reads about the refund is KIFF's rows for the built Cards where they're served (notice-rows.test.ts), Coach's
+    // lines about it dropped.
     it("the notice's words never change the Cards: words that say a refund runs by itself answer as words that say every one asks", async () => {
       const inherited = [{ tool: "refund_charge", over: "ask", limits: [EACH, { ...DAY, over: "refuse" }] }, { tool: "list_charges", over: "refuse" }];
       const answer = async (said: string) => {
