@@ -54,7 +54,7 @@ struct FilePreviewText: Equatable, Sendable {
 enum FileText {
     /// U+202A–U+202E (embeddings and overrides), U+2066–U+2069 (isolates), and the marks U+200E, U+200F and U+061C.
     static func isDirection(_ s: Unicode.Scalar) -> Bool {
-        (0x202A...0x202E).contains(s.value) || (0x2066...0x2069).contains(s.value) || [0x200E, 0x200F, 0x061C].contains(s.value)
+        DrawnScalar.isDirection(s)
     }
 
     /// The text with every direction character taken out and nothing else changed: a push's title and body
@@ -64,7 +64,7 @@ enum FileText {
     }
 
     static func isControl(_ s: Unicode.Scalar) -> Bool {
-        s.properties.generalCategory == .control
+        DrawnScalar.isControl(s)
     }
 
     /// The name alone: what follows the last `/` or `\`, with control and direction characters taken out; `fallback` if

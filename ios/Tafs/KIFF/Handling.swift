@@ -111,9 +111,7 @@ extension TafsCloud {
         /// Zero-width and invisible characters, deprecated format characters and tags: U+00AD, U+180E, U+200B–U+200D,
         /// U+2060–U+2064, U+FEFF, U+206A–U+206F, U+E0000–U+E007F.
         static func hidden(_ s: Unicode.Scalar) -> Bool {
-            let v = s.value
-            return v == 0xAD || v == 0x180E || (0x200B...0x200D).contains(v) || (0x2060...0x2064).contains(v) || v == 0xFEFF
-                || (0x206A...0x206F).contains(v) || (0xE0000...0xE007F).contains(v)
+            DrawnScalar.hidden(s)
         }
     }
 }
