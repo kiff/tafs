@@ -742,6 +742,15 @@ book's page 3, as the iPhone's and the computers' cards):
   "nothing is sent" and the answers (`heldAsk`, tag `held-ask`), and is read there in the card's order. A purchase keeps
   its ask in the band too, in its own words (`purchase.words.reason`), since `PurchaseFace` doesn't draw it. Beside a held
   mail the ask is one line, the mail itself being drawn under the face. Coach's install has none.
+- Its answers (the design book's page 4, "Read the amount and payee together"):
+  - Approve once names the method this phone will really ask, the strong biometric `Biometry.name` finds (face unlock or
+    your fingerprint): `approveOnceWords`, from `Biometry.approvingMethod`. It is never the screen lock, which never
+    approves, and never an assumed fingerprint: with none, the button says plain "Approve once". Install and Extra room do
+    the same. `ApprovalGate` is unchanged; with no strong biometric enrolled it draws what to do in the button's place.
+  - While an answer is on its way, the primary button says "Sending…" (`common.sending`) and every choice waits. What came
+    of it is tafs cloud's; the card never shows a success of its own.
+  - The other choices (next steps, Change, Refuse) sit side by side, and stack one per line, each the card's width, from
+    1.3× text (`choicesStack`), so none is cut short and Refuse stays in the card.
 
 One KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
 whole in the band, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
