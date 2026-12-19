@@ -142,13 +142,39 @@ no buttons of its own.
   (`GET /v1/agents/{agent}/grants`), named from the account's groups (`GET /v1/groups`; the default group in the app's
   words) and people (`GET /v1/tenant/members`; their email, else KIFF's id): "Support, ana@acme.com · 4 people", the count
   held together by no-break spaces; "Not shared" with no grant; nothing until read, or when it can't be.
-- A list whose tafs don't read says "Couldn't load your tafs" with **Try again**, never "No tafs yet." With no taf the
-  Overview says "No tafs yet." and where shared tafs show (`home.empty.shared`).
+- A list whose tafs don't read says "Couldn't load your tafs" with **Try again**, never "No tafs yet." With no taf, see
+  below.
 - Words from outside the catalog (a name, a line) read by the one right-to-left rule (`chrome/src/paragraphs.js`).
 - **A row opens its taf's page** (click or Return), and "Each line opens the taf." says so under the table.
 - It is drawn again when the sidebar's minute read brings a new Home. Signed out, every read is forgotten.
-- **Not yet:** Discard on a taf being set up (it signs, so it asks the phone: waiting on the Mac's request), the first
-  taf to try and the recipes with no taf (item 5).
+- **Not yet:** Discard on a taf being set up (it signs, so it asks the phone: waiting on the Mac's request).
+
+### With no taf: the jobs (`web/src/recipes.js`, `web/src/ui/recipes.js`)
+
+Ported from the Mac's `Recipes`, `HomeRecipesView` and `RecipeSheet` (the iPad's `HomeRecipes`).
+
+- **Read** (`GET /v1/recipes`) with each list read that has no taf, never with tafs; a read that fails keeps what was
+  read. As strict as the iPad: a category or job that doesn't read, a job's `category`, `line` or `say` that isn't
+  words, or a `shown` that isn't a flag fails the read. An app that doesn't read is left out, a label that isn't words is
+  "". Only `proved` and `sample` are trimmed, so `say` goes in Coach's box as sent. A category's colour only when both of
+  its shades are `#RRGGBB`.
+- **Listed** (`home.shown`, the sheet's `labels`, a category with a job): a first taf to try (`home.first_taf`, whole,
+  for someone who may use Coach: its title, line and **Set it up with Coach**); tafs cloud's line (also the sidebar's,
+  under Your tafs); **Say it in your own words** (`home.own_words`, for someone who may use Coach); a chip per category in
+  its colour (pressed again, every job shows); and each job led by the problem it ends (`headline`, else its title), its
+  line and its apps by name, on an edge in its category's colour. A job opens its sheet: what it ends, `today`, its Card
+  in zones under `labels.allows`, `holds`, `never`, where its proof run passed (`proved`), its sample, and
+  `labels.hand`, for someone who may use Coach. Escape or Close closes it, and focus goes back to the job.
+- **Not listed:** for someone who may use Coach, the first Home (tafs cloud's `home.words`, else "No tafs yet." and
+  `onboarding.home_lead`; **Ask Coach**). For anyone else, tafs cloud's `home.words`, else the app's own line and
+  `home.empty.shared`.
+- **Who may use Coach**: KIFF's `use` for the Setup agent (`/v1/me/access`'s `setup`), else `members.manage` in
+  `/v1/me`'s `capabilities`.
+- **Handing a job to Coach**, the first taf and own words each open a new conversation in Coach, with the job's `say` in
+  its box (own words: an empty box). Nothing is sent until the person sends it.
+- **Not yet:** the apps' logos. The page's CSP draws images only from itself or `data:`, so a logo will be read from
+  tafs cloud's `/v1/logos/` and drawn from its bytes, as Connect apps will; until then, the name alone (what the Mac
+  draws when a logo is refused). How tafs works, from the first Home, comes with item 3.
 
 ## Chats
 
@@ -464,7 +490,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   question; its AI-data consent answers from `contracts/ai-consent.json`. Its sign-in page goes back with a code bound to the trip. Its token route checks
   PKCE, the way back, the client, the Terms version and a view-only `web` device, as KIFF does. Its `/v1/me` checks the
   read's signature against the key the sign-in sent. Its Home answers from `contracts/home*.json`; a taf's runs and report from `contracts/taf-runs.json` and
-  `taf-run-report.json`; KIFF's groups, members and grants (signed) from its state. For the sidebar, its
+  `taf-run-report.json`; KIFF's groups, members and grants (signed) from its state; `/v1/recipes` from
+  `contracts/recipes-home.json` with the jobs of the iPad's gallery sample (the contract leaves them out). For the sidebar, its
   `/v1/me/access` (signed) answers `state.access`, its gallery the iPad's `ios/Tafs/Samples/gallery.json`, and its
   balance `state.balance` (no plan line by default); a test sets either of the last two to null for a tafs cloud
   without it.
@@ -477,7 +504,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   consent's screen from its contract; the sidebar's readers (relevant now, access, setting up, the gallery from the
   iPad's sample, the plan line, the held rows and their lines, KIFF's outcome words, Account's line); the Overview's
   (money as each language writes it, the Card's line from `home.json` and every fallback, Last result from the runs and
-  report contracts, labels and their filter, who uses a taf).
+  report contracts, labels and their filter, who uses a taf); the jobs (the contract with the iPad's jobs, the strict
+  read, the category picked, who may use Coach).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
   session KIFF ended; Terms that changed; a session that could approve, signed out; a stranger's return redeeming
@@ -488,6 +516,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it
   away, nothing of the last person's drawn for the next, and a taf's name and a call's words drawn as text); the Overview
   (`overview.e2e.test.js`: the four columns, NEEDS YOU's rows opening Needs you, the chips filtering, runs that can't be
-  read, no who-uses line for a taf the person doesn't manage); and no console error, CSP refusals included.
+  read, no who-uses line for a taf the person doesn't manage); with no taf (`notaf.e2e.test.js`: the jobs, the chips, a
+  job's sheet and its words in Coach's box, someone who may not use Coach, the first Home and the empty line); and no
+  console error, CSP refusals included.
 - CI: `.github/workflows/web.yml`, on any change to `web/`, the `chrome/src` modules it imports, `app/strings`,
   `contracts/**` or the iPad's `ios/Tafs/Samples/gallery.json`.

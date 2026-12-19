@@ -33,6 +33,8 @@ import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
 import { shellLayout, sidebarView } from "./ui/shell.js";
 import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, RETRY_WAITS } from "./sidebar.js";
+import { readRecipes, homeWords, mayUseCoach } from "./recipes.js";
+import { noTafView, recipeSheet } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy } from "./overview.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
@@ -75,8 +77,8 @@ let layout = null;
 const drawBare = (view) => { stopSide(); forgetSignedIn(); layout = null; root.replaceChildren(view); };
 // Signed out (or not yet in): nothing read for the last person stays to be drawn for the next.
 function forgetSignedIn() {
-  Object.assign(side, { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false });
-  Object.assign(overview, { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined });
+  Object.assign(side, { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined });
+  Object.assign(overview, { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined, picked: undefined, sheet: undefined });
   chosen = "overview";
   sideTries = 0;
 }
@@ -93,7 +95,7 @@ const draw = (...views) => {
 
 // What the sidebar draws, as read (sidebar.js), and the screen chosen in it: `overview`, a screen's id, `account`, `coach`,
 // or `{taf}` for a taf's page.
-const side = { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false };
+const side = { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined };
 let chosen = "overview";
 const choose = (what) => { chosen = what; drawSide(); };
 const sideActions = {
@@ -130,7 +132,10 @@ async function loadSide() {
   if (!session) return null;
   const me = await read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 }));
   if (await watch.read(me.status, session.token)) return null;
-  if (me.status === 200) side.account = accountLine(me.data);
+  if (me.status === 200) {
+    side.account = accountLine(me.data);
+    side.capabilities = Array.isArray(me.data?.capabilities) ? me.data.capabilities : undefined;
+  }
   const cloud = (path) => cloudGet({ fetch, base: hosts.cloud, session, path, lang, timeZone }).catch(() => ({ status: 0 }));
   const kiff = (path) => read_({ fetch, base: hosts.kiff, session, keyPair, path }).catch(() => ({ status: 0 }));
   const [r, held, access, gallery, balance] = await Promise.all([cloud("/v1/home"), kiff("/v1/me/card-exceptions?status=held"), kiff("/v1/me/access"), cloud("/v1/recipes/gallery"), cloud("/v1/usage/balance")]);
@@ -156,6 +161,14 @@ async function loadSide() {
   if (access.status === 200) side.access = readAccess(access.data);
   if (gallery.status === 200) side.gallery = readGallery(gallery.data);
   if (balance.status === 200) side.plan = readPlanLine(balance.data);
+  // The jobs tafs cloud lists with no taf: read with each list read that has none, never with tafs; a read that fails
+  // keeps what was read. Its line is also the sidebar's, under Your tafs.
+  if (side.home?.tafs.length === 0) {
+    const rr = await cloud("/v1/recipes");
+    if (await watch.read(rr.status, session.token)) return null;
+    if (rr.status === 200) side.recipes = readRecipes(rr.data) ?? side.recipes;
+  }
+  side.noTafsLine = side.recipes?.home?.shown ? homeWords(side.recipes) : undefined;
   drawSide();
   afterSide?.();
   return home;
@@ -198,7 +211,7 @@ async function signInReturned(back) {
 
 // What the Overview keeps (tafs-macos docs/overview.md): the chip chosen and whether every chip shows, each taf's Last
 // result once read (once a taf, as the Mac's), and who uses each taf the person manages, read each time it opens.
-const overview = { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined };
+const overview = { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined, picked: undefined, sheet: undefined };
 let afterSide;
 
 async function showHome() {
@@ -209,12 +222,29 @@ async function showHome() {
   let home = null;
   const redraw = () => {
     if (left) return;
-    refocus(() => draw(homeView({ w, home, time, held: heldRows(side.holds, home?.tafs ?? []), chosen: overview.chosen,
+    refocus(() => draw(...[homeView({ w, home, time, held: heldRows(side.holds, home?.tafs ?? []), chosen: overview.chosen,
       lastResult: (t) => overview.lastResults[t.id],
       usedBy: (t) => (side.access[t.agent]?.manage ? usedBy(overview.grants[t.agent], overview.groups, overview.people, w) : undefined),
       onRetry: showHome, onOpen: (t) => showChat({ id: t.id, name: t.name }), onNeedsYou: showNeedsYou,
       onLabel: (id) => { overview.chosen.label = id; redraw(); },
-      onMoreLabels: () => { overview.chosen.expanded = true; redraw(); document.querySelector("[data-label]:last-of-type")?.focus(); } })));
+      onMoreLabels: () => { overview.chosen.expanded = true; redraw(); document.querySelector("[data-label]:last-of-type")?.focus(); },
+      noTaf: home && !home.unreadable && home.tafs.length === 0 ? noTaf() : undefined }),
+    // A job's sheet, over the Overview, while it's open.
+    overview.sheet && recipeSheet({ w, recipe: overview.sheet, recipes: side.recipes, canHand: coachable(),
+      onClose: closeSheet, onHand: () => { const say = overview.sheet.say; overview.sheet = undefined; showChat(null, { fresh: true, draft: say }); } })]));
+  };
+  const coachable = () => mayUseCoach(side.access, side.capabilities);
+  // A job's words go in a new conversation's box in Coach, to edit and send: nothing is sent for the person.
+  const noTaf = () => (side.recipes ? noTafView({ w, recipes: side.recipes, picked: overview.picked, mayUseCoach: coachable(),
+    onPick: (id) => { overview.picked = id; redraw(); },
+    onOpen: (r) => { overview.sheet = r; redraw(); document.getElementById("recipe-close")?.focus(); },
+    onOwnWords: () => showChat(null, { fresh: true }),
+    onHandSay: (say) => showChat(null, { fresh: true, draft: say }) }) : undefined);
+  const closeSheet = () => {
+    const id = overview.sheet?.id;
+    overview.sheet = undefined;
+    redraw();
+    [...document.querySelectorAll("[data-recipe]")].find((el) => el.dataset.recipe === id)?.focus();
   };
   redraw();
   // The sidebar's reads are the Overview's: KIFF's account first, then Home (loadSide); each later read draws it again.
@@ -277,7 +307,7 @@ async function readShares(home, gone, redraw) {
 /** Draws again with focus kept where it was in the screen beside the sidebar: by id, else by the row's data key. */
 function refocus(render) {
   const a = document.activeElement, inDetail = layout && a && layout.detail.contains(a);
-  const key = inDetail ? ["id", "data-taf", "data-label", "data-needs-hold", "data-hold"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
+  const key = inDetail ? ["id", "data-taf", "data-label", "data-category", "data-recipe", "data-needs-hold", "data-hold"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
   render();
   if (key) [...layout.detail.querySelectorAll(`[${key[0]}]`)].find((el) => el.getAttribute(key[0]) === key[1])?.focus();
 }

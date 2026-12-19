@@ -138,3 +138,22 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .tag { font-size: 11px; font-weight: 500; color: var(--soft); background: var(--raised); border-radius: 999px; padding: 2px 7px; }
 .overview .last-result { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .setting-up { display: flex; align-items: center; gap: 12px; padding: 12px; margin-top: 12px; }
+/* The Overview with no taf: the jobs on edges in their category's colour, and a job's sheet. */
+.big { font-size: 17px; }
+.ink { color: var(--ink) !important; }
+.no-taf { display: grid; gap: 12px; }
+.no-taf .eyebrow { margin: 8px 0 0; }
+.row-button { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--ink); text-align: start; font-weight: 400; }
+.row-button .lines { flex: 1; display: grid; gap: 4px; }
+.recipes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.recipe { display: grid; gap: 6px; width: 100%; color: var(--ink); text-align: start; font-weight: 400; border-inline-start: 4px solid transparent; }
+.recipe .strong { font-size: 16px; }
+.apps { display: flex; flex-wrap: wrap; gap: 8px; }
+.app { font-size: 12px; color: var(--soft); }
+.chip.category { background: var(--raised); }
+.first-taf { display: grid; gap: 8px; justify-items: start; }
+.recipe-sheet { max-width: 560px; }
+.recipe-sheet .sheet-top { display: flex; justify-content: flex-end; }
+.recipe-sheet h2 { font-size: 24px; }
+.recipe-sheet .zone, .recipe-sheet .sample { display: grid; gap: 6px; background: var(--ground); }
+button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); color: #fff; min-height: 44px; }

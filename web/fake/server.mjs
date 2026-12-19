@@ -30,6 +30,9 @@ export function fakeState() {
     access: { agents: { rae: { use: true, oversee: true, manage: true } } }, gallery: "ios/Tafs/Samples/gallery.json", balance: {},
     // The Overview's reads: each taf's runs and its report from tafs cloud's contracts; KIFF's people, groups and grants.
     runs: "taf-runs.json", report: "taf-run-report.json",
+    // `GET /v1/recipes`: tafs cloud's contract for Home's part, with the jobs and categories of the iPad's gallery sample
+    // (the contract leaves the recipes out); a test may change it with `editRecipes`.
+    editRecipes: undefined,
     groups: [{ id: "g_everyone", name: "Everyone", everyone: true, members: [{ subject: "sub_fake", role: "manager" }, { subject: "sub_ana", role: "member" }], agents: ["rae"] }, { id: "g_support", name: "Support", members: [{ subject: "sub_ana", role: "member" }, { subject: "sub_bo", role: "member" }], agents: ["rae"] }],
     members: [{ subject: "sub_fake", role: "owner", status: "active", email: "you@example.com", you: true }, { subject: "sub_ana", role: "member", status: "active", email: "ana@example.com" }, { subject: "sub_bo", role: "member", status: "active" }],
     grants: { rae: [{ group: "g_support" }, { subject: "sub_ana" }] } };
@@ -331,6 +334,12 @@ export function handler(state) {
       const file = runsOf[2] ? state.report : state.runs;
       if (!file) return json(res, 500, { error: "internal" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
+    if (p === "/fake/cloud/v1/recipes" && req.method === "GET") {
+      const home = JSON.parse(await readFile(path.join(ROOT, "contracts", "recipes-home.json"), "utf8")).answer;
+      const gallery = JSON.parse(await readFile(path.join(ROOT, "ios/Tafs/Samples/gallery.json"), "utf8"));
+      const answer = { ...home, categories: gallery.categories, recipes: gallery.recipes };
+      return json(res, 200, state.editRecipes ? state.editRecipes(answer) : answer);
     }
     if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
       return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });

@@ -13,9 +13,9 @@ const COLORS = 8;
 
 /**
  * `held`: the sidebar's held rows; `chosen`: the label chip chosen (undefined for All) and whether the chips are all
- * shown; `lastResult(taf)`: its Last result once read; `usedBy(taf)`: who uses it, for whoever manages it, once read.
+ * shown; `noTaf`: what the Overview draws with no taf; `lastResult(taf)`: its Last result once read; `usedBy(taf)`: who uses it, for whoever manages it, once read.
  */
-export function homeView({ w, home, time, held = [], chosen = {}, lastResult = () => undefined, usedBy = () => undefined, onRetry, onOpen, onNeedsYou, onLabel, onMoreLabels }) {
+export function homeView({ w, home, time, held = [], chosen = {}, lastResult = () => undefined, usedBy = () => undefined, noTaf, onRetry, onOpen, onNeedsYou, onLabel, onMoreLabels }) {
   const screen = direction(w.lang);
   const text = (tag, attrs, words) => {
     const el = h(tag, attrs);
@@ -55,8 +55,9 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
   }
 
   if (home.tafs.length === 0) {
-    // No taf and no job listed: the app's own line, which says where shared tafs show.
-    parts.push(h("div", { class: "panel empty" }, h("p", { class: "strong" }, w("home.no_tafs")), h("p", { class: "soft" }, w("home.empty.shared"))));
+    // No taf: the jobs tafs cloud lists, or the first Home, or the empty line (ui/recipes.js); before they're read, the
+    // app's own line, which says where shared tafs show.
+    parts.push(noTaf ?? h("div", { class: "panel empty" }, h("p", { class: "strong" }, w("home.no_tafs")), h("p", { class: "soft" }, w("home.empty.shared"))));
   } else {
     const cols = ["home.overview.column_taf", "home.overview.column_now", "home.overview.column_card", "home.overview.column_last_result"];
     const head = h("tr", {}, cols.map((k) => h("th", { scope: "col" }, w(k))));
