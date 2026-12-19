@@ -47,7 +47,7 @@ class CoachUnstartedTest {
     sendChat = { text, tafId, _, _ -> sent += text to tafId }, issuer = "KIFF",
     doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
     coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-    connections = ConnectionActions({}, { false }),
+    connections = ConnectionActions({ false }),
   )
 
   private fun show(readiness: ApprovalReadiness, sent: MutableList<Pair<String, String>>) = rule.setShown {

@@ -182,6 +182,27 @@ class MappingTest {
     assertFalse(KiffMapping.held(countHold(20, 20, reasonText = "20 calls a day: this would be the 21st")).unreadable)
   }
 
+  /**
+   * Allow this from now on follows KIFF's `allowable` alone: true offers it, false or missing doesn't, whatever the breach. A held
+   * call with a field that doesn't read, or with no words of KIFF's, is never allowable, even where KIFF says it is. Fails when the app goes back to a rule of
+   * its own (plant: `allowable` from the breaches).
+   */
+  @Test fun aHeldCallIsAllowableExactlyWhenKiffSaysSo() {
+    fun held(extra: String) = KiffMapping.held(exceptions(
+      """{"exceptions":[{"id":"ce_a","subject":"a","action":"stripe.create_refund","entity_id":"tc-9","created_at":"2026-10-24T19:00:00Z",""" +
+        """"reason_text":"Over the Card's limit for one action","breaches":[{"outcome":"per_action_exceeded"}]$extra}]}""",
+    )[0])
+    assertTrue(held(""","allowable":true""").allowable)
+    assertFalse(held(""","allowable":false""").allowable)
+    assertFalse("missing is never assumed", held("").allowable)
+    // No words of KIFF's is Refuse only, so it's never allowable either, even where KIFF says it is.
+    val noWords = KiffMapping.held(exceptions(
+      """{"exceptions":[{"id":"ce_b","subject":"a","action":"stripe.create_refund","entity_id":"tc-9","created_at":"2026-10-24T19:00:00Z",""" +
+        """"breaches":[{"outcome":"per_action_exceeded"}],"allowable":true}]}""",
+    )[0])
+    assertFalse("no words of KIFF's", noWords.allowable)
+  }
+
   @Test fun aCallWithNoArgumentsSaysWhatItIsByItsEntity() {
     val e = exceptions("""{"exceptions":[{"id":"ce_4","subject":"a","action":"stripe.create_refund","entity_id":"tc-9","created_at":"2026-10-24T19:00:00Z"}]}""")[0]
     assertEquals("create refund tc-9", KiffMapping.held(e).proposed.summary)
@@ -310,17 +331,17 @@ class MappingTest {
          "used":{"create_refund":{"minor":20000,"unit":"EUR","scale":2}},"usage_unknown":["delete_all"],
          "cards":[{"id":"card_1","title":"Refunds","environment":"","live":true,"active":true,"expires":"2027-01-01T00:00:00Z",
            "rules":[{"action":"create_refund","label":"Refund a payment","outside":"hold","per_window":{"minor":100000,"unit":"EUR","scale":2},"window":"day"}],
-           "total":{"limit":{"minor":100000,"unit":"EUR","scale":2},"used":{"minor":20000,"unit":"EUR","scale":2},"window":"day",
+           "total":{"limit":{"minor":100000,"unit":"EUR","scale":2},"used":{"minor":20000,"unit":"EUR","scale":2},"remaining":{"minor":80000,"unit":"EUR","scale":2},"window":"day",
              "pending_text":"€49.00 of it is from 1 call the tool refused. It counts until KIFF can confirm nothing moved."},
            "counted":[{"tool":"create_refund","title":"Refund a payment","lines":["Refund a payment: moves money through Stripe. It pays out or charges.","Refund a payment: counted in the currency Stripe reports."]},
                       {"tool":"list_charges","title":"List charges","lines":[]}]},
           {"id":"card_t","title":"Refunds (test)","environment":"test","live":false,"active":true,"rules":[],
-           "calls":{"limit":50,"used":3,"window":"week","pending_text":"2 of them are from calls the tool refused, in test."}},
+           "calls":{"limit":50,"used":3,"remaining":45,"window":"week","pending_text":"2 of them are from calls the tool refused, in test."}},
           {"id":"card_u","title":"Refunds (reads)","environment":"","live":true,"active":true,"rules":[],
            "total":{"limit":{"minor":30000},"used":null,"window":"day","unit_words":"Its currency comes from create_refund, which isn't connected.",
              "unit_missing":{"tools":["create_refund"],"connected":false}}},
           {"id":"card_r","title":"Reminders","environment":"","live":true,"active":true,"rules":[],
-           "calls":{"limit":20,"used":3,"window":"rolling_7d"},
+           "calls":{"limit":20,"used":3,"remaining":17,"window":"rolling_7d"},
            "each_item":["1 call in any 7 days for each invoice id",""]}]}},
       {"id":"taf_2","name":"Access","kiff_agent":"access-1","status":"paused","color":3,"state":"paused","waiting":0,"card":{"ids":["c2","c3"],"active":true,"tools":[],"rules":[],"used":{},"usage_unknown":[]}},
       {"id":"taf_3","name":"Deploys","kiff_agent":"deploys-1","color":4,"state":"waiting","waiting":2,"card":{"ids":["c4"],"active":true,"tools":[],"rules":[]}},
@@ -440,6 +461,8 @@ class MappingTest {
     assertEquals("TEST", cards[1].environmentLabel)
     assertEquals(50, cards[1].calls!!.limit)
     assertEquals(3, cards[1].calls!!.used)
+    // What's left is KIFF's figure, never limit minus used: here KIFF holds back 2 calls the tool refused (45, not 47).
+    assertEquals(45, cards[1].calls!!.remaining)
     assertEquals(Window.week, cards[1].calls!!.window)
   }
 
@@ -573,13 +596,6 @@ class MappingTest {
     val refuse = hold.copy(outside = Outside.refuse)
     assertEquals("≤ ${eur(4000).formatted} each · ${eur(30000).formatted} a day · 20 calls a day", refuse.summary)
     assertEquals("0 calls a day", CardRule(action = "list", label = "Lists", countPerWindow = 0, outside = Outside.refuse).summary)
-  }
-
-  @Test fun whatsLeftOfATotalIsSaidInTheSameUnitOnly() {
-    val rule = CardRule(action = "refund", label = "Refunds", perWindow = eur(100000), window = Window.day)
-    assertEquals("${eur(80000).formatted} left today", rule.left(eur(20000)))
-    assertNull(rule.left(Money.bare(5)))
-    assertNull(rule.left(null))
   }
 
   // MARK: The Record

@@ -59,7 +59,6 @@
   "card.ended_on": "Skončila {date}",
   "card.ends": "Končí",
   "card.extra_room": "+{extra} priestoru navyše {window}",
-  "card.extra_room_prefix": "+{formatted} priestoru navyše ",
   "card.extra_room_until": "+{extra} priestoru navyše do {ends}",
   "card.figure_left": "zostáva {figure}",
   "card.heading": {
@@ -177,5 +176,6 @@
   "card.window.this_month": "tento mesiac",
   "card.window.this_week": "tento týždeň",
   "card.window.today": "dnes",
-  "card.within_card": "v rámci Card"
+  "card.within_card": "v rámci Card",
+  "card.words_unread": "Slová KIFF k tejto Card sa nepodarilo načítať."
 }

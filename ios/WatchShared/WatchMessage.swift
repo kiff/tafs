@@ -302,13 +302,11 @@ struct WatchInboxMarks: Codable, Equatable, Sendable {
     }
 }
 
-/// The watch's own recording for the phone to turn into text (row 44, A; as Wear OS's tafs#1596), behind `on` (on): the
-/// watch records itself, so a pause doesn't cut it off, and the phone's on-device recognizer makes the text. The file goes
+/// The watch's own recording for the phone to turn into text (row 44, A; as Wear OS's tafs#1596), in every build since the
+/// privacy page's Apple Watch paragraph says so (kiff/cloud `516e481`), with the owner's yes: the watch records itself, so
+/// a pause doesn't cut it off, and the phone's on-device recognizer makes the text. The file goes
 /// over WatchConnectivity's `transferFile` with its id in the metadata, then `transcribe` asks for its text by that id.
 enum WatchVoice {
-    /// On: the privacy page's Apple Watch paragraph says the watch records and the phone turns it into text on the phone
-    /// (kiff/cloud `516e481`), with the owner's yes.
-    static let on = true
     /// The metadata key that marks a file as a recording and gives its id.
     static let metadataKey = "tafs_voice"
     /// The longest recording, as Wear OS's.

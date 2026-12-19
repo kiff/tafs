@@ -154,9 +154,9 @@ shows Needs you, as it always has.
 
 ## Version 2 (on since 19 Nov)
 
-Watch v2 follows the owner-approved mockup v2.1, as Wear OS's does (`docs/watch-wear.md`), built one step at a time behind
-`WatchV2.on` (`ios/TafsWatch/WatchPages.swift`). It's `true` since 19 Nov, once every step was in and the privacy text for
-Sign out on this watch was live in 8 languages; turned off, a watch shows v1 whole.
+Watch v2 follows the owner-approved mockup v2.1, as Wear OS's does (`docs/watch-wear.md`). It was built one step at a time
+behind a switch, on since 19 Nov once every step was in and the privacy text for Sign out on this watch was live in 8
+languages; the switch and v1 (its three tabs and v1's Coach screen) are gone since, so every watch shows v2.
 
 **Step (ii), the pages and Coach's home** (`WatchPagesView`, tested in `WatchPagesTests`):
 - **The pages,** one under the other, moved between with the crown or a swipe: Coach (home), Inbox, Your tafs and
@@ -464,7 +464,7 @@ with no app switch since row 35 (tafs cloud's own switch still decides):
 - **Words:** `coach.chats.from_your_watch` and `coach.chats.sent_from_your_watch`. The rest are
   `calendar.today` and tafs cloud's own.
 
-**Row 44, A on Apple Watch: not cut off by a pause, and the phone turns it into text (built, behind `WatchVoice.on`, on with the privacy page's line;
+**Row 44, A on Apple Watch: not cut off by a pause, and the phone turns it into text (built, in every build since the privacy page's line;
 as Wear OS's tafs#1587 and #1596).** W12's path below, without Play and Pause. `VoiceModel`, `AudioRecorderMic`,
 `VoiceRecordScreen` on the watch; `WatchVoiceInbox`, `OnDeviceWatchTranscriber` and `WatchLink`'s file delegate on the phone;
 `VoiceModelTests`, `WatchVoiceInboxTests`.
@@ -523,7 +523,7 @@ can't be one capture on the watch as they are on Wear OS (docs/watch-wear.md, Pl
 - **Privacy:** the watch now makes a recording, and it goes to the person's own iPhone; no new recipient. The Apple Watch
   sentence ("It makes no recording") changes with it, held for the owner's yes with the build. New words:
   the watch app's microphone prompt (`NSMicrophoneUsageDescription`) and the three "can't" lines.
-- **Switches:** behind `WatchV2.on` (off); v1 and the system's dictation are unchanged.
+- **Switches:** its own, off until the owner's yes; the system's dictation is unchanged.
 
 ## Ask tafs: the plan for the Apple Watch (not built yet)
 
@@ -702,7 +702,7 @@ The watch follows the phone's thread without asking it each time, and never asks
   whole on that tap (`ask_full`), as a taf's Read more is. The iPhone's From your watch day (W11) offers Read more on a cut
   line too (`more` on the day's turn): the whole answer is read on the tap, shown in place, and kept only while the day is
   open (`WatchDaysModel.readMore`).
-- **Kept on the watch (call 1), behind `WatchThreads.on` (on, with Wear OS's `KEEP_THREADS`).** Coach's thread and each taf's thread opened on the watch.
+- **Kept on the watch (call 1), in every build (`WatchThreads`; Wear OS's `KEEP_THREADS`).** Coach's thread and each taf's thread opened on the watch.
   At most 20 threads, each its last 30 messages, as text with any amount taken out (the Inbox's rule, as on Wear OS), with
   when each was sent and whose it is. Never an attachment, an
   image, audio, a held call's details or a key. One file (`tafs.watch_threads`) with complete file protection, so it can't
@@ -720,11 +720,11 @@ and never to tafs cloud directly.
 
 - **In memory only:** the list, the amounts and Coach's answers. They go when the app leaves the
   screen, and are read again when it's back.
-- **v2, behind its switch (step iv):** the Inbox's lines (each held call's taf and what it asks, never its amount, and
+- **Kept on the watch (step iv):** the Inbox's lines (each held call's taf and what it asks, never its amount, and
   Coach's answers, also with no amount) are kept on the watch until dismissed (a held call also until it's answered or lapses),
   only while it has a passcode, in a file with complete file protection, and cleared on sign-out. The count of what waits
   and each held call's end time are held in memory only.
-- **v2, behind its switch:** after Sign out on this watch, one empty file, `tafs.signed_out_here`, until Sign in with your
+- **Signed out on this watch:** after Sign out here, one empty file, `tafs.signed_out_here`, until Sign in with your
   phone.
 - **Keep for later (on, no switch since; row 8, as Wear OS's):** `tafs.draft.json`, one message to
   Coach the phone didn't answer: its words, its message id and the chat it continues. Complete file protection; gone once
@@ -740,7 +740,7 @@ and never to tafs cloud directly.
   read** (`ReadGrace`, on whatever the switch): when the phone doesn't answer, what's shown stays with the dot for 30 s, the
   phone is asked once more, and only then is it unreachable. **Switched on only with its sentence on the privacy page**
   (the Apple Watch paragraph says it keeps nothing apart from the Inbox) and the owner's yes.
-- **Threads, behind `WatchThreads.on` (on):** see "Kept and pushed" above.
+- **Threads, in every build (`WatchThreads`):** see "Kept and pushed" above.
 - **On disk:** only the Needs you count and when it was read, for the complication. It's cleared
   when the phone says it's signed out. (This comes with the complication.)
 - **Never:** a token, a key, or an amount, a merchant or a person's name in a log, on the watch

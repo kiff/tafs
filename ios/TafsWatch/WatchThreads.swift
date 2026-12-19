@@ -12,9 +12,8 @@ import Foundation
 /// **Cleared:** on either sign-out (on the phone or on this watch), and when the phone's account changes (`WatchAccountMark`); whenever the app opens or is put away on a watch with no
 /// passcode, when nothing is kept at all; and a thread not opened for `unused` goes.
 ///
-/// Behind `on` (on): the privacy page's Apple Watch paragraph says the watch keeps the last 30 messages of up to 20 threads,
-/// as text, locked, gone on sign-out, without a passcode and after 30 days unopened, and the owner said yes. Off, nothing is
-/// written and nothing is read, as before that sentence went live.
+/// The privacy page's Apple Watch paragraph says the watch keeps the last 30 messages of up to 20 threads, as text, locked,
+/// gone on sign-out, without a passcode and after 30 days unopened, and the owner said yes, as Wear OS's `KEEP_THREADS`.
 @MainActor
 final class WatchThreads {
     struct Thread: Codable, Equatable {
@@ -25,8 +24,6 @@ final class WatchThreads {
         var lines: [WatchChatLine]
     }
 
-    /// On, as the privacy page says (above), together with Wear OS's `KEEP_THREADS`.
-    nonisolated static let on = true
     nonisolated static let mostThreads = 20
     nonisolated static let mostLines = 30
     /// As the chats: a thread not opened for 30 days goes.
@@ -38,26 +35,23 @@ final class WatchThreads {
     static let shared = WatchThreads(mayDraw: { WatchAccountMark.shared.mayDraw })
 
     let url: URL
-    private let on: Bool
     private let lock: WristLock
     private let clock: () -> Date
     /// Whether what's kept belongs to the account the phone has now: until this run has heard so, nothing is read or written.
     private let mayDraw: @MainActor () -> Bool
 
-    init(url: URL? = nil, on: Bool = WatchThreads.on, lock: WristLock = DeviceWristLock(), clock: @escaping () -> Date = Date.init,
+    init(url: URL? = nil, lock: WristLock = DeviceWristLock(), clock: @escaping () -> Date = Date.init,
          mayDraw: @escaping @MainActor () -> Bool = { true }) {
         self.mayDraw = mayDraw
         self.url = url ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("tafs.watch_threads")
-        self.on = on
         self.lock = lock
         self.clock = clock
     }
 
-    /// The thread's stored copy, oldest first, or none: switched off, no passcode (and then the file goes), nothing kept,
+    /// The thread's stored copy, oldest first, or none: no passcode (and then the file goes), nothing kept,
     /// unused too long, or unreadable.
     func lines(_ key: String) -> [WatchChatLine] {
-        guard on else { return [] }
         guard lock.isSecure else { clear(); return [] }
         guard mayDraw() else { return [] }
         return read().first { $0.key == key }?.lines ?? []
@@ -65,7 +59,6 @@ final class WatchThreads {
 
     /// The thread as shown now: its last `mostLines`, written over its copy. The least used go past `mostThreads`.
     func keep(_ key: String, _ lines: [WatchChatLine]) {
-        guard on else { return }
         guard lock.isSecure else { clear(); return }
         guard mayDraw() else { return }
         var threads = read().filter { $0.key != key }
