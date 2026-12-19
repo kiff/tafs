@@ -155,6 +155,7 @@
   "coach.result.see_version": "Žiūrėti {version} versiją",
   "coach.result.set_up": "Nustatyta · {taf}",
   "coach.result.version_made": "{version} versija sukurta.",
+  "coach.rules_not_agreeable": "Su šiomis taisyklėmis kol kas negalima sutikti.",
   "coach.rules_not_shown": "Taisyklės negautos, todėl kol kas nėra su kuo sutikti.",
   "coach.send_when_answer_done": "Siųsti, kai šis atsakymas bus baigtas",
   "coach.setting_up": "Nustatoma: {name}…",

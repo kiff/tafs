@@ -752,6 +752,13 @@ final class KIFFClient {
         let entityID: String
         let status: String
         let breaches: [Breach]
+        /// KIFF's word on whether "Allow this from now on" is offered (`allowable`), read leniently: a value that isn't a
+        /// Boolean is none, never the held call unread. KIFF decides it by its one rule; this phone keeps no copy of it.
+        let allowable: Served?
+        struct Served: Decodable, Equatable {
+            let value: Bool?
+            init(from decoder: Decoder) throws { value = try? decoder.singleValueContainer().decode(Bool.self) }
+        }
         let parameters: [String: Int64]?
         let reason: String?
         /// The units the held action declares for its parameters; absent for a bare number.
@@ -927,7 +934,7 @@ final class KIFFClient {
             case createdAt = "created_at", expiresAt = "expires_at"
             case lastAt = "last_at"
             case summaryField = "summary", amountField = "amount", amountTextField = "amount_text", detailsField = "details"
-            case argumentsUnavailableField = "arguments_unavailable"
+            case argumentsUnavailableField = "arguments_unavailable", allowable
             case movesField = "moves"
         }
     }

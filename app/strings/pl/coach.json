@@ -155,6 +155,7 @@
   "coach.result.see_version": "Zobacz wersję {version}",
   "coach.result.set_up": "Skonfigurowano · {taf}",
   "coach.result.version_made": "Wersja {version} jest gotowa.",
+  "coach.rules_not_agreeable": "Na te zasady nie można się jeszcze zgodzić.",
   "coach.rules_not_shown": "Zasady nie dotarły, więc nie ma jeszcze na co się zgodzić.",
   "coach.send_when_answer_done": "Wyślij, gdy ta odpowiedź się zakończy",
   "coach.setting_up": "Konfigurowanie: {name}…",
