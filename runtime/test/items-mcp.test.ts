@@ -836,6 +836,17 @@ describe("the item tools' connection", () => {
     expect(itemCardsRefusal(opened, view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
   });
 
+  // KIFF's draft view also says what it does with each grant's calls (card_gate.go: gate, gate_why, gate_else, gate_within,
+  // gate_from, gate_limit), for the apps' "may do" row: words, never authority. Coach's own item Cards, as KIFF shows them
+  // with those, are taken (19 Dec: every such draft was refused at Approve, `grant_keys`), and an opening beside them still isn't.
+  it("takes the item Cards as KIFF shows them with each grant's gate words", () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }> };
+    const gated = view.cards.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, tool_class: "write", kind_floor: "write", kind_known: true, app: "tafs", gate: "limits", gate_why: "access", gate_else: "asks", gate_within: ["count"], gate_from: "read", gate_limit: "guard" })) }));
+    expect(itemCardsCheck(gated, view.agent_id, true)).toBeUndefined();
+    const opened = gated.map((c, i) => (i === 0 ? { ...c, grants: c.grants.map((g) => ({ ...g, opens: [{ class: "irreversible" }] })) } : c));
+    expect(itemCardsCheck(opened, view.agent_id, true)?.check).toBe("grant_keys");
+  });
+
   // Each refusal names the check that made it (ITEM_CARD_CHECKS), read from KIFF's real view changed in one field: a Card
   // KIFF changes in some field says which in the logs, never only "refused" (7 Dec: nothing said why).
   it("names the check that refused an item Card, each one reached from KIFF's real view changed in one field", () => {
