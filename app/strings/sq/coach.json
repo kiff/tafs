@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Nuk e gjen punën që duhet të bëjë",
   "coach.improve.how_is_it_going": "Si po shkon?",
   "coach.improve.why_refused": "Pse u refuzua ose u mbajt diçka?",
+  "coach.improve_a_taf": "Përmirësoni një taf",
   "coach.improve_line": "Thoni çfarë duhet të ndryshojë, ose pyesni si po shkon. Mënyra Coach nis nga ajo që bëri {name} dhe ajo që lejon Card-i i tij.",
   "coach.improve_no_files": "Skedarët shkojnë me mesazhin tuaj të radhës: dërgojeni më parë këtë, pastaj bashkëngjitini.",
   "coach.improve_taf": "Përmirësoni {taf}",

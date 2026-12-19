@@ -89,7 +89,7 @@ class ActivityRecordTest {
     doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {},
       openCase = { t, c -> opened += "$t/$c" }),
     coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-    connections = ConnectionActions({}, { false }),
+    connections = ConnectionActions({ false }),
     loadSection = load ?: { id, kind, cursor ->
       reads += "$id $kind ${cursor ?: "-"}"
       when {

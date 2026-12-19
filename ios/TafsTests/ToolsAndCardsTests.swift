@@ -80,7 +80,7 @@ final class ToolsAndCardsTests: XCTestCase {
         func draft(_ json: String) throws -> KIFFClient.AgentDraft {
             try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
         }
-        let read = try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[{"action":"gmail_list_threads","per_action_max":[{"quantity":"count","max":100}]}]}]}"#)
+        let read = try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[{"action":"gmail_list_threads","per_action_max":[{"quantity":"count","max":100}]}],"lines":["List your threads"]}]}"#)
         XCTAssertTrue(AppModel.cardDrawn(read, shownDraft: "v7"))
         XCTAssertFalse(AppModel.cardDrawn(read, shownDraft: "v8"), "another version than the one shown")
         XCTAssertFalse(AppModel.cardDrawn(read, shownDraft: nil), "nothing shown")
@@ -88,6 +88,8 @@ final class ToolsAndCardsTests: XCTestCase {
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7"}"#), shownDraft: "v7"), "no Cards to draw")
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[]}"#), shownDraft: "v7"), "an empty list: only the eyebrow is drawn")
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[]}]}"#), shownDraft: "v7"), "a Card with no lines")
+        XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[{"grants":[{"action":"gmail_list_threads"}]}]}"#), shownDraft: "v7"),
+                       "a Card KIFF sent no words for: the app words none, so nothing is drawn")
         XCTAssertFalse(AppModel.cardDrawn(try draft(#"{"id":"dr_1","agent_id":"mail","status":"pending","version":"v7","cards":[],"no_tools":true}"#), shownDraft: "v7"), "a draft with no tools")
 
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
@@ -104,7 +106,7 @@ final class ToolsAndCardsTests: XCTestCase {
         let approve = try XCTUnwrap(file.range(of: "func approve(_ component: SetupComponent, shown: String?, shownDraft: String?) async {"))
         let approveEnd = try XCTUnwrap(file.range(of: "nonisolated static let signInNotConfirmed", range: approve.upperBound..<file.endIndex))
         let card = String(file[approve.upperBound..<approveEnd.lowerBound])
-        XCTAssertTrue(card.contains("Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.signs] : nil"), "it says it can, with the Card drawn, and that it draws the mark")
+        XCTAssertTrue(card.contains("Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(grant: grant, shown: shown) : nil"), "it says it can, with the Card drawn, and that it draws the mark")
         XCTAssertTrue(card.contains("can: can), proof: proof)"))
         let branch = try XCTUnwrap(card.range(of: "if ask.step == RequestsTogether.toolsAndCards {"))
         let older = try XCTUnwrap(card.range(of: "ask.message == Self.expectedApprovalMessage("))

@@ -523,7 +523,6 @@
     <string name="card_ended_on">Terminou a %1$s</string>
     <string name="card_ends">Termina</string>
     <string name="card_extra_room">+%1$s de margem extra %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s de margem extra "</string>
     <string name="card_extra_room_until">+%1$s de margem extra até %2$s</string>
     <string name="card_figure_left">%1$s por usar</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">esta semana</string>
     <string name="card_window_today">hoje</string>
     <string name="card_within_card">dentro do Card</string>
+    <string name="card_words_unread">Não foi possível ler as palavras do KIFF para este Card.</string>
     <string name="chat_answer_copy_label">Copiar esta resposta</string>
     <string name="chat_answer_more">Mais ações</string>
     <string name="chat_answered_card_above">Escreveu em vez disso</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Não encontra o trabalho que devia fazer</string>
     <string name="coach_improve_how_is_it_going">Como está a correr?</string>
     <string name="coach_improve_why_refused">Porque é que algo foi recusado ou retido?</string>
+    <string name="coach_improve_a_taf">Melhorar um taf</string>
     <string name="coach_improve_line">Diga o que deve mudar, ou pergunte como está a correr. O modo Coach parte do que %1$s fez e do que o seu Card permite.</string>
     <string name="coach_improve_no_files">Os ficheiros vão com a próxima mensagem: envie primeiro esta e depois anexe-os.</string>
     <string name="coach_improve_taf">Melhorar %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Margem extra dada por si · %1$s · %2$s</string>
     <string name="record_extra_room_detail">O seu Card recebeu a margem para este total, até ser reposto. Se também exceder um limite por chamada, a chamada fica novamente retida por isso</string>
     <string name="record_filter_all">Tudo</string>
+    <string name="record_filter_all_activity">Toda a atividade</string>
     <string name="record_filter_done">Concluídas</string>
     <string name="record_filter_held">Retidas</string>
     <string name="record_filter_money_moved">Dinheiro movimentado</string>
@@ -3523,7 +3525,6 @@
     <string name="watch_nothing_waits">Nada espera por si.</string>
     <string name="watch_open_on_phone">Abrir no telemóvel</string>
     <string name="watch_opened_on_phone">Aberto no telemóvel</string>
-    <string name="watch_page_brief">Resumo</string>
     <string name="watch_page_inbox">Caixa de entrada</string>
     <string name="watch_paused_still_answers">Em pausa: o agendamento está parado. Ainda assim responde ao que envia.</string>
     <string name="watch_phone_could_not_reach_cloud">O telemóvel não conseguiu contactar o tafs cloud. Tente novamente.</string>

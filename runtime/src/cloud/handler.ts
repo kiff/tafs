@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withoutMoneyLines } from "./rules.js";
+import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -17,7 +17,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { noticeDraft, noticeRowsOn, withError, withRows } from "./notice-rows.js";
+import { noticeDraft, noticeRowsOn, ROW_KEYS, withError, withoutRows, withRows } from "./notice-rows.js";
 import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
@@ -55,7 +55,7 @@ import { HOSTED_CHOICES_VERSION, hostedAnswered, hostedChoicesOf, hostedChoicesV
 export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
-import { allowOffer } from "./allow.js";
+import { allowOffer, money } from "./allow.js";
 import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, signedOutEntries, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
@@ -179,7 +179,7 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
- *   POST /v1/test/setup-start           {text, has_taf?, agent?}: a test account's first Setup message and skills (testSetupStart)
+ *   POST /v1/test/setup-start           {text, has_taf?, agent?, definition_skills?}: a test account's first Setup message and skills (testSetupStart)
  *   POST /v1/test/setup-message         {text}: a test account's later Setup message, with the language line (testSetupMessage)
  *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
  *   GET  /v1/tafs
@@ -4081,7 +4081,7 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
 /**
  * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on for this account (all of
  * them, or those TAFS_CHAT_HANDLING_TENANTS lists), and only for someone who
- * manages the taf, who can open its cases. Its open cases (when the doors keep cases) and its scheduled runs paused on
+ * manages the taf, who can open its cases. Its open cases and its scheduled runs paused on
  * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
  * that fails gives an empty list, never a failed chat.
  */
@@ -4887,12 +4887,22 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (loop) return loop;
   // An approval card's "What this taf may do" never goes out: the apps draw KIFF's own lines (the owner's choice, 17 Dec).
   if (c && c.type === "approval" && "may_do" in c) { const { may_do: _dropped, ...rest } = c as Record<string, unknown>; return rest; }
-  // A notice's `limit_lines` was tafs cloud's own key, which the apps once read: any a notice brings, Coach's, is dropped,
-  // so no app reads Coach's words as tafs cloud's. A rules notice's own lines about a money tool are dropped from what's
-  // sent too (withoutMoneyLines); its text keeps them.
-  if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
-    const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    return withoutMoneyLines(given);
+  // A notice's row keys are tafs cloud's own (its rows, their title and digest, why there are none; and `limit_lines`, which
+  // the apps once read): any a notice brings are Coach's, and are dropped on every notice, rules or none, switch on or
+  // off (withoutRows), so no app draws Coach's words as KIFF's rows. noticeRowsShown sets them afterwards where they're
+  // KIFF's. A rules notice's own lines about a money tool are dropped from what's sent too (withoutMoneyLines); its text
+  // keeps them. Each rule's gate is said in the text from its data (withGateWords).
+  if (c && c.type === "notice" && ROW_KEYS.some((k) => k in c)) {
+    const given = withoutRows(c as Record<string, unknown>);
+    if (!("rules" in given)) return given;
+  }
+  if (c && c.type === "notice" && "rules" in c) {
+    const given = withoutRows(c as Record<string, unknown>);
+    // The gates in the notice's own language (its `lang`, the owner's), as Approve checks them (approval.ts gatesUnsaidOf), so
+    // what's served is what's stored: never a second gate in the reader's app language.
+    const own = typeof given.lang === "string" ? given.lang.trim().toLowerCase() : "";
+    const gl: Lang = (LANGUAGES as readonly string[]).includes(own) ? (own as Lang) : lang;
+    return withoutMoneyLines(withGateWords(given, wordsIn(gl), (m, u) => money(m, u, gl), titles));
   }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
@@ -7356,7 +7366,9 @@ async function rowsAgreeOff(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: 
   const shown = events.findLast((e) => e.kind === "component" && (e.body as { id?: unknown; type?: unknown } | null)?.id === card.agrees && (e.body as { type?: unknown }).type === "notice");
   // No such notice: the blind-Agree check answers it.
   if (!shown) return undefined;
-  const c: ThreadComponent = { at: iso(shown.time), session: card.session, run: shown.run, seq: shown.seq, component: shown.body as ThreadComponent["component"] };
+  // The stored notice as Coach wrote it, less any row key it brings (withoutRows): the rows an Agree stands on are only
+  // ever the ones built here, never a digest or a lines_error of Coach's.
+  const c: ThreadComponent = { at: iso(shown.time), session: card.session, run: shown.run, seq: shown.seq, component: withoutRows(shown.body as Record<string, unknown>) as ThreadComponent["component"] };
   noticeEvents.set(c, events);
   await noticeRowsShown(event, me, taf, [c], deps);
   const rows = c.component as { lines_error?: unknown; rows_digest?: unknown };
@@ -7624,13 +7636,15 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
     deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
+  // No definition read: the chat starts with no skill loaded (Coach reads what it needs with read_skill). Said, so it's seen.
+  if (!live) console.log(JSON.stringify({ event: "coach_start_definition_unread", taf: taf.id }));
   const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
   if (start.skills.length) at.skills = start.skills;
   return start.text;
 }
 
 /**
- * `POST /v1/test/setup-start` {text, has_taf?, agent?}: a test account's first Setup chat as tafs cloud would start it,
+ * `POST /v1/test/setup-start` {text, has_taf?, agent?, definition_skills?}: a test account's first Setup chat as tafs cloud would start it,
  * the skills and the first message, from the same start a person's chat runs (startOf). Only for an account in
  * TAFS_TEST_TENANTS, signed in as its person (the e2e's own session), as a first message is: any other gets 404, and a key 403. It starts and writes nothing; the e2e,
  * which drives Setup in kiff/agents itself, sends the message with those skills. `has_taf` says the account has a taf
@@ -7645,12 +7659,28 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
   if (!text.trim()) throw new HTTPError(400, "text: the owner's first words");
   const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
   const entry = entryOf(text);
-  const [state, held, live, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
+  const [state, held, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
     entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps, false),
-    deps.agents.getAgent(me.tenantID, agent).catch(() => undefined),
     deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
-  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  // The e2e drives Setup in a kiff/agents of its own, from this tafs's own definition (setupDefinition, as the Eval writes
+  // it to defs/setup.json): the skills are named at that definition's versions, never at a definition production kiff/agents
+  // holds for the account. Setup Eval run 24: that one wasn't there, so every start named no skill and the taf step failed
+  // "skills not read" 3 of 3. A start that names fewer skills than it chose is refused, never sent short.
+  const named = setupDefinition(agent).skills ?? [];
+  // Drift guard: the skills the e2e's own definition names (`definition_skills`, from its defs/setup.json) must be this
+  // tafs's, or its Setup isn't the one these skills are for; refused, saying both. None sent: checked nothing, and said so.
+  const sent = Array.isArray(body.definition_skills) ? body.definition_skills as Array<{ name?: unknown; version?: unknown }> : undefined;
+  if (!sent) console.log(JSON.stringify({ event: "test_setup_start_unchecked", agent }));
+  else {
+    const ours = new Map(named.map((s) => [s.name, s.version]));
+    const theirs = new Map(sent.map((s) => [String(s?.name ?? ""), String(s?.version ?? "")]));
+    const off = [...new Set([...ours.keys(), ...theirs.keys()])].filter((k) => ours.get(k) !== theirs.get(k)).sort();
+    if (off.length) throw new HTTPError(409, `the e2e's Setup definition isn't this tafs cloud's: ${off.map((k) => `${k} ${theirs.get(k) ?? "none"} there, ${ours.get(k) ?? "none"} here`).join("; ")}`);
+  }
+  const start = startOf(me, text, entry, state, held, named, itemsReady);
+  const chosen = startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state);
+  if (start.skills.length < chosen.length) throw new HTTPError(500, "the start's skills aren't all named by Setup's definition");
   return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
 }
 

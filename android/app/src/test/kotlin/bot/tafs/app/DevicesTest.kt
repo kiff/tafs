@@ -92,6 +92,88 @@ class DevicesTest {
     assertFalse(KiffClient.grantsAuthority("DELETE", "/v1/me/devices/dev_2/extra"))
   }
 
+  /** KIFF's `ask_paused`, read leniently: only a JSON true is paused; absent, false, a string or a number offer nothing. */
+  @Test fun aComputersPausedAsksAreKiffsWordAndReadOnlyAsATrue() {
+    fun read(field: String) = KiffClient.json.decodeFromString(bot.tafs.app.kiff.Device.serializer(), """{"id":"dev_3"$field}""").askPaused
+    assertTrue(read(""","ask_paused":true"""))
+    assertFalse(read(""","ask_paused":false"""))
+    assertFalse("absent", read(""))
+    assertFalse("a string isn't a boolean", read(""","ask_paused":"true""""))
+    assertFalse("a number isn't a boolean", read(""","ask_paused":1"""))
+  }
+
+  /**
+   * Letting a paused computer ask again is signed by the approval key behind its fingerprint, never inside an approval window,
+   * as a device's removal is, with an empty body to the one device's lift (`POST /v1/me/devices/{id}/lift-ask-pause`).
+   */
+  @Test fun liftingAComputersPauseIsSignedByTheApprovalKeyNeverInAWindow() = runTest {
+    transport.answer("POST /v1/me/devices/dev_3/lift-ask-pause", 204, "")
+    val signed = mutableListOf<String>()
+    val c = KiffClient(transport, token = "tok").also {
+      it.tenant = "t_01"
+      it.setupSigner = { m -> signed += "device:" + String(m).lines().first(); "dev" }
+      it.approvalSigner = { built -> signed += "approval:" + String(built()).lines().first(); "app" }
+      it.window = bot.tafs.app.kiff.ApprovalWindow("win_abcdefghijklmnopqrstuvwxyz", open = true)
+    }
+    c.liftAskPause("dev_3")
+    assertEquals(listOf("approval:kiff.request.v1"), signed)
+    assertEquals("{}", String(transport.requestsTo("POST /v1/me/devices/dev_3/lift-ask-pause").single().body!!))
+    assertTrue(KiffClient.grantsAuthority("POST", "/v1/me/devices/dev_3/lift-ask-pause"))
+    assertTrue(KiffClient.signsSetup("/v1/me/devices/dev_3/lift-ask-pause"))
+    assertFalse("no device", KiffClient.grantsAuthority("POST", "/v1/me/devices//lift-ask-pause"))
+    assertFalse("nothing after the lift", KiffClient.grantsAuthority("POST", "/v1/me/devices/dev_3/lift-ask-pause/x"))
+    assertFalse("only the lift", KiffClient.grantsAuthority("POST", "/v1/me/devices/dev_3/other"))
+  }
+
+  private val pausedComputer = """{"devices":[
+    {"id":"dev_1","name":"tafs on Android phone","this_device":true},
+    {"id":"dev_2","name":"Ana's Mac","ask_paused":true},
+    {"id":"dev_3","name":"Ana's PC","ask_paused":false}]}"""
+
+  /**
+   * A computer KIFF paused is let ask again behind one fingerprint, its reason the button's words, signed by the approval key
+   * with an empty body, and Devices is read again, so the row says what KIFF now holds.
+   */
+  @Test fun aPausedComputerIsLetAskAgainSignedByTheApprovalKeyAndDevicesIsReadAgain() = runTest {
+    transport.answer("GET /v1/me/devices", 200, pausedComputer)
+    transport.answer("POST /v1/me/devices/dev_2/lift-ask-pause", 204, "")
+    val m = model()
+    m.refreshDevices()
+    val reads = transport.requestsTo("GET /v1/me/devices").size
+    assertTrue(m.liftAskPause(m.state.value.devices[1]))
+    assertEquals(listOf(bot.tafs.app.model.Words.Approval.letAskAgain), auth.fingerprints)
+    val sent = transport.requestsTo("POST /v1/me/devices/dev_2/lift-ask-pause").single()
+    val (at, sig) = signature(sent)
+    val message = KiffClient.requestMessage("t_01", "POST", "/v1/me/devices/dev_2/lift-ask-pause", "{}".toByteArray(), at)
+    assertTrue("the approval key signs it", verifies(signer.approvalPublicKeyDER, message, sig))
+    assertEquals("read again after", reads + 1, transport.requestsTo("GET /v1/me/devices").size)
+  }
+
+  /** Only a row KIFF marks paused is let ask again: another computer, or this phone, sends nothing and asks for no finger. */
+  @Test fun onlyARowKiffMarksPausedIsLetAskAgain() = runTest {
+    transport.answer("GET /v1/me/devices", 200, pausedComputer)
+    val m = model()
+    m.refreshDevices()
+    assertFalse("not paused", m.liftAskPause(m.state.value.devices[2]))
+    assertFalse("this phone", m.liftAskPause(m.state.value.devices[0]))
+    assertTrue(auth.fingerprints.isEmpty())
+    assertTrue(transport.requests.none { it.url.contains("lift-ask-pause") })
+  }
+
+  /** KIFF's refusal (another phone's computer) says it didn't go through, and Devices is read again. */
+  @Test fun aRefusedLiftSaysItDidntGoThroughAndReadsDevicesAgain() = runTest {
+    transport.answer("GET /v1/me/devices", 200, pausedComputer)
+    transport.answer("POST /v1/me/devices/dev_2/lift-ask-pause", 403, """{"error":"not_its_phone","detail":"only the phone this computer asks lifts its pause"}""")
+    val m = model()
+    m.refreshDevices()
+    val reads = transport.requestsTo("GET /v1/me/devices").size
+    assertFalse(m.liftAskPause(m.state.value.devices[1]))
+    val said = m.state.value.devicesError
+    assertNotNull(said)
+    assertTrue("names what didn't go through: $said", said!!.contains(bot.tafs.app.model.Words.Approval.letAskAgain))
+    assertEquals("read again after", reads + 1, transport.requestsTo("GET /v1/me/devices").size)
+  }
+
   @Test fun aSessionWithNoApprovalKeyConfirmsHereAndTheDeviceKeySigns() = runTest {
     transport.answer("GET /v1/me/devices", 200, devices)
     transport.answer("DELETE /v1/me/devices/dev_2", 204, "")

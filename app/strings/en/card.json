@@ -52,7 +52,6 @@
   "card.ended_on": "Ended {date}",
   "card.ends": "Ends",
   "card.extra_room": "+{extra} extra room {window}",
-  "card.extra_room_prefix": "+{formatted} extra room ",
   "card.extra_room_until": "+{extra} extra room until {ends}",
   "card.figure_left": "{figure} left",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "this month",
   "card.window.this_week": "this week",
   "card.window.today": "today",
-  "card.within_card": "within the Card"
+  "card.within_card": "within the Card",
+  "card.words_unread": "KIFF's words for this Card couldn't be read."
 }

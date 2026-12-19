@@ -219,10 +219,10 @@ object KiffMapping {
           rules = c.rules.map(::rule),
           total = c.total?.let { t ->
             amount(t.limit)?.let { limit ->
-              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords)
+              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords, amount(t.remaining))
             }
           },
-          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText) },
+          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText, remaining = it.remaining) },
           counted = c.counted.orEmpty().filter { it.lines.isNotEmpty() },
           eachItem = c.eachItem.orEmpty().filter { it.isNotBlank() },
           // KIFF's own words for a single Card in force, each line with no direction character, as the signing screens draw them.
@@ -444,6 +444,8 @@ object KiffMapping {
       proposalId = e.proposalId,
       approvableOnce = (e.canApproveOnce ?: true) && !unread,
       unreadable = unread,
+      // KIFF decides whether a Card change can lift it; the app adds only that it read every field it would show.
+      allowable = e.allowable == true && !unread,
       accountingVersion = e.accountingVersion,
       nextSteps = e.nextSteps ?: emptyList(),
       details = if (installs != null) emptyList() else details(e),
@@ -542,6 +544,14 @@ object KiffMapping {
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C
+
+  /**
+   * A character that draws nothing: zero-width and invisible characters, deprecated format characters and tags (U+00AD, U+180E,
+   * U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F, U+E0000–U+E007F), the iPhone's `Handling.hidden`. Inside words it's drawn
+   * as sent; words of only these (with spaces, controls or direction marks) say nothing (table B, B2g and B2h).
+   */
+  fun isInvisible(c: Int): Boolean = c == 0xAD || c == 0x180E || c in 0x200B..0x200D || c in 0x2060..0x2064 || c == 0xFEFF ||
+    c in 0x206A..0x206F || c in 0xE0000..0xE007F
 
   fun tafSays(reason: String?, max: Int = TAF_REASON_MAX): String? {
     if (reason == null) return null

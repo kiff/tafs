@@ -289,6 +289,8 @@ jobs:
   # pull request runs its own copy of this file. What keeps a fork's job off the cloud Mac is GitHub's approval for
   # outside contributors and the cloud Mac's own check of each run (docs/mac-app.md, "The cloud Mac").
   mac-label:
+    # After changes, so it places only the macOS jobs this run will start.
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # actions: read, for the queue (scripts/runner_pick.py); nothing else.
@@ -298,6 +300,7 @@ jobs:
     outputs:
       ci: ${{ steps.label.outputs.ci }}
       ui: ${{ steps.label.outputs.ui }}
+      shots: ${{ steps.label.outputs.shots }}
     steps:
       # main's copy of the picker only, never a pull request's: it reads the queue with this job's token.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -315,19 +318,43 @@ jobs:
           CLOUD_MAC_UI: ${{ vars.CLOUD_MAC_UI }}
           CLOUD_MAC_HOSTS: ${{ vars.CLOUD_MAC_HOSTS || '2' }}
           EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+          # Which of the movable macOS jobs this run starts, as each job's own `if:` reads them. Only these two move:
+          # ipad and watch run XCUITest, which needs a console session our CI Macs don't have (they'd need a UI host).
+          RUN_TEST: ${{ needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false' }}
+          RUN_SHOTS: ${{ needs.changes.outputs.shots != 'none' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           one() { if [ "$OWN" = true ] && [ "$2" = on ]; then echo "$1-$(openssl rand -hex 16)"; else echo macos-26; fi; }
           ci=$(one cloud-mac "$CLOUD_MAC")
+          # The screenshots job keeps GitHub's macos-26, as before, but on a pull request from this repository: there it
+          # goes to a cloud Mac while ours is the shorter queue (runner_pick), like test. Push and dispatch never move.
           # Fluid, not fixed: a pull request's tests go to GitHub's macos-26 while every cloud Mac (CLOUD_MAC_HOSTS) is
           # taken, so they never queue behind ours while GitHub's sit free. A push to main and a dispatch always wait for
           # a cloud Mac: a release can skip `test` on main's passed run (changes.tested), and a release's tests build with
           # the Xcode it ships with. A failed or slow read (a minute at most) keeps the cloud Mac.
-          if [ "$ci" != macos-26 ] && [ "$EVENT" = pull_request ] && [ -f scripts/runner_pick.py ] \
-            && [ "$(timeout 60 python3 scripts/runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" ios.yml ios-k5.yml mac-testflight.yml)" = github ]; then
-            ci=macos-26
+          shots=macos-26
+          # The run's movable jobs are placed together, in turn (runner_pick --jobs: each counts the ones before it), so
+          # they never both land on the one free cloud Mac: test first, then the screenshots.
+          if [ "$ci" != macos-26 ] && [ "$EVENT" = pull_request ] && [ "$DRAFT" != true ] && [ -f scripts/runner_pick.py ]; then
+            jobs=()
+            [ "$RUN_TEST" = true ] && jobs+=(ci)
+            [ "$RUN_SHOTS" = true ] && jobs+=(shots)
+            if [ "${#jobs[@]}" -gt 0 ]; then
+              # A failed, slow or refused read leaves test on the cloud Mac and the screenshots on macos-26, as before.
+              picks=$(timeout 60 python3 scripts/runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" --jobs "${#jobs[@]}" ios.yml ios-k5.yml mac-testflight.yml mac.yml) || picks=""
+              i=0
+              for j in "${jobs[@]}"; do
+                i=$((i + 1))
+                case "$j:$(sed -n "${i}p" <<< "$picks")" in
+                  ci:github) ci=macos-26 ;;
+                  shots:own) shots=$(one cloud-mac "$CLOUD_MAC") ;;
+                esac
+              done
+            fi
           fi
           echo "ci=$ci" >> "$GITHUB_OUTPUT"
+          echo "shots=$shots" >> "$GITHUB_OUTPUT"
           echo "ui=$(one cloud-mac-ui "$CLOUD_MAC_UI")" >> "$GITHUB_OUTPUT"
 
   # The unit tests (TafsTests) on every change to the app. The iPhone's UI tests (TafsUITests) are the ui-tests job's,
@@ -719,12 +746,13 @@ jobs:
   # not after them. The full set for a release, a key set for a pull request
   # that changes the screens (changes.shots).
   screenshots:
-    needs: changes
-    if: needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    needs: [changes, mac-label]
+    # Never held back by mac-label: if it didn't answer, macos-26, as before.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
     # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
     # Only pull_request, never pull_request_target.
-    runs-on: macos-26
+    runs-on: ${{ needs.mac-label.outputs.shots || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

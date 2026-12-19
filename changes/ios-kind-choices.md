@@ -1,0 +1,1 @@
+- iPhone and iPad: the kinds you may pick for a tool are KIFF's own (kind_choices), so a change KIFF won't issue is never offered.

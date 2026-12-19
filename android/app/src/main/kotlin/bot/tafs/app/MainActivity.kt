@@ -868,7 +868,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       sendChat = { text, tafId, withFiles, onNotSent -> model.sendChat(text, tafId, withFiles, onNotSent) },
       issuer = model.issuer,
       doors = doorActions,
-      connections = ConnectionActions(refresh = model::refreshConnections, disconnect = model::disconnect, disconnectUnused = model::disconnectUnused, reconnect = model::startReconnect, reconnectId = model::startReconnectId, replaceKey = model::openReplaceKey, siteSignIn = model::openSiteSignIn),
+      connections = ConnectionActions(disconnect = model::disconnect, disconnectUnused = model::disconnectUnused, reconnect = model::startReconnect, reconnectId = model::startReconnectId, replaceKey = model::openReplaceKey, siteSignIn = model::openSiteSignIn),
       stopChat = model::stopChat,
       connectAgain = model::startConnectAgain,
       retryUnsent = model::retryUnsent,
@@ -1426,6 +1426,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           { scope.launch { model.addPasskey(android.os.Build.MODEL) { json -> bot.tafs.app.app.makePasskey(activity, json) } } }
         },
         removePasskey = model::removePasskey,
+        // Only where it can run, as Add a device: a KIFF account, and a session holding this phone's key. Elsewhere, no button.
+        liftAskPause = model::liftAskPause.takeIf { state.mode == bot.tafs.app.app.Mode.kiff && state.sessionHasKey },
       )
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide)) {

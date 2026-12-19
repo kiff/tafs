@@ -148,8 +148,8 @@ final class KIFFTests: XCTestCase {
     }
 
     /// A Card that opens a category of call (irreversible, delete or money) is read only with KIFF's own words for it:
-    /// the app's lines never word an opening, so drawn from them the owner would sign what can't be undone without
-    /// reading that it can't. Without KIFF's lines the draft is refused where every path reads it, before any Face ID,
+    /// the app words no Card itself, so without them the owner would sign what can't be undone without reading that it
+    /// can't. Without KIFF's lines the draft is refused where every path reads it, before any Face ID,
     /// with words that say nothing was approved; with them, it's read and drawn in KIFF's words, as on Android and the Mac.
     func testACardThatOpensACategoryIsReadOnlyInKIFFsWords() async throws {
         let client = makeClient()
@@ -223,16 +223,33 @@ final class KIFFTests: XCTestCase {
             _ = try await client.draft(id: "dr_b")
             XCTFail("a Card with a purchase rule was read without KIFF's words for it")
         } catch is KIFFClient.CardWordsMissing {}
-        StubProtocol.responses["GET /v1/me/agent-drafts/dr_b"] = (200, buys.replacingOccurrences(of: #""purchase":{"#, with: #""purchase":null,"x":{"#))
-        let noRule = try await client.draft(id: "dr_b")
+        let noRule = try KIFFClient.decoder.decode(KIFFClient.DraftCard.self, from: Data(#"""
+        {"grants":[{"action":"browse_pay_h1","title":"Pay a checkout","purchase":null,"x":{"mode":"ask_each_time"}}]}
+        """#.utf8))
         XCTAssertFalse(noRule.opensUnworded, "a null purchase rule is none")
 
-        // A Card that opens nothing is read as before, in the app's own words when KIFF sends none.
+        // A Card that opens nothing but has terms, with no words from KIFF for it, is refused the same way: the app words
+        // no Card, so it would be signed with nothing drawn. Read with KIFF's lines by category, it is drawn in those alone.
         let plain = #"{"id":"dr_p","agent_id":"refunds-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"stripe_refund","title":"Refund a payment","opens":[]}]}]}"#
         StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, plain)
-        let plainRead = try await client.draft(id: "dr_p")
-        XCTAssertFalse(plainRead.opensUnworded)
-        XCTAssertEqual(plainRead.lines, ["Refund a payment"])
+        do {
+            _ = try await client.draft(id: "dr_p")
+            XCTFail("a Card with terms and none of KIFF's lines was read")
+        } catch let refused as KIFFClient.CardWordsMissing {
+            XCTAssertEqual(refused.errorDescription, Words.Approval.cardWordsMissing)
+        }
+        do {
+            _ = try await client.draftRaw(id: "dr_p")
+            XCTFail("allow from now on read a Card with terms and none of KIFF's lines")
+        } catch is KIFFClient.CardWordsMissing {}
+        // Worded by category alone, still refused: the Card's own lines are what every signing screen draws.
+        let byCategory = plain.replacingOccurrences(of: #""cards":"#, with: #""category_lines":[{"group":"asks_first","category":"money","words":"Refund a payment"}],"cards":"#)
+        XCTAssertNotEqual(byCategory, plain)
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, byCategory)
+        do {
+            _ = try await client.draft(id: "dr_p")
+            XCTFail("read a Card with terms worded only by category")
+        } catch is KIFFClient.CardWordsMissing {}
     }
 
     /// KIFF's lines are drawn on the signing screens as the Card in force draws them: no direction character (U+202E and
@@ -389,7 +406,7 @@ final class KIFFTests: XCTestCase {
         let held = KIFFMapping.held(calls[0], tafID: UUID())
         XCTAssertEqual(held.kiffID, "ce_1")
         XCTAssertEqual(held.proposed.amount, .bare(48000), "no declared unit: a bare number, never US cents")
-        XCTAssertEqual(held.reason, "Over $150 each")
+        XCTAssertEqual(held.reason, Words.Card.Outcome.overOneAction, "no reason_text: the outcome's shared words, never KIFF's machine reason")
         XCTAssertEqual(held.nextSteps, ["return first"])
         XCTAssertEqual(held.proposed.summary, "Refund an order ord_4502", "the title, never the tool's name, on an approval")
     }

@@ -8,7 +8,7 @@ import XCTest
 final class HoldNotificationTests: XCTestCase {
     private let heldJSON = """
     {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502",
-      "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
+      "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
       "parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2026-10-14T10:51:00Z",
       "accounting_version":2}]}
     """

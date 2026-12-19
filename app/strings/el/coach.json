@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Δεν βρίσκει τη δουλειά που πρέπει να κάνει",
   "coach.improve.how_is_it_going": "Πώς πάει;",
   "coach.improve.why_refused": "Γιατί έγινε άρνηση ή αναμονή για κάτι;",
+  "coach.improve_a_taf": "Βελτίωση ενός taf",
   "coach.improve_line": "Πες τι πρέπει να αλλάξει ή ρώτα πώς πάει. Η λειτουργία Coach ξεκινά από όσα έκανε το {name} και όσα επιτρέπει η Card του.",
   "coach.improve_no_files": "Τα αρχεία πηγαίνουν με το επόμενο μήνυμά σου: στείλε πρώτα αυτό και μετά επισύναψέ τα.",
   "coach.improve_taf": "Βελτίωση του {taf}",

@@ -72,7 +72,7 @@ final class SetupReadsReaskTests: XCTestCase {
                        "/v1/me/setup-reads/preview?grant=g1&tool=wiki.list&tool=wiki.page")
         XCTAssertEqual(kiff.setupReadsPreviewPath(grant: "g1", tools: ["wiki.page"], kinds: ["wiki.page": "read"]),
                        "/v1/me/setup-reads/preview?grant=g1&tool=wiki.page&kind=wiki.page%3Aread")
-        let card = #"{"id":"setup-reads-g1","kinds_said":"sha256:bb","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#
+        let card = #"{"id":"setup-reads-g1","kinds_said":"sha256:bb","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}]}"#
         let draft = try KIFFClient.reaskDraft(grant: "g1", digest: "sha256:aa", card: Data(card.utf8))
         XCTAssertEqual(draft.id, "reask:g1")
         XCTAssertEqual(draft.version, "sha256:aa")
@@ -95,8 +95,8 @@ final class SetupReadsReaskTests: XCTestCase {
         StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
         await model.useSession("kiff_dev_x", tenant: "t_01")
         let asked = try grant(ask: #"{"tools":["wiki.page"],"digest":"sha256:aa"}"#)
-        StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g1&tool=wiki.page"] = (200, #"{"id":"setup-reads-g1","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#)
-        StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g1&tool=wiki.page&kind=wiki.page%3Aread"] = (200, #"{"id":"setup-reads-g1","kinds_said":"sha256:bb","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#)
+        StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g1&tool=wiki.page"] = (200, #"{"id":"setup-reads-g1","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}]}"#)
+        StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g1&tool=wiki.page&kind=wiki.page%3Aread"] = (200, #"{"id":"setup-reads-g1","kinds_said":"sha256:bb","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]}]}"#)
         await model.loadReask(asked)
         let card = try XCTUnwrap(model.reaskCards["g1"])
         XCTAssertEqual(card.version, "sha256:aa")
