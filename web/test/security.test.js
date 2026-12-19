@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import { mayDeviceSign, deviceSign, signatureHeader } from "../src/signing.js";
 import { approveOnceAsk } from "../src/asks.js";
 import { HOSTS, RETURN } from "../src/config.js";
+import { readCard as readCoachCard } from "../src/coachcards.js";
+import { readCard as readTafCard } from "../src/taf.js";
 
 const WEB = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(WEB, "src");
@@ -58,6 +60,10 @@ test("the device key never signs an approval or a delete: a route that approves,
     { method: "POST", path: "/v1/me/x", body: JSON.stringify({ answer: "approve_once" }) },
     { method: "POST", path: "/v1/me/x", body: JSON.stringify({ decision: "allow" }) },
     { method: "POST", path: "/v1/me/x", body: JSON.stringify({ answer: "YES" }) },
+    // The whole account's export, at planque or KIFF: never this key's.
+    { method: "GET", path: "/v1/accounts/t1/export" },
+    { method: "GET", path: "/v1/accounts/t1/export?since=x" },
+    { method: "GET", path: "/v1/me/export" },
   ];
   for (const what of refused) assert.equal(mayDeviceSign(what), false, JSON.stringify(what));
 });
@@ -117,4 +123,18 @@ test("hosts: the three every tafs app names, tafs cloud's as app/hosts.json pins
   // Links the person opens (Legal, the status page, Apple's subscriptions) and the gateway an ask names for the phone.
   const links = ["kiff.dev", "status.kiff.dev", "apps.apple.com", "mcp.kiff.dev"];
   assert.deepEqual([...hosts].sort(), [...Object.values(HOSTS).map((u) => new URL(u).host), new URL(RETURN).host, ...links].sort());
+});
+
+test("Coach's cards are drawn visible: no direction mark reorders a title, a step, an option or the text, and the text keeps its paragraphs", () => {
+  const card = readCoachCard({ key: "c1", component: { id: "c1", type: "questions", title: "\u202EPay\u202C\nnow", text: "First\u2067 line\n\nSecond\tline",
+    options: [{ label: "\u200FYes", value: "yes" }], steps: [{ label: "Step\u0007 one", status: "done" }] } });
+  assert.equal(card.title, "Pay now");
+  assert.equal(card.text, "First line\n\nSecond line");
+  assert.deepEqual(card.options, [{ label: "Yes", value: "yes" }]);
+  assert.equal(card.plan?.[0]?.label ?? card.steps?.[0]?.label, "Step  one");
+});
+
+test("a Card's lines are drawn visible: no direction mark, and no line of their own", () => {
+  const card = readTafCard({ id: "card_1", title: "Refunds", lines: ["\u202EUp to $50\u202C", "Each\ncall", "  "] });
+  assert.deepEqual(card.kiffLines, [["Up to $50", "Each call"]]);
 });

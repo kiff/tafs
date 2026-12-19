@@ -4,7 +4,7 @@
 // choice or a question is answered by writing in the chat, which tafs cloud takes as the answer (docs/chat.md, "Cards
 // that wait for an answer").
 
-import { visible } from "./record.js";
+import { visible, visibleText } from "./record.js";
 import { escaped } from "./cloud.js";
 
 /** Words that draw nothing: none, or only spaces and format characters. */
@@ -41,10 +41,10 @@ export function readCard(raw) {
   }
   const options = (Array.isArray(c.options) ? c.options : [])
     .filter((o) => o && said(o.label) && typeof o.value === "string" && o.value)
-    .map((o) => ({ label: o.label, value: o.value }));
+    .map((o) => ({ label: visible(o.label), value: o.value }));
   const plan = (Array.isArray(c.steps) ? c.steps : [])
     .filter((s) => s && typeof s.label === "string" && s.label)
-    .map((s) => ({ label: s.label, status: typeof s.status === "string" ? s.status : "pending" }));
+    .map((s) => ({ label: visible(s.label), status: typeof s.status === "string" ? s.status : "pending" }));
   const taf = c.taf && typeof c.taf === "object" ? c.taf : null;
   const named = (v) => (typeof v === "string" && v ? v : undefined);
   const o = a && state !== undefined && a.outcome && typeof a.outcome === "object" ? a.outcome : null;
@@ -54,8 +54,9 @@ export function readCard(raw) {
     type: said(c.type) ?? "",
     session: said(raw.session),
     at: typeof raw.at === "string" ? raw.at : undefined,
-    title: said(c.title),
-    text: said(c.text),
+    // Drawn as text with no direction mark that could reorder what's beside it (qa-kiff's Security read, as Card lines).
+    title: said(c.title) && visible(said(c.title)),
+    text: said(c.text) && visibleText(said(c.text)),
     options,
     waits: said(c.waits),
     grant: said(c.grant),

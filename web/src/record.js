@@ -59,6 +59,9 @@ export function readRecordEntry(e) {
 /** A line from KIFF as the Record draws it, as the Mac's `Record.visible`: no direction character, and any other control character a space. */
 export const visible = (text) => text.replace(/[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/gu, "").replace(/\p{Cc}/gu, " ");
 
+/** A passage as `visible`, but keeping its line breaks: a Coach card's text may run to paragraphs. */
+export const visibleText = (text) => text.replace(/[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/gu, "").replace(/[^\P{Cc}\n]/gu, " ");
+
 /** "Report this payment" shows where tafs cloud offers it and the payment isn't reported yet, here or before. */
 export const offersReport = (e, reportedNow = false) => Boolean(e.report?.traceId) && !e.reportedAt && !reportedNow;
 

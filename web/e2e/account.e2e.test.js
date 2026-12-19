@@ -41,6 +41,8 @@ async function kiffAccount() {
   assert.match(await p.textContent("#kiff-account"), /KIFF account\s*Fake Shop/);
   await p.click("#kiff-account");
   await p.waitForSelector("main.account-page");
+  // The page draws at once and fills in KIFF's /v1/me when it answers: wait for the account's name before reading it.
+  await p.waitForFunction(() => /Fake Shop/.test(document.querySelector("#account-name")?.textContent ?? ""));
   return { ctx, p, problems, calls };
 }
 

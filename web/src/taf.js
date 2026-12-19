@@ -3,6 +3,7 @@
 // or the shared words; the page only takes one number from the other and writes the result.
 
 import { amountOf, written } from "./overview.js";
+import { visible } from "./record.js";
 
 const str = (v) => (typeof v === "string" && v.trim() ? v : undefined);
 const isInt = (v) => Number.isInteger(v);
@@ -62,8 +63,8 @@ const windowWords = (raw, sent, w) => {
   return { each: keys ? w(keys[0]) : str(sent?.each) ?? "", now: keys ? w(keys[1]) : str(sent?.now) ?? "" };
 };
 
-/** Lines kept as sent, blank ones left out. */
-const kept = (lines) => (Array.isArray(lines) ? lines.filter((l) => typeof l === "string" && l.trim()) : []);
+/** Lines kept as sent, blank ones left out, each drawn visible: no direction mark, and no line break of its own. */
+const kept = (lines) => (Array.isArray(lines) ? lines.filter((l) => typeof l === "string" && l.trim()).map(visible) : []);
 
 /** One rule of a Card (the Mac's `TafCard.Rule`): what it lets the taf do, what happens outside it, and KIFF's limits. */
 function readRule(r) {
@@ -98,7 +99,7 @@ function readCounted(c) {
   if (!c || typeof c !== "object" || typeof c.tool !== "string" || typeof c.title !== "string" || !c.title.trim() || !Array.isArray(c.lines)) return undefined;
   if (c.lines.some((l) => typeof l !== "string")) return undefined;
   const lines = kept(c.lines);
-  return lines.length ? { tool: c.tool, title: c.title, lines } : undefined;
+  return lines.length ? { tool: c.tool, title: visible(c.title), lines } : undefined;
 }
 
 /**

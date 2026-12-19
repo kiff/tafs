@@ -62,8 +62,8 @@ header, and the KIFF session behind it is what tafs cloud checks.
   signs this device's own KIFF requests, never an approval.
 - **One signer** (`deviceSign` in `web/src/signing.js`): every signature this page makes goes through it. Before it
   signs it checks `mayDeviceSign`, and throws on a DELETE, on a route with a step that approves (`approve`,
-  `approve-once`, `approvals`), and on an answer that approves, named or as the body's top-level `answer` or
-  `decision`. So the key signs reads, Refuse, a step's Done or Skip, an ask sent to the phone, and a hand's view or
+  `approve-once`, `approvals`), on the whole account's export (an `export` step not followed by `mine`), and on an
+  answer that approves, named or as the body's top-level `answer` or `decision`. So the key signs reads, Refuse, a step's Done or Skip, an ask sent to the phone, and a hand's view or
   decline, and nothing else. KIFF refuses an approval from a view-only session whatever key signed it
   (`TestAViewOnlySessionNeverApprovesAHeldCall`, `TestTheWebCantSendWhatWouldApprove`).
 - **What's kept, in this origin's IndexedDB** (`chrome/src/store.js`): the key pair and the session (its token, tenant
@@ -880,7 +880,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
 - **Security rows** (`web/test/security.test.js`, read against `web/src` itself):
   - what the signer takes and refuses, and that it throws on an approve body or route;
   - one `crypto.subtle.sign` in `web/src`, with no WebAuthn call, and the files that sign pinned;
-  - no `innerHTML`, `document.write`, `eval` or the like;
+  - no `innerHTML`, `document.write`, `eval` or the like, and Coach's cards and a Card's lines drawn with no direction
+    mark (`visible`; a card's text keeps its line breaks);
   - no cookie;
   - the page's CSP, with connect-src exactly the three hosts;
   - the hosts, with tafs cloud's as `app/hosts.json` pins it, and every other address in `web/src` a link.
