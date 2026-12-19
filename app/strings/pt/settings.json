@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Esse código já foi usado. Mostre um novo no seu computador.",
   "settings.devices.pair_yes": "Sim, associar",
   "settings.devices.passkey_add": "Adicionar uma chave de acesso neste telefone",
+  "settings.devices.passkey_add_on_phone": "Para adicionar uma chave de acesso, use o seu telefone: Conta › Dispositivos.",
   "settings.devices.passkey_added": "A chave de acesso deste telefone foi adicionada.",
   "settings.devices.passkey_admins_only": "Só os proprietários e administradores da conta podem adicionar uma chave de acesso.",
   "settings.devices.passkey_needs_approver": "Para adicionar uma chave de acesso, use um dispositivo que possa aprovar.",

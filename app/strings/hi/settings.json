@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "वह कोड पहले ही उपयोग हो चुका है। अपने कंप्यूटर पर नया दिखाएँ।",
   "settings.devices.pair_yes": "हाँ, जोड़ी बनाएँ",
   "settings.devices.passkey_add": "इस फ़ोन पर passkey जोड़ें",
+  "settings.devices.passkey_add_on_phone": "passkey जोड़ने के लिए अपना फ़ोन उपयोग करें: खाता › डिवाइस।",
   "settings.devices.passkey_added": "इस फ़ोन की passkey जोड़ दी गई।",
   "settings.devices.passkey_admins_only": "केवल खाते के स्वामी और एडमिन passkey जोड़ सकते हैं।",
   "settings.devices.passkey_needs_approver": "passkey जोड़ने के लिए ऐसा डिवाइस उपयोग करें जो मंज़ूर कर सकता हो।",

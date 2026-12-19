@@ -2759,6 +2759,7 @@
     <string name="settings_devices_pair_used">そのコードはすでに使用されています。コンピュータに新しいコードを表示してください。</string>
     <string name="settings_devices_pair_yes">はい、ペアリングします</string>
     <string name="settings_devices_passkey_add">このスマートフォンにパスキーを追加</string>
+    <string name="settings_devices_passkey_add_on_phone">パスキーを追加するには、スマートフォンを使ってください：アカウント › デバイス。</string>
     <string name="settings_devices_passkey_added">このスマートフォンのパスキーを追加しました。</string>
     <string name="settings_devices_passkey_admins_only">パスキーを追加できるのは、アカウントの所有者と管理者のみです。</string>
     <string name="settings_devices_passkey_needs_approver">パスキーを追加するには、承認できるデバイスを使ってください。</string>

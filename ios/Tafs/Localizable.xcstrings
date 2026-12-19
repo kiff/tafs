@@ -709802,6 +709802,269 @@
         }
       }
     },
+    "settings.devices.passkey_add_on_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لإضافة مفتاح مرور، استخدم هاتفك: الحساب › الأجهزة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş açarı əlavə etmək üçün telefonunuzdan istifadə edin: Hesab › Cihazlar."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да добавите ключ за достъп, използвайте телефона си: Акаунт › Устройства."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পাসকি যোগ করতে আপনার ফোন ব্যবহার করুন: অ্যাকাউন্ট › ডিভাইস।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per afegir una clau d'accés, utilitza el telèfon: Compte › Dispositius."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete-li přidat přístupový klíč, použijte telefon: Účet › Zařízení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um einen Passkey hinzuzufügen, nutze dein Telefon: Konto › Geräte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To add a passkey, use your phone: Account › Devices."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para añadir una llave de acceso, usa tu teléfono: Cuenta › Dispositivos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pääsuvõtme lisamiseks kasuta telefoni: Konto › Seadmed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour ajouter une clé d'accès, utilisez votre téléphone : Compte › Appareils."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי להוסיף מפתח גישה, יש להשתמש בטלפון: חשבון › התקנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passkey जोड़ने के लिए अपना फ़ोन उपयोग करें: खाता › डिवाइस।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da dodate pristupni ključ, upotrijebite telefon: Račun › Uređaji."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelkulcs hozzáadásához használd a telefonodat: Fiók › Eszközök."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մուտքի բանալի ավելացնելու համար օգտագործեք ձեր հեռախոսը․ Հաշիվ › Սարքեր։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk menambahkan kunci sandi, gunakan ponsel Anda: Akun › Perangkat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per aggiungere una passkey, usa il tuo telefono: Account › Dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスキーを追加するには、スマートフォンを使ってください：アカウント › デバイス。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პასკის დასამატებლად გამოიყენეთ ტელეფონი: ანგარიში › მოწყობილობები."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដើម្បីបន្ថែម passkey សូមប្រើទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패스키를 추가하려면 휴대폰을 사용하세요: 계정 › 기기."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພື່ອເພີ່ມ passkey ໃຫ້ໃຊ້ໂທລະສັບຂອງທ່ານ: ບັນຊີ › ອຸປະກອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Norėdami pridėti prieigos raktą, naudokite telefoną: Paskyra › Įrenginiai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai pievienotu piekļuves atslēgu, izmanto savu tālruni: Konts › Ierīces."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да додадеш клуч за пристап, користи го твојот телефон: Сметка › Уреди."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэвтрэх түлхүүр нэмэхийн тулд утсаа ашиглана уу: Бүртгэл › Төхөөрөмжүүд."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासकी थप्न आफ्नो फोन प्रयोग गर्नुहोस्: खाता › उपकरणहरू।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik je telefoon om een passkey toe te voegen: Account › Apparaten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby dodać klucz dostępu, użyj telefonu: Konto › Urządzenia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para adicionar uma chave de acesso, use o seu telefone: Conta › Dispositivos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para adicionar uma chave de acesso, use o seu telefone: Conta › Dispositivos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru a adăuga o cheie de acces, folosiți telefonul: Cont › Dispozitive."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak chcete pridať prístupový kľúč, použite telefón: Účet › Zariadenia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za dodajanje ključa za dostop uporabite telefon: Račun › Naprave."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për të shtuar një çelës kalimi, përdorni telefonin tuaj: Llogaria › Pajisjet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da dodate pristupni ključ, upotrebite telefon: Nalog › Uređaji."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการเพิ่มพาสคีย์ ให้ใช้โทรศัพท์ของคุณ: บัญชี › อุปกรณ์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkey goşmak üçin telefonyňyzy ulanyň: Hasap › Enjamlar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir geçiş anahtarı eklemek için telefonunuzu kullanın: Hesap › Cihazlar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاس کی شامل کرنے کے لیے اپنا فون استعمال کریں: اکاؤنٹ › ڈیوائسز۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để thêm khóa truy cập, hãy dùng điện thoại của bạn: Tài khoản › Thiết bị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要新增密碼金鑰，請使用您的手機：帳號 › 裝置。"
+          }
+        }
+      }
+    },
     "settings.devices.passkey_added": {
       "extractionState": "manual",
       "localizations": {

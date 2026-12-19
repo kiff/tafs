@@ -3011,6 +3011,7 @@
     <string name="settings_devices_pair_used">Ten kód už byl použit. Zobrazte na počítači nový.</string>
     <string name="settings_devices_pair_yes">Ano, spárovat</string>
     <string name="settings_devices_passkey_add">Přidat přístupový klíč v tomto telefonu</string>
+    <string name="settings_devices_passkey_add_on_phone">Chcete-li přidat přístupový klíč, použijte telefon: Účet › Zařízení.</string>
     <string name="settings_devices_passkey_added">Přístupový klíč tohoto telefonu je přidaný.</string>
     <string name="settings_devices_passkey_admins_only">Přístupový klíč mohou přidat jen vlastníci a správci účtu.</string>
     <string name="settings_devices_passkey_needs_approver">Chcete-li přidat přístupový klíč, použijte zařízení, které může schvalovat.</string>

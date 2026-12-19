@@ -2843,6 +2843,7 @@
     <string name="settings_devices_pair_used">وہ کوڈ پہلے ہی استعمال ہو چکا ہے۔ اپنے کمپیوٹر پر نیا دکھائیں۔</string>
     <string name="settings_devices_pair_yes">ہاں، جوڑیں</string>
     <string name="settings_devices_passkey_add">اس فون پر پاس کی شامل کریں</string>
+    <string name="settings_devices_passkey_add_on_phone">پاس کی شامل کرنے کے لیے اپنا فون استعمال کریں: اکاؤنٹ › ڈیوائسز۔</string>
     <string name="settings_devices_passkey_added">اس فون کی پاس کی شامل ہو گئی۔</string>
     <string name="settings_devices_passkey_admins_only">پاس کی صرف اکاؤنٹ کے مالکان اور ایڈمنز شامل کر سکتے ہیں۔</string>
     <string name="settings_devices_passkey_needs_approver">پاس کی شامل کرنے کے لیے ایسی ڈیوائس استعمال کریں جو منظور کر سکتی ہو۔</string>

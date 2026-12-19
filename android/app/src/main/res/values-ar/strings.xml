@@ -3179,6 +3179,7 @@
     <string name="settings_devices_pair_used">استُخدم ذلك الرمز بالفعل. اعرض رمزًا جديدًا على كمبيوترك.</string>
     <string name="settings_devices_pair_yes">نعم، أقرنه</string>
     <string name="settings_devices_passkey_add">إضافة مفتاح مرور على هذا الهاتف</string>
+    <string name="settings_devices_passkey_add_on_phone">لإضافة مفتاح مرور، استخدم هاتفك: الحساب › الأجهزة.</string>
     <string name="settings_devices_passkey_added">تمت إضافة مفتاح مرور هذا الهاتف.</string>
     <string name="settings_devices_passkey_admins_only">لا يضيف مفتاح مرور إلا مالكو الحساب ومسؤولوه.</string>
     <string name="settings_devices_passkey_needs_approver">لإضافة مفتاح مرور، استخدم جهازًا يستطيع الموافقة.</string>

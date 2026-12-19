@@ -2927,6 +2927,7 @@
     <string name="settings_devices_pair_used">כבר השתמשו בקוד הזה. יש להציג חדש במחשב.</string>
     <string name="settings_devices_pair_yes">כן, לצמד</string>
     <string name="settings_devices_passkey_add">הוספת מפתח גישה בטלפון הזה</string>
+    <string name="settings_devices_passkey_add_on_phone">כדי להוסיף מפתח גישה, יש להשתמש בטלפון: חשבון › התקנים.</string>
     <string name="settings_devices_passkey_added">מפתח הגישה של הטלפון הזה נוסף.</string>
     <string name="settings_devices_passkey_admins_only">רק הבעלים והמנהלים של החשבון יכולים להוסיף מפתח גישה.</string>
     <string name="settings_devices_passkey_needs_approver">כדי להוסיף מפתח גישה, יש להשתמש בהתקן שיכול לאשר.</string>

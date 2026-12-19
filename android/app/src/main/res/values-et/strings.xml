@@ -2843,6 +2843,7 @@
     <string name="settings_devices_pair_used">Seda koodi on juba kasutatud. Näita arvutis uut.</string>
     <string name="settings_devices_pair_yes">Jah, seo</string>
     <string name="settings_devices_passkey_add">Lisa selles telefonis pääsuvõti</string>
+    <string name="settings_devices_passkey_add_on_phone">Pääsuvõtme lisamiseks kasuta telefoni: Konto › Seadmed.</string>
     <string name="settings_devices_passkey_added">Selle telefoni pääsuvõti on lisatud.</string>
     <string name="settings_devices_passkey_admins_only">Pääsuvõtit saavad lisada ainult konto omanikud ja administraatorid.</string>
     <string name="settings_devices_passkey_needs_approver">Pääsuvõtme lisamiseks kasuta seadet, mis saab kinnitada.</string>

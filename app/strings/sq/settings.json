@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Ai kod është përdorur tashmë. Shfaqni një të ri në kompjuterin tuaj.",
   "settings.devices.pair_yes": "Po, çiftojeni",
   "settings.devices.passkey_add": "Shtoni një çelës kalimi në këtë telefon",
+  "settings.devices.passkey_add_on_phone": "Për të shtuar një çelës kalimi, përdorni telefonin tuaj: Llogaria › Pajisjet.",
   "settings.devices.passkey_added": "Çelësi i kalimit i këtij telefoni u shtua.",
   "settings.devices.passkey_admins_only": "Vetëm pronarët dhe administratorët e llogarisë mund të shtojnë një çelës kalimi.",
   "settings.devices.passkey_needs_approver": "Për të shtuar një çelës kalimi, përdorni një pajisje që mund të miratojë.",

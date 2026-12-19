@@ -2759,6 +2759,7 @@
     <string name="settings_devices_pair_used">Kode itu sudah dipakai. Tampilkan yang baru di komputer Anda.</string>
     <string name="settings_devices_pair_yes">Ya, pasangkan</string>
     <string name="settings_devices_passkey_add">Tambahkan kunci sandi di ponsel ini</string>
+    <string name="settings_devices_passkey_add_on_phone">Untuk menambahkan kunci sandi, gunakan ponsel Anda: Akun › Perangkat.</string>
     <string name="settings_devices_passkey_added">Kunci sandi ponsel ini ditambahkan.</string>
     <string name="settings_devices_passkey_admins_only">Hanya pemilik dan admin akun yang dapat menambahkan kunci sandi.</string>
     <string name="settings_devices_passkey_needs_approver">Untuk menambahkan kunci sandi, gunakan perangkat yang dapat menyetujui.</string>

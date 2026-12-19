@@ -2843,6 +2843,7 @@
     <string name="settings_devices_pair_used">ის კოდი უკვე გამოყენებულია. აჩვენეთ ახალი თქვენს კომპიუტერზე.</string>
     <string name="settings_devices_pair_yes">დიახ, დააწყვილეთ</string>
     <string name="settings_devices_passkey_add">დაამატეთ პასკი ამ ტელეფონზე</string>
+    <string name="settings_devices_passkey_add_on_phone">პასკის დასამატებლად გამოიყენეთ ტელეფონი: ანგარიში › მოწყობილობები.</string>
     <string name="settings_devices_passkey_added">ამ ტელეფონის პასკი დაემატა.</string>
     <string name="settings_devices_passkey_admins_only">პასკის დამატება მხოლოდ ანგარიშის მფლობელებს და ადმინისტრატორებს შეუძლიათ.</string>
     <string name="settings_devices_passkey_needs_approver">პასკის დასამატებლად გამოიყენეთ მოწყობილობა, რომელსაც დამტკიცება შეუძლია.</string>

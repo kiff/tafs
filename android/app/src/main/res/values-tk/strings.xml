@@ -2843,6 +2843,7 @@
     <string name="settings_devices_pair_used">Ol kod eýýäm ulanyldy. Kompýuteriňizde täzesini görkeziň.</string>
     <string name="settings_devices_pair_yes">Hawa, goşalaň</string>
     <string name="settings_devices_passkey_add">Bu telefonda passkey goşuň</string>
+    <string name="settings_devices_passkey_add_on_phone">Passkey goşmak üçin telefonyňyzy ulanyň: Hasap › Enjamlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonyň passkey-i goşuldy.</string>
     <string name="settings_devices_passkey_admins_only">Diňe hasabyň eýeleri we adminleri passkey goşup biler.</string>
     <string name="settings_devices_passkey_needs_approver">Passkey goşmak üçin tassyklap biljek enjamy ulanyň.</string>

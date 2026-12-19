@@ -3011,6 +3011,7 @@
     <string name="settings_devices_pair_used">Ten kod został już użyty. Wyświetl nowy na komputerze.</string>
     <string name="settings_devices_pair_yes">Tak, sparuj</string>
     <string name="settings_devices_passkey_add">Dodaj klucz dostępu na tym telefonie</string>
+    <string name="settings_devices_passkey_add_on_phone">Aby dodać klucz dostępu, użyj telefonu: Konto › Urządzenia.</string>
     <string name="settings_devices_passkey_added">Klucz dostępu tego telefonu został dodany.</string>
     <string name="settings_devices_passkey_admins_only">Tylko właściciele i administratorzy konta mogą dodać klucz dostępu.</string>
     <string name="settings_devices_passkey_needs_approver">Aby dodać klucz dostępu, użyj urządzenia, które może zatwierdzać.</string>

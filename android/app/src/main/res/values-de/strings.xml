@@ -2843,6 +2843,7 @@
     <string name="settings_devices_pair_used">Dieser Code wurde schon verwendet. Lass einen neuen auf deinem Computer anzeigen.</string>
     <string name="settings_devices_pair_yes">Ja, koppeln</string>
     <string name="settings_devices_passkey_add">Passkey auf diesem Telefon hinzufügen</string>
+    <string name="settings_devices_passkey_add_on_phone">Um einen Passkey hinzuzufügen, nutze dein Telefon: Konto › Geräte.</string>
     <string name="settings_devices_passkey_added">Der Passkey dieses Telefons ist hinzugefügt.</string>
     <string name="settings_devices_passkey_admins_only">Nur Inhaber und Admins des Kontos können einen Passkey hinzufügen.</string>
     <string name="settings_devices_passkey_needs_approver">Um einen Passkey hinzuzufügen, nutze ein Gerät, das genehmigen kann.</string>

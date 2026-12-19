@@ -423,6 +423,19 @@ struct Taf: Identifiable, Hashable, Codable {
     var discard: TafsCloud.Home.SettingUp.Discard? = nil
     /// tafs cloud's `work.attention`: `healthNow` says what went wrong, in place of "Working".
     var attention = false
+
+    /// tafs cloud's rule (docs/api.md, a taf's `work`): while `work.attention` is true, the taf's status is `work.line` alone,
+    /// with no state chip ("Ready", "Working") and no next run, so nothing says it's ready or running when it can't reach its
+    /// app. Every surface reads it from here (the Tafs list, the Overview, the taf's page, the Watch), so none can differ.
+    /// The line stands in only for "Ready" and "Working": a waiting, paused, halted or stopped taf keeps its own state and its
+    /// own words ("Waiting on you", "Stopped"), as on the Mac and Android.
+    var underAttention: Bool { attention && healthNow != nil && (state == .working || state == .idle) }
+    /// The taf's status line: `work.line` under attention, else what it's doing now.
+    var statusLine: String { underAttention ? healthNow ?? now : now }
+    /// Whether its state chip is drawn: never under attention, which only a ready or working taf can be.
+    var showsStateChip: Bool { !underAttention }
+    /// Whether a next run is drawn for it: never under attention.
+    var showsNextRun: Bool { !underAttention }
     /// A short word beside its name, as tafs cloud sends it: "Trial" for an open trial's
     /// entry (kiff/tafs#247); nil for a taf.
     var badge: String? = nil

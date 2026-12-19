@@ -2759,6 +2759,7 @@
     <string name="settings_devices_pair_used">Mã đó đã được dùng. Hãy hiện mã mới trên máy tính của bạn.</string>
     <string name="settings_devices_pair_yes">Có, ghép đôi</string>
     <string name="settings_devices_passkey_add">Thêm khóa truy cập trên điện thoại này</string>
+    <string name="settings_devices_passkey_add_on_phone">Để thêm khóa truy cập, hãy dùng điện thoại của bạn: Tài khoản › Thiết bị.</string>
     <string name="settings_devices_passkey_added">Khóa truy cập của điện thoại này đã được thêm.</string>
     <string name="settings_devices_passkey_admins_only">Chỉ chủ sở hữu và quản trị viên của tài khoản mới thêm được khóa truy cập.</string>
     <string name="settings_devices_passkey_needs_approver">Để thêm khóa truy cập, hãy dùng một thiết bị có thể phê duyệt.</string>

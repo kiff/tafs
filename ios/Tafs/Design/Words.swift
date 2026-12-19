@@ -5612,6 +5612,8 @@ enum Words {
             static var pairYes: String { Words.line("settings.devices.pair_yes") }
             /// Add a passkey on this phone
             static var passkeyAdd: String { Words.line("settings.devices.passkey_add") }
+            /// To add a passkey, use your phone: Account › Devices.
+            static var passkeyAddOnPhone: String { Words.line("settings.devices.passkey_add_on_phone") }
             /// This phone's passkey is added.
             static var passkeyAdded: String { Words.line("settings.devices.passkey_added") }
             /// Only the account's owners and admins can add a passkey.
