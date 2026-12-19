@@ -944,10 +944,13 @@ data class SkippedFiring(
 )
 
 /**
- * Whether tafs cloud serves this notice with KIFF's rows (or why it has none): then those rows are drawn under its lead-in. Only
- * over a rules list, as tafs cloud serves rows only on a rules notice: rows on any other notice aren't a rules notice's.
+ * Whether this notice's rows are drawn under its lead-in, as KIFF's: only as tafs cloud serves them, over a rules list, with their
+ * digest (`rows_digest`, which an Agree names), with no `lines_error` (KIFF couldn't word them: nothing is drawn as worded), and
+ * every Card with a line once drawn (shownLines). Anything less draws no rows at all, as on the iPhone and the Mac.
  */
-fun SetupComponent.servesRows(): Boolean = (cards != null || linesError != null) && rules is kotlinx.serialization.json.JsonArray
+fun SetupComponent.servesRows(): Boolean =
+  linesError == null && !rowsDigest.isNullOrBlank() && rules is kotlinx.serialization.json.JsonArray &&
+    !cards.isNullOrEmpty() && cards.all { KiffMapping.shownLines(it.lines).isNotEmpty() }
 
 /**
  * A rules notice's rows as drawn: for each rule, in order, its title and the Cards under it; then the Cards under no rule (or a

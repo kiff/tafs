@@ -122,15 +122,28 @@ class RulesNoticeTest {
   }
 
   /**
-   * KIFF couldn't word the Cards (`lines_error`): KIFF's card title isn't drawn as if they were worded, the lead-in still is,
-   * and every row served is still drawn under its rule, never left out or shown as whole.
+   * KIFF couldn't word the Cards (`lines_error`), or the rows came with no digest, or a Card with no line once drawn: no row and
+   * no title is drawn as KIFF's, only the lead-in, as on the iPhone and the Mac. A `lines_error` of any value holds them back.
    */
   @Test fun aNoticeWhoseLinesKiffCouldntWordDrawsNoCardTitle() {
-    compose.setContent { TafsTheme { CoachCard(shown(rowsNotice(""","rows_digest":"d1","lines_error":"KIFF couldn't word one Card"""")), AppState(), actions) } }
-    compose.onNodeWithText("Here's what Refunds may do.").assertIsDisplayed()
-    assertEquals(0, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_CARD_TITLE).fetchSemanticsNodes().size)
-    assertEquals(4, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_ROW).fetchSemanticsNodes().size)
+    // A Card whose only line draws nothing: no rows either.
+    val blank = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1","rules":[{"tool":"x","title":"X"}],
+       "cards":[{"id":"c1","rule":0,"lines":["May read"]},{"id":"c2","rule":0,"lines":["\u200E"]}]}
+    """.trimIndent())
+    val notices = listOf(""","rows_digest":"d1","lines_error":"KIFF couldn't word one Card"""", ""","rows_digest":"d1","lines_error":""""",
+      "", ""","rows_digest":"  """").map { it to rowsNotice(it) } + ("a blank Card" to blank)
+    val showing = androidx.compose.runtime.mutableStateOf(notices.first().second)
+    compose.setContent { TafsTheme { CoachCard(shown(showing.value), AppState(), actions) } }
+    for ((name, n) in notices) {
+      showing.value = n
+      compose.waitForIdle()
+      compose.onNodeWithText("Here's what Refunds may do.").assertIsDisplayed()
+      assertEquals(name, 0, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_CARD_TITLE).fetchSemanticsNodes().size)
+      assertEquals(name, 0, compose.onAllNodesWithTag(bot.tafs.app.views.NOTICE_ROW).fetchSemanticsNodes().size)
+    }
   }
+
 
   /**
    * Over KIFF's rows, whether Agree is offered is tafs cloud's answer (`agreeable`): the app draws the rows either way and never
