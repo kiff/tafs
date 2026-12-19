@@ -139,7 +139,7 @@ test("declined on the phone offers Ask again; Cancel withdraws the ask; a paused
   assert.ok(fake.state.calls.some((c) => c.startsWith("cancelled ")));
   fake.state.holds = defaultHolds();
   fake.state.askRefusal = "asks_paused";
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-ask=exc_refund_1]");
   await p.click("[data-ask=exc_refund_1]");
@@ -235,14 +235,14 @@ test("Needs you lists Home's parts before the held calls, in the Mac's order, ea
   await ctx.close();
 });
 
-test("with no held call, Home's parts still show, and never \"Nothing needs you\"", async () => {
+test("with no held call, Home's parts still show, and never \"Nothing is waiting\"", async () => {
   const { PARTS } = await import("../test/needsparts.test.js");
   fake.state.holds = [];
   fake.state.homeNeeds = { coach_waiting: PARTS.coach_waiting };
   const { ctx, p } = await signedIn();
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-coach]");
-  assert.doesNotMatch(await p.textContent("main"), /Nothing needs you/);
+  assert.doesNotMatch(await p.textContent("main"), /Nothing is waiting/);
   await p.click("[data-coach] button");
   await p.waitForSelector(".chat-title");
   assert.equal(await p.textContent(".chat-title"), "Coach");
@@ -293,14 +293,14 @@ test("Coach's waiting chats: Set aside ends one; Set all aside asks first in taf
   assert.deepEqual(fake.state.setAside, ["s9"], "No sends nothing");
   // With two left, tafs cloud still sends its clear words in this fake.
   fake.state.homeNeeds.coach_waiting_clear = { words: { button: "Set all aside", title: "Set both aside?", yes: "Set all aside", no: "Not now" } };
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-needsYou");
   await p.waitForSelector("#set-all-aside");
   await p.click("#set-all-aside");
   await p.click("#set-all-yes");
   await p.waitForFunction(() => !document.querySelector("[data-coach]"));
   assert.deepEqual(fake.state.setAside, ["s9", "s10", "s11"]);
-  assert.match(await p.textContent("main"), /Nothing needs you/);
+  assert.match(await p.textContent("main"), /Nothing is waiting\./);
   fake.state.homeNeeds = undefined;
   fake.state.holds = defaultHolds();
   await ctx.close();
@@ -402,7 +402,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   fake.state.askRefusal = undefined;
   const { ctx, p } = await pairedOnNeedsYou();
   fake.state.noCoach = true;
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-coach");
   await p.waitForSelector("#coach-start-ask");
   assert.match(await p.textContent("#coach-start"), /This device can't approve.*Start/s);
@@ -412,7 +412,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   await p.waitForFunction(() => !document.querySelector("#coach-start-ask")?.disabled);
   assert.equal((await p.textContent("#coach-start")).split("This device can't approve").length - 1, 1);
   fake.state.askRefusal = undefined;
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-coach");
   await p.waitForSelector("#coach-start-ask");
   await p.click("#coach-start-ask");

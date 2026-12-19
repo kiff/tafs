@@ -731,7 +731,7 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   `POST /v1/tafs/{taf}/held-sign-in/skip`, or **Later** for one needed soon, at
   `POST /v1/needs-you/sign-in/{grant}/{site}/later`; and **Sign in again**, below), and an app to sign in again (`reconnects`: its title,
   line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
-  out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
+  out. "Nothing is waiting." shows only when every list is empty. Home that doesn't read leaves its parts out, never the
   held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833).
 - **Your turn and held sends** (`your_turns`, then `held_sends`, after a taf's questions, as the Mac lists them;
   `web/src/hands.js`; tafs-macos `YourTurn.swift`): tafs cloud's title, the taf's ask, a held send's line and "Open until
@@ -755,11 +755,14 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
   truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never
-  dropped; a list that doesn't read says so, never "Nothing needs you."
+  dropped; a list that doesn't read says so, never "Nothing is waiting."
 - **A card:** the taf, by the KIFF agent the call is for (or "A taf"); the time left, counting down every second, then
   "expired"; KIFF's amount text for a money call (`moves`, read strictly, else "KIFF couldn't read the amount."); KIFF's
   name for the call and why it's held; the taf's own words in a box of their own, drawn plain; "Nothing is sent until you
-  approve." An empty list says "Nothing needs you" alone (the apps' hint about the lock screen isn't true here).
+  approve." An empty list draws the iPad's: Board 6 (nothing waiting) above "Nothing is waiting." in a panel, without the
+  apps' hint about the lock screen, which isn't true here. The title is the iPad's (34, bold, rounded), with no Back: the
+  sidebar stays beside it, as in the iPad's split view. Held calls KIFF listed that the page couldn't read are counted in
+  a panel edged in amber, after the held calls.
 - **Why it's held, as it's shown** (`vectors/held-shown.json`, table B, as every app reads it): KIFF's `reason_text` with
   its direction marks and embeddings dropped, on one line in lists (every control and U+2028/U+2029 a space) and with its
   breaks on the card (a line feed, CR LF, a lone CR, U+2028 or U+2029 one break). Words that show nothing once drawn

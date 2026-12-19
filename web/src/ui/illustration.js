@@ -57,3 +57,20 @@ export function overviewArt() {
   tile(580, el("circle", { class: "art-coach", cx: 621, cy: 351, r: 19, "fill-opacity": 0.85 }), 130, 90);
   return svg;
 }
+
+/** Board 6, nothing waiting (`Illustration.nothingWaiting`): 380 × 325, shown at most 200 wide, above Needs you's empty words. */
+export function nothingWaitingArt() {
+  const svg = el("svg", { class: "art nothing-art", viewBox: "0 0 380 325", "aria-hidden": "true", focusable: "false" });
+  // The soft amber glow behind it (`halo`), a card, and the tick on the ok circle above it.
+  svg.append(el("circle", { class: "art-amber", cx: 185, cy: 160, r: 150, "fill-opacity": 0.16 }));
+  svg.append(el("rect", { class: "art-sheet", x: 55, y: 160, width: 260, height: 150, rx: 26 }));
+  svg.append(el("circle", { class: "art-ok art-ok-glow", cx: 185, cy: 100, r: 40 }));
+  // `Tick` on its 24 grid, in a 40 square at (165, 80).
+  const at = (x, y) => `${(165 + (x * 40) / 24).toFixed(2)} ${(80 + (y * 40) / 24).toFixed(2)}`;
+  svg.append(el("path", { class: "art-stroke-on-fill", d: `M${at(5, 12.5)} L${at(9.5, 17)} L${at(19, 7.5)}`, fill: "none", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  svg.append(bar(115, 240, 140, 0.12), bar(140, 262, 90, 0.08));
+  svg.append(el("circle", { class: "art-amber-text", cx: 353, cy: 98, r: 8, "fill-opacity": 0.4 }));
+  svg.append(el("circle", { class: "art-coach", cx: 19, cy: 216, r: 6, "fill-opacity": 0.35 }));
+  svg.append(el("circle", { class: "art-pink", cx: 365, cy: 265, r: 5, "fill-opacity": 0.35 }));
+  return svg;
+}

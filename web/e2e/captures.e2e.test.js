@@ -33,13 +33,18 @@ async function signedIn(colorScheme) {
 }
 
 for (const scheme of ["light", "dark"]) {
-  test(`the main screens, ${scheme}: Overview, a taf, Coach, Account`, { skip: !out }, async () => {
+  test(`the main screens, ${scheme}: Overview, Needs you, a taf, Coach, Account`, { skip: !out }, async () => {
     mkdirSync(out, { recursive: true });
     const { ctx, p } = await signedIn(scheme);
     const shot = (name) => p.screenshot({ path: join(out, `web-${name}-${scheme}.png`) });
     // Close what's new, if it's over Home, so the Overview itself is captured.
     if (await p.locator("#consent-not-now").count()) await p.click("#consent-not-now");
     await shot("overview");
+    await p.click("#side-needsYou");
+    await p.waitForSelector(".needs-you-screen");
+    await shot("needs-you");
+    await p.click("#side-overview");
+    await p.waitForSelector("tr[data-taf]");
     await p.click("tr[data-taf]");
     await p.waitForSelector(".taf-tabs, [role='tablist']");
     await shot("taf");

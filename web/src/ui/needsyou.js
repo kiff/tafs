@@ -2,6 +2,7 @@
 // in amber: the taf, the time left counting down, KIFF's amount and name for the call, KIFF's reason, the taf's own words in
 // a box of their own, "Nothing is sent until you approve.", and Refuse. This browser can't approve: it says so.
 
+import { nothingWaitingArt } from "./illustration.js";
 import { h } from "./dom.js";
 
 import { timeLeft, refusable } from "../held.js";
@@ -76,7 +77,8 @@ function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes 
 }
 
 export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes }) {
-  const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
+  // The iPad's title, 34 bold rounded, and no Back: the sidebar stays beside it, as in the iPad's split view.
+  const top = h("header", { class: "top" }, h("h1", { class: "display s34" }, w("needs_you.title")),
     // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
     !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
   if (!list) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
@@ -85,11 +87,16 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
   // Home's parts first, as the Mac lists them before held calls.
   if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes }));
-  if (list.unread) parts.push(h("p", { class: "needs-you" }, w.count("needs_you.held_unread", list.unread)));
-  // "Nothing needs you" only when every list is empty.
+  // Held calls KIFF listed that this page couldn't read still wait: the count, in a panel edged in amber, after the held
+  // calls, as the iPad's (`needs-you.held-unread`), even when nothing else is shown.
+  const unread = list.unread ? h("section", { class: "panel-ipad amber-edge", id: "held-unread" }, h("p", { class: "ink" }, w.count("needs_you.held_unread", list.unread))) : null;
+  // Nothing waiting only when every list is empty and nothing unread waits: Board 6 above the iPad's line. The iPad's hint
+  // under it ("…and on your lock screen") isn't true in a browser, so it's left out.
   if (!list.holds.length && !anyPart(home)) {
-    parts.push(h("section", { class: "half" }, h("p", {}, w("needs_you.nothing"))));
-    return h("main", {}, parts);
+    if (unread) parts.push(unread);
+    else parts.push(nothingWaitingArt(), h("section", { class: "panel-ipad", id: "nothing-waiting" },
+      h("p", { class: "strong" }, w("needs_you.nothing_waiting"))));
+    return h("main", { class: "needs-you-screen" }, parts);
   }
   for (const hold of list.holds) {
     const taf = tafs.find((t) => t.agent && t.agent === hold.agent);
@@ -108,7 +115,8 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
       askPart({ w, hold, asksPhone, state: asks[hold.id], waiting: Object.entries(asks).some(([id, s]) => id !== hold.id && (s?.kind === "waiting" || s?.kind === "sending")), lineOf, onAsk, onCancelAsk }),
       !refusable(hold) ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
   }
-  return h("main", {}, parts);
+  if (unread) parts.push(unread);
+  return h("main", { class: "needs-you-screen" }, parts);
 }
 
 /** Refuse asks first, as every app does before the device key signs: the hold's name, Refuse and Cancel. */

@@ -164,6 +164,19 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .art-amber-text { fill: var(--amber-text); }
 .art-ok { fill: var(--ok); }
 .art-coach { fill: var(--coach); }
+.art-pink { fill: #FF4F7B; }
+.art-stroke-on-fill { stroke: var(--on-fill); }
+.art-ok-glow { filter: drop-shadow(0 12px 14px color-mix(in srgb, var(--ok) 35%, transparent)); }
+.nothing-art { max-width: 200px; margin-bottom: 0; }
+/* The iPad's Panel: raised, rounded 16, its words stacked; an amber edge where a count still waits (`needs-you.held-unread`). */
+.panel-ipad { display: grid; gap: 6px; background: var(--raised); border-radius: 16px; padding: 16px; }
+.panel-ipad.amber-edge { border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); }
+.panel-ipad .strong { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.panel-ipad .soft { margin: 0; font-size: 14px; }
+.panel-ipad .ink { margin: 0; font-size: 14px; color: var(--ink); }
+/* Needs you's title, as the iPad's: 34 bold rounded, and the screen's parts 14 apart. */
+h1.display.s34 { font-size: 34px; }
+.needs-you-screen { display: grid; gap: 14px; align-content: start; }
 .needs-row .dot, .chip .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); color: var(--ink); border: 1px solid var(--line); font-size: 13px; font-weight: 500; }
