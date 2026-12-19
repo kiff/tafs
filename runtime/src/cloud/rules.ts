@@ -1088,8 +1088,8 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
   // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
   // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
   // from the rule alone, never from the notice's words. What the owner reads about a money tool is still Coach's text,
-  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today"); tafs cloud's limit lines
-  // (limit_lines.ts) say its figures but no app draws them yet.
+  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today"), or KIFF's rows for the
+  // Cards it builds where they're served (notice-rows.ts).
   const over = (l: AgreedLimit) => l.over ?? rule.over;
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
@@ -1414,58 +1414,7 @@ function unitOn(f: { unit?: unknown; scale?: unknown }): { unit?: string; scale?
 }
 
 /** A money figure's currency, as the Card that holds it says: its `unit`, and the `scale` its figure is in when given. */
-export interface CardUnit { unit: string; scale?: number }
 
-/**
- * Each agreed money figure's currency as KIFF's Cards hold it: the Cards of `cards` covering the rule's tool, through
- * `grants`' tools as the rules check maps them (ruleOf), and on them the figure the rules check matches (the same
- * quantity, window and per). Said only when every such figure is the agreed one and carries the same unit, with one
- * scale or none: the Card is the boundary KIFF holds, so its unit is what a line may say, never a currency the notice
- * or the connection names. A count, a figure no Card holds, one on two units, or one a Card holds at another figure has
- * none, and its line stays unsaid (`rules_unsaid`).
- */
-/**
- * The argument each rule's tool carries its amount under, as the connection's tool names it (`amount_argument`): the one
- * KIFF reads a money call's amount from (kiff/cloud: the gateway's amount_arg, from the same definition) and bounds it
- * by. Undefined for a tool that names none, or whose granted tools under one rule name two.
- */
-export function amountArgOf(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[]): (tool: string) => string | undefined {
-  return (tool) => {
-    const found = new Set<string>();
-    for (const g of grants) {
-      const suffix = grantSuffix(g.id);
-      for (const t of g.request.tools ?? []) {
-        if (ruleOf(t, suffix, rules)?.tool !== tool) continue;
-        const a = (t as { amount_argument?: unknown }).amount_argument;
-        found.add(typeof a === "string" ? a.trim().toLowerCase() : "");
-      }
-    }
-    const [only] = [...found];
-    return found.size === 1 && only ? only : undefined;
-  };
-}
-
-export function cardUnitOf(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): (tool: string, l: AgreedLimit) => CardUnit | undefined {
-  return (tool, l) => {
-    if (!l.quantity.startsWith("sum(")) return undefined;
-    const found: CardUnit[] = [];
-    for (const g of grants) {
-      const suffix = grantSuffix(g.id);
-      for (const t of g.request.tools ?? []) {
-        const name = fold(t.name || t.tool);
-        if (!name || isCheckoutPay(t) || ruleOf(t, suffix, rules)?.tool !== tool) continue;
-        for (const f of figuresOn(cards.filter((raw) => covers(raw, name)), name)) {
-          if (!sameFigure(l, f)) continue;
-          if (f.limit !== l.limit || !f.unit) return undefined;
-          found.push({ unit: f.unit, ...(f.scale === undefined ? {} : { scale: f.scale }) });
-        }
-      }
-    }
-    const first = found[0];
-    if (!first || found.some((u) => u.unit !== first.unit || u.scale !== first.scale)) return undefined;
-    return first;
-  };
-}
 
 /**
  * The figures the Cards set on one tool (its KIFF name, folded): each call's, from its grants' `per_action_max`, the
@@ -1630,4 +1579,25 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
     }
   }
   return undefined;
+}
+
+/**
+ * A rules notice with its own lines about a money tool taken out of what tafs cloud sends. No app draws a notice's
+ * `lines`: the owner reads its `text`, Coach's, written from every line before this runs (docs/coach.md, "What the owner
+ * reads on a rules notice, today"), or KIFF's rows where they're served (notice-rows.ts). A money tool is one whose rule
+ * has a figure on an amount, a checkout's pay aside. Any line naming one goes, whatever its `kept` says (Coach writes that
+ * too): only what tafs cloud sends changes, and Approve still reads the notice as stored, a connection's line held to the
+ * grant's pins (unpinnedConnection). Unchanged when nothing goes.
+ */
+export function withoutMoneyLines(notice: Record<string, unknown>): Record<string, unknown> {
+  const rules = rulesOf(notice);
+  if (!rules || !Array.isArray(notice.lines)) return notice;
+  const fold = (t: string) => t.trim().toLowerCase();
+  const money = new Set(rules.filter((r) => !isCheckoutPay({ tool: r.tool }) && (r.limits ?? []).some((l) => l.quantity.startsWith("sum("))).map((r) => fold(r.tool)));
+  if (!money.size) return notice;
+  const lines = (notice.lines as unknown[]).filter((l) => {
+    const line = (l ?? {}) as Record<string, unknown>;
+    return !(Array.isArray(line.tools) && line.tools.some((t) => typeof t === "string" && money.has(fold(t))));
+  });
+  return lines.length === notice.lines.length ? notice : { ...notice, lines };
 }
