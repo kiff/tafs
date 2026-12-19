@@ -1,0 +1,1 @@
+- A lookup asks you before each use only where KIFF classes it as money, never by its name.
