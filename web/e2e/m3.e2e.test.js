@@ -386,7 +386,67 @@ test("a sign-in's Sign in again opens planque's sign-in view in its own tab, sig
   await tab.waitForURL(/\/fake\/planque\/view\/grt_cloud$/);
   await tab.close();
   assert.deepEqual(fake.state.planque, ["sign-in grt_cloud"]);
+  // A view off planque's own address opens nothing, and says so in the sign-in's own line.
+  fake.state.planqueOffOrigin = true;
+  await p.click("[data-sign-in-open='grt_cloud/shop.example']");
+  await p.waitForFunction(() => /wasn't on the connection's own address/.test(document.querySelector("[data-sign-in='grt_cloud/shop.example'] [role=alert]")?.textContent ?? ""));
+  fake.state.planqueOffOrigin = false;
   fake.state.homeNeeds = undefined;
   fake.state.holds = defaultHolds();
+  await ctx.close();
+});
+
+test("Coach's start on a browser that asks its phone: Start asks for the first start's batch; the phone signs; Coach's chat follows", async () => {
+  fake.state.holds = defaultHolds();
+  fake.state.askRefusal = undefined;
+  const { ctx, p } = await pairedOnNeedsYou();
+  fake.state.noCoach = true;
+  await p.click("#back");
+  await p.click("#ask-coach");
+  await p.waitForSelector("#coach-start-ask");
+  assert.match(await p.textContent("#coach-start"), /This device can't approve.*Start/s);
+  // A start KIFF refuses as not askable says "can't approve" once, not twice.
+  fake.state.askRefusal = "not_askable";
+  await p.click("#coach-start-ask");
+  await p.waitForFunction(() => !document.querySelector("#coach-start-ask")?.disabled);
+  assert.equal((await p.textContent("#coach-start")).split("This device can't approve").length - 1, 1);
+  fake.state.askRefusal = undefined;
+  await p.click("#back");
+  await p.click("#ask-coach");
+  await p.waitForSelector("#coach-start-ask");
+  await p.click("#coach-start-ask");
+  await p.waitForSelector("#coach-start-cancel");
+  assert.match(await p.textContent("#coach-start"), /Sent to Ana's iPhone/);
+  const asked = [...fake.state.asks.values()].at(-1);
+  const { SETUP_START } = await import("../test/coachstart.test.js");
+  assert.deepEqual(JSON.parse(asked.start), SETUP_START.start.requests.find((r) => r.id === "connect").body, "the batch tafs cloud described");
+  // Cancel withdraws it; Start asks again. A read already on its way when Cancel is pressed doesn't bring "Sent to" back.
+  fake.state.askReadDelay = 1500;
+  fake.state.askReadsHeld = 0;
+  while (!fake.state.askReadsHeld) await new Promise((r) => setTimeout(r, 50));
+  await p.click("#coach-start-cancel");
+  await p.waitForFunction(() => document.querySelector("#coach-start-ask")?.textContent === "Start");
+  assert.equal([...fake.state.asks.values()].at(-1).status, "cancelled");
+  await new Promise((r) => setTimeout(r, 2500));
+  assert.equal(await p.locator("#coach-start-cancel").count(), 0, "the held read's answer is dropped");
+  assert.equal(await p.textContent("#coach-start-ask"), "Start");
+  fake.state.askReadDelay = undefined;
+  await p.click("#coach-start-ask");
+  await p.waitForSelector("#coach-start-cancel");
+  // The phone signs the pair: Coach starts, and the chat is read.
+  await fetch(`${fake.url}/fake/phone/answer?status=done`);
+  await p.waitForSelector("ol.messages", { timeout: 15000 });
+  assert.equal(await p.locator("#coach-start").count(), 0);
+  fake.state.noCoach = false;
+  await ctx.close();
+});
+
+test("Coach's start on a view-only browser asks nothing: it says to start Coach on the phone", async () => {
+  fake.state.noCoach = true;
+  const { ctx, p } = await signedIn();
+  await p.click("#ask-coach");
+  await p.waitForFunction(() => /Start Coach on your phone first/.test(document.querySelector("main")?.textContent ?? ""));
+  assert.equal(await p.locator("#coach-start-ask").count(), 0);
+  fake.state.noCoach = false;
   await ctx.close();
 });

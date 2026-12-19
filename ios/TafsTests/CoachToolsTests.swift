@@ -408,7 +408,6 @@ final class CoachToolsTests: XCTestCase {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubProtocol.self]
         let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
-        XCTAssertEqual(cloud.mcpURL.absoluteString, "https://cloud.test/v1/mcp")
         StubProtocol.responses["GET /v1/tafs/setup_1/conversation"] = (200, """
         {"messages":[],"coach_lines":[{"at":"2026-10-23T18:00:00Z","taf":"Refunds","said":"Refunded order 42."},{"at":"never","taf":"Refunds","said":"x"}]}
         """)

@@ -92,6 +92,9 @@
     <string name="approval_ask_paused">Овој компјутер засега не може да бара од %1$s.</string>
     <string name="approval_ask_paused_row">Паузирано: за еден час, три негови барања беа одбиени, останаа без одговор или беа откажани.</string>
     <string name="approval_ask_paused_unnamed">Овој компјутер засега не може да бара од твојот телефон.</string>
+    <string name="approval_ask_stale">Барањето се промени додека чекаше на %1$s. Ништо не е одобрено: побарај повторно за да го видиш новото.</string>
+    <string name="approval_ask_stale_asker">Ова барање се промени откако %1$s го побара. Ништо не е одобрено: побарај повторно од %1$s за да го видиш новото.</string>
+    <string name="approval_ask_stale_unnamed">Барањето се промени додека чекаше на твојот телефон. Ништо не е одобрено: побарај повторно за да го видиш новото.</string>
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
@@ -109,6 +112,7 @@
     <string name="approval_check_timed_out">Проверката на отисокот истече. Обиди се повторно.</string>
     <string name="approval_continue_without">Продолжи без одобрувања</string>
     <string name="approval_device_can_not_approve_approve">Овој уред не може да одобрува. Одобри на друг уред најавен на твојата сметка.</string>
+    <string name="approval_device_can_not_approve_phone">Овој уред не може да го одобри ова. Одобри го на телефонот.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>

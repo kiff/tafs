@@ -92,6 +92,9 @@
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin.</string>
     <string name="approval_ask_paused_row">Në pauzë: brenda një ore, tri nga kërkesat e tij u refuzuan, mbetën pa përgjigje ose u anuluan.</string>
     <string name="approval_ask_paused_unnamed">Ky kompjuter nuk mund t\'i kërkojë telefonit tuaj për momentin.</string>
+    <string name="approval_ask_stale">Kërkesa ndryshoi ndërsa priste te pajisja %1$s. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>
+    <string name="approval_ask_stale_asker">Kjo kërkesë ndryshoi pasi pajisja %1$s e kërkoi. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$s për të parë të renë.</string>
+    <string name="approval_ask_stale_unnamed">Kërkesa ndryshoi ndërsa priste te telefoni juaj. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
@@ -109,6 +112,7 @@
     <string name="approval_check_timed_out">Koha për kontrollin e gjurmës së gishtit mbaroi. Provoni sërish.</string>
     <string name="approval_continue_without">Vazhdoni pa miratime</string>
     <string name="approval_device_can_not_approve_approve">Kjo pajisje nuk mund të miratojë. Miratoni në një pajisje tjetër të hyrë në llogarinë tuaj.</string>
+    <string name="approval_device_can_not_approve_phone">Kjo pajisje nuk mund ta miratojë këtë. Miratojeni në telefonin tuaj.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s nuk ju njohu, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ose Touch ID</string>

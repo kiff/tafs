@@ -1,0 +1,1 @@
+- **tafs cloud: every taf may ask you a question and wait for your answer.** The switch that held it back is gone; it was on for every account already, so nothing changes for anyone.
