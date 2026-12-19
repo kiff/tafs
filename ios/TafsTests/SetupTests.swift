@@ -3272,7 +3272,7 @@ final class SetupTests: XCTestCase {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
         let confirm = ShownComponent(firstAt: t0.addingTimeInterval(10), session: "s1", run: "r1",
-                                     component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","# + options + "}"))
+                                     component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","# + options + "}"))
         func agrees(text: String, rules: String?) throws -> Bool {
             let rulesPart = rules.map { #","rules":"# + $0 } ?? ""
             let notice = ShownComponent(firstAt: t0.addingTimeInterval(5), session: "s1", run: "r1",
@@ -3299,7 +3299,7 @@ final class SetupTests: XCTestCase {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
         let confirm = ShownComponent(firstAt: t0.addingTimeInterval(10), session: "s1", run: "r1",
-                                     component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","# + options + "}"))
+                                     component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","# + options + "}"))
         func agrees(_ rest: String) throws -> Bool {
             let notice = ShownComponent(firstAt: t0.addingTimeInterval(5), session: "s1", run: "r1",
                                         component: try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"Its rules are below.""# + rest + "}"))
@@ -3339,7 +3339,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(try agrees(#","agreeable":true"#), "tafs cloud takes it, and the rows are drawn")
         XCTAssertFalse(try agrees(#","agreeable":false"#), "tafs cloud says no: no Agree, rows or not")
         XCTAssertFalse(try agrees(#","agreeable":true"#, notice: #","lines_error":"preview""#), "tafs cloud's yes never stands over rows this phone couldn't draw")
-        XCTAssertTrue(try agrees(""), "an older tafs cloud that says nothing: this phone's check alone")
+        XCTAssertFalse(try agrees(""), "no verdict from tafs cloud: no Agree, as on Android")
         XCTAssertEqual(try SetupTests.component(#"{"type":"confirm","id":"x","agreeable":"yes"}"#).agreeable, nil, "not a Boolean: the card still reads")
         XCTAssertFalse(try agrees(#","agreeable":"yes""#), "a verdict that doesn't read offers no Agree")
     }
@@ -3360,7 +3360,7 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
         let notice = #"{"type":"notice","id":"rules-1","text":"Its rules are below.","cards":[{"id":"c1","rule":0,"lines":["Buys: asks you each time"]}],"rows_digest":"d1"}"#
-        let confirm = #"{"type":"confirm","id":"agree-1","agrees":"rules-1","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#
+        let confirm = #"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#
         let which = #"{"type":"confirm","id":"which","text":"Which account?","options":[{"value":"live","label":"Live"}]}"#
         let shown = { (seq: Int, at: String, component: String) in
             #"{"at":"2026-10-31T10:00:\#(at).000Z","session":"s1","run":"r1","seq":\#(seq),"key":"k\#(seq)","component":\#(component)}"#
@@ -3406,7 +3406,7 @@ final class SetupTests: XCTestCase {
             ShownComponent(firstAt: t0.addingTimeInterval(at), session: session, run: "r1", component: try SetupTests.component(json))
         }
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
-        let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","# + options + "}", 10)
+        let confirm = try shown(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","text":"Do you agree to these rules?","# + options + "}", 10)
         XCTAssertEqual(confirm.component.agrees, "rules-1")
         let words = #""text":"Its rules","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["At most 3 purchases a day"],"rule":0}],"rows_digest":"d1""#
         var thread = SetupThread()
@@ -3454,7 +3454,7 @@ final class SetupTests: XCTestCase {
         let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €50 a purchase","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"],"rule":0}],"rows_digest":"d1"}"#)
         let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"],"rule":0}],"rows_digest":"d1"}"#)
         let plan = try SetupTests.component(#"{"type":"steps","id":"plan","steps":[{"label":"Read","status":"done"}]}"#)
-        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         let folded = SetupThread.fold([
             TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first),
             TafsCloud.Shown(at: at(2), session: "s1", run: "r1", component: plan),
@@ -3485,7 +3485,7 @@ final class SetupTests: XCTestCase {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
         let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"],"rule":0}],"rows_digest":"d1"}"#)
         let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"],"rule":0}],"rows_digest":"d1"}"#)
-        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         for keyed in [true, false] {
             let folded = SetupThread.fold([
                 TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first, key: keyed ? "s1#rules-1" : nil),
@@ -3510,7 +3510,7 @@ final class SetupTests: XCTestCase {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
         let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"],"rule":0}],"rows_digest":"d1"}"#)
         let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"],"rule":0}],"rows_digest":"d1"}"#)
-        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         let changed = TafsCloud.CardAnswer(words: "Change something")
         let folded = SetupThread.fold([
             TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first, key: "s1#rules-1"),
@@ -3539,7 +3539,7 @@ final class SetupTests: XCTestCase {
             ShownComponent(firstAt: at(t), session: "s1", run: "r1", component: try SetupTests.component(json))
         }
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
-        let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","#+options+"}", 10)
+        let confirm = try shown(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","text":"Do you agree to these rules?","#+options+"}", 10)
         let notice = try shown(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}],"cards":[{"id":"c1","lines":["Buys: asks you each time"],"rule":0}],"rows_digest":"d1"}"#, 5)
         let empty = try shown(#"{"type":"notice","id":"rules-1","text":"  "}"#, 5)
         let unnamed = try shown(#"{"type":"confirm","id":"agree-2","text":"Agree?","#+options+"}", 10)
@@ -3568,7 +3568,7 @@ final class SetupTests: XCTestCase {
         """#)
         XCTAssertEqual(notice.type, .notice)
         XCTAssertEqual(notice.text, "At most €5 a purchase (KIFF adds it)\nAt most 3 purchases a day (in its instructions)")
-        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agreeable":true,"agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         XCTAssertEqual(confirm.agrees, "rules-1")
     }
 

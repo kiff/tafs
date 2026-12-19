@@ -172,7 +172,7 @@ struct SetupComponent: Decodable, Equatable {
     var agrees: String? = nil
     /// On a confirm that asks for an Agree, tafs cloud's verdict on whether it takes that Agree (`agreeable`, docs/coach.md):
     /// the same check the Agree meets. Read leniently (`ServedFlag`): a value that isn't a Boolean never leaves the card
-    /// unread, and it offers no Agree (`SetupThread.mayAgree`).
+    /// unread. Agree is offered only where it's `true` (`SetupThread.mayAgree`).
     var agreeableFlag: ServedFlag? = nil
     var agreeable: Bool? { agreeableFlag?.value }
     /// On a rules notice, how many rules tafs cloud listed (`rules`, tafs cloud's, never drawn): nil when it sent none, or
@@ -429,10 +429,10 @@ struct SetupThread: Equatable {
                 .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             drawn = rows.count >= max(rules, 1)
         }
-        // tafs cloud's own verdict on this confirm (`agreeable`, served on every confirm that asks for an Agree, as on
-        // Android): where it says no, or says something that isn't a Boolean, there's no Agree, whatever this phone drew.
-        // Only one that doesn't say at all (an older tafs cloud) leaves this phone's check alone.
-        return drawn && (confirm.component.agreeableFlag.map { $0.value == true } ?? true)
+        // tafs cloud's own verdict on this confirm (`agreeable`, served on every confirm that asks for an Agree): Agree
+        // only where it says yes. A no, a value that isn't a Boolean, or none at all (tafs cloud couldn't judge it) offers
+        // no Agree, whatever this phone drew, as on Android.
+        return drawn && confirm.component.agreeable == true
     }
 
     /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in
