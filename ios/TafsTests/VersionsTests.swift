@@ -723,14 +723,14 @@ final class VersionsTests: XCTestCase {
     /// The Card a version brings reads now → after.
     func testAVersionsCardReadsNowAndAfter() async throws {
         let (model, id) = await kiffModel(signer: StubSigner())
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_02"] = (200, #"{"id":"d_02","agent_id":"rae-k3f9","status":"draft","version":"v7","cards":[{"revises":"m_refund","current":{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"sum(amount)","max":500,"unit":"EUR","scale":2}]}]},"grants":[{"action":"create_refund","per_action_max":[{"quantity":"sum(amount)","max":2000,"unit":"EUR","scale":2}]}]},{"grants":[{"action":"retrieve_charge"}]}]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_02"] = (200, #"{"id":"d_02","agent_id":"rae-k3f9","status":"draft","version":"v7","cards":[{"revises":"m_refund","current":{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"sum(amount)","max":500,"unit":"EUR","scale":2}]}],"lines":["Refund a payment: up to €5 each"]},"grants":[{"action":"create_refund","per_action_max":[{"quantity":"sum(amount)","max":2000,"unit":"EUR","scale":2}]}],"lines":["Refund a payment: up to €20 each"]},{"grants":[{"action":"retrieve_charge"}],"lines":["Read a charge"]}]}"#)
         let v2 = TafsCloud.Version(n: 2, note: nil, by: "setup", created: Date(), live: false, draft: "d_02")
         let draft = await model.versionCard(v2, of: id)
         let cards = try XCTUnwrap(draft?.cards)
         XCTAssertEqual(cards.count, 2)
         XCTAssertEqual(cards[0].revises, "m_refund")
-        XCTAssertEqual(cards[0].current?.lines.count, 1)
-        XCTAssertNotEqual(cards[0].current?.lines, cards[0].lines, "now and after differ")
+        XCTAssertEqual(cards[0].current?.lines, ["Refund a payment: up to €5 each"], "now, in KIFF's words")
+        XCTAssertEqual(cards[0].lines, ["Refund a payment: up to €20 each"], "after, in KIFF's words")
         XCTAssertNil(cards[1].current, "a new Card has no now")
     }
 
@@ -850,15 +850,13 @@ final class VersionsTests: XCTestCase {
           {"lines":["Refund a payment","20 calls a day"]}]}
         """#.utf8))
         XCTAssertEqual(DraftCardsView.shown(d), [.new(lines: ["Refund a payment", "20 calls a day", "Send an email", "20 calls a day"])])
-        // Built from the grants too (no KIFF lines): the total follows each tool.
-        let built = try JSONDecoder().decode(KIFFClient.AgentDraft.self, from: Data(#"""
+        // No KIFF lines: nothing is drawn for the Cards, never lines the app makes from their grants and totals.
+        let unworded = try JSONDecoder().decode(KIFFClient.AgentDraft.self, from: Data(#"""
         {"id":"d","agent_id":"a1","status":"draft","version":"v1","cards":[
           {"grants":[{"action":"refund","title":"Refund a payment"}],"aggregates":[{"quantity":"count","limit":20,"window":"day"}]},
           {"grants":[{"action":"send_email","title":"Send an email"}],"aggregates":[{"quantity":"count","limit":20,"window":"day"}]}]}
         """#.utf8))
-        guard case .new(let lines) = try XCTUnwrap(DraftCardsView.shown(built).first) else { return XCTFail("one new Card panel") }
-        XCTAssertEqual(lines.count, 4, "each tool and its own total: \(lines)")
-        XCTAssertEqual(lines[1], lines[3], "the same total, once for each Card")
+        XCTAssertEqual(DraftCardsView.shown(unworded), [.new(lines: [])])
     }
 
     /// A connection none of whose tools is on the taf's Card any more is left over
@@ -876,11 +874,11 @@ final class VersionsTests: XCTestCase {
     /// Going back to a version that didn't hold a Card (kiff/tafs#107): KIFF's restore draft
     /// lists it as retired, with its terms now, and the sheet reads them as it does a Card.
     func testARestoreDraftReadsTheCardsItRetires() throws {
-        let json = #"{"id":"drf_restore1","agent_id":"rae-k3f9","status":"draft","version":"v9","revision":true,"cards":[{"id":"card_rae","revises":"card_rae","grants":[{"action":"refund","per_action_max":[{"quantity":"sum(amount)","max":500}]}],"current":{"grants":[{"action":"refund","per_action_max":[{"quantity":"sum(amount)","max":1000}]}]}}],"retires":[{"id":"card_read","revision":2,"current":{"grants":[{"action":"retrieve_charge"}],"aggregates":[{"quantity":"count","limit":200,"window":"calendar_day"}]}}]}"#
+        let json = #"{"id":"drf_restore1","agent_id":"rae-k3f9","status":"draft","version":"v9","revision":true,"cards":[{"id":"card_rae","revises":"card_rae","grants":[{"action":"refund","per_action_max":[{"quantity":"sum(amount)","max":500}]}],"current":{"grants":[{"action":"refund","per_action_max":[{"quantity":"sum(amount)","max":1000}]}]}}],"retires":[{"id":"card_read","revision":2,"current":{"grants":[{"action":"retrieve_charge"}],"aggregates":[{"quantity":"count","limit":200,"window":"calendar_day"}],"lines":["Read a charge","200 a day"]}}]}"#
         let d = try JSONDecoder().decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
         let retired = try XCTUnwrap(d.retires?.first)
         XCTAssertEqual(retired.id, "card_read")
-        XCTAssertFalse(retired.current?.lines.isEmpty ?? true, "its terms now, to read before confirming")
+        XCTAssertEqual(retired.current?.lines, ["Read a charge", "200 a day"], "its terms now, in KIFF's words, to read before confirming")
         // A draft from before retires decodes with none.
         let plain = try JSONDecoder().decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d","agent_id":"a","status":"draft","version":"v"}"#.utf8))
         XCTAssertNil(plain.retires)

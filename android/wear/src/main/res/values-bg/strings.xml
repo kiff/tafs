@@ -125,7 +125,6 @@
     <string name="watch_nothing_waits">Нищо не ви чака.</string>
     <string name="watch_open_on_phone">Отваряне на телефона</string>
     <string name="watch_opened_on_phone">Отворено на телефона</string>
-    <string name="watch_page_brief">Резюме</string>
     <string name="watch_page_inbox">Входящи</string>
     <string name="watch_paused_still_answers">На пауза: графикът му е изключен. Все пак отговаря на това, което изпращате.</string>
     <string name="watch_phone_could_not_reach_cloud">Телефонът ви не успя да се свърже с tafs cloud. Опитайте отново.</string>

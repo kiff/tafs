@@ -89,9 +89,10 @@ KIFF's own words for it (`reason_text`, in the reader's language), else KIFF's o
 shared words ("Over the Card's limit for one action", "Outside the Card"), never KIFF's machine
 reason and never the app's own wording of a breach's figures. A hold KIFF sent no `reason_text`
 for, or sent only blank or invisible characters (direction marks, controls), is Refuse only:
-approving a hold whose why the owner can't read is never offered. Android (`KiffMapping.held`)
-draws it the same way, and the Mac does for a missing or blank one. The iPhone still words a
-breach's figures itself until it reads KIFF's alone too. A call Coach's
+approving a hold whose why the owner can't read is never offered. Android (`KiffMapping.held`),
+iPhone and iPad draw it the same way, and the Mac does for a missing or blank one. A draft Card
+with terms and none of KIFF's own lines for it (even when the draft has `category_lines`) is
+refused, "KIFF's words for this Card are missing", never drawn blank and signed. A call Coach's
 own agent holds is titled **Coach**, with Coach's mark, never "A taf" (`AppState.holder`).
 
 Over a total, approving once can't pass it, and the card says so. Someone who may use

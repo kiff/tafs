@@ -76,6 +76,44 @@ final class AsksTests: XCTestCase {
         }
     }
 
+    /// A Coach connection's approve, asked by a computer (3.1): drawn only on planque's own host, only as its approve route,
+    /// only with a body of hashes in exactly its JCS bytes (KIFF's `GrantApproveAskable`). As Android's AsksTest.
+    func testAConnectionsApproveIsPlanquesRouteWithItsJCSHashesOnly() {
+        let kiff = URL(string: "https://api.kiff.dev")!, tafs = URL(string: "https://cloud.tafs.kiff.dev")!
+        let planque = URL(string: "https://planque.kiff.dev")!
+        let d = String(repeating: "a", count: 64), h = String(repeating: "b", count: 64), w = String(repeating: "c", count: 64)
+        func ask(_ url: String, _ body: String) -> Ask {
+            Ask(id: "a", method: "POST", url: url, body: body,
+                bodySha256: SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined())
+        }
+        let url = "https://planque.kiff.dev/v1/accounts/t1/grants/grt_AbCdEfGhIjKlMnOp/approve"
+        XCTAssertEqual(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque),
+                       .planqueGrant(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        // A grant with a profile: the profile's own hash alone (KIFF's words are this phone's to read and sign).
+        XCTAssertEqual(Asks.act(ask(url, #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)"}}"#),
+                                kiff: kiff, tafs: tafs, planque: planque), .planqueGrant(tenant: "t1", grant: "grt_AbCdEfGhIjKlMnOp"))
+        XCTAssertFalse(AskAct.planqueGrant(tenant: "t1", grant: "g").onKIFF)
+        XCTAssertTrue(AskAct.planqueGrant(tenant: "t1", grant: "g").onPlanque)
+        // Not planque's host, or no planque named: never drawn.
+        XCTAssertNil(Asks.act(ask(url, #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs))
+        XCTAssertNil(Asks.act(ask("https://api.kiff.dev/v1/accounts/t1/grants/g/approve", #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque))
+        // Bodies KIFF wouldn't take: none, empty object, upper-case or short hex, another field, a key twice, keys out of JCS
+        // order, whitespace, an empty profile, KIFF's words or their language in an ask.
+        for body in ["", "{}", #"{"digest":"\#(d.uppercased())"}"#, #"{"digest":"\#(d.dropLast())"}"#, #"{"digest":"\#(d)","text":"x"}"#,
+                     #"{"digest":"\#(d)","digest":"\#(h)"}"#, #"{ "digest":"\#(d)"}"#,
+                     #"{"kiff_profile":{"profile_sha256":"\#(h)"},"digest":"\#(d)"}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_sha256":"\#(w)"}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h)","words_lang":"fr","words_sha256":"\#(w)"}}"#,
+                     #"{"digest":"\#(d)","kiff_profile":{"profile_sha256":"\#(h.uppercased())"}}"#] {
+            XCTAssertNil(Asks.act(ask(url, body), kiff: kiff, tafs: tafs, planque: planque), body)
+        }
+        // planque's other routes: never drawn.
+        for path in ["grants/g/sites/approve", "grants/g/sign-in", "grants/g", "grants"] {
+            XCTAssertNil(Asks.act(ask("https://planque.kiff.dev/v1/accounts/t1/\(path)", #"{"digest":"\#(d)"}"#), kiff: kiff, tafs: tafs, planque: planque), path)
+        }
+    }
+
     /// Coach's tools step, asked by a computer (the gateway's batch, KIFF's `BatchAskable`): drawn only on the gateway's host,
     /// only as the control server's tools. A draft's submit is never asked, on any host. As Android's AsksTest. Fails when the
     /// batch's check is dropped (plant: `batchAskable` always true).
@@ -204,7 +242,7 @@ final class AsksModelTests: XCTestCase {
     /// phone doesn't have gets no frame, so Decline only.
     func testApproveOnceIsDrawnFromThePhonesOwnHeldCallOrNotAtAll() async throws {
         let model = await kiffModel()
-        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#)
         await model.refresh()
         XCTAssertEqual(model.held.compactMap(\.kiffID), ["ce_1"], "the phone's own read")
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -223,7 +261,7 @@ final class AsksModelTests: XCTestCase {
     /// and nothing is answered.
     func testApproveOnceRereadsTheHoldBeforeFaceID() async throws {
         let model = await kiffModel()
-        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#
+        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, line)
         await model.refresh()
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -245,7 +283,7 @@ final class AsksModelTests: XCTestCase {
     func testApproveOnceRereadsAnExpiredHoldThatsStillListed() async throws {
         let model = await kiffModel()
         let soon = ISO8601DateFormatter().string(from: Date().addingTimeInterval(2))
-        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"\#(soon)","accounting_version":2}]}"#
+        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"\#(soon)","accounting_version":2}]}"#
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, line)
         await model.refresh()
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -328,7 +366,7 @@ final class AsksModelTests: XCTestCase {
         let elsewhere = Self.ask("a4", url: "https://evil.test/v1/me/mandates", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
         StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm),\#(trial),\#(card),\#(elsewhere)]}"#)
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[]}]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
         await model.loadAsks()
         XCTAssertEqual(model.asks.map(\.id), ["a1", "a2", "a3", "a4"], "every ask is listed, so each can be declined")
         guard case .draft(let draft)? = model.askFrames["a1"] else { return XCTFail("the confirm is drawn with its draft") }
@@ -340,7 +378,7 @@ final class AsksModelTests: XCTestCase {
         XCTAssertNil(model.askAct(model.asks[3]))
 
         // The draft moved on: the version the body names isn't drawn, so it isn't signed either.
-        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[]}]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#)
         await model.loadAsks()
         XCTAssertNil(model.askFrames["a1"])
         let approved = await model.approveAsk(model.asks[0], reason: "Approve")
