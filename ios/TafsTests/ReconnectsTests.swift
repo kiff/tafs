@@ -81,7 +81,7 @@ final class ReconnectsTests: XCTestCase {
             .deletingLastPathComponent().appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
         let start = try XCTUnwrap(src.range(of: "func reconnect(_ r: Reconnect) async {"))
         let body = String(src[start.upperBound...].prefix(600))
-        XCTAssertTrue(body.contains("let app = await freshConnectApp(entry), Self.startsReconnect(app)"))
+        XCTAssertTrue(body.contains("let app = await freshConnectApp(entry), Self.startsReconnect(app, grant: r.grant)"))
         XCTAssertFalse(body.contains("connectApps?.apps"), "never the kept list")
         XCTAssertTrue(src.contains("guard let page = try? await cloud.connectApps(\"\", proof: proof), gen == accountGeneration else { return nil }"))
     }
