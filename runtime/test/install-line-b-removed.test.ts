@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type CoachCall } from "../src/cloud/coach.js";
-import { type Deps, grantedTool, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { keepGrant } from "../src/cloud/grant.js";
+import { coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // Install line B, removed: it never went on in production (TAFS_INSTALL_LINE_B was never set). Coach's version_install
@@ -71,21 +70,19 @@ async function world() {
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
   const coachCall: CoachCall = { tenant: T, coach: "coach-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }), person: { subject: ANA, permit: "p" }, session };
-  const install = (n = 2) => grantedTool("version_install", { taf: JOB, n }, coachCall, deps).then((r) => (r as { json?: Record<string, unknown> }).json ?? r as Record<string, unknown>);
-  const go = (mode: "go" | "ask" = "go", tafs = [JOB]) => keepGrant(coach, T, { id: `grant_${session}`, person: ANA, session, mode, hands: ["app"], tafs, granted_at: clock.toISOString(), ends_at: new Date(clock.getTime() + 3600_000).toISOString() });
+  const install = (n = 2) => coachTool("version_install", { taf: JOB, n }, coachCall, deps).then((r) => (r as { json?: Record<string, unknown> }).json ?? r as Record<string, unknown>);
   const live = () => agents.versions.get(`${T}|${JOB}`)!.find((v) => v.live)?.n;
   const second = () => agents.versions.get(`${T}|${JOB}`)!.find((v) => v.n === 2)!;
-  return { agents, coach, deps, call, install, go, live, v2: second, pushed, devices, kiffCard, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
+  return { agents, coach, deps, call, install, live, v2: second, pushed, devices, kiffCard, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
 }
 
 describe("Install line B, removed", () => {
   afterEach(() => { delete process.env.TAFS_INSTALL_LINE_B; });
 
-  it("never installs a version without the owner, even under the chat's Go with a leftover switch set", async () => {
+  it("never installs a version without the owner, even with a leftover switch set", async () => {
     for (const v of [undefined, "on"]) {
       if (v === undefined) delete process.env.TAFS_INSTALL_LINE_B; else process.env.TAFS_INSTALL_LINE_B = v;
       const w = await world();
-      await w.go();
       const r = await w.install();
       expect(r, `switch ${v}`).toEqual({ taf: "Refunds", version: 2, installed: false, say: "Open Refunds in tafs to finish installing version 2." });
       expect(w.live()).toBe(1);
