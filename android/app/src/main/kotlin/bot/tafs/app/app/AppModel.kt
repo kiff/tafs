@@ -9365,6 +9365,11 @@ class AppModel(
     viewModelScope.launch { answerCard(type, id, answer) }
   }
 
+  /** The owner's Agree on one of Coach's confirms, over the rows the screen drew (their digest, or none). */
+  fun agreeCoach(id: String, drawn: String?) {
+    viewModelScope.launch { answerCard("confirm", id, "agree", drawn = drawn, fromScreen = true) }
+  }
+
   // MARK: Coach drives the app (docs/drive.md)
 
   /** The activity on screen gives its windows to the drive; with none, a step is refused. */
@@ -9471,7 +9476,7 @@ class AppModel(
    * run that goes on is followed like any run at work, so Coach's next words show without leaving it. A questions card's
    * answer is its JSON. A card that no longer waits (409) is read again as it is. Only signed in: the sample has no Coach.
    */
-  suspend fun answerCard(type: String, id: String, answer: String, chat: String = COACH_CHAT): Boolean {
+  suspend fun answerCard(type: String, id: String, answer: String, chat: String = COACH_CHAT, drawn: String? = null, fromScreen: Boolean = false): Boolean {
     if (_state.value.mode != Mode.kiff) return false
     val coach = chat == COACH_CHAT
     val cloudId = (if (coach) _state.value.coachCloudId else _state.value.taf(chat)?.cloudId) ?: return false
@@ -9481,13 +9486,24 @@ class AppModel(
     val session = shown?.session?.ifEmpty { null } ?: if (coach) _state.value.coachChat else null
     val key = shown?.ref ?: CoachWords.cardKey(session, id)
     if (key in _state.value.cardsAnswering) return false
+    // On its way from here: the proof read below suspends, and a second tap in that wait must find it answering, never send twice.
+    _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
     val value: kotlinx.serialization.json.JsonElement =
       if (type == "questions") runCatching { KiffClient.json.parseToJsonElement(answer) }.getOrElse { kotlinx.serialization.json.JsonPrimitive(answer) }
       else kotlinx.serialization.json.JsonPrimitive(answer)
-    _state.update { it.copy(cardsAnswering = it.cardsAnswering + key, cardErrors = it.cardErrors - key) }
+    // An Agree goes with the digest of the rows drawn above it, when its notice is served with KIFF's rows: tafs cloud takes it
+    // over exactly those rows, and reads a 409 (`rows_changed`, `rows_none`) as other rows, so the thread is read again.
+    // From the screen, the digest it drew (none when it drew no rows), never the thread as it reads now: a reload between the draw and
+    // the tap would otherwise agree to rows the owner didn't see.
+    val rowsDigest = if (type != "confirm" || answer != "agree") null
+      else if (fromScreen) drawn
+      else shown?.let { bot.tafs.app.kiff.agreedNotice(it, cards) }?.component?.rowsDigest
+    // With it, a fresh planque read proof: tafs cloud builds the rows again from this phone's grants, and takes each proof once,
+    // so it's signed now, never the thread read's. Without one (no planque here), tafs cloud answers 409 `rows_none`.
+    val rowsProof = if (rowsDigest != null) coachReadProof() else null
     val generation = accountGeneration
     val answered = try {
-      cloud.answerCard(cloudId, id, value, session)
+      cloud.answerCard(cloudId, id, value, session, rowsDigest, rowsProof)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

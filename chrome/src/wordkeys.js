@@ -945,6 +945,7 @@ export const HELD = Object.freeze({
     "chrome.pictures_this_chrome_note",
     "chrome.shot_kept",
     "chrome.switch_prompt",
+    "coach.rules_not_agreeable",
     "coach.rules_not_shown",
     "connect.approve_title",
     "connect.apps.why_through_coach",

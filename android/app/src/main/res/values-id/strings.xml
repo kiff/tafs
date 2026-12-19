@@ -1006,6 +1006,7 @@
     <string name="coach_result_see_version">Lihat versi %1$s</string>
     <string name="coach_result_set_up">Disiapkan · %1$s</string>
     <string name="coach_result_version_made">Versi %1$s dibuat.</string>
+    <string name="coach_rules_not_agreeable">Aturan ini belum bisa disetujui.</string>
     <string name="coach_rules_not_shown">Aturannya tidak sampai, jadi belum ada yang perlu disetujui.</string>
     <string name="coach_send_when_answer_done">Kirim saat jawaban ini selesai</string>
     <string name="coach_setting_up">Menyiapkan %1$s…</string>

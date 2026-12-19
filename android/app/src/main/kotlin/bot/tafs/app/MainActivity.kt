@@ -904,6 +904,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       answerCard = model::answerTafCard,
       coach = CoachActions(
         answer = model::answerCoach,
+        agree = model::agreeCoach,
         approve = model::startApproval,
         openKeySheet = model::openCardKeySheet,
         cancelSignIn = { model.cancelConnecting() },

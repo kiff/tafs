@@ -155,6 +155,7 @@
   "coach.result.see_version": "Տեսեք տարբերակ {version}-ը",
   "coach.result.set_up": "Կարգավորվեց · {taf}",
   "coach.result.version_made": "Տարբերակ {version}-ը ստեղծվեց։",
+  "coach.rules_not_agreeable": "Այս կանոններին դեռ հնարավոր չէ համաձայնել։",
   "coach.rules_not_shown": "Կանոնները չհասան, ուստի դեռ համաձայնելու բան չկա։",
   "coach.send_when_answer_done": "Ուղարկեք, երբ այս պատասխանը ավարտվի",
   "coach.setting_up": "{name}-ը կարգավորվում է…",
