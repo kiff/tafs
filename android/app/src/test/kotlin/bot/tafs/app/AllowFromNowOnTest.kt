@@ -40,7 +40,7 @@ class AllowFromNowOnTest {
 
   private fun held(breaches: String = """[{"outcome":"per_action_exceeded","limit":15000,"quantity":"amount","unit":"EUR","scale":2}]""", kind: String = "") =
     """{"id":"ce_9","subject":"refunds-1","action":"create_refund","title":"Refund a payment","entity_id":"ch_1","accounting_version":3,
-       "breaches":$breaches,"parameters":{"amount":32000},"created_at":"2026-11-12T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"$kind}"""
+       "reason_text":"Over the Card's limit for one action","breaches":$breaches,"parameters":{"amount":32000},"created_at":"2026-11-12T09:00:00Z","expires_at":"2099-01-01T00:00:00Z"$kind}"""
 
   private val home = """{"tafs":[{"id":"taf_1","name":"Refunds","kiff_agent":"refunds-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}"""
 
@@ -73,7 +73,7 @@ class AllowFromNowOnTest {
   private fun draft(max: Long = 32000, extra: String = "", retires: String = "") =
     """{"id":"dr_9","agent_id":"refunds-1","status":"draft","version":"v7","cards":[
        {"revises":"c1","grants":[{"action":"create_refund","per_action_max":[{"quantity":"amount","max":$max,"unit":"EUR","scale":2}]}],
-        "current":{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"amount","max":15000,"unit":"EUR","scale":2}]}]},
+        "current":{"grants":[{"action":"create_refund","per_action_max":[{"quantity":"amount","max":15000,"unit":"EUR","scale":2}]}],"lines":["Refunds up to €150 each"]},
         "lines":["Refunds up to €${max / 100} each"]}$extra]$retires}"""
 
   private fun parsedDraft(json: String) = KiffClient.json.decodeFromString<AgentDraft>(json)
@@ -85,7 +85,7 @@ class AllowFromNowOnTest {
 
   /** A draft with one Card c1, its terms [now] and in force [was], each a Card's JSON body. */
   private fun card(now: String, was: String, from: String = "") =
-    """{"id":"dr_9","agent_id":"refunds-1","status":"draft","version":"v7"$from,"cards":[{"revises":"c1",$now,"current":{$was}}]}"""
+    """{"id":"dr_9","agent_id":"refunds-1","status":"draft","version":"v7"$from,"cards":[{"revises":"c1",$now,"lines":["Refunds, as KIFF words them"],"current":{$was,"lines":["Refunds, as they are"]}}]}"""
 
   private val cap = """{"quantity":"amount","max":15000,"unit":"EUR","scale":2}"""
   private val raised = """{"quantity":"amount","max":32000,"unit":"EUR","scale":2}"""

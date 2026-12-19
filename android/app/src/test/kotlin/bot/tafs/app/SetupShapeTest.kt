@@ -45,7 +45,7 @@ class SetupShapeTest {
   private fun draft(status: String, id: String = "drf_1", noTools: Boolean = false, label: String? = null): AgentDraft =
     KiffClient.json.decodeFromString(
       """{"id":"$id","agent_id":"refunds-x","status":"$status","version":"v1","no_tools":$noTools""" + (label?.let { ""","label":"$it"""" } ?: "") +
-        ""","cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}]}]}""",
+        ""","cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150.00 each","2,000.00 in total a day"]}]}""",
     )
 
   private fun thread(components: List<ShownComponent>, messages: List<ChatMessage> = emptyList(), grants: List<Grant> = emptyList()) =
@@ -163,8 +163,9 @@ class SetupShapeTest {
     assertEquals(Words.Card.theTafsCard, card.title)
     assertEquals(drafts.getValue("drf_1").cardLines.flatten(), card.lines)
     assertEquals(2, card.lines.size)
-    // The action in words, never its id.
-    assertTrue(card.lines.first(), card.lines.first().startsWith("refund payment"))
+    // KIFF's own line, as KIFF worded it: the action in words, never its id.
+    assertEquals("Refund a payment: up to 150.00 each", card.lines.first())
+    assertFalse(card.lines.first(), "refund_payment" in card.lines.first())
 
     val confirmed = shape(components, drafts = mapOf("drf_1" to draft("confirmed", label = "Refunds assistant")))
     assertEquals(true, confirmed.card?.confirmed)

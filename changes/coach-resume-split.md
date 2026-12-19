@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach resumes a taf's paused schedule with a tool of its own, asked each time, and pausing no longer resumes. A resume never lifts a halt: Coach says the taf is still halted, with the mail it holds, and when the halt can't be read it says that too, never that the taf runs. See [docs/coach.md](docs/coach.md).
