@@ -308,6 +308,11 @@ class VersionsTest {
     val plain = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"create_refund"}]LINES}]}"""
     assertTrue(unworded(plain.replace("LINES", "")))
     assertFalse(unworded(plain.replace("LINES", ""","lines":["Refund a payment"]""")))
+    // A line of only characters that draw nothing (U+200B, U+2060, U+FEFF, a soft hyphen, with a space and a direction mark) is no
+    // line: the Card has no words, so the draft is refused, never drawn blank to sign (table B, B2g/B2h). Inside a word it's drawn.
+    assertTrue(unworded(plain.replace("LINES", ""","lines":["\u200B","\u2060\uFEFF \u00AD\u200E"]""")))
+    assertFalse(unworded(plain.replace("LINES", ""","lines":["Re\u200Bfund a payment"]""")))
+    assertEquals(listOf("Re\u200Bfund"), bot.tafs.app.kiff.KiffMapping.shownLines(listOf("\u200B", "Re\u200Bfund", "\uFEFF\u2060 ")))
     // A total alone is terms too.
     assertTrue(unworded("""{"id":"dr_1","status":"draft","version":"v3","cards":[{"aggregates":[{"quantity":"count","limit":20,"window":"day"}]}]}"""))
     // The terms in force a revision shows, and a Card it retires, need KIFF's lines like any other.

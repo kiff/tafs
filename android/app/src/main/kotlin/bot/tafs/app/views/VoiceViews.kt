@@ -13,6 +13,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -149,6 +154,10 @@ private object CallLook {
 /** The call's status line, About voice, its one button and the disclosure, for the tests. */
 const val CALL_STATUS = "voice-call-status"
 const val CALL_UNMUTE = "voice-call-unmute"
+const val CALL_SCREEN_MUTE = "voice-call-screen-mute"
+const val CALL_AUDIO = "voice-call-audio"
+const val CALL_ONLY_OUTPUT = "voice-call-only-output"
+const val CALL_OUTPUTS = "voice-call-outputs"
 const val CALL_NOTE = "voice-call-note"
 
 /**
@@ -249,16 +258,28 @@ internal fun callTime(seconds: Long): String =
  */
 @Composable
 fun VoiceCallScreen(
-  ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit, onSmall: () -> Unit, onUnmute: () -> Unit = {},
+  ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit, onSmall: () -> Unit, onMute: (Boolean) -> Unit = {},
   onKeepGoing: () -> Unit = {}, onRemindersOff: () -> Unit = {}, now: () -> Long = System::currentTimeMillis,
+  onReadOutputs: () -> Unit = {}, onOutput: (Int) -> Unit = {},
 ) {
   val call = ui.call ?: return
   // Made small: the bar over the chat stands in for the screen ([VoiceCallBar]).
   if (ui.small) return
   val over = call.phase == VoiceCallState.Phase.Ended || call.phase == VoiceCallState.Phase.MicRefused
   var about by remember { mutableStateOf(false) }
+  // Audio's list of outputs, over the call; and the one-output line under the buttons, for a few seconds.
+  var listing by remember { mutableStateOf(false) }
+  var aloneShown by remember { mutableStateOf(false) }
+  LaunchedEffect(aloneShown) {
+    if (aloneShown) {
+      kotlinx.coroutines.delay(4000)
+      aloneShown = false
+    }
+  }
+  // The outputs read as the screen shows, as the iPhone's does on appearing; a device joining or leaving reads them again.
+  LaunchedEffect(over) { if (!over) onReadOutputs() }
   DriveDialog(
-    onDismissRequest = { if (about) about = false else if (over) onClose() else onSmall() },
+    onDismissRequest = { if (about) about = false else if (listing) listing = false else if (over) onClose() else onSmall() },
     properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
   ) {
     Box(Modifier.fillMaxSize().background(CallLook.ground)) {
@@ -299,15 +320,6 @@ fun VoiceCallScreen(
         }
         Spacer(Modifier.height(16.dp))
         Text(doing, style = scaled(18, FontWeight.SemiBold, CallLook.ink), textAlign = TextAlign.Center, modifier = Modifier.testTag(CALL_STATUS))
-        // Muted stays muted until the person says otherwise: Unmute is here as on the bar.
-        if (ui.muted && !over) {
-          Spacer(Modifier.height(8.dp))
-          Text(
-            Words.Voice.Call.unmute,
-            style = scaled(15, FontWeight.SemiBold, CallLook.ink).copy(textDecoration = TextDecoration.Underline),
-            modifier = Modifier.tapping(onClickLabel = Words.Voice.Call.unmute, onClick = onUnmute).padding(12.dp).testTag(CALL_UNMUTE),
-          )
-        }
         // The voice asks whether to go on, after a stretch with nothing heard: Keep going answers it, and "Don't ask again this
         // call" turns the nudges off. The relay decides when to ask and when to end; the screen only answers.
         if (nudging) {
@@ -354,15 +366,133 @@ fun VoiceCallScreen(
           modifier = Modifier.tapping { about = true }.padding(12.dp).testTag(CALL_ABOUT),
         )
         Spacer(Modifier.height(12.dp))
-        Box(
-          Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(CallLook.end)
-            .tapping(onClick = if (over) onClose else onEnd).testTag(CALL_END),
-          contentAlignment = Alignment.Center,
-        ) {
-          Text(if (over) Words.Voice.Call.chat else Words.Voice.Call.endCall, style = scaled(17, FontWeight.SemiBold, Color.White))
+        if (over) {
+          Box(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(CallLook.end)
+              .tapping(onClick = onClose).testTag(CALL_END),
+            contentAlignment = Alignment.Center,
+          ) {
+            Text(Words.Voice.Call.chat, style = scaled(17, FontWeight.SemiBold, Color.White))
+          }
+        } else {
+          // Mute, End call and Audio (work#907's frame, as the iPhone draws it). Muted, the same button is Unmute, one state
+          // with the bar's. Audio's icon and name are the output in use; its tap lists the outputs, switches the phone's
+          // earpiece and loudspeaker when they're the only two, or says the one there is the only one for now.
+          Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.Top) {
+            val muteName = if (ui.muted) Words.Voice.Call.unmute else Words.Voice.Call.mute
+            CallControl(
+              if (ui.muted) R.drawable.ic_mic_off else R.drawable.ic_mic, muteName,
+              fill = if (ui.muted) CallLook.ink else CallLook.panel, ink = if (ui.muted) CallLook.ground else CallLook.ink,
+              tag = if (ui.muted) CALL_UNMUTE else CALL_SCREEN_MUTE,
+            ) { onMute(!ui.muted) }
+            CallControl(R.drawable.ic_close, Words.Voice.Call.endCall, fill = CallLook.end, ink = Color.White, tag = CALL_END, onClick = onEnd)
+            val output = ui.output
+            val audioName = output?.let(::outputName) ?: Words.Voice.Call.audio
+            CallControl(outputIcon(output), audioName, fill = CallLook.panel, ink = CallLook.ink, tag = CALL_AUDIO) {
+              when (val tap = audioTap(ui.outputs, output)) {
+                AudioTap.List -> listing = true
+                is AudioTap.Switch -> onOutput(tap.id)
+                AudioTap.Alone -> aloneShown = true
+                null -> {}
+              }
+            }
+          }
+          if (aloneShown) {
+            val alone = Words.Voice.Call.onlyOutputHeadphones(ui.output?.let(::outputName) ?: ui.outputs.firstOrNull()?.let(::outputName) ?: Words.Voice.Call.audio)
+            Text(
+              alone, style = scaled(13, color = CallLook.ink), textAlign = TextAlign.Center,
+              modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag(CALL_ONLY_OUTPUT),
+            )
+          }
         }
       }
+      if (listing && !over) CallOutputs(ui.outputs, ui.output, onPick = { id -> listing = false; onOutput(id) }) { listing = false }
       if (about) VoiceAbout(ui) { about = false }
+    }
+  }
+}
+
+/** One of the call screen's round controls: an icon in a circle, its name under it; one button for TalkBack, named so. */
+@Composable
+private fun CallControl(icon: Int, name: String, fill: Color, ink: Color, tag: String, onClick: () -> Unit) {
+  Column(
+    Modifier.testTag(tag).widthIn(max = 96.dp).tapping(onClickLabel = name, onClick = onClick)
+      .clearAndSetSemantics { contentDescription = name; role = Role.Button },
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Box(Modifier.size(64.dp).clip(CircleShape).background(fill), contentAlignment = Alignment.Center) {
+      Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(26.dp))
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(name, style = scaled(13, color = CallLook.ink), textAlign = TextAlign.Center, maxLines = 2)
+  }
+}
+
+/**
+ * An output's name: the device's own, as drawn ([bot.tafs.app.kiff.KiffMapping.visible]: no direction character, controls as
+ * spaces, since a nearby device names itself), or the app's word for the phone's earpiece and loudspeaker, and for a device whose
+ * name shows nothing.
+ */
+internal fun outputName(o: bot.tafs.app.kiff.CallOutput): String =
+  o.name?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it) } ?: when (o.kind) {
+  bot.tafs.app.kiff.CallOutput.Kind.Phone -> Words.Voice.Call.outputPhone
+  bot.tafs.app.kiff.CallOutput.Kind.Speaker -> Words.Voice.Call.outputSpeaker
+  else -> Words.Voice.Call.audio
+}
+
+/** An output's icon by its kind: the phone, headphones, a car, or the loudspeaker for the rest (and before one is known). */
+internal fun outputIcon(o: bot.tafs.app.kiff.CallOutput?): Int = when (o?.kind) {
+  bot.tafs.app.kiff.CallOutput.Kind.Phone -> R.drawable.ic_item_phone
+  bot.tafs.app.kiff.CallOutput.Kind.Headset -> R.drawable.ic_headphones
+  bot.tafs.app.kiff.CallOutput.Kind.Car -> R.drawable.ic_item_car
+  else -> R.drawable.ic_speaker
+}
+
+/** What a tap on Audio does. */
+internal sealed interface AudioTap {
+  /** More outputs than the phone's own two: the list, to pick one. */
+  data object List : AudioTap
+  /** Only the phone's earpiece and loudspeaker: switch to the other, as a phone call does. */
+  data class Switch(val id: Int) : AudioTap
+  /** One output: the line that it's the only one for now. */
+  data object Alone : AudioTap
+}
+
+/** Audio's tap for [outputs], [current] the one in use; null when the call's audio hasn't said what's there (nothing happens). */
+internal fun audioTap(outputs: kotlin.collections.List<bot.tafs.app.kiff.CallOutput>, current: bot.tafs.app.kiff.CallOutput?): AudioTap? {
+  if (outputs.isEmpty()) return null
+  if (outputs.size == 1) return AudioTap.Alone
+  val pair = outputs.size == 2 && outputs.map { it.kind }.toSet() == setOf(bot.tafs.app.kiff.CallOutput.Kind.Phone, bot.tafs.app.kiff.CallOutput.Kind.Speaker)
+  if (pair) return AudioTap.Switch(outputs.first { it.id != current?.id }.id)
+  return AudioTap.List
+}
+
+/** Audio's list over the call: each output by its icon and name, the one in use marked; a tap plays the call there. */
+@Composable
+private fun CallOutputs(outputs: kotlin.collections.List<bot.tafs.app.kiff.CallOutput>, current: bot.tafs.app.kiff.CallOutput?, onPick: (Int) -> Unit, onClose: () -> Unit) {
+  Box(
+    Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).pointerInput(Unit) { detectTapGestures { onClose() } },
+    contentAlignment = Alignment.BottomCenter,
+  ) {
+    Column(
+      Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(CallLook.panel)
+        .pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding().padding(vertical = 12.dp).testTag(CALL_OUTPUTS),
+    ) {
+      Text(Words.Voice.Call.audio, style = scaled(17, FontWeight.SemiBold, CallLook.ink), modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() })
+      outputs.forEach { o ->
+        val name = outputName(o)
+        val on = o.id == current?.id
+        Row(
+          Modifier.fillMaxWidth().heightIn(min = 52.dp).tapping(onClickLabel = name) { onPick(o.id) }
+            .semantics(mergeDescendants = true) { selected = on; role = Role.RadioButton }.padding(horizontal = 24.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+          Icon(painterResource(outputIcon(o)), contentDescription = null, tint = CallLook.ink, modifier = Modifier.size(22.dp))
+          Text(name, style = scaled(16, if (on) FontWeight.SemiBold else FontWeight.Normal, CallLook.ink), modifier = Modifier.weight(1f))
+          if (on) Box(Modifier.size(10.dp).clip(CircleShape).background(CallLook.amber))
+        }
+      }
     }
   }
 }

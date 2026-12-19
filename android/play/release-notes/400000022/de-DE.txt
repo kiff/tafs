@@ -1,0 +1,2 @@
+Korrekturen:
+• Zurück aus den Einstellungen eines tafs führt zu seiner Seite.

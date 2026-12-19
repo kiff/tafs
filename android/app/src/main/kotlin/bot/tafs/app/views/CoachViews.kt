@@ -146,6 +146,11 @@ fun CoachScreen(
                 ComposerLock(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title) { toolsOpen = true }
               else -> null
             }
+            // Coach's tools card: asked for, and not behind the open step, which draws the same words and its own Give. With no step
+            // words from tafs cloud, the locked box alone, as before, so the app's one line isn't drawn twice.
+            val toolsCard = !toolsOpen && !state.coachToolsAsked && !(lock != null && tools?.step == null)
+            // Coach's empty conversation, where its starts show (TafChatView's own test).
+            val startsShown = state.chatItems(COACH_CHAT).isEmpty() && !state.thinking(COACH_CHAT)
             // Not started on this phone: the conversation shows anyway, with what the person brought (a job's words) in its box,
             // and the first Send starts Coach behind one fingerprint. What Coach is, and that it asks once, stay above it.
             if (state.coachCloudId == null) StartNote(state, chats, wide = width >= WIDE_COACH)
@@ -155,7 +160,8 @@ fun CoachScreen(
                 // own locked line: the card says what's asked, the box why it waits. Never behind the open step, which draws the
                 // same words and its own Give; and with no step words from tafs cloud, the locked box alone, as before, so the
                 // app's one line isn't drawn twice.
-                if (!toolsOpen && !state.coachToolsAsked && !(lock != null && tools?.step == null)) CoachToolsCard(state) { toolsOpen = true }
+                // While Coach's conversation is empty its starts lead, and this card sits under them (the design book's page 5).
+                if (toolsCard && !startsShown) CoachToolsCard(state) { toolsOpen = true }
                 // Beside the conversation, the plan is in the panel.
                 if (!shaping) CoachWords.plan(state.coachComponents)?.let { PlanPanel(it.component, Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) }
               }
@@ -164,7 +170,14 @@ fun CoachScreen(
             if (state.coachCloudId != null && state.chats[COACH_CHAT].isNullOrEmpty() && coachFirst(state)) {
               bot.tafs.app.design.Illustrated(Modifier.padding(top = 12.dp), height = 150.dp) { bot.tafs.app.design.CoachStartArt(it) }
             }
-            androidx.compose.runtime.CompositionLocalProvider(LocalComposerLock provides lock) {
+            androidx.compose.runtime.CompositionLocalProvider(
+              LocalComposerLock provides lock,
+              LocalCoachStartTools provides if (state.coachCloudId != null && !folded && !keyboard && toolsCard && startsShown) {
+                { CoachToolsCard(state) { toolsOpen = true } }
+              } else {
+                null
+              },
+            ) {
               TafChatView(COACH_CHAT, state, actions, Modifier.weight(1f).nestedScroll(folding))
             }
           }
@@ -670,7 +683,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
       grant == null -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft))
       else -> {
         // Already connected, as tafs cloud marks it: its one line, then Its Card; the connection's text isn't asked again.
-        val done = c.connection?.takeIf { it.done && it.words.isNotBlank() }
+        val done = c.connection?.takeIf { it.done && bot.tafs.app.kiff.KiffMapping.shows(it.words) }
         if (done != null) Text(done.words, style = scaled(14, FontWeight.Medium, Theme.ink))
         // planque's own words for what it will do, never Coach's. An open approval's terms are the person's to read: blanked for
         // a drive, named only by its vendor (docs/drive.md).
@@ -752,7 +765,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                 else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
               }
             }
-            c.signs?.words?.isNotBlank() == true -> {
+            c.signs?.words?.let(bot.tafs.app.kiff.KiffMapping::shows) == true -> {
               Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
               draft?.let { DraftLinesFolded(it, scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
@@ -760,7 +773,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
         } else if (c.draft == null && c.signs?.card != true && done == null) {
           // An app's first sign-in has no draft yet (a Card is drafted over the tools it brings): tafs cloud's words still say a
           // Card comes next ("Its Card: you approve it next"), so the owner knows a second approval follows.
-          c.signs?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim)) }
+          c.signs?.words?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim)) }
         }
         // A sign-in that asks for more than the job, said above the buttons, in tafs cloud's words (docs/chat.md).
         c.wider?.let { WiderLine(it) }
@@ -887,7 +900,9 @@ private fun ConfirmCard(
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
-    val options = c.options.orEmpty()
+    // An option whose label shows nothing once drawn (blank, or only characters that draw nothing) is no button: nothing is answered,
+    // or agreed to, under a blank (table B, B2g/B2h).
+    val options = c.options.orEmpty().filter { bot.tafs.app.kiff.KiffMapping.shows(it.label) }
     error?.let { Text(it, style = scaled(13, color = Theme.no)) }
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
@@ -1059,7 +1074,7 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
     // Read, and marked by tafs cloud as nothing this fingerprint can sign (`signs.card` false, no words of its own): said at once,
     // in tafs cloud's words when it sends some, with Try again for when it names what to approve. Never "Reading…" for a minute.
     bot.tafs.app.app.AppModel.unsignableNoAppCard(c) ->
-      DraftNotRead(c.signs?.words?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() } ?: Words.Connect.approveNotRead(why = Words.Error.onOurSide), NO_APP_UNSIGNABLE) { actions.retryCards() }
+      DraftNotRead(c.signs?.words?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let(bot.tafs.app.kiff.KiffMapping::visible) ?: Words.Connect.approveNotRead(why = Words.Error.onOurSide), NO_APP_UNSIGNABLE) { actions.retryCards() }
     // Still without its words a minute after the phone began reading it again: said, with Try again, never "Reading..." for ever.
     c.id in state.cardsNotRead -> DraftNotRead(Words.Connect.approveNotRead(why = state.connectionsError ?: Words.Error.onOurSide)) { actions.retryCards() }
     else -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft))

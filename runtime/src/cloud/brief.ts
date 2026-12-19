@@ -22,9 +22,11 @@ export interface BriefDecisionIn {
   id: string;
   /**
    * `entry`, on a connection's: the Connect-apps entry its sign-in starts from, so Sign in again opens that sign-in, as
-   * the Connect-apps row does. Absent when planque names none: the app then opens the taf.
+   * the Connect-apps row does. Absent when planque names none: the app then opens the taf. `grant`, on a connection's:
+   * this taf's signed-out grant, the one Sign in again starts, never another taf's on the same app (19 Dec, the Android
+   * 200 read-back). Absent when planque names none: the app opens Connect apps with no sheet, never a guessed one.
    */
-  ref: { kind: "hold" | "step" | "connection" | "check" | "proposal"; id: string; taf: string; entry?: string };
+  ref: { kind: "hold" | "step" | "connection" | "check" | "proposal"; id: string; taf: string; entry?: string; grant?: string };
   /** The taf it's for, with its labels (the brief's filter). */
   taf: { id: string; name: string; labels?: string[] };
   question: string;
@@ -164,7 +166,7 @@ export function briefDecisions(all: readonly BriefDecisionIn[], now: Date, nextA
         urgent,
         ...(canWait ? { later: { words: w.later } } : d.laterWhy ? { now_why: d.laterWhy } : {}),
         ...(d.moves ? { moves: d.moves } : {}),
-        ref: { kind: d.ref.kind, id: d.ref.id, taf: d.ref.taf, ...(d.ref.entry ? { entry: d.ref.entry } : {}) },
+        ref: { kind: d.ref.kind, id: d.ref.id, taf: d.ref.taf, ...(d.ref.entry ? { entry: d.ref.entry } : {}), ...(d.ref.grant ? { grant: d.ref.grant } : {}) },
       };
     });
 }
@@ -293,10 +295,10 @@ export function stepDecision(s: { handoff: string; what: string; since: string; 
  * taf's work with that app, so it's urgent (tafs cloud's rule: a blocked connection). One per taf and app; any other
  * status isn't a decision.
  */
-export function connectionDecision(c: { vendor: string; status: string; entry?: string }, taf: BriefDecisionIn["taf"], w: DecisionWords): BriefDecisionIn | undefined {
+export function connectionDecision(c: { vendor: string; status: string; entry?: string; grant?: string }, taf: BriefDecisionIn["taf"], w: DecisionWords): BriefDecisionIn | undefined {
   if (c.status !== "needs_reconnect" || !c.vendor) return undefined;
   return {
-    id: `connection:${taf.id}:${c.vendor}`, ref: { kind: "connection", id: c.vendor, taf: taf.id, ...(c.entry ? { entry: c.entry } : {}) }, taf,
+    id: `connection:${taf.id}:${c.vendor}`, ref: { kind: "connection", id: c.vendor, taf: taf.id, ...(c.entry ? { entry: c.entry } : {}), ...(c.grant ? { grant: c.grant } : {}) }, taf,
     question: w.connectionQuestion(c.vendor),
     answers: [{ words: w.signInAgain, answer: "sign_in" }],
     meanwhile: w.connectionMeanwhile(taf.name, c.vendor),

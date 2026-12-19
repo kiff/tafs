@@ -27,7 +27,8 @@ extension TafsCloud {
         /// Drawn only with everything it must say: a title, the lines, Allow and Not now, as on
         /// Android. Anything less is no screen.
         var drawable: Bool {
-            [words.title, words.allow, words.notNow].allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty } && !words.lines.isEmpty
+            [words.title, words.allow, words.notNow].allSatisfy { !KIFFMapping.showsNothing($0) }
+                && words.lines.contains { !KIFFMapping.showsNothing($0) }
         }
     }
 

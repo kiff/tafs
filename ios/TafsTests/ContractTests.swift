@@ -53,7 +53,7 @@ final class ContractTests: XCTestCase {
             XCTAssertFalse(start.connect != nil && start.batchSigns(mcp: "https://other.test/v1/mcp"), "\(file): never another tafs cloud's")
         }
         let tools = try XCTUnwrap(TafsCloud.CoachTools.read(try answer("setup-coach.json")), "setup-coach.json: no tools read")
-        XCTAssertTrue(tools.draftSigns, "tools to connect, no Card drafted: nothing to compare")
+        XCTAssertTrue(tools.draftSigns, "tools to connect and Coach's Cards drafted beside them: the list is what the draft signs")
     }
 
     /// Coach's drafted door as tafs cloud sends it (`doors-api-draft.json`): drawn from `body`, whose canonical bytes are what

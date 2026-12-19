@@ -1847,6 +1847,7 @@
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se znova.</string>
     <string name="export_device_not_saved">Ta %1$s ni mogel shraniti datotek.</string>
     <string name="export_download_about">Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
+    <string name="export_download_account_elsewhere">Prenos za vaš celoten račun se zažene v tafs v telefonu, v tabličnem računalniku ali na računalniku. Ko bo pripravljen, ga lahko shranite tukaj.</string>
     <string name="export_download_failed">Vaših podatkov ni bilo mogoče pripraviti.</string>
     <string name="export_download_gone">Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke.</string>
     <string name="export_download_kept">Prenos se hrani 24 ur. Nov prenos ga nadomesti.</string>
@@ -3002,6 +3003,7 @@
     <string name="settings_devices_pair_used">Ta koda je bila že uporabljena. Na računalniku prikažite novo.</string>
     <string name="settings_devices_pair_yes">Da, seznani</string>
     <string name="settings_devices_passkey_add">Dodaj ključ za dostop v tem telefonu</string>
+    <string name="settings_devices_passkey_add_on_phone">Za dodajanje ključa za dostop uporabite telefon: Račun › Naprave.</string>
     <string name="settings_devices_passkey_added">Ključ za dostop tega telefona je dodan.</string>
     <string name="settings_devices_passkey_admins_only">Ključ za dostop lahko dodajo samo lastniki in skrbniki računa.</string>
     <string name="settings_devices_passkey_needs_approver">Za dodajanje ključa za dostop uporabite napravo, ki lahko odobrava.</string>
@@ -3607,6 +3609,9 @@
     <string name="voice_call_no_plan">Glasovni klici so del naročnine. Izberite jo, da se boste lahko pogovarjali s svojimi tafi.</string>
     <string name="voice_call_note_label">Opomba glasu · ni poslana vašemu tafu</string>
     <string name="voice_call_only_output">Za zdaj je na voljo samo %1$s. Povežite slušalke ali AirPods, da jih izberete tukaj.</string>
+    <string name="voice_call_only_output_headphones">Za zdaj je na voljo samo %1$s. Povežite slušalke, da jih izberete tukaj.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Zvočnik</string>
     <string name="voice_call_speaking">Govori…</string>
     <string name="voice_call_still_there">Ste še tam?</string>
     <string name="voice_call_tap_to_go_on">Tapnite za nadaljevanje</string>

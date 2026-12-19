@@ -36,8 +36,11 @@ data class Brief(
   /** Whether there's anything to draw: a brief with no decision, nothing done and no next move is none, and Needs you stays. */
   val drawable: Boolean get() = decisions.isNotEmpty() || done.isNotEmpty() || nextMove != null
 
-  /** What a decision is about. A `connection`'s [entry] is the Connect-apps entry its sign-in starts from, when planque names one. */
-  data class Ref(val kind: String = "", val id: String = "", val taf: String = "", val entry: String? = null)
+  /**
+   * What a decision is about. A `connection`'s [entry] is the Connect-apps entry its sign-in starts from, when planque names one,
+   * and its [grant] the signed-out connection of that taf's to sign in again, when tafs cloud names it.
+   */
+  data class Ref(val kind: String = "", val id: String = "", val taf: String = "", val entry: String? = null, val grant: String? = null)
 
   data class Answer(
     val words: String = "",
@@ -139,7 +142,7 @@ data class Brief(
       // `now_why`, as the route serves it; `cant_wait` from an earlier draft reads the same.
       cantWait = c.text("now_why") ?: c.text("cant_wait"),
       note = c.text("note"),
-      ref = c.obj("ref")?.let { Ref(it.text("kind").orEmpty(), it.text("id").orEmpty(), it.text("taf").orEmpty(), it.text("entry")?.takeIf(String::isNotBlank)) } ?: Ref(),
+      ref = c.obj("ref")?.let { Ref(it.text("kind").orEmpty(), it.text("id").orEmpty(), it.text("taf").orEmpty(), it.text("entry")?.takeIf(String::isNotBlank), it.text("grant")?.takeIf(String::isNotBlank)) } ?: Ref(),
       moves = bot.tafs.app.model.HeldMoves.read(c["moves"]),
     )
 

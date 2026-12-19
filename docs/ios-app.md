@@ -751,8 +751,14 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
 A connected app (“Connected ✓”) opens its connections (`AppConnectionsView`, `AppModel.connectionGroups`), in four parts:
 
 - **A connected app always opens** its connections, never a tap that does nothing. A device that doesn't read the
-  account's connections (connected tools not set up on it, or a session without its key: `readsConnections`) says so
-  there, in the shared words, instead of an empty list.
+  account's connections (planque doesn't list them to it, or a session without its key: `readsConnections`) says so
+  there, in the shared words, instead of an empty list. A device needn't have set connected tools up itself to read
+  them: an iPad signed in after the phone did reads them as Android does, since planque lists them to any device KIFF
+  knows (`AppModel.planqueReads`), and its Chromes with them. A connection's approval still sets it up first, and so
+  does each of planque's writes those lists draw a button for (Disconnect, a key's Sign in again, Change files, Clear
+  removed, a Chrome's Remove and Switch: `setUpForWrite`), behind its own Face ID, so none does nothing.
+- **Sign in again on a connection this device hasn't listed** reads the connections once; still without it, the sheet
+  says why (the same words) and offers Close, never a blank sheet (`ConnectApprovalSheet.noGrantLine`).
 - **So does an app this device holds a connection to that isn't connected** (`AppModel.opensConnections`), such as
   a sign-in whose card was declined (`listed`: signed in, not approved). Its row opens to that connection's
   Disconnect, and its Connect stays beside it. tafs cloud's `connected` keeps its meaning, since a `listed` grant
@@ -795,6 +801,13 @@ wrong, counts as neither.
   Home is read), the app counts its own tafs working (`workingCount`, `home.working`), as before.
 - Before the first list it still says "Loading your tafs…", and with the recipes listed it shows no line
   ([Home with no taf](#home-with-no-taf)).
+
+**Needs you, one entrance** (the design book's page 1; `needsYouQueue` in `Views/HomeView.swift`): on the iPhone, while
+a held call waits, the count ("2 need you.", `AppModel.needsYouWords`: tafs cloud's line when it sent one) leaves the big
+line and leads an amber block under it, with a chevron. Below the count are up to two waiting jobs in Needs you's order,
+each its taf and the action it asks, whole, never cut short. The whole block opens Needs you, and each taf's row below
+keeps its own page. The deadline and the reason stay on the call's card, one tap away. With no held call the count
+stays in the big line, and the block isn't drawn.
 
 ## Home with no taf
 

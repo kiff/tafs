@@ -30,6 +30,13 @@ final class BrowserWaysTests: XCTestCase {
         XCTAssertTrue(view.contains("Button(Words.Chrome.pair, action: act).buttonStyle(PrimaryButtonStyle()).fixedSize()\n                    .confirming()"))
         // Manage needs no list read first (its screen reads it); Pair a Chrome does.
         XCTAssertTrue(view.contains("guard way.way == \"chrome\" else { return nil }\n        if way.paired == true { return .manage }\n        if way.unpairedChrome, model.chromes != nil { return .pair }"))
+        // The iPad gets Pair a Chrome as the iPhone does: no device decides the row, and the Chromes are read on any device
+        // planque lists the account to (`planqueReads`), not only the one that enrolled.
+        for gate in ["ThisDevice", "isPhone", "userInterfaceIdiom"] { XCTAssertFalse(view.contains(gate), gate) }
+        let model = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("func refreshChromes() async {\n        guard mode == .kiff, planqueReads, sessionHasKey, let tenant = kiffTenant else { chromes = nil; return }"))
+        XCTAssertTrue(model.contains("if !wasReading, chromes == nil { await refreshChromes() }"))
         let screen = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/ConnectAppsView.swift"), encoding: .utf8)
         XCTAssertTrue(screen.contains("BrowserWaysSections(apps: apps, managing: $managingChrome)"))

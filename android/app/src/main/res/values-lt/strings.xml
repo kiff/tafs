@@ -1847,6 +1847,7 @@
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
     <string name="export_device_not_saved">Šis įrenginys (%1$s) negalėjo išsaugoti failų.</string>
     <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
+    <string name="export_download_account_elsewhere">Visos paskyros atsisiuntimas pradedamas tafs programėlėje telefone, planšetėje arba kompiuteryje. Kai jis bus paruoštas, galėsite jį išsaugoti čia.</string>
     <string name="export_download_failed">Nepavyko paruošti jūsų duomenų.</string>
     <string name="export_download_gone">Šis atsisiuntimas nebesaugomas. Pradėkite naują per „Atsisiųsti mano duomenis“.</string>
     <string name="export_download_kept">Atsisiuntimas saugomas 24 valandas. Naujas atsisiuntimas jį pakeičia.</string>
@@ -3002,6 +3003,7 @@
     <string name="settings_devices_pair_used">Tas kodas jau panaudotas. Parodykite naują kompiuteryje.</string>
     <string name="settings_devices_pair_yes">Taip, susieti</string>
     <string name="settings_devices_passkey_add">Pridėti prieigos raktą šiame telefone</string>
+    <string name="settings_devices_passkey_add_on_phone">Norėdami pridėti prieigos raktą, naudokite telefoną: Paskyra › Įrenginiai.</string>
     <string name="settings_devices_passkey_added">Šio telefono prieigos raktas pridėtas.</string>
     <string name="settings_devices_passkey_admins_only">Prieigos raktą pridėti gali tik paskyros savininkai ir administratoriai.</string>
     <string name="settings_devices_passkey_needs_approver">Norėdami pridėti prieigos raktą, naudokite įrenginį, kuris gali tvirtinti.</string>
@@ -3607,6 +3609,9 @@
     <string name="voice_call_no_plan">Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf.</string>
     <string name="voice_call_note_label">Balso pastaba · nesiunčiama jūsų taf</string>
     <string name="voice_call_only_output">Kol kas yra tik %1$s. Prijunkite ausines arba AirPods, kad galėtumėte jas pasirinkti čia.</string>
+    <string name="voice_call_only_output_headphones">Kol kas yra tik %1$s. Prijunkite ausines, kad galėtumėte jas pasirinkti čia.</string>
+    <string name="voice_call_output_phone">Telefonas</string>
+    <string name="voice_call_output_speaker">Garsiakalbis</string>
     <string name="voice_call_speaking">Kalba…</string>
     <string name="voice_call_still_there">Vis dar čia?</string>
     <string name="voice_call_tap_to_go_on">Palieskite, kad tęstumėte</string>

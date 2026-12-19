@@ -4,10 +4,35 @@
 
 import { bytes } from "../../chrome/src/crypto.js";
 import { rawToDERBase64 } from "../../chrome/src/kiff.js";
-import { signatureHeader } from "./signing.js";
+import { signatureHeader, deviceSign } from "./signing.js";
 import { escaped } from "./cloud.js";
 
 const str = (v) => (typeof v === "string" && v ? v : undefined);
+
+// KIFF's words as drawn (tafs vectors/held-shown.json, table B, as every app reads it): the direction marks and embeddings
+// drawn words never carry, the line separators, and the characters that draw nothing (the iPhone's `Handling.hidden`).
+const DIRECTION = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/gu;
+const HIDDEN = /[\u00AD\u034F\u0600-\u0605\u06DD\u070F\u0890\u0891\u08E2\u115F\u1160\u17B4\u17B5\u180B-\u180F\u200B-\u200D\u2060-\u2064\u206A-\u206F\u2800\u3164\uFE00-\uFE0F\uFEFF\uFFA0\uFFF9-\uFFFB\u{110BD}\u{110CD}\u{13430}-\u{1343F}\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0000}-\u{E007F}]/u;
+
+/** KIFF's words on one line, for lists: direction marks dropped, every control and line separator a space, spaces as sent. */
+export const oneLine = (text) => text.replace(DIRECTION, "").replace(/[\p{Cc}\u2028\u2029]/gu, " ");
+
+/**
+ * KIFF's words as the card draws them: direction marks dropped, a line feed, a CR LF, a lone CR, U+2028 or U+2029 one line
+ * break, any other control a space, spaces as sent.
+ */
+export const asDrawn = (text) =>
+  text.replace(/\r\n?/g, "\n").replace(DIRECTION, "").replace(/[\u2028\u2029]/g, "\n").replace(/[^\P{Cc}\n]/gu, " ");
+
+/**
+ * KIFF's words, or undefined when nothing would show once drawn: blank, or only direction marks, controls, line separators
+ * and characters that draw nothing. Then the hold has no reason of KIFF's: its outcome is drawn, and it's Refuse only. A
+ * character that draws nothing inside real words is drawn as sent.
+ */
+export function shown(text) {
+  if (typeof text !== "string") return undefined;
+  return [...oneLine(text)].some((c) => !/\p{White_Space}/u.test(c) && !HIDDEN.test(c)) ? text : undefined;
+}
 
 const given = (c, k) => k in c && c[k] !== null && c[k] !== undefined;
 const isInt = (v) => Number.isInteger(v);
@@ -40,6 +65,19 @@ export function asksOnce(c) {
   return !partly;
 }
 
+/**
+ * The breach the reason is about, as the Mac's `HeldCall.reasonOutcome`: a hold that can't be approved once
+ * (`can_approve_once` false) is over a total, so its first breach that isn't one action's; else its first.
+ */
+function reasonOutcome(c) {
+  const all = Array.isArray(c.breaches) ? c.breaches.map((b) => b?.outcome).filter((o) => typeof o === "string") : [];
+  if (c.can_approve_once === false) {
+    const total = all.find((o) => o !== "per_action_exceeded");
+    if (total) return total;
+  }
+  return all[0];
+}
+
 /** One held call as drawn, or undefined when it doesn't read (no id or time): counted, never dropped silently. */
 function holdOf(c) {
   if (!c || typeof c !== "object" || !str(c.id) || !str(c.created_at)) return undefined;
@@ -50,19 +88,24 @@ function holdOf(c) {
       && typeof moves.currency === "string" && /^[A-Z]{3}$/.test(moves.currency) && str(moves.text?.trim?.());
     amount = read ? { text: moves.text.trim() } : { unread: true };
   }
+  const why = shown(c.reason_text);
   return {
     id: c.id,
     agent: str(c.subject),
     title: str(c.summary) ?? str(c.title) ?? str(c.action) ?? "",
-    reason: str(c.reason_text),
+    // On one line for lists, with its breaks on the card; none when nothing would show.
+    reason: why === undefined ? undefined : oneLine(why),
+    reasonLines: why === undefined ? undefined : asDrawn(why),
     tafAbout: str(c.taf_about),
     tafReason: str(c.taf_reason),
+    outcome: reasonOutcome(c),
     expiresAt: str(c.expires_at),
     version: Number.isInteger(c.accounting_version) ? c.accounting_version : undefined,
     purchase: c.purchase !== undefined && c.purchase !== null,
     // KIFF's own rule first (`askable`, served on every held call: held, in time, approvable once, no install, not one only
     // the phone answers), then that the card read whole here. A hold without KIFF's yes offers no ask.
-    approveOnce: c.askable === true && asksOnce(c),
+    // A hold whose reason draws nothing is Refuse only (table B's B2 rows): it's approved only as it's shown.
+    approveOnce: c.askable === true && asksOnce(c) && why !== undefined,
     // A held sealed fill: KIFF's answer signs over its browser block's hash (`browser_sha256`), which the web doesn't draw,
     // so it isn't refused here (the phone, which draws it, answers it).
     sealed: typeof c.browser_sha256 === "string" || (c.browser !== undefined && c.browser !== null),
@@ -106,9 +149,9 @@ export async function refuse({ fetch, base, session, keyPair, hold, now = new Da
   if (!refusable(hold)) return { status: 0, error: "not_here" };
   const signedAt = now.toISOString().replace(/\.\d{3}Z$/, "Z");
   const message = answerMessage({ tenant: session.tenant, callID: hold.id, answer: "reject", version: hold.version, signedAt });
-  const raw = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, bytes(message)));
-  const body = JSON.stringify({ next_step: null, signature: { signed_at: signedAt, value: rawToDERBase64(raw) } });
   const path = `/v1/me/card-exceptions/${escaped(hold.id)}/reject`;
+  const raw = await deviceSign(keyPair.privateKey, bytes(message), { method: "POST", path, answer: "reject" });
+  const body = JSON.stringify({ next_step: null, signature: { signed_at: signedAt, value: rawToDERBase64(raw) } });
   const signature = await signatureHeader(keyPair.privateKey, { tenant: session.tenant, method: "POST", path, body });
   const res = await fetch(base + path, { method: "POST", headers: { authorization: "Bearer " + session.token, "content-type": "application/json", accept: "application/json", "kiff-device-signature": signature }, body });
   const data = await res.json().catch(() => null);

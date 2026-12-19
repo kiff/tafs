@@ -3,7 +3,7 @@
 // goes to KIFF, signed with the device key over `kiff.handoff.v1`. Answering grants nothing: KIFF tells the run, which
 // checks the vendor where it can (Done) or withdraws what it prepared (Skip it).
 
-import { signatureHeader } from "./signing.js";
+import { signatureHeader, deviceSign } from "./signing.js";
 import { escaped } from "./cloud.js";
 import { rawToDERBase64 } from "../../chrome/src/kiff.js";
 
@@ -39,7 +39,7 @@ export async function answerStep({ fetch, base, session, keyPair, read, step, an
   if (!Number.isInteger(got.data?.version)) return { status: 0 };
   const signedAt = now().toISOString().replace(/\.\d{3}Z$/, "Z");
   const message = handoffMessage({ tenant: session.tenant, handoff: step.handoff, answer, version: got.data.version, signedAt });
-  const raw = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, new TextEncoder().encode(message)));
+  const raw = await deviceSign(keyPair.privateKey, message, { method: "POST", path: `${path}/answer`, answer });
   const body = JSON.stringify({ answer, signature: { signed_at: signedAt, value: rawToDERBase64(raw) } });
   const answerPath = `${path}/answer`;
   const signature = await signatureHeader(keyPair.privateKey, { tenant: session.tenant, method: "POST", path: answerPath, body });

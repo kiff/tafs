@@ -13,6 +13,7 @@ import bot.tafs.app.design.TafsTheme
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.SetupComponent
 import bot.tafs.app.kiff.ShownComponent
+import bot.tafs.app.kiff.servesRows
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.CONFIRM_NO_RULES
@@ -136,8 +137,16 @@ class RulesNoticeTest {
       {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1","rules":[{"tool":"x","title":"X"}],
        "cards":[{"id":"c1","rule":0,"lines":["May read"]},{"id":"c2","rule":0,"lines":["\u200B\u2060\uFEFF \u00AD"]}]}
     """.trimIndent())
+    // B2i: a Card whose only line is the other characters tafs cloud counts as drawing nothing (a Hangul filler, the blank braille
+    // cell, a variation selector): no rows, so no Agree can stand on it.
+    val filler = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"notice","id":"rules-1","text":"Here's what Refunds may do.","rows_digest":"d1","rules":[{"tool":"x","title":"X"}],
+       "cards":[{"id":"c1","rule":0,"lines":["May read"]},{"id":"c2","rule":0,"lines":["\u3164\u2800 \uFE0F\uFFA0"]}]}
+    """.trimIndent())
+    org.junit.Assert.assertFalse(filler.servesRows())
     val notices = listOf(""","rows_digest":"d1","lines_error":"KIFF couldn't word one Card"""", ""","rows_digest":"d1","lines_error":""""",
-      "", ""","rows_digest":"  """").map { it to rowsNotice(it) } + ("a blank Card" to blank) + ("a zero-width Card" to zeroWidth)
+      "", ""","rows_digest":"  """").map { it to rowsNotice(it) } + ("a blank Card" to blank) + ("a zero-width Card" to zeroWidth) +
+      ("a Card of B2i's blank characters" to filler)
     val showing = androidx.compose.runtime.mutableStateOf(notices.first().second)
     compose.setContent { TafsTheme { CoachCard(shown(showing.value), AppState(), actions) } }
     for ((name, n) in notices) {
@@ -285,6 +294,18 @@ class RulesNoticeTest {
     compose.setContent { TafsTheme { CoachCard(cards[1], AppState(coachComponents = cards), actions) } }
     val confirms = androidx.compose.ui.test.SemanticsMatcher.expectValue(bot.tafs.app.drive.DriveConfirms, true)
     for (value in listOf("agree", "change")) compose.onNodeWithTag(bot.tafs.app.views.confirmOptionTag(value)).assert(confirms)
+  }
+
+  /** Row 12: an option whose label shows nothing once drawn (only U+200B) is no button, so nothing is agreed to under a blank. */
+  @Test fun anOptionWhoseLabelDrawsNothingIsNoButton() {
+    val blank = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"confirm","id":"agree-1","text":"Do you agree to these rules?","agrees":"rules-1",
+       "options":[{"value":"agree","label":"\u200B"},{"value":"change","label":"Change something"}]}
+    """.trimIndent())
+    val thread = listOf(shown(notice), shown(blank, at = "03:25"))
+    compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithTag(bot.tafs.app.views.confirmOptionTag("agree")).fetchSemanticsNodes().size)
   }
 
   /** tafs cloud's answer on the confirm (`agreeable`), as it serves it: the app draws it, it never works it out. */

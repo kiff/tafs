@@ -1,0 +1,1 @@
+- **Download my data on the web says to start the whole account's download on your phone or computer**, no longer "phone or Mac": the Windows and Linux apps start it too. One word, in every language (web, not yet served).

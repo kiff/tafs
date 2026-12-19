@@ -1,0 +1,1 @@
+- **tafs on the web:** tafs cloud lets the web's address read every route the web calls, each with only the methods it uses, from one list the web's tests hold both ways ([web.md](docs/web.md)).

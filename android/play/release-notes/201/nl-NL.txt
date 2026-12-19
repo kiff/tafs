@@ -1,0 +1,9 @@
+Nieuw:
+• Een computer die niet zelf kan goedkeuren, kan het deze telefoon vragen.
+• Bij 'Apparaten' kun je een door KIFF gepauzeerde computer weer laten vragen.
+• Nieuws over AI-gebruik zie je één keer, en je 'Nu niet' geldt op elk apparaat.
+
+Verbeteringen:
+• Een goedkeuringsvenster sluit na ongeveer vijf minuten zonder gebruik.
+• Een mislukte goedkeuring zegt waarom, in jouw taal.
+• Een verzoek met lege of onzichtbare woorden kan niet worden goedgekeurd.

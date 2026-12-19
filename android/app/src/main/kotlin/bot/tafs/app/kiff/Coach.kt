@@ -182,7 +182,7 @@ data class SetupComponent(
   /** [widerRead]'s words, when tafs cloud sent some. */
   val wider: String?
     get() = ((widerRead as? kotlinx.serialization.json.JsonObject)?.get("words") as? kotlinx.serialization.json.JsonPrimitive)
-      ?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+      ?.takeIf { it.isString }?.content?.takeIf(KiffMapping::shows)
 
   /** Whether this card's fingerprint signs the Card ([SetupSigns]); none from a tafs cloud before the mark. */
   val signs: SetupSigns? get() = signsRead?.let { runCatching { bot.tafs.app.kiff.KiffClient.json.decodeFromJsonElement(SetupSigns.serializer(), it) }.getOrNull() }
@@ -429,7 +429,7 @@ data class CoachStart(
      * of them: without it, the box stays locked under the app's own line (`coach.tools.write_after`).
      */
     fun cardStep(biometry: String): Boolean =
-      listOf(title, lines.allows, lines.asks, lines.sign, lines.stop, exact, give(biometry)).none { it.isBlank() }
+      listOf(title, lines.allows, lines.asks, lines.sign, lines.stop, exact, give(biometry)).all(KiffMapping::shows)
   }
 
   @Serializable
@@ -751,13 +751,17 @@ data class CoachCardDraft(
   @SerialName("card_title") val cardTitle: String? = null,
   val cards: List<kotlinx.serialization.json.JsonElement> = emptyList(),
 ) {
-  /** Each Card in KIFF's words, its title and lines; one the app can't read is left out. */
+  /**
+   * Each Card in KIFF's words, its title and lines; one the app can't read is left out. The lines as every signing screen draws
+   * them ([KiffMapping.shownLines]): a line that shows nothing (blank, or only characters that draw nothing) is no line, so a Card
+   * worded only by U+200B has none and [unworded] holds the step back.
+   */
   val words: List<Pair<String, List<String>>>
     get() = cards.mapNotNull { element ->
       val card = element as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
       fun text(key: String) = (card[key] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
-      val lines = (card["lines"] as? kotlinx.serialization.json.JsonArray).orEmpty()
-        .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+      val lines = KiffMapping.shownLines((card["lines"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+        .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { p -> p.isString }?.content })
       val title = text("title") ?: text("card_title") ?: text("label")
       if (title == null && lines.isEmpty()) return@mapNotNull null
       (title ?: "") to lines
@@ -950,13 +954,13 @@ data class SkippedFiring(
  */
 /**
  * A rules notice served as before (no rows of KIFF's): a row of its text that shows something for each of its rules, counting only
- * rows that draw something ([KiffMapping.visible], then not only whitespace and [KiffMapping.isInvisible]). Kept beside tafs cloud's
+ * rows that draw something ([KiffMapping.shows]: not only whitespace and [KiffMapping.drawsNothing]). Kept beside tafs cloud's
  * `agreeable` until tafs cloud counts rows with the same hidden set; a row of only U+200B is no row.
  */
 fun SetupComponent.rulesRowsShown(): Boolean {
   val count = (rules as? kotlinx.serialization.json.JsonArray)?.size ?: return false
   val rows = text.orEmpty().split("\n").count { row ->
-    KiffMapping.visible(row).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !KiffMapping.isInvisible(it) }
+    KiffMapping.shows(row)
   }
   return rows >= maxOf(count, 1)
 }
@@ -967,14 +971,14 @@ fun SetupComponent.servesRows(): Boolean =
 
 /**
  * Served words on a rules notice as drawn (a row, a rule's heading, KIFF's title): direction marks and every character that draws
- * nothing ([KiffMapping.isInvisible]) out, a control a space, trimmed; none when nothing is left. The iPhone's `Handling.shown` and
- * the Mac's `Card.served`.
+ * nothing ([KiffMapping.isInvisible]) out, a control a space, trimmed; none when what's left shows nothing ([KiffMapping.shows],
+ * table B's B2i set too: a row of only U+3164 is no row). The iPhone's `Handling.shown` and the Mac's `Card.served`.
  */
 fun shownRow(text: String?): String? {
   if (text == null) return null
   val out = StringBuilder(text.length)
   KiffMapping.visible(text).codePoints().forEach { if (!KiffMapping.isInvisible(it)) out.appendCodePoint(it) }
-  return out.toString().trim().ifEmpty { null }
+  return out.toString().trim().takeIf { KiffMapping.shows(it) }
 }
 
 /** KIFF's lines for one Card as drawn ([shownRow]), a line with nothing left dropped. */

@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Šis kods jau ir izmantots. Parādi jaunu savā datorā.",
   "settings.devices.pair_yes": "Jā, savienot pārī",
   "settings.devices.passkey_add": "Pievienot piekļuves atslēgu šajā tālrunī",
+  "settings.devices.passkey_add_on_phone": "Lai pievienotu piekļuves atslēgu, izmanto savu tālruni: Konts › Ierīces.",
   "settings.devices.passkey_added": "Šī tālruņa piekļuves atslēga ir pievienota.",
   "settings.devices.passkey_admins_only": "Piekļuves atslēgu var pievienot tikai konta īpašnieki un administratori.",
   "settings.devices.passkey_needs_approver": "Lai pievienotu piekļuves atslēgu, izmanto ierīci, kas var apstiprināt.",

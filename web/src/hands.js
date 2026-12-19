@@ -8,7 +8,7 @@
 import { bytes, sha256 } from "../../chrome/src/crypto.js";
 import { hex } from "../../chrome/src/pairing.js";
 import { rawToDERBase64 } from "../../chrome/src/kiff.js";
-import { signingTime } from "./signing.js";
+import { signingTime, deviceSign } from "./signing.js";
 import { escaped } from "./cloud.js";
 
 const text = (v) => (typeof v === "string" && v.trim() ? v : undefined);
@@ -69,7 +69,7 @@ export async function planqueSend({ fetch, base, session, keyPair, deviceId, rou
   const uri = routeOf(session.tenant, route);
   const signedAt = signingTime(now);
   const message = planqueMessage({ base, tenant: session.tenant, method: "POST", uri, bodyHash: hex(await sha256(bytes(BODY))), signedAt });
-  const raw = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, bytes(message)));
+  const raw = await deviceSign(keyPair.privateKey, bytes(message), { method: "POST", path: uri, body: BODY });
   const res = await fetch(base.replace(/\/+$/, "") + uri, { method: "POST", headers: { "content-type": "application/json", accept: "application/json",
     "planque-device-signature": `t=${signedAt},v1=${rawToDERBase64(raw)},d=${deviceId}` }, body: BODY });
   const data = await res.json().catch(() => null);

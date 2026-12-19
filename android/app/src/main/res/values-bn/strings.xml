@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">আপনি সাইন আউট করেছেন। আবার সাইন ইন করুন।</string>
     <string name="export_device_not_saved">এই %1$s ফাইলগুলো সংরক্ষণ করতে পারেনি।</string>
     <string name="export_download_about">আপনার চ্যাট ও নোট, আপনার অনুমোদন ও ডিভাইস, এবং অ্যাকাউন্টের taf, Card ও সংযোগের যতটুকু আপনার ভূমিকা আপনাকে দেখতে দেয়, সব এক ডাউনলোডে।</string>
+    <string name="export_download_account_elsewhere">আপনার পুরো অ্যাকাউন্টের ডাউনলোড আপনার ফোন, ট্যাবলেট বা কম্পিউটারের tafs থেকে শুরু করা হয়। তৈরি হয়ে গেলে আপনি এখানে সেটি সেভ করতে পারবেন।</string>
     <string name="export_download_failed">আপনার ডেটা প্রস্তুত করা যায়নি।</string>
     <string name="export_download_gone">এই ডাউনলোডটি আর রাখা নেই। «আমার ডেটা ডাউনলোড করুন» থেকে নতুন একটি শুরু করুন।</string>
     <string name="export_download_kept">ডাউনলোডটি ২৪ ঘণ্টা রাখা হয়। নতুন ডাউনলোড এটিকে প্রতিস্থাপন করে।</string>
@@ -2836,6 +2837,7 @@
     <string name="settings_devices_pair_used">সেই কোড ইতিমধ্যে ব্যবহার করা হয়েছে। আপনার কম্পিউটারে নতুন একটি দেখান।</string>
     <string name="settings_devices_pair_yes">হ্যাঁ, জোড়া লাগান</string>
     <string name="settings_devices_passkey_add">এই ফোনে একটি পাসকি যোগ করুন</string>
+    <string name="settings_devices_passkey_add_on_phone">পাসকি যোগ করতে আপনার ফোন ব্যবহার করুন: অ্যাকাউন্ট › ডিভাইস।</string>
     <string name="settings_devices_passkey_added">এই ফোনের পাসকি যোগ করা হয়েছে।</string>
     <string name="settings_devices_passkey_admins_only">শুধু অ্যাকাউন্টের মালিক ও অ্যাডমিনরা পাসকি যোগ করতে পারেন।</string>
     <string name="settings_devices_passkey_needs_approver">পাসকি যোগ করতে এমন একটি ডিভাইস ব্যবহার করুন যা অনুমোদন করতে পারে।</string>
@@ -3417,6 +3419,9 @@
     <string name="voice_call_no_plan">ভয়েস কল একটি পরিকল্পনার সঙ্গে আসে। আপনার taf-এর সঙ্গে কথা বলতে একটি পরিকল্পনা বেছে নিন।</string>
     <string name="voice_call_note_label">কণ্ঠের নোট · আপনার taf-এ পাঠানো হয় না</string>
     <string name="voice_call_only_output">এখন শুধু %1$s আছে। এখানে বেছে নিতে হেডফোন বা AirPods সংযুক্ত করুন।</string>
+    <string name="voice_call_only_output_headphones">এখন শুধু %1$s আছে। এখানে বেছে নিতে হেডফোন সংযুক্ত করুন।</string>
+    <string name="voice_call_output_phone">ফোন</string>
+    <string name="voice_call_output_speaker">স্পিকার</string>
     <string name="voice_call_speaking">বলছে…</string>
     <string name="voice_call_still_there">এখনও আছেন?</string>
     <string name="voice_call_tap_to_go_on">চালিয়ে যেতে ট্যাপ করুন</string>

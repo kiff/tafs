@@ -1,0 +1,2 @@
+Poprawki:
+• Wstecz z ustawień tafa prowadzi do jego strony.

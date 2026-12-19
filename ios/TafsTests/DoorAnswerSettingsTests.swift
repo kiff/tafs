@@ -49,6 +49,8 @@ final class DoorAnswerSettingsTests: XCTestCase {
         let half = try door(doorJSON(words: #"{"state":"Open","tap":"Tap","settings":"Below","proven_senders":{"title":"Answers any proven address","line":"x"},"replies":"nope"}"#))
         XCTAssertEqual(half.words?.provenSenders?.whole, false, "no on_prompt: the switch isn't drawn")
         XCTAssertEqual(half.words?.replies?.whole, false, "words of another shape are none, and the door still reads")
+        let unseen = try door(doorJSON(words: #"{"state":"Open","tap":"Tap","settings":"Below","proven_senders":{"title":"Answers any proven address","line":"x","on_prompt":"\u200b"}}"#))
+        XCTAssertEqual(unseen.words?.provenSenders?.whole, false, "an on_prompt that draws nothing: the switch isn't drawn")
         XCTAssertFalse(try door(doorJSON(proof: "none")).hasAnswerSettings)
         XCTAssertFalse(try door(doorJSON(kind: "slack")).hasAnswerSettings)
     }

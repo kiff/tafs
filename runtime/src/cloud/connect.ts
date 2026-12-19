@@ -267,19 +267,33 @@ function routeRank(a: CatalogApp): number[] {
  * `needs_reconnect`), whatever the entry's own state says: two connections to one app, one signed out, read as signed
  * out, never as connected (the owner's findings, 18 Dec). `tafOf` names a taf from a grant's KIFF agent; a grant of no
  * taf (a removed one's) changes nothing. Without the grants read, the entries are as planque gives them.
+ * An entry lifted so names the signed-out grant as its `grant` (Sign in again starts that one), never the entry's first,
+ * which may be another taf's still connected (19 Dec, the Android 200 read-back: Sign in again for one taf opened another
+ * taf's send-capable connection); with no id read, or two tafs' signed out on it, it names none, and the app opens
+ * Connect apps with no sheet.
  */
 export function signedOutEntries(
   apps: CatalogApp[],
-  grants: ReadonlyArray<Pick<GrantView, "entry" | "status" | "request">> | undefined,
+  grants: ReadonlyArray<Pick<GrantView, "entry" | "status" | "request"> & { id?: string }> | undefined,
   tafOf: ((agent: string) => unknown) | undefined,
 ): CatalogApp[] {
   if (!grants || !tafOf) return apps;
-  const out = new Set<string>();
+  // Each entry to sign in again, and the signed-out grant of a live taf on it: "" when its id wasn't read, or when more than
+  // one taf's is signed out there, since the row can't say whose it would start (the app then opens Connect apps with no
+  // sheet; each taf's own Sign in again names its grant, brief.ts and reconnects.ts).
+  const out = new Map<string, string>();
   for (const g of grants) {
     const agent = g.request?.agent;
-    if (g.status === "needs_reconnect" && g.entry && typeof agent === "string" && tafOf(agent) !== undefined) out.add(g.entry);
+    if (g.status !== "needs_reconnect" || !g.entry || typeof agent !== "string" || tafOf(agent) === undefined) continue;
+    const id = typeof g.id === "string" ? g.id : "";
+    out.set(g.entry, out.has(g.entry) && out.get(g.entry) !== id ? "" : id);
   }
-  return apps.map((a) => out.has(a.entry) && a.state !== "needs_reconnect" && a.state !== "needs_setup" ? { ...a, state: "needs_reconnect" } : a);
+  return apps.map((a) => {
+    const id = out.get(a.entry);
+    if (id === undefined || a.state === "needs_reconnect" || a.state === "needs_setup") return a;
+    const { grant: _theirs, ...rest } = a;
+    return { ...rest, state: "needs_reconnect", ...(id ? { grant: id } : {}) };
+  });
 }
 
 /**

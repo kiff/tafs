@@ -20,7 +20,8 @@ data class AIConsent(
   val upgrade: AIConsentUpgrade? = null,
 ) {
   /** tafs cloud sent the screen's words: a title, a line, Allow and Not now. Without them nothing is drawn, never a blank sheet. */
-  val drawable: Boolean get() = words.title.isNotBlank() && words.lines.any { it.isNotBlank() } && words.allow.isNotBlank() && words.notNow.isNotBlank()
+  val drawable: Boolean get() =
+    KiffMapping.shows(words.title) && words.lines.any(KiffMapping::shows) && KiffMapping.shows(words.allow) && KiffMapping.shows(words.notNow)
 
   /**
    * A yes tafs cloud still counts, given to an earlier version, with what's new to show once: drawn only when it sent every word

@@ -1,6 +1,7 @@
 {
   "export.device_not_saved": "This {device} couldn't save the files.",
   "export.download_about": "Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.",
+  "export.download_account_elsewhere": "Your whole account's download is started from tafs on your phone, tablet or computer. Once it's ready, you can save it here.",
   "export.download_failed": "Your data couldn't be prepared.",
   "export.download_gone": "This download is no longer kept. Start a new one from Download my data.",
   "export.download_kept": "The download is kept for 24 hours. A new one replaces it.",

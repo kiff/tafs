@@ -396,7 +396,10 @@ jobs:
   # so what's started is what was tested; it runs beside the UI tests, not after them.
   release-start:
     needs: release-build
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # `!cancelled()` and release-build's own result, as release-build does: without a status check, a job is skipped when
+    # any job before it was, and pc-pick is skipped on every push to main and on every pull request while PC_CI is off. So
+    # `release` (which needs this job) never ran on a merge that raised versionCode.
+    if: ${{ !cancelled() && needs.release-build.result == 'success' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

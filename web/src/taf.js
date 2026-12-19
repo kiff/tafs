@@ -1,0 +1,214 @@
+// A taf's page as the Mac draws it (tafs-macos docs/taf.md, TafView and TafCardTab): its head, and its Cards as tafs
+// cloud sends them with the list (`card.cards`). The limits and what was used are KIFF's numbers, the words tafs cloud's
+// or the shared words; the page only takes one number from the other and writes the result.
+
+import { amountOf, written } from "./overview.js";
+import { visible } from "./record.js";
+
+const str = (v) => (typeof v === "string" && v.trim() ? v : undefined);
+const isInt = (v) => Number.isInteger(v);
+
+/** The tabs of a taf's page, in the iPad's order, each with its shared title (`taf.section.*`). */
+export const TABS = ["chat", "activity", "card", "setup"];
+
+/**
+ * The state chip for a taf (the Mac's `TafState.chip`): its word's key and tone, or undefined for none. A taf at work
+ * that needs the person draws no chip: its attention line says it.
+ */
+export function stateChip(state, attention) {
+  switch (state) {
+    case "working": return attention ? undefined : { key: "taf.state.working", tone: "ok" };
+    case "waiting": return { key: "taf.state.waiting", tone: "amber" };
+    case "idle": return { key: "taf.state.ready", tone: "soft" };
+    case "paused": return { key: "taf.state.paused", tone: "soft" };
+    case "stopped": case "revoked": return { key: "taf.state.stopped", tone: "no" };
+    case "halted": return { key: "taf.state.halted", tone: "no" };
+    default: return undefined;
+  }
+}
+
+/**
+ * What the page's head shows at its right (the Mac's `TafState.head`): `working` says only that the taf is on, so
+ * "Working" is drawn only while tafs cloud's `work.status` says a run is open; between runs, tafs cloud's `work.line`
+ * ("Next run Thu 19:00"), else Ready. A list without `work.status` draws the state as before.
+ */
+export function tafHead(taf) {
+  if (taf.state === "working" && taf.workStatus && taf.workStatus !== "working") {
+    if (taf.attention) return undefined;
+    const line = str(taf.workLine)?.trim();
+    return line ? { line } : { chip: { key: "taf.state.ready", tone: "soft" } };
+  }
+  const chip = stateChip(taf.state, taf.attention);
+  return chip ? { chip } : undefined;
+}
+
+/** Whether a taf's Halt and Revoke show (the Mac's `TafView.halts`): for whoever manages it, on a taf that is live. */
+export const halts = (manages, state) => Boolean(manages) && ["working", "waiting", "idle", "paused", "halted"].includes(state);
+
+/** Who issued a taf's Cards, on the Card's face (the Mac's `TafCard.issuer`): "You" for whoever manages the taf, else the account's name. */
+export const issuer = (manages, account, w) => (manages ? w("common.you") : str(account) ?? w("card.issued_by_account"));
+
+// KIFF's windows in the app's own words (the Mac's `CardWindow`): a window the app knows reads in the shared words.
+const WINDOWS = {
+  calendar_day: ["card.window.a_day", "card.window.today"],
+  week: ["card.window.a_week", "card.window.this_week"],
+  month: ["card.window.a_month", "card.window.this_month"],
+  rolling_24h: ["card.window.any_day", "card.window.last_day"],
+  rolling_7d: ["card.window.any_week", "card.window.last_week"],
+  rolling_1h: ["card.window.any_hour", "card.window.last_hour"],
+  lifetime: ["card.window.in_total", "card.window.so_far"],
+};
+const windowWords = (raw, sent, w) => {
+  const keys = WINDOWS[raw === "day" ? "calendar_day" : raw];
+  return { each: keys ? w(keys[0]) : str(sent?.each) ?? "", now: keys ? w(keys[1]) : str(sent?.now) ?? "" };
+};
+
+/** Lines kept as sent, blank ones left out, each drawn visible: no direction mark, and no line break of its own. */
+const kept = (lines) => (Array.isArray(lines) ? lines.filter((l) => typeof l === "string" && l.trim()).map(visible) : []);
+
+/** One rule of a Card (the Mac's `TafCard.Rule`): what it lets the taf do, what happens outside it, and KIFF's limits. */
+function readRule(r) {
+  if (!r || typeof r !== "object" || typeof r.label !== "string") return undefined;
+  return {
+    label: r.label,
+    outside: r.outside === "hold" ? "hold" : r.outside === "refuse" ? "refuse" : "unknown",
+    countPerWindow: isInt(r.count_per_window) ? r.count_per_window : undefined,
+    window: str(r.window),
+    windowSent: r.window_words && typeof r.window_words === "object" ? r.window_words : undefined,
+    perAction: amountOf(r.per_action),
+    perWindow: amountOf(r.per_window),
+    extraRoom: amountOf(r.extra_room),
+    baseLimit: amountOf(r.base_limit),
+  };
+}
+
+/** A Card's total for a window, and what was used of it; `used` is undefined when KIFF couldn't read it. */
+function readTotal(t, read) {
+  if (!t || typeof t !== "object") return undefined;
+  const limit = read(t.limit);
+  if (limit === undefined) return undefined;
+  return {
+    limit, used: read(t.used), window: str(t.window),
+    windowSent: t.window_words && typeof t.window_words === "object" ? t.window_words : undefined,
+    pendingText: str(t.pending_text)?.trim(), unitWords: str(t.unit_words)?.trim(),
+  };
+}
+
+/** How KIFF counts one tool the Card covers (`counted`): its title and KIFF's lines; a tool with no title or no line is none. */
+function readCounted(c) {
+  if (!c || typeof c !== "object" || typeof c.tool !== "string" || typeof c.title !== "string" || !c.title.trim() || !Array.isArray(c.lines)) return undefined;
+  if (c.lines.some((l) => typeof l !== "string")) return undefined;
+  const lines = kept(c.lines);
+  return lines.length ? { tool: c.tool, title: visible(c.title), lines } : undefined;
+}
+
+/**
+ * One Card of a taf as tafs cloud sends it with the list (the Mac's `TafCard`), or undefined when it has no id or title.
+ * KIFF's own lines (`kiffLines`) are one group for a Card (`lines`), or one per Card when a draft's several are shown as one
+ * (`ids`, each with its `cards[].lines`): drawn only when every Card of it is worded, never some.
+ */
+export function readCard(c) {
+  if (!c || typeof c !== "object" || typeof c.id !== "string" || typeof c.title !== "string") return undefined;
+  const expires = str(c.expires) && !Number.isNaN(Date.parse(c.expires)) ? c.expires : undefined;
+  let kiffLines = [];
+  const ids = Array.isArray(c.ids) ? c.ids.filter((i) => typeof i === "string") : [];
+  if (!ids.length) {
+    const own = kept(c.lines);
+    kiffLines = own.length ? [own] : [];
+  } else {
+    const byId = new Map();
+    for (const g of Array.isArray(c.cards) ? c.cards : []) if (g && typeof g.id === "string" && !byId.has(g.id)) byId.set(g.id, kept(g.lines));
+    const groups = ids.map((i) => byId.get(i) ?? []);
+    kiffLines = groups.every((g) => g.length) ? groups : [];
+  }
+  return {
+    id: c.id, title: c.title,
+    active: typeof c.active === "boolean" ? c.active : true,
+    live: c.live === true,
+    expires,
+    rules: (Array.isArray(c.rules) ? c.rules : []).map(readRule).filter(Boolean),
+    eachItem: kept(c.each_item),
+    kiffLines,
+    total: readTotal(c.total, amountOf),
+    calls: readTotal(c.calls, (v) => (isInt(v) ? v : undefined)),
+    counted: (Array.isArray(c.counted) ? c.counted : []).map(readCounted).filter(Boolean),
+  };
+}
+
+/** A taf's Cards as read; one that doesn't read is left out, never the others. */
+export const readCards = (list) => (Array.isArray(list) ? list.map(readCard).filter(Boolean) : []);
+
+/** What of a Card's totals' use is from calls the tool refused, in KIFF's words: only for a live and active Card. */
+export const pending = (card) => (card.live && card.active ? [card.total?.pendingText, card.calls?.pendingText].filter(Boolean) : []);
+
+/** Why a Card's money total has no currency, in KIFF's words; undefined when it has one. */
+export const unitWords = (card) => card.total?.unitWords;
+
+/**
+ * A rule's limits in one line (the Mac's `TafCard.Rule.summary`), in the shared words: held above them ("up to €150 each;
+ * more asks you first · €2,000 in total a day, then it asks you"), or refused above them ("≤ €150 each · €2,000 a day").
+ * The Card's own total, with its extra room apart, never one sum.
+ */
+export function ruleSummary(rule, w) {
+  const { each: window, now } = windowWords(rule.window, rule.windowSent, w);
+  const money = (a) => written(a, w.lang);
+  // The room apart only with the Card's own total beside it: `per_window` already holds the room, so with no
+  // `base_limit` it is the one sum, said once.
+  const own = rule.baseLimit && rule.extraRoom ? rule.baseLimit : rule.perWindow;
+  const room = rule.baseLimit && rule.extraRoom ? w("card.extra_room", { extra: money(rule.extraRoom), window: now }) : undefined;
+  const parts = [];
+  if (rule.outside === "hold") {
+    if (rule.perAction) parts.push(w("card.rule.up_to_each", { amount: money(rule.perAction) }));
+    if (own) parts.push(w("card.rule.total_then_asks", { amount: money(own), window }));
+    if (room) parts.push(room);
+    if (rule.countPerWindow !== undefined) parts.push(rule.countPerWindow === 0 ? w("card.held.each_call_asks") : w.count("card.rule.calls_then_asks", rule.countPerWindow, { window }));
+  } else {
+    if (rule.perAction) parts.push(w("card.rule.at_most_each", { amount: money(rule.perAction) }));
+    if (own) parts.push(`${money(own)} ${window}`);
+    if (room) parts.push(room);
+    if (rule.countPerWindow !== undefined) parts.push(w.count("card.calls_window", rule.countPerWindow, { window }));
+  }
+  return parts.join(" · ");
+}
+
+/** What happens outside a rule, in the shared words; nothing for a word this page doesn't know. */
+export const outsideWords = (rule, w) => (rule.outside === "refuse" ? w("card.outside_refused") : rule.outside === "hold" ? w("card.outside_held") : undefined);
+
+/** The first of a rule's facts on the Card's face: its limit for each call (the Mac's `eachFact`). */
+export function eachFact(rule, w) {
+  if (!rule.perAction) return undefined;
+  const amount = written(rule.perAction, w.lang);
+  return rule.outside === "hold" ? w("card.rule.up_to_each", { amount }) : w("card.rule.at_most_each", { amount });
+}
+
+/**
+ * The Card's large figure (the Mac's `TafCard.figure`): what is left of its money when it has a total, else of its calls.
+ * Undefined when KIFF couldn't say what was used: no figure, never a guess, and never calls in place of money.
+ */
+export function figure(card, w) {
+  const t = card.total;
+  if (t) {
+    if (!t.used || t.limit.unit !== t.used.unit || t.limit.scale !== t.used.scale) return undefined;
+    const left = { ...t.limit, minor: Math.max(0, t.limit.minor - t.used.minor) };
+    return { big: written(left, w.lang), line: w("card.hero.left_of", { window: windowWords(t.window, t.windowSent, w).now, limit: written(t.limit, w.lang) }) };
+  }
+  const c = card.calls;
+  if (c && c.used !== undefined) {
+    const left = Math.max(0, c.limit - c.used);
+    const n = new Intl.NumberFormat(w.lang);
+    return { big: n.format(left), line: w.count("card.hero.calls_left_of", left, { window: windowWords(c.window, c.windowSent, w).now, limit: n.format(c.limit) }) };
+  }
+  return undefined;
+}
+
+/** The Card in front of the stack: the one chosen, else the first, the live one (the Mac's `CardStack.front`). */
+export const frontCard = (cards, chosen) => cards.find((c) => c.id === chosen) ?? cards[0];
+
+/** The stack's order, furthest back first: every other Card in reverse, then the front one (the Mac's `CardStack.ordered`). */
+export function stacked(cards, chosen) {
+  const shown = frontCard(cards, chosen);
+  return [...cards.filter((c) => c !== shown).reverse(), ...(shown ? [shown] : [])];
+}
+
+/** How much darker a Card sits for its depth behind the front one, so Cards of one colour read apart (the Mac's `shade`). */
+export const shade = (depth) => (depth <= 0 ? 0 : Math.min(0.12 + 0.08 * (depth - 1), 0.32));

@@ -323,8 +323,7 @@ class WatchRelay(
     val model = signedIn() ?: return WatchReply.SignedOut
     return try {
       val read = model.watchAsksRead(since) ?: return WatchReply.SignedOut
-      // The switch for chatting with a taf, as tafs cloud says it (row 13), so the watch says so before recording.
-      WatchReply.AskList(read.asks.map(::lineOf), tafChat = read.tafChat)
+      WatchReply.AskList(read.asks.map(::lineOf))
     } catch (e: kotlinx.coroutines.CancellationException) {
       throw e
     } catch (e: bot.tafs.app.kiff.CloudError) {
@@ -451,13 +450,10 @@ class WatchRelay(
      * ask was taken, is "may have arrived", so the watch retries with the same id; anything else, tafs cloud's own words.
      */
     /**
-     * tafs cloud's refusal of a message to a taf: its switch off (`watch_taf_chat_off`, [WatchReply.TafChatOff]); the taf not
-     * the person's to use (`no_taf`), Coach named as a taf (`coach_taf`), or the watch's own switch off: Open on phone. Never a
+     * tafs cloud's refusal of a message to a taf: the taf not the person's to use (`no_taf`), Coach named as a taf (`coach_taf`), or the watch's own switch off: Open on phone. Never a
      * fallback to Coach. The rest is as for an ask ([refusedAsk]): a view-only phone, the AI consent, a 5xx.
      */
     fun refusedTafMessage(e: bot.tafs.app.kiff.CloudError): WatchReply = when {
-      // The account's switch off (row 13): its own reply, so the watch keeps the words and says so before the next recording.
-      e.code == "watch_taf_chat_off" -> WatchReply.TafChatOff
       e.status == 404 || e.code == "coach_taf" -> WatchReply.Failed(Words.Watch.openOnPhone)
       else -> refusedAsk(e)
     }

@@ -17,13 +17,19 @@ data class DeleteChatWords(val menu: String, val title: String, val body: String
     const val FAILED = "It wasn't deleted. Check your connection and try again."
     const val BUSY = "This conversation is still working or waiting for you. Stop it or answer it first, then delete it."
 
-    /** tafs cloud's words where it sent them, each blank or missing one taken by its stand-in. */
-    fun of(sent: TafsCloud.DeleteWords?): DeleteChatWords = DeleteChatWords(
-      menu = sent?.menu?.ifBlank { null } ?: MENU,
-      title = sent?.title?.ifBlank { null } ?: TITLE,
-      body = sent?.body?.ifBlank { null } ?: BODY,
-      button = sent?.button?.ifBlank { null } ?: BUTTON,
-      failed = sent?.failed?.ifBlank { null } ?: FAILED,
-    )
+    /**
+     * tafs cloud's words where it sent them, each missing one, or one that shows nothing once drawn (blank, or only characters that
+     * draw nothing: table B, B2g/B2h), taken by its stand-in, so Delete is never a blank button.
+     */
+    fun of(sent: TafsCloud.DeleteWords?): DeleteChatWords {
+      fun said(s: String?) = s?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)
+      return DeleteChatWords(
+        menu = said(sent?.menu) ?: MENU,
+        title = said(sent?.title) ?: TITLE,
+        body = said(sent?.body) ?: BODY,
+        button = said(sent?.button) ?: BUTTON,
+        failed = said(sent?.failed) ?: FAILED,
+      )
+    }
   }
 }

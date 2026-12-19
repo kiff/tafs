@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
     <string name="export_device_not_saved">Bu %1$s faýllary saklap bilmedi.</string>
     <string name="export_download_about">Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
+    <string name="export_download_account_elsewhere">Ähli hasabyňyzyň göçürip alynmagy telefonyňyzdaky, planşetiňizdäki ýa-da kompýuteriňizdäki tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz.</string>
     <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady.</string>
     <string name="export_download_gone">Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al.</string>
     <string name="export_download_kept">Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.</string>
@@ -2836,6 +2837,7 @@
     <string name="settings_devices_pair_used">Ol kod eýýäm ulanyldy. Kompýuteriňizde täzesini görkeziň.</string>
     <string name="settings_devices_pair_yes">Hawa, goşalaň</string>
     <string name="settings_devices_passkey_add">Bu telefonda passkey goşuň</string>
+    <string name="settings_devices_passkey_add_on_phone">Passkey goşmak üçin telefonyňyzy ulanyň: Hasap › Enjamlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonyň passkey-i goşuldy.</string>
     <string name="settings_devices_passkey_admins_only">Diňe hasabyň eýeleri we adminleri passkey goşup biler.</string>
     <string name="settings_devices_passkey_needs_approver">Passkey goşmak üçin tassyklap biljek enjamy ulanyň.</string>
@@ -3417,6 +3419,9 @@
     <string name="voice_call_no_plan">Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.</string>
     <string name="voice_call_note_label">Sesiň belligi · taf-yňyza iberilmeýär</string>
     <string name="voice_call_only_output">Häzirlikçe diňe %1$s bar. Olary şu ýerde saýlamak üçin nauşnik ýa-da AirPods birikdiriň.</string>
+    <string name="voice_call_only_output_headphones">Häzirlikçe diňe %1$s bar. Olary şu ýerde saýlamak üçin nauşnik birikdiriň.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Dinamik</string>
     <string name="voice_call_speaking">Gürleýär…</string>
     <string name="voice_call_still_there">Entek şu ýerdemi?</string>
     <string name="voice_call_tap_to_go_on">Dowam etmek üçin basyň</string>

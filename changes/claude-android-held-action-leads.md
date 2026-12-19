@@ -1,0 +1,1 @@
+- Android: a held call's card lets the action lead. With no amount, what the call does is drawn large, and KIFF's reason sits in its own amber band right above the answers, on a purchase too.

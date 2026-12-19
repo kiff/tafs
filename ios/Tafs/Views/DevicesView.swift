@@ -126,12 +126,26 @@ struct DevicesView: View {
                 if let passkeyNote {
                     Text(passkeyNote).scaledFont(13).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
+            } else if !Self.mayAddPasskey(role: model.me?.role) {
+                // Someone who may not add a passkey anywhere (not an owner or admin) is told that, as on the phone, never
+                // to use a phone that would refuse them too.
+                Text(Words.Settings.Devices.passkeyAdminsOnly).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+            } else if let elsewhere = Self.addElsewhere(kind: ThisDevice.kind) {
+                // An iPad adds no passkey itself (yet): the heading isn't left with nothing under it, it says where one is added.
+                Text(elsewhere).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("devices.passkey.on-phone")
             }
         } header: {
             Text(Words.Settings.Devices.passkeysTitle)
         } footer: {
             if ThisDevice.isPhone { Text(Words.Settings.Devices.passkeyNote) }
         }
+    }
+
+    /// Where a device that adds no passkey itself says to add one: an iPad, on the phone. Nil elsewhere (a phone adds its own;
+    /// a computer's passkey comes with its pairing).
+    static func addElsewhere(kind: String) -> String? {
+        kind == "iPad" ? Words.Settings.Devices.passkeyAddOnPhone : nil
     }
 
     private func addPasskey() {
@@ -150,6 +164,9 @@ struct DevicesView: View {
     static func passkeyName(_ passkey: KIFFClient.Passkey) -> String {
         passkey.name ?? Words.Settings.Devices.unnamed
     }
+
+    /// Whether this person's role may add a passkey at all (owners and admins), on any device.
+    static func mayAddPasskey(role: String?) -> Bool { ["owner", "admin"].contains(role ?? "") }
 
     /// Why this person can't add one: only owners and admins may; else this session doesn't approve.
     static func cantAdd(role: String?) -> String? {

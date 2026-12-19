@@ -1004,6 +1004,7 @@
     "usage.solo",
     "version.trial.chat_name",
     "voice.call.audio",
+    "voice.call.output_speaker",
     "watch.menu"
   ],
   "vi": [
