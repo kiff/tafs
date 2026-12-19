@@ -9486,6 +9486,16 @@ final class AppModel: ObservableObject {
         return KIFFClient.KindPicks(kinds: picks.mapValues(\.rawValue), kindsSaid: said)
     }
 
+    /// Whether the draft read now (`drawn`) no longer serves every pick kept for this version: then the picks and their
+    /// preview are dropped, so the owner picks again over what's served, and the confirm signs nothing meanwhile.
+    func dropsUnservedPicks(_ id: String, version: String, drawn: KIFFClient.AgentDraft?) -> Bool {
+        let key = Self.kindPicksKey(id, version: version)
+        guard let stored = kindPicks[key], Self.servedPicks(stored, in: drawn) != stored else { return false }
+        kindPicks[key] = nil
+        kindPreviews[key] = nil
+        return true
+    }
+
     /// The picks KIFF offers for their grants in `draft` (`kind_choices`); none without the draft.
     nonisolated static func servedPicks(_ picks: [String: ToolKind], in draft: KIFFClient.AgentDraft?) -> [String: ToolKind] {
         var served: [String: [String]] = [:]
@@ -11677,6 +11687,13 @@ final class AppModel: ObservableObject {
             cardNotes[component.id] = Words.Connect.readingRequest
             return
         }
+        // A pick the draft read now no longer serves: nothing is asked or signed (neither the picks left nor the plain draft,
+        // as neither was the preview shown). The picks and their preview go, and the card says it changed, as Android's and the
+        // Mac's.
+        if let id = component.draft, let version = shownDraft, dropsUnservedPicks(id, version: version, drawn: setupDrafts[id]) {
+            cardNotes[component.id] = Words.Version.outOfDateCard
+            return
+        }
         if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {
             cardNotes[component.id] = Words.Connect.readingRequest
             return
@@ -11888,6 +11905,16 @@ final class AppModel: ObservableObject {
         guard let grantID = component.grant, let draftID = component.draft, let shown, let shownDraft, let s = setupTaf,
               planqueReady, sessionHasKey, let tenant = kiffTenant, connecting == nil else { return .notOffered }
         if approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return .failed }
+        // The Card's picks go in the confirm this Face ID signs with the key, so they're held to what `approveAsked` holds:
+        // none waiting for KIFF's lines, and every one still served by the draft read now. Else nothing is asked or signed.
+        if kindsWaiting(draftID, version: shownDraft) {
+            cardNotes[component.id] = Words.Connect.readingRequest
+            return .failed
+        }
+        if dropsUnservedPicks(draftID, version: shownDraft, drawn: setupDrafts[draftID]) {
+            cardNotes[component.id] = Words.Version.outOfDateCard
+            return .failed
+        }
         cardNotes[component.id] = nil
         lastError = nil
         connecting = grantID
