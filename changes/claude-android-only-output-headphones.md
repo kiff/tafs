@@ -1,0 +1,2 @@
+- **Android: on a tablet with the list folded away, its handle can be tapped again.** It sat in the status bar's band, where the status bar takes the touch; it now sits just below it.
+- **Android: the call screen's one-output line says headphones, not AirPods.**

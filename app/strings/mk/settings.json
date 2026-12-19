@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Тој код е веќе искористен. Прикажи нов на твојот компјутер.",
   "settings.devices.pair_yes": "Да, спари го",
   "settings.devices.passkey_add": "Додај клуч за пристап на овој телефон",
+  "settings.devices.passkey_add_on_phone": "За да додадеш клуч за пристап, користи го твојот телефон: Сметка › Уреди.",
   "settings.devices.passkey_added": "Клучот за пристап на овој телефон е додаден.",
   "settings.devices.passkey_admins_only": "Само сопствениците и администраторите на сметката можат да додадат клуч за пристап.",
   "settings.devices.passkey_needs_approver": "За да додадеш клуч за пристап, користи уред што може да одобрува.",

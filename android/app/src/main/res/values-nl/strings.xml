@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Die code is al gebruikt. Toon een nieuwe op je computer.</string>
     <string name="settings_devices_pair_yes">Ja, koppelen</string>
     <string name="settings_devices_passkey_add">Passkey op deze telefoon toevoegen</string>
+    <string name="settings_devices_passkey_add_on_phone">Gebruik je telefoon om een passkey toe te voegen: Account › Apparaten.</string>
     <string name="settings_devices_passkey_added">De passkey van deze telefoon is toegevoegd.</string>
     <string name="settings_devices_passkey_admins_only">Alleen eigenaars en beheerders van het account kunnen een passkey toevoegen.</string>
     <string name="settings_devices_passkey_needs_approver">Gebruik een apparaat dat kan goedkeuren om een passkey toe te voegen.</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">Spraakgesprekken horen bij een abonnement. Kies er een om met je tafs te praten.</string>
     <string name="voice_call_note_label">Notitie van de stem · niet naar je taf gestuurd</string>
     <string name="voice_call_only_output">%1$s is voorlopig de enige optie. Verbind een koptelefoon of AirPods om die hier te kiezen.</string>
+    <string name="voice_call_only_output_headphones">%1$s is voorlopig de enige optie. Verbind een koptelefoon om die hier te kiezen.</string>
+    <string name="voice_call_output_phone">Telefoon</string>
+    <string name="voice_call_output_speaker">Luidspreker</string>
     <string name="voice_call_speaking">Spreekt…</string>
     <string name="voice_call_still_there">Ben je er nog?</string>
     <string name="voice_call_tap_to_go_on">Tik om door te gaan</string>

@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Ezt a kódot már felhasználták. Jeleníts meg egy újat a számítógépeden.</string>
     <string name="settings_devices_pair_yes">Igen, párosítás</string>
     <string name="settings_devices_passkey_add">Jelkulcs hozzáadása ezen a telefonon</string>
+    <string name="settings_devices_passkey_add_on_phone">Jelkulcs hozzáadásához használd a telefonodat: Fiók › Eszközök.</string>
     <string name="settings_devices_passkey_added">Ennek a telefonnak a jelkulcsa hozzáadva.</string>
     <string name="settings_devices_passkey_admins_only">Jelkulcsot csak a fiók tulajdonosai és adminjai adhatnak hozzá.</string>
     <string name="settings_devices_passkey_needs_approver">Jelkulcs hozzáadásához használj jóváhagyásra képes eszközt.</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">A hanghívás egy csomaggal jár. Válassz egyet, hogy beszélhess a tafjaiddal.</string>
     <string name="voice_call_note_label">A hang jegyzete · nem megy el a tafodnak</string>
     <string name="voice_call_only_output">Egyelőre csak ez érhető el: %1$s. Csatlakoztass fejhallgatót vagy AirPodst, hogy itt kiválaszthasd.</string>
+    <string name="voice_call_only_output_headphones">Egyelőre csak ez érhető el: %1$s. Csatlakoztass fejhallgatót, hogy itt kiválaszthasd.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Hangszóró</string>
     <string name="voice_call_speaking">Beszél…</string>
     <string name="voice_call_still_there">Ott vagy még?</string>
     <string name="voice_call_tap_to_go_on">Koppints a folytatáshoz</string>

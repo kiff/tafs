@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Այդ կոդն արդեն օգտագործվել է։ Ցույց տվեք նորը ձեր համակարգչում։",
   "settings.devices.pair_yes": "Այո, զուգակցեք",
   "settings.devices.passkey_add": "Ավելացրեք մուտքի բանալի այս հեռախոսում",
+  "settings.devices.passkey_add_on_phone": "Մուտքի բանալի ավելացնելու համար օգտագործեք ձեր հեռախոսը․ Հաշիվ › Սարքեր։",
   "settings.devices.passkey_added": "Այս հեռախոսի մուտքի բանալին ավելացվեց։",
   "settings.devices.passkey_admins_only": "Մուտքի բանալի կարող են ավելացնել միայն հաշվի սեփականատերերն ու ադմինիստրատորները։",
   "settings.devices.passkey_needs_approver": "Մուտքի բանալի ավելացնելու համար օգտագործեք սարք, որը կարող է հաստատել։",

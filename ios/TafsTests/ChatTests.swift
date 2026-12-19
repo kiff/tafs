@@ -1522,6 +1522,17 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(LoopCardView.answeredLine("  \n"), Words.Coach.answered)
     }
 
+    func testALoopOptionWhoseLabelDrawsNothingIsNotDrawn() async throws {
+        let (model, id) = await kiffModel()
+        let loop = #"{"at":"2026-10-14T09:02:00Z","session":"sesn_9","run":"r1","component":{"type":"confirm","id":"tafs-loop-1","loop":{"tool":"list_invoices","pages":5},"title":"Still reading","text":"It has read 5 pages of the same list.","options":[{"value":"tafs_loop_continue","label":"\u200b"},{"value":"tafs_loop_summarise","label":"Stop here"}]}}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, """
+        {"messages":[{"at":"2026-10-14T09:01:00Z","from":"owner","kind":"message","text":"List my invoices","session":"sesn_9"}],
+         "components":[\(loop)]}
+        """)
+        await model.loadChat(id)
+        XCTAssertEqual(model.chatState(id).loopCards.first?.options.map(\.label), ["Stop here"], "a label that draws nothing: that option isn't drawn")
+    }
+
     func testALoopCardIsDrawnInTheTafsChatAndItsAnswerGoesToTheTafsRoute() async throws {
         let (model, id) = await kiffModel()
         let loop = #"{"at":"2026-10-14T09:02:00Z","session":"sesn_9","run":"r1","component":{"type":"confirm","id":"tafs-loop-1","loop":{"tool":"list_invoices","pages":5},"title":"Still reading","text":"It has read 5 pages of the same list.","options":[{"value":"tafs_loop_continue","label":"Read on"},{"value":"tafs_loop_summarise","label":"Stop here"}]}}"#
@@ -1864,7 +1875,7 @@ final class ChatTests: XCTestCase {
     /// the run that goes on is followed again. A second tap, or a value the card doesn't offer, sends nothing.
     func testATafsQuestionIsKeptFromTheThreadAndAChoiceGoesWithItsOwnChat() async throws {
         let (model, id) = await kiffModel()
-        let question = #"{"at":"2026-10-14T09:02:00Z","session":"s_q","component":{"type":"ask_owner","id":"q1","text":"Which shop should I search?","options":[{"value":"decathlon","label":"Decathlon"},{"value":"fnac","label":"Fnac"},{"label":"No value"}]}}"#
+        let question = #"{"at":"2026-10-14T09:02:00Z","session":"s_q","component":{"type":"ask_owner","id":"q1","text":"Which shop should I search?","options":[{"value":"decathlon","label":"Decathlon"},{"value":"fnac","label":"Fnac"},{"label":"No value"},{"value":"amazon","label":"\u200b"}]}}"#
         let words = #"{"at":"2026-10-14T09:03:00Z","session":"s_q","component":{"type":"ask_owner","id":"q2","text":"Anything to add?"}}"#
         StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, """
         {"messages":[{"at":"2026-10-14T09:01:00Z","from":"owner","kind":"message","text":"Find a USB-C cable","session":"s1"}],
@@ -1875,7 +1886,7 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(questions.map(\.id), ["q1", "q2"], "the thread keeps the taf's questions")
         let card = try XCTUnwrap(questions.first)
         XCTAssertEqual(card.text, "Which shop should I search?")
-        XCTAssertEqual(card.options.map(\.label), ["Decathlon", "Fnac"], "an option with no value is left out")
+        XCTAssertEqual(card.options.map(\.label), ["Decathlon", "Fnac"], "an option with no value, or a label that draws nothing, is left out")
         XCTAssertEqual(card.session, "s_q")
         XCTAssertNil(card.answered)
         XCTAssertEqual(questions[1].options, [], "a question answered in words has no choices")

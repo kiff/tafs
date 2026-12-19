@@ -3002,6 +3002,7 @@
     <string name="settings_devices_pair_used">Ten kód už byl použit. Zobrazte na počítači nový.</string>
     <string name="settings_devices_pair_yes">Ano, spárovat</string>
     <string name="settings_devices_passkey_add">Přidat přístupový klíč v tomto telefonu</string>
+    <string name="settings_devices_passkey_add_on_phone">Chcete-li přidat přístupový klíč, použijte telefon: Účet › Zařízení.</string>
     <string name="settings_devices_passkey_added">Přístupový klíč tohoto telefonu je přidaný.</string>
     <string name="settings_devices_passkey_admins_only">Přístupový klíč mohou přidat jen vlastníci a správci účtu.</string>
     <string name="settings_devices_passkey_needs_approver">Chcete-li přidat přístupový klíč, použijte zařízení, které může schvalovat.</string>
@@ -3607,6 +3608,9 @@
     <string name="voice_call_no_plan">Hlasové hovory jsou součástí tarifu. Vyberte si ho a mluvte se svými tafy.</string>
     <string name="voice_call_note_label">Poznámka hlasu · neodesílá se vašemu tafu</string>
     <string name="voice_call_only_output">Zatím je k dispozici jen %1$s. Připojte sluchátka nebo AirPods a vyberte je zde.</string>
+    <string name="voice_call_only_output_headphones">Zatím je k dispozici jen %1$s. Připojte sluchátka a vyberte je zde.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Reproduktor</string>
     <string name="voice_call_speaking">Mluví…</string>
     <string name="voice_call_still_there">Jste tam?</string>
     <string name="voice_call_tap_to_go_on">Klepnutím pokračujte</string>

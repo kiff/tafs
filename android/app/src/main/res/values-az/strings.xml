@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Bu koddan artıq istifadə olunub. Kompüterinizdə yenisini göstərin.</string>
     <string name="settings_devices_pair_yes">Bəli, cütləşdirin</string>
     <string name="settings_devices_passkey_add">Bu telefonda giriş açarı əlavə edin</string>
+    <string name="settings_devices_passkey_add_on_phone">Giriş açarı əlavə etmək üçün telefonunuzdan istifadə edin: Hesab › Cihazlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonun giriş açarı əlavə edildi.</string>
     <string name="settings_devices_passkey_admins_only">Giriş açarını yalnız hesabın sahibləri və administratorları əlavə edə bilər.</string>
     <string name="settings_devices_passkey_needs_approver">Giriş açarı əlavə etmək üçün təsdiq edə bilən cihazdan istifadə edin.</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">Səsli zənglər planla gəlir. taf-larınızla danışmaq üçün plan seçin.</string>
     <string name="voice_call_note_label">Səsin qeydi · taf-ınıza göndərilmir</string>
     <string name="voice_call_only_output">Hələlik yalnız %1$s var. Onları burada seçmək üçün qulaqlıq və ya AirPods qoşun.</string>
+    <string name="voice_call_only_output_headphones">Hələlik yalnız %1$s var. Onları burada seçmək üçün qulaqlıq qoşun.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Dinamik</string>
     <string name="voice_call_speaking">Danışır…</string>
     <string name="voice_call_still_there">Hələ oradasınız?</string>
     <string name="voice_call_tap_to_go_on">Davam etmək üçün toxunun</string>

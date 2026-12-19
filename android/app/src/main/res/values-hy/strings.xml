@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Այդ կոդն արդեն օգտագործվել է։ Ցույց տվեք նորը ձեր համակարգչում։</string>
     <string name="settings_devices_pair_yes">Այո, զուգակցեք</string>
     <string name="settings_devices_passkey_add">Ավելացրեք մուտքի բանալի այս հեռախոսում</string>
+    <string name="settings_devices_passkey_add_on_phone">Մուտքի բանալի ավելացնելու համար օգտագործեք ձեր հեռախոսը․ Հաշիվ › Սարքեր։</string>
     <string name="settings_devices_passkey_added">Այս հեռախոսի մուտքի բանալին ավելացվեց։</string>
     <string name="settings_devices_passkey_admins_only">Մուտքի բանալի կարող են ավելացնել միայն հաշվի սեփականատերերն ու ադմինիստրատորները։</string>
     <string name="settings_devices_passkey_needs_approver">Մուտքի բանալի ավելացնելու համար օգտագործեք սարք, որը կարող է հաստատել։</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։</string>
     <string name="voice_call_note_label">Ձայնի նշումը · չի ուղարկվում ձեր taf-ին</string>
     <string name="voice_call_only_output">Առայժմ միայն %1$s-ն է։ Միացրեք ականջակալներ կամ AirPods՝ դրանք այստեղ ընտրելու համար։</string>
+    <string name="voice_call_only_output_headphones">Առայժմ միայն %1$s-ն է։ Միացրեք ականջակալներ՝ դրանք այստեղ ընտրելու համար։</string>
+    <string name="voice_call_output_phone">Հեռախոս</string>
+    <string name="voice_call_output_speaker">Բարձրախոս</string>
     <string name="voice_call_speaking">Խոսում է…</string>
     <string name="voice_call_still_there">Դեռ այստե՞ղ եք</string>
     <string name="voice_call_tap_to_go_on">Հպեք՝ շարունակելու համար</string>

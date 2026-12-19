@@ -484,6 +484,36 @@
       }
     },
     {
+      "id": "B2i",
+      "says": "Words of only the other characters that draw nothing, as tafs cloud's own check counts them, are no words too: U+034F, U+0600 to U+0605, U+061C, U+06DD, U+070F, U+0890, U+0891, U+08E2, the Hangul fillers U+115F, U+1160, U+3164 and U+FFA0, U+17B4, U+17B5, U+180B to U+180D, U+180F, the blank braille cell U+2800, the variation selectors U+FE00 to U+FE0F, U+FFF9 to U+FFFB, U+110BD, U+110CD, U+13430 to U+1343F, U+1BCA0 to U+1BCA3 and U+1D173 to U+1D17A, alone or with spaces: the outcome's words, and Refuse only. They count only for whether words show: inside real words they're drawn as sent (B1h), so an emoji keeps its variation selector",
+      "hold": {
+        "id": "ce_b2i",
+        "subject": "setup-acme",
+        "entity_id": "call_b2i",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "\u034f \u0600 \u0605 \u061c \u06dd \u070f \u0890 \u0891 \u08e2 \u115f\u1160\u17b4\u17b5\u180b\u180d\u180f\u2800\u3164\ufe00\ufe0f\uffa0\ufff9\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30\ud80d\udc3f\ud82f\udca0\ud82f\udca3\ud834\udd73\ud834\udd7a"
+      },
+      "expect": {
+        "outcome": "limit_reached",
+        "approve_once": false
+      }
+    },
+    {
       "id": "B3a",
       "says": "can't be approved once: the first breach that isn't one action's decides",
       "hold": {

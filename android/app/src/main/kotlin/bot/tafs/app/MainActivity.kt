@@ -1301,7 +1301,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             phoneLines = phoneLines,
             onOpenRoute = { model.open(it) },
             reconnects = reconnects,
-            onSignInAgain = if (state.mode == Mode.kiff) ({ item -> model.signInAgainOnConnectApps(item.entry, item.taf?.id) }) else null,
+            onSignInAgain = if (state.mode == Mode.kiff) ({ item -> model.signInAgainOnConnectApps(item.entry, item.taf?.id, item.grant) }) else null,
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
             asks = asks,
@@ -1645,7 +1645,8 @@ private fun FoldHandle(folded: Boolean, onToggle: () -> Unit) {
         if (folded) bot.tafs.app.design.Directions.forward(rtl) else bot.tafs.app.design.Directions.back(rtl)
       },
       style = scaled(18, androidx.compose.ui.text.font.FontWeight.SemiBold, Theme.dim),
-      modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(24.dp, 44.dp)
+      // Below the status bar: drawn edge to edge, a control in its band can't be tapped (the status bar takes the touch).
+      modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp).size(24.dp, 44.dp)
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Theme.panel)
         .tapping(onClickLabel = if (folded) Words.Common.showTheList else Words.Common.hideTheList, onClick = onToggle)
         .semantics { role = androidx.compose.ui.semantics.Role.Button; contentDescription = if (folded) Words.Common.showTheList else Words.Common.hideTheList }

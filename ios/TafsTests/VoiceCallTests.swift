@@ -92,6 +92,10 @@ final class VoiceCallTests: XCTestCase {
         var changed = read
         changed.words.body += " "
         XCTAssertFalse(changed.drawable, "words that aren't the hashed ones are never drawn")
+        var unseen = read
+        unseen.words.title = "\u{200B}"
+        unseen.words.sha256 = unseen.words.drawnSHA256
+        XCTAssertFalse(unseen.drawable, "a title that draws nothing, even hashed: no Allow")
         var older = read
         older.words.version = "2026-01-01"
         XCTAssertFalse(older.drawable, "words for another version than the one in force are never drawn")

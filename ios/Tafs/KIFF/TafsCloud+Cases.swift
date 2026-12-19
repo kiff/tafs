@@ -59,7 +59,8 @@ extension TafsCloud {
         /// The buttons this case draws, in tafs cloud's order: only ones this build can take, each with a label; a signed one
         /// only with tafs cloud's prompt words (nothing is signed under the app's own); Edit only beside Send (as Android).
         var drawnActions: [Action] {
-            let blank = { (s: String?) in (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            // Blank includes words that draw nothing (`KIFFMapping.showsNothing`): nothing is signed under a prompt that shows none.
+            let blank = { (s: String?) in KIFFMapping.showsNothing(s ?? "") }
             let shown = actions.filter { TafsCloud.caseActionsKnown.contains($0.id) && !blank($0.label) && (!$0.isSigned || !blank($0.prompt)) }
             return shown.filter { $0.id != "edit" || shown.contains { $0.id == "send" } }
         }

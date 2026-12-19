@@ -81,7 +81,7 @@ struct StartsWhenView: View {
                     }
                 }
             }
-            if let next = cloud?.nextRun, cloud?.paused != true {
+            if let next = cloud?.nextRun, cloud?.paused != true, model.taf(tafID)?.showsNextRun != false {
                 Text((cloud?.nextRunWords ?? Words.Taf.nextRunAt(time: next.zonedShortTime)) + " · " + (model.kiffAccount?.timeZone ?? "UTC"))
                     .scaledFont(13).foregroundColor(Theme.dim)
             }

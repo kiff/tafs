@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Seda koodi on juba kasutatud. Näita arvutis uut.</string>
     <string name="settings_devices_pair_yes">Jah, seo</string>
     <string name="settings_devices_passkey_add">Lisa selles telefonis pääsuvõti</string>
+    <string name="settings_devices_passkey_add_on_phone">Pääsuvõtme lisamiseks kasuta telefoni: Konto › Seadmed.</string>
     <string name="settings_devices_passkey_added">Selle telefoni pääsuvõti on lisatud.</string>
     <string name="settings_devices_passkey_admins_only">Pääsuvõtit saavad lisada ainult konto omanikud ja administraatorid.</string>
     <string name="settings_devices_passkey_needs_approver">Pääsuvõtme lisamiseks kasuta seadet, mis saab kinnitada.</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">Häälkõned kuuluvad paketti. Vali pakett, et oma tafidega rääkida.</string>
     <string name="voice_call_note_label">Hääle märkus · su tafile seda ei saadeta</string>
     <string name="voice_call_only_output">%1$s on praegu ainus valik. Ühenda kõrvaklapid või AirPods, et need siin valida.</string>
+    <string name="voice_call_only_output_headphones">%1$s on praegu ainus valik. Ühenda kõrvaklapid, et need siin valida.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Kõlar</string>
     <string name="voice_call_speaking">Räägib…</string>
     <string name="voice_call_still_there">Kas oled veel seal?</string>
     <string name="voice_call_tap_to_go_on">Puuduta, et jätkata</string>

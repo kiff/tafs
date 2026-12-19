@@ -5602,6 +5602,8 @@ enum Words {
             static var pairYes: String { Words.line("settings.devices.pair_yes") }
             /// Add a passkey on this phone
             static var passkeyAdd: String { Words.line("settings.devices.passkey_add") }
+            /// To add a passkey, use your phone: Account › Devices.
+            static var passkeyAddOnPhone: String { Words.line("settings.devices.passkey_add_on_phone") }
             /// This phone's passkey is added.
             static var passkeyAdded: String { Words.line("settings.devices.passkey_added") }
             /// Only the account's owners and admins can add a passkey.
@@ -6772,6 +6774,12 @@ enum Words {
             static var noteLabel: String { Words.line("voice.call.note_label") }
             /// {output} is the only one for now. Connect headphones or AirPods to choose them here.
             static func onlyOutput(output: String) -> String { Words.line("voice.call.only_output", output) }
+            /// {output} is the only one for now. Connect headphones to choose them here.
+            static func onlyOutputHeadphones(output: String) -> String { Words.line("voice.call.only_output_headphones", output) }
+            /// Phone
+            static var outputPhone: String { Words.line("voice.call.output_phone") }
+            /// Speaker
+            static var outputSpeaker: String { Words.line("voice.call.output_speaker") }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
             /// Still there?

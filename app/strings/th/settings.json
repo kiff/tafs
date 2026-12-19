@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "รหัสนั้นถูกใช้ไปแล้ว แสดงรหัสใหม่บนคอมพิวเตอร์ของคุณ",
   "settings.devices.pair_yes": "ใช่ จับคู่",
   "settings.devices.passkey_add": "เพิ่มพาสคีย์บนโทรศัพท์เครื่องนี้",
+  "settings.devices.passkey_add_on_phone": "หากต้องการเพิ่มพาสคีย์ ให้ใช้โทรศัพท์ของคุณ: บัญชี › อุปกรณ์",
   "settings.devices.passkey_added": "เพิ่มพาสคีย์ของโทรศัพท์เครื่องนี้แล้ว",
   "settings.devices.passkey_admins_only": "เฉพาะเจ้าของและผู้ดูแลระบบของบัญชีเท่านั้นที่เพิ่มพาสคีย์ได้",
   "settings.devices.passkey_needs_approver": "หากต้องการเพิ่มพาสคีย์ ให้ใช้อุปกรณ์ที่อนุมัติได้",

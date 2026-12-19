@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "כבר השתמשו בקוד הזה. יש להציג חדש במחשב.",
   "settings.devices.pair_yes": "כן, לצמד",
   "settings.devices.passkey_add": "הוספת מפתח גישה בטלפון הזה",
+  "settings.devices.passkey_add_on_phone": "כדי להוסיף מפתח גישה, יש להשתמש בטלפון: חשבון › התקנים.",
   "settings.devices.passkey_added": "מפתח הגישה של הטלפון הזה נוסף.",
   "settings.devices.passkey_admins_only": "רק הבעלים והמנהלים של החשבון יכולים להוסיף מפתח גישה.",
   "settings.devices.passkey_needs_approver": "כדי להוסיף מפתח גישה, יש להשתמש בהתקן שיכול לאשר.",

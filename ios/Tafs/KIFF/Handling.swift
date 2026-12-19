@@ -95,7 +95,8 @@ extension TafsCloud {
         }
 
         /// A served word as drawn: direction, zero-width and invisible characters dropped (as tafs cloud drops them from
-        /// names), each control character a space; nil when nothing is left.
+        /// names), each control character a space; nil when nothing is left, or only B2i's characters and spaces
+        /// (`KIFFMapping.drawsNothingAlone`), which are kept as sent inside real words.
         static func shown(_ text: String?) -> String? {
             guard let text else { return nil }
             var kept = String.UnicodeScalarView()
@@ -104,7 +105,7 @@ extension TafsCloud {
                 kept.append(FileText.isControl(s) ? " " : s)
             }
             let clean = String(kept).trimmingCharacters(in: .whitespacesAndNewlines)
-            return clean.isEmpty ? nil : clean
+            return clean.unicodeScalars.allSatisfy({ KIFFMapping.drawsNothingAlone($0) || $0.properties.isWhitespace }) ? nil : clean
         }
 
         /// Zero-width and invisible characters, deprecated format characters and tags: U+00AD, U+180E, U+200B–U+200D,

@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Ol kod eýýäm ulanyldy. Kompýuteriňizde täzesini görkeziň.",
   "settings.devices.pair_yes": "Hawa, goşalaň",
   "settings.devices.passkey_add": "Bu telefonda passkey goşuň",
+  "settings.devices.passkey_add_on_phone": "Passkey goşmak üçin telefonyňyzy ulanyň: Hasap › Enjamlar.",
   "settings.devices.passkey_added": "Bu telefonyň passkey-i goşuldy.",
   "settings.devices.passkey_admins_only": "Diňe hasabyň eýeleri we adminleri passkey goşup biler.",
   "settings.devices.passkey_needs_approver": "Passkey goşmak üçin tassyklap biljek enjamy ulanyň.",

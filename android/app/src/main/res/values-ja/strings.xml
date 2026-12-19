@@ -2753,6 +2753,7 @@
     <string name="settings_devices_pair_used">そのコードはすでに使用されています。コンピュータに新しいコードを表示してください。</string>
     <string name="settings_devices_pair_yes">はい、ペアリングします</string>
     <string name="settings_devices_passkey_add">このスマートフォンにパスキーを追加</string>
+    <string name="settings_devices_passkey_add_on_phone">パスキーを追加するには、スマートフォンを使ってください：アカウント › デバイス。</string>
     <string name="settings_devices_passkey_added">このスマートフォンのパスキーを追加しました。</string>
     <string name="settings_devices_passkey_admins_only">パスキーを追加できるのは、アカウントの所有者と管理者のみです。</string>
     <string name="settings_devices_passkey_needs_approver">パスキーを追加するには、承認できるデバイスを使ってください。</string>
@@ -3322,6 +3323,9 @@
     <string name="voice_call_no_plan">音声通話はプランに含まれます。tafsと話すにはプランを選択してください。</string>
     <string name="voice_call_note_label">音声が書いたメモ・tafには送信されません</string>
     <string name="voice_call_only_output">今は%1$sのみです。ヘッドフォンかAirPodsを接続すると、ここで選べます。</string>
+    <string name="voice_call_only_output_headphones">今は%1$sのみです。ヘッドフォンを接続すると、ここで選べます。</string>
+    <string name="voice_call_output_phone">スマートフォン</string>
+    <string name="voice_call_output_speaker">スピーカー</string>
     <string name="voice_call_speaking">話しています…</string>
     <string name="voice_call_still_there">まだいますか？</string>
     <string name="voice_call_tap_to_go_on">タップして続ける</string>

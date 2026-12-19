@@ -3168,6 +3168,7 @@
     <string name="settings_devices_pair_used">استُخدم ذلك الرمز بالفعل. اعرض رمزًا جديدًا على كمبيوترك.</string>
     <string name="settings_devices_pair_yes">نعم، أقرنه</string>
     <string name="settings_devices_passkey_add">إضافة مفتاح مرور على هذا الهاتف</string>
+    <string name="settings_devices_passkey_add_on_phone">لإضافة مفتاح مرور، استخدم هاتفك: الحساب › الأجهزة.</string>
     <string name="settings_devices_passkey_added">تمت إضافة مفتاح مرور هذا الهاتف.</string>
     <string name="settings_devices_passkey_admins_only">لا يضيف مفتاح مرور إلا مالكو الحساب ومسؤولوه.</string>
     <string name="settings_devices_passkey_needs_approver">لإضافة مفتاح مرور، استخدم جهازًا يستطيع الموافقة.</string>
@@ -3797,6 +3798,9 @@
     <string name="voice_call_no_plan">المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.</string>
     <string name="voice_call_note_label">ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك</string>
     <string name="voice_call_only_output">%1$s هو الخيار الوحيد حاليًا. وصِّل سماعات رأس أو AirPods لاختيارها هنا.</string>
+    <string name="voice_call_only_output_headphones">%1$s هو الخيار الوحيد حاليًا. وصِّل سماعات رأس لاختيارها هنا.</string>
+    <string name="voice_call_output_phone">الهاتف</string>
+    <string name="voice_call_output_speaker">مكبّر الصوت</string>
     <string name="voice_call_speaking">يتحدّث…</string>
     <string name="voice_call_still_there">هل ما زلت هنا؟</string>
     <string name="voice_call_tap_to_go_on">انقر للمتابعة</string>

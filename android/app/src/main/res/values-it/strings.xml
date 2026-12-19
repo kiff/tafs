@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Quel codice è già stato usato. Mostrane uno nuovo sul tuo computer.</string>
     <string name="settings_devices_pair_yes">Sì, associalo</string>
     <string name="settings_devices_passkey_add">Aggiungi una passkey su questo telefono</string>
+    <string name="settings_devices_passkey_add_on_phone">Per aggiungere una passkey, usa il tuo telefono: Account › Dispositivi.</string>
     <string name="settings_devices_passkey_added">La passkey di questo telefono è stata aggiunta.</string>
     <string name="settings_devices_passkey_admins_only">Solo i proprietari e gli amministratori dell\'account possono aggiungere una passkey.</string>
     <string name="settings_devices_passkey_needs_approver">Per aggiungere una passkey, usa un dispositivo che può approvare.</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">Le chiamate vocali sono incluse in un piano. Scegline uno per parlare con i tuoi tafs.</string>
     <string name="voice_call_note_label">Nota della voce · non inviata al tuo taf</string>
     <string name="voice_call_only_output">%1$s è l\'unica opzione per ora. Collega cuffie o AirPods per sceglierli qui.</string>
+    <string name="voice_call_only_output_headphones">%1$s è l\'unica opzione per ora. Collega delle cuffie per sceglierle qui.</string>
+    <string name="voice_call_output_phone">Telefono</string>
+    <string name="voice_call_output_speaker">Altoparlante</string>
     <string name="voice_call_speaking">Sta parlando…</string>
     <string name="voice_call_still_there">Ci sei ancora?</string>
     <string name="voice_call_tap_to_go_on">Tocca per continuare</string>

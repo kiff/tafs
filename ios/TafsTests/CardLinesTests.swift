@@ -36,7 +36,8 @@ final class CardLinesTests: XCTestCase {
     func testOneLineThatDoesntReadKeepsNoneAndTheDraftStillReads() throws {
         let good = #"{"group":"goes_ahead","category":"read","words":"Read product pages"}"#
         for bad in [#"{"group":"later","category":"read","words":"x"}"#, #"{"group":"asks_first","category":"","words":"y"}"#,
-                    #"{"group":"asks_first","category":"unclear"}"#, "42"] {
+                    #"{"group":"asks_first","category":"unclear"}"#, "42",
+                    #"{"group":"goes_ahead","category":"read","words":"\u200b"}"#, #"{"group":"goes_ahead","category":"\u2060","words":"x"}"#] {
             let d = try draft("[\(good),\(bad)]")
             XCTAssertEqual(d.mayDo?.isEmpty, true, bad)
             XCTAssertEqual(d.id, "d1", "the draft still reads")

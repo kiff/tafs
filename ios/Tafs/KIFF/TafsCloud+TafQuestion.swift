@@ -33,7 +33,7 @@ extension TafsCloud {
                     return
                 }
                 let options = (shown.component.options ?? []).compactMap { o -> Option? in
-                    guard let label = o.label?.trimmingCharacters(in: .whitespacesAndNewlines), !label.isEmpty,
+                    guard let label = o.label?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(label),
                           let value = o.value, !value.isEmpty else { return nil }
                     return Option(label: label, value: value)
                 }

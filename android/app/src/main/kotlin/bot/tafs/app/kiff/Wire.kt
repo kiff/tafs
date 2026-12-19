@@ -338,6 +338,8 @@ data class HomeReconnect(
   val taf: YourTurnTaf? = null,
   val vendor: String = "",
   val entry: String? = null,
+  /** The taf's own signed-out connection, when tafs cloud names it: the only one Sign in again opens a sheet for. */
+  val grant: String? = null,
   val words: HomeReconnectWords = HomeReconnectWords(),
 ) {
   /** Drawn only when it's whole: its id, its taf, and tafs cloud's title, line and button. */

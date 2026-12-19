@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">O kod zaten kullanıldı. Bilgisayarınızda yeni bir kod gösterin.</string>
     <string name="settings_devices_pair_yes">Evet, eşleştir</string>
     <string name="settings_devices_passkey_add">Bu telefona bir geçiş anahtarı ekle</string>
+    <string name="settings_devices_passkey_add_on_phone">Bir geçiş anahtarı eklemek için telefonunuzu kullanın: Hesap › Cihazlar.</string>
     <string name="settings_devices_passkey_added">Bu telefonun geçiş anahtarı eklendi.</string>
     <string name="settings_devices_passkey_admins_only">Geçiş anahtarını yalnızca hesabın sahipleri ve yöneticileri ekleyebilir.</string>
     <string name="settings_devices_passkey_needs_approver">Bir geçiş anahtarı eklemek için onay verebilen bir cihaz kullanın.</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">Sesli aramalar bir planla gelir. tafs\'larınızla konuşmak için bir plan seçin.</string>
     <string name="voice_call_note_label">Sesin notu · tafınıza gönderilmez</string>
     <string name="voice_call_only_output">Şimdilik yalnızca %1$s var. Burada seçmek için kulaklık veya AirPods bağlayın.</string>
+    <string name="voice_call_only_output_headphones">Şimdilik yalnızca %1$s var. Burada seçmek için kulaklık bağlayın.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Hoparlör</string>
     <string name="voice_call_speaking">Konuşuyor…</string>
     <string name="voice_call_still_there">Hâlâ orada mısınız?</string>
     <string name="voice_call_tap_to_go_on">Devam etmek için dokunun</string>

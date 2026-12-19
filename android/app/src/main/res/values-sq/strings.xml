@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Ai kod është përdorur tashmë. Shfaqni një të ri në kompjuterin tuaj.</string>
     <string name="settings_devices_pair_yes">Po, çiftojeni</string>
     <string name="settings_devices_passkey_add">Shtoni një çelës kalimi në këtë telefon</string>
+    <string name="settings_devices_passkey_add_on_phone">Për të shtuar një çelës kalimi, përdorni telefonin tuaj: Llogaria › Pajisjet.</string>
     <string name="settings_devices_passkey_added">Çelësi i kalimit i këtij telefoni u shtua.</string>
     <string name="settings_devices_passkey_admins_only">Vetëm pronarët dhe administratorët e llogarisë mund të shtojnë një çelës kalimi.</string>
     <string name="settings_devices_passkey_needs_approver">Për të shtuar një çelës kalimi, përdorni një pajisje që mund të miratojë.</string>
@@ -3417,6 +3418,9 @@
     <string name="voice_call_no_plan">Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.</string>
     <string name="voice_call_note_label">Shënimi i zërit · nuk i dërgohet taf-it tuaj</string>
     <string name="voice_call_only_output">Për momentin ka vetëm %1$s. Lidhni kufje ose AirPods për t\'i zgjedhur këtu.</string>
+    <string name="voice_call_only_output_headphones">Për momentin ka vetëm %1$s. Lidhni kufje për t\'i zgjedhur këtu.</string>
+    <string name="voice_call_output_phone">Telefoni</string>
+    <string name="voice_call_output_speaker">Altoparlanti</string>
     <string name="voice_call_speaking">Po flet…</string>
     <string name="voice_call_still_there">Jeni ende aty?</string>
     <string name="voice_call_tap_to_go_on">Prekni për të vazhduar</string>

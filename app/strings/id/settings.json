@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Kode itu sudah dipakai. Tampilkan yang baru di komputer Anda.",
   "settings.devices.pair_yes": "Ya, pasangkan",
   "settings.devices.passkey_add": "Tambahkan kunci sandi di ponsel ini",
+  "settings.devices.passkey_add_on_phone": "Untuk menambahkan kunci sandi, gunakan ponsel Anda: Akun › Perangkat.",
   "settings.devices.passkey_added": "Kunci sandi ponsel ini ditambahkan.",
   "settings.devices.passkey_admins_only": "Hanya pemilik dan admin akun yang dapat menambahkan kunci sandi.",
   "settings.devices.passkey_needs_approver": "Untuk menambahkan kunci sandi, gunakan perangkat yang dapat menyetujui.",

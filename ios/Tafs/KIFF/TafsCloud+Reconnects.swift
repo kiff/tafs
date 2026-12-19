@@ -10,6 +10,9 @@ struct Reconnect: Decodable, Equatable, Identifiable, Sendable {
     let vendor: String
     /// The Connect apps entry its sign-in starts from; nil when tafs cloud names none, and Connect apps opens instead.
     let entry: String?
+    /// This taf's own signed-out grant, when tafs cloud names it: Sign in again starts only that one, never another taf's
+    /// on the same app (`AppModel.startsReconnect`). Nil when none is named.
+    let grant: String?
     let words: Words
 
     struct Taf: Decodable, Equatable, Sendable {
@@ -30,7 +33,7 @@ struct Reconnect: Decodable, Equatable, Identifiable, Sendable {
         }
     }
 
-    enum CodingKeys: String, CodingKey { case kind, id, taf, vendor, entry, words }
+    enum CodingKeys: String, CodingKey { case kind, id, taf, vendor, entry, grant, words }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -43,6 +46,8 @@ struct Reconnect: Decodable, Equatable, Identifiable, Sendable {
         vendor = try Self.text(c, .vendor)
         let raw = (try? c.decodeIfPresent(String.self, forKey: .entry)) ?? nil
         entry = raw.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+        let named = (try? c.decodeIfPresent(String.self, forKey: .grant)) ?? nil
+        grant = named.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
         words = try c.decode(Words.self, forKey: .words)
     }
 
