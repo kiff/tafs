@@ -1,1 +1,0 @@
-- A rules notice says a payment lookup asks you before each use, before you agree.
