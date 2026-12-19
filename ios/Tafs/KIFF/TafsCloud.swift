@@ -1935,6 +1935,34 @@ final class TafsCloud {
                           let agent = object["agent_id"] as? String, !agent.isEmpty else { return nil }
                     return Built(method: method, path: path, body: body, agent: agent)
                 }
+
+                static let combinedKeys: Set<String> = askKeys.union(["planque"])
+
+                /// A `tools_and_cards` ask carrying tafs cloud's built Cards (`built_combined`, E4 3a′): the same strict read as
+                /// `read`, with planque's part beside the request, the two-request scheme, and no `kiff` (Coach's draft isn't
+                /// what's signed). Anything else, a `kiff` with the request included, is none, and the step is refused.
+                static func readCombined(_ ask: Data) -> Built? {
+                    guard RawJSON.keysAreUnique(in: ask), let fields = (try? JSONSerialization.jsonObject(with: ask)) as? [String: Any],
+                          Set(fields.keys).isSubset(of: combinedKeys), fields["planque"] != nil,
+                          fields["step"] as? String == RequestsTogether.toolsAndCards,
+                          fields["scheme"] as? String == RequestsTogether.scheme,
+                          fields["message"] as? String == "",
+                          let rawRequest = RawJSON.value(of: "request", in: ask) else { return nil }
+                    return request(rawRequest)
+                }
+
+                /// The request part, shared by both reads: exactly `id`, `method`, `path` and `body`, keys written once, a body
+                /// that names its agent.
+                static func request(_ rawRequest: Data) -> Built? {
+                    guard RawJSON.keysAreUnique(in: rawRequest),
+                          let request = (try? JSONSerialization.jsonObject(with: rawRequest)) as? [String: Any],
+                          Set(request.keys) == requestKeys, request["id"] as? String == "draft",
+                          let method = request["method"] as? String, let path = request["path"] as? String,
+                          let body = RawJSON.value(of: "body", in: rawRequest), RawJSON.keysAreUnique(in: body),
+                          let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
+                          let agent = object["agent_id"] as? String, !agent.isEmpty else { return nil }
+                    return Built(method: method, path: path, body: body, agent: agent)
+                }
             }
         }
         let outcome: String
@@ -1987,6 +2015,10 @@ final class TafsCloud {
         // The built_cards step's request, read from the answer's own bytes: its body is previewed and signed as its canonical JSON.
         if decision.ask?.step == RequestsTogether.builtCards {
             decision.ask?.built = RawJSON.value(of: "ask", in: data).flatMap(ApprovalDecision.Ask.Built.read)
+        }
+        // A tools_and_cards ask with tafs cloud's built Cards in place of Coach's draft (`built_combined`): read as strictly.
+        if decision.ask?.step == RequestsTogether.toolsAndCards, decision.ask?.kiff == nil {
+            decision.ask?.built = RawJSON.value(of: "ask", in: data).flatMap(ApprovalDecision.Ask.Built.readCombined)
         }
         return decision
     }
