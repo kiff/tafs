@@ -1,0 +1,2 @@
+Correções:
+• Voltar das configurações de um taf leva à página dele.

@@ -1,0 +1,9 @@
+Neu:
+• Ein Computer, der nicht selbst genehmigen kann, kann dieses Telefon fragen.
+• Unter „Geräte“ kannst du einen von KIFF pausierten Computer wieder fragen lassen.
+• Neues zur KI wird einmal gezeigt; dein „Nicht jetzt“ gilt auf jedem Gerät.
+
+Korrekturen:
+• Ein Genehmigungsfenster endet nach etwa fünf Minuten Inaktivität.
+• Eine gescheiterte Genehmigung nennt den Grund in deiner Sprache.
+• Eine Anfrage mit leeren oder unsichtbaren Worten kann nicht genehmigt werden.
