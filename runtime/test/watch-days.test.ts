@@ -22,7 +22,7 @@ const DAY = 24 * 3600_000;
 
 type Turn = { id: string; said: string; said_at: string; state: string; words: string; line?: string; taf?: { id: string; name: string }; reply_to?: string };
 
-function world(opts: { on?: boolean | string[]; zone?: string } = {}) {
+function world(opts: { zone?: string } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -39,7 +39,7 @@ function world(opts: { on?: boolean | string[]; zone?: string } = {}) {
   const zone = opts.zone ?? "Europe/Paris";
   const deps: Deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
-    removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false, watchAsk: opts.on ?? true,
+    removals: memoryRemovals(), archived: memoryArchived(), aiConsent: false,
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined, coach, kiffBase: "https://api.test", publicURL: "https://tafs.test", now: () => clock,
@@ -99,15 +99,6 @@ function world(opts: { on?: boolean | string[]; zone?: string } = {}) {
 }
 
 describe("watch days (W11)", () => {
-  it("are 404 watch_off on both routes while the switch is off, as the asks routes are", async () => {
-    for (const on of [false, [T2]] as const) {
-      const w = world({ on: on as boolean | string[] });
-      expect(await w.call("GET", "/v1/watch/days")).toMatchObject({ status: 404, body: { code: "watch_off" } });
-      expect(await w.call("GET", "/v1/watch/days/2026-11-16")).toMatchObject({ status: 404, body: { code: "watch_off" } });
-      expect(await w.call("GET", "/v1/watch/asks")).toMatchObject({ status: 404, body: { code: "watch_off" } });
-    }
-  });
-
   it("list only the person's own requests: never another member's, the owner included, nor another account's", async () => {
     const w = world();
     await w.ask("Move my four o'clock call to six");

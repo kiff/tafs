@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "GET /v1/setup's first start for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "state": "to_give",
     "scheme": "kiff.requests.v1",

@@ -170,7 +170,7 @@ class WatchAskTest {
   }
 
   /** tafs cloud checks the AI consent and says so by its code: the watch gets its own words for it, as for asking not being on. */
-  // MARK: Chatting with a taf (TAFS_WATCH_TAF_CHAT)
+  // MARK: Chatting with a taf
 
   private val withRefunds = """{"tafs":[{"id":"taf-0123456789abcdef0123","name":"Refunds","kiff_agent":"refunds-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}"""
 
