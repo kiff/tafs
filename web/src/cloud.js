@@ -27,6 +27,17 @@ export async function cloudGet({ fetch, base, session, path, lang, timeZone }) {
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
+/** A read whose answer is kept as sent (`{status, text, data}`): an export whose bytes are the person's record. */
+export async function cloudGetText({ fetch, base, session, path, lang, timeZone }) {
+  const res = await fetch(base + path, {
+    headers: { authorization: "Bearer " + session.token, accept: "application/json", "accept-language": lang, "x-time-zone": timeZone, "x-tafs-app": APP },
+  });
+  const text = await res.text().catch(() => "");
+  let data = null;
+  try { data = JSON.parse(text); } catch { /* not JSON: no data */ }
+  return { status: res.status, text, data };
+}
+
 /** A JSON write to tafs cloud, as `cloudGet` reads: `{status, data}`. */
 export async function cloudSend({ fetch, base, session, method, path, body, lang, timeZone }) {
   const res = await fetch(base + path, {

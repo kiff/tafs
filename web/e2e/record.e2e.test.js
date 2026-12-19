@@ -28,6 +28,9 @@ function fresh() {
   fake.state.receiptFail = undefined;
   fake.state.reportFail = undefined;
   fake.state.tafCalls = {};
+  fake.state.exportMissing = 1;
+  fake.state.exportFail = undefined;
+  fake.state.access = { agents: { rae: { use: true, oversee: true, manage: true } } };
 }
 
 async function record() {
@@ -338,5 +341,56 @@ test("a held line KIFF no longer holds says so, and a line is named by the value
   ({ ctx, p, problems } = await record());
   await p.waitForFunction(() => document.querySelector('[data-entry="r1"] .record-line')?.textContent.startsWith("invoice"));
   assert.equal(await p.textContent('[data-entry="r4"] .record-line'), "Waiting for you");
+  await ctx.close();
+});
+
+test("Export receipts: for whoever sees every taf's Record, a range's two files saved as tafs cloud sent them", async () => {
+  fresh();
+  const { ctx, p, problems } = await record();
+  await p.waitForSelector(".record-day");
+  assert.equal(await p.textContent("#export-open"), "Export receipts");
+  assert.equal(await p.$("#export-days"), null, "the ranges stay closed until asked");
+  await p.click("#export-open");
+  assert.deepEqual(await p.$$eval("#export-days button", (b) => b.map((x) => x.textContent)), ["Last 7 days", "Last 30 days", "Last 90 days"]);
+  const saved = [];
+  p.on("download", (d) => saved.push(d));
+  await p.click('#export-days [data-days="7"]');
+  await p.waitForSelector("#export-missing");
+  while (saved.length < 2) await new Promise((r) => setTimeout(r, 50));
+  assert.equal(await p.textContent("#export-missing"), "1 call has no receipt yet.");
+  assert.equal(await p.$("#export-days"), null, "closed once exported");
+  const asked = fake.state.sent.filter((x) => x.route === "record/receipts");
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].signed, false, "an export signs nothing");
+  // Seven calendar days in the browser's zone, today among them.
+  const days = (Date.parse(asked[0].to) - Date.parse(asked[0].from)) / 86_400_000 + 1;
+  assert.equal(days, 7);
+  const names = saved.map((d) => d.suggestedFilename());
+  assert.deepEqual(names, [`receipts-${asked[0].from}-to-${asked[0].to}.json`, `receipts-${asked[0].from}-to-${asked[0].to}.csv`]);
+  const read = async (d) => { const chunks = []; for await (const c of await d.createReadStream()) chunks.push(c); return Buffer.concat(chunks).toString("utf8"); };
+  const json = JSON.parse(await read(saved[0]));
+  assert.equal(json.from, asked[0].from);
+  assert.ok(Array.isArray(json.receipts));
+  assert.equal(await read(saved[1]), json.csv, "the CSV is tafs cloud's");
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "export-open");
+
+  // A refusal says why, in tafs cloud's words, and nothing is saved.
+  fake.state.exportFail = 403;
+  await p.click("#export-open");
+  await p.click('#export-days [data-days="30"]');
+  await p.waitForSelector("#export-why");
+  assert.equal(await p.textContent("#export-why"), "They couldn't be exported. Only someone who sees every taf's Record can export its receipts.");
+  assert.equal(saved.length, 2);
+  assert.deepEqual(real(problems), []);
+  await ctx.close();
+});
+
+test("Export receipts isn't offered to someone who neither oversees nor manages every taf", async () => {
+  fresh();
+  fake.state.access = { agents: { rae: { use: true, oversee: false, manage: false } } };
+  const { ctx, p, problems } = await record();
+  await p.waitForSelector(".record-day");
+  assert.equal(await p.$("#export-receipts"), null);
+  assert.deepEqual(real(problems), []);
   await ctx.close();
 });

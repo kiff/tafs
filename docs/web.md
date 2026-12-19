@@ -340,7 +340,15 @@ sidebar's Record row.
   parts. A unit with no ISO 4217 digits in the shared `vectors/currency-digits.json` (a metal, the SDR) isn't money and
   isn't summed, and a sum too large to write exactly is left out rather than drawn wrong. A day that moved no money
   shows no sum.
-- **Not yet:** Export receipts.
+- **Export receipts** (`exportRow`, the iPad's `ExportReceiptsRow`): under the search box, for someone who oversees or
+  manages every listed taf by KIFF's access (`seesEveryTaf`; tafs cloud still decides, and its 403 says why). The button
+  opens the last 7, 30 or 90 days (`record.export_last_days`), as calendar days in the account's zone, today among them
+  (`exportRange`). One picked reads `GET /v1/record/receipts?from=&to=` with nothing signed, and saves two files where
+  the browser saves downloads: tafs cloud's answer exactly as it came (KIFF's receipts as issued, never re-encoded) and
+  its CSV, both named `receipts-<from>-to-<to>` for the range tafs cloud says it covers (`readExport`). While it's read
+  the button says "Preparing receipts…" and takes no click. Then how many calls have no receipt yet
+  (`record.export_missing`), or why nothing was exported (`record.export_not_exported`, in tafs cloud's words or the
+  status's). The page keeps neither file.
 
 ## Chats
 

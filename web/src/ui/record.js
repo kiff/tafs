@@ -3,7 +3,7 @@
 // shown, what it found as tafs cloud sent it. Every word is a Strings key's or tafs cloud's.
 
 import { h } from "./dom.js";
-import { FILTERS, days, dayHeading, dayTitle, keeping, only, opensSheet, pageIsEmpty, shown, tone } from "../record.js";
+import { EXPORT_DAYS, FILTERS, days, dayHeading, dayTitle, keeping, only, opensSheet, pageIsEmpty, shown, tone } from "../record.js";
 import { isWaiting, line, spentWords } from "../recordlines.js";
 // ISO 4217's digits, tafs's one table: what a day's spent sum takes as money (never the browser's list).
 import currencies from "../../../vectors/currency-digits.json" with { type: "json" };
@@ -140,8 +140,25 @@ function results(found, ctx) {
 }
 
 /**
+ * Export receipts, as the iPad's `ExportReceiptsRow`, for someone who sees every taf's Record: the button opens the day
+ * ranges; one picked reads the export and saves its two files. While it's read, the button says so and takes no click;
+ * then how many calls have no receipt yet, or why nothing was exported.
+ */
+function exportRow(x, { w, on }) {
+  return h("div", { class: "export-receipts", id: "export-receipts" },
+    h("button", { class: "quiet export", type: "button", id: "export-open", "aria-expanded": x.open && !x.preparing ? "true" : "false", disabled: x.preparing, onclick: on.exportOpen },
+      w(x.preparing ? "record.export_preparing" : "record.export_receipts")),
+    x.open && !x.preparing
+      ? h("div", { class: "chips", id: "export-days" },
+        EXPORT_DAYS.map((n) => h("button", { class: "outline", type: "button", "data-days": String(n), onclick: () => on.exportDays(n) }, w.count("record.export_last_days", n))))
+      : null,
+    x.missing > 0 ? h("p", { class: "soft", id: "export-missing" }, w.count("record.export_missing", x.missing)) : null,
+    x.why ? h("p", { class: "no", role: "alert", id: "export-why" }, w("record.export_not_exported", { why: x.why })) : null);
+}
+
+/**
  * The Record. `m` is the model: `{state, why, groups, cursor, endWords, noneWords, hint, filter, taf, openReads, search,
- * found, case, held, receipt}`; `on` has `typed`, `submitted`, `taf`, `filter`, `reads`, `retry`, `more`, `openCase`,
+ * found, case, held, receipt, export}`; `on` has `typed`, `exportOpen`, `exportDays`, `submitted`, `taf`, `filter`, `reads`, `retry`, `more`, `openCase`,
  * `closeCase`, `openReceipt` and the receipt sheet's (`closeReceipt`, `loadReceipt`, `copyReceipt`, `report`, `openTaf`).
  */
 export function recordView({ w, m, tafs, lang, timeZone, now, on, device, fmt }) {
@@ -152,6 +169,8 @@ export function recordView({ w, m, tafs, lang, timeZone, now, on, device, fmt })
     h("header", { class: "top" }, h("h1", {}, w("record.title"))),
     h("p", { class: "soft lead" }, w("record.lead")),
     box,
+    // Export receipts for whoever sees every taf's Record, as on the iPad, under the search box.
+    m.export ? exportRow(m.export, { w, on }) : null,
     m.found ? results(m.found, ctx) : list(m, ctx),
     m.case ? caseSheet({ w, tafs, c: m.case, on }) : null,
     // A line's receipt, from the list, a search or a case's step: over the case's sheet when one is open.

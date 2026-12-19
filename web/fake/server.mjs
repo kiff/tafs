@@ -76,6 +76,8 @@ export function fakeState() {
     // `recordPage` calls; `recordFail` answers each read with that status; `recordChanged` refuses the next cursor (409);
     // `recordSlowFor` answers that search late, after a newer one.
     record: defaultRecord(), recordPage: 20, recordFail: undefined, recordChanged: false, recordSlowFor: undefined,
+    // Export receipts: how many calls have no receipt yet, and a status that refuses the export.
+    exportMissing: 1, exportFail: undefined,
     // KIFF's receipts by trace, as the bytes it answers (`GET /v1/receipts/{trace}`): the shared signed test receipt,
     // checked against the fake's test signer; `receiptFail` answers each with that status. A taf's calls (`tafCalls`, by
     // taf id) name the lines; `reportFail` answers Report this payment with that status.
@@ -487,6 +489,18 @@ export function handler(state) {
       if (!steps.length) return json(res, 404, { error: "not found", words: "No call of yours is about that." });
       const bad = [...steps].reverse().find((e) => e.kind === "not_done" || e.kind === "refused");
       return json(res, 200, { about: steps.at(-1).about, steps, ...(bad ? { failed: { id: bad.id, words: `${bad.title} didn't go through: ${bad.detail}` } } : {}) });
+    }
+    // Export receipts, tafs cloud's shape: the range it covers, KIFF's receipts as issued, their CSV, and how many calls
+    // have none yet. At most 92 days; `exportFail` answers with that status and a refusal's words.
+    if (p === "/fake/cloud/v1/record/receipts" && req.method === "GET") {
+      const from = url.searchParams.get("from") ?? "", to = url.searchParams.get("to") ?? "";
+      state.sent.push({ route: "record/receipts", from, to, signed: Boolean(req.headers["kiff-device-signature"] || req.headers["planque-device-signature"]) });
+      if (state.exportFail) return json(res, state.exportFail, { error: "forbidden", words: "Only someone who sees every taf's Record can export its receipts." });
+      const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+      if (!(days >= 1 && days <= 92)) return json(res, 400, { error: "a range is 1 to 92 days" });
+      const receipts = state.record.filter((e) => e.call?.receipt?.status === "signed").map((e) => ({ trace_id: e.call.receipt.trace_id, at: e.at }));
+      const csv = "at,taf,title,amount,receipt\n" + state.record.filter((e) => e.call?.receipt).map((e) => [e.at, e.taf.name, e.title, e.amount_text ?? "", e.call.receipt.trace_id].join(",")).join("\n") + "\n";
+      return json(res, 200, { from, to, receipts, csv, missing: state.exportMissing });
     }
     // The Record, tafs cloud's shape: the calls found, the same calls by day, a cursor, the end's words, nothing found's.
     if (p === "/fake/cloud/v1/record" && req.method === "GET") {

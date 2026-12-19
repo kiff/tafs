@@ -214,3 +214,47 @@ export function recordPath(q = "", cursor) {
   if (cursor) p.set("cursor", cursor);
   return `/v1/record?${p}`;
 }
+
+/** The day ranges Export receipts offers, as the iPad's `ExportReceiptsRow.days`. */
+export const EXPORT_DAYS = Object.freeze([7, 30, 90]);
+
+/**
+ * Whether this person sees every taf's Record (oversees or manages each), as the iPad's `seesEveryTaf`: what Export
+ * receipts needs. tafs cloud still decides (403). No taf, or a taf KIFF's access doesn't name, is no.
+ */
+export function seesEveryTaf(tafs, access) {
+  return tafs.length > 0 && tafs.every((t) => Boolean(t.agent && (access?.[t.agent]?.oversee || access?.[t.agent]?.manage)));
+}
+
+/** The last `count` days, today among them, as calendar days in `timeZone` (`YYYY-MM-DD`), as the iPad's `range`. */
+export function exportRange(count, today, timeZone) {
+  const day = (d) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const to = day(today);
+  // Step back from noon of today's calendar day, so a change of clock never lands on the wrong day.
+  const [y, mo, d] = to.split("-").map(Number);
+  const from = new Date(Date.UTC(y, mo - 1, d - (count - 1), 12)).toISOString().slice(0, 10);
+  return { from, to };
+}
+
+/** tafs cloud's receipts export for `from` to `to` (at most 92 days). */
+export const exportPath = (from, to) => `/v1/record/receipts?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+
+/**
+ * The export as two files, as the iPad's `exportReceipts`: tafs cloud's answer exactly as it came (KIFF's receipts as
+ * issued), and its CSV, named for the range tafs cloud says it covers. Undefined when the answer isn't an object.
+ */
+export function readExport(text, from, to) {
+  let a;
+  try { a = JSON.parse(text); } catch { return undefined; }
+  if (!isObj(a)) return undefined;
+  const span = { from: filled(a.from) ?? from, to: filled(a.to) ?? to };
+  const stem = `receipts-${span.from}-to-${span.to}`.replace(/[^\w.-]/g, "_");
+  const missing = Number.isInteger(a.missing) && a.missing > 0 ? a.missing : 0;
+  return {
+    missing,
+    files: [
+      { name: `${stem}.json`, type: "application/json", text },
+      { name: `${stem}.csv`, type: "text/csv", text: isStr(a.csv) ? a.csv : "" },
+    ],
+  };
+}

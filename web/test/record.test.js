@@ -87,3 +87,46 @@ test("a search is cut at what tafs cloud takes, never inside a pair, and carries
   const q = new URLSearchParams(recordPath("x".repeat(99) + "😀").split("?")[1]).get("q");
   assert.equal(q, "x".repeat(99));
 });
+
+import { EXPORT_DAYS, seesEveryTaf, exportRange, exportPath, readExport } from "../src/record.js";
+
+test("Export receipts is offered only to someone who oversees or manages every listed taf, as the iPad's seesEveryTaf", () => {
+  const tafs = [{ id: "t1", agent: "rae" }, { id: "t2", agent: "ben" }];
+  const access = (ben) => ({ rae: { use: true, oversee: true, manage: false }, ben });
+  assert.equal(seesEveryTaf(tafs, access({ use: true, oversee: false, manage: true })), true);
+  assert.equal(seesEveryTaf(tafs, access({ use: true, oversee: false, manage: false })), false);
+  assert.equal(seesEveryTaf(tafs, access(undefined)), false);
+  assert.equal(seesEveryTaf([{ id: "t3" }], access({})), false, "a taf with no agent");
+  assert.equal(seesEveryTaf([], access({})), false, "no taf");
+  assert.equal(seesEveryTaf(tafs, undefined), false);
+  assert.deepEqual(EXPORT_DAYS, [7, 30, 90]);
+});
+
+test("a range is the last N calendar days in the account's zone, today among them", () => {
+  // 23:30 on 1 March in New York is already 2 March in UTC.
+  const late = new Date("2026-03-02T04:30:00Z");
+  assert.deepEqual(exportRange(7, late, "America/New_York"), { from: "2026-02-23", to: "2026-03-01" });
+  assert.deepEqual(exportRange(7, late, "UTC"), { from: "2026-02-24", to: "2026-03-02" });
+  assert.deepEqual(exportRange(1, late, "UTC"), { from: "2026-03-02", to: "2026-03-02" });
+  // Across a clock change (Paris, 29 March) and a year's end.
+  assert.deepEqual(exportRange(30, new Date("2026-04-05T10:00:00Z"), "Europe/Paris"), { from: "2026-03-07", to: "2026-04-05" });
+  assert.deepEqual(exportRange(90, new Date("2027-01-10T10:00:00Z"), "UTC"), { from: "2026-10-13", to: "2027-01-10" });
+  assert.equal(exportPath("2026-02-23", "2026-03-01"), "/v1/record/receipts?from=2026-02-23&to=2026-03-01");
+});
+
+test("the export is two files: tafs cloud's answer exactly as sent, and its CSV, named for the range it covers", () => {
+  const text = '{"from":"2026-02-23","to":"2026-03-01","receipts":[{"trace_id":"tr_1"}],  "csv":"at,taf\\n1,Rae\\n","missing":2}';
+  const x = readExport(text, "a", "b");
+  assert.equal(x.missing, 2);
+  assert.deepEqual(x.files.map((f) => [f.name, f.type]), [["receipts-2026-02-23-to-2026-03-01.json", "application/json"], ["receipts-2026-02-23-to-2026-03-01.csv", "text/csv"]]);
+  assert.equal(x.files[0].text, text, "the bytes as sent, never re-encoded");
+  assert.equal(x.files[1].text, "at,taf\n1,Rae\n");
+  // What it leaves out reads as the iPad's: the range asked, no CSV, none missing.
+  const bare = readExport("{}", "2026-01-01", "2026-01-07");
+  assert.equal(bare.files[0].name, "receipts-2026-01-01-to-2026-01-07.json");
+  assert.equal(bare.files[1].text, "");
+  assert.equal(bare.missing, 0);
+  assert.equal(readExport('{"missing":-1}', "a", "b").missing, 0);
+  assert.equal(readExport('{"from":"../x","to":"y"}', "a", "b").files[0].name, "receipts-.._x-to-y.json", "a name is only a name");
+  for (const bad of ["", "nope", "[]", "null", "7"]) assert.equal(readExport(bad, "a", "b"), undefined, bad);
+});

@@ -7,10 +7,10 @@ import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, readBytes, signOutAt } from "./kiff.js";
 const read_ = read;
-import { cloudGet, cloudSend, escaped, refusalWords } from "./cloud.js";
+import { cloudGet, cloudGetText, cloudSend, escaped, refusalWords } from "./cloud.js";
 import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
 import { readTrial } from "./trial.js";
-import { TYPING_PAUSE, casePath, merged, pageIsEmpty, readCase, readRecordPage, recordPath, shown } from "./record.js";
+import { TYPING_PAUSE, casePath, exportPath, exportRange, merged, pageIsEmpty, readCase, readExport, readRecordPage, recordPath, seesEveryTaf, shown } from "./record.js";
 import { recordView } from "./ui/record.js";
 import { heldProposals, naming, readCalls, tafsToName, isOn } from "./recordlines.js";
 import { KIFF_SIGNER, checkReceipt, mismatchKey, receiptSteps } from "./receipt.js";
@@ -556,6 +556,19 @@ async function showApps() {
  * end comes into view, and a search once the person pauses typing (or presses Enter), shown in the list's place. A slower,
  * older answer is dropped; a cursor tafs cloud refuses (409, a call made since) starts again from the top.
  */
+/**
+ * One file saved where the browser saves downloads, as the iPad's share sheet hands one over: its bytes as given, never
+ * kept by the page (the link it's read from is let go once the save has started).
+ */
+function save({ name, type, text }) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name, hidden: true });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 async function showRecord() {
   stopChat();
   choose("record");
@@ -606,6 +619,9 @@ async function showRecord() {
     const box = document.activeElement?.id === "record-search" && !m.case && !m.receipt ? document.activeElement : null;
     const caret = box ? [box.selectionStart, box.selectionEnd] : null;
     const tafs = (side.home?.tafs ?? []).filter((t) => t.id);
+    // Export receipts for whoever sees every taf's Record (KIFF's access), as the iPad's `seesEveryTaf`.
+    if (seesEveryTaf(tafs, side.access)) m.export ??= { open: false, preparing: false, missing: 0, why: undefined };
+    else m.export = undefined;
     draw(recordView({ w, m, tafs, lang, timeZone, now: new Date(), on, device, fmt }));
     if (caret) { const again = document.getElementById("record-search"); again?.focus(); again?.setSelectionRange(...caret); }
     // An open sheet keeps the focus inside it, as a dialog does: the receipt's over the case's.
@@ -672,6 +688,27 @@ async function showRecord() {
       typing = setTimeout(() => { if (m.found?.q !== q) find(q); }, TYPING_PAUSE);
     },
     submitted: () => { clearTimeout(typing); find(m.search); },
+    exportOpen: () => { if (m.export && !m.export.preparing) { m.export.open = !m.export.open; redraw(); } },
+    // One range's export, as the iPad's `export`: its two files saved once read (tafs cloud's answer as sent, and its
+    // CSV), with how many calls have no receipt yet; else why, in tafs cloud's words or the status's.
+    exportDays: async (count) => {
+      const x = m.export;
+      if (!x || x.preparing) return;
+      const { from, to } = exportRange(count, new Date(), timeZone);
+      Object.assign(x, { preparing: true, why: undefined, missing: 0 });
+      redraw();
+      const r = await cloudGetText({ ...ctx, path: exportPath(from, to) }).catch(() => ({ status: 0 }));
+      if (left || m.export !== x) return;
+      if (r.status === 401 && (await watch.read(401, session.token))) return;
+      const got = r.status === 200 ? readExport(r.text, from, to) : undefined;
+      x.preparing = false;
+      if (got) {
+        Object.assign(x, { open: false, missing: got.missing });
+        for (const f of got.files) save(f);
+      } else x.why = why(r);
+      redraw();
+      document.getElementById("export-open")?.focus();
+    },
     taf: (id) => { m.taf = id; redraw(); },
     filter: (id) => { m.filter = id; redraw(); },
     reads: (day) => { if (m.openReads.has(day)) m.openReads.delete(day); else m.openReads.add(day); redraw(); },
