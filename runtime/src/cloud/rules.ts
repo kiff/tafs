@@ -1755,6 +1755,19 @@ export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): s
 }
 
 /**
+ * The title an agreed notice gives a rule, as the owner read it ("Cherche les nouveaux e-mails…"), or none: what a refusal's
+ * words name it by, so the owner recognizes the rule they agreed, never a catalog title in another language. A title two
+ * rules share is none (as ruleTitled), so the words never name one rule by what also reads as another.
+ */
+export function ruleTitle(notice: Record<string, unknown> | undefined, tool: string): string | undefined {
+  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
+  const given = (Array.isArray(notice?.rules) ? notice.rules : []) as Array<{ tool?: unknown; title?: unknown }>;
+  const title = given.find((r) => fold(r?.tool) === fold(tool))?.title;
+  if (typeof title !== "string" || !showsWords(title) || title.trim().length > 120) return undefined;
+  return given.filter((r) => fold(r?.title) === fold(title)).length === 1 ? title.trim() : undefined;
+}
+
+/**
  * The titles a rules notice's gate lines name its tools by: the given ones (KIFF's, as the taf's Cards read), then, for a
  * tool named only in capitals (a catalog's name, "OUTLOOK_QUERY_EMAILS") that they don't title, the notice's own rule's
  * `title` when no other rule there has it. On Coach's chat the given titles are Coach's own tools', never the drafted taf's,
@@ -1763,17 +1776,6 @@ export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): s
  * refund"), and a title two rules share would make a line read as either's, so it's none. Read alike where the notice is
  * served and where Approve checks it.
  */
-/**
- * The title an agreed notice gives a rule, as the owner read it ("Cherche les nouveaux e-mails…"), or none: what a refusal's
- * words name it by, so the owner recognizes the rule they agreed, never a catalog title in another language.
- */
-export function ruleTitle(notice: Record<string, unknown> | undefined, tool: string): string | undefined {
-  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
-  const given = (Array.isArray(notice?.rules) ? notice.rules : []) as Array<{ tool?: unknown; title?: unknown }>;
-  const title = given.find((r) => fold(r?.tool) === fold(tool))?.title;
-  return typeof title === "string" && showsWords(title) && title.trim().length <= 120 ? title.trim() : undefined;
-}
-
 function ruleTitled(notice: Record<string, unknown>, titles?: ReadonlyMap<string, string>): ReadonlyMap<string, string> | undefined {
   const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; title?: unknown }>;
   const titleOf = (r: { title?: unknown }) => (typeof r.title === "string" ? r.title.trim() : "");

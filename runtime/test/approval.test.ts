@@ -4829,6 +4829,10 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const blank = await setUp("owner");
     blank.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "\u200b " }, { tool: "list_charges", over: "refuse" }]);
     expect(await blank.tap()).toMatchObject({ note: WORDS.rulesOnExceed("Refund a charge") });
+    // A title two rules share names neither: it would read as the other rule too.
+    const shared = await setUp("owner");
+    shared.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Paiements" }, { tool: "list_charges", over: "refuse", title: "paiements" }]);
+    expect(await shared.tap()).toMatchObject({ note: WORDS.rulesOnExceed("Refund a charge") });
   });
 
   // 30 Nov, a test purchase: the owner agreed "each purchase asks me first, at most €5 a purchase, €15 a day, 3 purchases a
