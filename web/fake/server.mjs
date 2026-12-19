@@ -91,6 +91,8 @@ export function fakeState() {
     // Download my data (`/v1/me/data-export`, contracts/data-export.json): its state; `dataExportOff` answers 404; a start
     // is `preparing` for `dataExportReads` reads, then ready; `dataExportFail` refuses each start with that status.
     dataExport: { status: "none" }, dataExportOff: false, dataExportReads: 1, dataExportFail: undefined,
+    // planque's list of the account's connections (`GET /v1/accounts/{tenant}/grants`), as planque answers it.
+    planqueGrants: [],
     // KIFF's drafts of Cards by id, as `GET /v1/me/agent-drafts/{id}` answers them; one not here is 404.
     drafts: {},
     // The Record (`GET /v1/record`), as tafs cloud answers it: `record` holds every call, newest first; a page is
@@ -371,6 +373,21 @@ export function handler(state) {
       }
       const view = state.planqueOffOrigin ? "https://evil.example/view" : `${base}/view/${hand ?? grant}`;
       return json(res, 200, { view, words: "Sign in on the page that opens." });
+    }
+    // planque's list of the account's connections, read by Coach's chat: signed as planque checks a device's read (`d=`
+    // KIFF's id for this browser), with no session token. `state.planqueGrants` is its list; `state.planqueGrantsFail` a refusal.
+    const pqGrants = /^\/fake\/planque(\/v1\/accounts\/([^/]+)\/grants)$/.exec(p);
+    if (pqGrants && req.method === "GET") {
+      const [, uri, tenant] = pqGrants;
+      const m = /^t=([^,]+),v1=([^,]+),d=(.+)$/.exec(req.headers["planque-device-signature"] ?? "");
+      if (!m || m[3] !== "dev_fake_web") return json(res, 401, { error: "unsigned", code: "unsigned" });
+      const message = ["planque.request.v1", `http://${req.headers.host}/fake/planque`, decodeURIComponent(tenant), "GET", uri, createHash("sha256").update("").digest("hex"), m[1]].join("\n");
+      const signer = [...state.sessions.values()].find((x) => x.tenant === decodeURIComponent(tenant)
+        && createVerify("SHA256").update(message).verify(createPublicKey({ key: Buffer.from(x.pub, "base64url"), format: "der", type: "spki" }), Buffer.from(m[2], "base64")));
+      if (!signer) return json(res, 401, { error: "bad signature", code: "bad_signature" });
+      state.sent.push({ route: "planque/grants", zone: req.headers["x-time-zone"] ?? null, authorization: req.headers.authorization ?? null, cookie: req.headers.cookie ?? null });
+      if (state.planqueGrantsFail) return json(res, state.planqueGrantsFail, { error: "refused" });
+      return json(res, 200, { grants: state.planqueGrants ?? [] });
     }
     if (/^\/fake\/planque\/view\/[^/]+$/.test(p)) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end("<!doctype html><title>planque view</title><p>planque's live view</p>");

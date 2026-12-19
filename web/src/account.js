@@ -124,6 +124,20 @@ export async function readProof({ base, tenant, path, keyPair, deviceId, now = D
   return `t=${signedAt},v1=${rawToDERBase64(raw)},d=${deviceId}`;
 }
 
+/**
+ * One signed read of planque by this browser (`GET`, an empty body, over `readProof`), sent to planque itself, which
+ * answers this page's origin alone: `{status, data}`, status 0 with no device id or when it can't be reached. Nothing
+ * else is sent: no cookie, no session token (planque checks the signature at KIFF).
+ */
+export async function planqueGet({ fetch, base, tenant, path, keyPair, deviceId, timeZone, now = Date.now() }) {
+  const proof = await readProof({ base, tenant, path, keyPair, deviceId, now });
+  if (!proof) return { status: 0 };
+  const headers = { accept: "application/json", "planque-device-signature": proof };
+  if (text(timeZone)) headers["x-time-zone"] = timeZone;
+  const res = await fetch(base.replace(/\/+$/, "") + path, { method: "GET", headers, credentials: "omit" });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
 /** The start's body: the person's own proof where there is one, nothing else; with none, planque's part is left out and the zip's README says so. */
 export function startBody(mine) {
   return mine ? { planque_signatures: { mine } } : {};

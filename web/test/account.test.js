@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash, createPublicKey, createVerify } from "node:crypto";
-import { readMe, readDataExport, usableLink, fileSize, readyLine, exportFileName, refusedKey, tapFailedKey, exportMinePath, readProof, startBody } from "../src/account.js";
+import { readMe, readDataExport, usableLink, fileSize, readyLine, exportFileName, refusedKey, tapFailedKey, exportMinePath, readProof, startBody, planqueGet } from "../src/account.js";
 import { planqueMessage } from "../src/hands.js";
 
 test("KIFF's /v1/me: the account's name, else its slug; its id only when it isn't the name; the email unless it is the name", () => {
@@ -88,4 +88,20 @@ test("no code in web/src builds the whole account's export: no kiff_signature, n
     assert.doesNotMatch(s, /\/v1\/me\/export\b/, f);
     assert.doesNotMatch(s, /\/export["'`]\s*[;)]|account\s*:\s*await readProof/, f);
   }
+});
+
+test("planque's signed read: GET to planque itself with the device proof and the zone, no cookie and no token; nothing sent with no device id", async () => {
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+  const calls = [];
+  const fetch = async (url, init) => { calls.push({ url, init }); return { status: 200, json: async () => ({ grants: [] }) }; };
+  const r = await planqueGet({ fetch, base: "https://planque.kiff.dev/", tenant: "t1", path: "/v1/accounts/t1/grants", keyPair: k, deviceId: "dev_1", timeZone: "Europe/Paris" });
+  assert.deepEqual(r, { status: 200, data: { grants: [] } });
+  assert.equal(calls[0].url, "https://planque.kiff.dev/v1/accounts/t1/grants");
+  assert.equal(calls[0].init.method, "GET");
+  assert.equal(calls[0].init.credentials, "omit");
+  assert.deepEqual(Object.keys(calls[0].init.headers).sort(), ["accept", "planque-device-signature", "x-time-zone"]);
+  assert.match(calls[0].init.headers["planque-device-signature"], /^t=[^,]+,v1=[A-Za-z0-9+/=]+,d=dev_1$/);
+  assert.equal(calls[0].init.body, undefined);
+  assert.deepEqual(await planqueGet({ fetch, base: "b", tenant: "t", path: "/p", keyPair: k, deviceId: "" }), { status: 0 });
+  assert.equal(calls.length, 1, "no device id, nothing sent");
 });

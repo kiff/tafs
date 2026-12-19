@@ -4,7 +4,7 @@
 // question is answered by writing in the chat.
 
 import { h } from "./dom.js";
-import { cardKind, currentStep, waitsForPerson, approvalState, approvalAnswer, approvalOutcome, signInState, replaced, setupShape, stepMark } from "../coachcards.js";
+import { cardKind, currentStep, waitsForPerson, approvalState, approvalAnswer, approvalOutcome, signInState, replaced, setupShape, stepMark, grantOf } from "../coachcards.js";
 
 /** A one-line outcome, as the Mac's `outcomeLine`: its mark's tone and the words. */
 function outcome(tone, words, key) {
@@ -25,10 +25,11 @@ function eyebrow(tone, words) {
 }
 
 /**
- * One card, or null for none. `cards` is the chat's cards (for an approval a newer one replaced); `planOpen` whether the
- * plan shows every step; `openTaf(agent)` opens a listed taf's page, or is null for one not listed.
+ * One card, or null for none. `cards` is the chat's cards (for an approval a newer one replaced); `grants` planque's
+ * list of the account's connections, as read; `planOpen` whether the plan shows every step; `openTaf(agent)` opens a
+ * listed taf's page, or is null for one not listed.
  */
-export function coachCardView({ w, card, cards, drafts = {}, planOpen, onPlan, openTaf, tafName }) {
+export function coachCardView({ w, card, cards, drafts = {}, grants = [], planOpen, onPlan, openTaf, tafName }) {
   const kind = cardKind(card);
   // Beside the chat while "Taking shape" shows (a wide Coach), the plan is the panel's: in the chat it shows only when narrow.
   if (kind === "plan") return planView(w, card, planOpen, onPlan);
@@ -40,8 +41,8 @@ export function coachCardView({ w, card, cards, drafts = {}, planOpen, onPlan, o
   }
   if (kind === "handover") return handOver(w, card, openTaf);
   if (kind === "improvement") return improvement(w, card, tafName?.(card.improves));
-  if (kind === "sign_in") return signIn(w, card);
-  if (kind === "approval") return approval(w, card, cards, card.draft ? drafts[card.draft] : undefined);
+  if (kind === "sign_in") return signIn(w, card, grants);
+  if (kind === "approval") return approval(w, card, cards, card.draft ? drafts[card.draft] : undefined, grantOf(card, grants));
   if (kind === "questions") {
     if (card.state === "answered") return outcome("ok", w("coach.questions.your_answers") + (card.answered ?? ""), card.key);
     return asking(w, card);
@@ -102,26 +103,35 @@ function improvement(w, card, listedName) {
     !failed && o?.version === undefined ? h("p", { class: "soft" }, w("coach.result.preparing")) : null);
 }
 
-/** A sign-in (the Mac's `signIn`): answered, one line; waiting, where to sign in, said to be done on another device. */
-function signIn(w, card) {
+/**
+ * A sign-in (the Mac's `signIn`): answered, one line; signed in or failed by planque's grant with no answer yet, its
+ * line in the shared words; waiting, where to sign in, said to be done on another device.
+ */
+function signIn(w, card, grants) {
+  const grant = grantOf(card, grants);
+  const vendor = grant?.vendor ?? card.service;
   if (card.answered !== undefined || !waitsForPerson(card)) {
     if (!card.answered) return null;
-    const state = signInState(card);
-    return outcome(state === "done" ? "ok" : state === "failed" ? "no" : "dim", [card.answered, card.service].filter(Boolean).join(" · "), card.key);
+    const state = signInState(card, grants);
+    return outcome(state === "done" ? "ok" : state === "failed" ? "no" : "dim", [card.answered, vendor].filter(Boolean).join(" · "), card.key);
   }
+  const state = signInState(card, grants);
+  if (state === "done") return outcome("ok", [w("coach.answer.signed_in"), vendor].filter(Boolean).join(" · "), card.key);
+  if (state === "failed") return outcome("no", [vendor, grant.statusWords ?? w("coach.shape.not_connected")].filter(Boolean).join(" · "), card.key);
   return panel("amber", card.key,
     eyebrow("amber", w("coach.sign_in.eyebrow")),
-    h("p", { class: "cc-big" }, card.service ? w("coach.sign_in.at", { vendor: card.service }) : w("coach.sign_in.at_vendor")),
+    h("p", { class: "cc-big" }, vendor ? w("coach.sign_in.at", { vendor }) : w("coach.sign_in.at_vendor")),
     card.note ?? card.text ? h("p", { class: "soft" }, card.note ?? card.text) : null,
     h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve")));
 }
 
 /**
- * An approval (the Mac's `approval`, with no grant or Card draft read): tafs cloud's note alone; one a newer request
- * replaced, a line of history; answered, the line it folds to; waiting or failed, the card, approved on another device.
+ * An approval (the Mac's `approval`): tafs cloud's note alone; one a newer request replaced, a line of history; answered,
+ * the line it folds to; waiting or failed, the card, approved on another device. With planque's grant read: a connection
+ * already connected or signed in says so in place of what it asks, and one planque failed says why in planque's words.
  */
-function approval(w, card, cards, draft) {
-  const state = approvalState(card);
+function approval(w, card, cards, draft, grant) {
+  const state = approvalState(card, grant ? [grant] : []);
   if (state === "noted") {
     const note = approvalAnswer(card)?.note;
     return note ? outcome("dim", note, card.key) : null;
@@ -130,14 +140,18 @@ function approval(w, card, cards, draft) {
     const a = approvalAnswer(card)?.kind;
     return outcome("dim", w(a === "approved" ? "coach.answer.approved_more_below" : a === "declined" ? "coach.answer.declined_again_below" : "coach.setup_changed_request_see_below"), card.key);
   }
-  if (state === "done" || state === "declined") return outcome(state === "done" ? "ok" : "dim", approvalOutcome(w, card, state, draft), card.key);
+  if (state === "done" || state === "declined") return outcome(state === "done" ? "ok" : "dim", approvalOutcome(w, card, state, draft, grant), card.key);
   if (state !== "failed" && !waitsForPerson(card)) return null;
   const failed = state === "failed";
-  const refused = failed ? approvalAnswer(card)?.refused : undefined;
+  const refused = failed ? approvalAnswer(card)?.refused ?? (grant?.failed ? grant.statusWords : undefined) : undefined;
+  // Connected first, or signed in and reading what the vendor offers: the request's words aren't shown again as if it waited.
+  const held = !failed && grant ? (grant.connected ? w("coach.connected_keys_kept_sealed", { vendor: grant.vendor })
+    : grant.listed ? w("coach.signed_reading_what_offers", { vendor: grant.vendor }) : undefined) : undefined;
   return panel(failed ? "no" : "amber", card.key,
     eyebrow(failed ? "no" : "amber", w(failed ? "coach.answer.failed_short" : "coach.needs_you_approve")),
     card.title ? h("p", { class: "cc-big" }, card.title) : null,
-    card.text ? h("p", { class: "cc-text" }, card.text) : null,
+    held ? h("p", { class: "cc-held ok" }, h("span", { class: "mark", "aria-hidden": "true" }), held) : null,
+    card.text && !held ? h("p", { class: "cc-text" }, card.text) : null,
     refused ? h("p", { class: "no" }, refused) : null,
     failed ? null : h("p", { class: "soft small" }, w("approval.device_can_not_approve_approve")));
 }
@@ -170,10 +184,11 @@ const MARK_WORDS = { done: "coach.plan.step_done", failed: "coach.plan.step_fail
 
 /**
  * "Taking shape", beside Coach's conversation on a wide Coach (the Mac's `SetupShapePanel`): the taf's name or the plan's
- * title, and the plan with where each step stands; before anything, what will show here. Only what the chat holds.
+ * title, the plan with where each step stands, the connections it uses with their tools, and the Card KIFF drafted;
+ * before anything, what will show here. Only what the page already read.
  */
-export function setupShapeView(w, cards, drafts) {
-  const shape = setupShape(cards, w, drafts);
+export function setupShapeView(w, cards, drafts, grants = []) {
+  const shape = setupShape(cards, w, drafts, grants);
   const done = shape.steps.filter((s) => s.state === "done").length;
   const heading = shape.name ?? shape.title;
   return h("aside", { class: "shape-panel", "aria-label": w("coach.shape.taking_shape") },
@@ -189,7 +204,30 @@ export function setupShapeView(w, cards, drafts) {
           h("span", { class: "step-words" }, h("span", { class: "step-label" }, s.label),
             s.state === "needs_you" ? h("span", { class: "step-needs" }, w("needs_you.title")) : null));
       }))) : null,
+    shape.tools.length ? shapeTools(w, shape.tools) : null,
     shape.card ? shapeCard(w, shape.card) : null);
+}
+
+/** Each connection's status, in the shared words and its tone (the Mac's `SetupShapePanel.status`). */
+const TOOL_STATUS = {
+  connected: ["connect.status.connected", "ok"],
+  signed_in: ["coach.answer.signed_in", "amber"],
+  waiting: ["chat.waiting_for_you", "amber"],
+  failed: ["coach.shape.not_connected", "no"],
+};
+
+/** The connections the conversation uses: the vendor, where it stands, its tools once connected, planque's words when it failed. */
+function shapeTools(w, tools) {
+  return h("section", { class: "shape-tools" },
+    h("p", { class: "eyebrow" }, w("coach.tools_eyebrow")),
+    h("ul", { class: "shape-tool-list" }, tools.map((t) => {
+      const [key, tone] = TOOL_STATUS[t.state];
+      return h("li", { class: "shape-tool", "data-grant": t.id },
+        h("p", { class: "shape-tool-head" }, h("span", { class: "shape-tool-vendor" }, t.vendor), h("span", { class: `shape-tool-status ${tone}` }, w(key))),
+        t.actions.length ? h("p", { class: "shape-tool-actions" }, t.actions.join(", ")) : null,
+        t.why ? h("p", { class: "soft small" }, t.why) : null);
+    })),
+    h("p", { class: "soft small" }, w("connect.sign_ins_kept_sealed_no")));
 }
 
 /** The Card KIFF drafted, in KIFF's lines: dashed until the owner confirms it (the Mac's `ShapeCard`). */

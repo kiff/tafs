@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readCard, readCards, cardKind, currentStep, approvalAnswer, approvalState, signInState, replaced, approvalOutcome, setupShape, stepMark, waitingKey, readDraft, draftTitle, draftIDs, draftPath } from "../src/coachcards.js";
+import { readCard, readCards, cardKind, currentStep, approvalAnswer, approvalState, signInState, replaced, approvalOutcome, setupShape, stepMark, waitingKey, readDraft, draftTitle, draftIDs, draftPath, readGrants, grantsPath, vendorWords } from "../src/coachcards.js";
 import { cardsOf } from "../../chrome/src/coach.js";
 import { escaped } from "../src/cloud.js";
 
@@ -141,4 +141,57 @@ test("the drafts approvals name, each once; Taking shape's Card is the latest th
   const done = a("a5", "drf_1", { state: "answered", words: "Approved", answer: "approved" });
   assert.equal(approvalOutcome(w, done, "done", signed), 'coach.answer.approved_title{"title":"coach.card_of{\\"owner\\":\\"Refunds\\"}"}');
   assert.equal(approvalOutcome(w, done, "done", drafts.drf_1), 'coach.answer.approved_title{"title":"Connect Stripe"}', "a draft not signed yet doesn't title it");
+});
+
+test("planque's grants as Coach's cards read them: each on its own, its vendor and status words drawn safely, its tools by their KIFF names", () => {
+  const gs = readGrants({ grants: [
+    { id: "g1", status: "connected", vendor: "Stripe", status_words: "Connected", request: { server: "https://mcp.stripe.com", tools: [{ tool: "refunds.create", name: "stripe_refund" }, { tool: "charges.read" }, { tool: "\u200b" }] } },
+    { id: "g2", status: "pending", signed_in: true, request: { server: "mcp.shippo.com", tools: [] } },
+    { id: "g3", status: "listed", vendor: "Gmail", request: { server: "x" } },
+    { id: "g4", status: "failed", vendor: "\u202eQonto", status_words: "Signed out by Qonto · sign in again", request: {} },
+    { id: "g5", status: "disconnected", vendor: "Slack", status_words: "  ", request: {} },
+    { id: "", status: "connected", vendor: "x" }, { id: "g6" }, null, { id: "g7", status: "connected", request: {} },
+  ] });
+  assert.deepEqual(gs.map((g) => g.id), ["g1", "g2", "g3", "g4", "g5"], "one it can't read is left out, never the list");
+  assert.deepEqual(gs[0].actions, ["stripe_refund", "charges.read"]);
+  assert.equal(gs[1].vendor, "mcp.shippo.com", "no vendor name: its server");
+  assert.equal(gs[1].holdsSignIn, true);
+  assert.equal(gs[2].holdsSignIn, true);
+  assert.equal(gs[3].vendor, "Qonto", "no direction character drawn");
+  assert.equal(gs[3].failed, true);
+  assert.equal(gs[4].statusWords, undefined, "blank words are none");
+  assert.deepEqual(readGrants(null), []);
+  assert.equal(grantsPath("01ten/ant"), "/v1/accounts/" + escaped("01ten/ant") + "/grants");
+  assert.deepEqual(["stripe-mcp", "mcp.stripe.com", "Stripe", "google-calendar_mcp"].map(vendorWords), ["Stripe", "Stripe", "Stripe", "Google calendar"]);
+});
+
+test("with planque's grants: a sign-in planque holds is done, a failed grant fails an approval but not a decline, and nothing is approved by planque alone", () => {
+  const c = (id, component, answer) => readCard({ key: "s#" + id, component: { id, waits: "owner", ...component }, ...(answer ? { answer } : {}) });
+  const grants = readGrants({ grants: [
+    { id: "g1", status: "connected", vendor: "Stripe", request: { tools: [{ tool: "refund" }] } },
+    { id: "g2", status: "listed", vendor: "Shippo", request: {} },
+    { id: "g3", status: "failed", vendor: "Qonto", status_words: "Signed out by Qonto", request: {} },
+    { id: "g4", status: "pending", vendor: "Slack", request: {} },
+  ] });
+  const signIn = c("s1", { type: "sign_in", grant: "g2" });
+  assert.equal(signInState(signIn), "needs_you");
+  assert.equal(signInState(signIn, grants), "done");
+  assert.equal(signInState(c("s2", { type: "sign_in", grant: "g3" }), grants), "failed");
+  const waiting = c("a1", { type: "approval", grant: "g1" });
+  assert.equal(approvalState(waiting, grants), "needs_you", "a connected grant alone never approves the card");
+  assert.equal(approvalState(c("a2", { type: "approval", grant: "g3" }, { state: "answered", words: "Approved", answer: "approved" }), grants), "failed");
+  assert.equal(approvalState(c("a3", { type: "approval", grant: "g3" }, { state: "answered", words: "Declined", answer: "declined" }), grants), "declined");
+  const done = c("a4", { type: "approval", grant: "g1", service: "stripe-mcp" }, { state: "answered", words: "Approved", answer: "approved" });
+  assert.equal(approvalOutcome(w, done, "done", undefined, grants[0]), 'coach.answer.approved_connected{"vendor":"Stripe"}');
+  assert.equal(approvalOutcome(w, done, "done"), 'coach.approved_signed{"vendor":"Stripe"}', "the vendor as people know it");
+  const cards = [done, signIn, c("a5", { type: "approval", grant: "g4" }), c("a6", { type: "approval", grant: "g1" }), c("a7", { type: "approval", grant: "g3" })];
+  const shape = setupShape(cards, w, {}, grants);
+  assert.deepEqual(shape.tools, [
+    { id: "g1", vendor: "Stripe", state: "connected", why: undefined, actions: ["refund"] },
+    { id: "g2", vendor: "Shippo", state: "signed_in", why: undefined, actions: [] },
+    { id: "g4", vendor: "Slack", state: "waiting", why: undefined, actions: [] },
+    { id: "g3", vendor: "Qonto", state: "failed", why: "Signed out by Qonto", actions: [] },
+  ], "each connection once, in the order the cards name them");
+  assert.equal(shape.steps[1].label, 'coach.sign_in.at{"vendor":"Shippo"}', "the step named by planque's vendor");
+  assert.equal(setupShape([], w, {}, grants).empty, true, "grants no card names aren't shown");
 });

@@ -483,8 +483,8 @@ are the phone's, and a choice or a question is answered by writing in the chat, 
 | `notice` | its title in its tone's colour, and its text |
 | `result` with a taf | "Set up · {taf}", tafs cloud's words, and **See it on {taf}** (or the card's `yes`) once the account lists the taf, which opens its page; else "Setting up {name}…"; a failed outcome says why and that Coach knows; a plan needed says tafs cloud's words |
 | `result` improving a taf | "New version · {taf}", its words and what changed, then the version made, "{taf}'s new version wasn't made: {why}." with Coach knowing, or "Preparing the new version…" |
-| `approval` | waiting: "Needs you · approve", its title and text, and "This device can't approve…"; answered: the one line it folds to (approved or declined with its title, already approved, or signed in to its vendor); approved only from tafs cloud's settled `answer` or its exact English, never by default; failed: "Didn't go through" with tafs cloud's line; a newer request for the same connection makes it a line of history; a note from tafs cloud (asked again, rules first) is that note alone |
-| `sign_in` | waiting: "Needs you · sign in", "Sign in at {vendor}", its note, and "This device can't approve…"; answered: its words and the vendor |
+| `approval` | waiting: "Needs you · approve", its title and text, and "This device can't approve…"; with its connection already connected or signed in at planque, "{vendor} is connected" or "Signed in at {vendor} · reading what it offers" in place of its text; answered: the one line it folds to (approved or declined with its title, already approved, approved with its vendor connected, or signed in to its vendor); approved only from tafs cloud's settled `answer` or its exact English, never by default, and never by planque's state alone; failed: "Didn't go through" with tafs cloud's line, or planque's words for a connection it failed or disconnected since (a decline stays one); a newer request for the same connection makes it a line of history; a note from tafs cloud (asked again, rules first) is that note alone |
+| `sign_in` | waiting: "Needs you · sign in", "Sign in at {vendor}", its note, and "This device can't approve…"; answered: its words and the vendor; with no answer yet, "Signed in · {vendor}" once planque holds the sign-in or connected it, or planque's words once it failed it |
 | `drive` | waiting: "Needs you · let Coach drive", the task, "Approve on your phone instead"; answered: Coach drove the app, or Not now |
 | `questions`, `confirm`, a `result` with no taf | what it asks, in Coach's words, and "Needs you · a question" while it waits; answered: one line with what was chosen |
 | a door, a dial, an app event, a phone line | "This needs a newer tafs. Open it on another device, or update the app." while it waits |
@@ -499,6 +499,21 @@ active step while a card waits for the person (the latest ask that still waits; 
 needs them). With no plan shown, it lists what Coach asked and where each stands. Before anything, it says what will
 show there (`billing.conversation_goes_plan_tools_being`). While it shows, the plan is the panel's, not the chat's.
 
+**Tools** under the plan are the connections Coach's cards name (their `grant`), each once in the order they came, from
+planque's list of the account's connections: the vendor as planque names it, "Connected", "Signed in" or "Waiting for
+you" (amber), or "Not connected" (red) with planque's words for why; once connected, the tools the taf calls through it
+by their names in KIFF; then "No taf sees your sign-ins." A connection no card names isn't shown. The vendor a card
+names, its step's label and its answered line follow planque's name for it ("Stripe" for `stripe-mcp`).
+
+**planque's list** is `GET {planque}/v1/accounts/{tenant}/grants`, signed by this browser's device key over
+`planque.request.v1` with KIFF's `d=` device id (the same read proof as Download my data's), with the person's time
+zone, and nothing else: no session token, no cookie (`credentials: "omit"`). planque answers it to
+`https://tafs.kiff.dev` only (planque#955). It's read when a card names a connection, again when a card's answer
+changes, and every 15 seconds while one it names is neither connected nor failed. A refusal leaves the cards as they
+read without it, and it isn't asked again until a card changes; one that can't be reached is read with the chat's next
+read. Each grant is read on its own: one the page can't read is left out, never the list. With no device id, nothing is
+read. Every state comes from the cards' answers first: planque's never approves a card.
+
 **The Card** under the plan is KIFF's draft of the taf's Cards: the latest an approval names (`draft`) that holds tools,
 read with `GET /v1/me/agent-drafts/{id}` (the device key's read signature, as every KIFF read; only read: confirming a
 draft is the phone's). It's "{name}'s Card" (`coach.card_of`, else `card.the_tafs_card`) with each Card's own lines from
@@ -510,8 +525,7 @@ read, and a refusal is final. An approval approved with a signed draft folds to 
 **Words:** the web fills `{name|possessive}` and `{name|this}` by the shared table's rule (app/strings/generate.py's
 `POSSESSIVE` and `THIS`; `web/src/words.js`): "Refunds' Card", "Rae's Card", "Klaus' Card", "cet appareil".
 
-Not yet on the web: the panel's tools (planque's grants, which planque doesn't yet let this origin read), a rules
-notice's Card rows and its Agree, and the questions card's own answers.
+Not yet on the web: a rules notice's Card rows and its Agree, and the questions card's own answers.
 
 ### The AI-data consent
 
@@ -758,7 +772,7 @@ unfilled (`web/test/words.test.js`).
   `Referrer-Policy: no-referrer`, so a returned code never leaves in a Referer. At hosting the same come as response
   headers, with `frame-ancestors 'none'`, HSTS, `nosniff` and `Cross-Origin-Opener-Policy: same-origin`.
 - **Hosts** (`web/src/config.js`): KIFF's `https://api.kiff.dev`, tafs cloud's `https://cloud.tafs.kiff.dev`, and
-  planque's `https://planque.kiff.dev` (Your turn and Sign in again only). Only on this machine (`localhost`,
+  planque's `https://planque.kiff.dev` (Your turn, Sign in again, and the list of connections Coach's cards name). Only on this machine (`localhost`,
   `127.0.0.1`) does `?fake` point them at the local fake. No other page can move them.
 - Each tafs cloud request says the person's language and time zone and `X-Tafs-App: web/<version>`.
 

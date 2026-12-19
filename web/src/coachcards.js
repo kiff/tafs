@@ -149,22 +149,38 @@ export function approvalAnswer(card) {
   return { kind: "failed", refused: s?.startsWith("failed: ") && words.trim() ? words.trim() : undefined };
 }
 
-/**
- * Where an approval stands (`ApprovalLines.state`) from its answer alone, as a device that reads no grant draws it:
- * `done`, `declined`, `failed`, `noted`, or `needs_you`.
- */
-export function approvalState(card) {
-  const a = approvalAnswer(card);
-  if (!a) return "needs_you";
-  return { approved: "done", already: "done", declined: "declined", failed: "failed", noted: "noted" }[a.kind];
+/** The grant a card names, from planque's list, if read. */
+export function grantOf(card, grants = []) {
+  return card.grant ? grants.find((g) => g.id === card.grant) : undefined;
 }
 
-/** A sign-in's state from its answer (`ApprovalLines.signInState`): `done`, `declined`, `failed`, or `needs_you`. */
-export function signInState(card) {
-  if (card.state !== "answered") return "needs_you";
-  const words = card.answered ?? "";
-  if (words.includes(DIDNT_GO_THROUGH)) return "failed";
-  return words === "Signed in" ? "done" : "declined";
+/**
+ * Where an approval stands (the Mac's `setupCardState`): `done`, `declined`, `failed`, `noted`, or `needs_you`. Finished
+ * only by its answer: planque's state alone never approves it. A grant planque failed or disconnected since reads failed,
+ * whatever the answer said, but a decline stays one.
+ */
+export function approvalState(card, grants = []) {
+  const a = approvalAnswer(card);
+  if (a?.kind === "declined") return "declined";
+  if (grantOf(card, grants)?.failed) return "failed";
+  if (!a) return "needs_you";
+  return { approved: "done", already: "done", failed: "failed", noted: "noted" }[a.kind];
+}
+
+/**
+ * A sign-in's state (`ApprovalLines.signInState`, `setupCardState`): from its answer, else done once planque holds the
+ * sign-in or its grant connected, failed once planque failed it: `done`, `declined`, `failed`, or `needs_you`.
+ */
+export function signInState(card, grants = []) {
+  if (card.state === "answered") {
+    const words = card.answered ?? "";
+    if (words.includes(DIDNT_GO_THROUGH)) return "failed";
+    return words === "Signed in" ? "done" : "declined";
+  }
+  const grant = grantOf(card, grants);
+  if (grant?.connected || grant?.listed) return "done";
+  if (grant?.failed) return "failed";
+  return "needs_you";
 }
 
 /**
@@ -184,11 +200,12 @@ export function replaced(card, cards) {
 }
 
 /**
- * The line an answered approval folds to (`ApprovalLines.outcome`), with no Card draft or grant read: already approved
- * with its title or vendor; else approved or declined with its title; else by its vendor.
+ * The line an answered approval folds to (the iPad's `outcome`): already approved with its title or vendor; else
+ * approved or declined with its title; else by its vendor, said connected once planque's grant is.
  */
-export function approvalOutcome(w, card, state, draft) {
-  const vendor = card.service ?? w("coach.the_vendor");
+export function approvalOutcome(w, card, state, draft, grant) {
+  const named = grant?.vendor ?? card.service;
+  const vendor = named ? vendorWords(named) : w("coach.the_vendor");
   const title = card.title?.trim() || undefined;
   // The Card an approved card signed: KIFF took the signature, and it holds tools.
   const signed = state === "done" && draft?.signed && draft.holdsTools ? draftTitle(w, draft) : undefined;
@@ -197,6 +214,7 @@ export function approvalOutcome(w, card, state, draft) {
   if (title) return w(state === "declined" ? "coach.answer.declined_title" : "coach.answer.approved_title", { title });
   if (draft?.holdsTools) return w(state === "declined" ? "coach.answer.declined_title" : "coach.answer.approved_title", { title: draftTitle(w, draft) });
   if (state === "declined") return w("coach.answer.declined_title", { title: vendor });
+  if (grant?.connected) return w("coach.answer.approved_connected", { vendor });
   return w("coach.approved_signed", { vendor });
 }
 
@@ -207,23 +225,23 @@ const ASKS = new Set(["confirm", "questions", "approval", "sign_in", "drive"]);
  * The card that waits for the person, by key (`SetupShape.waiting`): the latest ask that still waits, an approval or a
  * sign-in only while it needs them.
  */
-export function waitingKey(cards) {
+export function waitingKey(cards, grants = []) {
   return cards.findLast((c) => {
     if (!ASKS.has(c.type) || !waitsForPerson(c)) return false;
-    if (c.type === "approval") return approvalState(c) === "needs_you";
-    if (c.type === "sign_in") return signInState(c) === "needs_you";
+    if (c.type === "approval") return approvalState(c, grants) === "needs_you";
+    if (c.type === "sign_in") return signInState(c, grants) === "needs_you";
     return true;
   })?.key;
 }
 
 /**
  * What Coach's conversation has made so far, for the "Taking shape" panel beside it (the Mac's `SetupShape`), from its
- * cards: the taf's name, the plan's title, and its steps, each `{label, state: done|needs_you|now|to_do|failed|skipped}`.
- * With no plan shown, what Coach asked of the person and where each stands. planque's grants and KIFF's drafts, which
- * add the tools and the Card, aren't read here yet.
+ * cards, planque's grants and KIFF's drafts: the taf's name, the plan's title, its steps, each `{label, state:
+ * done|needs_you|now|to_do|failed|skipped}` (with no plan shown, what Coach asked of the person and where each stands),
+ * the connections its cards name with their tools, and the Card KIFF drafted.
  */
-export function setupShape(cards, w, drafts = {}) {
-  const waiting = waitingKey(cards);
+export function setupShape(cards, w, drafts = {}, grants = []) {
+  const waiting = waitingKey(cards, grants);
   const name = cards.findLast((c) => c.type === "result" && c.tafName)?.tafName;
   const plan = cards.findLast((c) => c.type === "steps");
   let steps;
@@ -242,19 +260,29 @@ export function setupShape(cards, w, drafts = {}) {
     });
   } else {
     steps = cards.filter((c) => ASKS.has(c.type)).map((c) => {
-      const label = c.type === "approval" ? w("coach.shape.approve_named", { vendor: c.service ?? w("coach.shape.the_connection") })
-        : c.type === "sign_in" ? (c.service ? w("coach.sign_in.at", { vendor: c.service }) : w("coach.sign_in.at_vendor"))
+      const vendor = grantOf(c, grants)?.vendor ?? c.service;
+      const label = c.type === "approval" ? w("coach.shape.approve_named", { vendor: vendor ?? w("coach.shape.the_connection") })
+        : c.type === "sign_in" ? (vendor ? w("coach.sign_in.at", { vendor }) : w("coach.sign_in.at_vendor"))
         : c.text ?? c.title ?? w("needs_you.answer");
       if (c.key === waiting) return { label, state: "needs_you" };
       if (c.type === "confirm") return { label, state: c.state === "answered" ? "done" : "skipped" };
-      const state = c.type === "approval" ? approvalState(c) : c.type === "sign_in" ? signInState(c) : "needs_you";
+      const state = c.type === "approval" ? approvalState(c, grants) : c.type === "sign_in" ? signInState(c, grants) : "needs_you";
       return { label, state: { done: "done", declined: "skipped", noted: "skipped", failed: "failed" }[state] ?? "to_do" };
     });
   }
   // The latest draft an approval names that KIFF has shown, holding tools: the taf's Card.
   const draft = cards.filter((c) => c.type === "approval" && c.draft).map((c) => drafts[c.draft]).filter((d) => d?.holdsTools).at(-1);
   const card = draft ? { title: draftTitle(w, draft), lines: draft.lines, confirmed: draft.confirmed } : undefined;
-  return { name, title: plan?.title, steps, card, empty: !name && !steps.length && !card };
+  // The connections the cards name, in the order they came, each once: its state, and its tools once connected.
+  const seen = new Set();
+  const tools = cards.flatMap((c) => {
+    const grant = grantOf(c, grants);
+    if (!grant || seen.has(grant.id)) return [];
+    seen.add(grant.id);
+    const state = grant.connected ? "connected" : grant.failed ? "failed" : grant.holdsSignIn ? "signed_in" : "waiting";
+    return [{ id: grant.id, vendor: grant.vendor, state, why: state === "failed" ? grant.statusWords : undefined, actions: grant.connected ? grant.actions : [] }];
+  });
+  return { name, title: plan?.title, steps, tools, card, empty: !name && !steps.length && !tools.length && !card };
 }
 
 /** A shape step's mark (`SetupShape.Step.mark`). */
@@ -296,4 +324,50 @@ export function draftTitle(w, draft) {
 /** The drafts the chat's approvals name, each once, in the order they came. */
 export function draftIDs(cards) {
   return [...new Set(cards.filter((c) => c.type === "approval" && c.draft).map((c) => c.draft))];
+}
+
+/** "Stripe" for `stripe-mcp`, `mcp.stripe.com` or `Stripe`: a vendor as people know it (`KIFFMapping.vendorWords`). */
+export function vendorWords(vendor) {
+  let v = vendor.toLowerCase();
+  if (v.startsWith("mcp.")) v = v.slice(4);
+  for (const suffix of ["-mcp", "_mcp", ".mcp"]) if (v.endsWith(suffix)) { v = v.slice(0, -suffix.length); break; }
+  const dot = v.indexOf(".");
+  if (dot >= 0) v = v.slice(0, dot);
+  if (!v) return visible(vendor);
+  return visible(v[0].toUpperCase() + v.slice(1).replaceAll("-", " "));
+}
+
+/** planque's list of the account's connections (`GET /v1/accounts/{tenant}/grants`), the tenant one segment. */
+export function grantsPath(tenant) {
+  return `/v1/accounts/${escaped(tenant)}/grants`;
+}
+
+/**
+ * planque's grants as the Mac reads them (`PlanqueClient.Grant`), as far as Coach's cards and Taking shape go, each read
+ * on its own: one this page can't read is left out, never the list with it. Its vendor as planque names it (else its
+ * server), planque's words for its status (through `visible`, none when blank), and the tools the taf calls through it.
+ */
+export function readGrants(data) {
+  const list = Array.isArray(data?.grants) ? data.grants : [];
+  return list.flatMap((g) => {
+    if (!g || typeof g !== "object" || typeof g.id !== "string" || !g.id || typeof g.status !== "string") return [];
+    const request = g.request && typeof g.request === "object" ? g.request : {};
+    const vendor = typeof g.vendor === "string" && g.vendor ? g.vendor : typeof request.server === "string" ? request.server : "";
+    if (!said(vendor)) return [];
+    const listed = g.status === "listed";
+    const tools = Array.isArray(request.tools) ? request.tools.filter((t) => t && typeof t === "object") : [];
+    return [{
+      id: g.id,
+      status: g.status,
+      vendor: visible(vendor),
+      statusWords: said(g.status_words) ? visible(g.status_words) : undefined,
+      connected: g.status === "connected",
+      listed,
+      // planque holds a sign-in no taf uses yet: listed, or waiting for its tools' approval, signed in.
+      holdsSignIn: listed || (g.status === "pending" && g.signed_in === true),
+      failed: g.status === "failed" || g.status === "disconnected",
+      // Each tool by its name in KIFF and at the relay (the Card's action), else the vendor's.
+      actions: tools.map((t) => (typeof t.name === "string" && t.name ? t.name : t.tool)).filter((a) => said(a)).map(visible),
+    }];
+  });
 }

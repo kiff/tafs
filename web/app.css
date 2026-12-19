@@ -489,6 +489,18 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .step.to_do .step-label, .step.skipped .step-label { color: var(--soft); }
 .step.skipped .step-label { text-decoration: line-through; }
 .step-needs { font-size: 12px; font-weight: 600; color: var(--amber); }
+.shape-tools { display: grid; gap: 10px; }
+.shape-tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.shape-tool { display: grid; gap: 3px; padding: 12px; border-radius: 14px; background: var(--raised); border: 1px solid #2a2d38; }
+.shape-tool-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.shape-tool-vendor { font-size: 15px; font-weight: 600; }
+.shape-tool-status { font-size: 12px; font-weight: 600; }
+.shape-tool-status.ok, .coach-card .cc-held.ok { color: #2ecc8f; }
+.shape-tool-status.amber { color: var(--amber); }
+.shape-tool-status.no { color: var(--no); }
+.shape-tool-actions { font: 12px/1.4 ui-monospace, monospace; color: var(--soft); overflow-wrap: anywhere; }
+.coach-card .cc-held { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; font-weight: 600; }
+.coach-card .cc-held .mark { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: #2ecc8f; }
 .shape-card { display: grid; gap: 10px; }
 .shape-card-face { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: var(--raised); border: 1px dashed rgba(242, 242, 244, .25); font: 12px/1.4 ui-monospace, monospace; }
 .shape-card-face.confirmed { border: 1px solid #2ecc8f; }

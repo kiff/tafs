@@ -29,12 +29,12 @@ import { chatView, consentView, heldCallCard } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { kiffAccountView } from "./ui/account.js";
-import { readMe, DATA_EXPORT_PATH, DATA_EXPORT_POLL_MS, readDataExport, fileSize, exportFileName, refusedKey, tapFailedKey, exportMinePath, readProof, startBody } from "./account.js";
+import { readMe, DATA_EXPORT_PATH, DATA_EXPORT_POLL_MS, readDataExport, fileSize, exportFileName, refusedKey, tapFailedKey, exportMinePath, readProof, startBody, planqueGet } from "./account.js";
 import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { openView, decline } from "./hands.js";
 import { readSetup, readStart, startAsk } from "./coachstart.js";
-import { readCards as readCoachCards, draftIDs, draftPath, readDraft } from "./coachcards.js";
+import { readCards as readCoachCards, draftIDs, draftPath, readDraft, grantsPath, readGrants as readPlanqueGrants } from "./coachcards.js";
 import { answerStep } from "./yourstep.js";
 import { FRESH, sendOptions, afterSend } from "../../chrome/src/coachchat.js";
 import { readAppsPage, morePage } from "./apps.js";
@@ -63,6 +63,8 @@ const KIFF_PUBLIC = HOSTS.kiff;
 const store = indexedStore;
 const STRINGS = new URL("../../app/strings", import.meta.url).href;
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// How often Coach's chat reads planque's connections again while one its cards name is on its way.
+const GRANTS_EVERY_MS = 15_000;
 
 // The words come first: without them nothing can be said. If they can't be read, the page says so in the one line it can
 // (the browser's own "offline" sense of it is the reason), with a way to try again, never a blank page.
@@ -1384,6 +1386,33 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       if (d) { drafts[id] = d; redraw(); } else if (r.status === 0 || r.status >= 500) draftsRead.delete(id);
     }
   };
+  // planque's list of the account's connections, for the connections Coach's cards name (the Mac's `grants`): read with
+  // this browser's device key and KIFF's id for it, when a card names a connection, again when a card's answer changes,
+  // and while one of them is on its way (not connected or failed), at most every GRANTS_EVERY_MS. No device id, no read.
+  let grants = [], grantsMark, grantsAt = 0, grantsBusy = false, grantsRefused = false, grantDevice;
+  const readGrantsNow = async () => {
+    const cards = readCoachCards(thread?.cards).filter((c) => c.grant);
+    if (!cards.length || grantsBusy || grantDevice === null) return;
+    const mark = cards.map((c) => `${c.grant}:${c.state ?? ""}`).join(",");
+    const moving = cards.some((c) => { const g = grants.find((x) => x.id === c.grant); return !g || (!g.connected && !g.failed); });
+    if (mark === grantsMark && (grantsRefused || !moving || Date.now() - grantsAt < GRANTS_EVERY_MS)) return;
+    grantsBusy = true;
+    try {
+      if (grantDevice === undefined) {
+        const me = await read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 }));
+        if (left || (await watch.read(me.status, session.token))) return;
+        if (me.status === 200) grantDevice = typeof me.data?.device_id === "string" && me.data.device_id ? me.data.device_id : null;
+        if (!grantDevice) return;
+      }
+      grantsAt = Date.now();
+      const r = await planqueGet({ fetch, base: hosts.planque, tenant: session.tenant, path: grantsPath(session.tenant), keyPair, deviceId: grantDevice, timeZone })
+        .catch(() => ({ status: 0 }));
+      if (left) return;
+      // Read, or refused (planque's 4xx: read again only once a card changes, the list standing as it was). Not reached: again.
+      grantsRefused = r.status >= 400 && r.status < 500;
+      if (r.status === 200) { grants = readPlanqueGrants(r.data); grantsMark = mark; redraw(); } else if (grantsRefused) grantsMark = mark;
+    } finally { grantsBusy = false; }
+  };
   // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
   let view = !taf && fresh ? FRESH : null;
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
@@ -1395,7 +1424,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
     const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined,
-      coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf, drafts, tafName: listedName } });
+      coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf, drafts, grants, tafName: listedName } });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     if (taf) watchMore();
     const again = document.getElementById("message");
@@ -1601,7 +1630,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     }
     if (left) return;
     redraw();
-    if (!taf && thread?.cards) readDrafts();
+    if (!taf && thread?.cards) { readDrafts(); readGrantsNow(); }
     // A new conversation has no chat to read yet: nothing polls it until its first message names one.
     const next = pollDelay({ view: view ?? { fresh: false }, working: Boolean(thread?.working), sentAt });
     if (next !== null) timer = setTimeout(read, next);

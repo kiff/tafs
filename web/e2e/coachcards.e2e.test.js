@@ -130,3 +130,45 @@ test("Taking shape's Card is KIFF's draft, read once with the session, dashed un
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+test("Taking shape's Tools are planque's grants the cards name, read signed by this browser alone; a connected one says so on its approval", async () => {
+  fake.state.planqueGrants = [
+    { id: "g1", status: "connected", vendor: "Stripe", status_words: "Connected", request: { server: "https://mcp.stripe.com", tools: [{ tool: "refunds.create", name: "stripe_refund" }, { tool: "charges.read", name: "stripe_read_charge" }] } },
+    { id: "g9", status: "connected", vendor: "Gmail", request: { server: "x", tools: [{ tool: "send" }] } },
+  ];
+  try {
+    const { ctx, p, problems, sent } = await coachOpen();
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.waitForSelector(".shape-tools");
+    assert.deepEqual(await p.$$eval(".shape-tool", (t) => t.map((x) => x.dataset.grant)), ["g1"], "only the connections the cards name");
+    assert.match(await p.textContent(".shape-tools"), /Tools.*Stripe.*Connected.*stripe_refund, stripe_read_charge.*No taf sees your sign-ins\./);
+    assert.match(await p.textContent('[data-key="s1#card"]'), /Needs you · approve.*Refunds' Card.*Stripe is connected.*This device can't approve/);
+    assert.doesNotMatch(await p.textContent('[data-key="s1#card"]'), /Approve the Card for Refunds\./, "the request's words aren't shown as if it still waited");
+    await p.waitForTimeout(500);
+    const reads = fake.state.sent.filter((s) => s.route === "planque/grants");
+    assert.equal(reads.length, 1, "read once: every connection named is connected");
+    assert.deepEqual(reads[0], { route: "planque/grants", zone: "Europe/Paris", authorization: null, cookie: null }, "no session token or cookie goes to planque");
+    assert.deepEqual(sent, [], "only reads");
+    assert.deepEqual(problems, []);
+    await ctx.close();
+  } finally {
+    fake.state.planqueGrants = [];
+  }
+});
+
+test("planque refusing the read leaves the cards as they read without it, and it isn't asked again while they stay", async () => {
+  fake.state.planqueGrantsFail = 403;
+  try {
+    const { ctx, p, problems } = await coachOpen();
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.waitForSelector(".shape-panel", { state: "visible" });
+    await p.waitForTimeout(4500);
+    assert.equal(fake.state.sent.filter((s) => s.route === "planque/grants").length, 1);
+    assert.equal(await p.locator(".shape-tools").count(), 0);
+    assert.match(await p.textContent('[data-key="s1#card"]'), /Approve the Card for Refunds\./);
+    assert.deepEqual(problems.filter((x) => !/403/.test(x)), []);
+    await ctx.close();
+  } finally {
+    fake.state.planqueGrantsFail = undefined;
+  }
+});
