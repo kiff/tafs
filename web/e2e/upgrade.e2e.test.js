@@ -73,19 +73,35 @@ test("Allow answers the current version, and what's new is gone", async () => {
   await ctx.close();
 });
 
-test("Not now waits for its answer: Allow and Esc do nothing meanwhile", async () => {
+test("Not now closes at once, as the iPad's, while tafs cloud's answer is still on its way; nothing is given", async () => {
   fake.state.holdUpgradeSeen = true;
   const { ctx, p } = await signedIn();
   await p.waitForSelector(".consent-screen .whats-new");
   await p.click("#consent-not-now");
-  await p.waitForFunction(() => document.getElementById("consent-not-now")?.disabled);
-  await p.click("#consent-allow");
-  await p.keyboard.press("Escape");
-  assert.equal(await p.locator(".consent-screen").count(), 1);
-  assert.deepEqual(sent("ai-consent"), []);
-  fake.state.release();
+  // Closed before tafs cloud has answered: the person is never held on the sheet.
   await p.waitForFunction(() => !document.querySelector(".consent-screen"));
+  assert.deepEqual(sent("ai-consent"), [], "Not now never gives consent");
+  fake.state.release();
+  await p.waitForTimeout(200);
   assert.equal(sent("upgrade-seen").length, 1);
+  assert.equal(await p.locator(".consent-screen").count(), 0);
+  await ctx.close();
+});
+
+test("Not now closes even when tafs cloud can't be reached: no note, no consent, and this page doesn't ask again", async () => {
+  const { ctx, p } = await signedIn();
+  await p.route("**/v1/me/ai-consent/upgrade-seen", (route) => route.abort("failed"));
+  await p.waitForSelector(".consent-screen .whats-new");
+  await p.click("#consent-not-now");
+  await p.waitForFunction(() => !document.querySelector(".consent-screen"));
+  assert.equal(await p.locator("text=/didn.t reach/i").count(), 0, "no 'It didn't reach the server' left behind");
+  assert.deepEqual(sent("ai-consent"), [], "Not now never gives consent");
+  await p.click("#side-coach");
+  await p.waitForSelector(".chat-title");
+  await p.click("#back");
+  await p.waitForSelector("tr[data-taf]");
+  await p.waitForTimeout(300);
+  assert.equal(await p.locator(".consent-screen").count(), 0, "not asked again on this page");
   await ctx.close();
 });
 

@@ -612,13 +612,14 @@ iPhone, iPad, Mac and Android apps do at launch, Home shows them what's new once
 with what's new right under the title and the current version's lines below it.
 
 - **Allow** answers the current version (`POST /v1/me/ai-consent {version}`), as above.
-- **Not now** keeps the yes as it is and tells tafs cloud (`POST /v1/me/ai-consent/upgrade-seen {version}`, tafs#3692),
-  which keeps it for the person, so the next load and their other devices don't ask again. A tafs cloud that doesn't
-  know the route yet (404) still closes it for this page.
-- Words that changed since (409) open fresh; one with nothing new any more closes it. An answer that doesn't reach tafs
-  cloud says so, and the screen stays.
-- Focus, keys and waiting are the chat's: Not now in focus, no key allows by accident, and while one answer is on its
-  way the other and Esc wait. A screen opened since (a chat, Needs you) is left alone.
+- **Not now** closes the screen at once, as the iPad's (`AppModel.notNowAI`), whatever tafs cloud answers or if it can't
+  be reached, and gives nothing: the person is never held on it. Afterwards it tells tafs cloud
+  (`POST /v1/me/ai-consent/upgrade-seen {version}`, tafs#3692, which isn't a consent), so the next load and their other
+  devices don't ask again; if that doesn't reach tafs cloud, this page still doesn't ask, and the next load may.
+- **Allow:** words that changed since (409) open fresh; one with nothing new any more closes it. An Allow that doesn't
+  reach tafs cloud says so, and the screen stays.
+- Focus and keys are the chat's: Not now in focus, no key allows by accident, and while Allow is on its way, Not now and
+  Esc wait. A screen opened since (a chat, Needs you) is left alone.
 - Answered on a page, it isn't asked again until the page is loaded again.
 
 ## Account

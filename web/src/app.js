@@ -530,7 +530,8 @@ let upgradeAnswered = false;
 
 /**
  * A yes given to an earlier version of the consent's words: what's new, over Home, as the other apps show it at launch.
- * Allow answers the current version; Not now keeps the yes as it is. Each waits for its answer, as in the chat.
+ * Allow answers the current version and waits for its answer. Not now closes at once, as the iPad's (`notNowAI`), and
+ * keeps the yes as it is: tafs cloud keeping it, so no other device asks again, is best effort and never holds the sheet.
  */
 async function offerUpgrade(session, home) {
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
@@ -572,14 +573,16 @@ async function offerUpgrade(session, home) {
     if (r.status === 401 && (await watch.read(401, session.token))) return;
     answered(r.given ? { done: true } : r, r.upgrade);
   }
-  async function onNotNow() {
+  // Not now never traps the person: the sheet closes first, whatever tafs cloud answers or if it can't be reached, and
+  // nothing is given. tafs cloud is told it was seen afterwards (`upgrade-seen`, not a consent), so a reload or another
+  // device doesn't ask again; if that doesn't reach it, this page still doesn't ask, and the next launch may.
+  function onNotNow() {
     if (state.busy) return;
-    state.busy = true;
-    redraw();
-    const r = await upgradeSeen(ctx, state.screen.version).catch(() => ({ status: 0 }));
-    if (r.status === 401 && (await watch.read(401, session.token))) return;
-    // A tafs cloud that doesn't keep Not now yet (404) still closes it for this page.
-    answered(r.seen || r.status === 404 ? { done: true } : r, r.screen);
+    const version = state.screen.version;
+    close();
+    upgradeSeen(ctx, version)
+      .then((r) => (r.status === 401 ? watch.read(401, session.token) : undefined))
+      .catch(() => undefined);
   }
   redraw();
 }

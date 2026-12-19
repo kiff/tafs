@@ -1,0 +1,1 @@
+- **tafs on the web: Not now on the AI consent's what's new closes it at once,** as the iPad's does, even when tafs cloud can't be reached. Nothing is given by Not now.
