@@ -4071,7 +4071,7 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
 /**
  * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on for this account (all of
  * them, or those TAFS_CHAT_HANDLING_TENANTS lists), and only for someone who
- * manages the taf, who can open its cases. Its open cases (when the doors keep cases) and its scheduled runs paused on
+ * manages the taf, who can open its cases. Its open cases and its scheduled runs paused on
  * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
  * that fails gives an empty list, never a failed chat.
  */
