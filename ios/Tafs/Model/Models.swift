@@ -167,14 +167,6 @@ struct CardRule: Identifiable, Hashable, Codable {
         return roomEnds.map { Words.Card.extraRoomUntil(extra: extraRoom.formatted, ends: $0.endsWords) } ?? Words.Card.extraRoom(extra: extraRoom.formatted, window: window.current)
     }
 
-    /// What's left of its total this window ("€800 left today"), given what it has used,
-    /// when both are in the same unit; nil otherwise.
-    func left(used: Money?) -> String? {
-        guard let total = perWindow, let used, total.currency == used.currency, total.scale == used.scale else { return nil }
-        let left = Money(minor: max(0, total.minor - used.minor), currency: total.currency, scale: total.scale)
-        return Words.Card.left(amount: left.formatted, window: window.current)
-    }
-
     var summary: String {
         if never { return Words.Card.Rule.never }
         if alwaysAsk { return Words.Card.Rule.alwaysAsks }
@@ -216,6 +208,10 @@ struct CardTotal<Value: Hashable & Codable & Sendable>: Hashable, Codable, Senda
     /// Why its amount has no currency, in KIFF's words: a tool the Card grants isn't
     /// connected any more.
     var unitWords: String? = nil
+    /// What's left of `limit` this window, as KIFF says it (never below zero); nil where KIFF read no use. Drawn as served,
+    /// never worked out from `limit` and `used`. A figure below zero breaks KIFF's word, so it reads as no figure ("use
+    /// unavailable"), never "-€5 left"; one above the limit is drawn as served (extra room can take it there).
+    var remaining: Value? = nil
 }
 
 /// One KIFF Card, drawn on its own (kiff/tafs#211): a taf can hold several, each with its
@@ -279,8 +275,8 @@ struct TafCard: Identifiable, Hashable, Codable {
             let unitless = !t.limit.hasUnit
             let shown = { (m: Money) in unitless ? m.figure : m.formatted }
             let note = unitless ? Words.Card.Hero.noCurrencySuffix : ""
-            if let used = t.used, used.currency == t.limit.currency, used.scale == t.limit.scale {
-                let left = Money(minor: max(0, t.limit.minor - used.minor), currency: t.limit.currency, scale: t.limit.scale)
+            // What's left is KIFF's own figure, in the limit's own unit; never the limit less the use.
+            if let left = t.remaining, left.minor >= 0, left.currency == t.limit.currency, left.scale == t.limit.scale {
                 // The Card's own total and the extra room apart, as KIFF says them (the 755 retest):
                 // "of 300 US$ + 30 US$ extra room until 00:00".
                 if let extra = t.extra, let own = t.base {
@@ -292,8 +288,7 @@ struct TafCard: Identifiable, Hashable, Codable {
             return (shown(t.limit), Words.Card.Hero.useUnavailableNote(label: "\(t.window.label)", note: "\(note)"))
         }
         if let c = calls {
-            guard let used = c.used else { return (Words.number(c.limit), Words.Card.Hero.callsUseUnavailable(window: "\(c.window.label)")) }
-            let left = max(0, c.limit - used)
+            guard let left = c.remaining, left >= 0 else { return (Words.number(c.limit), Words.Card.Hero.callsUseUnavailable(window: "\(c.window.label)")) }
             return (Words.number(left), Words.Card.Hero.callsLeftOf(count: left, window: c.window.current, limit: Words.number(c.limit)))
         }
         return nil
@@ -303,8 +298,8 @@ struct TafCard: Identifiable, Hashable, Codable {
     /// in the line's own word order (`card.calls_left_line`: "28 calls left today of 40", "오늘 40회 중 28회 남음"),
     /// else the figure, then its words.
     var heroLine: String? {
-        if total == nil, let c = calls, let used = c.used {
-            return Words.Card.callsLeftLine(count: max(0, c.limit - used), window: c.window.current, limit: Words.number(c.limit))
+        if total == nil, let c = calls, let left = c.remaining, left >= 0 {
+            return Words.Card.callsLeftLine(count: left, window: c.window.current, limit: Words.number(c.limit))
         }
         return hero.map { "\($0.figure) \($0.words)" }
     }
@@ -317,7 +312,7 @@ struct TafCard: Identifiable, Hashable, Codable {
             let figure = t.limit.hasUnit ? hero.figure : Words.Card.noCurrency(amount: "\(hero.figure)")
             return hero.words.hasPrefix("left") ? Words.Card.figureLeft(figure: figure) : figure
         }
-        if let c = calls, c.used != nil { return Int(hero.figure).map { Words.Card.callsLeft(count: $0) } ?? Words.Card.figureLeft(figure: hero.figure) }
+        if let c = calls, (c.remaining ?? -1) >= 0 { return Int(hero.figure).map { Words.Card.callsLeft(count: $0) } ?? Words.Card.figureLeft(figure: hero.figure) }
         return nil
     }
 
@@ -345,10 +340,14 @@ struct TafCard: Identifiable, Hashable, Codable {
         var card = TafCard(id: id, title: title, active: active, expires: expires, rules: rules)
         if let rule = rules.first(where: { $0.perWindow != nil }), let limit = rule.perWindow {
             let read = used[rule.action] ?? (unknown.contains(rule.action) ? nil : Money(minor: 0, currency: limit.currency, scale: limit.scale))
-            card.total = CardTotal(limit: limit, used: read, window: rule.window)
+            // No KIFF here (a draft, the sample, an older tafs cloud): what's left is this card's own, the one place it's
+            // worked out.
+            card.total = CardTotal(limit: limit, used: read, window: rule.window,
+                                   remaining: read.map { Money(minor: max(0, limit.minor - $0.minor), currency: limit.currency, scale: limit.scale) })
         } else if let rule = rules.first(where: { $0.countPerWindow != nil }), let limit = rule.countPerWindow {
             // As the money total: no count is none used, unless KIFF couldn't read it.
-            card.calls = CardTotal(limit: limit, used: counted[rule.action] ?? (unknown.contains(rule.action) ? nil : 0), window: rule.window)
+            let read = counted[rule.action] ?? (unknown.contains(rule.action) ? nil : 0)
+            card.calls = CardTotal(limit: limit, used: read, window: rule.window, remaining: read.map { max(0, limit - $0) })
         }
         return card
     }
