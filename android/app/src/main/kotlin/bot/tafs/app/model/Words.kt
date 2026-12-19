@@ -552,7 +552,6 @@ object Words {
     fun endedOn(date: String): String = Res.s(R.string.card_ended_on, date)
     val ends: String get() = Res.s(R.string.card_ends)
     fun extraRoom(extra: String, window: String): String = Res.s(R.string.card_extra_room, extra, window)
-    fun extraRoomPrefix(formatted: String): String = Res.s(R.string.card_extra_room_prefix, formatted)
     fun extraRoomUntil(extra: String, ends: String): String = Res.s(R.string.card_extra_room_until, extra, ends)
     fun figureLeft(figure: String): String = Res.s(R.string.card_figure_left, figure)
     fun heading(count: Int): String = Res.p(R.plurals.card_heading, count, Res.number(count))
@@ -647,6 +646,7 @@ object Words {
       val today: String get() = Res.s(R.string.card_window_today)
     }
     val withinCard: String get() = Res.s(R.string.card_within_card)
+    val wordsUnread: String get() = Res.s(R.string.card_words_unread)
   }
   object Chat {
     object Answer {
@@ -1019,6 +1019,7 @@ object Words {
       val howIsItGoing: String get() = Res.s(R.string.coach_improve_how_is_it_going)
       val whyRefused: String get() = Res.s(R.string.coach_improve_why_refused)
     }
+    val improveATaf: String get() = Res.s(R.string.coach_improve_a_taf)
     fun improveLine(name: String): String = Res.s(R.string.coach_improve_line, name)
     val improveNoFiles: String get() = Res.s(R.string.coach_improve_no_files)
     fun improveTaf(taf: String): String = Res.s(R.string.coach_improve_taf, taf)
@@ -2571,6 +2572,7 @@ object Words {
     val extraRoomDetail: String get() = Res.s(R.string.record_extra_room_detail)
     object Filter {
       val all: String get() = Res.s(R.string.record_filter_all)
+      val allActivity: String get() = Res.s(R.string.record_filter_all_activity)
       val done: String get() = Res.s(R.string.record_filter_done)
       val held: String get() = Res.s(R.string.record_filter_held)
       val moneyMoved: String get() = Res.s(R.string.record_filter_money_moved)

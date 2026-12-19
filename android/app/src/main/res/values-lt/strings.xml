@@ -557,7 +557,6 @@
     <string name="card_ended_on">Baigėsi %1$s</string>
     <string name="card_ends">Baigiasi</string>
     <string name="card_extra_room">+%1$s papildomas rezervas %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s papildomas rezervas "</string>
     <string name="card_extra_room_until">+%1$s papildomas rezervas iki %2$s</string>
     <string name="card_figure_left">Liko %1$s</string>
     <plurals name="card_heading">
@@ -685,6 +684,7 @@
     <string name="card_window_this_week">šią savaitę</string>
     <string name="card_window_today">šiandien</string>
     <string name="card_within_card">Card ribose</string>
+    <string name="card_words_unread">Nepavyko nuskaityti KIFF formuluotės šiai Card.</string>
     <string name="chat_answer_copy_label">Kopijuoti šį atsakymą</string>
     <string name="chat_answer_more">Daugiau veiksmų</string>
     <string name="chat_answered_card_above">Vietoj to parašėte</string>
@@ -1053,6 +1053,7 @@
     <string name="coach_improve_cant_find_work">Jis neranda darbo, kurį turėtų atlikti</string>
     <string name="coach_improve_how_is_it_going">Kaip sekasi?</string>
     <string name="coach_improve_why_refused">Kodėl kažkas atmesta ar sulaikyta?</string>
+    <string name="coach_improve_a_taf">Tobulinti taf</string>
     <string name="coach_improve_line">Pasakykite, ką pakeisti, arba paklauskite, kaip sekasi. Coach režimas pradeda nuo to, ką padarė %1$s ir ką leidžia jo Card.</string>
     <string name="coach_improve_no_files">Failai siunčiami su kita jūsų žinute: pirmiausia išsiųskite šią, tada juos pridėkite.</string>
     <string name="coach_improve_taf">Tobulinti %1$s</string>
@@ -2616,6 +2617,7 @@
     <string name="record_extra_room">Papildomas rezervas iš jūsų · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jo Card gavo rezervą šiai bendrai sumai, kol ji bus atnaujinta. Jei viršijamas ir vienos užklausos limitas, užklausa dėl to vėl sulaikoma</string>
     <string name="record_filter_all">Visi</string>
+    <string name="record_filter_all_activity">Visa veikla</string>
     <string name="record_filter_done">Atlikta</string>
     <string name="record_filter_held">Sulaikyta</string>
     <string name="record_filter_money_moved">Pervesti pinigai</string>

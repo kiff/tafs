@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "すべき作業が見つからない",
   "coach.improve.how_is_it_going": "調子はどう？",
   "coach.improve.why_refused": "なぜ拒否または保留されたの？",
+  "coach.improve_a_taf": "tafを改善",
   "coach.improve_line": "変えたいことを伝えるか、調子を尋ねてください。Coachモードは、{name}が行ったこととCardが許可する範囲から始まります。",
   "coach.improve_no_files": "ファイルは次のメッセージと一緒に送られます。先にこのメッセージを送ってから添付してください。",
   "coach.improve_taf": "{taf}を改善",

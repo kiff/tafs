@@ -65,6 +65,7 @@
   "record.extra_room": "Та нэмэлт зай өгсөн · {at} · {summary}",
   "record.extra_room_detail": "Түүний Card энэ нийт дүнд зай авсан, шинэчлэгдэх хүртэл. Нэг дуудлагын хязгаараас бас хэтэрсэн бол дуудлагыг түүний төлөө дахин түр барина",
   "record.filter.all": "Бүгд",
+  "record.filter.all_activity": "Бүх үйл ажиллагаа",
   "record.filter.done": "Хийгдсэн",
   "record.filter.held": "Түр барьсан",
   "record.filter.money_moved": "Мөнгө шилжсэн",

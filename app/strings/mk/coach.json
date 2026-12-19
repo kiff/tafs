@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Не ја наоѓа работата што треба да ја врши",
   "coach.improve.how_is_it_going": "Како оди?",
   "coach.improve.why_refused": "Зошто нешто е одбиено или задржано?",
+  "coach.improve_a_taf": "Подобри taf",
   "coach.improve_line": "Кажи што треба да се промени, или прашај како оди. Режимот Coach започнува од тоа што направил {name} и што дозволува неговиот Card.",
   "coach.improve_no_files": "Датотеките одат со твојата следна порака: прво испрати ја оваа, па прикачи ги.",
   "coach.improve_taf": "Подобри го {taf}",

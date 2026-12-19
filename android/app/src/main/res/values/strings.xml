@@ -523,7 +523,6 @@
     <string name="card_ended_on">Ended %1$s</string>
     <string name="card_ends">Ends</string>
     <string name="card_extra_room">+%1$s extra room %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra room "</string>
     <string name="card_extra_room_until">+%1$s extra room until %2$s</string>
     <string name="card_figure_left">%1$s left</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">this week</string>
     <string name="card_window_today">today</string>
     <string name="card_within_card">within the Card</string>
+    <string name="card_words_unread">KIFF\'s words for this Card couldn\'t be read.</string>
     <string name="chat_answer_copy_label">Copy this answer</string>
     <string name="chat_answer_more">More actions</string>
     <string name="chat_answered_card_above">You wrote instead</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">It can\'t find the work it should do</string>
     <string name="coach_improve_how_is_it_going">How is it going?</string>
     <string name="coach_improve_why_refused">Why was something refused or held?</string>
+    <string name="coach_improve_a_taf">Improve a taf</string>
     <string name="coach_improve_line">Say what should change, or ask how it\'s going. Coach mode starts from what %1$s did and what its Card allows.</string>
     <string name="coach_improve_no_files">Files go with your next message: send this one first, then attach them.</string>
     <string name="coach_improve_taf">Improve %1$s</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Extra room by you · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Its Card got the room for this total, until it resets. Over a limit for one call as well, the call is held again for that</string>
     <string name="record_filter_all">All</string>
+    <string name="record_filter_all_activity">All activity</string>
     <string name="record_filter_done">Done</string>
     <string name="record_filter_held">Held</string>
     <string name="record_filter_money_moved">Money moved</string>

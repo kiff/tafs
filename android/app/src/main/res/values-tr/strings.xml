@@ -523,7 +523,6 @@
     <string name="card_ended_on">Sona erdi: %1$s</string>
     <string name="card_ends">Sona erer</string>
     <string name="card_extra_room">%2$s +%1$s ek pay</string>
-    <string name="card_extra_room_prefix">"+%1$s ek pay "</string>
     <string name="card_extra_room_until">%2$s tarihine kadar +%1$s ek pay</string>
     <string name="card_figure_left">%1$s kaldı</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">bu hafta</string>
     <string name="card_window_today">bugün</string>
     <string name="card_within_card">Card içinde</string>
+    <string name="card_words_unread">KIFF\'in bu Card için sözleri okunamadı.</string>
     <string name="chat_answer_copy_label">Bu yanıtı kopyala</string>
     <string name="chat_answer_more">Diğer eylemler</string>
     <string name="chat_answered_card_above">Bunun yerine yazdınız</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Yapması gereken işi bulamıyor</string>
     <string name="coach_improve_how_is_it_going">Nasıl gidiyor?</string>
     <string name="coach_improve_why_refused">Bir şey neden reddedildi veya tutuldu?</string>
+    <string name="coach_improve_a_taf">Bir taf\'ı geliştir</string>
     <string name="coach_improve_line">Neyin değişmesi gerektiğini söyleyin veya nasıl gittiğini sorun. Coach modu, %1$s taf\'ının yaptıklarından ve Card\'ının izin verdiklerinden yola çıkar.</string>
     <string name="coach_improve_no_files">Dosyalar bir sonraki mesajınızla gider: önce bunu gönderin, sonra ekleyin.</string>
     <string name="coach_improve_taf">%1$s taf\'ını geliştir</string>
@@ -2460,6 +2461,7 @@
     <string name="record_extra_room">Sizden ek pay · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card\'ı bu toplam için payı sıfırlanana kadar aldı. Tek çağrı limitini de aşıyorsa çağrı bunun için tekrar tutulur</string>
     <string name="record_filter_all">Tümü</string>
+    <string name="record_filter_all_activity">Tüm etkinlikler</string>
     <string name="record_filter_done">Yapıldı</string>
     <string name="record_filter_held">Tutuldu</string>
     <string name="record_filter_money_moved">Para aktarıldı</string>

@@ -506,7 +506,6 @@
     <string name="card_ended_on">%1$s結束</string>
     <string name="card_ends">結束</string>
     <string name="card_extra_room">%2$s額外額度 +%1$s</string>
-    <string name="card_extra_room_prefix">"額外額度 +%1$s "</string>
     <string name="card_extra_room_until">額外額度 +%1$s，至 %2$s</string>
     <string name="card_figure_left">剩餘 %1$s</string>
     <plurals name="card_heading">
@@ -607,6 +606,7 @@
     <string name="card_window_this_week">本週</string>
     <string name="card_window_today">今天</string>
     <string name="card_within_card">在 Card 範圍內</string>
+    <string name="card_words_unread">無法讀取 KIFF 針對此 Card 的文字。</string>
     <string name="chat_answer_copy_label">拷貝此回覆</string>
     <string name="chat_answer_more">更多操作</string>
     <string name="chat_answered_card_above">您改為輸入了訊息</string>
@@ -951,6 +951,7 @@
     <string name="coach_improve_cant_find_work">它找不到該做的工作</string>
     <string name="coach_improve_how_is_it_going">進行得如何？</string>
     <string name="coach_improve_why_refused">為什麼有項目被拒絕或保留？</string>
+    <string name="coach_improve_a_taf">改進 taf</string>
     <string name="coach_improve_line">說明需要變更什麼，或詢問進行得如何。Coach 模式會從 %1$s 做過的事以及它的 Card 所允許的範圍開始。</string>
     <string name="coach_improve_no_files">檔案會隨您的下一則訊息送出：請先傳送這一則，再附加檔案。</string>
     <string name="coach_improve_taf">改進 %1$s</string>
@@ -2382,6 +2383,7 @@
     <string name="record_extra_room">由您增加額度 · %1$s · %2$s</string>
     <string name="record_extra_room_detail">它的 Card 取得了這個總額的額度，直到重設為止。若同時超過單次呼叫的上限，這次呼叫會因此再次被保留</string>
     <string name="record_filter_all">全部</string>
+    <string name="record_filter_all_activity">所有活動</string>
     <string name="record_filter_done">已完成</string>
     <string name="record_filter_held">已保留</string>
     <string name="record_filter_money_moved">金額異動</string>

@@ -506,7 +506,6 @@
     <string name="card_ended_on">%1$sに終了</string>
     <string name="card_ends">終了日</string>
     <string name="card_extra_room">%2$s追加枠 +%1$s</string>
-    <string name="card_extra_room_prefix">"追加枠 +%1$s "</string>
     <string name="card_extra_room_until">%2$sまで追加枠 +%1$s</string>
     <string name="card_figure_left">残り%1$s</string>
     <plurals name="card_heading">
@@ -607,6 +606,7 @@
     <string name="card_window_this_week">今週</string>
     <string name="card_window_today">今日</string>
     <string name="card_within_card">Cardの範囲内</string>
+    <string name="card_words_unread">このCardに関するKIFFの説明を読み込めませんでした。</string>
     <string name="chat_answer_copy_label">この回答をコピー</string>
     <string name="chat_answer_more">その他の操作</string>
     <string name="chat_answered_card_above">代わりにメッセージを書きました</string>
@@ -951,6 +951,7 @@
     <string name="coach_improve_cant_find_work">すべき作業が見つからない</string>
     <string name="coach_improve_how_is_it_going">調子はどう？</string>
     <string name="coach_improve_why_refused">なぜ拒否または保留されたの？</string>
+    <string name="coach_improve_a_taf">tafを改善</string>
     <string name="coach_improve_line">変えたいことを伝えるか、調子を尋ねてください。Coachモードは、%1$sが行ったこととCardが許可する範囲から始まります。</string>
     <string name="coach_improve_no_files">ファイルは次のメッセージと一緒に送られます。先にこのメッセージを送ってから添付してください。</string>
     <string name="coach_improve_taf">%1$sを改善</string>
@@ -2382,6 +2383,7 @@
     <string name="record_extra_room">あなたが枠を追加・%1$s・%2$s</string>
     <string name="record_extra_room_detail">合計がリセットされるまで、この合計の枠がCardに追加されました。1回の呼び出しの上限も超える場合は、そのために再び保留されます</string>
     <string name="record_filter_all">すべて</string>
+    <string name="record_filter_all_activity">すべてのアクティビティ</string>
     <string name="record_filter_done">完了</string>
     <string name="record_filter_held">保留中</string>
     <string name="record_filter_money_moved">お金の移動</string>

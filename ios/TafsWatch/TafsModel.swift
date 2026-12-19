@@ -1,6 +1,6 @@
 import Foundation
 
-/// Your tafs on the wrist, with Halt and Halt all. In memory, like Needs you, apart from `WatchCache` (behind its switch):
+/// Your tafs on the wrist, with Halt and Halt all. In memory, like Needs you, apart from `WatchCache`:
 /// each taf's name and whether it's halted or paused, so the page opens at once.
 @MainActor
 final class TafsModel: ObservableObject {

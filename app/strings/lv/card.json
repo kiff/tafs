@@ -59,7 +59,6 @@
   "card.ended_on": "Beidzās {date}",
   "card.ends": "Beidzas",
   "card.extra_room": "+{extra} papildu rezerve {window}",
-  "card.extra_room_prefix": "+{formatted} papildu rezerve ",
   "card.extra_room_until": "+{extra} papildu rezerve līdz {ends}",
   "card.figure_left": "atlicis {figure}",
   "card.heading": {
@@ -177,5 +176,6 @@
   "card.window.this_month": "šomēnes",
   "card.window.this_week": "šonedēļ",
   "card.window.today": "šodien",
-  "card.within_card": "Card ietvaros"
+  "card.within_card": "Card ietvaros",
+  "card.words_unread": "KIFF formulējumu šai Card nevarēja nolasīt."
 }

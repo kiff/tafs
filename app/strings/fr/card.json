@@ -52,7 +52,6 @@
   "card.ended_on": "Terminée le {date}",
   "card.ends": "Fin",
   "card.extra_room": "+{extra} de marge supplémentaire {window}",
-  "card.extra_room_prefix": "+{formatted} de marge supplémentaire ",
   "card.extra_room_until": "+{extra} de marge supplémentaire jusqu'au {ends}",
   "card.figure_left": "{figure} restants",
   "card.heading": {
@@ -161,5 +160,6 @@
   "card.window.this_month": "ce mois-ci",
   "card.window.this_week": "cette semaine",
   "card.window.today": "aujourd'hui",
-  "card.within_card": "dans la Card"
+  "card.within_card": "dans la Card",
+  "card.words_unread": "Les textes de KIFF pour cette Card n'ont pas pu être lus."
 }
