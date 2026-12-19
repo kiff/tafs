@@ -4417,6 +4417,8 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
 }
 
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
+  // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
+  const account = await accountLang(me.tenantID, deps, lang);
   if (!only) await moveArchived(me, taf, deps);
   // The person's own sessions (with the job's runs and those from before owners), read by
   // owner so other people's chats never use up the scan; and, for `doors`, the door senders'
