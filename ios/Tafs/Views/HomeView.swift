@@ -63,8 +63,10 @@ struct HomeView: View {
                 // The plan, only when it needs the owner: a trial ended or ending, tasks nearly gone.
                 PlanLine()
 
-                if let first = model.held.first, let taf = model.taf(first.tafID) {
-                    Button { tab = .needsYou } label: { needsYouStrip(first, taf) }
+                // Needs you, one entrance (the design book's page 1): tafs cloud's count, then up to two waiting jobs, each
+                // its taf and the action it asks, whole. The whole block opens Needs you; each taf's row below keeps its page.
+                if !queue.isEmpty {
+                    Button { tab = .needsYou } label: { needsYouQueue(queue) }
                         .buttonStyle(.drivablePlain)
                 }
 
@@ -404,32 +406,49 @@ struct HomeView: View {
                 // tafs cloud's line as sent; the app's own count only when it sent none.
                 Text(model.listHeadline)
                     .foregroundColor(Theme.ink)
-                Text(model.needsYouWords)
-                    .foregroundColor(Theme.dim)
+                // The count leads the queue's block when there's one, so it's said once.
+                if queue.isEmpty {
+                    Text(model.needsYouWords)
+                        .foregroundColor(Theme.dim)
+                }
             }
         }
         .scaledFont(36, weight: .bold, design: .rounded, relativeTo: .title)
     }
 
-    private func needsYouStrip(_ call: HeldCall, _ taf: Taf) -> some View {
-        HStack(spacing: 12) {
-            Circle().fill(Theme.amber).frame(width: 10, height: 10)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(taf.name): \(call.proposed.summary)")
-                    .scaledFont(14, weight: .semibold)
-                    .foregroundColor(Theme.ink)
-                    .oneLineUnlessLarge()
-                Text(Words.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedDeadline)"))
-                    .scaledFont(13)
-                    .foregroundColor(Theme.soft)
+    /// The held calls Home's queue shows: up to two, in Needs you's order, each with its taf. The rest are a tap away.
+    private var queue: [(call: HeldCall, taf: Taf)] {
+        Array(model.held.compactMap { call in model.taf(call.tafID).map { (call: call, taf: $0) } }.prefix(2))
+    }
+
+    /// Needs you's one entrance: tafs cloud's count with the way in, then each waiting job's taf and the action it asks,
+    /// never cut short. The deadline and the reason are on the call's card, one tap away.
+    private func needsYouQueue(_ calls: [(call: HeldCall, taf: Taf)]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                Text(model.needsYouWords).scaledFont(17, weight: .semibold).foregroundColor(Theme.amberText)
+                Image(systemName: "chevron.forward").scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText)
+                    .accessibilityHidden(true)
             }
-            Spacer()
-            Text(Words.NeedsYou.answer).scaledFont(14, weight: .medium).foregroundColor(Theme.amberText)
+            ForEach(Array(calls.enumerated()), id: \.offset) { _, waiting in
+                HStack(alignment: .top, spacing: 12) {
+                    TafRowMascot(taf: waiting.taf, size: 30)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(waiting.taf.name).scaledFont(13, weight: .semibold).foregroundColor(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(waiting.call.proposed.summary).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
         }
         .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.amber.opacity(0.1))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.amber.opacity(0.4)))
         .clipShape(RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.needs-you")
     }
 }
 

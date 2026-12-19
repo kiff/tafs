@@ -1,0 +1,1 @@
+- **iPhone: Home shows the first two waiting jobs.** While calls wait for you, Home's amber block leads with how many need you, then lists up to two of them, each its taf and what it asks to do, in full. Tap anywhere on it to open Needs you.
