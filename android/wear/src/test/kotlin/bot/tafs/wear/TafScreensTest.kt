@@ -342,7 +342,7 @@ class TafScreensTest {
   private fun open(page: WatchReply.TafPage) = WatchModel.OpenTaf(page.tafId, null, WatchModel.TafRead.Read(page))
 
   private fun showTaf(open: WatchModel.OpenTaf, outcome: WatchModel.Outcome? = null) =
-    // Opened on its page, one swipe from its chat (1A).
+    // Opened on its page, one swipe from its chat, which comes first.
     compose.setContent { MaterialTheme { TafScreen(open, outcome, actions, openInbox = { did += "inbox" }, pager = rememberPagerState(initialPage = 1) { 3 }) } }
 
   private fun showPages(
@@ -406,7 +406,7 @@ class TafScreensTest {
         )
       }
     }
-    // A taf opens on its chat (1A): one swipe to its page.
+    // A taf opens on its chat: one swipe to its page.
     compose.onRoot().performTouchInput { swipeLeft() }
     compose.waitForIdle()
     compose.onNodeWithText(Words.Watch.needsYouCount(2)).performClick()
@@ -471,7 +471,7 @@ class TafScreensTest {
 
   @Test fun aTafsPageIsDrawnOverThePages() {
     showPages(Page.Tafs, taf = open(page))
-    // A taf opens on its chat (1A): one swipe to its page.
+    // A taf opens on its chat: one swipe to its page.
     compose.onRoot().performTouchInput { swipeLeft() }
     compose.waitForIdle()
     compose.onNodeWithText(page.job).assertExists()

@@ -3625,7 +3625,6 @@
     <string name="watch_nothing_waits">שום דבר לא ממתין לך.</string>
     <string name="watch_open_on_phone">פתיחה בטלפון</string>
     <string name="watch_opened_on_phone">נפתח בטלפון</string>
-    <string name="watch_page_brief">סיכום</string>
     <string name="watch_page_inbox">דואר נכנס</string>
     <string name="watch_paused_still_answers">מושהה: התזמון שלו כבוי. הוא עדיין עונה להודעות שלך.</string>
     <string name="watch_phone_could_not_reach_cloud">הטלפון שלך לא הצליח להתחבר ל-tafs cloud. יש לנסות שוב.</string>
