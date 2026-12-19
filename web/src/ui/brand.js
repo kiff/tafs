@@ -25,7 +25,9 @@ export const tafMascot = (taf, size = 34) =>
 
 /** A taf's initial on its colour (`TafAvatar`): a rounded square, 0.3 of its side, the initial in the display face at half. */
 export function tafAvatar(taf, size = 40) {
-  const el = h("span", { class: `taf-avatar ${tafColorClass(taf.color)} s${size}`, "aria-hidden": "true" }, initial(taf.name));
+  const el = h("span", { class: `taf-avatar ${tafColorClass(taf.color)}`, "aria-hidden": "true" }, initial(taf.name));
+  // Its size, any size, set through the element's style object, which the page's CSP (`style-src 'self'`) allows.
+  Object.assign(el.style, { width: `${size}px`, height: `${size}px`, borderRadius: `${size * 0.3}px`, fontSize: `${size * 0.5}px` });
   return el;
 }
 

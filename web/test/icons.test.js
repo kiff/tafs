@@ -33,3 +33,15 @@ test("a taf's still is the iPad's for its state, and its initial is Taf.initial'
   assert.equal(initial("👩‍💻 Dev"), "👩‍💻", "a whole grapheme");
   assert.equal(initial(""), "");
 });
+
+test("a taf's initial square takes any size, as TafAvatar: its side, 0.3 of it rounded, the letter at half", async () => {
+  const made = [];
+  globalThis.document.createElement = (tag) => { const el = { tag, style: {}, attrs: {}, children: [], setAttribute(k, v) { this.attrs[k] = v; }, append(...c) { this.children.push(...c); }, addEventListener() {} }; made.push(el); return el; };
+  globalThis.document.createTextNode = (t) => ({ text: t });
+  const { tafAvatar } = await import("../src/ui/brand.js");
+  for (const size of [28, 30, 32, 34]) {
+    const el = tafAvatar({ name: "rae", color: 1 }, size);
+    assert.deepEqual(el.style, { width: `${size}px`, height: `${size}px`, borderRadius: `${size * 0.3}px`, fontSize: `${size * 0.5}px` });
+    assert.equal(el.children[0].text, "R");
+  }
+});
