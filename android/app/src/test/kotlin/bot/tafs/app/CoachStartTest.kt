@@ -376,6 +376,22 @@ class CoachStartTest {
     )
   }
 
+  /**
+   * A Card KIFF's preview words only with lines that draw nothing (U+200B, U+2060, U+FEFF, a soft hyphen, a direction mark) has no
+   * lines, so the Cards' draft is unworded and its step is never drawn or signed blank (table B, B2g/B2h). A real line, even with
+   * U+200B inside a word, words it. Fails when the lines are taken raw again (plant: `words` without `KiffMapping.shownLines`).
+   */
+  @Test fun aCardWordedOnlyByCharactersThatDrawNothingIsUnworded() {
+    fun draft(lines: String) = kotlinx.serialization.json.Json.decodeFromString<bot.tafs.app.kiff.CoachCardDraft>(
+      """{"body":{"cards":[{"id":"coach-tools","grants":[{"action":"taf_dial","opens":["install"]}]}]},"card_title":"Coach","cards":[{"title":"Install a version","lines":$lines}]}""",
+    )
+    assertTrue(draft("""["\u200B"]""").unworded)
+    assertTrue(draft("""["\u2060\uFEFF \u00AD\u200E"]""").unworded)
+    assertFalse(draft("""["Always asks you"]""").unworded)
+    assertFalse(draft("""["Always\u200B asks you"]""").unworded)
+    assertEquals(listOf("Always asks you"), draft("""["\u200B","Always asks you"]""").words.single().second)
+  }
+
   /** Once Coach exists, a computer's ask for another batch than the step's is never drawn or sent: Decline only. */
   @Test fun aComputersAskForAnotherBatchOnceCoachExistsIsNeverDrawnOrSent() = runTest {
     reads()
