@@ -122,7 +122,7 @@ export function sidebarView({ w, time, side, chosen, on }) {
   }
   foot.push(h("button", { class: "foot-button coach", id: "side-coach", "aria-current": current(isChosen("coach")), onclick: on.coach }, w("coach.title")));
   foot.push(h("button", { class: "account", id: "side-account", "aria-current": current(isChosen("account")), onclick: on.account },
-    icon("person"), h("span", { class: "title" }, w("settings.title")), side.account ? h("span", { class: "line soft" }, side.account) : null));
+    icon("person"), h("span", { class: "lines" }, h("span", { class: "title" }, w("settings.title")), side.account ? h("span", { class: "line" }, side.account) : null)));
   parts.push(h("div", { class: "foot" }, foot));
   return parts;
 }
