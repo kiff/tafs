@@ -4,6 +4,7 @@
 // you. The screens, Coach and Account are the sidebar's.
 
 import { h } from "./dom.js";
+import { overviewArt } from "./illustration.js";
 import { tafColorClass } from "./tafcolor.js";
 import { nowLine } from "../home.js";
 import { cardLine, labelsOf, filtered, lastRanLine } from "../overview.js";
@@ -22,11 +23,13 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
     appendParagraphs(document, el, words, screen);
     return el;
   };
-  const top = h("header", { class: "top" }, h("div", {}, h("h1", {}, w("home.overview.title")), h("p", { class: "soft" }, w("home.overview.subtitle"))));
+  // The iPad's header: the title in its rounded face, its line dimmed under it (`OverviewView`).
+  const top = h("header", { class: "top" }, h("div", {}, h("h1", { class: "display" }, w("home.overview.title")), h("p", { class: "dim subtitle" }, w("home.overview.subtitle"))));
   if (!home) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
   if (home.unreadable) return h("main", {}, top, h("p", { role: "alert", class: "no" }, w("home.couldnt_load_tafs")), h("button", { onclick: onRetry }, w("common.try_again")));
-  const parts = [top];
-  if (home.headline) parts.push(text("p", { class: "headline" }, home.headline));
+  // Board 10 under the header, at an iPad's width only (app.css). The iPad's Overview draws no headline: that's
+  // the iPhone's Home.
+  const parts = [top, overviewArt()];
 
   // NEEDS YOU, when something waits: everything Needs you counts, not only the held calls. A row per held call ("Taf ·
   // what it asks", answer by), then tafs cloud's words for the rest, with a chevron. Every row opens Needs you.
@@ -39,7 +42,7 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
       h("ul", {},
         held.map((r) => row({ "data-needs-hold": r.id }, r.taf ? `${r.taf.name} · ${r.asks}` : r.asks,
           r.expiresAt && Number.isFinite(Date.parse(r.expiresAt)) ? h("span", { class: "soft small" }, w("needs_you.answer_by", { time: time(r.expiresAt) })) : null)),
-        count > held.length && home.needsYou?.words ? row({ id: "needs-rest" }, home.needsYou.words, h("span", { class: "soft", "aria-hidden": "true" }, "›")) : null)));
+        count > held.length && home.needsYou?.words ? row({ id: "needs-rest" }, home.needsYou.words, h("span", { class: "chev", "aria-hidden": "true" }, "›")) : null)));
   }
 
   // The labels' chips: All, two labels, then "+N", which shows the rest. The chosen one is pressed; pressed again, All.

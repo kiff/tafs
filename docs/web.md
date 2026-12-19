@@ -24,7 +24,9 @@ approval (see Hosting).
 `--coach`, `--coach-wash` and `--coach-panel`. It's light by default, and dark where the system asks (`prefers-color-scheme`),
 with the iPad's dark values. Tints are those tokens mixed with transparency, never a dark-only colour. A taf's colour is the
 iPad's six (`Theme.tafColors`), picked by the same index and wrapped the same way (`ui/tafcolor.js`), so a taf has one colour
-on every app. `e2e/captures.e2e.test.js` saves each main screen at an iPad's size, light and dark, and the Web workflow
+on every app. Eyebrows are the iPad's (12, monospaced, tracked, dim; the plain face for Korean, Japanese, Chinese, Arabic and the
+scripts with headstrokes; Georgian as written), whole sentences are never monospaced, and the brand's sweep runs at 135°.
+`e2e/captures.e2e.test.js` saves each main screen at an iPad's size, light and dark, and the Web workflow
 uploads them (`web-captures`), for the owner to set beside the iPad's.
 
 ## Signing in
@@ -167,8 +169,8 @@ no buttons of its own.
 
 | Drawn | From |
 |---|---|
-| The title and its line | `home.overview.title`, `home.overview.subtitle` |
-| The first line ("1 taf working.") | `headline.words` |
+| The title and its line, as the iPad's (`Theme.display` 30, the line dimmed) | `home.overview.title`, `home.overview.subtitle` |
+| Board 10, the iPad's Overview illustration, at an iPad's width only (`ui/illustration.js`, on the iPad's grid) | — |
 | **NEEDS YOU** (amber), when anything waits | A row per call KIFF held ("Taf · what it asks", "answer by {time}"); then, when tafs cloud counts more than the held calls, `needs_you.words` with a chevron. Every row opens Needs you. |
 | The labels' chips | `labels` (`{id, name, color, count, waiting}`, in Home's order) and `labels_words.all`, else `home.labels_all` |
 | **Taf**: its square (colour, first letter), name, who uses it, two labels then "+N" | `color`, `name`; KIFF's grants (below); `labels` |
