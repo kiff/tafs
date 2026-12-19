@@ -1696,6 +1696,8 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     // never read (Setup Eval runs 22 and 23). Checked here, where Coach hears the answer and no Card is signed yet, whatever
     // showed the notice: Coach shows the rules again with the lines as given, and the owner agrees again.
     const ungated = await gatesUnsaidOf(agreement, [grant, ...others], cards, ctx);
+    // KIFF's classes couldn't be read, so whether a read asks can't be told: read again, never approve on a guess.
+    if (ungated === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "classes_unread" };
     if (ungated.length > 0) {
       console.log(`approval rules: gates the notice's words don't say: ${ungated.length}`);
       return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say what each rule does with a call, so the owner never read it. tafs cloud says each rule's gate from its data. Show the rules again as a new notice with its confirm, its text holding each of these lines word for word: ${ungated.map((l) => `"${l}"`).join(" ")} Change no rule, then draft it again once the owner agrees.`, note: W.rulesUnsaid, code: "rules_gates_unsaid" };
@@ -1726,13 +1728,16 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
  * Card's `tool_class`) and a browser's fill and click. Each tool by planque's name, as the rules name it (its KIFF name less
  * its grant's suffix). None for a notice the agreement doesn't carry.
  */
-async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, grants: readonly ApprovalGrant[], cards: readonly unknown[], ctx: DecideContext): Promise<string[]> {
+async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, grants: readonly ApprovalGrant[], cards: readonly unknown[], ctx: DecideContext): Promise<string[] | undefined> {
   const notice = agreement.body;
   if (!notice) return [];
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   const given = fold(notice.lang);
   const lang: Lang = (LANGUAGES as readonly string[]).includes(given) ? (given as Lang) : (ctx.lang ?? "en");
-  const classes = await servedClasses(ctx).catch(() => new Map<string, string>());
+  // KIFF's served classes, read once. A read that fails is never taken as "no class": a read KIFF classes money would then be
+  // said to go ahead. With a read-only tool whose class no Card gives, unread classes mean the gates can't be told (undefined).
+  const listed = await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined);
+  const classes = classesOf(listed);
   const carded = new Map<string, string>();
   for (const c of cards) for (const g of ((c as { grants?: unknown }).grants ?? []) as Array<{ action?: unknown; tool_class?: unknown }>) if (typeof g?.action === "string" && typeof g.tool_class === "string") carded.set(fold(g.action), fold(g.tool_class));
   const asks = new Set<string>();
@@ -1741,6 +1746,7 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, gran
     for (const t of g.request.tools ?? []) {
       const kiff = fold(t.name || t.tool);
       const planque = suffix && kiff.endsWith(suffix) ? kiff.slice(0, -suffix.length) : kiff;
+      if (t.read_only === true && !listed && !carded.has(kiff)) return undefined;
       const money = t.read_only === true && (fold(classes.get(kiff)) === "money" || carded.get(kiff) === "money");
       if (money || /^browse_act(_[a-z0-9]+)?$/.test(kiff)) { asks.add(planque); asks.add(kiff); }
     }

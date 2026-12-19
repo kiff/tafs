@@ -613,9 +613,11 @@ things (`runtime/src/cloud/approval.ts`):
   (`approval.ts` `rules_gates_unsaid`, a redraft code, so the chat's precheck tells Coach before the approval card is drawn).
   The answer quotes the exact lines, in the notice's own language (its `lang`, else the approving request's); Coach shows
   the rules again with them, and the owner agrees again. So the stored event, the agreement, what the apps draw and what's
-  graded hold one text, and no Card is signed on rules whose words left a gate out. Serving (`withGateWords` in `withLine`)
-  adds a missing gate line only to a notice stored without it, in the notice's language. A tool whose gate is already said
-  under its title or its own name is never said twice.
+  graded hold one text, and no Card is signed on rules whose words left a gate out. KIFF's classes that can't be read are
+  never "no class": with a read-only tool no Card classes, Approve reads again (`classes_unread`) and signs nothing. Serving
+  (`withGateWords` in `withLine`) adds a missing gate line only to a notice stored without it, in the notice's language, and
+  never a "goes ahead" alone, since it reads no class and KIFF may ask for that read every call. A tool whose gate is already
+  said under its title or its own name is never said twice.
 
   **What the owner reads on a rules notice, today.** The apps draw the notice's `text`, and that text is Coach's: Setup's
   definition carries no kept words, so kiff/agents' show offers the notice no `lines` and Coach writes the text itself

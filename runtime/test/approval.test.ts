@@ -52,6 +52,8 @@ function grantV2(over: Record<string, unknown> = {}) {
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
   connections?: unknown[];
+  /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
+  connectionsDown?: boolean;
   /** planque refuses a proof it has seen, as verifySigned does. */
   proofOnce?: boolean;
   /** The drafts KIFF's preview was asked to word (POST /v1/me/agent-drafts/preview), as the notice rows read them. */
@@ -143,7 +145,8 @@ function net(s: Services) {
     if (url.endsWith("/v1/me/mandates")) {
       return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
     }
-    if (url.endsWith("/v1/connections") && s.connections) return new Response(JSON.stringify({ connections: s.connections }), { status: 200 });
+    // KIFF's gateway always answers its list: none set is an empty one (a test of a failed read breaks it with `connectionsDown`).
+    if (url.endsWith("/v1/connections")) return s.connectionsDown ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ connections: s.connections ?? [] }), { status: 200 });
     // KIFF's preview of a draft body: its Cards back with KIFF's words (the rows' lines, in the request's language, and
     // the category lines), and what it previewed them over.
     if (url.endsWith("/v1/me/agent-drafts/preview")) {
@@ -4973,6 +4976,21 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
+  // A failed read of KIFF's classes is never "no class": a read KIFF classes money would be said to go ahead. With a read-only
+  // tool whose class no Card gives, Approve reads again and signs nothing; a Card's own tool_class is enough without the list.
+  it("reads again, never signs, when KIFF's classes can't be read for a read the rules cover", async () => {
+    const theTools = [...tools, { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }];
+    const reads = { id: "c3", subject: "refunds-x", on_exceed: "refuse", aggregates: [], grants: [{ action: "list_charges_k3" }] };
+    const down = await setUp("refuse", theTools);
+    down.s.connectionsDown = true;
+    down.rules("rules-1", [...RULES, { tool: "list_charges", over: "refuse" }]);
+    down.s.drafts.drf_1!.cards = [...cards("refuse"), reads];
+    expect(await down.tap()).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    const checked = (await down.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: down.w.agents.events.get(down.w.stored.session) ?? [] })).body;
+    expect(checked).toMatchObject({ outcome: "read_again", code: "classes_unread" });
+    expect(down.s.checks).toEqual([]);
+  });
+
   // A Setup Eval, 18 Dec, "signs what was agreed": the owner agreed the charge read asks them each time ("Asks you each
   // time for now"), and the signed Card's grant for it read gate "none" in KIFF: every lookup ran unasked. KIFF's gate on
   // the draft is the one word read; a draft that carries none is never refused for it.
@@ -6515,7 +6533,7 @@ describe("a taf with no app and its item Cards", () => {
     const spy = vi.spyOn(console, "error").mockImplementation((line: unknown) => { errors.push(String(line)); });
     try {
       const s = ready();
-      s.connections = undefined;
+      s.connectionsDown = true;
       const r = await ask(s);
       expect(r).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: tafs cloud couldn't read whether the account's item tools are ready/) });
       expect(String(r.answer)).toMatch(/never draft it again without the item Cards/);
@@ -6523,6 +6541,7 @@ describe("a taf with no app and its item Cards", () => {
       // The grant path: the same.
       const g = services();
       g.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
+      g.connectionsDown = true;
       g.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH }, WRITE, READ] };
       const gr = (await (await world(g, { draft: "drf_1" }, { items: true })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
       expect(String(gr.answer)).toMatch(/^failed: tafs cloud couldn't read whether the account's item tools are ready/);

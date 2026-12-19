@@ -70,8 +70,11 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     for (const over of ["refuse", "ask"] as const) {
       const rule = rulesOf({ type: "notice", rules: [{ tool: "list_charges", over, limits: [KIFFS] }] })![0];
       expect(gatesOf(rule)).toEqual([{ gate: "gate_goes_ahead" }]);
-      const out = withGateWords({ type: "notice", text: "Refunds.", rules: [{ tool: "list_charges", over, limits: [KIFFS] }] }, en, eur);
-      expect(out.text).toBe("Refunds.\nList charges: Goes ahead without asking you.");
+      const shown = { type: "notice", text: "Refunds.", rules: [{ tool: "list_charges", over, limits: [KIFFS] }] };
+      // With KIFF's classes known (Approve's read: none asks), it goes ahead; serving reads no class, so it says nothing of it,
+      // since KIFF may ask for a read it classes money, and Approve asks for the line.
+      expect(withGateWords(shown, en, eur, undefined, new Set()).text).toBe("Refunds.\nList charges: Goes ahead without asking you.");
+      expect(withGateWords(shown, en, eur)).toBe(shown);
     }
   });
 

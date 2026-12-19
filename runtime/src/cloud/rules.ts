@@ -1658,7 +1658,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks: ReadonlySet<string> = new Set()): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const givenText = notice.text;
@@ -1673,7 +1673,10 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
     // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
     if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
-    const said = gateLine(r, given, words, money, kiffAsks);
+    // Where KIFF's classes aren't known (`kiffAsks` undefined: serving, which reads none), a rule that would only "go ahead" is
+    // left unsaid: KIFF may ask for it every call (a read it classes money). Approve, which reads the classes, asks for its line.
+    if (!kiffAsks && gatesOf(r).every((g) => g.gate === "gate_goes_ahead")) continue;
+    const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";
     // Every gate names its tool, so where it lands can never make it read as another tool's (a line Coach mapped to the
