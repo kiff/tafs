@@ -9,6 +9,7 @@
 import type { Way } from "./buy-route.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { type AgreedRule, asksEachTime, grantSuffix as grantSuffixOf, isCheckoutPay, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
+import { showsWords } from "./plain.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
 export interface BriefTool {
@@ -178,7 +179,7 @@ export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | Pa
   const rule = ruleOf({ name: tool.name }, tool.suffix ?? brief.suffix ?? "", brief.rules ?? []);
   const got = purchaseOf(rule, tool.name, brief.pay?.ticked);
   if ("kind" in got) return got;
-  if (!brief.pay?.currency.trim()) return { kind: "purchase", tool: tool.name, want: got.want };
+  if (!brief.pay || !showsWords(brief.pay.currency)) return { kind: "purchase", tool: tool.name, want: got.want };
   const want: PayPurchase = got.want;
   const { mode, ways, ...limits } = want;
   return { card: {
