@@ -992,6 +992,16 @@ async function showRecord() {
     if (r.page?.hint.trim()) m.hint = r.page.hint;
     redraw();
   };
+  // A line's sheet, from the list, a search or a case's step; focus goes back to the line it opened from.
+  const receipts = receiptActions({
+    get: () => m.receipt, set: (r) => { m.receipt = r; }, redraw, gone: () => left, session, ctx, why, reported,
+    afterReport: () => loadSide(),
+    refocus: (id) => {
+      const sel = m.case ? ".record-case" : "main";
+      [...document.querySelectorAll(`${sel} [data-entry] button.step-open, ${sel} button.record-row`)]
+        .find((b) => (b.dataset.entry ?? b.closest("[data-entry]")?.dataset.entry) === id)?.focus();
+    },
+  });
   const on = {
     // The box as the person types, as the iPad's `recordQueryTyped`: searched once they pause; an emptied box shows the
     // list again at once.
@@ -1043,65 +1053,7 @@ async function showRecord() {
       m.case = read ? { about, read } : { about, error: why(r) };
       redraw();
     },
-    // One line's sheet, as the Mac's `openReceipt`: the line at once; KIFF's receipt, read and checked, for one that has one.
-    openReceipt: (e) => {
-      m.receipt = { entry: e, opener: e.id, report: reported.has(e.id) ? "done" : undefined };
-      redraw();
-      document.getElementById("receipt-done")?.focus();
-      if (e.receipt) on.loadReceipt();
-    },
-    // KIFF's receipt as it wrote it (`GET /v1/receipts/{trace_id}`, a signed read), checked in this browser over its bytes.
-    // A sheet closed or moved meanwhile takes nothing.
-    loadReceipt: async () => {
-      const r0 = m.receipt;
-      if (!r0?.entry.receipt) return;
-      const e = r0.entry;
-      m.receipt = { ...r0, text: undefined, steps: undefined, check: undefined, mismatch: undefined, error: undefined };
-      redraw();
-      const r = await readBytes({ fetch, base: hosts.kiff, session, keyPair, path: `/v1/receipts/${escaped(e.receipt.traceId)}` }).catch(() => ({ status: 0 }));
-      if (left || m.receipt?.entry.id !== e.id) return;
-      if (r.status === 401 && (await watch.read(401, session.token))) return;
-      if (r.status !== 200) {
-        let data = null;
-        try { data = JSON.parse(new TextDecoder().decode(r.bytes)); } catch { data = null; }
-        m.receipt = { ...m.receipt, error: why({ status: r.status, data }) };
-        return redraw();
-      }
-      const steps = receiptSteps(r.bytes);
-      const check = await checkReceipt(r.bytes, { sha256, expected: hosts.receiptSigner ?? KIFF_SIGNER });
-      const mismatch = check.verified ? await mismatchKey(steps, e, (value, hash) => isOn(value, hash, sha256)) : undefined;
-      if (left || m.receipt?.entry.id !== e.id) return;
-      let text;
-      try { text = new TextDecoder("utf-8", { fatal: true }).decode(r.bytes); } catch { text = undefined; }
-      m.receipt = { ...m.receipt, text, steps, check, mismatch };
-      redraw();
-    },
-    copyReceipt: () => { if (m.receipt?.text !== undefined) navigator.clipboard?.writeText(m.receipt.text).catch(() => {}); },
-    // "Report this payment", as the Mac's `report`: one click, no note, nothing signed (it only takes authority away). Once
-    // tafs cloud answers, the button is gone and the tafs are read again; a failure says nothing changed.
-    report: async () => {
-      const r0 = m.receipt;
-      const e = r0?.entry;
-      if (!e || r0.report === "sending" || r0.report === "done" || !e.report?.traceId) return;
-      m.receipt = { ...r0, report: "sending" };
-      redraw();
-      const r = await cloudSend({ ...ctx, method: "POST", path: `/v1/record/${escaped(e.report.traceId)}/report` }).catch(() => ({ status: 0 }));
-      if (r.status === 401 && (await watch.read(401, session.token))) return;
-      const done = r.status >= 200 && r.status < 300;
-      if (done) reported.add(e.id);
-      if (left || m.receipt?.entry.id !== e.id) return;
-      m.receipt = { ...m.receipt, report: done ? "done" : "failed" };
-      redraw();
-      if (done) loadSide();
-    },
-    closeReceipt: () => {
-      const id = m.receipt?.opener;
-      m.receipt = undefined;
-      redraw();
-      const sel = m.case ? ".record-case" : "main";
-      [...document.querySelectorAll(`${sel} [data-entry] button.step-open, ${sel} button.record-row`)]
-        .find((b) => (b.dataset.entry ?? b.closest("[data-entry]")?.dataset.entry) === id)?.focus();
-    },
+    ...receipts,
     openTaf: (taf) => { m.receipt = undefined; m.case = undefined; sideActions.taf(taf); },
     closeCase: () => {
       const about = m.case?.about;
@@ -1112,6 +1064,74 @@ async function showRecord() {
   };
   redraw();
   load();
+}
+
+/**
+ * A call's sheet, the Record's and a taf's Activity's (the Mac's `openReceipt`): the line at once; KIFF's receipt, read and
+ * checked in this browser, for one that has one; Copy; and "Report this payment". `get` and `set` hold the open sheet,
+ * `gone()` says the page has moved on, `reported` keeps the lines reported this visit, `afterReport` runs once one is, and
+ * `refocus(id)` puts the focus back on the line the sheet opened from.
+ */
+function receiptActions({ get, set, redraw, gone, session, ctx, why, reported, afterReport, refocus }) {
+  const on = {
+    openReceipt: (e) => {
+      set({ entry: e, opener: e.id, report: reported.has(e.id) ? "done" : undefined });
+      redraw();
+      document.getElementById("receipt-done")?.focus();
+      if (e.receipt) on.loadReceipt();
+    },
+    // KIFF's receipt as it wrote it (`GET /v1/receipts/{trace_id}`, a signed read), checked in this browser over its bytes.
+    // A sheet closed or moved meanwhile takes nothing.
+    loadReceipt: async () => {
+      const r0 = get();
+      if (!r0?.entry.receipt) return;
+      const e = r0.entry;
+      set({ ...r0, text: undefined, steps: undefined, check: undefined, mismatch: undefined, error: undefined });
+      redraw();
+      const r = await readBytes({ fetch, base: hosts.kiff, session, keyPair, path: `/v1/receipts/${escaped(e.receipt.traceId)}` }).catch(() => ({ status: 0 }));
+      if (gone() || get()?.entry.id !== e.id) return;
+      if (r.status === 401 && (await watch.read(401, session.token))) return;
+      if (r.status !== 200) {
+        let data = null;
+        try { data = JSON.parse(new TextDecoder().decode(r.bytes)); } catch { data = null; }
+        set({ ...get(), error: why({ status: r.status, data }) });
+        return redraw();
+      }
+      const steps = receiptSteps(r.bytes);
+      const check = await checkReceipt(r.bytes, { sha256, expected: hosts.receiptSigner ?? KIFF_SIGNER });
+      const mismatch = check.verified ? await mismatchKey(steps, e, (value, hash) => isOn(value, hash, sha256)) : undefined;
+      if (gone() || get()?.entry.id !== e.id) return;
+      let text;
+      try { text = new TextDecoder("utf-8", { fatal: true }).decode(r.bytes); } catch { text = undefined; }
+      set({ ...get(), text, steps, check, mismatch });
+      redraw();
+    },
+    copyReceipt: () => { if (get()?.text !== undefined) navigator.clipboard?.writeText(get().text).catch(() => {}); },
+    // "Report this payment", as the Mac's `report`: one click, no note, nothing signed (it only takes authority away). Once
+    // tafs cloud answers, the button is gone and `afterReport` runs; a failure says nothing changed.
+    report: async () => {
+      const r0 = get();
+      const e = r0?.entry;
+      if (!e || r0.report === "sending" || r0.report === "done" || !e.report?.traceId) return;
+      set({ ...r0, report: "sending" });
+      redraw();
+      const r = await cloudSend({ ...ctx, method: "POST", path: `/v1/record/${escaped(e.report.traceId)}/report` }).catch(() => ({ status: 0 }));
+      if (r.status === 401 && (await watch.read(401, session.token))) return;
+      const done = r.status >= 200 && r.status < 300;
+      if (done) reported.add(e.id);
+      if (gone() || get()?.entry.id !== e.id) return;
+      set({ ...get(), report: done ? "done" : "failed" });
+      redraw();
+      if (done) afterReport?.();
+    },
+    closeReceipt: () => {
+      const id = get()?.opener;
+      set(undefined);
+      redraw();
+      refocus?.(id);
+    },
+  };
+  return on;
 }
 
 /** The consent's screen from Account's AI use row: Allow gives it to the version read; Not now closes it. */
@@ -1538,6 +1558,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       if (caret && el?.tagName === "INPUT" && caret[0] !== null) el.setSelectionRange(caret[0], caret[1]);
     }
     if (focusedCard) document.querySelector(`[data-card="${CSS.escape(focusedCard)}"]`)?.focus();
+    // A call's sheet keeps the focus inside it, as a dialog does, as the Record's.
+    if (page?.receipt && !document.querySelector(".record-receipt")?.contains(document.activeElement)) document.getElementById("receipt-done")?.focus();
     if (kept && again && !cleared) {
       again.value = kept.value;
       // As tall as its text, as it was before the redraw.
@@ -1576,7 +1598,11 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   const onBack = () => { stopChat(); showHome(); };
   // A taf's page around its chat (docs/web.md, "A taf's page"): the tab open, the Card in front, "How this is counted"
   // open, and whether Share was clicked.
-  const page = taf ? { tab: "chat", front: undefined, counting: undefined, said: false, kept: undefined } : null;
+  const page = taf ? { tab: "chat", front: undefined, counting: undefined, said: false, kept: undefined, receipt: undefined } : null;
+  // A call's sheet from its Activity, the Record's own (`receiptActions`), made on the page's first draw; the calls
+  // reported this visit keep their sheet's "Reported".
+  let receipts;
+  const reportedHere = new Set();
   // The taf's open trial once read (docs/web.md, "A taf's page"), null for none: its chat is then the trial's own.
   let trial;
   // Its Activity as read, when that tab opens (docs/web.md, "A taf's page"); Run now's state is the taf's, for the whole app.
@@ -1673,6 +1699,22 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const manages = Boolean(t.agent && side.access[t.agent]?.manage);
     const cards = readCards(t.cards);
     const again = (focus) => { redraw(); if (focus) document.getElementById(focus)?.focus(); };
+    receipts ??= receiptActions({
+      get: () => page.receipt, set: (r) => { page.receipt = r; }, redraw, gone: () => left, session, ctx, why, reported: reportedHere,
+      // A report takes authority away: the tafs and the taf's Activity are read again.
+      afterReport: () => { loadSide(); loadActivity(); },
+      refocus: (id) => [...document.querySelectorAll("#taf-calls button.call-open")].find((b) => b.dataset.call === id)?.focus(),
+    });
+    const sheetOn = {
+      ...receipts,
+      // Open the taf's chat: the sheet closes on the Chat tab of the page it's on.
+      openTaf: () => { page.receipt = undefined; page.tab = "chat"; again("tab-chat"); },
+    };
+    const fmt = {
+      time: (d) => new Intl.DateTimeFormat(lang, { timeStyle: "medium", timeZone }).format(d),
+      dateTime: (d) => new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "medium", timeZone }).format(new Date(d)),
+      longDate: (d) => new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone }).format(new Date(d)),
+    };
     return tafPage({
       w, taf: t, tabs: ["chat", "activity", "card"], tab: page.tab, chat: chatEl, cards, front: page.front, manages, act,
       issuedBy: issuer(manages, side.me?.account, w),
@@ -1682,6 +1724,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       trial: trial ? { open: trial, empty: !thread?.messages?.length } : undefined,
       // Its halt, for whoever manages a live taf (the Mac's `TafView.halts`): the Card tab's row, and its sheet once open.
       halt: halts(manages, t.state) ? { model: haltOf(t.id), open: haltOf(t.id).open } : undefined,
+      receipt: page.receipt ? { r: page.receipt, ctx: { w, lang, device, tafs: [t], now: new Date(), fmt, on: sheetOn } } : undefined,
       day: (iso) => new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(new Date(iso)),
       time: (iso) => new Intl.DateTimeFormat(lang, { timeStyle: "short", timeZone }).format(new Date(iso)),
       on: {
@@ -1698,6 +1741,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
         keptAgain: () => loadKept(),
+        // A call KIFF names the taf of opens its sheet, on this taf (the iPad's `SourceActivityRow`).
+        openReceipt: (e) => receipts.openReceipt({ ...e.sheet, taf: { id: t.id, name: t.name } }),
         runNow: () => runNow(),
         promise: (hours) => setPromise(hours),
         sendAgain: (run, place) => sendAgain(run, place),

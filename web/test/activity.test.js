@@ -13,8 +13,14 @@ test("tafs cloud's Activity reads as sent: its calls by day, its filters, its en
   const a = readActivity(contract("taf-activity.json"));
   assert.equal(a.groups.length, 1);
   assert.equal(a.groups[0].title, "Today");
-  assert.deepEqual(a.groups[0].entries[0], { id: "510f2ea5-2afc-5ec7-84d0-52e3104c4479", kind: "done", title: "Read a case", detail: "Done, within its Card",
+  const { sheet, ...line } = a.groups[0].entries[0];
+  assert.deepEqual(line, { id: "510f2ea5-2afc-5ec7-84d0-52e3104c4479", kind: "done", title: "Read a case", detail: "Done, within its Card",
     time: "12:00", amountText: undefined, next: undefined });
+  // KIFF's call names its taf, so it opens its sheet: the Record's own line, its taf the page's.
+  assert.equal(sheet.id, line.id);
+  assert.equal(sheet.action, "read_case");
+  assert.equal(sheet.at, "2026-11-01T12:00:00.000Z");
+  assert.equal(sheet.hasActor, true);
   assert.deepEqual(a.filters.map((f) => f.id), ["all", "done", "held", "refused"]);
   assert.equal(a.filter, "all");
   assert.equal(a.endWords, "Nothing older in this view");
@@ -41,8 +47,29 @@ test("an Activity with neither groups nor entries is unreadable; a call, a day o
   assert.equal(a.nextCursor, "c2");
   // `entries` alone is one untitled list.
   assert.deepEqual(readActivity({ entries: [{ id: "a", kind: "done", title: "Sent", amount_text: "€12.00" }] }).groups,
-    [{ id: "all", title: "", entries: [{ id: "a", kind: "done", title: "Sent", detail: undefined, time: undefined, amountText: "€12.00", next: undefined }] }]);
+    [{ id: "all", title: "", entries: [{ id: "a", kind: "done", title: "Sent", detail: undefined, time: undefined, amountText: "€12.00", next: undefined, sheet: undefined }] }]);
   assert.deepEqual(readActivity({ entries: [] }).groups, []);
+});
+
+test("a call opens its sheet only when KIFF's call names its taf, as the iPad's SourceActivityRow; the line reads either way", () => {
+  const call = { proposal_id: "p1", actor_id: "agent-1", action_name: "refund", outcome: "allowed",
+    receipt: { trace_id: "tr-1", status: "done" }, amount: { value: "20.00", unit: "EUR" } };
+  const entry = (over = {}) => ({ id: "c1", at: "2026-11-01T12:00:00.000Z", kind: "done", title: "Refund", detail: "Done", time: "12:00",
+    amount_text: "€20.00", call, report: { trace_id: "tr-1", at: "2026-11-01T12:00:00.000Z" }, ...over });
+  const read = (e) => readActivity({ entries: [e] }).groups[0].entries[0];
+  const sheet = read(entry()).sheet;
+  assert.deepEqual(sheet.receipt, { traceId: "tr-1", status: "done" });
+  assert.deepEqual(sheet.amount, { value: "20.00", unit: "EUR" });
+  assert.equal(sheet.amountText, "€20.00");
+  assert.equal(sheet.report.traceId, "tr-1");
+  assert.deepEqual(sheet.taf, { id: "", name: "" }, "its taf is set by the page it opens on");
+  // No actor, no call, no time, or no detail: the line stays, with no sheet.
+  assert.equal(read(entry({ call: { ...call, actor_id: undefined } })).sheet, undefined);
+  assert.equal(read(entry({ call: undefined })).sheet, undefined);
+  assert.equal(read(entry({ at: "yesterday" })).sheet, undefined);
+  const noDetail = read(entry({ detail: undefined }));
+  assert.equal(noDetail.title, "Refund");
+  assert.equal(noDetail.sheet, undefined);
 });
 
 test("a call's next step reads with its kind and words, else it's none and the call stays", () => {
