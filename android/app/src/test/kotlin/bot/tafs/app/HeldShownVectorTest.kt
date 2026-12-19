@@ -45,10 +45,15 @@ class HeldShownVectorTest {
     }
   }
 
-  /** The table holds each case the shared rule names: KIFF's words, none, invisible ones, and which breach decides. */
+  /**
+   * The table holds each case the shared rule names: KIFF's words (spaces as sent, CR and the separators as breaks, a character
+   * that draws nothing inside words), none, invisible ones (direction marks, controls, every character that draws nothing), and
+   * which breach decides.
+   */
   @Test fun theTableHoldsEveryCase() {
     val ids = rows.map { it.getValue("id").jsonPrimitive.content }.toSet()
-    for (id in listOf("B1a", "B1b", "B1c", "B1d", "B2a", "B2b", "B2c", "B2d", "B2e", "B2f", "B3a", "B3b", "B3c")) {
+    for (id in listOf("B1a", "B1b", "B1c", "B1d", "B1e", "B1f", "B1g", "B1h", "B2a", "B2b", "B2c", "B2d", "B2e", "B2f", "B2g", "B2h", "B3a",
+      "B3b", "B3c")) {
       assertTrue("row $id", id in ids)
     }
     assertFalse("rows are named once", ids.size != rows.size)
