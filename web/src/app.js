@@ -14,7 +14,7 @@ import { browserName } from "./names.js";
 import { readHome } from "./home.js";
 import { signInView, connectedView } from "./ui/signin.js";
 import { homeView } from "./ui/home.js";
-import { chatView, consentView } from "./ui/chat.js";
+import { chatView, consentView, heldCallCard } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { appsView } from "./ui/apps.js";
@@ -32,7 +32,7 @@ import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from 
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
 import { shellLayout, sidebarView } from "./ui/shell.js";
-import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, RETRY_WAITS } from "./sidebar.js";
+import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, outcomeLine, RETRY_WAITS } from "./sidebar.js";
 import { readRecipes, homeWords, mayUseCoach } from "./recipes.js";
 import { noTafView, recipeSheet } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
@@ -80,7 +80,7 @@ let layout = null;
 const drawBare = (view) => { stopSide(); forgetSignedIn(); layout = null; root.replaceChildren(view); };
 // Signed out (or not yet in): nothing read for the last person stays to be drawn for the next.
 function forgetSignedIn() {
-  Object.assign(side, { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, me: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined });
+  Object.assign(side, { home: undefined, holds: [], heldRead: false, access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, me: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined });
   Object.assign(overview, { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined, picked: undefined, sheet: undefined });
   chosen = "overview";
   sideTries = 0;
@@ -161,7 +161,7 @@ async function loadSide() {
   }
   if (held.status === 200) {
     const holds = readHolds(held.data);
-    if (!holds.unreadable) side.holds = holds.holds;
+    if (!holds.unreadable) { side.holds = holds.holds; side.heldRead = true; }
   }
   if (access.status === 200) side.access = readAccess(access.data);
   if (gallery.status === 200) side.gallery = readGallery(gallery.data);
@@ -743,7 +743,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const focusedID = document.activeElement?.id;
     const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
-    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf) });
+    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     if (taf) watchMore();
     const again = document.getElementById("message");
@@ -778,6 +778,13 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     }
   };
   let cleared = false;
+  // A held call where the taf made it (the Mac's `TafChatExtras.held`): drawn from Needs you's list, gone once Needs you no
+  // longer lists it, and Needs you's line alone until that list is read. It's answered in Needs you.
+  const heldHere = (exception) => {
+    if (!side.heldRead) return undefined;
+    const hold = side.holds.find((x) => x.id === exception);
+    return hold ? heldCallCard(w, hold, hold.reason ?? outcomeLine(hold.outcome, w)) : null;
+  };
   const onBack = () => { stopChat(); showHome(); };
   // A taf's page around its chat (docs/web.md, "A taf's page"): the tab open, the Card in front, "How this is counted"
   // open, and whether Share was clicked.

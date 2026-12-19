@@ -82,6 +82,12 @@ async function startChat(id) {
   return {
     messages: [{ id: "m1", at: "2026-12-18T04:00:00.000Z", from: "taf", kind: "message", text: "I found **2 refunds** to check.", session: "s1" }],
     components: [{ run: "run1", session: "s1", component: { type: "ask_owner", id: "q1", title: "Which first?", text: "Pick the refund to look at first.", options: [{ label: "The oldest", value: "oldest" }, { label: "The largest", value: "largest" }] } }],
+    // KIFF's held calls where the taf made them: the refund Needs you lists, and one answered since, which it no longer lists.
+    items: [
+      { type: "message", message: { id: "m1" } },
+      { type: "held", held: { at: "2026-12-18T03:59:00.000Z", session: "s1", run: "run1", exception: "exc_answered_0" } },
+      { type: "held", held: { at: "2026-12-18T04:00:30.000Z", session: "s1", run: "run1", exception: "exc_refund_1" } },
+    ],
     working: null,
   };
 }

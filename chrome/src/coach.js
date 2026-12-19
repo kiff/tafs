@@ -14,6 +14,13 @@ export const MAX_TEXT = 2000;
  * A chat's messages as the panel draws them: the person's and the taf's, with their id, time, chat, kind, the page they
  * carried, and an answer's work (chatrow.js `workOf`: how long and the steps, in tafs cloud's words, never a tool's name).
  */
+/** The thread's held calls, in order: KIFF's id for each and its time. One that doesn't read is left out, never the thread. */
+function heldOf(items) {
+  return (Array.isArray(items) ? items : [])
+    .filter((i) => i && i.type === "held" && i.held && typeof i.held.exception === "string" && i.held.exception && typeof i.held.at === "string")
+    .map((i) => ({ exception: i.held.exception, at: i.held.at }));
+}
+
 function chatMessages(list) {
   return (Array.isArray(list) ? list : [])
     .filter((m) => m && (m.from === "owner" || m.from === "taf") && typeof m.text === "string")
@@ -175,6 +182,9 @@ export class Coach {
       waitsOnPhone: waitsOnPhoneOf(t.components),
       // The taf's question its run waits on the person with: answered here, by a choice or by a message typed in this chat.
       question: questionOf(t.components),
+      // KIFF's held calls where the taf made them (`items` of type `held`): the web's taf page draws each from Needs you's
+      // own list; this panel answers none.
+      held: heldOf(t.items),
     };
   }
 

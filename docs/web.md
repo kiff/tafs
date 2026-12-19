@@ -249,6 +249,11 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   tafs cloud's words; **a taf's question** ("Needs you · a question", `coach.needs_you_question`) with its title, text
   and choices; and "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the person's signature,
   which is answered on the phone, never here.
+- **A held call in a taf's chat,** where the taf made it (the thread's `items` of type `held`, placed among the messages
+  by time, the thread's own first on a tie, as the Mac's `TafChatTimeline.placed`): drawn from Needs you's own list as
+  the Mac's `TafChatHeldCard`, with KIFF's read of what it moves, what it is, KIFF's reason (else its outcome in the shared
+  words), and "Needs you · approve". One Needs you no longer lists was answered, and draws nothing. Before Needs you's
+  list is read, or when it can't be, its line alone. It's answered in Needs you, never in the chat.
 - **Sent:** the message box ("Write the next message", at most 2,000 characters) sends words with a fresh
   `client_message_id`. What the person is typing (its words, the caret and focus) survives every read that draws the chat
   again; a sent message empties it. To a taf's run at work they're written to that run (`POST /v1/tafs/{id}/steer` with
@@ -572,7 +577,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   row opening its taf's page on its chat, its question answered by a choice, a message sent and the Overview again;
   a taf's page (`taf.e2e.test.js`: the head with no Back, the share line and Share's line, the Card beside the chat, the
   Card tab's rule, tabs by the keyboard, typed words kept, two Cards with a band clicked to the front, KIFF's lines,
-  "How this is counted" and its focus, a Card's words drawn as text, and a taf shared with the person); a taf's Activity
+  "How this is counted" and its focus, a Card's words drawn as text, a held call where the taf made it, gone once
+  answered and its line alone with Needs you unread, and a taf shared with the person); a taf's Activity
   (`activity.e2e.test.js`: its work said once, the oldest case, Answer within set and cleared, Send again, its runs and
   the runs it kept, its calls by day with a filter, Run now's words, refusal and a run started, the next page as the
   list's end shows, a call's words drawn as text, Reconnect opening Connect apps, nothing sent to KIFF, and what couldn't

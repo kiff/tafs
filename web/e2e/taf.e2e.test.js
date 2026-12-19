@@ -144,3 +144,31 @@ test("a taf shared with the person: no share line, and its Cards issued by the a
     fake.state.access = had;
   }
 });
+
+test("a held call in the taf's chat where the taf made it, from Needs you's list; gone once answered; its line alone unread", async () => {
+  const { ctx, p, problems } = await onRae();
+  await p.waitForSelector(".messages [data-held=exc_refund_1] .held-card");
+  // After the taf's message it came after; the call Needs you no longer lists draws nothing.
+  assert.deepEqual(await p.$$eval(".messages > li", (els) => els.map((e) => e.dataset.message ?? e.dataset.held)), ["m1", "exc_refund_1"]);
+  assert.equal(await p.textContent("[data-held=exc_refund_1]"), "€640.00Refund a paymentOver the €500 a call this Card allowsNeeds you · approve");
+  assert.equal(await p.locator("[data-held] button").count(), 0, "answered in Needs you, never here");
+  assert.deepEqual(problems, []);
+  await ctx.close();
+  // KIFF lists no held call: the one the taf made was answered, and its card is gone.
+  for (const [answer, drawn] of [[{ json: { exceptions: [] } }, 0], [{ status: 503, json: { error: "unavailable" } }, 1]]) {
+    const c = await browser.newContext({ locale: "en-US" });
+    const q = await c.newPage();
+    await q.route("**/fake/kiff/v1/me/card-exceptions*", (r) => r.fulfill(answer));
+    await q.goto(`${fake.url}/web/?fake`);
+    await q.check("#consent");
+    await q.click("#continue");
+    await q.click("#approve");
+    await q.click("#lets-go");
+    await q.waitForSelector("tr[data-taf]");
+    await q.click("tr[data-taf]");
+    await q.waitForSelector(".messages [data-message=m1]");
+    assert.equal(await q.locator("[data-held]").count(), drawn * 2, drawn ? "Needs you unread: its line where each call was made" : "none listed: none drawn");
+    if (drawn) assert.equal(await q.textContent("[data-held=exc_refund_1]"), "Needs you · approve");
+    await c.close();
+  }
+});

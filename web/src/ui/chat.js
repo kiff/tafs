@@ -3,18 +3,31 @@
 // with its choices, a card that waits on the phone, and the message box.
 
 import { h } from "./dom.js";
+import { placed } from "../chat.js";
 import { render } from "../../../chrome/src/chatmd.js";
 import { setWords } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
 
-export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false }) {
+/**
+ * `held(exception)`, on a taf's page: a held call's card where the taf made it, from Needs you's list; null for one Needs you
+ * no longer lists (answered), and undefined, before Needs you is read, for its line alone.
+ */
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held }) {
   const screen = direction(w.lang);
   // On a taf's page the chat is its first tab: the page draws the taf's name, and there is no Back, as on the Mac.
   const top = embedded ? null : h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
   if (!thread && start) return h(embedded ? "div" : "main", { class: "chat" }, top, startAskView(w, start));
   if (!thread) return h(embedded ? "div" : "main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
   const list = h("ol", { class: "messages", "aria-live": "polite" });
-  for (const m of thread.messages) {
+  const extras = held ? (thread.held ?? []) : [];
+  for (const slot of placed(thread.messages, extras)) {
+    if (slot.extra) {
+      const card = held(slot.extra.exception);
+      if (card === undefined) list.append(h("li", { class: "held-call", "data-held": slot.extra.exception }, needsYouLine(w)));
+      else if (card) list.append(h("li", { class: "held-call", "data-held": slot.extra.exception }, card));
+      continue;
+    }
+    const m = slot.message;
     const body = h("div", { class: "body" });
     if (m.from === "taf") body.append(render(document, m.text, screen));
     else setWords(document, body, m.text, screen);
@@ -47,6 +60,23 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
     box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
   parts.push(form);
   return h(embedded ? "div" : "main", { class: "chat" }, parts);
+}
+
+/** Needs you's line: a held call is answered in Needs you, never in the chat. */
+function needsYouLine(w) {
+  return h("p", { class: "held-needs" }, h("span", { class: "dot", "aria-hidden": "true" }), w("coach.needs_you_approve"));
+}
+
+/**
+ * A call KIFF holds, where the taf made it in its chat (the Mac's `TafChatHeldCard`, the iPad's `HeldCallCard`): KIFF's read
+ * of what it moves, what it is, KIFF's reason (else its outcome in the shared words), and Needs you's line.
+ */
+export function heldCallCard(w, hold, why) {
+  return h("div", { class: "held-card" },
+    hold.amount?.text ? h("p", { class: "held-amount" }, hold.amount.text) : null,
+    h("p", { class: "held-title" }, hold.title),
+    why ? h("p", { class: "held-why" }, why) : null,
+    needsYouLine(w));
 }
 
 /** Six lines of the box's own text, its padding included: as tall as it grows before it scrolls. */

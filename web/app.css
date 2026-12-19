@@ -247,3 +247,12 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .counted-tool { display: grid; gap: 6px; }
 .counted-tool .panel { background: var(--raised); border-radius: 12px; padding: 14px; display: grid; gap: 8px; }
 .counted-tool p { margin: 0; }
+/* A held call in a taf's chat (the Mac's TafChatHeldCard): its amount, what it is, KIFF's reason, and Needs you's line. */
+.messages .held-call { list-style: none; }
+.held-card { display: grid; gap: 8px; background: var(--raised); border: 1px solid rgba(255, 176, 32, .5); border-radius: 18px; padding: 14px; justify-items: start; }
+.held-card p, .held-needs { margin: 0; }
+.held-amount { font-size: 24px; font-weight: 700; }
+.held-title { font-size: 15px; font-weight: 600; }
+.held-why { font-size: 12px; font-weight: 500; color: var(--amber); background: rgba(255, 176, 32, .14); border-radius: 999px; padding: 5px 10px; }
+.held-needs { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--amber); }
+.held-needs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
