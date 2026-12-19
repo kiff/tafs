@@ -6968,8 +6968,6 @@ enum Words {
         /// Opened on your phone
         static var openedOnPhone: String { Words.line("watch.opened_on_phone") }
         enum Page {
-            /// Brief
-            static var brief: String { Words.line("watch.page.brief") }
             /// Inbox
             static var inbox: String { Words.line("watch.page.inbox") }
         }

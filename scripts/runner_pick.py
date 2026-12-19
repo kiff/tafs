@@ -40,13 +40,27 @@ def waiting(jobs, pool):
     return sum(1 for j in jobs if j.get("status") in ACTIVE - {"in_progress"} and asks(j, pool))
 
 
+def github_waiting(jobs, pool):
+    """GitHub's own queue for the same kind of machine: for cloud-mac, jobs queued on a macos-* label. GitHub caps how
+    many macOS jobs an organization runs at once, so its queue can be the longer one."""
+    if pool != "cloud-mac":
+        return None
+    return sum(1 for j in jobs if j.get("status") in ACTIVE - {"in_progress"}
+               and any(l.startswith("macos-") for l in (j.get("labels") or [])))
+
+
 def decide(jobs, pool, slots):
-    """(where, why): "own" while none of the pool's jobs waits and fewer than `slots` are queued or running, else
-    "github"."""
+    """(where, why): "own" while none of the pool's jobs waits and fewer than `slots` are queued or running; else
+    whichever queue is shorter: ours while it holds fewer waiting jobs than GitHub's own queue for that machine (a job
+    handed to one of our hosts shows as queued through GitHub's hand-off, so ours is never empty while hosts work); a
+    tie goes to GitHub, whose free runner starts at once, else "github"."""
     n, w = busy(jobs, pool), waiting(jobs, pool)
     if w == 0 and n < slots:
         return "own", f"{pool}: {n} of {slots} busy, none waiting"
-    return "github", f"{pool}: {n} of {slots} busy, {w} waiting, so GitHub's runner"
+    g = github_waiting(jobs, pool)
+    if g is not None and w < g:
+        return "own", f"{pool}: {n} of {slots} busy, {w} waiting; GitHub's queue is {g}, so ours (shorter)"
+    return "github", f"{pool}: {n} of {slots} busy, {w} waiting" + (f"; GitHub's queue is {g}" if g is not None else "") + ", so GitHub's runner"
 
 
 def gh(path):

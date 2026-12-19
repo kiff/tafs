@@ -3526,7 +3526,6 @@
     <string name="watch_nothing_waits">आपके लिए कुछ इंतज़ार में नहीं है।</string>
     <string name="watch_open_on_phone">फ़ोन पर खोलें</string>
     <string name="watch_opened_on_phone">फ़ोन पर खुल गया</string>
-    <string name="watch_page_brief">ब्रीफ़</string>
     <string name="watch_page_inbox">Inbox</string>
     <string name="watch_paused_still_answers">थमा हुआ: इसका निर्धारित समय बंद है। यह अब भी आपके भेजे का उत्तर देता है।</string>
     <string name="watch_phone_could_not_reach_cloud">आपका फ़ोन tafs cloud तक नहीं पहुँच सका। फिर कोशिश करें।</string>

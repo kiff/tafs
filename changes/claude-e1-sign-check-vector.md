@@ -1,0 +1,1 @@
+- **Android: one fingerprint for a connection and the Cards tafs cloud built.** Where tafs cloud offers its built set with a connection's tools or key, Android shows KIFF's own words for exactly what's signed, then signs both under one approval; the Cards go only once the connection is in ([android-app.md](../docs/android-app.md)).
