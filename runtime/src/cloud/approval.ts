@@ -1747,7 +1747,9 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, gran
     for (const g of ((c as { grants?: unknown }).grants ?? []) as Array<{ action?: unknown; tool_class?: unknown; gate?: unknown; gate_else?: unknown }>) {
       if (typeof g?.action !== "string") continue;
       const had = carded.get(fold(g.action)) ?? { asks: false };
-      carded.set(fold(g.action), { cls: typeof g.tool_class === "string" ? fold(g.tool_class) : had.cls, asks: had.asks || fold(g.gate) === "asks" || fold(g.gate_else) === "asks" });
+      // "money" on any Card wins: a Card that says less can never take a tool out of the asked set.
+      const cls = had.cls === "money" ? "money" : typeof g.tool_class === "string" ? fold(g.tool_class) : had.cls;
+      carded.set(fold(g.action), { cls, asks: had.asks || fold(g.gate) === "asks" || fold(g.gate_else) === "asks" });
     }
   }
   // Each tool KIFF asks for every call, as the rule that covers it names it (ruleOf, as the other checks map a numbered or
@@ -1760,7 +1762,9 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown> }, gran
       if (!rule) continue;
       const kiff = fold(t.name || t.tool);
       const card = carded.get(kiff);
-      if (t.read_only === true && !listed && !card?.cls) return undefined;
+      // With KIFF's list unread, only a Card that proves the ask (money, or KIFF's gate "asks") decides; any other class on a
+      // Card can't prove KIFF won't ask, so the gates can't be told.
+      if (t.read_only === true && !listed && !(card?.cls === "money" || card?.asks)) return undefined;
       const money = t.read_only === true && (fold(classes.get(kiff)) === "money" || card?.cls === "money");
       // KIFF's gate "asks" on a read is an ask on every call (as rules_ask_unheld reads it); on a write with figures it's what
       // happens past them, which the rule's own gates say.

@@ -5009,6 +5009,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(byClass.t.s.checks).toEqual([]);
     // Classed a read, but KIFF's draft gates it "asks": the same line.
     expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "read" }], gate: "asks" })).r.answer)).toContain(`"${ASK}"`);
+    // Two Cards over the read, one saying money and a later one "read": money wins, never the last word (KIFF's list says read).
+    const two = await setUp("refuse", theTools);
+    two.s.connections = [{ name: "read_charge_k3", class: "read" }];
+    two.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], true, undefined, undefined, undefined, false);
+    two.s.drafts.drf_1!.cards = [...cards("refuse"), lookup({ tool_class: "money" }), { ...lookup({ tool_class: "read" }), id: "c4" }];
+    expect(String((await two.tap()).answer)).toContain(`"${ASK}"`);
     // No text at all: every line is missing, never none.
     expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "money" }], text: "" })).r.answer)).toContain(`"${ASK}"`);
     // A case-only difference isn't the line, and a field beside the words changes nothing.
@@ -5017,15 +5023,16 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "money" }], extra: { gates_said: true, gate: ASK } })).r.answer)).toContain(`"${ASK}"`);
     // Shown again in the same conversation with the line, as Coach hears it, and agreed again: the newest agreement is read,
     // and it's signed.
-    const missing = String(byClass.r.answer).match(/"([^"]+: [^"]+)"/g)!.map((q) => q.slice(1, -1));
+    // The gate lines the refusal quotes, as Coach reads them out of it.
+    const missing = [...String(byClass.r.answer).matchAll(/"([A-Z][A-Za-z ]+: (?:Asks|Goes|Within|Never)[^"]*)"/g)].map((m) => m[1]!);
+    expect(missing).toContain(ASK);
     const again = await setUp("refuse", theTools);
     again.s.connections = [{ name: "read_charge_k3", class: "money" }];
     again.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], true, undefined, undefined, undefined, false);
-    again.rules("rules-2", [...RULES, { tool: "read_charge", over: "refuse" }], true, `${"Every refund asks you first."}\n${missing.join("\n")}`, undefined, undefined, false);
-    again.s.drafts.drf_1!.cards = [...cards("refuse"), lookup()];
-    // The gate check reads the newest agreement, which says every gate: it no longer refuses (other checks may still answer
-    // on this hand-built Card; the gate's own refusal is gone).
-    expect(String((await again.tap()).answer ?? "")).not.toContain("doesn't say what each rule does");
+    again.rules("rules-2", [...RULES, { tool: "read_charge", over: "refuse" }], true, `The rules.\n${missing.join("\n")}`, undefined, undefined, false);
+    // The right money lookup Card (moneyLookupsOff): its own, opening money, KIFF's count its only total, holding for the owner.
+    again.s.drafts.drf_1!.cards = [...cards("refuse"), { ...lookup({ tool_class: "money" }), on_exceed: "owner", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }];
+    expect(await again.tap()).toMatchObject({ outcome: "sign" });
   });
 
   // A failed read of KIFF's classes is never "no class": a read KIFF classes money would be said to go ahead. With a read-only
@@ -5041,6 +5048,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const checked = (await down.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: down.w.agents.events.get(down.w.stored.session) ?? [] })).body;
     expect(checked).toMatchObject({ outcome: "read_again", code: "gates_unread" });
     expect(down.s.checks).toEqual([]);
+    // A Card that classes the read "read" proves nothing about KIFF's ask: still read again, never "goes ahead".
+    const said = await setUp("refuse", theTools);
+    said.s.connectionsDown = true;
+    said.rules("rules-1", [...RULES, { tool: "list_charges", over: "refuse" }]);
+    said.s.drafts.drf_1!.cards = [...cards("refuse"), { ...reads, grants: [{ action: "list_charges_k3", tool_class: "read" }] }];
+    expect(await said.tap()).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
   });
 
   // A Setup Eval, 18 Dec, "signs what was agreed": the owner agreed the charge read asks them each time ("Asks you each
