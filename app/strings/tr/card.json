@@ -95,14 +95,6 @@
   "card.left_extra_room": "{current} kaldı, {own} + {extra} ek pay içinden{until}{note}",
   "card.limit_can_not_raised_right": "Limit şu anda buradan yükseltilemiyor.",
   "card.limit_raised_read_balance_again": "Limit yükseltildi. Bir kez daha yükseltmeden önce bakiyeyi tekrar okuyun.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çağrı{then}",
-    "other": "{window} {count} çağrı{then}"
-  },
-  "card.line.more_asks": "; fazlası önce size sorar",
-  "card.line.then_asks": ", sonra size sorar",
-  "card.line.total_in_window": "{window} toplam {amount}{then}",
-  "card.line.up_to_each": "her biri için en fazla {amount}",
   "card.more": {
     "one": "{count} tane daha",
     "other": "{count} tane daha"

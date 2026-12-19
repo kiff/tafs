@@ -95,14 +95,6 @@
   "card.left_extra_room": "преостанува {current} од {own} + {extra} дополнителен простор{until}{note}",
   "card.limit_can_not_raised_right": "Лимитот сега не може да се зголеми оттука.",
   "card.limit_raised_read_balance_again": "Лимитот е зголемен. Прочитај го салдото повторно пред да го зголемиш уште еднаш.",
-  "card.line.calls_in_window": {
-    "one": "{count} барање {window}{then}",
-    "other": "{count} барања {window}{then}"
-  },
-  "card.line.more_asks": "; повеќе те прашува прво",
-  "card.line.then_asks": ", потоа те прашува",
-  "card.line.total_in_window": "{amount} вкупно {window}{then}",
-  "card.line.up_to_each": "до {amount} за секое",
   "card.more": {
     "one": "уште {count}",
     "other": "уште {count}"

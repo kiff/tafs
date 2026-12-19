@@ -95,14 +95,6 @@
   "card.left_extra_room": "{own} + {extra} اضافی جگہ میں سے {current} باقی{until}{note}",
   "card.limit_can_not_raised_right": "حد ابھی یہاں سے بڑھائی نہیں جا سکتی۔",
   "card.limit_raised_read_balance_again": "حد بڑھائی گئی۔ اسے دوبارہ بڑھانے سے پہلے بقیہ رقم دوبارہ پڑھیں۔",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} کال{then}",
-    "other": "{window} {count} کال{then}"
-  },
-  "card.line.more_asks": "؛ اس سے زیادہ پر پہلے آپ سے پوچھتا ہے",
-  "card.line.then_asks": "، پھر وہ آپ سے پوچھتا ہے",
-  "card.line.total_in_window": "{window} کل {amount}{then}",
-  "card.line.up_to_each": "ہر ایک کے لیے {amount} تک",
   "card.more": {
     "one": "{count} اور",
     "other": "{count} اور"

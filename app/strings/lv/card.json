@@ -106,15 +106,6 @@
   "card.left_extra_room": "atlicis {current} no {own} + {extra} papildu rezerve{until}{note}",
   "card.limit_can_not_raised_right": "Limitu pašlaik nevar palielināt no šejienes.",
   "card.limit_raised_read_balance_again": "Limits tika palielināts. Pirms to palielini vēlreiz, vēlreiz nolasi atlikumu.",
-  "card.line.calls_in_window": {
-    "zero": "{count} izsaukumi {window}{then}",
-    "one": "{count} izsaukums {window}{then}",
-    "other": "{count} izsaukumi {window}{then}"
-  },
-  "card.line.more_asks": "; par vairāk tas vispirms jautā tev",
-  "card.line.then_asks": ", pēc tam tas jautā tev",
-  "card.line.total_in_window": "{amount} kopā {window}{then}",
-  "card.line.up_to_each": "līdz {amount} par katru",
   "card.more": {
     "zero": "vēl {count}",
     "one": "vēl {count}",

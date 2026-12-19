@@ -608,16 +608,6 @@
     <string name="card_left_extra_room">liko %1$s iš %2$s + %3$s papildomo rezervo%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Šiuo metu limito čia padidinti negalima.</string>
     <string name="card_limit_raised_read_balance_again">Limitas padidintas. Prieš didindami dar kartą, iš naujo nuskaitykite likutį.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s užklausa %2$s%3$s</item>
-        <item quantity="few">%1$s užklausos %2$s%3$s</item>
-        <item quantity="many">%1$s užklausų %2$s%3$s</item>
-        <item quantity="other">%1$s užklausų %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; daugiau – pirmiausia klausia jūsų</string>
-    <string name="card_line_then_asks">, paskui klausia jūsų</string>
-    <string name="card_line_total_in_window">%1$s iš viso %2$s%3$s</string>
-    <string name="card_line_up_to_each">iki %1$s vienu kartu</string>
     <plurals name="card_more">
         <item quantity="one">Dar %1$s</item>
         <item quantity="few">Dar %1$s</item>
