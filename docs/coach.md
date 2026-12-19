@@ -605,7 +605,9 @@ things (`runtime/src/cloud/approval.ts`):
   from its data and KIFF's class alone (`rules.ts` `gatesOf`), never from Coach's words:
   - asks before each use (a count of 0 asked; a read KIFF classes money; a browser's fill and click);
   - goes ahead (no figure, or only KIFF's own count);
-  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window;
+  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window
+    (a figure kept per something, such as one invoice per order, is named only as "this limit": no word says what it's
+    kept per, and "1 in total" would promise less than the Card holds; Coach's text still says its digits, `rules_unsaid`);
   - never allowed (a count of 0 refused).
 
   Each gate is a line `Tool: gate.` (`gate_*` words), named by the tool, so where it sits can't make it read as another

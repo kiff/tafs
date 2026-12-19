@@ -651,7 +651,10 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
         // guard, by its data (origin "guard", isKiffsGuard), never by its number: what happens past it is KIFF's, never the
         // owner's to agree, so its on_exceed isn't theirs to match (19 Dec, the Android 200 read-back: a reads-only scheduled
         // taf refused "differently past the limit" in a loop). A figure of the owner's, or one only equal to KIFF's, still is.
-        if (rule.over === "refuse" && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
+        // A rule whose only figure was KIFF's own count (kiffsCountOnly, dropped as KIFF's) is the same, whatever its `over`:
+        // the owner read it as going ahead, and "then ask" past KIFF's count is no figure of theirs (19 Dec, the fresh French
+        // chat on Android 200: "KIFF adds it", then ask, refused the same way). One that asks each time is still matched.
+        if ((rule.over === "refuse" || kiffsCountOnly.has(rule)) && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
         // What happens past this Card's limits: the `over` of the agreed figures it carries, else the tool's. On a held
         // Card, a refused call's cap that a refusing Card covering the tool also carries, at the same figure, is that
         // Card's: KIFF needs every Card on a money tool to bound its amount, and a call past it is refused, since a
@@ -1681,14 +1684,16 @@ export function gatesOf(rule: AgreedRule, kiffAsks = false): Gate[] {
 /**
  * A gate in words. Past a figure, the figure and its window are named from the limit's data ("Past €5 each, it waits for
  * you."), so two limits never read alike: an amount in the rule's currency (`money`), a count as its number, then the
- * window's word. A limit whose window has no word reads "Past this limit".
+ * window's word. A limit whose window has no word, or kept per something (`per`), reads "Past this limit".
  */
 export function gateWords(g: Gate, words: GateWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string {
   if (!("limit" in g)) return words[g.gate];
   const l = g.limit;
   const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
   const amount = l.quantity.startsWith("sum(");
-  if (!when || (amount && !currency)) return words[g.gate];
+  // A limit kept per something (`per`: an order, a customer) has no word for what it's kept per, so it names no figure:
+  // "Past 1 in total" for one per order would promise the owner less than the Card holds.
+  if (!when || (amount && !currency) || l.per !== undefined) return words[g.gate];
   const figure = `${amount ? money(l.limit, currency) : String(l.limit)} ${when}`;
   return g.gate === "gate_waits_past" ? words.gate_waits_past_figure(figure) : words.gate_refused_past_figure(figure);
 }
