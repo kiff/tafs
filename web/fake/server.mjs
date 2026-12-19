@@ -62,7 +62,14 @@ export function fakeState() {
     grants: { rae: [{ group: "g_support" }, { subject: "sub_ana" }] },
     // A taf's Activity tab: the Activity from tafs cloud's contract (a test may set `activity` to its own pages by cursor,
     // or to null for one that fails), its work and the runs it kept (null fails), and Run now's answer.
-    activity: undefined, work: defaultWork(), kept: defaultKept(), runNow: { status: 200, body: { session: "s_run" } } };
+    activity: undefined, work: defaultWork(), kept: defaultKept(), runNow: { status: 200, body: { session: "s_run" } },
+    // Halts, as tafs cloud's `/v1/halt` and `/v1/tafs/{id}/halt` serve them, the account's under "": running until halted.
+    // A halt is Halting at its POST and Halted at the next read; `haltRefused` answers a POST with its status and body.
+    // `haltSheet` is Halt all's ⓘ sheet, served beside the account's halt.
+    halts: {}, haltRefused: undefined,
+    // KIFF's capabilities for the session (`/v1/me`), none sent unless a test sets them.
+    meCapabilities: undefined,
+    haltSheet: { title: "Halt all", sections: [{ heading: "What it does", text: "Every taf stops at once." }, { heading: "What waits", text: "Mail that comes in is kept." }] } };
 }
 
 const json = (res, status, body) => {
@@ -225,7 +232,7 @@ export function handler(state) {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
-      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com" });
+      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com", ...(state.meCapabilities ? { capabilities: state.meCapabilities } : {}) });
     }
     if (p === "/fake/kiff/v1/me/access" && req.method === "GET") {
       const s = state.sessions.get(bearer);
@@ -444,6 +451,25 @@ export function handler(state) {
       const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
+    // A halt, a taf's or the account's: read, or halted with one call and no key. Resume is never asked of the fake.
+    const halt = /^\/fake\/cloud\/v1\/(?:tafs\/([^/]+)\/)?halt$/.exec(p);
+    if (halt) {
+      const key = halt[1] ? decodeURIComponent(halt[1]) : "";
+      const now = state.halts[key] ?? { state: "running", halted_at: null, runtime: false, kiff: false, planque: false, account: false, stopped: 0 };
+      if (req.method === "GET") {
+        state.sent.push({ id: key, route: "halt", method: "GET" });
+        // Halting at the POST, Halted once read again: every part holds it.
+        if (now.state === "halting") state.halts[key] = { ...now, state: "halted", halted_at: "2026-12-19T09:00:00Z", kiff: true, planque: true };
+        return json(res, 200, { halt: now, held_count: 0, ...(key === "" && state.haltSheet ? { sheet: state.haltSheet } : {}) });
+      }
+      if (req.method === "POST") {
+        state.sent.push({ id: key, route: "halt", method: "POST", body: JSON.parse(raw || "{}") });
+        if (state.haltRefused) return json(res, state.haltRefused.status, state.haltRefused.body);
+        state.halts[key] = { ...now, state: "halting", runtime: true };
+        return json(res, 200, { halt: state.halts[key] });
+      }
+      return json(res, 404, { error: "not found" });
     }
     // A taf's Activity tab: its calls, its work and the runs it kept; Run now, Answer within and Send again, each kept in `sent`.
     const tab = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(activity|work|work\/runs|run|promise|requests\/([^/]+)\/deliveries\/([^/]+)\/send)$/.exec(p);

@@ -2,6 +2,7 @@
 // name and state; who it's shared with, for whoever manages it; its tabs; and the tab chosen. Chat and Activity have the
 // Cards beside them; Card is the wallet, what the front Card lets the taf do, how KIFF counts it, and what's pending on it.
 
+import { haltRow, haltSheet } from "./halt.js";
 import { h } from "./dom.js";
 import { workRows, shownLine, needsAttention, entryTone, promiseWords, PROMISE_CHOICES, runsLine } from "../activity.js";
 import { TABS, tafHead, frontCard, stacked, shade, figure, eachFact, ruleSummary, outsideWords, pending, unitWords } from "../taf.js";
@@ -14,7 +15,7 @@ const COLORS = 8;
  * counted" is open; `share`: who it's shared with, for whoever manages it (undefined draws no line), and whether Share was
  * clicked; `act`: the Activity as read (`activityTab`); `day(iso)` and `time(iso)`: a day and a time as the page writes them.
  */
-export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, act, day, time, on = {} }) {
+export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, act, halt, day, time, on = {} }) {
   const head = tafHead(taf);
   const parts = [
     h("header", { class: "taf-head" },
@@ -27,11 +28,13 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
   parts.push(h("div", { class: "taf-tabs", role: "tablist", "aria-label": taf.name },
     tabs.map((t) => h("button", { role: "tab", id: `tab-${t}`, "aria-selected": t === tab ? "true" : "false", "aria-controls": "taf-panel",
       tabindex: t === tab ? "0" : "-1", onclick: () => on.tab?.(t), onkeydown: (e) => arrows(e, tabs, tab, on) }, w(`taf.section.${t}`)))));
-  const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, day, on })
+  const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on })
     : h("div", { class: "taf-chat-row" }, tab === "activity" ? activityTab({ w, taf, manages, act: act ?? {}, time, on }) : chat,
       cardColumn({ w, taf, cards, front, issuedBy, day, on }));
   parts.push(h("section", { id: "taf-panel", role: "tabpanel", "aria-labelledby": `tab-${tab}`, class: `taf-panel ${tab}` }, panel));
   if (counting) parts.push(countedSheet(w, counting, on));
+  // Its halt's own sheet, over the page while it's open.
+  if (halt?.open) parts.push(haltSheet({ w, time, all: false, name: taf.name, model: halt.model, on: on.haltSheet ?? {} }));
   return h("main", { class: "taf-page" }, parts);
 }
 
@@ -107,7 +110,7 @@ function cardFace({ w, taf, card, issuedBy, day }) {
  * do (KIFF's own lines when it sent them for every Card, else each rule with its limits), its totals for each item, how KIFF
  * counts it, what's pending, and why its total has no currency.
  */
-function cardTab({ w, taf, cards, front, issuedBy, manages, day, on }) {
+function cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on }) {
   const parts = [];
   if (taf.timeZoneWords) parts.push(h("p", { class: "soft" }, taf.timeZoneWords));
   if (taf.scheduleTimeZoneWords) parts.push(h("p", { class: "amber-text" }, taf.scheduleTimeZoneWords));
@@ -136,6 +139,8 @@ function cardTab({ w, taf, cards, front, issuedBy, manages, day, on }) {
         manages && on.reconnect ? h("button", { class: "quiet amber-text", id: "card-reconnect", onclick: () => on.reconnect() }, w("connect.reconnect_in_coach")) : null));
     }
   }
+  // For whoever manages a live taf (`halt` is given only then): halting it is a job of its own, and its row opens its sheet.
+  if (halt) parts.push(haltRow({ w, halt: halt.model.halt, onOpen: () => on.openHalt?.() }));
   return h("div", { class: "card-tab" }, parts);
 }
 

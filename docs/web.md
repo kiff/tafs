@@ -85,7 +85,7 @@ screen alone. The sidebar is a `nav` named "tafs"; the row of the screen open is
 | The mark and "tafs" | `app.name` | The Overview (Home) |
 | The screens, in the iPad's order: Needs you, Record, Calendar, Plan & usage, Connect apps | `needs_you.title`, `record.title`, `calendar.heading`, `usage.title`, `connect.apps.title` | Each its screen; a screen this page doesn't draw yet isn't listed |
 | Needs you's count, at its row's end | Home's `needs_you.count`, read out as `needs_you.count` | |
-| Halt all | `halt_all.title` | Halt all, once drawn |
+| Halt all: a red hand, filled once halted or halting, "Halt all", and where it stands in red unless every taf runs | `taf.halt.title_all`, `taf.halt.halting`, `taf.state.halted` | Halt all's sheet, over the screen chosen (below, "Halt"); shown as the iPad's `showsAccountHalt`: for someone who manages the account's Cards (KIFF's `cards.manage`, or a session it sent no capabilities for), while a taf runs at tafs cloud, and whenever the account is halted or halting |
 | The held calls, under Needs you's amber eyebrow: "Taf: what it asks", then why · answer by | KIFF's `GET /v1/me/card-exceptions?status=held`: `summary`, `reason_text` as it's shown (below, Needs you) else the breach's outcome in `card.outcome.*`, `expires_at` (`home.reason_answer_by`, `needs_you.answer_by`) | The taf's page when Home lists its taf (`subject`), else Needs you |
 | **Your tafs**: the person's own tafs relevant now, then those being set up | Home's `tafs` and `setting_up` | A taf's page |
 | **Shared with you**: tafs shared to use, not to manage | KIFF's `GET /v1/me/access`: an agent with `use` and not `manage` | A taf's page |
@@ -231,7 +231,31 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   happens outside it (`card.outside_held`, `card.outside_refused`) and its limits in the shared words (held or refused
   above them, the Card's own total with its extra room apart); its totals for each item (`each_item`); "How this is
   counted", a dialog of KIFF's lines for each tool (Escape or Done closes it, and focus goes back); what's pending, for
-  a live and active Card; and why its total has no currency, with Reconnect it in Coach for whoever manages it.
+  a live and active Card; and why its total has no currency, with Reconnect it in Coach for whoever manages it. Then,
+  for whoever manages a live taf (the Mac's `TafView.halts`), its Halt row: "Halt", then "Stop it until you resume"
+  while it runs, else where it stands in red; the row opens its sheet (below, "Halt").
+
+## Halt (`web/src/halt.js`, `web/src/ui/halt.js`)
+
+The Mac's `Halt` and `HaltView`, from the iPad's `HaltScreen`: one taf's halt, from its Card tab, or every taf's, from
+the sidebar's Halt all.
+
+- **Read:** `GET /v1/tafs/{id}/halt`, or `/v1/halt` for every taf, when its row shows and when its sheet opens. The
+  account's is read with each sidebar read for whoever manages the Cards. A state that doesn't read keeps what was read;
+  it never reads as Running.
+- **The sheet** (a dialog; Escape or Done closes it, and focus goes back to its row): "Halt" or "Halt all", with Halt
+  all's ⓘ when tafs cloud serves its sheet beside the account's halt (`sheet`: a title and each section's heading and
+  text, whole or none), which opens under the title in tafs cloud's words. Then the taf's name, or "All your tafs";
+  Running, Halting… or Halted; what halting does, or since when it's halted. Once it isn't running, who holds it: no run
+  starts (kiff/agents), KIFF refuses its calls, the connection sends nothing (planque), each Done or Waiting, and for a
+  taf held with the whole account, that it resumes with them all.
+- **Halt now** ("Halt all now"): one `POST`, an empty body and no key, since it only takes authority away. Once tafs
+  cloud answers, the sidebar's list is read again, then the halt read every 2 seconds while it's halting, at most 60
+  times. While halting: the wait and Halt again, which asks every part again. One not taken says why: tafs cloud's
+  `words`, else its `error`, else its status, or that it didn't reach it (`taf.halt.not_halted`, `_all`).
+- **Resume** gives authority back, so it's signed, and the web never signs it: a halted sheet says where it's approved
+  (`approval.device_can_not_approve_approve`) and sends nothing. A taf halted with the whole account says nothing more.
+- **Not yet:** the Mac's drawing for every taf halted (the web carries no boards yet).
 
 ## Chats
 
@@ -575,7 +599,9 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   (money as each language writes it, the Card's line from `home.json` and every fallback, Last result from the runs and
   report contracts, labels and their filter, who uses a taf); a taf's page (`taf.test.js`: the head for every state, the
   issuer, Rae's Card from `home.json`, each rule's summary held and refused, extra room and a count of 0, the figure and
-  its fallbacks, KIFF's lines grouped, how it's counted, pending, the wallet's order and shade, who it's shared with); the jobs (the contract with the iPad's jobs, the strict
+  its fallbacks, KIFF's lines grouped, how it's counted, pending, the wallet's order and shade, who it's shared with); a
+  halt (`halt.test.js`: its path, its read and a state that doesn't read, Halt all's sheet whole or none, the headline
+  and what halting does, where Halt all shows, why a halt wasn't taken, the follow); the jobs (the contract with the iPad's jobs, the strict
   read, the category picked, who may use Coach).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
@@ -589,7 +615,10 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   (`activity.e2e.test.js`: its work said once, the oldest case, Answer within set and cleared, Send again, its runs and
   the runs it kept, its calls by day with a filter, Run now's words, refusal and a run started, the next page as the
   list's end shows, a call's words drawn as text, Reconnect opening Connect apps, nothing sent to KIFF, and what couldn't
-  be read with Try again); Coach's chat from its contract;
+  be read with Try again); Halt (`halt.e2e.test.js`: a taf's row on its Card tab, Halt now with an empty body and no
+  key, Halting… then Halted with every part and when, where to resume with nothing to send, Escape back to its row;
+  Halt all in the sidebar with its ⓘ in tafs cloud's words and its row in red; a halt not taken in tafs cloud's words;
+  no Halt all for someone who doesn't manage the Cards); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it

@@ -2,6 +2,7 @@
 // ShellView.swift): a sidebar that stays, and the screen chosen in it beside. The sidebar draws only what tafs cloud and
 // KIFF sent (sidebar.js reads it); a row opens its screen, and the chosen one is marked for the eye and for a screen reader.
 
+import { haltAllItem, haltSheet } from "./halt.js";
 import { h } from "./dom.js";
 import { nowLine, healthNow } from "../home.js";
 import { SCREENS, heldRows, heldLine, STATUS_PAGE } from "../sidebar.js";
@@ -20,7 +21,14 @@ const bar = (color) => {
 export function shellLayout() {
   const aside = h("nav", { class: "sidebar", id: "sidebar" });
   const detail = h("div", { class: "detail", id: "detail" });
-  return { element: h("div", { class: "shell" }, aside, detail), aside, detail };
+  // A sheet opened from the sidebar (Halt all's) is drawn here, over both, never under the screen chosen.
+  const layer = h("div", { class: "layer", id: "layer" });
+  return { element: h("div", { class: "shell" }, aside, detail, layer), aside, detail, layer };
+}
+
+/** What the sidebar opens over every screen: Halt all's sheet while it's open, else nothing. */
+export function sidebarLayer({ w, time, side, on }) {
+  return side.haltAll?.open ? [haltSheet({ w, time, all: true, model: side.haltAll, on: on.haltAllSheet ?? {} })] : [];
 }
 
 /**
@@ -45,7 +53,8 @@ export function sidebarView({ w, time, side, chosen, on }) {
       h("span", { class: "title" }, w(s.key)),
       s.id === "needsYou" && count > 0 ? h("span", { class: "count", "aria-label": w.count("needs_you.count", count) }, new Intl.NumberFormat(w.lang).format(count)) : null)));
   parts.push(h("ul", { class: "screens" }, screens));
-  if (on.haltAll) parts.push(h("button", { class: "item halt-all", id: "side-halt-all", "aria-current": current(isChosen("haltAll")), onclick: on.haltAll }, w("halt_all.title")));
+  // Halt all, where the iPad shows it (`haltAllShown`): its sheet opens over the screen chosen (`sidebarLayer`).
+  if (on.haltAll && side.haltAll) parts.push(haltAllItem({ w, halt: side.haltAll.halt, onOpen: on.haltAll }));
 
   const list = [];
   // The calls held for the person, under Needs you's eyebrow in amber: each opens its taf's page, else Needs you.

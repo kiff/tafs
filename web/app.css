@@ -74,6 +74,7 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .shell { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
 .sidebar { background: var(--raised); display: flex; flex-direction: column; padding: 0 28px 16px; position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .detail { min-width: 0; }
+.layer { display: contents; }
 .sidebar button { background: none; color: var(--ink); border-radius: 10px; padding: 0; text-align: start; width: 100%; }
 .sidebar button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
@@ -257,3 +258,26 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .held-why { white-space: pre-line; font-size: 12px; font-weight: 500; color: var(--amber); background: rgba(255, 176, 32, .14); border-radius: 999px; padding: 5px 10px; }
 .held-needs { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--amber); }
 .held-needs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+/* Halt (the Mac's HaltRow, HaltAllItem and HaltView): the red hand, filled once halted or halting; the halt's sheet. */
+.hand { width: 18px; height: 18px; border: 2px solid var(--no); border-radius: 6px 6px 8px 8px; flex: none; }
+.hand.held { background: var(--no); }
+.halt-row { display: flex; align-items: center; gap: 12px; background: var(--raised); border: 1px solid #2a2d38; border-radius: 18px; padding: 16px; text-align: start; color: var(--ink); width: 100%; }
+.halt-row .lines, .item.halt-all .lines { display: grid; gap: 2px; flex: 1; }
+.halt-row .title, .item.halt-all .title { font-size: 15px; font-weight: 600; }
+.halt-row .line, .item.halt-all .line { font-size: 13px; }
+.halt-row .chevron::after { content: "›"; color: #7c7f8a; font-size: 18px; }
+.item.halt-all { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.sheet.halt { background: var(--ground); border: 1px solid #2a2d38; border-radius: 16px; padding: 24px; width: min(520px, 92vw); max-height: 88vh; overflow-y: auto; display: grid; gap: 16px; }
+.sheet.halt .sheet-head { gap: 8px; }
+.sheet.halt .sheet-head h2 { flex: 1; font-size: 15px; }
+.sheet.halt .panel { background: var(--raised); border-radius: 18px; padding: 16px; display: grid; gap: 10px; }
+.sheet.halt .panel p { margin: 0; }
+.sheet.halt .eyebrow.no { color: var(--no); }
+.halt-headline { font-size: 26px; font-weight: 700; }
+.halt-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.halt-part { display: flex; align-items: center; gap: 10px; }
+.halt-part > span:nth-child(2) { flex: 1; }
+.halt-part .tick { width: 14px; height: 14px; border-radius: 50%; border: 2px dotted #7c7f8a; }
+.halt-part .tick.ok { border: none; background: #3ecf8e; }
+button.outline.no { background: transparent; color: var(--no); border: 1px solid var(--no); border-radius: 12px; padding: 12px; font-weight: 600; }
+button.outline.no:disabled { opacity: .6; }

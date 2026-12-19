@@ -8,6 +8,7 @@ import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
 const read_ = read;
 import { cloudGet, cloudSend, escaped, refusalWords } from "./cloud.js";
+import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -31,12 +32,12 @@ import { startPairing, keepPaired } from "./pair.js";
 import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
-import { shellLayout, sidebarView } from "./ui/shell.js";
+import { shellLayout, sidebarView, sidebarLayer } from "./ui/shell.js";
 import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, outcomeLine, RETRY_WAITS } from "./sidebar.js";
 import { readRecipes, homeWords, mayUseCoach } from "./recipes.js";
 import { noTafView, recipeSheet } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
-import { readCards, issuer } from "./taf.js";
+import { readCards, issuer, halts } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
 import { readActivity, appendActivity, readWork, readRunsPage, readRunNow } from "./activity.js";
 import { indexedStore } from "../../chrome/src/store.js";
@@ -84,6 +85,7 @@ function forgetSignedIn() {
   Object.assign(overview, { chosen: {}, lastResults: {}, grants: {}, groups: undefined, people: undefined, picked: undefined, sheet: undefined });
   chosen = "overview";
   sideTries = 0;
+  haltsRead.clear();
 }
 const draw = (...views) => {
   if (!layout || !layout.element.isConnected) {
@@ -101,6 +103,88 @@ const draw = (...views) => {
 const side = { home: undefined, holds: [], access: {}, lists: { own: [], shared: [] }, gallery: undefined, plan: undefined, account: undefined, unreachable: undefined, retrying: false, recipes: undefined, capabilities: undefined, noTafsLine: undefined };
 let chosen = "overview";
 const choose = (what) => { chosen = what; drawSide(); };
+
+// Halts as read (docs/web.md, "Halt"): the account's under "" and each taf's under its id, as `{halt, busy, notHalted, info,
+// open}`. Halting is one click with no key; it reads Halted only once every part holds it.
+const haltsRead = new Map();
+const haltOf = (taf) => { const k = taf ?? ""; let m = haltsRead.get(k); if (!m) haltsRead.set(k, (m = {})); return m; };
+
+/** Where a halt stands, read again; an answer that doesn't read keeps what was read. */
+async function readHaltOf(taf) {
+  const session = watch.get();
+  if (!session) return;
+  const r = await cloudGet({ fetch, base: hosts.cloud, session, path: haltPath(taf), lang, timeZone }).catch(() => ({ status: 0 }));
+  if (await watch.read(r.status, session.token)) return;
+  const read = r.status === 200 ? readHalt(r.data) : undefined;
+  if (read) haltOf(taf).halt = read;
+}
+
+/**
+ * Halt now, as the Mac's `HaltModel.halt`: once tafs cloud answers, the list is read again at once (still busy), then the
+ * halt followed while it's halting. One that isn't taken says why, in the shared words.
+ */
+async function haltNow(taf, redraw) {
+  const m = haltOf(taf), session = watch.get();
+  if (m.busy || !session) return;
+  m.busy = true;
+  m.notHalted = undefined;
+  redraw();
+  const r = await cloudSend({ fetch, base: hosts.cloud, session, method: "POST", path: haltPath(taf), body: {}, lang, timeZone }).catch(() => ({ status: 0 }));
+  if (await watch.read(r.status, session.token)) return;
+  const read = r.status >= 200 && r.status < 300 ? readHalt(r.data) : undefined;
+  if (!read) {
+    m.notHalted = w(taf ? "taf.halt.not_halted" : "taf.halt.not_halted_all", { why: notTakenWhy(r, w) });
+    m.busy = false;
+    return redraw();
+  }
+  m.halt = read;
+  await loadSide();
+  m.busy = false;
+  redraw();
+  followHalt(taf, redraw);
+}
+
+/** While it's halting: read again every 2 seconds, at most 60 times. One follow at a time for each halt. */
+async function followHalt(taf, redraw) {
+  const m = haltOf(taf);
+  if (m.following) return;
+  m.following = true;
+  for (let i = 0; i < FOLLOW.times && m.halt?.state === "halting" && watch.get(); i++) {
+    await new Promise((done) => setTimeout(done, FOLLOW.every));
+    await readHaltOf(taf);
+    redraw();
+  }
+  m.following = false;
+}
+
+/** A halt's sheet opened: where it stands read when it shows, then followed while it's halting, as the Mac's `HaltView`. */
+async function openHalt(taf, redraw, focus) {
+  const m = haltOf(taf);
+  m.open = true;
+  m.info = false;
+  redraw();
+  document.getElementById(focus)?.focus();
+  await readHaltOf(taf);
+  if (!m.open) return;
+  redraw();
+  followHalt(taf, redraw);
+}
+/**
+ * A halt's redraw that keeps focus where it was, by id; when its button went (Halt now once halting), on Halt again, else
+ * Done, so the keyboard stays in the sheet and Escape still closes it.
+ */
+const haltRedraw = (redraw) => () => {
+  const a = document.activeElement, id = a?.id, inSheet = a === document.body || Boolean(a?.closest?.(".sheet.halt"));
+  redraw();
+  const el = id ? document.getElementById(id) : null;
+  if (el) el.focus();
+  else if (inSheet && document.querySelector(".sheet.halt")) (document.getElementById("halt-again") ?? document.getElementById("halt-done"))?.focus();
+};
+const haltSheetActions = (taf, redraw, back) => ({
+  halt: () => haltNow(taf, redraw),
+  info: () => { const m = haltOf(taf); m.info = !m.info; redraw(); document.getElementById("halt-info")?.focus(); },
+  close: () => { haltOf(taf).open = false; redraw(); document.getElementById(back)?.focus(); },
+});
 const sideActions = {
   overview: () => showHome(),
   screen: { needsYou: () => showNeedsYou(), connectApps: () => showApps() },
@@ -109,15 +193,20 @@ const sideActions = {
   newTaf: () => showChat(null, { fresh: true }),
   coach: () => showChat(null),
   account: () => showSettings(),
+  haltAll: () => openHalt(null, haltRedraw(drawSide), "halt-now"),
+  haltAllSheet: haltSheetActions(null, haltRedraw(drawSide), "side-halt-all"),
 };
 
 /** The sidebar drawn again from what was read; focus stays on the row it was on. */
 function drawSide() {
   if (!layout) return;
   side.lists = sidebarLists({ tafs: side.home?.tafs ?? [], held: side.holds, access: side.access, open: chosen?.taf });
+  const all = haltOf(null);
+  side.haltAll = haltAllShown({ capabilities: side.capabilities, tafs: side.home?.tafs, state: all.halt?.state }) || all.open ? all : undefined;
   const a = document.activeElement, inSide = a && layout.aside.contains(a);
   const key = inSide ? ["id", "data-side-taf", "data-side-hold", "data-side-recipe"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
   layout.aside.replaceChildren(...sidebarView({ w, time, side, chosen, on: sideActions }));
+  layout.layer.replaceChildren(...sidebarLayer({ w, time, side, on: sideActions }));
   if (key) [...layout.aside.querySelectorAll(`[${key[0]}]`)].find((el) => el.getAttribute(key[0]) === key[1])?.focus();
 }
 
@@ -174,6 +263,8 @@ async function loadSide() {
     if (rr.status === 200) side.recipes = readRecipes(rr.data) ?? side.recipes;
   }
   side.noTafsLine = side.recipes?.home?.shown ? homeWords(side.recipes) : undefined;
+  // The account's halt, for Halt all, read with the list for whoever manages the Cards; the sidebar draws again once read.
+  if (managesCards(side.capabilities)) readHaltOf(null).then(() => drawSide());
   drawSide();
   afterSide?.();
   return home;
@@ -888,6 +979,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       issuedBy: issuer(manages, side.me?.account, w),
       share: manages ? { line: sharedWith(overview.grants[t.agent], overview.groups, overview.people, side.me?.email, w), said: page.said } : undefined,
       counting: page.counting ? cards.find((c) => c.id === page.counting) : undefined,
+      // Its halt, for whoever manages a live taf (the Mac's `TafView.halts`): the Card tab's row, and its sheet once open.
+      halt: halts(manages, t.state) ? { model: haltOf(t.id), open: haltOf(t.id).open } : undefined,
       day: (iso) => new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(new Date(iso)),
       time: (iso) => new Intl.DateTimeFormat(lang, { timeStyle: "short", timeZone }).format(new Date(iso)),
       on: {
@@ -896,7 +989,11 @@ async function showChat(taf, { draft, fresh = false } = {}) {
           again(`tab-${next}`);
           // Its Activity is read each time the tab opens.
           if (next === "activity") { loadActivity(); loadWork(); loadKept(); }
+          // Where its halt stands, read when its row shows.
+          if (next === "card" && halts(manages, t.state)) readHaltOf(t.id).then(() => { if (!left && page.tab === "card") redraw(); });
         },
+        openHalt: () => openHalt(t.id, haltRedraw(() => { if (!left) redraw(); }), "halt-now"),
+        haltSheet: haltSheetActions(t.id, haltRedraw(() => { if (!left) redraw(); }), "taf-halt"),
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
         keptAgain: () => loadKept(),
