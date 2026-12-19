@@ -3,8 +3,13 @@
 
 import { APP } from "./config.js";
 
-/** The path for an id, escaped as every app escapes it: what a path allows stays as it is, `/` and the rest are escaped. */
+/**
+ * The path for an id, escaped as every app escapes it: what a path allows stays as it is, `/` and the rest are escaped. An
+ * id that is empty, `.` or `..` is refused: a browser reads `..` (and `%2E%2E` alike) as a step up, so `/v1/tafs/../halt`
+ * would go to `/v1/halt`, every taf's.
+ */
 export function escaped(id) {
+  if (id === "" || id === "." || id === ".." || typeof id !== "string") throw new RangeError("not an id");
   return encodeURIComponent(id).replace(/%40/g, "@");
 }
 

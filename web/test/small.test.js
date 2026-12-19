@@ -36,6 +36,11 @@ test("an id in a path is escaped as every app escapes it", () => {
   assert.equal(escaped("taf-1"), "taf-1");
   assert.equal(escaped("me@acme"), "me@acme");
   assert.equal(escaped("a/b"), "a%2Fb");
+  // A step up is never an id: `..` would take a taf's halt to every taf's, and escaped dots are read as dots too.
+  assert.equal(new URL("https://x.test/v1/tafs/%2E%2E/halt").pathname, "/v1/halt");
+  for (const bad of ["", ".", "..", undefined, 3]) assert.throws(() => escaped(bad), RangeError, String(bad));
+  assert.equal(escaped("..."), "...");
+  assert.equal(escaped("a..b"), "a..b");
 });
 
 test("a refusal's words: tafs cloud's, else its error, else the app's line with the status", () => {
