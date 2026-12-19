@@ -31,6 +31,7 @@ import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
+import { showsWords } from "./plain.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
 export interface AgreedRule {
@@ -540,14 +541,14 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
     }
     if (e.kind === "answered" && body.type === "questions" && typeof body.id === "string") {
       // Only the person's own answer: never tafs cloud's, or words written while the card waited.
-      if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && body.wrote.trim())) return;
+      if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && showsWords(body.wrote))) return;
       const question = waysQuestions.get(`${e.run ?? ""}|${body.id}`);
       // Any answer to a ways question replaces the tick: one that ticks none, or can't be read, clears it (fails closed).
       if (question) ticked = waysTickedOf(body.answer, question);
       return;
     }
     if (e.kind !== "answered" || body.type !== "confirm") return;
-    if (body.answer !== AGREE || body.unanswered === true || (typeof body.wrote === "string" && body.wrote.trim()) || body.answered_by) return;
+    if (body.answer !== AGREE || body.unanswered === true || (typeof body.wrote === "string" && showsWords(body.wrote)) || body.answered_by) return;
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
