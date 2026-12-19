@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import runner_pick  # noqa: E402
-from runner_pick import asks, busy, decide, waiting
+from runner_pick import asks, busy, decide, github_waiting, waiting
 
 
 def job(status, *labels):
@@ -73,6 +73,32 @@ class Decide(unittest.TestCase):
     def test_a_waiting_job_on_another_pool_doesnt_count(self):
         jobs = [job("queued", "macos-26"), job("queued", UI), job("queued", "self-hosted", "pc-ci")]
         self.assertEqual(decide(jobs, "cloud-mac", 3)[0], "own")
+
+    def test_githubs_longer_queue_keeps_ours(self):
+        # A job handed to one of our hosts waits through GitHub's hand-off; with GitHub's macOS queue longer, ours wins.
+        jobs = [job("in_progress", MAC)] * 2 + [job("queued", MAC)] + [job("queued", "macos-26")] * 4
+        self.assertEqual(github_waiting(jobs, "cloud-mac"), 4)
+        where, why = decide(jobs, "cloud-mac", 3)
+        self.assertEqual(where, "own")
+        self.assertIn("GitHub's queue is 4", why)
+
+    def test_equal_queues_go_to_github(self):
+        # A tie: GitHub's free runner starts at once, ours waits for a host.
+        jobs = [job("in_progress", MAC)] * 3 + [job("queued", MAC)] + [job("queued", "macos-26")]
+        self.assertEqual(decide(jobs, "cloud-mac", 3)[0], "github")
+
+    def test_githubs_shorter_queue_takes_it(self):
+        jobs = [job("in_progress", MAC)] * 3 + [job("queued", MAC)] * 2 + [job("queued", "macos-26")]
+        where, why = decide(jobs, "cloud-mac", 3)
+        self.assertEqual(where, "github")
+        self.assertIn("GitHub's queue is 1", why)
+
+    def test_githubs_running_jobs_arent_its_queue(self):
+        jobs = [job("in_progress", MAC)] * 3 + [job("queued", MAC)] + [job("in_progress", "macos-26")] * 6
+        self.assertEqual(decide(jobs, "cloud-mac", 3)[0], "github")
+
+    def test_the_pc_pool_has_no_github_queue_rule(self):
+        self.assertIsNone(github_waiting([job("queued", "macos-26")], "pc-ci"))
 
     def test_one_pc(self):
         self.assertEqual(decide([], "pc-ci", 1)[0], "own")
