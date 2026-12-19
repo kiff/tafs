@@ -74,7 +74,6 @@
   },
   "card.held.each_call_asks": "Fiecare apel vă întreabă mai întâi",
   "card.held.for_each": " pentru fiecare {name}",
-  "card.held.for_each_join": " pentru fiecare ",
   "card.held.for_item": " pentru {item}",
   "card.held.over_count": {
     "one": "Peste limita sa de {count} apel: acesta ar fi apelul {nth}",

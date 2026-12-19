@@ -56,7 +56,6 @@
   },
   "card.held.each_call_asks": "每次呼叫都會先詢問您",
   "card.held.for_each": "，每個{name}",
-  "card.held.for_each_join": "，每個",
   "card.held.for_item": "，{item}",
   "card.held.over_count": {
     "other": "超過它 {count} 次呼叫的上限：這會是第 {nth} 次"
