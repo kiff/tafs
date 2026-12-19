@@ -31,6 +31,7 @@ import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
+import { showsWords } from "./plain.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
 export interface AgreedRule {
@@ -150,7 +151,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
+  | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -398,10 +399,24 @@ export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     // KIFF's own count is never the owner's: a notice may show it ("KIFF adds it"), but it isn't a figure they agreed,
     // so it is neither held to the notice's words nor required on a Card.
     const owners = limits.filter((l) => !kiffsCountAgreed(l));
-    out.push(owners.length ? { tool: tool.trim(), over, limits: owners, ...at } : { tool: tool.trim(), over, ...at });
+    if (owners.length) {
+      out.push({ tool: tool.trim(), over, limits: owners, ...at });
+      continue;
+    }
+    const rule: AgreedRule = { tool: tool.trim(), over, ...at };
+    kiffsCountOnly.add(rule);
+    out.push(rule);
   }
   return out;
 }
+
+/**
+ * Rules whose only figures were KIFF's own count, dropped as KIFF's (kiffsCountAgreed, readsCountDropped): their `over`
+ * says what happens past KIFF's count, never on each call, so asksEachTime never reads one as "asks you each time"
+ * (a Setup Eval, 19 Dec, run 22: a lookup agreed as "KIFF's 10,000, then ask" was pushed to ask on every call, and its
+ * Card drafted to, an ask the owner never agreed). Marked as read, never stored or sent: a notice read again is marked again.
+ */
+const kiffsCountOnly = new WeakSet<AgreedRule>();
 
 /**
  * Whether an agreed figure is KIFF's own count (KIFF_COUNT_A_DAY a calendar day, for no item), which Coach's rules may
@@ -502,9 +517,9 @@ function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
  * one agreed, read from the notice as shown, with nothing agreed after it to replace it.
  */
 export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean } = {}): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] }>();
+  const notices = new Map<string, { body: Record<string, unknown>; rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; said: string[] } | undefined;
+  let agreed: { notice: string; body: Record<string, unknown>; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; said: string[] } | undefined;
   // The ways questions shown, by run and card id (the latest), and the ways the owner last ticked on one.
   const waysQuestions = new Map<string, string | undefined>();
   let ticked: Way[] | undefined;
@@ -517,7 +532,7 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
+        notices.set(id, { body, rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -526,29 +541,29 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
     }
     if (e.kind === "answered" && body.type === "questions" && typeof body.id === "string") {
       // Only the person's own answer: never tafs cloud's, or words written while the card waited.
-      if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && body.wrote.trim())) return;
+      if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && showsWords(body.wrote))) return;
       const question = waysQuestions.get(`${e.run ?? ""}|${body.id}`);
       // Any answer to a ways question replaces the tick: one that ticks none, or can't be read, clears it (fails closed).
       if (question) ticked = waysTickedOf(body.answer, question);
       return;
     }
     if (e.kind !== "answered" || body.type !== "confirm") return;
-    if (body.answer !== AGREE || body.unanswered === true || (typeof body.wrote === "string" && body.wrote.trim()) || body.answered_by) return;
+    if (body.answer !== AGREE || body.unanswered === true || (typeof body.wrote === "string" && showsWords(body.wrote)) || body.answered_by) return;
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, body: notice.body, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
   });
   if (!newest) return { state: "none" };
   if (opts.approveAgrees) {
     const n = notices.get(newest.id);
     if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
-      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+      agreed = { notice: newest.id, body: n.body, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
     }
   }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
@@ -635,7 +650,7 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
  * or every figure a count of 0 that asks ("0 a day, asked": each call is past it).
  */
 export function asksEachTime(rule: AgreedRule | undefined): boolean {
-  if (!rule) return false;
+  if (!rule || kiffsCountOnly.has(rule)) return false;
   const limits = rule.limits ?? [];
   if (!limits.length) return rule.over === "ask";
   return limits.every((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask");
@@ -764,7 +779,9 @@ function boundsMoney(card: { grants?: unknown; aggregates?: unknown }, name: str
  * KIFF's count anyway, so Coach may write it with `over: "refuse"`; read as the owner's, it was asked for in each read
  * tool's words, and the notice's one 10,000 line per read tool then didn't match the reads Card's one count (an Eval,
  * 26 Nov, run 2: "it merges the two limits into one count"). Writes and money keep their figures as agreed, so an owner's
- * "refuse past 10,000 sends a day" stays theirs. A read rule left with no figure keeps its `over`.
+ * "refuse past 10,000 sends a day" stays theirs. A read rule left with no figure keeps its `over` for what happens past
+ * KIFF's count, never on each call: it is never read as "asks you each time" (kiffsCountOnly, asksEachTime). A rule
+ * written with no figure at all is left as agreed.
  */
 export function readsCountDropped(rules: readonly AgreedRule[], grants: readonly ApprovalGrant[]): AgreedRule[] {
   // A rule a write maps to too (one found by a connector's or job's name) keeps its figures: a write's own 10,000 stays the
@@ -783,7 +800,10 @@ export function readsCountDropped(rules: readonly AgreedRule[], grants: readonly
   return rules.map((r) => {
     if (!reads.has(r) || !r.limits?.some(kiffs)) return r;
     const kept = r.limits.filter((l) => !kiffs(l));
-    return kept.length ? { ...r, limits: kept } : { tool: r.tool, over: r.over };
+    if (kept.length) return { ...r, limits: kept };
+    const open: AgreedRule = { tool: r.tool, over: r.over };
+    kiffsCountOnly.add(open);
+    return open;
   });
 }
 
@@ -1579,6 +1599,142 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
     }
   }
   return undefined;
+}
+
+/** The gate words tafs cloud adds to a rules notice, in the owner's language (words/*.ts `gate_*`, `window_words`). */
+export interface GateWords {
+  gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string; gate_goes_ahead: string;
+  gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_each: string;
+  window_words: Record<string, { each: string }>;
+}
+
+/** One gate of a rule: how it goes with every call, or past one of its figures (that limit, as agreed). */
+export type Gate = { gate: "gate_ask_each" | "gate_never" | "gate_within" | "gate_goes_ahead" } | { gate: "gate_waits_past" | "gate_refused_past"; limit: AgreedLimit };
+
+/**
+ * What a rule's data does with each call, as the owner reads it (design (A), Setup Eval runs 22 and 23: the agreed notice's
+ * words left out an ask its data held). From the rule as parsed, never from any words: asks each call (asksEachTime), refused
+ * outright (no figure, over refuse), or goes ahead within its figures, then waits for the owner or is refused past each one.
+ */
+export function gatesOf(rule: AgreedRule, kiffAsks = false): Gate[] {
+  // A call KIFF asks for every time, whatever its rule (`kiffAsks`: a read KIFF classes money, or a browser's fill and
+  // click, from KIFF's own class, never the tool's name; approval.ts moneyLookupsOff, browseOpensOff).
+  if (kiffAsks) return [{ gate: "gate_ask_each" }];
+  // Only KIFF's own count, which the parser dropped (tafs#3811): the call goes ahead, and the owner set no figure to name.
+  if (kiffsCountOnly.has(rule)) return [{ gate: "gate_goes_ahead" }];
+  if (asksEachTime(rule)) return [{ gate: "gate_ask_each" }];
+  const limits = rule.limits ?? [];
+  // A count of 0 that asks ("0 a day, asked") asks before every call, whatever else the rule holds: it's said first, and only a
+  // figure past which it's refused follows ("Past €50 a day, it's refused"). Never "Past 0 a day, it waits for you".
+  if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask")) {
+    return [{ gate: "gate_ask_each" }, ...limits.filter((l) => (l.over ?? rule.over) === "refuse").map((limit): Gate => ({ gate: "gate_refused_past", limit }))];
+  }
+  // No figure: its Card holds the call with KIFF's own count alone, so it runs (`over` says what happens past a figure, and
+  // there is none). Never "Never allowed." on a read that runs (the read in notice-rows' test).
+  if (!limits.length) return [{ gate: "gate_goes_ahead" }];
+  // A count of 0 refused: no call is ever allowed.
+  if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "refuse")) return [{ gate: "gate_never" }];
+  return [{ gate: "gate_within" }, ...limits.map((limit): Gate => ({ gate: (limit.over ?? rule.over) === "ask" ? "gate_waits_past" : "gate_refused_past", limit }))];
+}
+
+/**
+ * A gate in words. Past a figure, the figure and its window are named from the limit's data ("Past €5 each, it waits for
+ * you."), so two limits never read alike: an amount in the rule's currency (`money`), a count as its number, then the
+ * window's word. A limit whose window has no word reads "Past this limit".
+ */
+export function gateWords(g: Gate, words: GateWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string {
+  if (!("limit" in g)) return words[g.gate];
+  const l = g.limit;
+  const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
+  const amount = l.quantity.startsWith("sum(");
+  if (!when || (amount && !currency)) return words[g.gate];
+  const figure = `${amount ? money(l.limit, currency) : String(l.limit)} ${when}`;
+  return g.gate === "gate_waits_past" ? words.gate_waits_past_figure(figure) : words.gate_refused_past_figure(figure);
+}
+
+/**
+ * A rules notice with each rule's gate said by tafs cloud, from its data, in the text the owner reads, so the words they agree
+ * to always say what the Cards will hold. Coach's text is kept. Every gate is named by its tool's title (`titles`, else its
+ * name). A rule whose line (the notice's `lines`, by its tool) is in the text gets its gate right after that line; any other
+ * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
+ * already said there isn't said twice. Unchanged with no rules or no text.
+ */
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>): Record<string, unknown> {
+  const rules = rulesOf(notice);
+  if (!rules?.length || typeof notice.text !== "string") return notice;
+  const givenText = notice.text;
+  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
+  const lines = (Array.isArray(notice.lines) ? notice.lines : []) as Array<{ text?: unknown; tools?: unknown }>;
+  const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; currency?: unknown }>;
+  const named = (tool: string) => toolNamed(tool, titles);
+  // Each rule's gate words, grouped by the line they follow (the rule's line in the text, else none: its own line at the end).
+  const byLine = new Map<string, string[]>();
+  const alone: string[] = [];
+  for (const r of rules) {
+    // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
+    // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
+    if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
+    // Where KIFF's classes aren't known (`kiffAsks` undefined: serving, which reads none), a rule that would only "go ahead" is
+    // left unsaid: KIFF may ask for it every call (a read it classes money). Approve, which reads the classes, asks for its line.
+    if (!kiffAsks && gatesOf(r).every((g) => g.gate === "gate_goes_ahead")) continue;
+    const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
+    const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
+    const anchor = line ? (line.text as string).trim() : "";
+    // Every gate names its tool, so where it lands can never make it read as another tool's (a line Coach mapped to the
+    // wrong tool, or one about several).
+    const own = `${named(r.tool)}: ${said}`;
+    if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
+    else alone.push(anchor ? `${anchor} ${own}` : own);
+  }
+  let text = notice.text;
+  for (const [anchor, owns] of byLine) {
+    const end = text.indexOf(anchor) + anchor.length;
+    const said = owns.join(" ");
+    // Already said right after its line: never twice.
+    if (text.slice(end).trimStart().startsWith(said)) continue;
+    text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
+  }
+  for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
+  return text === notice.text ? notice : { ...notice, text };
+}
+
+/** A tool as a gate line names it: its title (KIFF's, `titles`), else its own name in words ("read_charge" → "Read charge"). */
+export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): string {
+  return titles?.get(tool) ?? tool.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+/** Every name a gate line may give a tool: its title and its own name in words (toolNamed with and without the titles). */
+function toolNames(tool: string, titles?: ReadonlyMap<string, string>): string[] {
+  return [...new Set([toolNamed(tool, titles), toolNamed(tool)])];
+}
+
+/** A rule's gate sentences, each said once (two figures that can't be named, with no currency, would read alike twice). */
+function gateLine(r: AgreedRule, given: ReadonlyArray<{ tool?: unknown; currency?: unknown }>, words: GateWords, money: (minor: number, unit: string | undefined) => string, kiffAsks: ReadonlySet<string>): string {
+  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
+  const cur = given.find((g) => fold(g.tool) === fold(r.tool))?.currency;
+  return [...new Set(gatesOf(r, kiffAsks.has(fold(r.tool))).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)))].join(" ");
+}
+
+/**
+ * The gate lines a rules notice's text must hold and doesn't, exactly as tafs cloud words them (`Name: gate.`), each from
+ * its rule's data and KIFF's class alone (gatesOf), in the words given (the notice's language). A line counts as said only
+ * when the text holds it word for word, under any name the tool goes by: never by what Coach's words mean. Approve refuses
+ * a draft whose agreed notice lacks any (approval.ts rules_gates_unsaid), so no Card is signed on rules whose words left a
+ * gate out (Setup Eval runs 22 and 23). None with no rules or no text.
+ */
+export function gatesUnsaid(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks: ReadonlySet<string> = new Set(), parsed?: readonly AgreedRule[]): string[] {
+  // The rules as Approve reads them (`parsed`: readsCountDropped's, where a read's only figure was KIFF's own count goes ahead).
+  const rules = parsed ?? rulesOf(notice);
+  if (!rules?.length) return [];
+  const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; currency?: unknown }>;
+  // A notice with rules and no text says no gate at all: every line is missing.
+  const text = typeof notice.text === "string" ? notice.text : "";
+  const missing: string[] = [];
+  for (const r of rules) {
+    const said = gateLine(r, given, words, money, kiffAsks);
+    if (!toolNames(r.tool, titles).some((n) => text.includes(`${n}: ${said}`))) missing.push(`${toolNamed(r.tool, titles)}: ${said}`);
+  }
+  return missing;
 }
 
 /**

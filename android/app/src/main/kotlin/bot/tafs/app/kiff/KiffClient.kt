@@ -139,9 +139,17 @@ data class Device(
   @SerialName("last_used_at") val lastUsedAt: String? = null,
   @SerialName("last_seen_at") val lastSeenAt: String? = null,
   @SerialName("this_device") val thisDevice: Boolean = false,
+  /**
+   * KIFF's word that this computer's asks to this phone are paused (three declined or unanswered within an hour), served only on
+   * a computer that asks through this phone. Read leniently: absent or not a boolean is not paused, so nothing is offered.
+   */
+  @SerialName("ask_paused") val askPausedValue: kotlinx.serialization.json.JsonElement? = null,
 ) {
   /** What the list calls it: KIFF's name in the app's language, else the name it gave at sign-in. */
   val shown: String? get() = displayName ?: name
+
+  /** Whether KIFF says this computer's asks are paused ([askPausedValue] a JSON true). */
+  val askPaused: Boolean get() = (askPausedValue as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
 }
 
 /**
@@ -980,6 +988,15 @@ class KiffClient(
     sendJson("DELETE", DEVICES + escaped(id), null, inWindow = false)
   }
 
+  /**
+   * Lets a computer whose asks KIFF paused ask this phone again (`POST /v1/me/devices/{id}/lift-ask-pause`, an empty body):
+   * signed by the approval key behind its fingerprint, never inside an approval window, as a device's removal is. KIFF takes it
+   * only from the phone that computer asks through (403 `not_its_phone` otherwise) and answers 204.
+   */
+  suspend fun liftAskPause(id: String) {
+    sendJson("POST", DEVICES + escaped(id) + LIFT_ASK_PAUSE, JsonObject(emptyMap()), inWindow = false)
+  }
+
   /** The account's passkeys, a computer's own among them (it has no id: it goes with its device). */
   suspend fun passkeys(): List<Passkey> = json.decodeFromString(PasskeyList.serializer(), String(send("GET", PASSKEYS, null))).passkeys
 
@@ -1298,6 +1315,8 @@ class KiffClient(
       // A new Card, and more room on one: KIFF takes them only signed by the approval key (a computer asks the phone for them).
       if (isCardGrant(path)) return true
       if (isDevice(path)) return true
+      // Letting a paused computer ask again: the phone's act, signed.
+      if (isLiftAskPause(path)) return true
       // Registering one of the account's passkeys, or removing one.
       if (path == PASSKEYS || isPasskey(path)) return true
       // Opening an approval window, closing it (kiff/tafs#494), and renewing it by use: KIFF takes a renewal only device-signed.
@@ -1336,6 +1355,8 @@ class KiffClient(
       if (path == WINDOW) return true
       // A computer's ask is answered by the phone's approval key, behind the fingerprint: KIFF takes a decline only so.
       if (Asks.isDecline(path)) return true
+      // Letting a paused computer ask again: KIFF takes it only signed by the approval key of the phone it asks.
+      if (isLiftAskPause(path)) return true
       // A new Card, and more room on one, give a taf authority: the approval key.
       if (isCardGrant(path)) return true
       // "Did this happen?": No gives the Card its room back, and KIFF takes either answer only from the approval key.
@@ -1364,6 +1385,11 @@ class KiffClient(
 
     /** `/v1/me/devices/{id}`: one device, never the list. */
     private fun isDevice(path: String): Boolean = path.startsWith(DEVICES) && path.length > DEVICES.length && '/' !in path.substring(DEVICES.length)
+
+    /** `/v1/me/devices/{id}/lift-ask-pause`: one device's id, then the lift, nothing else. */
+    private const val LIFT_ASK_PAUSE = "/lift-ask-pause"
+    private fun isLiftAskPause(path: String): Boolean =
+      path.startsWith(DEVICES) && path.endsWith(LIFT_ASK_PAUSE) && isDevice(path.removeSuffix(LIFT_ASK_PAUSE))
 
     /** KIFF's approval window (kiff/tafs#494): read, opened with the approval key, closed with the device key. */
     const val WINDOW = "/v1/me/window"

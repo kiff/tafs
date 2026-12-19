@@ -255,7 +255,7 @@ struct SetupComponent: Decodable, Equatable {
     /// What the card says when it's `unsignableNoApp`: tafs cloud's words for it when it sends some, else none.
     var unsignableWords: String? {
         guard unsignableNoApp, let words = signs?.words else { return nil }
-        let v = KIFFMapping.visible(words).trimmingCharacters(in: .whitespacesAndNewlines)
+        let v = KIFFMapping.shownText(words)
         return v.isEmpty ? nil : v
     }
 
@@ -273,7 +273,7 @@ struct SetupComponent: Decodable, Equatable {
     var noAppWords: NoAppWords? {
         guard isNoApp, signs?.card == true else { return nil }
         func line(_ s: String?) -> String? {
-            let v = KIFFMapping.visible(s ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let v = KIFFMapping.shownText(s ?? "")
             return v.isEmpty ? nil : v
         }
         guard let title = line(title), let text = line(text), let version = line(draftVersion) else { return nil }
