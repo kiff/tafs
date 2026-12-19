@@ -1102,7 +1102,7 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   tafs cloud that sends no `details` gets no second line. It isn't drawn while the step is open (the step has the same words
   and its own Give), nor beside a locked box when tafs cloud sent no step words (the box's line stands alone, as before). It
   needs no new served words, doesn't depend on a plan, and no purchase screen opens it. The box's locked line stays as it is. The iPhone and the desktops follow.
-- **An account that has Coach, with tools and Cards missing** (`TAFS_COACH_START_ONE=on`): `tools` also
+- **An account that has Coach, with tools and Cards missing**: `tools` also
   carries `scheme: "kiff.requests.v1"` and `requests`, the tools batch (`connect`) and the Cards' draft
   for Coach's own agent (`draft`), worded by KIFF's gateway over the tools the batch would connect and
   carrying that `contract_digest`, as a first start's pair. The phone signs both hashes once, sends the
