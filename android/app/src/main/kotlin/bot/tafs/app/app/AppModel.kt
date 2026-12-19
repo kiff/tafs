@@ -1459,11 +1459,20 @@ class AppModel(
 
   /**
    * What a setup confirm carries for [draft]'s picks: the kinds by tool and each Card's `kinds_said`, from a preview read for exactly
-   * these picks at this version; null when there are none (the confirm as before). [Refused] when the picks have no such preview.
+   * these picks at this version; null when there are none (the confirm as before). [Refused] when the picks have no such preview, or
+   * when a pick is one [draft] as read now doesn't serve (its grant's `kind_choices`, as the computers' `servedPicks`): those picks
+   * and their preview are dropped, so the card draws what's offered now and nothing is signed unshown.
    */
   internal fun kindsToConfirm(draft: AgentDraft): KindsToConfirm? {
     val key = bot.tafs.app.model.ToolKinds.pickKey(draft)
     val picks = _kindPicks.value[key]?.takeIf { it.isNotEmpty() } ?: return null
+    val rows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
+    val served = picks.filter { (action, kind) -> rows.any { it.action == action && kind in it.choices } }
+    if (served != picks) {
+      _kindPicks.update { all -> if (all[key] != picks) all else if (served.isEmpty()) all - key else all + (key to served) }
+      _kindPreviews.update { it - key }
+      return KindsToConfirm.Refused
+    }
     val (readFor, preview) = _kindPreviews.value[key] ?: return KindsToConfirm.Refused
     if (readFor != picks) return KindsToConfirm.Refused
     val said = preview.cards.orEmpty().mapNotNull { c -> c.id?.let { id -> c.kindsSaid?.let { id to it } } }.toMap()
