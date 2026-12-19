@@ -1,6 +1,7 @@
 // Milestone 1 end to end: the real page in Chromium against the local fake of KIFF and tafs cloud (fake/server.mjs). Sign in
 // with KIFF, the way back, Home, a reload that stays signed in, a session KIFF ended, the Terms changed, a session that
-// could approve refused, a stranger's return, and the page's CSP holding with nothing inline.
+// could approve refused, a stranger's return, the page's CSP holding with nothing inline, and no cookie, with the session gone from IndexedDB
+// at Sign out.
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -24,6 +25,19 @@ async function page() {
   p.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
   p.on("pageerror", (e) => problems.push(String(e)));
   return { ctx, p, problems };
+}
+
+/** The keys in this origin's IndexedDB store, as the page keeps them (chrome/src/store.js: "tafs", "kept"). */
+function kept(p) {
+  return p.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open("tafs", 1);
+    req.onsuccess = () => {
+      const keys = req.result.transaction("kept").objectStore("kept").getAllKeys();
+      keys.onsuccess = () => { req.result.close(); resolve(keys.result.map(String)); };
+      keys.onerror = () => reject(keys.error);
+    };
+    req.onerror = () => reject(req.error);
+  }));
 }
 
 async function signIn(p) {
@@ -119,10 +133,17 @@ test("Sign out ends the session at KIFF and forgets it here", async () => {
   await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   const keyBefore = fake.state.tokens.at(-1).public_key;
+  // Signed in: the session and the key are this origin's IndexedDB, and no cookie was ever set or kept.
+  assert.deepEqual((await kept(p)).sort(), ["device_key", "session"]);
+  assert.deepEqual(await ctx.cookies(), []);
+  assert.equal(await p.evaluate(() => document.cookie), "");
   await p.click("#side-account");
   await p.click("#sign-out");
   await p.click("#sign-out-confirm");
   await p.waitForSelector("#continue");
+  // Signed out: the token is gone from IndexedDB (only a fresh device key is kept), and still no cookie.
+  assert.deepEqual(await kept(p), ["device_key"]);
+  assert.deepEqual(await ctx.cookies(), []);
   await p.reload();
   await p.waitForSelector("#continue");
   // The next sign-in on this computer is a new device: a new key.

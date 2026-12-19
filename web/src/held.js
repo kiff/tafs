@@ -4,7 +4,7 @@
 
 import { bytes } from "../../chrome/src/crypto.js";
 import { rawToDERBase64 } from "../../chrome/src/kiff.js";
-import { signatureHeader } from "./signing.js";
+import { signatureHeader, deviceSign } from "./signing.js";
 import { escaped } from "./cloud.js";
 
 const str = (v) => (typeof v === "string" && v ? v : undefined);
@@ -149,9 +149,9 @@ export async function refuse({ fetch, base, session, keyPair, hold, now = new Da
   if (!refusable(hold)) return { status: 0, error: "not_here" };
   const signedAt = now.toISOString().replace(/\.\d{3}Z$/, "Z");
   const message = answerMessage({ tenant: session.tenant, callID: hold.id, answer: "reject", version: hold.version, signedAt });
-  const raw = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, bytes(message)));
-  const body = JSON.stringify({ next_step: null, signature: { signed_at: signedAt, value: rawToDERBase64(raw) } });
   const path = `/v1/me/card-exceptions/${escaped(hold.id)}/reject`;
+  const raw = await deviceSign(keyPair.privateKey, bytes(message), { method: "POST", path, answer: "reject" });
+  const body = JSON.stringify({ next_step: null, signature: { signed_at: signedAt, value: rawToDERBase64(raw) } });
   const signature = await signatureHeader(keyPair.privateKey, { tenant: session.tenant, method: "POST", path, body });
   const res = await fetch(base + path, { method: "POST", headers: { authorization: "Bearer " + session.token, "content-type": "application/json", accept: "application/json", "kiff-device-signature": signature }, body });
   const data = await res.json().catch(() => null);

@@ -5,7 +5,7 @@
 import { bytes, sha256 } from "../../chrome/src/crypto.js";
 import { hex } from "../../chrome/src/pairing.js";
 import { rawToDERBase64 } from "../../chrome/src/kiff.js";
-import { signingTime } from "./signing.js";
+import { signingTime, deviceSign } from "./signing.js";
 import { escaped } from "./cloud.js";
 import { planqueMessage } from "./hands.js";
 
@@ -120,7 +120,7 @@ export async function readProof({ base, tenant, path, keyPair, deviceId, now = D
   if (!text(deviceId) || !keyPair?.privateKey) return undefined;
   const signedAt = signingTime(now);
   const message = planqueMessage({ base, tenant, method: "GET", uri: path, bodyHash: hex(await sha256(bytes(""))), signedAt });
-  const raw = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keyPair.privateKey, bytes(message)));
+  const raw = await deviceSign(keyPair.privateKey, bytes(message), { method: "GET", path });
   return `t=${signedAt},v1=${rawToDERBase64(raw)},d=${deviceId}`;
 }
 
