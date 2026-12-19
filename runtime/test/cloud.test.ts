@@ -2433,12 +2433,13 @@ describe("tafs cloud", () => {
   // paused.
   it("keeps the tafs list and Home's list as contracts, live with its health and then paused", async () => {
     const w = world();
-    // Its refund Card: €100 a call, €1,000 a day with €200 used, 20 calls a day.
+    // Its refund Card: €100 a call, €1,000 a day with €200 used and €800 left until the day ends, 20 calls a day.
     w.account.mandates = [{
       id: "card_rae", subject: "rae", active: true, on_exceed: "hold", valid_until: "2026-12-31T00:00:00Z",
       grants: [{ action: "stripe_refund", title: "Create refund", per_action_max: [{ quantity: "sum(amount)", max: 10000, unit: "EUR", scale: 2 }] }],
       aggregates: [{ quantity: "sum(amount)", limit: 100000, window: "calendar_day", unit: "EUR", scale: 2 }, { quantity: "count", limit: 20, window: "calendar_day" }],
-      limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 100000, used: 20000, status: "ok", unit: "EUR", scale: 2 }],
+      limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 100000, used: 20000, remaining: 80000, status: "ok", unit: "EUR", scale: 2,
+        window_end: "2026-10-16T22:00:00Z" }],
     }];
     const at = (iso: string) => ({ due: iso, at: iso });
     w.agents.firings.set(`t_acme|${RAE}`, [
@@ -2858,6 +2859,36 @@ describe("the home list", () => {
     const known = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].card;
     expect(known.cards[0].total.unit_words).toBeUndefined();
     expect(known.cards[0].total.unit_missing).toBeUndefined();
+  });
+
+  // What's left is KIFF's (2.8, served facts): each app worked it out as limit minus used, which reads negative once a
+  // refused call's pending use passes the limit. KIFF never serves below zero, and says when a calendar day resets.
+  it("passes KIFF's remaining and the day's reset through, never limit minus used", async () => {
+    const w = world();
+    w.account.mandates = [{
+      ...raeCard,
+      aggregates: [{ quantity: "sum(amount)", limit: 50000, window: "calendar_day", unit: "EUR", scale: 2 }, { quantity: "count", limit: 5, window: "rolling_24h" }],
+      limits: [
+        { quantity: "sum(amount)", window: "calendar_day", limit: 50000, used: 52000, remaining: 0, status: "ok", unit: "EUR", scale: 2, window_end: "2026-10-25T23:00:00Z" },
+        { quantity: "count", window: "rolling_24h", limit: 5, used: 2, remaining: 3, status: "ok" },
+      ],
+    }];
+    const card = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].card;
+    expect(card.cards[0].total).toMatchObject({ used: { minor: 52000, unit: "EUR", scale: 2 }, remaining: { minor: 0, unit: "EUR", scale: 2 }, window_end: "2026-10-25T23:00:00Z" });
+    expect(card.cards[0].calls).toMatchObject({ used: 2, remaining: 3 });
+    // A rolling window has no reset.
+    expect(card.cards[0].calls.window_end).toBeUndefined();
+    // Use KIFF couldn't read has nothing left either: never a figure beside an unknown use.
+    w.account.mandates = [{ ...raeCard, aggregates: [{ quantity: "sum(amount)", limit: 50000, window: "calendar_day", unit: "EUR", scale: 2 }],
+      limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 50000, used: null, remaining: 50000, status: "unavailable", unit: "EUR", scale: 2, window_end: "2026-10-25T23:00:00Z" }] }];
+    const unknown = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].card;
+    expect(unknown.cards[0].total.used).toBeNull();
+    expect(unknown.cards[0].total.remaining).toBeUndefined();
+    expect(unknown.cards[0].total.window_end).toBeUndefined();
+    // A KIFF that doesn't say: nothing here works it out.
+    w.account.mandates = [{ ...raeCard, aggregates: [{ quantity: "sum(amount)", limit: 50000, window: "calendar_day", unit: "EUR", scale: 2 }],
+      limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 50000, used: 9800, status: "ok", unit: "EUR", scale: 2 }] }];
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].card.cards[0].total.remaining).toBeUndefined();
   });
 
   it("never works out extra room: a ceiling over the Card's limit with no extra_room from KIFF is none", async () => {
