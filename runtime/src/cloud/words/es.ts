@@ -125,6 +125,10 @@ export const es: Words = {
   gate_refused_past: "Por encima de este límite, se rechaza.",
   gate_never: "Nunca permitido.",
   gate_within: "Dentro de estos límites, actúa sin preguntarte.",
+  gate_goes_ahead: "Actúa sin preguntarte.",
+  gate_waits_past_figure: (figure: string) => `Por encima de ${figure}, espera tu respuesta.`,
+  gate_refused_past_figure: (figure: string) => `Por encima de ${figure}, se rechaza.`,
+  gate_each: "por uso",
   signin_no: "Ahora no",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "Lo que debes aprobar cambió desde que se mostró. Vuelve a leerlo y luego apruébalo.",

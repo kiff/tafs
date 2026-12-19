@@ -55,7 +55,7 @@ import { HOSTED_CHOICES_VERSION, hostedAnswered, hostedChoicesOf, hostedChoicesV
 export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
-import { allowOffer } from "./allow.js";
+import { allowOffer, money } from "./allow.js";
 import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, signedOutEntries, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
@@ -4882,7 +4882,7 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // sent too (withoutMoneyLines); its text keeps them. Each rule's gate is said in the text from its data (withGateWords).
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    return withoutMoneyLines(withGateWords(given, wordsIn(lang), titles));
+    return withoutMoneyLines(withGateWords(given, wordsIn(lang), (m, u) => money(m, u, lang), titles));
   }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.

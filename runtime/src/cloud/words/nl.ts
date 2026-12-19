@@ -125,6 +125,10 @@ export const nl: Words = {
   gate_refused_past: "Boven deze limiet wordt het geweigerd.",
   gate_never: "Nooit toegestaan.",
   gate_within: "Binnen deze limieten gaat het door zonder het je te vragen.",
+  gate_goes_ahead: "Gaat door zonder het je te vragen.",
+  gate_waits_past_figure: (figure: string) => `Boven ${figure} wacht het op jou.`,
+  gate_refused_past_figure: (figure: string) => `Boven ${figure} wordt het geweigerd.`,
+  gate_each: "per gebruik",
   signin_no: "Niet nu",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "Wat je moet goedkeuren is veranderd sinds het werd getoond. Lees het opnieuw en keur het dan goed.",

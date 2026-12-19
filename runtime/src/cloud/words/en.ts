@@ -146,6 +146,11 @@ export const en = {
   gate_refused_past: "Past this limit, it's refused.",
   gate_never: "Never allowed.",
   gate_within: "Within these limits, it goes ahead without asking you.",
+  gate_goes_ahead: "Goes ahead without asking you.",
+  gate_waits_past_figure: (figure: string) => `Past ${figure}, it waits for you.`,
+  gate_refused_past_figure: (figure: string) => `Past ${figure}, it's refused.`,
+  // A limit on each use ends its figure ("€5 each"), as window_words' `each` does a window's.
+  gate_each: "each",
   signin_no: "Not now",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "What you're asked to approve changed since it was shown. Read it again, then approve.",

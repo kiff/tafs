@@ -1600,20 +1600,43 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
   return undefined;
 }
 
-/** The gate words tafs cloud adds to a rules notice, in the owner's language (words/*.ts `gate_*`). */
-export interface GateWords { gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string }
+/** The gate words tafs cloud adds to a rules notice, in the owner's language (words/*.ts `gate_*`, `window_words`). */
+export interface GateWords {
+  gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string; gate_goes_ahead: string;
+  gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_each: string;
+  window_words: Record<string, { each: string }>;
+}
+
+/** One gate of a rule: how it goes with every call, or past one of its figures (that limit, as agreed). */
+export type Gate = { gate: "gate_ask_each" | "gate_never" | "gate_within" | "gate_goes_ahead" } | { gate: "gate_waits_past" | "gate_refused_past"; limit: AgreedLimit };
 
 /**
  * What a rule's data does with each call, as the owner reads it (design (A), Setup Eval runs 22 and 23: the agreed notice's
  * words left out an ask its data held). From the rule as parsed, never from any words: asks each call (asksEachTime), refused
- * outright (no figure, over refuse), or goes ahead within its figures, then waits for the owner or is refused past them.
+ * outright (no figure, over refuse), or goes ahead within its figures, then waits for the owner or is refused past each one.
  */
-export function gatesOf(rule: AgreedRule): Array<keyof GateWords> {
-  if (asksEachTime(rule)) return ["gate_ask_each"];
+export function gatesOf(rule: AgreedRule): Gate[] {
+  // Only KIFF's own count, which the parser dropped (tafs#3811): the call goes ahead, and the owner set no figure to name.
+  if (kiffsCountOnly.has(rule)) return [{ gate: "gate_goes_ahead" }];
+  if (asksEachTime(rule)) return [{ gate: "gate_ask_each" }];
   const limits = rule.limits ?? [];
-  if (!limits.length) return rule.over === "refuse" ? ["gate_never"] : ["gate_within"];
-  const overs = new Set(limits.map((l) => l.over ?? rule.over));
-  return ["gate_within", ...(overs.has("ask") ? ["gate_waits_past" as const] : []), ...(overs.has("refuse") ? ["gate_refused_past" as const] : [])];
+  if (!limits.length) return [{ gate: rule.over === "refuse" ? "gate_never" : "gate_within" }];
+  return [{ gate: "gate_within" }, ...limits.map((limit): Gate => ({ gate: (limit.over ?? rule.over) === "ask" ? "gate_waits_past" : "gate_refused_past", limit }))];
+}
+
+/**
+ * A gate in words. Past a figure, the figure and its window are named from the limit's data ("Past €5 each, it waits for
+ * you."), so two limits never read alike: an amount in the rule's currency (`money`), a count as its number, then the
+ * window's word. A limit whose window has no word reads "Past this limit".
+ */
+export function gateWords(g: Gate, words: GateWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string {
+  if (!("limit" in g)) return words[g.gate];
+  const l = g.limit;
+  const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
+  const amount = l.quantity.startsWith("sum(");
+  if (!when || (amount && !currency)) return words[g.gate];
+  const figure = `${amount ? money(l.limit, currency) : String(l.limit)} ${when}`;
+  return g.gate === "gate_waits_past" ? words.gate_waits_past_figure(figure) : words.gate_refused_past_figure(figure);
 }
 
 /**
@@ -1623,27 +1646,36 @@ export function gatesOf(rule: AgreedRule): Array<keyof GateWords> {
  * its name), since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, titles?: ReadonlyMap<string, string>): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
   const lines = (Array.isArray(notice.lines) ? notice.lines : []) as Array<{ text?: unknown; tools?: unknown }>;
+  const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; currency?: unknown }>;
   const named = (tool: string) => titles?.get(tool) ?? (tool.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()));
-  let text = notice.text;
+  // Each rule's gate words, grouped by the line they follow (the rule's line in the text, else none: its own line at the end).
+  const byLine = new Map<string, string[]>();
+  const alone: string[] = [];
   for (const r of rules) {
-    const said = gatesOf(r).map((k) => words[k]).join(" ");
+    const cur = given.find((g) => fold(g.tool) === fold(r.tool))?.currency;
+    const said = gatesOf(r).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)).join(" ");
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";
-    const at = anchor ? text.indexOf(anchor) : -1;
-    if (at >= 0) {
-      const end = at + anchor.length;
-      if (text.slice(end).trimStart().startsWith(said)) continue;
-      text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
-      continue;
-    }
-    const own = `${anchor || `${named(r.tool)}:`} ${said}`;
-    if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
+    if (anchor && notice.text.includes(anchor)) {
+      // A line about several tools says whose gate each is.
+      const own = (line!.tools as unknown[]).length > 1 ? `${named(r.tool)}: ${said}` : said;
+      byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
+    } else alone.push(`${anchor || `${named(r.tool)}:`} ${said}`);
   }
+  let text = notice.text;
+  for (const [anchor, owns] of byLine) {
+    const end = text.indexOf(anchor) + anchor.length;
+    const said = owns.join(" ");
+    // Already said right after its line: never twice.
+    if (text.slice(end).trimStart().startsWith(said)) continue;
+    text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
+  }
+  for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
   return text === notice.text ? notice : { ...notice, text };
 }
 

@@ -125,6 +125,10 @@ export const pl: Words = {
   gate_refused_past: "Powyżej tego limitu jest odrzucane.",
   gate_never: "Nigdy niedozwolone.",
   gate_within: "W tych limitach działa bez pytania Cię.",
+  gate_goes_ahead: "Działa bez pytania Cię.",
+  gate_waits_past_figure: (figure: string) => `Powyżej ${figure} czeka na Ciebie.`,
+  gate_refused_past_figure: (figure: string) => `Powyżej ${figure} jest odrzucane.`,
+  gate_each: "za użycie",
   signin_no: "Nie teraz",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "To, co masz zatwierdzić, zmieniło się od chwili wyświetlenia. Przeczytaj to ponownie, a potem zatwierdź.",
