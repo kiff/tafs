@@ -63,3 +63,18 @@ test("the legal pages, in the page's language where kiff.dev has one", () => {
   assert.equal(legal.kiffTerms("en"), "https://kiff.dev/terms");
   assert.equal(site("zh-Hant"), "zh");
 });
+
+test("every path the web builds escapes its ids one way: no encodeURIComponent but in a query's value", async () => {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const dir = new URL("../src/", import.meta.url);
+  const files = [...(await readdir(dir)).map((f) => f), ...(await readdir(new URL("ui/", dir))).map((f) => `ui/${f}`)].filter((f) => f.endsWith(".js"));
+  const loose = [];
+  for (const f of files) {
+    const text = await readFile(new URL(f, dir), "utf8");
+    for (const m of text.matchAll(/encodeURIComponent\(/g)) {
+      // A query's value (`?name=${…}`, `&name=${…}`) may be; a path's segment never is.
+      if (!/[?&][a-z_]+=\$\{$/.test(text.slice(Math.max(0, m.index - 20), m.index))) loose.push(`${f}:${text.slice(0, m.index).split("\n").length}`);
+    }
+  }
+  assert.deepEqual(loose, []);
+});

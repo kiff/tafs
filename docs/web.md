@@ -295,7 +295,16 @@ sidebar's Record row.
   the list, each page's groups as tafs cloud sent them, never narrowed by the chips, with More for its next page, its
   end, and tafs cloud's words when nothing matched. A slower, older answer is dropped. An emptied box shows the list
   again at once, with nothing read. The box keeps its focus and caret through every redraw.
-- **Not yet:** a case's sheet, a call's receipt sheet and its second line (who decided, the result, what it acted on,
+- **A search's hits and a case's steps** are drawn as the Mac's `RecordStepRow`: the taf's name in capitals, then the call
+  as its taf's Activity draws it (title over words, time over amount) with its next step in tafs cloud's words; a taf
+  the person doesn't list shows the call boxed, with no next step. In a search, what a call is about (`about ›`) opens
+  its case.
+- **A case** (`GET /v1/record/cases/{about}`, `readCase`): a dialog titled with what it's about, with Done (and
+  Escape, which put focus back on the link that opened it). Under the title, the latest step that didn't go through, in
+  red and in tafs cloud's words (`failed`). Then every step, oldest first, with no case link. A case that can't be read
+  says why in tafs cloud's words. The Record never sends anything again itself: a step's retry is its next step,
+  through the taf.
+- **Not yet:** a call's receipt sheet and its second line (who decided, the result, what it acted on,
   no longer waiting), a day's spent sum, and Export receipts.
 
 ## Chats
@@ -646,7 +655,7 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   none and one that doesn't read, one with no Card of its own, the guide); the Record (`record.test.js`: a page whole or
   not at all, what may be missing, groups shown and joined, the filters and the taf chip, days in the zone with reads
   apart, the day's title, the search cut and its cursor); an id that is a step up refused, in the web and in Chrome's
-  Coach (`small.test.js`, `chrome/test/coach.test.js`); the jobs (the contract with the iPad's jobs, the strict
+  Coach, and no `encodeURIComponent` in `web/src` but in a query's value (`small.test.js`, `chrome/test/coach.test.js`); the jobs (the contract with the iPad's jobs, the strict
   read, the category picked, who may use Coach).
 - **End to end** (`web/e2e/`, Chromium against the fake): signing in and coming back view-only, with the code gone from
   the address and the token request's device fields checked; Home with its taf; a reload that stays signed in; a
@@ -669,7 +678,8 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   first, a day's reads folded and shown, a call's line, the filters, a chip per listed taf, the end's words; the next
   page as the end shows and a refused cursor read again from the top; a search once typing pauses with the box keeping
   its focus, More, Enter, nothing found in tafs cloud's words and the list again; a slower search dropped; a Record
-  that can't be read, then Try again); Coach's chat from its contract;
+  that can't be read, then Try again; a hit as its taf's Activity draws it, its case oldest first with the failed step
+  first, focus kept in it and back on its link, and a case not found in tafs cloud's words); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it

@@ -10,7 +10,7 @@ const read_ = read;
 import { cloudGet, cloudSend, escaped, refusalWords } from "./cloud.js";
 import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
 import { readTrial } from "./trial.js";
-import { TYPING_PAUSE, merged, pageIsEmpty, readRecordPage, recordPath, shown } from "./record.js";
+import { TYPING_PAUSE, casePath, merged, pageIsEmpty, readCase, readRecordPage, recordPath, shown } from "./record.js";
 import { recordView } from "./ui/record.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
@@ -571,11 +571,13 @@ async function showRecord() {
   const redraw = () => {
     if (left) return;
     // Typing goes on through a redraw: the box keeps its focus and its caret.
-    const box = document.activeElement?.id === "record-search" ? document.activeElement : null;
+    const box = document.activeElement?.id === "record-search" && !m.case ? document.activeElement : null;
     const caret = box ? [box.selectionStart, box.selectionEnd] : null;
     const tafs = (side.home?.tafs ?? []).filter((t) => t.id);
     draw(recordView({ w, m, tafs, lang, timeZone, now: new Date(), on }));
     if (caret) { const again = document.getElementById("record-search"); again?.focus(); again?.setSelectionRange(...caret); }
+    // An open case keeps the focus inside it, as a dialog does.
+    if (m.case && !document.querySelector(".record-case")?.contains(document.activeElement)) document.getElementById("case-done")?.focus();
     observer?.disconnect();
     const end = document.getElementById("record-continue");
     if (end && !m.found) { observer = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) more(); }); observer.observe(end); }
@@ -638,6 +640,26 @@ async function showRecord() {
     reads: (day) => { if (m.openReads.has(day)) m.openReads.delete(day); else m.openReads.add(day); redraw(); },
     retry: () => { m.state = "loading"; redraw(); load(); },
     more: () => find(m.found?.q ?? "", true),
+    // One case from a search, as the Mac's `open(case:)`: its steps once read; a sheet closed or moved meanwhile takes
+    // nothing. Closing it puts focus back on the link that opened it.
+    openCase: async (about) => {
+      if (!about.trim()) return;
+      m.case = { about };
+      redraw();
+      document.getElementById("case-done")?.focus();
+      const r = await cloudGet({ ...ctx, path: casePath(about, escaped) }).catch(() => ({ status: 0 }));
+      if (left || m.case?.about !== about) return;
+      if (r.status === 401 && (await watch.read(401, session.token))) return;
+      const read = r.status === 200 ? readCase(r.data) : undefined;
+      m.case = read ? { about, read } : { about, error: why(r) };
+      redraw();
+    },
+    closeCase: () => {
+      const about = m.case?.about;
+      m.case = undefined;
+      redraw();
+      [...document.querySelectorAll(".record-step .about")].find((b) => b.dataset.about === about)?.focus();
+    },
   };
   redraw();
   load();

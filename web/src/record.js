@@ -31,6 +31,8 @@ export function readRecordEntry(e) {
     taf: { id: e.taf.id, name: isStr(e.taf.name) ? e.taf.name : "" },
     amountText: filled(e.amount_text), about: filled(e.about),
     readOnly: call.read_only === true,
+    // KIFF's call names the taf that made it: what opens the call's sheet from a search or a case.
+    hasActor: isStr(call.actor_id),
     next: readNext(e.next),
   };
 }
@@ -66,6 +68,23 @@ export function readRecordPage(a) {
     endWords: isStr(a.end_words) ? a.end_words : undefined,
     noneWords: isStr(a.none_words) ? a.none_words : undefined,
   };
+}
+
+/** One case's path (`GET /v1/record/cases/{about}`): every call about the same thing. */
+export const casePath = (about, escaped) => `/v1/record/cases/${escaped(about)}`;
+
+/**
+ * One case, as the Mac's `Record.Case`: what it's about, its steps oldest first (every one must read), and the latest
+ * step that didn't go through, in tafs cloud's words (a `failed` that doesn't read is left out). Undefined when it
+ * doesn't read.
+ */
+export function readCase(a) {
+  if (!isObj(a) || !isStr(a.about)) return undefined;
+  const steps = whole(a.steps, readRecordEntry);
+  if (!steps) return undefined;
+  const f = a.failed;
+  const failed = isObj(f) && isStr(f.id) ? { id: f.id, words: isStr(f.words) ? f.words : undefined, next: readNext(f.next) } : undefined;
+  return { about: a.about, steps, failed };
 }
 
 /** tafs cloud's groups, or every call as one group when it sent none. */

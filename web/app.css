@@ -315,3 +315,19 @@ button.outline.no:disabled { opacity: .6; }
 .record-line { font-size: 13px; overflow-wrap: anywhere; white-space: pre-line; }
 .record .reads { justify-self: start; padding: 0 4px; border: 0; background: none; color: #2ecc8f; font-size: 13px; }
 .record .dim { color: #6d717c; }
+/* A search's hits and a case's steps, as the Mac's RecordStepRow; a case in its sheet. */
+.record-step { display: grid; gap: 2px; }
+.record-step .step-taf { margin: 0; font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #6d717c; }
+.record-step .step-face { display: flex; gap: 12px; align-items: flex-start; padding: 5px 0; }
+.record-step .step-text { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.record-step .step-text strong { font-size: 15px; }
+.record-step .step-text .soft, .record-step .next { font-size: 13px; }
+.record-step .step-side { flex: none; display: grid; justify-items: end; gap: 2px; font-size: 13px; }
+.record-step .time { font-size: 12px; color: #6d717c; }
+.record-step .next { margin: 0; }
+.record-step .overseen { display: grid; gap: 4px; border: 1px solid #2a2d38; overflow-wrap: anywhere; }
+.record-step .about { justify-self: start; padding: 0; border: 0; background: none; color: var(--amber); font-size: 14px; font-weight: 600; }
+.sheet.record-case { background: var(--ground); border: 1px solid #2a2d38; border-radius: 16px; padding: 20px; width: min(560px, 92vw); max-height: 80vh; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
+.sheet.record-case .sheet-head h2 { font-size: 24px; overflow-wrap: anywhere; }
+.sheet.record-case .strong { font-weight: 600; font-size: 15px; margin: 0; }
+.case-steps { display: grid; gap: 10px; }

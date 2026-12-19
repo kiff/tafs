@@ -21,6 +21,44 @@ function row(e, tafs) {
       h("div", { class: "soft record-line" }, e.detail)));
 }
 
+/**
+ * One call found by a search, or one step of a case, as the Mac's `RecordStepRow`: its taf's name, then the call as its
+ * taf's Activity draws it (title over words, its time over its amount) with its next step in tafs cloud's words; a taf
+ * the person doesn't list shows the call boxed, without its next step. In a search, what it's about opens its case.
+ */
+function stepRow(e, { tafs, on, opensCase }) {
+  const listed = tafs.some((t) => t.id === e.taf.id);
+  const face = h("div", { class: "step-face" },
+    h("div", { class: "step-text" }, h("strong", {}, e.title), h("div", { class: "soft" }, e.detail)),
+    h("div", { class: "step-side" }, h("div", { class: "time" }, e.time), e.amountText ? h("strong", {}, e.amountText) : null));
+  const body = listed
+    ? [face, e.next ? h("p", { class: "soft next" }, e.next.words) : null]
+    : [h("div", { class: "panel overseen" }, h("strong", {}, e.title), h("div", { class: "soft" }, e.detail),
+      e.amountText ? h("div", {}, e.amountText) : null, h("div", { class: "time" }, e.time))];
+  return h("div", { class: "record-step", "data-entry": e.id, "data-kind": e.kind },
+    h("p", { class: "step-taf" }, e.taf.name.toLocaleUpperCase()),
+    body,
+    opensCase && e.about ? h("button", { class: "quiet about", type: "button", "data-about": e.about, onclick: () => on.openCase(e.about) }, `${e.about} ›`) : null);
+}
+
+/**
+ * One case, as the Mac's case sheet: what it's about, Done, the step that didn't go through first in red, why it
+ * couldn't be read, then every step oldest first. The Record never sends anything again itself.
+ */
+export function caseSheet({ w, tafs, c, on }) {
+  const steps = c.read?.steps ?? [];
+  return h("div", { class: "sheet-backdrop" },
+    h("div", { class: "sheet record-case", role: "dialog", "aria-modal": "true", "aria-labelledby": "case-title",
+      onkeydown: (e) => { if (e.key === "Escape") on.closeCase(); } },
+      h("header", { class: "sheet-head" },
+        h("h2", { id: "case-title" }, c.about),
+        h("button", { class: "quiet", type: "button", id: "case-done", onclick: on.closeCase }, w("common.done"))),
+      c.read?.failed?.words?.trim() ? h("p", { class: "no strong", id: "case-failed" }, c.read.failed.words) : null,
+      c.error ? h("p", { class: "no", role: "alert", id: "case-error" }, c.error) : null,
+      !steps.length && !c.error ? h("p", { class: "soft", id: "case-loading" }, w("common.loading")) : null,
+      h("div", { class: "case-steps" }, steps.map((e) => stepRow(e, { tafs, on, opensCase: false })))));
+}
+
 /** "All tafs", a chip for each taf with its colour, then the filters, as on the iPad. */
 function chips({ w, tafs, taf, filter, on }) {
   const chip = (title, chosen, onclick, attrs = {}, dot) =>
@@ -73,7 +111,7 @@ function results(found, ctx) {
     for (const g of shown(page)) {
       parts.push(h("section", { class: "record-group", "data-group": g.id },
         g.title ? h("h2", { class: "group-title" }, g.title) : null,
-        g.entries.map((e) => row(e, ctx.tafs))));
+        g.entries.map((e) => stepRow(e, { tafs: ctx.tafs, on: ctx.on, opensCase: true }))));
     }
   }
   const none = found.pages.at(-1)?.noneWords;
@@ -88,7 +126,7 @@ function results(found, ctx) {
 
 /**
  * The Record. `m` is the model: `{state, why, groups, cursor, endWords, noneWords, hint, filter, taf, openReads, search,
- * found}`; `on` has `typed`, `submitted`, `taf`, `filter`, `reads`, `retry` and `more`.
+ * found, case}`; `on` has `typed`, `submitted`, `taf`, `filter`, `reads`, `retry`, `more`, `openCase` and `closeCase`.
  */
 export function recordView({ w, m, tafs, lang, timeZone, now, on }) {
   const ctx = { w, tafs, lang, timeZone, now, on };
@@ -98,5 +136,6 @@ export function recordView({ w, m, tafs, lang, timeZone, now, on }) {
     h("header", { class: "top" }, h("h1", {}, w("record.title"))),
     h("p", { class: "soft lead" }, w("record.lead")),
     box,
-    m.found ? results(m.found, ctx) : list(m, ctx));
+    m.found ? results(m.found, ctx) : list(m, ctx),
+    m.case ? caseSheet({ w, tafs, c: m.case, on }) : null);
 }

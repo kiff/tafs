@@ -458,6 +458,17 @@ export function handler(state) {
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
     }
+    // One case: every call about the same thing, oldest first, and the latest step that didn't go through; none is 404.
+    const rc = /^\/fake\/cloud\/v1\/record\/cases\/([^/]+)$/.exec(p);
+    if (rc && req.method === "GET") {
+      const about = decodeURIComponent(rc[1]);
+      state.sent.push({ route: "record/case", about });
+      if (state.recordFail) return json(res, state.recordFail, { error: "unavailable" });
+      const steps = state.record.filter((e) => e.about?.toLowerCase() === about.toLowerCase()).reverse();
+      if (!steps.length) return json(res, 404, { error: "not found", words: "No call of yours is about that." });
+      const bad = [...steps].reverse().find((e) => e.kind === "not_done" || e.kind === "refused");
+      return json(res, 200, { about: steps.at(-1).about, steps, ...(bad ? { failed: { id: bad.id, words: `${bad.title} didn't go through: ${bad.detail}` } } : {}) });
+    }
     // The Record, tafs cloud's shape: the calls found, the same calls by day, a cursor, the end's words, nothing found's.
     if (p === "/fake/cloud/v1/record" && req.method === "GET") {
       const q = (url.searchParams.get("q") ?? "").trim(), cursor = url.searchParams.get("cursor");
@@ -612,7 +623,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
 /** The Record's calls for the fake: today a payment done, two reads and a held call; yesterday a refusal; before, a call
  * done in tafs. Each is tafs cloud's `RecordEntry`. */
-function defaultRecord(now = Date.now()) {
+export function defaultRecord(now = Date.now()) {
   const at = (hoursAgo) => new Date(now - hoursAgo * 3600_000).toISOString();
   const taf = { id: "taf-aaaa0000000000000000", name: "Rae" }, other = { id: "taf-bbbb0000000000000000", name: "Bo" };
   return [

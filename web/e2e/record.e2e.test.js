@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { serve } from "../fake/server.mjs";
+import { serve, defaultRecord } from "../fake/server.mjs";
 
 let browser, fake;
 before(async () => {
@@ -23,6 +23,7 @@ function fresh() {
   fake.state.recordFail = undefined;
   fake.state.recordChanged = false;
   fake.state.recordSlowFor = undefined;
+  fake.state.record = defaultRecord();
 }
 
 async function record() {
@@ -44,7 +45,7 @@ async function record() {
 
 const reads = () => fake.state.sent.filter((x) => x.route === "record");
 const real = (problems) => problems.filter((x) => !/^Failed to load resource/.test(x));
-const shownIds = (p) => p.$$eval(".record-row", (rows) => rows.map((r) => r.dataset.entry));
+const shownIds = (p) => p.$$eval(".record-row, .record-step", (rows) => rows.map((r) => r.dataset.entry));
 
 test("the Record: by day, newest first, a day's reads folded under All, the chips keeping what they name", async () => {
   fresh();
@@ -122,7 +123,7 @@ test("a search once typing pauses, in the list's place; More reads its next page
   assert.equal(await p.$("#record-tafs"), null);
   assert.deepEqual(await shownIds(p), ["r4"]);
   await p.click("#record-more");
-  await p.waitForFunction(() => document.querySelectorAll(".record-row").length === 2);
+  await p.waitForFunction(() => document.querySelectorAll(".record-step").length === 2);
   assert.deepEqual(await shownIds(p), ["r4", "r5"]);
   assert.equal(await p.textContent("#record-end"), "That's everything.");
   // Enter searches at once; nothing found says so in tafs cloud's words.
@@ -160,5 +161,46 @@ test("a slower, older search is dropped; a Record that can't be read says why, a
   fake.state.recordFail = undefined;
   await p.click("#record-retry");
   await p.waitForSelector(".record-day");
+  await ctx.close();
+});
+
+test("a search's hit as its taf's Activity draws it; what it's about opens its case, oldest first, the failed step first", async () => {
+  fresh();
+  const rae = { id: "taf-aaaa0000000000000000", name: "Rae" };
+  fake.state.record.splice(4, 0, { id: "r4a", at: new Date(Date.now() - 25 * 3600_000).toISOString(), kind: "refused", title: "Refund order 1042", detail: "Refused by its Card", time: "Yesterday", amount_text: "€40.00", about: "Order 1042", taf: rae, next: { kind: "ask_coach", words: "Ask Coach to change its Card, then try again." } });
+  const { ctx, p, problems } = await record();
+  await p.waitForSelector(".record-day");
+  await p.fill("#record-search", "1042");
+  await p.press("#record-search", "Enter");
+  await p.waitForSelector(".record-step");
+  // A listed taf's call: its taf in capitals, title over words, time over amount, its next step; Bo's isn't listed: boxed.
+  assert.equal(await p.textContent('[data-entry="r4a"] .step-taf'), "RAE");
+  assert.equal(await p.textContent('[data-entry="r4a"] .next'), "Ask Coach to change its Card, then try again.");
+  assert.equal(await p.textContent('[data-entry="r4a"] .step-side'), "Yesterday€40.00");
+  await p.click('[data-entry="r4"] .about');
+  await p.waitForSelector(".record-case [data-entry]");
+  assert.equal(await p.getAttribute(".record-case", "role"), "dialog");
+  assert.equal(await p.textContent("#case-title"), "Order 1042");
+  assert.equal(await p.textContent("#case-failed"), "Refund order 1042 didn't go through: Refused by its Card");
+  assert.deepEqual(await p.$$eval(".record-case .record-step", (x) => x.map((r) => r.dataset.entry)), ["r4a", "r4"]);
+  assert.equal(await p.$(".record-case .about"), null);
+  assert.equal(await p.evaluate(() => document.querySelector(".record-case").contains(document.activeElement)), true);
+  assert.deepEqual(fake.state.sent.filter((x) => x.route === "record/case").map((x) => x.about), ["Order 1042"]);
+  // Escape closes it, and focus goes back to the link that opened it.
+  await p.keyboard.press("Escape");
+  assert.equal(await p.$(".record-case"), null);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.about), "Order 1042");
+  // A case tafs cloud can't find says so in its words.
+  fake.state.record = fake.state.record.map((e) => (e.id === "r1" ? { ...e, about: "Invoice 9" } : e));
+  await p.fill("#record-search", "invoice");
+  await p.press("#record-search", "Enter");
+  await p.waitForSelector('[data-entry="r1"] .about');
+  fake.state.record = fake.state.record.map((e) => (e.id === "r1" ? { ...e, about: "Gone" } : e));
+  await p.click('[data-entry="r1"] .about');
+  await p.waitForSelector("#case-error");
+  assert.equal(await p.textContent("#case-error"), "No call of yours is about that.");
+  await p.click("#case-done");
+  assert.equal(await p.$(".record-case"), null);
+  assert.deepEqual(real(problems), []);
   await ctx.close();
 });
