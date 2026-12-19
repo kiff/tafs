@@ -59,7 +59,7 @@ describe("infra/aws.sh", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
     const loop = script.match(/for g in ((?:tick-\d+ ?)+); do/);
     expect(loop?.[1]!.trim().split(/\s+/)).toEqual(Object.keys(GROUPS));
-    expect(script).toContain("remove-targets --rule tafs-cloud-deletions --ids tafs-cloud ");
+    expect(script).toContain("remove-targets --rule \"tafs-cloud$S-deletions\" --ids tafs-cloud ");
     expect(script).not.toMatch(/sweep\\+":\\+"deletions/);
   });
 });

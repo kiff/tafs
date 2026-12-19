@@ -195,8 +195,18 @@ function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
  */
 export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number; address?: { field: string; value: string } }
 
+/**
+ * A clock time as a rules notice writes when a taf runs: hours 0-23, a colon (or the full-width one), minutes, and
+ * seconds if given; not inside a longer number (punctuation after it, "at 07:00: …", is no digit). A shape, never words, so it
+ * reads alike in every language.
+ */
+const CLOCK_TIME = /(?<!\d|\d[.,:：])(?:[01]?\d|2[0-3])[:：][0-5]\d(?:[:：][0-5]\d)?(?!\d|[.,:：]\d)/g;
+
 /** Each number the text writes, with every value its separators allow (as numbersIn reads them), and whether it's money. */
-function numbersWritten(text: string): Array<{ values: number[]; money: MoneyMark; written: string }> {
+function numbersWritten(written: string): Array<{ values: number[]; money: MoneyMark; written: string }> {
+  // A clock time ("at 07:00", "8:30", "19：00") says when, never a figure: blanked, at its own length so every other
+  // number keeps its place for moneyAround (19 Dec: a rules notice saying "weekdays at 07:00" was refused for "07").
+  const text = written.replace(CLOCK_TIME, (t) => " ".repeat(t.length));
   const out: Array<{ values: number[]; money: MoneyMark; written: string }> = [];
   for (const m of text.matchAll(/\d(?:[\d\s.,\u00a0\u202f']*\d)?/g)) {
     const raw = m[0].replace(/[\s\u00a0\u202f']/g, "");
@@ -286,14 +296,18 @@ export interface FigureLineOff { text: string; tool?: string; figure: string }
  * amount's limit or its hundredth, a count by a count's, never one by the other; a figure that may be either is held only
  * where a rule carries it both ways. A window's number is the window in a line stating its rule's figure; a digit inside
  * a name is never a figure. A notice with a pay delivering to an address is payLineOffOf's alone, as it cuts the address.
+ * `held.counts` are counts a draft's own Cards hold beside the rules (its item Cards'), read as KIFF's count is.
  */
-export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): FigureLineOff | undefined {
+export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[], held: { counts?: readonly number[] } = {}): FigureLineOff | undefined {
   if (rules.some((r) => isCheckoutPay({ tool: r.tool }) && r.deliver_to)) return undefined;
   const units = (list: readonly AgreedRule[]) => {
     const limits = list.flatMap((r) => r.limits ?? []);
     const amount = (l: AgreedLimit) => l.quantity.startsWith("sum(");
     const plain = new Set(limits.filter((l) => !amount(l)).map((l) => l.limit));
     plain.add(KIFF_COUNT_A_DAY);
+    // Counts a Card of tafs cloud's own holds in this draft (its item Cards' daily counts, approval.ts): figures the
+    // notice may say as tafs cloud's, never the owner's, and held only where the draft carries those Cards.
+    for (const n of held.counts ?? []) plain.add(n);
     return { money: new Set(limits.filter(amount).flatMap((l) => [l.limit, l.limit / 100])), plain };
   };
   const lines: Array<Record<string, unknown>> = (Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }]).map((l) => (l ?? {}) as Record<string, unknown>);
@@ -1186,9 +1200,9 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
 // Eval's Setup chat over the refunds taf, agents run 49720116756). KIFF also writes which of a money grant's openings run
 // within the Cards' figures while its gate asks (gate_within), read only, for the Card's lines. And the kinds the person
 // may sign it as (kind_choices), from its floor up, for the apps' kind choice: KIFF refuses a draft that carries it.
-const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
-const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
-const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
+export const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
+export const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
+export const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */
 function kiffShownAside(raw: unknown): unknown {
