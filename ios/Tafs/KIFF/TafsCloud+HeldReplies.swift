@@ -52,7 +52,7 @@ extension TafsCloud {
                 unread = true
                 return
             }
-            let read = raw.compactMap(\.value).map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            let read = raw.compactMap(\.value).map { KIFFMapping.shownText($0) }.filter { !$0.isEmpty }
             lines = read
             unread = read.count < raw.count
         }
