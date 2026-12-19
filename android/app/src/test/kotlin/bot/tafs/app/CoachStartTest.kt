@@ -1768,6 +1768,7 @@ class CoachStartTest {
     assertEquals(words, card(""","wider":{"words":"$words"}""").wider)
     assertNull("no mark", card("").wider)
     assertNull("blank words", card(""","wider":{"words":" "}""").wider)
+    assertNull("words that draw nothing (row 19)", card(""","wider":{"words":"\u200B\u2060"}""").wider)
     assertNull("another shape is no mark, never a failed card", card(""","wider":true""").wider)
     assertNull(card(""","wider":{"words":3}""").wider)
   }

@@ -87,6 +87,18 @@ class RulesNoticeTest {
     for (value in listOf("agree", "change")) compose.onNodeWithTag(bot.tafs.app.views.confirmOptionTag(value)).assert(confirms)
   }
 
+  /** Row 12: an option whose label shows nothing once drawn (only U+200B) is no button, so nothing is agreed to under a blank. */
+  @Test fun anOptionWhoseLabelDrawsNothingIsNoButton() {
+    val blank = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+      {"type":"confirm","id":"agree-1","text":"Do you agree to these rules?","agrees":"rules-1",
+       "options":[{"value":"agree","label":"\u200B"},{"value":"change","label":"Change something"}]}
+    """.trimIndent())
+    val thread = listOf(shown(notice), shown(blank, at = "03:25"))
+    compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithTag(bot.tafs.app.views.confirmOptionTag("agree")).fetchSemanticsNodes().size)
+  }
+
   @Test fun theConfirmOffersAgreeOnlyOnceItsNoticeShowsTheRules() {
     val thread = listOf(shown(notice), shown(confirm, at = "03:25"))
     compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }

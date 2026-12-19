@@ -436,8 +436,8 @@ object DraftLines : kotlinx.serialization.KSerializer<List<DraftLine>?> {
     // unread, so the Cards are drawn, rather than a line (a Can't) being dropped without a word.
     val lines = e.map { el ->
       (el as? JsonObject)?.let { runCatching { d.json.decodeFromJsonElement(DraftLine.serializer(), it) }.getOrNull() }
-        ?.let { it.copy(words = KiffMapping.visible(it.words), door = it.door?.let(KiffMapping::visible)?.takeIf { d -> d.isNotBlank() }) }
-        ?.takeIf { it.group in DraftLine.GROUPS && it.words.isNotBlank() } ?: return null
+        ?.let { it.copy(words = KiffMapping.visible(it.words), door = it.door?.takeIf(KiffMapping::shows)?.let(KiffMapping::visible)) }
+        ?.takeIf { it.group in DraftLine.GROUPS && KiffMapping.shows(it.words) } ?: return null
     }
     return lines.ifEmpty { null }
   }

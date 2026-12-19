@@ -5,7 +5,11 @@ import bot.tafs.app.kiff.AIConsentWords
 import bot.tafs.app.kiff.CaseAction
 import bot.tafs.app.kiff.DoorCases
 import bot.tafs.app.kiff.DoorSettingText
+import bot.tafs.app.kiff.CheckMoved
 import bot.tafs.app.kiff.KiffMapping
+import bot.tafs.app.kiff.VoiceConsentRead
+import bot.tafs.app.kiff.VoiceConsentWords
+import bot.tafs.app.model.DeleteChatWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,12 +22,12 @@ import org.junit.Test
  * without `isInvisible`).
  */
 class HasWordsTest {
-  private val nothing = listOf("", "  ", "​", "⁠﻿ ­‎", "⁪᠎", String(Character.toChars(0xE0041)))
+  private val nothing = listOf("", "  ", "\u200B", "\u2060\uFEFF \u00AD\u200E", "\u206A\u180E", String(Character.toChars(0xE0041)))
 
   @Test fun wordsOfOnlyCharactersThatDrawNothingShowNothing() {
     nothing.forEach { assertFalse(it, KiffMapping.shows(it)) }
     assertTrue(KiffMapping.shows("Send"))
-    assertTrue(KiffMapping.shows("Se​nd"))
+    assertTrue(KiffMapping.shows("Se\u200Bnd"))
   }
 
   /** Row 6: a case's action is drawn only with a label that shows, and a signed one only under a prompt that shows. */
@@ -46,6 +50,48 @@ class HasWordsTest {
       assertFalse(blank, whole.copy(line = blank).whole)
       assertFalse(blank, whole.copy(onPrompt = blank).whole)
     }
+  }
+
+  /** Row 13: a draft's category line whose words show nothing makes the lines unread, so the Cards are drawn instead. */
+  @Test fun aCategoryLineThatDrawsNothingIsNoLine() {
+    fun lines(words: String) = bot.tafs.app.kiff.KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(
+      """{"id":"d","status":"draft","version":"v1","cards":[{"lines":["Refund a payment"]}],"category_lines":[{"group":"cant","category":"closed","words":"$words"}]}""",
+    ).lines
+    assertEquals(1, lines("Can't delete anything")?.size)
+    assertEquals(null, lines("\u200B"))
+    assertEquals(null, lines("\u2060\uFEFF \u00AD"))
+  }
+
+  /** Row 9: the voice consent is drawn only when its words show, the hash rebuilt so only the words fail. */
+  @Test fun aVoiceConsentWithWordsThatShowNothingIsNeverDrawn() {
+    fun read(w: VoiceConsentWords) = VoiceConsentRead(versionInForce = "a1", words = w.copy(sha256 = w.drawnSha256))
+    val words = VoiceConsentWords(version = "a1", title = "Calls with your taf", body = "Your voice goes to the AI that answers", allow = "Allow", notNow = "Not now")
+    assertTrue(read(words).drawable)
+    for (blank in nothing.drop(2)) {
+      assertFalse(blank, read(words.copy(title = blank)).drawable)
+      assertFalse(blank, read(words.copy(body = blank)).drawable)
+      assertFalse(blank, read(words.copy(allow = blank)).drawable)
+      assertFalse(blank, read(words.copy(notNow = blank)).drawable)
+    }
+  }
+
+  /** Row 10: delete words that show nothing take their stand-in, so Delete is never a blank button. */
+  @Test fun deleteWordsThatShowNothingTakeTheirStandIn() {
+    val w = DeleteChatWords.of(bot.tafs.app.kiff.TafsCloud.DeleteWords(menu = "\u200B", title = "\u2060\uFEFF", body = "Gone for good", button = "\u200B", failed = ""))
+    assertEquals(DeleteChatWords.MENU, w.menu)
+    assertEquals(DeleteChatWords.TITLE, w.title)
+    assertEquals("Gone for good", w.body)
+    assertEquals(DeleteChatWords.BUTTON, w.button)
+  }
+
+  /** Row 16: a check moved on going live is read only when its tool, grant and words all show. */
+  @Test fun aMovedCheckWithWordsThatShowNothingIsNone() {
+    fun moved(words: String) = CheckMoved.of(kotlinx.serialization.json.buildJsonObject {
+      put("tool", kotlinx.serialization.json.JsonPrimitive("read_charge")); put("grant", kotlinx.serialization.json.JsonPrimitive("grt_1"))
+      put("words", kotlinx.serialization.json.JsonPrimitive(words))
+    })
+    assertEquals("The check moves to Stripe", moved("The check moves to Stripe")?.words)
+    for (blank in nothing) assertEquals(blank, null, moved(blank))
   }
 
   /** Row 8: the AI consent's Allow is drawn only when its title, a line, Allow and Not now all show. */

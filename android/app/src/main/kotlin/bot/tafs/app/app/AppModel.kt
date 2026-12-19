@@ -13726,7 +13726,8 @@ class AppModel(
      */
     fun noAppWords(c: SetupComponent): NoAppWords? {
       if (!isNoAppCard(c) || c.signs?.card != true || c.signs?.nothingToSign == true) return null
-      fun line(s: String?): String? = s?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotEmpty() }
+      // Words that show nothing once drawn (blank, or only characters that draw nothing) are none: no Approve under them.
+      fun line(s: String?): String? = s?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }
       return NoAppWords(line(c.title) ?: return null, line(c.text) ?: return null, line(c.draftVersion) ?: return null)
     }
 
