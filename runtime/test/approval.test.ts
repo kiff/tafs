@@ -4451,12 +4451,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "list_charges", over: "refuse" }];
   /** The refund's grant opening money, for a row whose rule sums its amount. */
   const OPEN_REFUND = [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }];
-  async function setUp(refund: string, theTools: unknown[] = tools) {
+  async function setUp(refund: string, theTools: unknown[] = tools, items = false) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: theTools })];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards(refund) };
+    // With `items`, the account's item tools are connected (tafs cloud's own, control-marked) and items are on.
+    if (items) s.connections = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
     // These tests show the rules themselves, or none on purpose.
-    const w = await world(s, { draft: "drf_1" }, { rules: false });
+    const w = await world(s, { draft: "drf_1" }, { rules: false, ...(items ? { items: true } : {}) });
     /** Coach shows a rules notice, and the confirm that agrees to it; `agree` records the person's tap. */
     // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day (rules_unsaid reads its digits).
     // A pay's ways are the ones the owner ticked on the ways question (WAYS_QUESTION): by default the rules' own ways are
@@ -5246,7 +5248,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(await check(unsaid.w, { conversation: events(unsaid.w) })).toMatchObject({ outcome: "answered", code: "rules_unsaid", redraft: true });
     // A notice whose words state a figure its rules don't carry (work#1319 §4 (b)): the owner would agree to €30 each,
     // and no Card would hold it. Refused, to redraft; the same notice without that figure is agreed.
-    const stated = (text: string) => setUp("refuse").then((t) => {
+    const stated = (text: string, items = false) => setUp("refuse", undefined, items).then((t) => {
       Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", grants: OPEN_REFUND, aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
       t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, text);
       return t;
@@ -5257,6 +5259,18 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String(moreAnswer.answer)).toContain("30 isn't a limit in any of the rules");
     const kept = await stated("Refunds are refused past €50 a day.");
     expect(await check(kept.w, { conversation: events(kept.w) })).toMatchObject({ outcome: "ok" });
+    // The item Cards' daily count, said as tafs cloud's (draft-the-card: "up to 500 a day"): held where the draft carries
+    // those Cards, refused where it doesn't (19 Dec, the Android 200 read-back: every item draft was refused for its 500).
+    const ITEMS_SAID = "Refunds are refused past €50 a day. Keeps each result as an item, up to 500 a day.";
+    const noItems = await stated(ITEMS_SAID);
+    expect(await check(noItems.w, { conversation: events(noItems.w) })).toMatchObject({ outcome: "answered", code: "rules_line_figure" });
+    const withItems = await stated(ITEMS_SAID, true);
+    (withItems.s.drafts.drf_1.cards as Array<Record<string, unknown>>).push(...ITEM_CARD_BODIES);
+    expect(await check(withItems.w, { conversation: events(withItems.w) })).toMatchObject({ outcome: "ok" });
+    // A figure no Card holds, beside them, is still refused.
+    const near = await stated("Refunds are refused past €50 a day. Keeps each result as an item, up to 501 a day.", true);
+    (near.s.drafts.drf_1.cards as Array<Record<string, unknown>>).push(...ITEM_CARD_BODIES);
+    expect(await check(near.w, { conversation: events(near.w) })).toMatchObject({ outcome: "answered", code: "rules_line_figure" });
     // No rules shown: refused with the conversation, ok without it (as before).
     const none = await setUp("refuse");
     expect(await check(none.w, { conversation: [] })).toMatchObject({ outcome: "answered", code: "rules_required", redraft: true });
