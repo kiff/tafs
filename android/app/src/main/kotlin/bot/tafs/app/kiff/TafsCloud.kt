@@ -1778,7 +1778,7 @@ data class WatchAsk(
   val line: String? = null,
   val words: String,
   val updated: String,
-  /** A taf chat's taf waits on the person, on the phone (TAFS_WATCH_TAF_CHAT). */
+  /** A taf chat's taf waits on the person, on the phone. */
   val held: Boolean = false,
   /** A taf chat's answer goes on past [line]: the rest is on the phone. */
   val more: Boolean = false,

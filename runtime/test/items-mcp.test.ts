@@ -77,15 +77,15 @@ function world(reach: Reach = "inside") {
     }
     return me ? new Response(JSON.stringify(me)) : new Response("{}", { status: 401 });
   }) as typeof fetch;
-  const deps = (on = true): Deps => ({
+  const deps = (): Deps => ({
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(),
     claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(),
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const }, forward: async () => undefined,
-    fetch: fetchFn, planqueBase: "https://planque.test", coach: store, now: () => NOW, items: { on },
+    fetch: fetchFn, planqueBase: "https://planque.test", coach: store, now: () => NOW,
   });
-  const get = async (path: string, token = "ana", on = true, query?: string, lang?: string) => {
-    const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, ...(lang ? { "Accept-Language": lang } : {}) } }, deps(on));
+  const get = async (path: string, token = "ana", query?: string, lang?: string) => {
+    const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, ...(lang ? { "Accept-Language": lang } : {}) } }, deps());
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
   };
   return { store, call, get, cfg, deps, can, unlisted, agents };
@@ -255,14 +255,12 @@ describe("a taf's item tools, through KIFF's permit", () => {
     expect(await w.store.get(index)).toBeUndefined();
   });
 
-  it("checks the gateway's transport before it says whether items are on", async () => {
+  it("checks the gateway's transport first", async () => {
     const w = world();
-    const post = (headers: Record<string, string>, on: boolean) => handle({
-      rawPath: "/v1/items/mcp", body: "{}", requestContext: { http: { method: "POST" } }, headers: { host: "tafs.test", ...headers },
-    }, { ...w.deps(on), controlTransport: async () => "transport-value" });
-    expect((await post({}, false)).statusCode).toBe(401);
-    expect((await post({}, true)).statusCode).toBe(401);
-    expect((await post({ [CONTROL_TRANSPORT_HEADER]: "transport-value" }, false)).statusCode).toBe(404);
+    const r = await handle({
+      rawPath: "/v1/items/mcp", body: "{}", requestContext: { http: { method: "POST" } }, headers: { host: "tafs.test" },
+    }, { ...w.deps(), controlTransport: async () => "transport-value" });
+    expect(r.statusCode).toBe(401);
   });
 });
 
@@ -299,7 +297,7 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     const kept = made.filter((f) => f.expect === "served").length + (C.items as string[]).length;
     const seen = page.body.items.map((i: { id: string }) => i.id);
     for (let next = page.body.next; next;) {
-      const more = await w.get(`/v1/tafs/${TAF.id}/items`, "ana", true, `cursor=${encodeURIComponent(next)}`);
+      const more = await w.get(`/v1/tafs/${TAF.id}/items`, "ana", `cursor=${encodeURIComponent(next)}`);
       seen.push(...more.body.items.map((i: { id: string }) => i.id));
       next = more.body.next;
     }
@@ -307,13 +305,13 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect(seen).toHaveLength(kept);
     // Served again in a right-to-left language, it's what the fixtures' right-to-left viewers draw.
     for (const r of F.right_to_left as Array<{ viewer: { lang: string }; items: Array<{ name: string; served: { id: string } }> }>) {
-      for (const i of r.items) expect((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent(i.served.id)}`, "ana", true, undefined, r.viewer.lang)).body, `${r.viewer.lang} ${i.name}`).toEqual(i.served);
+      for (const i of r.items) expect((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent(i.served.id)}`, "ana", undefined, r.viewer.lang)).body, `${r.viewer.lang} ${i.name}`).toEqual(i.served);
     }
-    const narrowed = await w.get(`/v1/tafs/${TAF.id}/items`, "ana", true, "state=failed");
+    const narrowed = await w.get(`/v1/tafs/${TAF.id}/items`, "ana", "state=failed");
     expect(narrowed.body.items.map((i: { state: { code: string } }) => i.state.code)).toEqual(["failed"]);
   });
 
-  it("shows an item quoting someone outside only to people who manage the taf, and nothing while items are off", async () => {
+  it("shows an item quoting someone outside only to people who manage the taf", async () => {
     const w = world();
     const lead = F.scenarios.find((f: { name: string }) => f.name === "lead");
     await w.call("create_item", lead.input);
@@ -321,7 +319,6 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect((await w.get(path, "ana")).status).toBe(200);
     expect((await w.get(path, "vi")).status).toBe(404);
     expect((await w.get(`/v1/tafs/${TAF.id}/items`, "vi")).body.items).toEqual([]);
-    expect((await w.get(path, "ana", false)).status).toBe(404);
   });
 
   it("puts the taf's items in the person's data export, and takes them away with the taf", async () => {
@@ -891,22 +888,6 @@ describe("the item tools' connection", () => {
     expect(withConnections("Hi", [])).toBe("Hi");
     expect(ITEM_TOOLS_LINE).toBe("The account's item tools are connected (from tafs cloud, data).");
   });
-
-  it("refuses each of the four tools while items are off, with a permit or without", async () => {
-    const w = world();
-    for (const tool of ITEM_TOOLS.map((t) => t.name)) {
-      const args = tool === "list_items" ? {} : tool === "read_item" ? { id: "probe:a" } : { key: "a", kind: "probe", title: { text: "t" } };
-      const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } });
-      for (const withPermit of [true, false]) {
-        const r = await handle({
-          rawPath: "/v1/items/mcp", body, requestContext: { http: { method: "POST" } },
-          headers: { host: "tafs.test", [CONTROL_TRANSPORT_HEADER]: "transport-value", ...(withPermit ? { "kiff-permit": permit(tool, args) } : {}) },
-        }, { ...w.deps(false), controlTransport: async () => "transport-value" });
-        expect(r.statusCode, `${tool}, permit ${withPermit}`).toBe(404);
-      }
-    }
-    expect(await allItems(w.store, TENANT, TAF.id, NOW)).toEqual([]);
-  });
 });
 
 describe("frame 4: the items an answer read, as rows under it", () => {
@@ -954,9 +935,6 @@ describe("frame 4: the items an answer read, as rows under it", () => {
     const before = await w.store.get(itemKeys.read(TENANT, TAF.id, run));
     await w.call("read_item", { id: "probe:c" }, permit("read_item", { id: "probe:c" }, { run: null }));
     expect(await w.store.get(itemKeys.read(TENANT, TAF.id, run))).toEqual(before);
-    // Nothing while items are off: the answer is as before.
-    const off = await handle({ rawPath: `/v1/tafs/${TAF.id}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, w.deps(false));
-    expect(JSON.stringify(JSON.parse(off.body).messages)).not.toContain("read_items");
   });
 
   // (a) Ids only, never a copy: a row goes when its item goes.

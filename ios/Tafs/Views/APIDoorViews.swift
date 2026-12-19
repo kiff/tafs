@@ -3,7 +3,7 @@ import SwiftUI
 /// A door "From another application" (`api`, docs/doors.md): a company's own software hands the taf work with a key. Its
 /// panel shows today's count against its cap, its last request in tafs cloud's words, its keys (at most two, each by its
 /// last four), New key, Revoke and the API instructions. Every change but pausing is signed (`DoorsModel.newKey`,
-/// `revoke`, `reopen`, `removeAPI`). Drawn for what tafs cloud sends: its `TAFS_API_DOORS` decides, never the app.
+/// `revoke`, `reopen`, `removeAPI`). Drawn for what tafs cloud sends, never decided by the app.
 struct APIDoorPanel: View {
     let door: TafsCloud.Door
     let taf: Taf
