@@ -42,6 +42,8 @@
   "voice.call.no_plan": "المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.",
   "voice.call.note_label": "ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك",
   "voice.call.only_output": "{output} هو الخيار الوحيد حاليًا. وصِّل سماعات رأس أو AirPods لاختيارها هنا.",
+  "voice.call.output_phone": "الهاتف",
+  "voice.call.output_speaker": "مكبّر الصوت",
   "voice.call.speaking": "يتحدّث…",
   "voice.call.still_there": "هل ما زلت هنا؟",
   "voice.call.tap_to_go_on": "انقر للمتابعة",

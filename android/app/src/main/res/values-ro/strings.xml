@@ -3513,6 +3513,8 @@
     <string name="voice_call_no_plan">Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.</string>
     <string name="voice_call_note_label">Nota vocii · nu este trimisă tafului dvs.</string>
     <string name="voice_call_only_output">Deocamdată este disponibil doar %1$s. Conectați căști sau AirPods pentru a le alege aici.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Difuzor</string>
     <string name="voice_call_speaking">Vorbește…</string>
     <string name="voice_call_still_there">Mai sunteți acolo?</string>
     <string name="voice_call_tap_to_go_on">Atingeți pentru a continua</string>
