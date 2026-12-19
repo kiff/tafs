@@ -54,6 +54,8 @@ class SignCheckTest {
     val two = draft.replace("""}],"openings_digest""", """},{"id":"c2","subject":"$agent","domain":"gateway","grants":[{"action":"phone_number_release"}]}],"openings_digest""")
     refused(draftCheck(d = two), "unworded")
     refused(draftCheck(p = preview(cards = """[{"id":"c1","lines":[]}]""")), "unworded")
+    // Lines of only characters that draw nothing are no words (table B, B2g/B2h): the Card signs nothing, never drawn blank.
+    refused(draftCheck(p = preview(cards = """[{"id":"c1","lines":["\u200B","\u2060\uFEFF \u00AD\u200E"]}]""")), "unworded")
     refused(draftCheck(p = preview(cards = "[]")), "unworded")
   }
 

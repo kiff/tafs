@@ -398,7 +398,7 @@ struct ReceiptView: View {
                         line(Words.Receipt.Fact.taf, model.taf(entry.tafID)?.name ?? "–")
                         line(Words.Receipt.Fact.at, entry.at.zonedShown(date: .abbreviated, time: .standard))
                         if let value = entry.onValue {
-                            line(Words.Receipt.Fact.on, "\((entry.onArg ?? "").replacingOccurrences(of: "_", with: " ")) \(value)")
+                            line(Words.Receipt.Fact.on, Self.onLine(arg: entry.onArg, value: value))
                         }
                         line(Words.Receipt.Fact.outcome, outcome, bold: true)
                         // KIFF's words, never its codes (kiff/tafs#138).
@@ -527,6 +527,10 @@ struct ReceiptView: View {
                     Text(Words.Receipt.ifItStays).scaledFont(13).foregroundColor(Theme.soft)
                     Text(entry.receipt?.traceID ?? "").scaledFont(11.5, design: .monospaced).foregroundColor(Theme.dim).textSelection(.enabled)
                 }
+                // Read again here, as Android's: the receipt is signed within moments, and the sheet needn't be closed for it.
+                Button(Words.Approval.checkAgain) { Task { await loadReceipt() } }
+                    .buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier("receipt.check-again")
             }
         case .failed?:
             failedPanel(Words.Receipt.changed)
@@ -615,8 +619,19 @@ struct ReceiptView: View {
         }
     }
 
+    /// The On row: what the call acted on, as the record line names it ("url https://…"), as Android draws it.
+    static func onLine(arg: String?, value: String) -> String {
+        "\((arg ?? "").replacingOccurrences(of: "_", with: " ")) \(value)".trimmingCharacters(in: .whitespaces)
+    }
+
+    /// What Copy receipt and Share put out: KIFF's signed receipt, byte for byte, as Android's does. What the call acted on
+    /// is in it as KIFF signed it (a hash of the target, its amount); nothing is added to it, so it still checks out.
+    static func copiedText(_ raw: Data?) -> String? {
+        raw.flatMap { String(data: $0, encoding: .utf8) }
+    }
+
     @ViewBuilder private func receiptButtons(share: Bool) -> some View {
-        if let raw, let text = String(data: raw, encoding: .utf8) {
+        if let text = Self.copiedText(raw) {
             HStack(spacing: 8) {
                 Button(Words.Receipt.copy) { Clipboard.copy(text) }.buttonStyle(OutlineButtonStyle())
                 if share { ShareLink(Words.Receipt.share, item: text).buttonStyle(OutlineButtonStyle()) }

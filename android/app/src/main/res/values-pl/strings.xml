@@ -3002,6 +3002,7 @@
     <string name="settings_devices_pair_used">Ten kod został już użyty. Wyświetl nowy na komputerze.</string>
     <string name="settings_devices_pair_yes">Tak, sparuj</string>
     <string name="settings_devices_passkey_add">Dodaj klucz dostępu na tym telefonie</string>
+    <string name="settings_devices_passkey_add_on_phone">Aby dodać klucz dostępu, użyj telefonu: Konto › Urządzenia.</string>
     <string name="settings_devices_passkey_added">Klucz dostępu tego telefonu został dodany.</string>
     <string name="settings_devices_passkey_admins_only">Tylko właściciele i administratorzy konta mogą dodać klucz dostępu.</string>
     <string name="settings_devices_passkey_needs_approver">Aby dodać klucz dostępu, użyj urządzenia, które może zatwierdzać.</string>
@@ -3607,6 +3608,8 @@
     <string name="voice_call_no_plan">Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs.</string>
     <string name="voice_call_note_label">Notatka głosu · nie trafia do Twojego tafa</string>
     <string name="voice_call_only_output">%1$s to na razie jedyna opcja. Podłącz słuchawki lub AirPods, aby wybrać je tutaj.</string>
+    <string name="voice_call_output_phone">Telefon</string>
+    <string name="voice_call_output_speaker">Głośnik</string>
     <string name="voice_call_speaking">Mówi…</string>
     <string name="voice_call_still_there">Jesteś tam?</string>
     <string name="voice_call_tap_to_go_on">Dotknij, aby kontynuować</string>

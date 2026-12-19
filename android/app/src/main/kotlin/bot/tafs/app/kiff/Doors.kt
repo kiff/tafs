@@ -109,8 +109,8 @@ data class GreetingText(
   val clear: String = "",
   val languages: List<GreetingLanguage> = emptyList(),
 ) {
-  val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && fixedLine.isNotBlank() && onPrompt.isNotBlank() &&
-    languages.isNotEmpty() && languages.all { it.code.isNotBlank() && it.name.isNotBlank() }
+  val whole: Boolean get() = KiffMapping.shows(title) && KiffMapping.shows(line) && KiffMapping.shows(fixedLine) && KiffMapping.shows(onPrompt) &&
+    languages.isNotEmpty() && languages.all { it.code.isNotBlank() && KiffMapping.shows(it.name) }
 
   /** tafs cloud's own line as callers would hear it in [language]: that language's, else the sheet's. */
   fun fixedLineIn(language: String): String = languages.firstOrNull { it.code == language }?.fixedLine?.takeIf { it.isNotBlank() } ?: fixedLine
@@ -195,7 +195,7 @@ data class DoorSettingText(
   /** Its ⓘ sheet, as served: read apart ([sheetShown]), so a sheet that isn't whole takes nothing else with it. */
   val sheet: kotlinx.serialization.json.JsonElement? = null,
 ) {
-  val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && onPrompt.isNotBlank()
+  val whole: Boolean get() = KiffMapping.shows(title) && KiffMapping.shows(line) && KiffMapping.shows(onPrompt)
 
   /** Its ⓘ sheet, only when tafs cloud serves it whole. */
   val sheetShown: SettingSheet? get() = SettingSheet.read(sheet)

@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "លេខកូដនោះត្រូវបានប្រើរួចហើយ។ បង្ហាញលេខកូដថ្មីនៅលើកុំព្យូទ័ររបស់អ្នក។",
   "settings.devices.pair_yes": "បាទ/ចាស ផ្គូផ្គងវា",
   "settings.devices.passkey_add": "បន្ថែម passkey នៅលើទូរសព្ទនេះ",
+  "settings.devices.passkey_add_on_phone": "ដើម្បីបន្ថែម passkey សូមប្រើទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍។",
   "settings.devices.passkey_added": "passkey របស់ទូរសព្ទនេះត្រូវបានបន្ថែម។",
   "settings.devices.passkey_admins_only": "មានតែម្ចាស់ និងអ្នកគ្រប់គ្រងគណនីប៉ុណ្ណោះដែលអាចបន្ថែម passkey។",
   "settings.devices.passkey_needs_approver": "ដើម្បីបន្ថែម passkey សូមប្រើឧបករណ៍ដែលអាចអនុម័តបាន។",

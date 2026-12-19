@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Tas kodas jau panaudotas. Parodykite naują kompiuteryje.",
   "settings.devices.pair_yes": "Taip, susieti",
   "settings.devices.passkey_add": "Pridėti prieigos raktą šiame telefone",
+  "settings.devices.passkey_add_on_phone": "Norėdami pridėti prieigos raktą, naudokite telefoną: Paskyra › Įrenginiai.",
   "settings.devices.passkey_added": "Šio telefono prieigos raktas pridėtas.",
   "settings.devices.passkey_admins_only": "Prieigos raktą pridėti gali tik paskyros savininkai ir administratoriai.",
   "settings.devices.passkey_needs_approver": "Norėdami pridėti prieigos raktą, naudokite įrenginį, kuris gali tvirtinti.",

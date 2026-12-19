@@ -1,0 +1,33 @@
+Setiap hari pekerjaan yang sama menumpuk. Tiket yang dibiarkan semalaman berubah menjadi pelanggan yang marah. Prospek yang menunggu sehari membeli di tempat lain. Paket terlambat yang tak disebut siapa pun berubah menjadi permintaan pengembalian dana.
+
+Dengan tafs, Anda menyerahkan pekerjaan itu. Ceritakan pekerjaannya kepada Coach dengan kata-kata Anda sendiri, atau pilih yang sudah siap. Coach, asisten AI di tafs, menghubungkan aplikasi Anda dan membangun sebuah taf: agen AI, atau rekan tim AI, yang mengerjakan pekerjaan itu setiap hari, sehingga Anda bisa menghabiskan waktu untuk pekerjaan yang benar-benar Anda sukai.
+
+MENGAPA ANDA BISA MEMPERCAYAKANNYA
+Setiap taf bekerja dalam batas Card yang Anda tanda tangani: apa yang dilakukannya sendiri, apa yang ditanyakannya kepada Anda terlebih dahulu, dan apa yang tidak pernah dilakukannya. Setiap tindakan diperiksa terhadap Card-nya oleh KIFF, di luar AI, sebelum mencapai aplikasi Anda. Tidak ada trik email atau prompt cerdik yang dapat mendorongnya melewati batas Anda. Apa pun yang besar menunggu persetujuan Anda, dengan Face ID atau Touch ID. Tidak ada jawaban berarti tidak.
+
+PEKERJAAN YANG BISA ANDA SERAHKAN HARI INI
+• Tak ada tiket yang menunggu: mengonfirmasi setiap tiket dukungan pada hari yang sama, dan meneruskan kepada Anda apa pun yang menjanjikan uang.
+• Jangan pernah kehilangan prospek karena balasan yang lambat: mengubah setiap isian formulir baru menjadi peluang penjualan dan mengirim balasan pertama dalam satu jam.
+• Beri tahu pelanggan sebelum mereka bertanya: memperingatkan mereka saat paket terlambat. Pengiriman ulang menunggu persetujuan Anda.
+• Pertahankan pelanggan yang membatalkan: menawarkan apa yang diizinkan Card Anda, dan apa pun yang lebih dari itu menunggu Anda.
+Lebih banyak lagi segera hadir: menjawab pertanyaan pesanan dari toko Anda, memberi aplikasi kepada anggota baru dan mencabutnya dari yang keluar, pemesanan, dan tanda terima. Setiap batas bisa Anda ubah.
+
+YANG ANDA LIHAT
+• Menunggu Anda: apa yang menunggu persetujuan Anda.
+• Catatan: semua yang dilakukan taf Anda, terbaru lebih dulu, dengan tanda terima untuk setiap tindakan yang berhasil dijalankan.
+• Obrolan: tanyakan kepada taf apa yang dilakukannya, atau beri tahu apa yang harus dilakukannya secara berbeda, dan pantau pekerjaannya saat berlangsung.
+• Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa tindakan berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
+
+BARU DI 1.3.6
+• Face ID atau Touch ID tidak lagi berakhir saat Anda beralih ke halaman masuk app, lembar berbagi, atau panggilan, jadi menghubungkan app cukup sekali. Berakhir sekitar lima menit setelah sentuhan terakhir.
+• Komputer yang tak bisa menyetujui sendiri dapat meminta perangkat ini menyetujui koneksi Coach, dengan Face ID atau Touch ID, hanya jika permintaannya persis yang akan dikirimnya sendiri.
+• Card yang dibuat dari persetujuan Anda kini menampilkan pratinjau KIFF sendiri untuk tiap Card lebih dulu, lalu meminta Face ID atau Touch ID sekali lagi.
+• Sisa pada Card adalah angka KIFF sendiri, jadi tidak pernah di bawah nol.
+• "Izinkan ini mulai sekarang" hanya muncul jika KIFF menyatakan perubahan Card membuat panggilan itu berlanjut.
+
+BARU DI 1.3.5
+• Masuk ke aplikasi dari Coach kini berfungsi di akun baru: perangkat ini disiapkan untuk akun Anda dulu, dengan satu Face ID atau Touch ID, lalu halaman masuk aplikasi terbuka.
+• Awal pertama Coach hanya menampilkan baris yang ditulis KIFF untuk persis yang Anda setujui, dan hanya menandatangani baris itu. Jika ada yang berbeda, tidak ada yang dikirim.
+• Bacakan pada hasil kini terdengar, juga setelah dikte.
+• "Jawab sebelum" menyebut harinya jika bukan hari ini.
+• Langkah yang akan mengisi info masuk tersimpan kini memberi alasan sebenarnya mengapa hanya Tolak yang ditawarkan: tafs tidak mengizinkan pengisian info masuk tersimpan.

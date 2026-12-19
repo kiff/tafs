@@ -292,7 +292,7 @@ object ReceiptSteps {
     return list.mapNotNull { element ->
       val o = element as? JsonObject ?: return@mapNotNull null
       val sequence = (o["sequence"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull() ?: return@mapNotNull null
-      val words = (o["words"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+      val words = (o["words"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(KiffMapping::shows)?.trim() ?: return@mapNotNull null
       sequence to words
     }.toMap()
   }

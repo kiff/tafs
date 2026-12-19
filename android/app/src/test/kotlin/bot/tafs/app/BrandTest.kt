@@ -149,6 +149,8 @@ class BrandTest {
     assertEquals("#ff9a1a", check.line("accent"))
 
     assertFalse("a hash that isn't the form's", BrandCheck.read(bytes(sent.with("kit_sha256", JsonPrimitive("0".repeat(64)))))!!.consistent)
+    // Row 14: a prompt that shows nothing once drawn (only U+200B, U+2060) is none: nothing to sign under (table B, B2g/B2h).
+    assertEquals(null, BrandCheck.read(bytes(sent.with("prompt", JsonPrimitive("\u200B\u2060")))))
     assertFalse("a JCS string that isn't the form's", BrandCheck.read(bytes(sent.with("jcs", JsonPrimitive(check.jcs.replace("Acme Ltd", "Acme Ltd ")))))!!.consistent)
     val cyrillicA = String(Character.toChars(0x0430))
     assertNull("a host that isn't ASCII", BrandCheck.read(bytes(sent.with("hosts_ascii", JsonArray(listOf(JsonPrimitive("acme.example"), JsonPrimitive("${cyrillicA}cme.example")))))))

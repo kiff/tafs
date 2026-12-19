@@ -71,8 +71,10 @@ struct VoiceConsentRead: Decodable, Equatable {
     /// that is the hash of exactly those words. Without them nothing is drawn and no yes can be sent, never a blank sheet,
     /// so a yes always names the words on the screen.
     var drawable: Bool {
-        !words.version.isEmpty && words.version == versionInForce && !words.title.isEmpty && !words.body.isEmpty
-            && !words.allow.isEmpty && !words.notNow.isEmpty && words.sha256 == words.drawnSHA256
+        // Words that draw nothing (`KIFFMapping.showsNothing`) are none, even with their hash: Allow is never on a blank sheet.
+        !words.version.isEmpty && words.version == versionInForce
+            && ![words.title, words.body, words.allow, words.notNow].contains(where: KIFFMapping.showsNothing)
+            && words.sha256 == words.drawnSHA256
     }
 }
 

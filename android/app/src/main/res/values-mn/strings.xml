@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Тэр кодыг аль хэдийн ашигласан. Компьютер дээрээ шинийг харуулна уу.</string>
     <string name="settings_devices_pair_yes">Тийм, хослуул</string>
     <string name="settings_devices_passkey_add">Энэ утсан дээр нэвтрэх түлхүүр нэмэх</string>
+    <string name="settings_devices_passkey_add_on_phone">Нэвтрэх түлхүүр нэмэхийн тулд утсаа ашиглана уу: Бүртгэл › Төхөөрөмжүүд.</string>
     <string name="settings_devices_passkey_added">Энэ утасны нэвтрэх түлхүүр нэмэгдлээ.</string>
     <string name="settings_devices_passkey_admins_only">Зөвхөн бүртгэлийн эзэмшигч болон админууд нэвтрэх түлхүүр нэмж чадна.</string>
     <string name="settings_devices_passkey_needs_approver">Нэвтрэх түлхүүр нэмэхийн тулд зөвшөөрч чадах төхөөрөмж ашиглана уу.</string>
@@ -3417,6 +3418,8 @@
     <string name="voice_call_no_plan">Дуут дуудлага багцтай хамт ирдэг. taf-уудтайгаа ярихын тулд нэгийг сонгоно уу.</string>
     <string name="voice_call_note_label">Дуу хоолойн тэмдэглэл · таны taf руу илгээгдэхгүй</string>
     <string name="voice_call_only_output">Одоогоор зөвхөн %1$s байна. Энд сонгохын тулд чихэвч эсвэл AirPods холбоно уу.</string>
+    <string name="voice_call_output_phone">Утас</string>
+    <string name="voice_call_output_speaker">Чанга яригч</string>
     <string name="voice_call_speaking">Ярьж байна…</string>
     <string name="voice_call_still_there">Байгаа юу?</string>
     <string name="voice_call_tap_to_go_on">Үргэлжлүүлэхийн тулд товшино уу</string>

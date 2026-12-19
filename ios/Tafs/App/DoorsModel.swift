@@ -414,7 +414,7 @@ final class DoorsModel: ObservableObject {
     /// True when it went.
     @discardableResult
     func send(_ reply: TafsCloud.HeldReply) async -> Bool {
-        guard let sign else { return false }
+        guard let sign, reply.words.signable else { return false }
         guard TafsCloud.textSHA256(reply.text) == reply.textSHA256 else {
             await load()
             error = reply.words.changed
@@ -452,7 +452,7 @@ final class DoorsModel: ObservableObject {
     /// True when it went.
     @discardableResult
     func answer(_ writer: TafsCloud.Unanswered, text: String) async -> Bool {
-        guard let sign, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        guard let sign, writer.words.signable, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         changing()
         busy = true
         defer { busy = false }
