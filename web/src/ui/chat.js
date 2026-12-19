@@ -73,7 +73,7 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
   parts.push(form);
   // Coach's chat on a wide Coach: "Taking shape" beside it, as the Mac's and the iPad's, at 780 across or wider (a container
   // query in app.css); there the plan is the panel's, and narrower the panel is gone and the plan is in the chat.
-  if (coachCards) return h("main", { class: "chat coach-shaped" }, h("div", { class: "coach-split" }, h("div", { class: "coach-thread" }, parts), setupShapeView(w, cards, coachCards.drafts, coachCards.grants)));
+  if (coachCards) return h("main", { class: "chat coach-chat coach-shaped" }, h("div", { class: "coach-split" }, h("div", { class: "coach-thread" }, parts), setupShapeView(w, cards, coachCards.drafts, coachCards.grants)));
   return h(embedded ? "div" : "main", { class: page }, parts);
 }
 
