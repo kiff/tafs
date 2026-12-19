@@ -128,7 +128,7 @@ struct SetupComponent: Decodable, Equatable {
         var words: String?
         /// tafs cloud's line, when it says the connection is done and gives words for it.
         var doneWords: String? {
-            guard done == true, let words, !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            guard done == true, let words, !KIFFMapping.showsNothing(words) else { return nil }
             return words
         }
     }

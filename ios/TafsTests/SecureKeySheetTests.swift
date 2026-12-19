@@ -133,6 +133,7 @@ final class SecureKeySheetTests: XCTestCase {
         XCTAssertEqual(try component(#","connection":{"done":true,"words":"Desk is connected (read only)"}"#).connection?.doneWords, "Desk is connected (read only)")
         XCTAssertNil(try component(#","connection":{"done":false,"words":"Desk is connected (read only)"}"#).connection?.doneWords, "not done")
         XCTAssertNil(try component(#","connection":{"done":true,"words":" "}"#).connection?.doneWords, "no words")
+        XCTAssertNil(try component(#","connection":{"done":true,"words":"\u200b"}"#).connection?.doneWords, "words that draw nothing")
         XCTAssertNil(try component(#","connection":{"words":"Desk is connected"}"#).connection?.doneWords, "it doesn't say done")
         XCTAssertNil(try component("").connection, "a card from before the mark")
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
