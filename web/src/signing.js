@@ -25,8 +25,8 @@ export function mayDeviceSign({ method = "GET", path = "", body = "", answer } =
   if (String(method).toUpperCase() === "DELETE") return false;
   const steps = String(path).split("?")[0].split("/").map((s) => { try { return decodeURIComponent(s).toLowerCase(); } catch { return s.toLowerCase(); } });
   if (steps.some((s) => /^approv/.test(s))) return false;
-  // The whole account's export carries other members' chats: only an admin's phone or Mac starts it. Only the person's
-  // own (`export/mine`) is this key's to read.
+  // The whole account's export carries other members' chats: only an admin's tafs app on a phone or computer starts it.
+  // Only the person's own (`export/mine`) is this key's to read.
   if (steps.some((s, i) => s === "export" && steps[i + 1] !== "mine")) return false;
   const approving = (v) => typeof v === "string" && APPROVING.has(v.trim().toLowerCase());
   if (approving(answer)) return false;
