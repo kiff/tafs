@@ -381,6 +381,31 @@ sidebar's Calendar item, read-only. Every word is a `calendar.*` key's or tafs c
 - **An event of a taf the person lists** opens its page, as the iPad's tap does; one of a taf no longer listed opens
   nothing.
 
+## Plan & usage (`web/src/usage.js`, `web/src/ui/usage.js`)
+
+The sidebar's Plan & usage, as the Mac's (tafs-macos docs/usage.md, `Usage` and `KIFFUsage`), **read-only** (the PM's
+ruling: the web views, the phone approves and pays). Every line is tafs cloud's or KIFF's as sent, or a Strings key's.
+Each half is read on its own: one that can't be read says why (`usage.balance_not_read`, `usage.credits_not_read`) with
+Read it again (`usage.read_again`), and leaves the others.
+
+- **The balance** (`GET /v1/usage/balance`, `readBalance`): its words (red while the tafs wait), how much is used as a
+  thin bar kept within 0 to 100 (green when fine, amber otherwise; no number, no bar), the detail and the warning (amber,
+  or red while the tafs wait). The panel is edged by the same tone. No plan line, as on the iPad.
+- **Where to buy:** for someone who manages billing (KIFF's `billing.manage`, or a KIFF that lists no capabilities),
+  only when the balance's `buy` offers packs or Solo, what credits buy and "Buy Solo or credits in the tafs app on your
+  phone." (`billing.credits_buy`, `billing.buy_on_phone`). Nothing is bought, raised or asked for here.
+- **The credits** (`GET /v1/usage/credits`, `?period=previous`, `readCredits`): Credits, Last period and This period
+  (This first), the total, each taf's line with its pace, Coach's use past what's included, what wasn't counted with why
+  each wasn't (a line each), and tafs cloud's note. A row that doesn't read is left out, never the period. A slower answer
+  for the period left is dropped. With `credits_panel` false (no plan and no run in either period), no credits.
+- **Who bills the plan** (KIFF's `GET /v1/me/usage`, signed as every KIFF read, `readBilling`): "Billed by Apple",
+  "Billed by Google Play", "Billed by KIFF" or "Managed by your company's agreement"; Manage beside Apple's, opening the
+  Apple account's subscriptions; after a move from Solo to Company, which KIFF bills, the Solo still renewing with its
+  date (`usage.company_billed_kiff_solo_bought`, a long date) and Cancel Solo. A billing with no source, or a date that
+  doesn't read, is none; KIFF's read failing says so in one line (`billing.plan_could_not_read_kiff`).
+- **Not on the web:** buying, the plans and kiff.dev's checkout, raising the limit (signed), members' requests (asking,
+  withdrawing, and declining, which is signed), and a taf's runs behind its line.
+
 ## Chats
 
 A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome extension's `Coach` client imported in place

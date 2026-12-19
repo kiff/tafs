@@ -412,3 +412,18 @@ main.calendar { max-width: 1200px; }
 .cal-agenda-text { display: grid; }
 .cal-agenda-text strong { font-size: 14px; }
 .cal-agenda-text .soft { font-size: 12px; }
+/* Plan & usage, as the Mac's: panels, the balance edged by its tone, its meter a thin capsule. */
+main.usage section.panel, main.usage .panel { margin-bottom: 10px; }
+.usage-balance.no { border: 1px solid var(--no); }
+.usage-balance.amber { border: 1px solid var(--amber); }
+.strong { font-weight: 600; }
+progress.meter { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 999px; background: rgba(242, 242, 244, .1); overflow: hidden; }
+progress.meter::-webkit-progress-bar { background: rgba(242, 242, 244, .1); border-radius: 999px; }
+progress.meter.ok::-webkit-progress-value { background: #2ecc8f; border-radius: 999px; }
+progress.meter.amber::-webkit-progress-value { background: var(--amber); border-radius: 999px; }
+progress.meter.ok::-moz-progress-bar { background: #2ecc8f; }
+progress.meter.amber::-moz-progress-bar { background: var(--amber); }
+.usage-heading { font-size: 18px; margin: 20px 0 8px; }
+.usage-billing .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+a.button { display: inline-block; text-decoration: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; white-space: nowrap; }
+a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }

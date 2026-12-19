@@ -49,10 +49,26 @@ export function defaultKept() {
     title: "Its runs", more_title: "See all runs", end_words: "That's every run it kept" };
 }
 
+/** The period's credits, as tafs cloud's `CreditsView` writes them: this period and the last. */
+export function defaultCredits() {
+  return {
+    current: { period: { start: "2026-12-01", end: "2026-12-31", current: true }, credits: 412, runs: 58, words: "412 credits used this period",
+      tafs: [{ taf: "taf-aaaa0000000000000000", credits: 400, runs: 50, words: "Rae · 400 credits · 50 runs", pace: "At this pace, about 640 this month" }, { taf: null, credits: 12, runs: 8, words: "Removed tafs · 12 credits" }, { words: "" }],
+      coach: { credits: 30, runs: 3, words: "Coach, past what's included · 30 credits" },
+      not_counted: { runs: 19, words: "19 runs weren't counted", lines: [{ why: "coach_included", runs: 16, words: "Coach, included · 16 runs" }, { why: "failed", runs: 3, words: "Failed runs · 3 runs" }, { why: "x" }] },
+      note: "Credits are counted when a run ends." },
+    previous: { period: { start: "2026-11-01", end: "2026-11-30", current: false }, credits: 950, runs: 120, words: "950 credits used last period",
+      tafs: [{ taf: "taf-aaaa0000000000000000", credits: 950, runs: 120, words: "Rae · 950 credits · 120 runs" }], coach: null,
+      not_counted: { runs: 0, words: "", lines: [] }, note: "" },
+  };
+}
+
 export function fakeState() {
   return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined,
     // The sidebar's reads: KIFF's access by agent, the gallery (the iPad's sample), and the balance (no plan line unless a test sets one).
-    access: { agents: { rae: { use: true, oversee: true, manage: true } } }, gallery: "ios/Tafs/Samples/gallery.json", balance: {},
+    access: { agents: { rae: { use: true, oversee: true, manage: true } } }, gallery: "ios/Tafs/Samples/gallery.json",
+    balance: { balance: { state: "ok", meter_pct: 41, words: "588 credits left", detail: "Solo · 1,000 credits a month, renews 1 January", warning: null, raise: null,
+      buy: { solo: false, packs: true, tiers: false, first_month: null, coach: "Coach is included." }, credits_panel: true }, plan_line: "Solo", plan_tone: "ok", home_line: null },
     // The Overview's reads: each taf's runs and its report from tafs cloud's contracts; KIFF's people, groups and grants.
     runs: "taf-runs.json", report: "taf-run-report.json",
     // `GET /v1/recipes`: tafs cloud's contract for Home's part, with the jobs and categories of the iPad's gallery sample
@@ -78,6 +94,8 @@ export function fakeState() {
     record: defaultRecord(), recordPage: 20, recordFail: undefined, recordChanged: false, recordSlowFor: undefined,
     // Export receipts: how many calls have no receipt yet, and a status that refuses the export.
     exportMissing: 1, exportFail: undefined,
+    // Plan & usage: the period's credits by period, a status refusing them, and KIFF's usage (who bills the plan).
+    credits: defaultCredits(), creditsFail: undefined, kiffUsage: { plan: "solo", billing: { source: "apple" }, requests: [] },
     // The Calendar: the account's zone its days are in, a status that refuses each read, and a halted account.
     calendarZone: "Europe/Paris", calendarFail: undefined, calendarHalted: false,
     // KIFF's receipts by trace, as the bytes it answers (`GET /v1/receipts/{trace}`): the shared signed test receipt,
@@ -249,6 +267,14 @@ export function handler(state) {
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
       return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com", ...(state.meCapabilities ? { capabilities: state.meCapabilities } : {}) });
     }
+    // KIFF's usage (`GET /v1/me/usage`), signed by the device key as every KIFF read: who bills the plan (`kiffUsage`).
+    if (p === "/fake/kiff/v1/me/usage" && req.method === "GET") {
+      const s = state.sessions.get(bearer);
+      if (!s) return json(res, 401, { error: "invalid_token" });
+      if (!signedBy(req, s, "/v1/me/usage", raw)) return json(res, 401, { error: "bad_signature" });
+      state.sent.push({ route: "kiff/usage" });
+      return state.kiffUsage ? json(res, 200, state.kiffUsage) : json(res, 503, { error: "unavailable" });
+    }
     if (p === "/fake/kiff/v1/me/access" && req.method === "GET") {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
@@ -409,6 +435,14 @@ export function handler(state) {
       const gallery = JSON.parse(await readFile(path.join(ROOT, "ios/Tafs/Samples/gallery.json"), "utf8"));
       const answer = { ...home, categories: gallery.categories, recipes: gallery.recipes };
       return json(res, 200, state.editRecipes ? state.editRecipes(answer) : answer);
+    }
+    // The period's credits, tafs cloud's shape (`GET /v1/usage/credits`, `?period=previous`): `credits` by period, a
+    // status in `creditsFail` refusing each read.
+    if (p === "/fake/cloud/v1/usage/credits" && req.method === "GET") {
+      const period = url.searchParams.get("period") === "previous" ? "previous" : "current";
+      state.sent.push({ route: "usage/credits", period });
+      if (state.creditsFail) return json(res, state.creditsFail, { error: "unavailable", words: "Credits are being counted. Try again in a minute." });
+      return json(res, 200, state.credits[period]);
     }
     if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
       return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });

@@ -14,6 +14,8 @@ import { TYPING_PAUSE, casePath, exportPath, exportRange, merged, pageIsEmpty, r
 import { recordView } from "./ui/record.js";
 import { calendarPath, rangeOf, readCalendarPage, step, addMonths, tafOf, todayIn } from "./calendar.js";
 import { calendarView } from "./ui/calendar.js";
+import { buysOnPhone, creditsPath, managesBilling, readBalance, readBilling, readCredits } from "./usage.js";
+import { usageView } from "./ui/usage.js";
 import { heldProposals, naming, readCalls, tafsToName, isOn } from "./recordlines.js";
 import { KIFF_SIGNER, checkReceipt, mismatchKey, receiptSteps } from "./receipt.js";
 import { sha256 } from "../../chrome/src/crypto.js";
@@ -195,7 +197,7 @@ const haltSheetActions = (taf, redraw, back) => ({
 });
 const sideActions = {
   overview: () => showHome(),
-  screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), calendar: () => showCalendar(), connectApps: () => showApps() },
+  screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), calendar: () => showCalendar(), usage: () => showUsage(), connectApps: () => showApps() },
   taf: (t) => showChat({ id: t.id, name: t.name }),
   // + New, as the iPad's `startNewTaf`: a new conversation in Coach (the gallery, where tafs cloud sends it, comes with it).
   newTaf: () => showChat(null, { fresh: true }),
@@ -637,6 +639,58 @@ async function showCalendar() {
     openTaf: (e) => { const t = tafOf(e, tafs()); if (t) sideActions.taf(t); },
   };
   load();
+}
+
+/**
+ * Plan & usage (docs/web.md, "Plan & usage"), as the Mac's `UsageModel`, read-only: the balance and the period's credits
+ * from tafs cloud, and who bills the plan from KIFF, each read on its own, so one that can't be read leaves the others.
+ * Another period reads its credits; a slower answer for the period left is dropped.
+ */
+async function showUsage() {
+  stopChat();
+  choose("usage");
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  let left = false;
+  stopChat = () => { left = true; };
+  const longDate = (d) => new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone }).format(new Date(d));
+  const why = (r) => (r.status === 200 ? w("error.ours") : r.status ? refusalWords(r.status, r.data, w) : w("error.offline"));
+  const x = { balance: undefined, why: undefined, period: "current", credits: undefined, creditsWhy: undefined, billing: undefined, billingWhy: undefined };
+  const redraw = () => {
+    if (left) return;
+    const focused = document.activeElement?.id;
+    draw(usageView({ w, x, phone: x.balance ? buysOnPhone(x.balance, managesBilling(side.capabilities)) : false, longDate }));
+    if (focused) document.getElementById(focused)?.focus();
+  };
+  const gone = async (r) => r.status === 401 && (await watch.read(401, session.token));
+  const balance = async () => {
+    x.why = undefined; x.balance = undefined; redraw();
+    const r = await cloudGet({ ...ctx, path: "/v1/usage/balance" }).catch(() => ({ status: 0 }));
+    if (left || (await gone(r))) return;
+    x.balance = r.status === 200 ? readBalance(r.data) : undefined;
+    if (!x.balance) x.why = why(r);
+    redraw();
+  };
+  const credits = async () => {
+    const period = x.period;
+    x.creditsWhy = undefined; x.credits = undefined; redraw();
+    const r = await cloudGet({ ...ctx, path: creditsPath(period) }).catch(() => ({ status: 0 }));
+    if (left || period !== x.period || (await gone(r))) return;
+    x.credits = r.status === 200 ? readCredits(r.data) : undefined;
+    if (!x.credits) x.creditsWhy = why(r);
+    redraw();
+  };
+  // Who bills the plan: KIFF's usage, read with this browser's device key, as every read of KIFF's is.
+  const billing = async () => {
+    const r = await read_({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me/usage" }).catch(() => ({ status: 0 }));
+    if (left || (await gone(r))) return;
+    if (r.status === 200) x.billing = readBilling(r.data);
+    else x.billingWhy = why(r);
+    redraw();
+  };
+  x.on = { balance, credits, period: (p) => { if (p !== x.period) { x.period = p; credits(); } } };
+  redraw();
+  await Promise.all([balance(), credits(), billing()]);
 }
 
 async function showRecord() {
