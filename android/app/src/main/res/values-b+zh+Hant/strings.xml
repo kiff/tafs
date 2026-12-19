@@ -545,13 +545,6 @@
     <string name="card_left_extra_room">剩餘 %1$s，共 %2$s + %3$s 額外額度%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">目前無法從這裡提高上限。</string>
     <string name="card_limit_raised_read_balance_again">上限已提高。再次提高之前，請重新讀取餘額。</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s %1$s 次呼叫%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">；超過的部分會先詢問您</string>
-    <string name="card_line_then_asks">，之後它會詢問您</string>
-    <string name="card_line_total_in_window">%2$s合計 %1$s%3$s</string>
-    <string name="card_line_up_to_each">每次最多 %1$s</string>
     <plurals name="card_more">
         <item quantity="other">另有 %1$s 項</item>
     </plurals>

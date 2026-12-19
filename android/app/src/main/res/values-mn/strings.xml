@@ -566,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s нэмэлт зайнаас %1$s үлдсэн%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Хязгаарыг яг одоо эндээс нэмэгдүүлэх боломжгүй.</string>
     <string name="card_limit_raised_read_balance_again">Хязгаарыг нэмэгдүүлсэн. Дахин нэмэгдүүлэхээсээ өмнө үлдэгдлийг дахин уншина уу.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s дуудлага%3$s</item>
-        <item quantity="other">%2$s %1$s дуудлага%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; түүнээс илүүд эхлээд танаас асууна</string>
-    <string name="card_line_then_asks">, дараа нь танаас асууна</string>
-    <string name="card_line_total_in_window">%2$s нийт %1$s%3$s</string>
-    <string name="card_line_up_to_each">тус бүр %1$s хүртэл</string>
     <plurals name="card_more">
         <item quantity="one">дахин %1$s</item>
         <item quantity="other">дахин %1$s</item>

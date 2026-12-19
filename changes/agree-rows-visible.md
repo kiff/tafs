@@ -1,0 +1,1 @@
+- Agree is offered only on a rules notice whose rows show something: a row made only of invisible characters doesn't count.

@@ -95,14 +95,6 @@
   "card.left_extra_room": "left {current} of {own} + {extra} extra room{until}{note}",
   "card.limit_can_not_raised_right": "The limit can't be raised from here right now.",
   "card.limit_raised_read_balance_again": "The limit was raised. Read the balance again before raising it once more.",
-  "card.line.calls_in_window": {
-    "one": "{count} call {window}{then}",
-    "other": "{count} calls {window}{then}"
-  },
-  "card.line.more_asks": "; more asks you first",
-  "card.line.then_asks": ", then it asks you",
-  "card.line.total_in_window": "{amount} in total {window}{then}",
-  "card.line.up_to_each": "up to {amount} each",
   "card.more": {
     "one": "{count} more",
     "other": "{count} more"
