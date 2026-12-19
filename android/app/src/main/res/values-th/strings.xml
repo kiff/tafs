@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
+    <string name="approval_biometry_face_or_fingerprint">ใบหน้าหรือลายนิ้วมือของคุณ</string>
     <string name="approval_biometry_fingerprint">ลายนิ้วมือของคุณ</string>
     <string name="approval_biometry_screen_lock">การล็อกหน้าจอของคุณ</string>
     <string name="approval_biometry_timed_out">%1$s หมดเวลา ลองอีกครั้ง</string>
     <string name="approval_can_not_used_right_try">ตอนนี้ใช้ %1$s ไม่ได้ ลองอีกครั้งในอีกสักครู่</string>
     <string name="approval_cancelled">ยกเลิกแล้ว ไม่มีอะไรเปลี่ยนแปลง</string>
     <string name="approval_cancelled_nothing_approved_request_kept">ยกเลิกแล้ว จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
-    <string name="approval_cant_approve_none_enrolled">การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้</string>
+    <string name="approval_cant_approve_none_enrolled">การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้ หรือการปลดล็อกด้วยใบหน้าที่แอปใช้ได้</string>
     <string name="approval_cant_approve_temporarily_unavailable">ตอนนี้ใช้เซนเซอร์ลายนิ้วมือไม่ได้ ลองอีกครั้งในอีกสักครู่</string>
     <string name="approval_cant_approve_unsupported">โทรศัพท์เครื่องนี้อนุมัติไม่ได้ ให้อนุมัติจากอุปกรณ์อื่นที่รองรับ</string>
     <string name="approval_card_words_missing">ไม่มีถ้อยคำของ KIFF สำหรับ Card นี้ จึงอนุมัติไม่ได้ ยังไม่ได้อนุมัติอะไร</string>

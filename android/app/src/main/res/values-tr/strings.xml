@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>
+    <string name="approval_biometry_face_or_fingerprint">yüzünüz veya parmak iziniz</string>
     <string name="approval_biometry_fingerprint">parmak iziniz</string>
     <string name="approval_biometry_screen_lock">ekran kilidiniz</string>
     <string name="approval_biometry_timed_out">Zaman aşımı: %1$s. Tekrar deneyin.</string>
     <string name="approval_can_not_used_right_try">Şu anda kullanılamıyor: %1$s. Biraz sonra tekrar deneyin.</string>
     <string name="approval_cancelled">İptal edildi. Hiçbir şey değişmedi.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">İptal edildi, bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
-    <string name="approval_cant_approve_none_enrolled">Onaylamak için bu telefonda bir parmak izi gerekir.</string>
+    <string name="approval_cant_approve_none_enrolled">Onaylamak için bu telefonda bir parmak izi veya uygulamaların kullanabildiği yüz tanıma gerekir.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Parmak izi sensörü şu anda kullanılamıyor. Biraz sonra tekrar deneyin.</string>
     <string name="approval_cant_approve_unsupported">Bu telefon onay veremez. Desteklenen başka bir cihazdan onaylayın.</string>
     <string name="approval_card_words_missing">Bu Card için KIFF\'in sözleri eksik, bu yüzden onaylanamaz. Hiçbir şey onaylanmadı.</string>

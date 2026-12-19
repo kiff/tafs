@@ -99,13 +99,14 @@
     <string name="approval_ask_wait_left">Confirmați cu fața sau cu amprenta. Au rămas %1$s.</string>
     <string name="approval_asked_from_device">Solicitarea vine de la %1$s.</string>
     <string name="approval_biometry_face">deblocarea facială</string>
+    <string name="approval_biometry_face_or_fingerprint">fața sau amprenta dvs.</string>
     <string name="approval_biometry_fingerprint">amprenta dvs.</string>
     <string name="approval_biometry_screen_lock">blocarea ecranului</string>
     <string name="approval_biometry_timed_out">%1$s: timpul a expirat. Încercați din nou.</string>
     <string name="approval_can_not_used_right_try">%1$s nu poate fi folosit acum. Încercați din nou peste câteva momente.</string>
     <string name="approval_cancelled">Anulat. Nimic nu s-a schimbat.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Anulat, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
-    <string name="approval_cant_approve_none_enrolled">Aprobarea are nevoie de o amprentă pe acest telefon.</string>
+    <string name="approval_cant_approve_none_enrolled">Aprobarea are nevoie de o amprentă pe acest telefon sau de o deblocare facială pe care o pot folosi aplicațiile.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Senzorul de amprentă nu poate fi folosit acum. Încercați din nou peste câteva momente.</string>
     <string name="approval_cant_approve_unsupported">Acest telefon nu poate aproba. Aprobați de pe alt dispozitiv compatibil.</string>
     <string name="approval_card_words_missing">Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic.</string>

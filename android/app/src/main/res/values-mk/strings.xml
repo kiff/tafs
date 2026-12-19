@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
+    <string name="approval_biometry_face_or_fingerprint">твоето лице или отисок</string>
     <string name="approval_biometry_fingerprint">твојот отисок</string>
     <string name="approval_biometry_screen_lock">заклучувањето на твојот екран</string>
     <string name="approval_biometry_timed_out">%1$s истече. Обиди се повторно.</string>
     <string name="approval_can_not_used_right_try">%1$s не може да се користи во моментов. Обиди се повторно за малку.</string>
     <string name="approval_cancelled">Откажано. Ништо не се промени.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Откажано, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
-    <string name="approval_cant_approve_none_enrolled">Одобрувањето бара отисок на овој телефон.</string>
+    <string name="approval_cant_approve_none_enrolled">Одобрувањето бара отисок на овој телефон или отклучување со лице што апликациите можат да го користат.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Сензорот за отисоци сега не може да се користи. Обиди се повторно за малку.</string>
     <string name="approval_cant_approve_unsupported">Овој телефон не може да одобрува. Одобри од друг поддржан уред.</string>
     <string name="approval_card_words_missing">Зборовите на KIFF за оваа Card недостасуваат, па не може да се одобри. Ништо не е одобрено.</string>

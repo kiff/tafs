@@ -122,6 +122,7 @@ object Words {
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
       val face: String get() = Res.s(R.string.approval_biometry_face)
+      val faceOrFingerprint: String get() = Res.s(R.string.approval_biometry_face_or_fingerprint)
       val fingerprint: String get() = Res.s(R.string.approval_biometry_fingerprint)
       val screenLock: String get() = Res.s(R.string.approval_biometry_screen_lock)
     }

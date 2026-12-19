@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
     <string name="approval_biometry_face">der Entsperrung per Gesicht</string>
+    <string name="approval_biometry_face_or_fingerprint">deinem Gesicht oder Fingerabdruck</string>
     <string name="approval_biometry_fingerprint">deinem Fingerabdruck</string>
     <string name="approval_biometry_screen_lock">deiner Displaysperre</string>
     <string name="approval_biometry_timed_out">Zeitüberschreitung bei %1$s. Versuch es erneut.</string>
     <string name="approval_can_not_used_right_try">%1$s kann gerade nicht verwendet werden. Versuch es gleich noch einmal.</string>
     <string name="approval_cancelled">Abgebrochen. Nichts wurde geändert.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Abgebrochen, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.</string>
-    <string name="approval_cant_approve_none_enrolled">Zum Genehmigen braucht dieses Telefon einen Fingerabdruck.</string>
+    <string name="approval_cant_approve_none_enrolled">Zum Genehmigen braucht dieses Telefon einen Fingerabdruck oder eine Entsperrung per Gesicht, die Apps nutzen können.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Der Fingerabdrucksensor kann gerade nicht verwendet werden. Versuch es gleich noch einmal.</string>
     <string name="approval_cant_approve_unsupported">Dieses Telefon kann nicht genehmigen. Genehmige auf einem anderen unterstützten Gerät.</string>
     <string name="approval_card_words_missing">KIFFs Worte zu dieser Card fehlen, deshalb kann sie nicht genehmigt werden. Es wurde nichts genehmigt.</string>

@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
+    <string name="approval_biometry_face_or_fingerprint">your face or fingerprint</string>
     <string name="approval_biometry_fingerprint">your fingerprint</string>
     <string name="approval_biometry_screen_lock">your screen lock</string>
     <string name="approval_biometry_timed_out">%1$s timed out. Try again.</string>
     <string name="approval_can_not_used_right_try">%1$s can\'t be used right now. Try again in a moment.</string>
     <string name="approval_cancelled">Cancelled. Nothing changed.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Cancelled, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
-    <string name="approval_cant_approve_none_enrolled">Approving needs a fingerprint on this phone.</string>
+    <string name="approval_cant_approve_none_enrolled">Approving needs a fingerprint on this phone, or a face unlock that apps can use.</string>
     <string name="approval_cant_approve_temporarily_unavailable">The fingerprint sensor can\'t be used just now. Try again in a moment.</string>
     <string name="approval_cant_approve_unsupported">This phone can\'t approve. Approve from another supported device.</string>
     <string name="approval_card_words_missing">KIFF\'s words for this Card are missing, so it can\'t be approved. Nothing was approved.</string>

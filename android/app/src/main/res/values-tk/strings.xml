@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
+    <string name="approval_biometry_face_or_fingerprint">ýüzüňiz ýa-da barmak yzyňyz</string>
     <string name="approval_biometry_fingerprint">barmak yzyňyz</string>
     <string name="approval_biometry_screen_lock">ekran gulpyňyz</string>
     <string name="approval_biometry_timed_out">%1$s wagty gutardy. Täzeden synanyşyň.</string>
     <string name="approval_can_not_used_right_try">%1$s häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.</string>
     <string name="approval_cancelled">Ýatyryldy. Hiç zat üýtgemedi.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Ýatyryldy, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
-    <string name="approval_cant_approve_none_enrolled">Tassyklamak üçin bu telefonda barmak yzy gerek.</string>
+    <string name="approval_cant_approve_none_enrolled">Tassyklamak üçin bu telefonda barmak yzy ýa-da programmalaryň ulanyp bilýän ýüz bilen açmagy gerek.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Barmak yzy datçigi häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.</string>
     <string name="approval_cant_approve_unsupported">Bu telefon tassyklap bilmeýär. Goldanýan başga enjamdan tassyklaň.</string>
     <string name="approval_card_words_missing">Bu Card üçin KIFF-iň sözleri ýok, şonuň üçin ony tassyklap bolmaýar. Hiç zat tassyklanmady.</string>

@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>
+    <string name="approval_biometry_face_or_fingerprint">顔または指紋</string>
     <string name="approval_biometry_fingerprint">指紋</string>
     <string name="approval_biometry_screen_lock">画面ロック</string>
     <string name="approval_biometry_timed_out">%1$sがタイムアウトしました。もう一度お試しください。</string>
     <string name="approval_can_not_used_right_try">%1$sは現在使用できません。少し待ってからもう一度お試しください。</string>
     <string name="approval_cancelled">キャンセルしました。何も変更されていません。</string>
     <string name="approval_cancelled_nothing_approved_request_kept">キャンセルしたため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
-    <string name="approval_cant_approve_none_enrolled">承認するには、このスマートフォンに指紋を登録する必要があります。</string>
+    <string name="approval_cant_approve_none_enrolled">承認するには、このスマートフォンに指紋か、アプリで使える顔認証を登録する必要があります。</string>
     <string name="approval_cant_approve_temporarily_unavailable">指紋センサーは現在使用できません。少し待ってからもう一度お試しください。</string>
     <string name="approval_cant_approve_unsupported">このスマートフォンでは承認できません。対応している別のデバイスから承認してください。</string>
     <string name="approval_card_words_missing">このCardに関するKIFFの説明がないため、承認できません。何も承認されていません。</string>

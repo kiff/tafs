@@ -100,13 +100,14 @@
     <string name="approval_ask_wait_left">Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$s.</string>
     <string name="approval_asked_from_device">Žiada o to zariadenie %1$s.</string>
     <string name="approval_biometry_face">odomknutie tvárou</string>
+    <string name="approval_biometry_face_or_fingerprint">vaša tvár alebo odtlačok prsta</string>
     <string name="approval_biometry_fingerprint">váš odtlačok prsta</string>
     <string name="approval_biometry_screen_lock">vaša zámka obrazovky</string>
     <string name="approval_biometry_timed_out">Čas pre %1$s vypršal. Skúste to znova.</string>
     <string name="approval_can_not_used_right_try">%1$s teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cancelled">Zrušené. Nič sa nezmenilo.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Zrušené, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
-    <string name="approval_cant_approve_none_enrolled">Schválenie potrebuje v tomto telefóne odtlačok prsta.</string>
+    <string name="approval_cant_approve_none_enrolled">Schválenie potrebuje v tomto telefóne odtlačok prsta alebo odomknutie tvárou, ktoré môžu používať aplikácie.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Snímač odtlačkov teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cant_approve_unsupported">Tento telefón nemôže schvaľovať. Schváľte z iného podporovaného zariadenia.</string>
     <string name="approval_card_words_missing">Slová KIFF k tejto Card chýbajú, takže ju nemožno schváliť. Nič sa neschválilo.</string>

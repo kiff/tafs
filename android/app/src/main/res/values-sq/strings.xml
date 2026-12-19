@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
+    <string name="approval_biometry_face_or_fingerprint">fytyrën ose gjurmën tuaj të gishtit</string>
     <string name="approval_biometry_fingerprint">gjurmën tuaj të gishtit</string>
     <string name="approval_biometry_screen_lock">kyçjen tuaj të ekranit</string>
     <string name="approval_biometry_timed_out">Koha për: %1$s mbaroi. Provoni sërish.</string>
     <string name="approval_can_not_used_right_try">%1$s nuk mund të përdoret tani. Provoni sërish pas pak.</string>
     <string name="approval_cancelled">U anulua. Asgjë nuk ndryshoi.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">U anulua, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
-    <string name="approval_cant_approve_none_enrolled">Miratimi kërkon një gjurmë gishti në këtë telefon.</string>
+    <string name="approval_cant_approve_none_enrolled">Miratimi kërkon një gjurmë gishti në këtë telefon ose zhbllokim me fytyrë që aplikacionet mund ta përdorin.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sensori i gjurmës së gishtit nuk mund të përdoret tani. Provoni sërish pas pak.</string>
     <string name="approval_cant_approve_unsupported">Ky telefon nuk mund të miratojë. Miratoni nga një pajisje tjetër e mbështetur.</string>
     <string name="approval_card_words_missing">Mungojnë fjalët e KIFF për këtë Card, prandaj nuk mund të miratohet. Asgjë nuk u miratua.</string>

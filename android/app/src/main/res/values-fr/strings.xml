@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Confirmez avec votre visage ou votre empreinte digitale. %1$s restant.</string>
     <string name="approval_asked_from_device">Cette demande vient de l\'appareil %1$s.</string>
     <string name="approval_biometry_face">le déverrouillage par le visage</string>
+    <string name="approval_biometry_face_or_fingerprint">votre visage ou votre empreinte digitale</string>
     <string name="approval_biometry_fingerprint">votre empreinte digitale</string>
     <string name="approval_biometry_screen_lock">votre verrouillage d\'écran</string>
     <string name="approval_biometry_timed_out">%1$s : délai dépassé. Réessayez.</string>
     <string name="approval_can_not_used_right_try">%1$s ne peut pas être utilisé pour le moment. Réessayez dans un instant.</string>
     <string name="approval_cancelled">Annulé. Rien n\'a changé.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Annulé : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
-    <string name="approval_cant_approve_none_enrolled">Approuver nécessite une empreinte sur ce téléphone.</string>
+    <string name="approval_cant_approve_none_enrolled">Approuver nécessite une empreinte sur ce téléphone, ou un déverrouillage par le visage que les applis peuvent utiliser.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Le capteur d\'empreintes ne peut pas être utilisé pour le moment. Réessayez dans un instant.</string>
     <string name="approval_cant_approve_unsupported">Ce téléphone ne peut pas approuver. Approuvez depuis un autre appareil compatible.</string>
     <string name="approval_card_words_missing">Les textes de KIFF pour cette Card sont manquants, elle ne peut donc pas être approuvée. Rien n\'a été approuvé.</string>

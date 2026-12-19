@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন। %1$s বাকি।</string>
     <string name="approval_asked_from_device">এটি %1$s থেকে এসেছে।</string>
     <string name="approval_biometry_face">মুখ দিয়ে আনলক</string>
+    <string name="approval_biometry_face_or_fingerprint">আপনার মুখ বা আঙুলের ছাপ</string>
     <string name="approval_biometry_fingerprint">আপনার আঙুলের ছাপ</string>
     <string name="approval_biometry_screen_lock">আপনার স্ক্রিন লক</string>
     <string name="approval_biometry_timed_out">%1$s-এর সময় শেষ হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="approval_can_not_used_right_try">%1$s এখন ব্যবহার করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="approval_cancelled">বাতিল হয়েছে। কিছু বদলায়নি।</string>
     <string name="approval_cancelled_nothing_approved_request_kept">বাতিল হয়েছে, তাই কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
-    <string name="approval_cant_approve_none_enrolled">অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ লাগে।</string>
+    <string name="approval_cant_approve_none_enrolled">অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ, বা অ্যাপ ব্যবহার করতে পারে এমন মুখ দিয়ে আনলক লাগে।</string>
     <string name="approval_cant_approve_temporarily_unavailable">আঙুলের ছাপ সেন্সর এখন ব্যবহার করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="approval_cant_approve_unsupported">এই ফোন অনুমোদন করতে পারে না। অন্য কোনো সমর্থিত ডিভাইস থেকে অনুমোদন করুন।</string>
     <string name="approval_card_words_missing">এই Card-এর জন্য KIFF-এর কথা নেই, তাই এটি অনুমোদন করা যাবে না। কিছু অনুমোদিত হয়নি।</string>

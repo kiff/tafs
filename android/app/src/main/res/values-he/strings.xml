@@ -99,13 +99,14 @@
     <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
     <string name="approval_biometry_face">פתיחה בזיהוי פנים</string>
+    <string name="approval_biometry_face_or_fingerprint">הפנים או טביעת האצבע שלך</string>
     <string name="approval_biometry_fingerprint">טביעת האצבע שלך</string>
     <string name="approval_biometry_screen_lock">נעילת המסך שלך</string>
     <string name="approval_biometry_timed_out">הזמן של %1$s אזל. יש לנסות שוב.</string>
     <string name="approval_can_not_used_right_try">לא ניתן להשתמש ב-%1$s כרגע. יש לנסות שוב בעוד רגע.</string>
     <string name="approval_cancelled">בוטל. שום דבר לא השתנה.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">בוטל, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.</string>
-    <string name="approval_cant_approve_none_enrolled">האישור דורש טביעת אצבע בטלפון הזה.</string>
+    <string name="approval_cant_approve_none_enrolled">האישור דורש טביעת אצבע בטלפון הזה, או פתיחה בזיהוי פנים שאפליקציות יכולות להשתמש בה.</string>
     <string name="approval_cant_approve_temporarily_unavailable">חיישן טביעת האצבע לא זמין כרגע. יש לנסות שוב בעוד רגע.</string>
     <string name="approval_cant_approve_unsupported">הטלפון הזה לא יכול לאשר. יש לאשר מהתקן נתמך אחר.</string>
     <string name="approval_card_words_missing">המילים של KIFF ל-Card הזה חסרות, ולכן אי אפשר לאשר אותו. שום דבר לא אושר.</string>
