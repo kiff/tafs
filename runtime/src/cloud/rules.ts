@@ -199,7 +199,8 @@ export interface PayLineOff { text: string; tool: string; kept?: "instructions" 
  * A clock time as a rules notice writes when a taf runs: hours 0-23, then a colon (or the full-width one), minutes and
  * seconds if given, or an "h" and minutes ("7h30", as French writes it: no currency writes an h); not inside a longer
  * number (punctuation after it, "at 07:00: …", is no digit). A shape, never words, so it reads alike in every language.
- * A dotted time ("7.30") is money's own shape, so it stays a figure: Coach writes times as HH:MM (draft-the-card).
+ * A dotted time ("7.30") is money's own shape, so it stays a figure: Coach writes every time of day as HH:MM, 24-hour,
+ * in every language (draft-the-card@121, pinned in coach-skills.test.ts).
  */
 const CLOCK_TIME = /(?<!\d|\d[.,:：])(?:[01]?\d|2[0-3])(?:[:：][0-5]\d(?:[:：][0-5]\d)?|h[0-5]\d)(?!\d|[.,:：]\d)/g;
 
