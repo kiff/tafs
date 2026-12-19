@@ -4816,6 +4816,21 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(off.s.checks).toEqual([]);
   });
 
+  // 19 Dec, the fresh French chat: "Cette Card déciderait au-delà de la limite de « Find new emails in the inbox »…" named
+  // the tool by its catalog title in English, while the rules the owner had just read called it by the rule's own words.
+  // The owner's note names the rule as they read it (its `title`); Coach's answer still names the tool.
+  it("names the rule in the owner's note by the title they agreed, never the catalog's", async () => {
+    const off = await setUp("owner");
+    off.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Rembourse un paiement" }, { tool: "list_charges", over: "refuse" }]);
+    const r = await off.tap();
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("Rembourse un paiement") });
+    expect(String(r.answer)).toContain(`say "Refund a charge" refuses past its limit`);
+    // A title that draws nothing is no title: the tool's own name, as before.
+    const blank = await setUp("owner");
+    blank.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "\u200b " }, { tool: "list_charges", over: "refuse" }]);
+    expect(await blank.tap()).toMatchObject({ note: WORDS.rulesOnExceed("Refund a charge") });
+  });
+
   // 30 Nov, a test purchase: the owner agreed "each purchase asks me first, at most €5 a purchase, €15 a day, 3 purchases a
   // day" for a browser taf's checkout pay. The approval decision holds the drafted purchase rule to exactly those figures
   // (payRulesOff): a pay is out of every older money check, so this is the one check between an agreed €5 and a wider one

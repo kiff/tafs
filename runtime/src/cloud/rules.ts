@@ -617,11 +617,12 @@ function kiffsGuardOnly(raw: unknown, name: string): boolean {
   return totals.length > 0 && totals.every((a) => isKiffsGuard(a));
 }
 
+/** `rule`: the agreed rule's own tool, by which the owner's words name it (ruleTitle); `tool`: the tool as the connection titles it. */
 export type RulesMismatch =
-  | { kind: "on_exceed"; tool: string; over: "ask" | "refuse"; onExceed: "owner" | "refuse" }
-  | { kind: "mixed"; tool: string }
+  | { kind: "on_exceed"; tool: string; rule: string; over: "ask" | "refuse"; onExceed: "owner" | "refuse" }
+  | { kind: "mixed"; tool: string; rule: string }
   | { kind: "missing"; tool: string }
-  | { kind: "figure"; tool: string; quantity: string; window: string; per?: string; agreed: number; drafted?: number };
+  | { kind: "figure"; tool: string; rule: string; quantity: string; window: string; per?: string; agreed: number; drafted?: number };
 
 /**
  * The first tool the draft's Cards cover against the agreed rules: a Card whose `on_exceed` isn't its rule's (ask is
@@ -669,10 +670,10 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
           .map((f) => ({ f, l: rule.limits?.find((l) => sameFigure(l, f) && l.limit === f.limit) ?? rule.limits?.find((l) => sameFigure(l, f)) }))
           .filter((x): x is { f: Figure; l: AgreedLimit } => x.l !== undefined && !refusedToo(x.l, x.f))
           .map(({ l }) => l.over ?? rule.over));
-        if (carried.size > 1) return { kind: "mixed", tool: shown };
+        if (carried.size > 1) return { kind: "mixed", tool: shown, rule: rule.tool };
         const over = carried.size === 1 ? [...carried][0]! : rule.over;
         const onExceed = (raw as { on_exceed?: unknown }).on_exceed === "refuse" ? "refuse" : "owner";
-        if (onExceed !== (over === "ask" ? "owner" : "refuse")) return { kind: "on_exceed", tool: shown, over, onExceed };
+        if (onExceed !== (over === "ask" ? "owner" : "refuse")) return { kind: "on_exceed", tool: shown, rule: rule.tool, over, onExceed };
       }
       for (const l of rule.limits ?? []) {
         const drafted = figuresOn(covering, name).filter((f) => sameFigure(l, f)).map((f) => f.limit);
@@ -681,8 +682,8 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
         const agreed = (rule.limits ?? []).filter((x) => sameFigure(x, { quantity: l.quantity, window: l.window, per: fold(l.per) })).map((x) => x.limit);
         const other = drafted.find((d) => !agreed.includes(d));
         const per = l.per ? { per: l.per } : {};
-        if (!drafted.length || (other === undefined && !drafted.includes(l.limit))) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
-        if (other !== undefined) return { kind: "figure", tool: shown, quantity: l.quantity, window: l.window, ...per, agreed: l.limit, drafted: other };
+        if (!drafted.length || (other === undefined && !drafted.includes(l.limit))) return { kind: "figure", tool: shown, rule: rule.tool, quantity: l.quantity, window: l.window, ...per, agreed: l.limit };
+        if (other !== undefined) return { kind: "figure", tool: shown, rule: rule.tool, quantity: l.quantity, window: l.window, ...per, agreed: l.limit, drafted: other };
       }
     }
   }
@@ -1762,6 +1763,17 @@ export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): s
  * refund"), and a title two rules share would make a line read as either's, so it's none. Read alike where the notice is
  * served and where Approve checks it.
  */
+/**
+ * The title an agreed notice gives a rule, as the owner read it ("Cherche les nouveaux e-mails…"), or none: what a refusal's
+ * words name it by, so the owner recognizes the rule they agreed, never a catalog title in another language.
+ */
+export function ruleTitle(notice: Record<string, unknown> | undefined, tool: string): string | undefined {
+  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
+  const given = (Array.isArray(notice?.rules) ? notice.rules : []) as Array<{ tool?: unknown; title?: unknown }>;
+  const title = given.find((r) => fold(r?.tool) === fold(tool))?.title;
+  return typeof title === "string" && showsWords(title) && title.trim().length <= 120 ? title.trim() : undefined;
+}
+
 function ruleTitled(notice: Record<string, unknown>, titles?: ReadonlyMap<string, string>): ReadonlyMap<string, string> | undefined {
   const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; title?: unknown }>;
   const titleOf = (r: { title?: unknown }) => (typeof r.title === "string" ? r.title.trim() : "");
