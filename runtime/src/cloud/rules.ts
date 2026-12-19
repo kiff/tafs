@@ -150,7 +150,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
+  | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[] }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -516,9 +516,9 @@ function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
  * one agreed, read from the notice as shown, with nothing agreed after it to replace it.
  */
 export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean } = {}): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] }>();
+  const notices = new Map<string, { body: Record<string, unknown>; rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; said: string[] } | undefined;
+  let agreed: { notice: string; body: Record<string, unknown>; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; said: string[] } | undefined;
   // The ways questions shown, by run and card id (the latest), and the ways the owner last ticked on one.
   const waysQuestions = new Map<string, string | undefined>();
   let ticked: Way[] | undefined;
@@ -531,7 +531,7 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
+        notices.set(id, { body, rules, at, text: typeof body.text === "string" ? body.text : "", words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -551,18 +551,18 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, body: notice.body, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
   });
   if (!newest) return { state: "none" };
   if (opts.approveAgrees) {
     const n = notices.get(newest.id);
     if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
-      agreed = { notice: newest.id, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+      agreed = { notice: newest.id, body: n.body, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
     }
   }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
@@ -1615,7 +1615,10 @@ export type Gate = { gate: "gate_ask_each" | "gate_never" | "gate_within" | "gat
  * words left out an ask its data held). From the rule as parsed, never from any words: asks each call (asksEachTime), refused
  * outright (no figure, over refuse), or goes ahead within its figures, then waits for the owner or is refused past each one.
  */
-export function gatesOf(rule: AgreedRule): Gate[] {
+export function gatesOf(rule: AgreedRule, kiffAsks = false): Gate[] {
+  // A call KIFF asks for every time, whatever its rule (`kiffAsks`: a read KIFF classes money, or a browser's fill and
+  // click, from KIFF's own class, never the tool's name; approval.ts moneyLookupsOff, browseOpensOff).
+  if (kiffAsks) return [{ gate: "gate_ask_each" }];
   // Only KIFF's own count, which the parser dropped (tafs#3811): the call goes ahead, and the owner set no figure to name.
   if (kiffsCountOnly.has(rule)) return [{ gate: "gate_goes_ahead" }];
   if (asksEachTime(rule)) return [{ gate: "gate_ask_each" }];
@@ -1655,20 +1658,22 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks: ReadonlySet<string> = new Set()): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
+  const givenText = notice.text;
   const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
   const lines = (Array.isArray(notice.lines) ? notice.lines : []) as Array<{ text?: unknown; tools?: unknown }>;
   const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; currency?: unknown }>;
-  const named = (tool: string) => titles?.get(tool) ?? (tool.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()));
+  const named = (tool: string) => toolNamed(tool, titles);
   // Each rule's gate words, grouped by the line they follow (the rule's line in the text, else none: its own line at the end).
   const byLine = new Map<string, string[]>();
   const alone: string[] = [];
   for (const r of rules) {
-    const cur = given.find((g) => fold(g.tool) === fold(r.tool))?.currency;
-    // Each sentence once: two figures that can't be named (no currency) would otherwise read alike twice.
-    const said = [...new Set(gatesOf(r).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)))].join(" ");
+    // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
+    // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
+    if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
+    const said = gateLine(r, given, words, money, kiffAsks);
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";
     // Every gate names its tool, so where it lands can never make it read as another tool's (a line Coach mapped to the
@@ -1687,6 +1692,44 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   }
   for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
   return text === notice.text ? notice : { ...notice, text };
+}
+
+/** A tool as a gate line names it: its title (KIFF's, `titles`), else its own name in words ("read_charge" → "Read charge"). */
+export function toolNamed(tool: string, titles?: ReadonlyMap<string, string>): string {
+  return titles?.get(tool) ?? tool.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
+/** Every name a gate line may give a tool: its title and its own name in words (toolNamed with and without the titles). */
+function toolNames(tool: string, titles?: ReadonlyMap<string, string>): string[] {
+  return [...new Set([toolNamed(tool, titles), toolNamed(tool)])];
+}
+
+/** A rule's gate sentences, each said once (two figures that can't be named, with no currency, would read alike twice). */
+function gateLine(r: AgreedRule, given: ReadonlyArray<{ tool?: unknown; currency?: unknown }>, words: GateWords, money: (minor: number, unit: string | undefined) => string, kiffAsks: ReadonlySet<string>): string {
+  const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
+  const cur = given.find((g) => fold(g.tool) === fold(r.tool))?.currency;
+  return [...new Set(gatesOf(r, kiffAsks.has(fold(r.tool))).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)))].join(" ");
+}
+
+/**
+ * The gate lines a rules notice's text must hold and doesn't, exactly as tafs cloud words them (`Name: gate.`), each from
+ * its rule's data and KIFF's class alone (gatesOf), in the words given (the notice's language). A line counts as said only
+ * when the text holds it word for word, under any name the tool goes by: never by what Coach's words mean. Approve refuses
+ * a draft whose agreed notice lacks any (approval.ts rules_gates_unsaid), so no Card is signed on rules whose words left a
+ * gate out (Setup Eval runs 22 and 23). None with no rules or no text.
+ */
+export function gatesUnsaid(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks: ReadonlySet<string> = new Set(), parsed?: readonly AgreedRule[]): string[] {
+  // The rules as Approve reads them (`parsed`: readsCountDropped's, where a read's only figure was KIFF's own count goes ahead).
+  const rules = parsed ?? rulesOf(notice);
+  if (!rules?.length || typeof notice.text !== "string") return [];
+  const given = (Array.isArray(notice.rules) ? notice.rules : []) as Array<{ tool?: unknown; currency?: unknown }>;
+  const text = notice.text;
+  const missing: string[] = [];
+  for (const r of rules) {
+    const said = gateLine(r, given, words, money, kiffAsks);
+    if (!toolNames(r.tool, titles).some((n) => text.includes(`${n}: ${said}`))) missing.push(`${toolNamed(r.tool, titles)}: ${said}`);
+  }
+  return missing;
 }
 
 /**

@@ -14,7 +14,7 @@ import { TAF_SKILLS } from "../src/taf-skills.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
 import { ITEM_CARD_BODIES } from "../src/cloud/items-mcp.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { fakeAgents, ungated, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413): the phone says
@@ -4466,10 +4466,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
         .map((l) => (l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : `${l.limit} refunds`));
       return `Every refund asks you first${figures.length ? `; its limits: ${[...new Set(figures)].join(", ")}` : ""}.`;
     };
-    const rules = (id: string, list: unknown, agree = true, text = saying(list), lines?: unknown[], asked?: string[] | null) => {
+    // `gated` false shows the notice as it is, without the gate lines Coach's skill adds (fakes.ts show): a test of words left out.
+    const rules = (id: string, list: unknown, agree = true, text = saying(list), lines?: unknown[], asked?: string[] | null, gated = true) => {
       const ways = asked === undefined ? (list as Array<{ ways?: string[] }>).find((r) => r.ways)?.ways : asked ?? undefined;
       if (ways) waysTicked(w, ways);
-      w.agents.show(w.stored, { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) });
+      const notice = { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) };
+      w.agents.show(w.stored, gated ? notice : ungated(notice));
       w.agents.show(w.stored, { type: "confirm", id: `ok-${id}`, text: "Agree?", agrees: id, options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       if (!agree) return;
       const list2 = w.agents.events.get(w.stored.session)!;
@@ -4916,10 +4918,59 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const unsaid = await setUp("owner", payTools);
     unsaid.s.drafts.drf_1!.cards = fixed.s.drafts.drf_1!.cards;
     unsaid.rules("rules-1", [{ tool: "browse_pay", over: "ask", limits: [...money, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways: ["shop_system", "card_on_page"] }], true,
-      "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total.", [money1]);
+      "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total.", [money1], undefined, false);
     const r = await unsaid.tap();
     expect(String(r.answer)).toContain(`doesn't say every limit its rules give, so the owner never read them: browse_pay count calendar_day 3`);
     expect(unsaid.s.checks).toEqual([]);
+  });
+
+  // Setup Eval runs 22 and 23 (design (A)): the notice the owner agreed said "Reads a charge to check it before refunding" while
+  // its data held the read asking each call. Approve now refuses a draft whose agreed notice's stored text lacks a gate its
+  // rules need, word for word as tafs cloud words it (rules_gates_unsaid), so no Card is signed on rules whose words left one
+  // out, whatever showed the notice; Coach hears the exact lines to show, in the notice's language.
+  it("refuses a draft whose agreed notice leaves a rule's gate unsaid, quoting the exact line; takes it once said", async () => {
+    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    const lookup = { id: "c3", subject: "refunds-x", on_exceed: "owner", aggregates: [], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }] };
+    // Like the other rules codes, the chat's precheck tells Coach before the owner's approval card is drawn.
+    expect(REDRAFT_CODES.has("rules_gates_unsaid")).toBe(true);
+    for (const lang of ["en", "fr"] as const) {
+      const line = lang === "en" ? "Read charge: Asks you before each use." : "Read charge: Vous demande avant chaque utilisation.";
+      // Run 23's shape, shown without its gates: refused before anything is signed, the line quoted for Coach.
+      const off = await setUp("refuse", theTools);
+      off.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }], true, undefined, undefined, undefined, false);
+      const shown = off.w.agents.events.get(off.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
+      shown.lang = lang;
+      off.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
+      expect(String(r.answer)).toContain(`"${line}"`);
+      expect(String(r.answer)).toContain("Change no rule");
+      expect(off.s.checks).toEqual([]);
+      // Coach hears it before the owner sees a card: the check route answers the code.
+      const checked = (await off.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: off.w.agents.events.get(off.w.stored.session) ?? [] })).body;
+      expect(checked).toMatchObject({ outcome: "answered", code: "rules_gates_unsaid", redraft: true });
+      // The same notice with the gate lines Coach's skill writes (fakes.ts show), in its language: signed.
+      const ok = await setUp("refuse", theTools);
+      ok.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }].map((r) => r), true);
+      const okShown = ok.w.agents.events.get(ok.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
+      if (lang === "fr") {
+        // Shown in French, with the French lines: the check reads the notice's own language.
+        const fr = await setUp("refuse", theTools);
+        fr.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }], true, undefined, undefined, undefined, false);
+        const frShown = fr.w.agents.events.get(fr.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
+        frShown.lang = "fr";
+        const missing = String((await (async () => { fr.s.drafts.drf_1!.cards = [...cards("refuse"), lookup]; return fr.tap(); })()).answer).match(/"([^"]+: [^"]+)"/g)!.map((q) => q.slice(1, -1));
+        const fr2 = await setUp("refuse", theTools);
+        fr2.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }], true, `${String(frShown.text)}\n${missing.join("\n")}`, undefined, undefined, false);
+        (fr2.w.agents.events.get(fr2.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>).lang = "fr";
+        fr2.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
+        expect(await fr2.tap()).toMatchObject({ outcome: "sign" });
+        continue;
+      }
+      expect(String(okShown.text)).toContain(line);
+      ok.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
+      expect(await ok.tap()).toMatchObject({ outcome: "sign" });
+    }
   });
 
   // A Setup Eval, 18 Dec, "signs what was agreed": the owner agreed the charge read asks them each time ("Asks you each
@@ -5765,7 +5816,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       off.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
         { id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "create_invoice_k3" }], aggregates: [KIFFS] },
         { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_orders_k3" }, { action: "get_order_k3" }], aggregates: [{ ...KIFFS, origin: "guard" }] }] };
-      off.rules("rules-1", [{ tool: "create_invoice", over: "refuse", limits: [{ ...KIFFS, over: "refuse" }] }, RUN2[1], RUN2[2]], true, "Reading orders is open.");
+      off.rules("rules-1", [{ tool: "create_invoice", over: "refuse", limits: [{ ...KIFFS, over: "refuse" }] }, RUN2[1], RUN2[2]], true, "Reading orders is open.", undefined, undefined, false);
       const r = await off.tap();
       expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
       expect(String(r.answer)).toContain(": create_invoice count calendar_day 10000. ");
@@ -5808,7 +5859,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       it(`${lang}: neither figure said is refused; both said is signed`, async () => {
         const off = await setUp("refuse", INVOICE_TOOLS);
         setInvoices(off.s);
-        off.rules("rules-1", INVOICES, true, says.neither);
+        off.rules("rules-1", INVOICES, true, says.neither, undefined, undefined, false);
         const r = await off.tap();
         expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
         expect(String(r.answer)).toContain(": create_invoice count calendar_day 10; create_invoice count lifetime 1 per order_id. ");

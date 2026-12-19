@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { withLine } from "../src/cloud/handler.js";
 import { money } from "../src/cloud/allow.js";
-import { gatesOf, rulesOf, withGateWords } from "../src/cloud/rules.js";
+import { gatesOf, gatesUnsaid, readsCountDropped, rulesOf, withGateWords } from "../src/cloud/rules.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 
 // Design (A), Setup Eval runs 22 and 23: the notice the owner agreed to said "Reads a charge to check it before refunding"
@@ -116,6 +116,46 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect(fr.text).toContain("Reads a charge to check it before refunding. Read charge: Vous demande avant chaque utilisation.");
     const shown = withLine(run23, "en") as { text: string };
     expect(shown.text).toContain("Reads a charge to check it before refunding. Read charge: Asks you before each use.");
+  });
+
+  it("lists the exact gate lines a stored notice lacks, for Approve (gatesUnsaid): run 23's read, run 22's KIFF count, a count of 0 asked", () => {
+    // Run 23: the read given an ask, said nowhere.
+    expect(gatesUnsaid(run23, en, eur)).toEqual([
+      "Create refund: Within these limits, it goes ahead without asking you. Past €5 each, it waits for you. Past €50 a day, it's refused.",
+      "Read charge: Asks you before each use.",
+    ]);
+    // Once said (as tafs cloud says them), nothing is missing, under the tool's title or its own name.
+    expect(gatesUnsaid(withGateWords(run23, en, eur), en, eur)).toEqual([]);
+    expect(gatesUnsaid(withGateWords(run23, en, eur), en, eur, new Map([["read_charge", "Read one charge"]]))).toEqual([]);
+    // Words that mean the same aren't the line: only tafs cloud's own words count.
+    expect(gatesUnsaid({ ...run23, text: `${run23.text} Read charge: it asks you every time.` }, en, eur)).toContain("Read charge: Asks you before each use.");
+    // Run 22: a read whose only figure is KIFF's own count goes ahead, as Approve reads the rules (readsCountDropped).
+    const KIFFS = { quantity: "count", window: "calendar_day", limit: 10000, over: "refuse" as const };
+    const run22 = { type: "notice", text: "Reading charges is open.", rules: [{ tool: "list_charges", over: "refuse", limits: [KIFFS] }] };
+    const reads = { id: "grt_k3zz0001", request: { tools: [{ tool: "list_charges", name: "list_charges_k3zz", read_only: true }] } };
+    const parsed = readsCountDropped(rulesOf(run22)!, [reads as never]);
+    expect(gatesUnsaid(run22, en, eur, undefined, new Set(), parsed)).toEqual(["List charges: Goes ahead without asking you."]);
+    // A count of 0 asked with a refused €50: asks first, then the refused figure.
+    const zero = { type: "notice", text: "Refunds.", rules: [{ tool: "create_refund", over: "ask", currency: "EUR", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, day(5000, "refuse")] }] };
+    expect(gatesUnsaid(zero, en, eur)).toEqual(["Create refund: Asks you before each use. Past €50 a day, it's refused."]);
+    // In French, the French line.
+    expect(gatesUnsaid({ type: "notice", text: "Règles.", rules: [{ tool: "read_charge", over: "ask" }] }, wordsIn("fr"), (m, u) => money(m, u, "fr")))
+      .toEqual(["Read charge: Vous demande avant chaque utilisation."]);
+  });
+
+  it("says a read KIFF asks for on every call asks before each use, whatever its rule: from KIFF's class, never the name (6)", () => {
+    const notice = { type: "notice", text: "Looks up charges.", rules: [{ tool: "list_charges", over: "refuse" }] };
+    expect(gatesUnsaid(notice, en, eur)).toEqual(["List charges: Goes ahead without asking you."]);
+    expect(gatesUnsaid(notice, en, eur, undefined, new Set(["list_charges"]))).toEqual(["List charges: Asks you before each use."]);
+    expect(withGateWords(notice, en, eur, undefined, new Set(["list_charges"])).text).toBe("Looks up charges.\nList charges: Asks you before each use.");
+  });
+
+  it("serves a notice that already says its gates unchanged: under another title, and in another app language", () => {
+    const stored = withGateWords(run23, en, eur);
+    expect(withGateWords(stored, en, eur, new Map([["read_charge", "Read one charge"]]))).toBe(stored);
+    expect((withLine({ ...stored, lang: "en" }, "fr") as { text: string }).text).toBe(stored.text);
+    // A notice in French is served its French gates, whatever the reader's app language.
+    expect((withLine({ ...run23, lang: "fr" }, "en") as { text: string }).text).toContain("Read charge: Vous demande avant chaque utilisation.");
   });
 
   it("has every gate's words in every full language", () => {

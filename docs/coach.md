@@ -601,11 +601,21 @@ things (`runtime/src/cloud/approval.ts`):
   the owner's figures and as the Card will have them, and its confirm `agrees` with its id, with
   options Agree (value `agree`) and Change something. kiff/agents' component schema takes the
   fields; before that skill, nothing carried them, and every draft was approved as before.
-  **Each rule's gate, said by tafs cloud (design (A); Setup Eval runs 22 and 23).** Whatever Coach's text says, tafs cloud
-  serves each rule's gate from its data (`rules.ts` `gatesOf`, `withGateWords`, in `withLine`, so `/conversation`, the stream and
-  every app read the same): asks before each use, goes ahead within its figures, waits for the owner or is refused past them,
-  never allowed. Right after the rule's line where the notice has one; otherwise on its own line at the end, named by the tool.
-  Never doubled, never read from Coach's words (the `gate_*` words, every full language).
+  **Each rule's gate, in the words the owner agrees to (design (A); Setup Eval runs 22 and 23).** Each rule's gate comes
+  from its data and KIFF's class alone (`rules.ts` `gatesOf`), never from Coach's words:
+  - asks before each use (a count of 0 asked; a read KIFF classes money; a browser's fill and click);
+  - goes ahead (no figure, or only KIFF's own count);
+  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window;
+  - never allowed (a count of 0 refused).
+
+  Each gate is a line `Tool: gate.` (`gate_*` words), named by the tool, so where it sits can't make it read as another
+  tool's. **Approve refuses a draft whose agreed notice's stored text lacks any of these lines word for word**
+  (`approval.ts` `rules_gates_unsaid`, a redraft code, so the chat's precheck tells Coach before the approval card is drawn).
+  The answer quotes the exact lines, in the notice's own language (its `lang`, else the approving request's); Coach shows
+  the rules again with them, and the owner agrees again. So the stored event, the agreement, what the apps draw and what's
+  graded hold one text, and no Card is signed on rules whose words left a gate out. Serving (`withGateWords` in `withLine`)
+  adds a missing gate line only to a notice stored without it, in the notice's language. A tool whose gate is already said
+  under its title or its own name is never said twice.
 
   **What the owner reads on a rules notice, today.** The apps draw the notice's `text`, and that text is Coach's: Setup's
   definition carries no kept words, so kiff/agents' show offers the notice no `lines` and Coach writes the text itself

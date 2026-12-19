@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { type CoachCall, Rich } from "../src/cloud/coach.js";
 import { askApp, CONTINUE_SAID, currentDrive, DRIVE, driveArgs, DriveError, drivePaused, driveRecaps, DriveRefusal, driveSteps, driveStream, endDrive, END_SAID, END_WHY, END_WORDS, PAUSED_SAID, pauseDrive, putResult, resultOf, resumeDrive, startDrive } from "../src/cloud/drive.js";
 import { coachTool, type Deps, handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { ungated, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
  * Coach drives the app (kiff/tafs#544, docs/drive.md): the person approves one request with
@@ -381,7 +381,8 @@ describe("a drive, from the phone", () => {
     w.agents.show(stored, { type: "sign_in", id: "s1", grant: "gr_1", text: "Sign in at Stripe", answer: "signed in" });
     w.agents.show(stored, { type: "notice", id: "n1", text: "Refund a charge: never\nSend a reply: asks you first", rules: [{ tool: "refund_charge", over: "refuse" }, { tool: "send_reply", over: "ask" }] });
     w.agents.ask(stored, { type: "confirm", id: "c1", agrees: "n1", text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] });
-    w.agents.show(stored, { type: "notice", id: "n1", text: "Here are the rules", rules: [{ tool: "refund_charge", over: "ask" }, { tool: "send_reply", over: "ask" }] });
+    // Shown blank, as it is: without the gate lines Coach's skill adds (fakes.ts show), which would be rows of their own.
+    w.agents.show(stored, ungated({ type: "notice", id: "n1", text: "Here are the rules", rules: [{ tool: "refund_charge", over: "ask" }, { tool: "send_reply", over: "ask" }] }));
     const read = (await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id?: string; agreeable?: unknown } }>;
     expect(read.find((c) => c.component.id === "c1")?.component.agreeable).toBe(false);
     expect(await w.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: w.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });

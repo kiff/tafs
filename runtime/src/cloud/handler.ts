@@ -4882,7 +4882,11 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // sent too (withoutMoneyLines); its text keeps them. Each rule's gate is said in the text from its data (withGateWords).
   if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
     const { limit_lines: _given, ...given } = c as Record<string, unknown>;
-    return withoutMoneyLines(withGateWords(given, wordsIn(lang), (m, u) => money(m, u, lang), titles));
+    // The gates in the notice's own language (its `lang`, the owner's), as Approve checks them (approval.ts gatesUnsaidOf), so
+    // what's served is what's stored: never a second gate in the reader's app language.
+    const own = typeof given.lang === "string" ? given.lang.trim().toLowerCase() : "";
+    const gl: Lang = (LANGUAGES as readonly string[]).includes(own) ? (own as Lang) : lang;
+    return withoutMoneyLines(withGateWords(given, wordsIn(gl), (m, u) => money(m, u, gl), titles));
   }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
