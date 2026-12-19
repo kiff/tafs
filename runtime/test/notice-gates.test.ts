@@ -34,6 +34,16 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect(g({ tool: "create_refund", over: "ask", limits: [each(500, "ask"), day(5000, "refuse")] })).toEqual(["gate_within", "gate_waits_past@call", "gate_refused_past@calendar_day"]);
   });
 
+  it("says a count of 0 that asks as asking before each use, then only the figures past which it's refused", () => {
+    const zero = { quantity: "count", window: "calendar_day", limit: 0, over: "ask" as const };
+    const g = (r: unknown) => gatesOf(rulesOf({ type: "notice", rules: [r] })![0]).map((x) => ("limit" in x ? `${x.gate}@${x.limit.window}` : x.gate));
+    expect(g({ tool: "create_refund", over: "ask", limits: [zero, day(5000, "refuse")] })).toEqual(["gate_ask_each", "gate_refused_past@calendar_day"]);
+    expect(g({ tool: "create_refund", over: "refuse", limits: [zero, each(500, "ask"), day(5000)] })).toEqual(["gate_ask_each", "gate_refused_past@calendar_day"]);
+    const out = withGateWords({ type: "notice", text: "Refunds.", rules: [{ tool: "create_refund", over: "ask", currency: "EUR", limits: [zero, day(5000, "refuse")] }] }, en, eur);
+    expect(out.text).toBe("Refunds.\nCreate refund: Asks you before each use. Past €50 a day, it's refused.");
+    expect(out.text).not.toMatch(/Past 0/);
+  });
+
   it("adds run 23's missing ask after the read's own line, and every other rule's gate after its line", () => {
     const out = withGateWords(run23, en, eur);
     expect(out.text).toBe(

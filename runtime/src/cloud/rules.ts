@@ -1620,6 +1620,11 @@ export function gatesOf(rule: AgreedRule): Gate[] {
   if (kiffsCountOnly.has(rule)) return [{ gate: "gate_goes_ahead" }];
   if (asksEachTime(rule)) return [{ gate: "gate_ask_each" }];
   const limits = rule.limits ?? [];
+  // A count of 0 that asks ("0 a day, asked") asks before every call, whatever else the rule holds: it's said first, and only a
+  // figure past which it's refused follows ("Past €50 a day, it's refused"). Never "Past 0 a day, it waits for you".
+  if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask")) {
+    return [{ gate: "gate_ask_each" }, ...limits.filter((l) => (l.over ?? rule.over) === "refuse").map((limit): Gate => ({ gate: "gate_refused_past", limit }))];
+  }
   if (!limits.length) return [{ gate: rule.over === "refuse" ? "gate_never" : "gate_within" }];
   return [{ gate: "gate_within" }, ...limits.map((limit): Gate => ({ gate: (limit.over ?? rule.over) === "ask" ? "gate_waits_past" : "gate_refused_past", limit }))];
 }
