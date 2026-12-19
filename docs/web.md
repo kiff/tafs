@@ -188,8 +188,8 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   ana@example.com" from KIFF's grants, groups and people, never naming the person signed in ("Sharing…" until read). A
   change of who uses a taf is an approval KIFF takes from a key this browser hasn't: Share says
   `approval.device_can_not_approve_approve` and sends nothing.
-- **Tabs** (`taf.section.*`, a tab list Left/Right/Home/End move through): Chat and Card. Activity and Setup join them
-  in the iPad's order as they land.
+- **Tabs** (`taf.section.*`, a tab list Left/Right/Home/End move through): Chat, Activity and Card. Setup joins them in
+  the iPad's order when it lands.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
   and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
 - **The wallet:** the Cards as tafs cloud sends them with the list (`card.cards`), the chosen one in front, each behind
@@ -198,6 +198,34 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   what was used; its first limit for each call (`card.rule.up_to_each` or `card.rule.at_most_each`, or
   `card.no_actions_short`); how many tools past one; "Issued by" You for whoever manages the taf, else the account's
   name; and Ended, Until with its day, or No end date. A Card that isn't active is faded.
+- **Activity** (`web/src/activity.js`; tafs-macos `docs/taf.md`, "Activity and Setup" and "Runs"), read each time the tab
+  opens, with the Cards beside it as on Chat. Every line is tafs cloud's, drawn as text:
+  - What waits on the Card for want of a unit (`card_unit_exceptions`): its title, words and history.
+  - **Its work** (`GET /v1/tafs/{id}/work`), shown once read, or with a health Home read:
+    - its line, left out when it's the health's first reason, so it's said once;
+    - its health (the work's own, else Home's), each line amber when at risk and red when failing; its fixes come with
+      Coach mode and Plan & usage;
+    - its oldest waiting case, amber once `late`;
+    - for whoever manages it, **Answer within**: the promise, or Not set, from 1, 2, 4, 8, 24, 48 or 168 hours, sent as
+      `PUT …/promise` (`{"hours": n}` or `{"hours": null}`), then the work read again;
+    - its requests and skipped firings, newest first: a request's line (amber when it needs the person, red when it
+      failed), what it used, and where its result went, with **Send again** for whoever manages it
+      (`POST …/requests/{run}/deliveries/{place}/send`, the door's reply or the place's own key);
+    - what went wrong (the read, the promise, Send again), one red line with why.
+  - **Runs:** a taf that works from its chat says so. Any other says Paused (tafs cloud's `status`, never Home's state),
+    else tafs cloud's next-run words, else "Next run at 14:05", else On its schedule. Then **Run now**
+    (`POST …/run`, unsigned: it acts within the Card). One click sends one request, and the page keeps it by taf for the
+    whole app. A run it didn't start shows tafs cloud's words, a refusal for want of credits its words, any other "The
+    run didn't start" and why. A run it started reads the runs it kept again.
+  - **The runs it kept** (`GET …/work/runs?limit=3`): tafs cloud's heading, each run's line, what it used and where its
+    result went, with the firings that started no run in their place by time. A read that fails says why, with Try again.
+  - **Its calls** (`GET …/activity?filter=`): tafs cloud's filters as pills, each asked for with its id; its calls by
+    day, each a plain row (its dot by kind, title, detail, time and amount); a not-done call's next step in tafs
+    cloud's words, where Reconnect opens Connect apps for whoever manages the taf and any other kind is its words alone;
+    the next page once the list's end shows (`&cursor=`), an untitled first day carrying on the last, no call twice;
+    and `end_words` under the last page. Calls that couldn't be read say so, with Try again.
+  - **Not yet:** a call's receipt sheet, a run opened, every run kept ("see all"), a request's own step card, and Ask
+    Coach from a call (they come with the Record's sheet, Needs you's step card on the taf page, and Coach mode).
 - **Card tab:** tafs cloud's words for its time zone, and in amber for a schedule kept in another; the wallet; what the
   front Card lets the taf do, as KIFF's own lines when it sent them for every Card shown, else each rule with what
   happens outside it (`card.outside_held`, `card.outside_refused`) and its limits in the shared words (held or refused
@@ -544,7 +572,11 @@ cd web && node --test e2e/*.e2e.test.js   # Playwright's Chromium
   row opening its taf's page on its chat, its question answered by a choice, a message sent and the Overview again;
   a taf's page (`taf.e2e.test.js`: the head with no Back, the share line and Share's line, the Card beside the chat, the
   Card tab's rule, tabs by the keyboard, typed words kept, two Cards with a band clicked to the front, KIFF's lines,
-  "How this is counted" and its focus, a Card's words drawn as text, and a taf shared with the person); Coach's chat from its contract;
+  "How this is counted" and its focus, a Card's words drawn as text, and a taf shared with the person); a taf's Activity
+  (`activity.e2e.test.js`: its work said once, the oldest case, Answer within set and cleared, Send again, its runs and
+  the runs it kept, its calls by day with a filter, Run now's words, refusal and a run started, the next page as the
+  list's end shows, a call's words drawn as text, Reconnect opening Connect apps, nothing sent to KIFF, and what couldn't
+  be read with Try again); Coach's chat from its contract;
   the AI-data consent's Allow (the version read, then the message; Return answers nothing) and Not now; the sidebar
   (`shell.e2e.test.js`: the screens and Needs you's count, the held rows, own and shared tafs, Account's line, each row
   opening its screen beside it and marked, + New, Home unreadable then read on the page's own retry, sign-out taking it

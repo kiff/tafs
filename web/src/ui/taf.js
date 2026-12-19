@@ -1,8 +1,9 @@
-// A taf's page (docs/web.md, "A taf's page"; tafs-macos docs/taf.md, TafView and TafCardTab): its avatar, name and state;
-// who it's shared with, for whoever manages it; its tabs; and the tab chosen. Chat has the Cards beside it; Card is the
-// wallet, what the front Card lets the taf do, how KIFF counts it, and what's pending on it.
+// A taf's page (docs/web.md, "A taf's page"; tafs-macos docs/taf.md, TafView, TafActivityTab and TafCardTab): its avatar,
+// name and state; who it's shared with, for whoever manages it; its tabs; and the tab chosen. Chat and Activity have the
+// Cards beside them; Card is the wallet, what the front Card lets the taf do, how KIFF counts it, and what's pending on it.
 
 import { h } from "./dom.js";
+import { workRows, shownLine, needsAttention, entryTone, promiseWords, PROMISE_CHOICES, runsLine } from "../activity.js";
 import { TABS, tafHead, frontCard, stacked, shade, figure, eachFact, ruleSummary, outsideWords, pending, unitWords } from "../taf.js";
 
 const COLORS = 8;
@@ -11,9 +12,9 @@ const COLORS = 8;
  * The page. `tabs`: the tabs drawn, in the iPad's order; `tab`: the one chosen; `chat`: the chat's own element, for the
  * Chat tab; `cards`: the taf's Cards as read; `front`: the Card chosen to the front; `counting`: the Card whose "How this is
  * counted" is open; `share`: who it's shared with, for whoever manages it (undefined draws no line), and whether Share was
- * clicked; `day(iso)`: a day as the page writes it.
+ * clicked; `act`: the Activity as read (`activityTab`); `day(iso)` and `time(iso)`: a day and a time as the page writes them.
  */
-export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, day, on = {} }) {
+export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, act, day, time, on = {} }) {
   const head = tafHead(taf);
   const parts = [
     h("header", { class: "taf-head" },
@@ -27,7 +28,8 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
     tabs.map((t) => h("button", { role: "tab", id: `tab-${t}`, "aria-selected": t === tab ? "true" : "false", "aria-controls": "taf-panel",
       tabindex: t === tab ? "0" : "-1", onclick: () => on.tab?.(t), onkeydown: (e) => arrows(e, tabs, tab, on) }, w(`taf.section.${t}`)))));
   const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, day, on })
-    : h("div", { class: "taf-chat-row" }, chat, cardColumn({ w, taf, cards, front, issuedBy, day, on }));
+    : h("div", { class: "taf-chat-row" }, tab === "activity" ? activityTab({ w, taf, manages, act: act ?? {}, time, on }) : chat,
+      cardColumn({ w, taf, cards, front, issuedBy, day, on }));
   parts.push(h("section", { id: "taf-panel", role: "tabpanel", "aria-labelledby": `tab-${tab}`, class: `taf-panel ${tab}` }, panel));
   if (counting) parts.push(countedSheet(w, counting, on));
   return h("main", { class: "taf-page" }, parts);
@@ -148,4 +150,149 @@ function countedSheet(w, card, on) {
       card.counted.map((t) => h("section", { class: "counted-tool" },
         h("p", { class: "eyebrow" }, t.title),
         h("div", { class: "panel" }, t.lines.map((l) => h("p", {}, l)))))));
+}
+
+/**
+ * The Activity tab (the Mac's `TafActivityTab`, in the iPad's order, `TafActivityList.parts`): what waits on the Card for
+ * want of a unit; its work; its runs and the runs it kept; then tafs cloud's filters and its calls by day. `act` holds what
+ * was read: `activity` and `activityFailure`, `work` and `workFailure`, `kept` and `keptFailure`, `runNow`, `sending` (the
+ * runs Send again is on its way for) and `promiseBusy`. Every line is tafs cloud's, drawn as sent.
+ */
+function activityTab({ w, taf, manages, act, time, on }) {
+  const parts = [];
+  for (const x of act.activity?.exceptions ?? []) {
+    parts.push(h("section", { class: "panel unit-exception" },
+      h("p", { class: "strong" }, x.title), x.words ? h("p", {}, x.words) : null, x.history ? h("p", { class: "dim small" }, x.history) : null));
+  }
+  parts.push(workPanel({ w, taf, manages, act, on }));
+  parts.push(runsPanel({ w, taf, act, time, on }));
+  parts.push(keptPanel({ w, act, on }));
+  parts.push(calls({ w, manages, act, on }));
+  return h("div", { class: "activity" }, parts);
+}
+
+/**
+ * Its work (the Mac's `TafWorkPanel`): "Its work", its line (left out when it's its health's first reason), its health (the
+ * work's own once read, else Home's), its oldest waiting case, Answer within for whoever manages the taf, then its requests
+ * and skipped firings, newest first. Shown once the work is read, or with a health Home read.
+ */
+function workPanel({ w, taf, manages, act, on }) {
+  const work = act.work;
+  const health = work?.health ?? taf.health;
+  if (!work && !act.workFailure && !needsAttention(health)) return null;
+  const said = shownLine(work, health);
+  return h("section", { class: "panel work", id: "taf-work", "aria-labelledby": "taf-work-title" },
+    h("p", { class: "eyebrow", id: "taf-work-title" }, w("taf.its_work")),
+    said ? h("p", { class: "work-said" }, said) : null,
+    // Each line of its health, amber when at risk and red when failing. Its fixes (Coach, Plan & usage) come with those screens.
+    needsAttention(health) ? health.lines.map((l) => h("p", { class: `health-line ${health.level === "failing" ? "no" : "amber"}` }, l)) : null,
+    work?.oldestWaiting ? h("p", { class: work.oldestWaiting.late ? "amber strong" : "soft", id: "work-oldest-waiting" }, work.oldestWaiting.words) : null,
+    work && manages ? promiseRow({ w, hours: work.promiseHours, busy: act.promiseBusy, on }) : null,
+    work ? rowsOf({ w, rows: workRows(work.requests, work.skipped), manages, sending: act.sending, on }) : null,
+    act.workFailure ? h("p", { class: "no small", role: "alert" }, act.workFailure) : null);
+}
+
+/** Answer within (the iPad's `PromiseRow`): the promise as tafs cloud keeps it, or Not set, to change or clear. */
+function promiseRow({ w, hours, busy, on }) {
+  const choice = h("select", { id: "work-answer-within", disabled: busy ? "" : undefined,
+    onchange: (e) => on.promise?.(e.target.value === "" ? null : Number(e.target.value)) },
+    h("option", { value: "" }, w("work.answer_within_none")),
+    PROMISE_CHOICES.map((n) => h("option", { value: String(n) }, promiseWords(n, w))));
+  // The promise kept may be one the menu doesn't list: it's shown as it is.
+  if (hours && !PROMISE_CHOICES.includes(hours)) choice.append(h("option", { value: String(hours) }, promiseWords(hours, w)));
+  choice.value = hours ? String(hours) : "";
+  return h("div", { class: "promise" },
+    h("label", { class: "promise-row", for: "work-answer-within" }, h("span", {}, w("work.answer_within")), choice),
+    h("p", { class: "dim small" }, w("work.answer_within_line")));
+}
+
+/**
+ * Requests and skipped firings (the Mac's `TafWorkPanel.row`): a request's line, amber when it needs the person and red when
+ * it failed; what it used; where its result went, amber when it can be sent again, with Send again for whoever manages the
+ * taf. A skipped firing isn't a failure: nothing ran, so it's dim.
+ */
+function rowsOf({ w, rows, manages, sending, on, again = true }) {
+  if (!rows.length) return null;
+  return h("ul", { class: "work-rows" }, rows.map((row) => {
+    if (row.skipped) return h("li", { class: "dim small skipped" }, row.skipped.words);
+    const r = row.request;
+    const tone = r.state === "needs_you" ? "amber" : r.state === "failed" ? "no" : "soft";
+    const busy = sending?.has(r.id);
+    return h("li", { class: "request", "data-run": r.id },
+      h("p", { class: tone }, r.line),
+      r.credits ? h("p", { class: "dim small" }, r.credits) : null,
+      r.deliveries.flatMap((d) => [
+        h("p", { class: `small ${d.sendAgain ? "amber" : "dim"}` }, d.line),
+        again && d.sendAgain && manages ? h("button", { class: "quiet", "data-send": `${r.id} ${d.sendPlace}`, disabled: busy ? "" : undefined,
+          onclick: () => on.sendAgain?.(r.id, d.sendPlace) }, w(busy ? "work.sending_again" : "work.send_again")) : null,
+      ]));
+  }));
+}
+
+/**
+ * Its runs (the Mac's `RunsPanel`): one that works from its chat says so; any other says when it runs next, then Run now,
+ * which acts within its Card and signs nothing. A run it didn't start shows tafs cloud's words; a refusal, why.
+ */
+function runsPanel({ w, taf, act, time, on }) {
+  const run = act.runNow ?? {};
+  return h("section", { class: "panel runs", id: "taf-runs", "aria-labelledby": "taf-runs-title" },
+    h("p", { class: "eyebrow", id: "taf-runs-title" }, w("taf.runs")),
+    h("p", { id: "taf-next-run" }, runsLine(taf, w, time)),
+    taf.unscheduled ? null : h("button", { class: "quiet run-now", id: "run-now", disabled: run.busy ? "" : undefined, onclick: () => on.runNow?.() },
+      w(run.busy ? "taf.starting_run" : "taf.run_now")),
+    run.words ? h("p", { class: "soft small", role: "status" }, run.words) : null,
+    run.why ? h("p", { class: "no small", role: "alert" }, run.why) : null);
+}
+
+/** The runs it kept (the Mac's `RetainedRuns`): tafs cloud's heading, each run's line, what it used and where its result went. */
+function keptPanel({ w, act, on }) {
+  const page = act.kept;
+  if (!page && !act.keptFailure) return null;
+  return h("section", { class: "panel kept", id: "taf-kept-runs" },
+    page ? h("p", { class: "eyebrow" }, page.title) : null,
+    page ? rowsOf({ w, rows: workRows(page.requests, page.skipped), again: false }) : null,
+    act.keptFailure ? h("p", { class: "no small", role: "alert" }, act.keptFailure) : null,
+    act.keptFailure ? h("button", { class: "quiet", id: "kept-runs-again", onclick: () => on.keptAgain?.() }, w("common.try_again")) : null);
+}
+
+/**
+ * Its calls (the Mac's `TafActivityTab` list): tafs cloud's filters as pills, then its calls by day, each a plain row: its
+ * title, detail, time and amount; a not-done call's next step in tafs cloud's words (Reconnect opens Connect apps for
+ * whoever manages the taf); the next page when the list's end shows; and tafs cloud's end under the last page.
+ */
+function calls({ w, manages, act, on }) {
+  const a = act.activity;
+  if (!a) {
+    return act.activityFailure ? h("section", { class: "calls", id: "taf-calls" },
+      h("p", { class: "no strong", role: "alert" }, w("home.couldnt_load_from_kiff")),
+      h("p", { class: "soft small" }, act.activityFailure),
+      h("button", { class: "quiet", id: "activity-again", onclick: () => on.activityAgain?.() }, w("common.try_again"))) : null;
+  }
+  return h("section", { class: "calls", id: "taf-calls" },
+    a.filters.length ? h("div", { class: "filters", role: "group" }, a.filters.map((f) =>
+      h("button", { class: `pill${f.id === a.filter ? " on" : ""}`, "data-filter": f.id, "aria-pressed": f.id === a.filter ? "true" : "false",
+        onclick: () => on.filter?.(f.id) }, f.title))) : null,
+    a.groups.map((g) => h("section", { class: "day" },
+      g.title ? h("h3", { class: "day-title" }, g.title) : null,
+      h("ul", { class: "call-rows" }, g.entries.map((e) => callRow({ w, e, manages, on }))))),
+    a.nextCursor ? h("p", { class: "soft small", id: "activity-more", "aria-busy": "true" }, "…") : null,
+    a.endWords && !a.nextCursor ? h("p", { class: "dim small end-words" }, a.endWords) : null,
+    act.activityFailure ? h("p", { class: "no small", role: "alert" }, act.activityFailure) : null);
+}
+
+/** One call (the iPad's `SourceActivityRow`): its dot, title, detail, time and amount, as sent; and its next step. */
+function callRow({ w, e, manages, on }) {
+  const next = e.next;
+  const step = !next ? null
+    : next.kind === "reconnect" && manages && on.connectApps ? h("button", { class: "quiet next-step", onclick: () => on.connectApps() }, next.words)
+    : h("p", { class: "soft small next-step" }, next.words);
+  return h("li", { class: "call-row", "data-call": e.id },
+    h("span", { class: `dot ${entryTone(e.kind)}`, "aria-hidden": "true" }),
+    h("div", { class: "call-main" },
+      h("p", { class: "call-title" }, e.title),
+      e.detail ? h("p", { class: "soft small" }, e.detail) : null,
+      step),
+    h("div", { class: "call-when" },
+      e.time ? h("p", { class: "dim small" }, e.time) : null,
+      e.amountText ? h("p", { class: "small" }, e.amountText) : null));
 }

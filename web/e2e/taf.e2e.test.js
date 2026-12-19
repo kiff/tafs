@@ -48,7 +48,7 @@ test("a taf's page: its head, who it's shared with, Chat with its Card beside it
   assert.equal(await p.locator("#taf-state").count(), 0);
   assert.equal(await p.locator("#back").count(), 0);
   assert.equal(await p.getAttribute("#tab-chat", "aria-selected"), "true");
-  assert.deepEqual(await p.$$eval("[role=tab]", (els) => els.map((e) => e.textContent)), ["Chat", "Card"]);
+  assert.deepEqual(await p.$$eval("[role=tab]", (els) => els.map((e) => e.textContent)), ["Chat", "Activity", "Card"]);
   await p.waitForSelector("#message");
   await p.waitForFunction(() => document.querySelector("#taf-shared-with")?.textContent !== "Sharing…");
   assert.equal(await p.textContent("#taf-shared-with"), "Shared with Support and ana@example.com");
@@ -82,6 +82,8 @@ test("the Card tab: time zone, the rule with its limits; tabs move with the arro
   assert.match(rule, /Outside: held for you/);
   assert.match(rule, /up to €100 each; more asks you first · €1,000 in total a day, then it asks you · 20 calls a day, then/);
   assert.equal(await p.locator("#card-counted").count(), 0, "KIFF sent no counting");
+  await p.keyboard.press("ArrowLeft");
+  await p.waitForFunction(() => document.activeElement?.id === "tab-activity");
   await p.keyboard.press("ArrowLeft");
   await p.waitForSelector("#message");
   assert.equal(await p.evaluate(() => document.activeElement.id), "tab-chat");

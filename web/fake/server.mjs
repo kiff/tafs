@@ -24,6 +24,30 @@ export function defaultHolds() {
   ];
 }
 
+/**
+ * A taf's work (`GET /v1/tafs/{id}/work`) in tafs cloud's shape (runtime/src/cloud/work.ts; it has no contract file): a run
+ * that needs the person, a skipped firing, and a run whose door reply wasn't sent, with the oldest case past its promise.
+ */
+export function defaultWork() {
+  return {
+    time_zone: "Europe/Paris",
+    summary: { status: "idle", line: "Next run Thu 19:00", needs_you: 1 },
+    requests: [
+      { id: "run-2", at: "2026-11-01T11:00:00.000Z", state: "needs_you", line: "Waiting for you: a refund of €640", deliveries: [], credits: { credits: 3, counted: true, words: "Used 3 credits" } },
+      { id: "run-1", at: "2026-11-01T09:00:00.000Z", state: "done", line: "Answered 2 cases", deliveries: [{ place: "door_reply", state: "not_sent", line: "The reply wasn't sent after 3 tries", send_again: true }] },
+    ],
+    skipped: [{ due: "2026-11-01T10:00:00.000Z", why: "busy", words: "10:00 was skipped: the last run was still working" }],
+    oldest_waiting: { words: "Oldest case waiting 5 h", late: true },
+    promise: { hours: 4 },
+  };
+}
+
+/** The runs it kept (`GET /v1/tafs/{id}/work/runs`), as work.ts's `runsPage` writes a first page. */
+export function defaultKept() {
+  return { requests: [{ id: "run-1", at: "2026-11-01T09:00:00.000Z", state: "done", line: "Answered 2 cases", deliveries: [{ place: "door_reply", state: "sent", line: "Replied in Slack" }], credits: { words: "Used 2 credits" } }],
+    title: "Its runs", more_title: "See all runs", end_words: "That's every run it kept" };
+}
+
 export function fakeState() {
   return { codes: new Map(), sessions: new Map(), home: "home.json", terms: "2026-12-01", calls: [], tokens: [], mode: "view", chats: new Map(), sent: [], aiConsent: "given", holds: defaultHolds(), refused: [], offers: new Map(), approved: new Set(), pairMode: "phone", asks: new Map(), askRefusal: undefined,
     // The sidebar's reads: KIFF's access by agent, the gallery (the iPad's sample), and the balance (no plan line unless a test sets one).
@@ -35,7 +59,10 @@ export function fakeState() {
     editRecipes: undefined,
     groups: [{ id: "g_everyone", name: "Everyone", everyone: true, members: [{ subject: "sub_fake", role: "manager" }, { subject: "sub_ana", role: "member" }], agents: ["rae"] }, { id: "g_support", name: "Support", members: [{ subject: "sub_ana", role: "member" }, { subject: "sub_bo", role: "member" }], agents: ["rae"] }],
     members: [{ subject: "sub_fake", role: "owner", status: "active", email: "you@example.com", you: true }, { subject: "sub_ana", role: "member", status: "active", email: "ana@example.com" }, { subject: "sub_bo", role: "member", status: "active" }],
-    grants: { rae: [{ group: "g_support" }, { subject: "sub_ana" }] } };
+    grants: { rae: [{ group: "g_support" }, { subject: "sub_ana" }] },
+    // A taf's Activity tab: the Activity from tafs cloud's contract (a test may set `activity` to its own pages by cursor,
+    // or to null for one that fails), its work and the runs it kept (null fails), and Run now's answer.
+    activity: undefined, work: defaultWork(), kept: defaultKept(), runNow: { status: 200, body: { session: "s_run" } } };
 }
 
 const json = (res, status, body) => {
@@ -411,6 +438,41 @@ export function handler(state) {
       const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
+    }
+    // A taf's Activity tab: its calls, its work and the runs it kept; Run now, Answer within and Send again, each kept in `sent`.
+    const tab = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(activity|work|work\/runs|run|promise|requests\/([^/]+)\/deliveries\/([^/]+)\/send)$/.exec(p);
+    if (tab) {
+      const id = decodeURIComponent(tab[1]);
+      const route = tab[2].startsWith("requests/") ? "send" : tab[2];
+      if (req.method === "GET") state.sent.push({ id, route, query: Object.fromEntries(url.searchParams) });
+      if (route === "activity" && req.method === "GET") {
+        if (state.activity === null) return json(res, 503, { error: "unavailable" });
+        if (state.activity) {
+          const page = state.activity[url.searchParams.get("cursor") ?? ""];
+          return page ? json(res, 200, page) : json(res, 400, { error: "bad_cursor" });
+        }
+        const answer = JSON.parse(await readFile(path.join(ROOT, "contracts", "taf-activity.json"), "utf8")).answer;
+        return json(res, 200, { ...answer, filter: url.searchParams.get("filter") ?? "all" });
+      }
+      if (route === "work" && req.method === "GET") return state.work ? json(res, 200, { taf: id, ...state.work }) : json(res, 503, { error: "unavailable" });
+      if (route === "work/runs" && req.method === "GET") return state.kept ? json(res, 200, state.kept) : json(res, 503, { error: "unavailable" });
+      const b = JSON.parse(raw || "{}");
+      if (route === "run" && req.method === "POST") {
+        state.sent.push({ id, route, body: b });
+        return json(res, state.runNow.status, state.runNow.body);
+      }
+      if (route === "promise" && req.method === "PUT") {
+        state.sent.push({ id, route, body: b });
+        if (b.hours !== null && !(Number.isInteger(b.hours) && b.hours >= 1 && b.hours <= 168)) return json(res, 400, { error: "hours is a whole number from 1 to 168, or null for no promise" });
+        if (b.hours === null) delete state.work.promise; else state.work.promise = { hours: b.hours };
+        return json(res, 200, { taf: id, promise: b.hours === null ? null : { hours: b.hours } });
+      }
+      if (route === "send" && req.method === "POST") {
+        state.sent.push({ id, route, run: decodeURIComponent(tab[3]), place: decodeURIComponent(tab[4]) });
+        const r = state.work?.requests.find((x) => x.id === decodeURIComponent(tab[3]));
+        for (const d of r?.deliveries ?? []) if (d.send_again) { delete d.send_again; d.state = "sent"; d.line = "Replied in Slack"; }
+        return json(res, 200, { sent: true });
+      }
     }
     // A chat by its session (`/conversation/{session}`): a new conversation's only messages are its own.
     const one = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/conversation\/([^/]+)$/.exec(p);

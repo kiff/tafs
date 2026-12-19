@@ -3,6 +3,7 @@
 
 import { readSettingUp } from "./sidebar.js";
 import { readLabels, labelIDs } from "./overview.js";
+import { readHealth } from "./activity.js";
 
 /** A taf as drawn, or undefined for one that doesn't read (no id or name). */
 function tafOf(t) {
@@ -14,6 +15,8 @@ function tafOf(t) {
     agent: str(t.kiff_agent),
     color: Number.isInteger(t.color) ? t.color : 0,
     state: str(t.state) ?? "",
+    // tafs cloud's own status ("paused" for one whose schedule is off), which its page's Runs reads, never Home's state.
+    status: str(t.status),
     unscheduled: t.unscheduled === true,
     nextRunWords: str(t.next_run_words),
     nextRun: str(t.next_run),
@@ -31,6 +34,8 @@ function tafOf(t) {
     attention: t.work?.attention === true,
     healthLevel: str(t.health?.level),
     healthLine: Array.isArray(t.health?.lines) ? str(t.health.lines[0]) : undefined,
+    // Every line of its health, each read on its own, for its page's Activity.
+    health: readHealth(t.health),
     finishWords: str(t.finish?.words),
     // Its Cards as tafs cloud sends them with the list (`card.cards`); the Overview's Card column says the first.
     cards: Array.isArray(t.card?.cards) ? t.card.cards.filter((c) => c && typeof c === "object") : [],

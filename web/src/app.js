@@ -7,7 +7,7 @@ import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, signOutAt } from "./kiff.js";
 const read_ = read;
-import { cloudGet, cloudSend, escaped } from "./cloud.js";
+import { cloudGet, cloudSend, escaped, refusalWords } from "./cloud.js";
 import { sessionWatch } from "./session.js";
 import { newTrip, authorizeURL, keepTrip, readReturn, tokenBody, exchange } from "./signin.js";
 import { browserName } from "./names.js";
@@ -38,6 +38,7 @@ import { noTafView, recipeSheet } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
 import { readCards, issuer } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
+import { readActivity, appendActivity, readWork, readRunsPage, readRunNow } from "./activity.js";
 import { indexedStore } from "../../chrome/src/store.js";
 import { direction } from "../../chrome/src/direction.js";
 
@@ -657,6 +658,9 @@ async function showNeedsYou() {
 }
 
 let stopChat = () => {};
+// Run now, kept by taf for the whole app (the Mac's `RunNowModel`): a page opened again still knows a run is on its way, and
+// what tafs cloud said.
+const runsNow = new Map();
 
 /**
  * A taf's chat (`taf`), or Coach's (null): read, drawn, and read again at the apps' pace (often while it works or just
@@ -741,6 +745,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     if (consent) consent.keys.redrawing = true;
     const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf) });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
+    if (taf) watchMore();
     const again = document.getElementById("message");
     if (page) page.kept = !again && kept ? { ...kept, focused: false } : undefined;
     if (focusedID && focusedID !== "message" && !consent) document.getElementById(focusedID)?.focus();
@@ -777,19 +782,121 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   // A taf's page around its chat (docs/web.md, "A taf's page"): the tab open, the Card in front, "How this is counted"
   // open, and whether Share was clicked.
   const page = taf ? { tab: "chat", front: undefined, counting: undefined, said: false, kept: undefined } : null;
+  // Its Activity as read, when that tab opens (docs/web.md, "A taf's page"); Run now's state is the taf's, for the whole app.
+  const act = taf ? { filter: "all", sending: new Set(), get runNow() { return runsNow.get(taf.id); } } : null;
+  const tafPath = (rest) => `/v1/tafs/${escaped(taf.id)}${rest}`;
+  const why = (r) => (r.status === 200 ? w("error.ours") : r.status ? refusalWords(r.status, r.data, w) : w("error.offline"));
+  const signedOut = async (r) => r.status === 401 && (await watch.read(401, session.token));
+  let asked = 0, moreBusy = false, observer;
+  const loadActivity = async (filter = act.filter) => {
+    act.filter = filter;
+    const mine = ++asked;
+    const r = await cloudGet({ ...ctx, path: tafPath(`/activity?filter=${encodeURIComponent(filter)}`) }).catch(() => ({ status: 0 }));
+    if (left || mine !== asked || (await signedOut(r))) return;
+    const a = r.status === 200 ? readActivity(r.data) : undefined;
+    // A filter that didn't read keeps the calls shown, with why; with none shown, the tab says it couldn't load.
+    if (a) { act.activity = a; act.activityFailure = undefined; } else act.activityFailure = why(r);
+    redraw();
+  };
+  // The next page once the list's end shows (`&cursor=`); one that fails says why, and nothing more is asked until Try again.
+  const loadMore = async () => {
+    const cursor = act.activity?.nextCursor;
+    if (moreBusy || !cursor || act.activityFailure) return;
+    moreBusy = true;
+    const mine = asked;
+    const r = await cloudGet({ ...ctx, path: tafPath(`/activity?filter=${encodeURIComponent(act.filter)}&cursor=${encodeURIComponent(cursor)}`) }).catch(() => ({ status: 0 }));
+    moreBusy = false;
+    if (left || mine !== asked || (await signedOut(r))) return;
+    const next = r.status === 200 ? readActivity(r.data) : undefined;
+    if (next) act.activity = appendActivity(act.activity, next); else act.activityFailure = why(r);
+    redraw();
+  };
+  const watchMore = () => {
+    observer?.disconnect();
+    const end = page?.tab === "activity" ? document.getElementById("activity-more") : null;
+    if (!end) return;
+    observer = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) loadMore(); });
+    observer.observe(end);
+  };
+  const loadWork = async () => {
+    const r = await cloudGet({ ...ctx, path: tafPath("/work") }).catch(() => ({ status: 0 }));
+    if (left || (await signedOut(r))) return;
+    const work = r.status === 200 ? readWork(r.data) : undefined;
+    if (work) { act.work = work; act.workFailure = undefined; } else act.workFailure = w("work.not_read", { why: why(r) });
+    redraw();
+  };
+  const loadKept = async () => {
+    const r = await cloudGet({ ...ctx, path: tafPath("/work/runs?limit=3") }).catch(() => ({ status: 0 }));
+    if (left || (await signedOut(r))) return;
+    const kept = r.status === 200 ? readRunsPage(r.data) : undefined;
+    if (kept) { act.kept = kept; act.keptFailure = undefined; } else act.keptFailure = why(r);
+    redraw();
+  };
+  // Run now (`POST …/run`): it acts within the taf's Card and signs nothing. One click sends one request.
+  const runNow = async () => {
+    if (runsNow.get(taf.id)?.busy) return;
+    runsNow.set(taf.id, { busy: true });
+    redraw();
+    const r = await cloudSend({ ...ctx, method: "POST", path: tafPath("/run"), body: {} }).catch(() => ({ status: 0 }));
+    if (r.status === 401) { runsNow.delete(taf.id); if (!left) await signedOut(r); return; }
+    const said = r.status >= 200 && r.status < 300 ? readRunNow(r.data) : undefined;
+    runsNow.set(taf.id, said?.session ? {} : said ? { words: said.words }
+      // A refusal for want of credits is tafs cloud's words; any other, that the run didn't start, and why.
+      : r.status === 402 ? { why: refusalWords(r.status, r.data, w) } : { why: w("taf.run_not_started", { why: why(r) }) });
+    if (left) return;
+    if (said?.session) loadKept();
+    redraw();
+  };
+  // Answer within (`PUT …/promise`), then the work read again.
+  const setPromise = async (hours) => {
+    if (act.promiseBusy) return;
+    act.promiseBusy = true;
+    redraw();
+    const r = await cloudSend({ ...ctx, method: "PUT", path: tafPath("/promise"), body: { hours } }).catch(() => ({ status: 0 }));
+    act.promiseBusy = false;
+    if (left || (await signedOut(r))) return;
+    if (r.status >= 200 && r.status < 300) return loadWork();
+    act.workFailure = w("work.answer_within_not_set", { why: why(r) });
+    redraw();
+  };
+  // Send again (`POST …/requests/{run}/deliveries/{place}/send`): what the taf already wrote goes once more; nothing is signed.
+  const sendAgain = async (run, place) => {
+    if (act.sending.has(run)) return;
+    act.sending.add(run);
+    redraw();
+    const r = await cloudSend({ ...ctx, method: "POST", path: tafPath(`/requests/${escaped(run)}/deliveries/${escaped(place)}/send`), body: {} }).catch(() => ({ status: 0 }));
+    act.sending.delete(run);
+    if (left || (await signedOut(r))) return;
+    if (r.status >= 200 && r.status < 300) return loadWork();
+    act.workFailure = w("work.not_sent_again", { why: why(r) });
+    redraw();
+  };
   const tafPageDrawn = (chatEl) => {
     const t = side.home?.tafs?.find((x) => x.id === taf.id) ?? { id: taf.id, name: taf.name, color: 0, state: "", cards: [] };
     const manages = Boolean(t.agent && side.access[t.agent]?.manage);
     const cards = readCards(t.cards);
     const again = (focus) => { redraw(); if (focus) document.getElementById(focus)?.focus(); };
     return tafPage({
-      w, taf: t, tabs: ["chat", "card"], tab: page.tab, chat: chatEl, cards, front: page.front, manages,
+      w, taf: t, tabs: ["chat", "activity", "card"], tab: page.tab, chat: chatEl, cards, front: page.front, manages, act,
       issuedBy: issuer(manages, side.me?.account, w),
       share: manages ? { line: sharedWith(overview.grants[t.agent], overview.groups, overview.people, side.me?.email, w), said: page.said } : undefined,
       counting: page.counting ? cards.find((c) => c.id === page.counting) : undefined,
       day: (iso) => new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(new Date(iso)),
+      time: (iso) => new Intl.DateTimeFormat(lang, { timeStyle: "short", timeZone }).format(new Date(iso)),
       on: {
-        tab: (next) => { page.tab = next; again(`tab-${next}`); },
+        tab: (next) => {
+          page.tab = next;
+          again(`tab-${next}`);
+          // Its Activity is read each time the tab opens.
+          if (next === "activity") { loadActivity(); loadWork(); loadKept(); }
+        },
+        filter: (id) => loadActivity(id),
+        activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
+        keptAgain: () => loadKept(),
+        runNow: () => runNow(),
+        promise: (hours) => setPromise(hours),
+        sendAgain: (run, place) => sendAgain(run, place),
+        connectApps: () => { stopChat(); showApps(); },
         front: (id) => { page.front = id; redraw(); },
         share: () => { page.said = true; again("taf-share"); },
         counted: (id) => { page.counting = id; again("counted-done"); },
@@ -802,7 +909,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const t = side.home?.tafs?.find((x) => x.id === taf.id);
     if (t?.agent && side.access[t.agent]?.manage) readShares(side.home, () => left, () => { if (!left) redraw(); }, [t.agent]);
   }
-  stopChat = () => { left = true; clearTimeout(timer); };
+  stopChat = () => { left = true; clearTimeout(timer); observer?.disconnect(); };
   const read = async () => {
     try {
       thread = taf ? await coach.tafThread(taf.id)
