@@ -427,7 +427,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Text(model.needsYouWords).scaledFont(17, weight: .semibold).foregroundColor(Theme.amberText)
-                Image(systemName: "chevron.right").scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText)
+                Image(systemName: "chevron.forward").scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText)
                     .accessibilityHidden(true)
             }
             ForEach(Array(calls.enumerated()), id: \.offset) { _, waiting in
