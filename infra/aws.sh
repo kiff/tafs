@@ -50,14 +50,52 @@
 # function URL. The us-east-1 pair was deleted on 27 Oct 2026.
 # Usage: infra/aws.sh path/to/lambda.zip
 #
+# TAFS_STACK (unset: production, as before; or test) builds the test stack in its own account (kiff-test): every name
+# this script makes ends in -test (tafs-cloud-test, tafs-cloud-test-stream, tafs-cloud-test-lambda, tafs-cloud-test-names,
+# ...), so neither stack can write over the other's; it reads kiff/agents' test stack (agents-test, agents-test/, ...);
+# push is off (TAFS_PUSH=off, so TAFS_EXPECT_ACCOUNT must name the account); no GitHub deploy or Android release role
+# is made; and its own address and planque's are given, PLANQUE_URL and, after the first run, TAFS_PUBLIC_URL (the
+# first takes the function's own URL), neither of them a kiff.dev host or an address by number.
+#
 # Applied on 2026-10-14 step by step (each part checked before the next), not by
 # running this file; it records what exists and can repair it.
 set -euo pipefail
 
 REGION=eu-west-1
 DATA_REGION=eu-west-1
-TAFS_PUBLIC_URL=https://cloud.tafs.kiff.dev
-FN=tafs-cloud
+# Which stack this run builds: unset is production, as before; test is kiff-test's. Every name below ends with the
+# stack's suffix: none on production, -test on the test stack.
+STACK=${TAFS_STACK:-}
+case "$STACK" in
+  "") S="" ;;
+  test) S=-test ;;
+  *) echo "TAFS_STACK is test or unset, not \"$STACK\"" >&2; exit 1 ;;
+esac
+# A test stack's own address or planque's: https, and never production's (a kiff.dev host, any case, port, user part
+# or trailing dot) or an address by number.
+test_host_ok() { # name, url
+  local rest host
+  case "$2" in https://*) rest=${2#https://} ;; *) echo "$1 must be an https address, not \"$2\"" >&2; return 1 ;; esac
+  host=${rest%%[/?#]*}; host=${host##*@}; host=${host%%:*}; host=${host%.}
+  host=$(printf '%s' "$host" | tr '[:upper:]' '[:lower:]')
+  case "$host" in
+    ""|kiff.dev|*.kiff.dev) echo "$1 is production's ($host) on the test stack: refused, nothing changed" >&2; return 1 ;;
+    *[!0-9.]*) ;;
+    *) echo "$1 is an address by number ($host) on the test stack: refused, nothing changed" >&2; return 1 ;;
+  esac
+}
+if [ "$STACK" = test ]; then
+  [ "${TAFS_PUSH:-off}" = off ] || { echo "TAFS_STACK=test pushes nothing: TAFS_PUSH must be off or unset" >&2; exit 1; }
+  TAFS_PUSH=off
+  PLANQUE_URL=${PLANQUE_URL:?set PLANQUE_URL to the planque of the test stack}
+  test_host_ok PLANQUE_URL "$PLANQUE_URL" || exit 1
+  # Given, or kept from the function below; a first run takes the function's own URL once it exists.
+  TAFS_PUBLIC_URL=${TAFS_PUBLIC_URL:-}
+  [ -z "$TAFS_PUBLIC_URL" ] || test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
+else
+  TAFS_PUBLIC_URL=https://cloud.tafs.kiff.dev
+fi
+FN=tafs-cloud$S
 APNS_SECRET=tafs/apns-key
 # The "tafs push" key (Sandbox & Production, team scoped), and the app it pushes to.
 # Its id and the Apple team come from the environment: this repository is public.
@@ -80,8 +118,8 @@ if [ "$PUSH" = on ]; then
   APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
 fi
 APNS_TOPIC=bot.tafs.app
-LAMBDA_ROLE=tafs-cloud-lambda
-TABLE=tafs-cloud-names
+LAMBDA_ROLE=tafs-cloud$S-lambda
+TABLE=tafs-cloud$S-names
 DEPLOY_ROLE=tafs-github-deploy
 # GitHub sends kiff/tafs's immutable subject (owner and repo by id), so a
 # renamed or recreated repo can't take over the role.
@@ -198,7 +236,7 @@ fi
 # with this role, and the region's secrets it reads the tafs' KIFF keys and the
 # accounts' alert secrets from. tafs cloud writes those and never reads them.
 AGENTS_REGION=eu-west-1
-AGENTS_FN_ARN=arn:aws:lambda:$AGENTS_REGION:$ACCOUNT:function:agents
+AGENTS_FN_ARN=arn:aws:lambda:$AGENTS_REGION:$ACCOUNT:function:agents$S
 AGENTS_SECRETS=arn:aws:secretsmanager:$AGENTS_REGION:$ACCOUNT:secret
 # The doors (docs/doors.md), off unless a deployment sets them up: each setting
 # as passed in, or else the one tafs-cloud already has, so a rerun never turns
@@ -320,19 +358,28 @@ aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-acce
      \"Condition\": {\"Bool\": {\"lambda:InvokedViaFunctionUrl\": \"true\"}}},
     {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:$REGION:$ACCOUNT:function:$FN\"},
     {\"Effect\": \"Allow\", \"Action\": [\"secretsmanager:CreateSecret\", \"secretsmanager:PutSecretValue\", \"secretsmanager:DeleteSecret\", \"secretsmanager:DescribeSecret\"],
-     \"Resource\": [\"$AGENTS_SECRETS:agents/*\", \"$AGENTS_SECRETS:agents-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ,
+     \"Resource\": [\"$AGENTS_SECRETS:agents$S/*\", \"$AGENTS_SECRETS:agents$S-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ,
     {\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Resource\": \"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\"}
   ]
 }"
 LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn --output text)
 
 # The function.
-AGENTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents --query FunctionUrl --output text)
-AGENTS_ALERTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents-kiffalerts --query FunctionUrl --output text)kiff/alerts
+AGENTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name "agents$S" --query FunctionUrl --output text)
+AGENTS_ALERTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name "agents$S-kiffalerts" --query FunctionUrl --output text)kiff/alerts
+# The test stack's own: kiff/agents' test secrets (agents-test/, agents-test-accounts/) and its planque, which Coach's
+# definition names (setupdef.ts). Production names none of them, as before.
+STACK_ENV=""
+if [ "$STACK" = test ]; then
+  [ -n "$TAFS_PUBLIC_URL" ] || TAFS_PUBLIC_URL=$(aws lambda get-function-configuration --function-name "$FN" --query Environment.Variables.TAFS_PUBLIC_URL --output text 2>/dev/null || true)
+  [ "$TAFS_PUBLIC_URL" = None ] && TAFS_PUBLIC_URL=""
+  [ -z "$TAFS_PUBLIC_URL" ] || test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
+  STACK_ENV=",AGENTS_SECRETS_PREFIX=agents$S/,KIFF_ACCOUNTS_PREFIX=agents$S-accounts/,PLANQUE_URL=$PLANQUE_URL"
+fi
 # The push settings, only with push on: a stack with TAFS_PUSH=off has none.
 PUSH_ENV=""
 [ "$PUSH" = on ] && PUSH_ENV=",APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC"
-ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
+ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV$STACK_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
 if ! aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   for i in 1 2 3 4 5 6; do  # a new role takes a few seconds to be assumable
     if aws lambda create-function --function-name "$FN" --runtime nodejs22.x --architectures arm64 \
@@ -368,11 +415,21 @@ has_permission "$FN" public-url || aws lambda add-permission --function-name "$F
 has_permission "$FN" public-url-invoke || aws lambda add-permission --function-name "$FN" --statement-id public-url-invoke --action lambda:InvokeFunction \
   --principal '*' --invoked-via-function-url >/dev/null \
   || needs_person "$FN's URL-only InvokeFunction permission (see the comment above)"
+# A test stack's first run: its address is its own function URL, now that it exists (the streaming function, made
+# below, takes it from the same environment).
+if [ "$STACK" = test ] && [ -z "$TAFS_PUBLIC_URL" ]; then
+  TAFS_PUBLIC_URL=${URL%/}
+  test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
+  ENV=${ENV/TAFS_PUBLIC_URL=,/TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,}
+  aws lambda update-function-configuration --function-name "$FN" --environment "$ENV" >/dev/null
+  aws lambda wait function-updated-v2 --function-name "$FN"
+  echo "set TAFS_PUBLIC_URL to $FN's own URL"
+fi
 
 # The streaming function (kiff/tafs#60): the same code and role, one route
 # (POST /v1/tafs/{id}/messages/stream), and a URL that streams. A run can take
 # minutes, so it has 15; every other route stays on tafs-cloud's 60 seconds.
-SFN=tafs-cloud-stream
+SFN=tafs-cloud$S-stream
 if ! aws lambda get-function --function-name "$SFN" >/dev/null 2>&1; then
   aws lambda create-function --function-name "$SFN" --runtime nodejs22.x --architectures arm64 \
     --handler index.stream --role "$LAMBDA_ROLE_ARN" --zip-file "fileb://$ZIP" \
@@ -400,11 +457,14 @@ has_permission "$SFN" public-url-invoke || aws lambda add-permission --function-
   --principal '*' --invoked-via-function-url >/dev/null \
   || needs_person "$SFN's URL-only InvokeFunction permission (see above)"
 
+FN_ARN=$(aws lambda get-function --function-name "$FN" --query Configuration.FunctionArn --output text)
+SFN_ARN=$(aws lambda get-function --function-name "$SFN" --query Configuration.FunctionArn --output text)
+# The test stack has no GitHub deploy or Android release role: its own CI role is made with the account, and trusts only
+# the protected "test" environment.
+if [ "$STACK" != test ]; then
 # The deploy role, for kiff/tafs main only: it updates both functions' code,
 # and invokes tafs-cloud directly (never its URL) for the definitions upgrade
 # (kiff/tafs#69, the upgrade workflow).
-FN_ARN=$(aws lambda get-function --function-name "$FN" --query Configuration.FunctionArn --output text)
-SFN_ARN=$(aws lambda get-function --function-name "$SFN" --query Configuration.FunctionArn --output text)
 TRUST="{
   \"Version\": \"2012-10-17\",
   \"Statement\": [{
@@ -474,6 +534,7 @@ aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-ke
      \"Resource\": \"$UPLOAD_KEY_ARN\"}
   ]
 }"
+fi
 
 # The tick: every 5 minutes, EventBridge invokes tafs-cloud directly, once per
 # group of sweeps ({"sweep":"tick-1"} to "tick-5", runtime/src/cloud/tick.ts
@@ -482,17 +543,17 @@ aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-ke
 # phone. A URL request can't take that shape, as for the upgrade. The one
 # target that ran every sweep ({"sweep":"deletions"}) is removed, or a rerun
 # would run each sweep twice.
-aws events put-rule --name tafs-cloud-deletions --schedule-expression "rate(5 minutes)" --state ENABLED >/dev/null
-RULE_ARN=$(aws events describe-rule --name tafs-cloud-deletions --query Arn --output text)
+aws events put-rule --name "tafs-cloud$S-deletions" --schedule-expression "rate(5 minutes)" --state ENABLED >/dev/null
+RULE_ARN=$(aws events describe-rule --name "tafs-cloud$S-deletions" --query Arn --output text)
 has_permission "$FN" deletions-sweep || aws lambda add-permission --function-name "$FN" --statement-id deletions-sweep --action lambda:InvokeFunction \
   --principal events.amazonaws.com --source-arn "$RULE_ARN" >/dev/null || needs_person "the tick's permission on $FN"
 TICK_TARGETS=""
 for g in tick-1 tick-2 tick-3 tick-4 tick-5; do
   TICK_TARGETS="$TICK_TARGETS${TICK_TARGETS:+,}{\"Id\":\"tafs-cloud-$g\",\"Arn\":\"$FN_ARN\",\"Input\":\"{\\\"sweep\\\":\\\"$g\\\"}\"}"
 done
-aws events put-targets --rule tafs-cloud-deletions --targets "[$TICK_TARGETS]" >/dev/null
-if [ -n "$(aws events list-targets-by-rule --rule tafs-cloud-deletions --query "Targets[?Id=='tafs-cloud'].Id" --output text)" ]; then
-  aws events remove-targets --rule tafs-cloud-deletions --ids tafs-cloud >/dev/null
+aws events put-targets --rule "tafs-cloud$S-deletions" --targets "[$TICK_TARGETS]" >/dev/null
+if [ -n "$(aws events list-targets-by-rule --rule "tafs-cloud$S-deletions" --query "Targets[?Id=='tafs-cloud'].Id" --output text)" ]; then
+  aws events remove-targets --rule "tafs-cloud$S-deletions" --ids tafs-cloud >/dev/null
 fi
 
 # The consent sweep, once, now: a taf whose runs have no one's consent to AI use has its schedules switched off
@@ -500,6 +561,6 @@ fi
 aws lambda invoke --function-name "$FN" --cli-binary-format raw-in-base64-out --payload '{"sweep":"consent"}' /dev/null >/dev/null
 echo "swept consent"
 
-echo "deploy role $(aws iam get-role --role-name "$DEPLOY_ROLE" --query Role.Arn --output text)"
+[ "$STACK" = test ] || echo "deploy role $(aws iam get-role --role-name "$DEPLOY_ROLE" --query Role.Arn --output text)"
 echo "url $URL"
 echo "stream url $STREAM_URL"
