@@ -1,0 +1,1 @@
+- Android: Home's Needs you is one entrance. Its count leads, then up to two waiting jobs, each shown whole. Each taf's row has one text edge, and its state moves under a long name instead of cutting it.

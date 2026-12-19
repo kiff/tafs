@@ -712,6 +712,17 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
 schedule, [api.md](api.md)); the app counts nothing for it (Android 1.27.6). A tafs cloud from before `headline`
 leaves the app's own count of the tafs at work.
 
+**Home, the design book's page 2** ("Make the light theme easier to scan", `HomeView.kt`):
+- **Needs you, one entrance** (`NeedsYouQueue`, as the iPhone's): while a held call waits, Home's amber block leads with the
+  count (`needsYouWords`) and a caret that points the way reading goes (`Caret(forward())`), then up to two waiting jobs in
+  Needs you's order (`homeQueue`), each its taf and the action it asks, whole, never cut short. The whole block opens Needs
+  you; the reason and the deadline are on the call's card, one tap away. While it shows, the headline drops the count, so
+  it's said once; with no held call the count is back in the headline.
+- **Each taf's row** has one text edge: an 18 dp inset, a 38 dp face (`TAF_ROW_FACE`) and a 12 dp gap. Its state sits at the
+  row's end while the name and line fit beside it, else under them (`BesideOrUnder`, `stateBeside`), so a longer
+  translation stacks instead of either being cut. The usage line keeps its meter and figures: Home gets no usage sentence
+  from tafs cloud, and the book's own rule is to keep them then.
+
 **Needs you's count** (Home's line and the tab's badge) is tafs cloud's (`needs_you`: its count and
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
 tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
