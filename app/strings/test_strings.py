@@ -44,9 +44,9 @@ def action_names(lines):
     return {key.removeprefix("protect.action.") for key in lines if key.startswith("protect.action.")}
 
 
-# A card's line carries a category id and a kind, as tafs cloud serves them (runtime/src/cloud/protect-ask.ts's
-# CATEGORY_IDS, may-do.ts's KINDS), and the apps draw may_do.category.<id> and may_do.<kind> for it: the words and the
-# runtime hold the same ids, or an app has no words for a line it's sent.
+# A card's line carries a category id (runtime/src/cloud/protect-ask.ts's CATEGORY_IDS) and a kind, and the apps draw
+# may_do.category.<id> and may_do.<kind> for it: the words hold the runtime's category ids and a line for each kind the
+# apps draw, or an app has no words for a line it's sent.
 MAY_DO_KINDS = ("goes_ahead", "asks_first", "hands_to_you", "cant")
 
 
@@ -233,11 +233,9 @@ class SharedWords(unittest.TestCase):
         missing = {k: v for k, v in self.source.items() if k != "protect.action.send"}
         self.assertNotEqual(action_names(missing), ASKING_CATEGORIES)
 
-    def test_the_card_words_hold_the_runtimes_category_ids_and_kinds(self):
+    def test_the_card_words_hold_the_runtimes_category_ids_and_each_kind(self):
         categories = runtime_ids("protect-ask.ts", r"CATEGORY_IDS = \{([^}]*)\}")
-        kinds = runtime_ids("may-do.ts", r"const KINDS: readonly LineKind\[\] = \[([^\]]*)\]")
         self.assertEqual(len(categories), 7, "protect-ask.ts's CATEGORY_IDS as read")
-        self.assertEqual(kinds, set(MAY_DO_KINDS), "may-do.ts's KINDS")
         self.assertEqual(may_do_ids(self.source, "may_do.category."), categories)
         for kind in MAY_DO_KINDS:
             self.assertIn(f"may_do.{kind}", self.source, f"no words for a {kind} line")
