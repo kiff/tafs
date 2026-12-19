@@ -1,0 +1,1 @@
+- Coach gives every taf both reads it needs: one that finds the items it acts on, and one that checks a single item by its id before acting.
