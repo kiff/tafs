@@ -18,6 +18,15 @@ import { HISTORY, HISTORY_TOKENS, KIFF_GATEWAY, keepRules, keyRef, MAX_TOKENS, R
 export const PLANQUE = "https://planque.kiff.dev";
 
 /**
+ * The planque this deployment works with: production's, unless `PLANQUE_URL` names another (the test stack's, set by
+ * infra/aws.sh with TAFS_STACK=test, which refuses a kiff.dev host there). Coach's definition and account deletions read
+ * it alike, so a test stack never asks production's planque for a grant.
+ */
+export function planqueURL(env: Record<string, string | undefined> = process.env): string {
+  return (env.PLANQUE_URL ?? "").trim().replace(/\/+$/, "") || PLANQUE;
+}
+
+/**
  * Coach's model: Sonnet 5.5, as a taf's (tafdef's MODEL). The owner's choice of 21 Nov 2026, for cost:
  * Coach planned on Opus 5.5 from 5 Nov, and its Eval runs at repeat 3 are the comparison.
  */
@@ -248,7 +257,7 @@ export function setupDefinition(id: string): AgentDefinition {
     wording: COACH_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], ...(w.unless_next ? { unless_next: [...w.unless_next] } : {}) })),
     // No kept_words for now: without them show offers a rules notice no lines, and Coach writes its text (draft-the-card@39).
     // The lines come back after the Upgrade with COACH_KEPT_WORDS (coach-kept-words.ts).
-    planque: PLANQUE,
+    planque: planqueURL(),
     drafts: true,
     // Coach's tools load only when its conversation needs them (kiff/tafs#206).
     deferred_tools: [...COACH_TOOLS],
