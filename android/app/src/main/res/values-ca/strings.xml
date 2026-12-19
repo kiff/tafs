@@ -1725,6 +1725,7 @@
     <string name="error_youre_signed_out">Has tancat la sessió. Torna a iniciar-la.</string>
     <string name="export_device_not_saved">Aquest dispositiu (%1$s) no ha pogut desar els fitxers.</string>
     <string name="export_download_about">Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.</string>
+    <string name="export_download_account_elsewhere">La baixada de tot el teu compte s\'inicia des de tafs al telèfon o a l\'ordinador. Quan estigui a punt, la pots desar aquí.</string>
     <string name="export_download_failed">No s\'han pogut preparar les teves dades.</string>
     <string name="export_download_gone">Aquesta baixada ja no es conserva. Comença\'n una de nova des de «Baixa les meves dades».</string>
     <string name="export_download_kept">La baixada es conserva 24 hores. Una de nova la substitueix.</string>
@@ -3418,6 +3419,7 @@
     <string name="voice_call_no_plan">Les trucades de veu formen part d\'un pla. Tria\'n un per parlar amb els teus taf.</string>
     <string name="voice_call_note_label">Nota de la veu · no s\'envia al teu taf</string>
     <string name="voice_call_only_output">De moment només hi ha %1$s. Connecta uns auriculars o uns AirPods per triar-los aquí.</string>
+    <string name="voice_call_only_output_headphones">De moment només hi ha %1$s. Connecta uns auriculars per triar-los aquí.</string>
     <string name="voice_call_output_phone">Telèfon</string>
     <string name="voice_call_output_speaker">Altaveu</string>
     <string name="voice_call_speaking">Parlant…</string>

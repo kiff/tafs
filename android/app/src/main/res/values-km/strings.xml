@@ -1664,6 +1664,7 @@
     <string name="error_youre_signed_out">អ្នកបានចាកចេញ។ ចូលម្តងទៀត។</string>
     <string name="export_device_not_saved">%1$s នេះមិនអាចរក្សាទុកឯកសារបានទេ។</string>
     <string name="export_download_about">ការសន្ទនា និងកំណត់ត្រារបស់អ្នក ការអនុម័ត និងឧបករណ៍របស់អ្នក និងអ្វីដែលតួនាទីរបស់អ្នកអនុញ្ញាតឱ្យអ្នកមើលពី taf, Card និងការតភ្ជាប់របស់គណនី ក្នុងការទាញយកតែមួយ។</string>
+    <string name="export_download_account_elsewhere">ការទាញយកគណនីទាំងមូលរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ឬកុំព្យូទ័ររបស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។</string>
     <string name="export_download_failed">មិនអាចរៀបចំទិន្នន័យរបស់អ្នកបានទេ។</string>
     <string name="export_download_gone">ការទាញយកនេះលែងត្រូវបានរក្សាទុកទៀតហើយ។ ចាប់ផ្តើមថ្មីពី «ទាញយកទិន្នន័យរបស់ខ្ញុំ»។</string>
     <string name="export_download_kept">ការទាញយកត្រូវបានរក្សាទុក 24 ម៉ោង។ ការទាញយកថ្មីនឹងជំនួសវា។</string>
@@ -3323,6 +3324,7 @@
     <string name="voice_call_no_plan">ការហៅជាសំឡេងមកជាមួយគម្រោង។ ជ្រើសរើសគម្រោងមួយ ដើម្បីនិយាយជាមួយ taf របស់អ្នក។</string>
     <string name="voice_call_note_label">កំណត់ចំណាំរបស់សំឡេង · មិនផ្ញើទៅ taf របស់អ្នកទេ</string>
     <string name="voice_call_only_output">សម្រាប់ពេលនេះ មានតែ %1$s ប៉ុណ្ណោះ។ ភ្ជាប់កាស ឬ AirPods ដើម្បីជ្រើសរើសវានៅទីនេះ។</string>
+    <string name="voice_call_only_output_headphones">សម្រាប់ពេលនេះ មានតែ %1$s ប៉ុណ្ណោះ។ ភ្ជាប់កាស ដើម្បីជ្រើសរើសវានៅទីនេះ។</string>
     <string name="voice_call_output_phone">ទូរសព្ទ</string>
     <string name="voice_call_output_speaker">ឧបករណ៍បំពងសំឡេង</string>
     <string name="voice_call_speaking">កំពុងនិយាយ…</string>

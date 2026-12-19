@@ -34,6 +34,7 @@
   "voice.call.no_plan": "ხმოვანი ზარები გეგმას მოყვება. აირჩიეთ გეგმა, რომ თქვენს taf-ებს ესაუბროთ.",
   "voice.call.note_label": "ხმის შენიშვნა · არ იგზავნება თქვენს taf-თან",
   "voice.call.only_output": "ჯერჯერობით მხოლოდ {output} არის. ყურსასმენების ან AirPods-ის ასარჩევად დააკავშირეთ ისინი.",
+  "voice.call.only_output_headphones": "ჯერჯერობით მხოლოდ {output} არის. ყურსასმენების ასარჩევად დააკავშირეთ ისინი.",
   "voice.call.output_phone": "ტელეფონი",
   "voice.call.output_speaker": "დინამიკი",
   "voice.call.speaking": "საუბრობს…",

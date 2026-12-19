@@ -34,6 +34,7 @@
   "voice.call.no_plan": "Səsli zənglər planla gəlir. taf-larınızla danışmaq üçün plan seçin.",
   "voice.call.note_label": "Səsin qeydi · taf-ınıza göndərilmir",
   "voice.call.only_output": "Hələlik yalnız {output} var. Onları burada seçmək üçün qulaqlıq və ya AirPods qoşun.",
+  "voice.call.only_output_headphones": "Hələlik yalnız {output} var. Onları burada seçmək üçün qulaqlıq qoşun.",
   "voice.call.output_phone": "Telefon",
   "voice.call.output_speaker": "Dinamik",
   "voice.call.speaking": "Danışır…",

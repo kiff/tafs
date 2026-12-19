@@ -34,6 +34,7 @@
   "voice.call.no_plan": "Гласовните повици доаѓаат со план. Избери план за да разговараш со твоите tafови.",
   "voice.call.note_label": "Белешка на гласот · не се испраќа до твојот taf",
   "voice.call.only_output": "Засега има само {output}. Поврзи слушалки или AirPods за да ги избереш тука.",
+  "voice.call.only_output_headphones": "Засега има само {output}. Поврзи слушалки за да ги избереш тука.",
   "voice.call.output_phone": "Телефон",
   "voice.call.output_speaker": "Звучник",
   "voice.call.speaking": "Зборува…",

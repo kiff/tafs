@@ -3311,6 +3311,8 @@ enum Words {
         static func deviceNotSaved(device: String) -> String { Words.line("export.device_not_saved", device, Words.demonstrative(device, capital: true)) }
         /// Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
         static var downloadAbout: String { Words.line("export.download_about") }
+        /// Your whole account's download is started from tafs on your phone or computer. Once it's ready, you can save it here.
+        static var downloadAccountElsewhere: String { Words.line("export.download_account_elsewhere") }
         /// Your data couldn't be prepared.
         static var downloadFailed: String { Words.line("export.download_failed") }
         /// This download is no longer kept. Start a new one from Download my data.
@@ -6774,6 +6776,8 @@ enum Words {
             static var noteLabel: String { Words.line("voice.call.note_label") }
             /// {output} is the only one for now. Connect headphones or AirPods to choose them here.
             static func onlyOutput(output: String) -> String { Words.line("voice.call.only_output", output) }
+            /// {output} is the only one for now. Connect headphones to choose them here.
+            static func onlyOutputHeadphones(output: String) -> String { Words.line("voice.call.only_output_headphones", output) }
             /// Phone
             static var outputPhone: String { Words.line("voice.call.output_phone") }
             /// Speaker

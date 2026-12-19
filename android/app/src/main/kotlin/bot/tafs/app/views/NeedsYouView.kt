@@ -74,6 +74,7 @@ import java.time.Instant
 import kotlinx.coroutines.delay
 import bot.tafs.app.design.PageWidth
 import bot.tafs.app.design.pageColumn
+import bot.tafs.app.signing.Biometry
 
 /** While a call waits: nothing the call asks for happens until someone approves it. */
 val NOTHING_SENT get() = Words.NeedsYou.nothingSent
@@ -362,6 +363,59 @@ fun NeedsYouView(
   }
 }
 
+/** The held card's ask band (the design book's page 3). */
+internal const val HELD_ASK = "held-ask"
+
+/** The held card's primary answer: Approve once. */
+internal const val HELD_APPROVE = "held-approve"
+
+/** The held card's other choices: next steps, Change, Refuse. */
+internal const val HELD_CHOICES = "held-choices"
+
+/**
+ * Approve once's words: with the strong biometric this phone will ask for, or plain "Approve once" when it would be the screen
+ * lock, which never approves (book page 4: name the actual method, never an assumed fingerprint).
+ */
+internal fun approveOnceWords(biometry: String): String =
+  Biometry.approvingMethod(biometry)?.let(Words.NeedsYou::approveOnceWith) ?: Words.NeedsYou.approveOnce
+
+/** Install's words, as [approveOnceWords]: the method only when it's the one this phone will ask. */
+internal fun installWords(biometry: String): String =
+  Biometry.approvingMethod(biometry)?.let(Words.Version::installWith) ?: Words.Version.install
+
+/** Extra room's words, as [approveOnceWords]. */
+internal fun extraRoomWords(biometry: String): String =
+  Biometry.approvingMethod(biometry)?.let(Words.NeedsYou::extraRoomWith) ?: Words.NeedsYou.extraRoom
+
+/** Whether the held card's other choices stack, one per line: at the large text sizes, 1.3× and up. */
+internal fun choicesStack(fontScale: Float): Boolean = fontScale >= 1.3f
+
+/** The held card's summary: what the call does. */
+internal const val HELD_SUMMARY = "held-summary"
+
+/**
+ * Whether a held call's card leads with money: KIFF's amount, its line that it couldn't read one, or the proposed amount, the
+ * same branches as the amount drawn above the summary. Without one the summary leads, at an action's size (the design book's
+ * page 3, as the iPhone's `leadsWithMoney`).
+ */
+internal fun leadsWithMoney(call: HeldCall): Boolean {
+  val moves = call.moves
+  return (moves?.read == true && moves.text != null) || moves?.read == false || call.proposed.amount != null
+}
+
+/**
+ * KIFF's ask as the card's band draws it: a purchase's in its own words; a mail's on one line (the mail itself is drawn whole);
+ * otherwise every line KIFF wrote, else its one line. Null when there's none to say.
+ */
+internal fun heldAsk(call: HeldCall): String? {
+  val ask = when {
+    call.isPurchase -> call.purchase?.words?.reason.orEmpty()
+    call.mail != null -> call.reason
+    else -> call.reasonLines?.takeIf { it.isNotBlank() } ?: call.reason
+  }
+  return ask.takeIf { it.isNotBlank() }
+}
+
 @Composable
 fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, Answer) -> Unit) {
   val taf = state.holder(call.tafId)
@@ -444,26 +498,17 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
           moves?.read == false -> Text(Words.NeedsYou.movesUnread, style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("held-amount-unread"))
           else -> call.proposed.amount?.let { Text(it.formatted, style = amountStyle, modifier = Modifier.testTag("held-amount")) }
         }
-        Text(call.proposed.summary, style = scaled(16, FontWeight.SemiBold, Theme.ink))
+        // The whole summary, wrapped as long as it is. With no money it leads, at an action's size, so an identifier never reads
+        // as supporting text (the design book's page 3, as the iPhone's and the computers' cards).
+        Text(
+          call.proposed.summary,
+          style = if (leadsWithMoney(call)) scaled(16, FontWeight.SemiBold, Theme.ink) else scaled(22, FontWeight.Bold, Theme.ink),
+          modifier = Modifier.testTag(HELD_SUMMARY),
+        )
         if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
       }
-      // KIFF's reason, as a badge; none where there's none to say (Coach's install). A purchase's is in its own words.
-      val reason = if (call.isPurchase) purchase?.words?.reason.orEmpty() else call.reason
-      // A reason KIFF wrote on several lines (what a send sends, to whom) is read whole, in a box; a one-line one is a badge.
-      val lines = call.reasonLines?.takeIf { !call.isPurchase && it.isNotBlank() }
-      // A held mail send as it will leave (KIFF's `mail`): To, Subject and the body in place of the reason's lines.
-      val mail = call.mail
-      if (mail != null) HeldMailView(mail)
-      else if (lines != null) Text(
-        lines,
-        style = scaled(13, FontWeight.Medium, Theme.ink),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f))
-          .padding(horizontal = 12.dp, vertical = 10.dp).testTag("held-reason-lines"),
-      ) else if (reason.isNotBlank()) Text(
-        reason,
-        style = scaled(12, FontWeight.Medium, Theme.amberText),
-        modifier = Modifier.clip(CircleShape).background(Theme.amber.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 5.dp),
-      )
+      // A held mail send as it will leave (KIFF's `mail`): To, Subject and the body, under the face.
+      call.mail?.let { HeldMailView(it) }
     }
     // A step in the owner's Chrome: the site large, the origin small, planque's action words, what the page showed, a checkout's
     // lines, and which Chrome. Under KIFF's amount and reason, never in their place (docs/chrome.md, "The phone approval card").
@@ -485,6 +530,18 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
     // Part of what KIFF sent for this call didn't read: listed, said so, and only Refuse is offered.
     if (call.unreadable && !call.isPurchase) {
       Text(Words.NeedsYou.heldUnreadable, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(HELD_UNREADABLE))
+    }
+    // KIFF's ask, every line of it, in its own amber band right above the answers (the design book's page 3), not up with the
+    // amount; none where there's none to say (Coach's install). A purchase keeps its ask here too, in its own words: its face
+    // doesn't draw it. A mail KIFF named whole is drawn above as it leaves, so its ask stays one line here. Read in the card's
+    // order, as every other line: this card has no one sentence that says it already.
+    heldAsk(call)?.let { ask ->
+      Text(
+        ask,
+        style = scaled(14, FontWeight.Medium, Theme.amberText),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.14f))
+          .padding(horizontal = 12.dp, vertical = 10.dp).testTag(HELD_ASK),
+      )
     }
 
     val lasting = state.unanswerable[call.id]
@@ -575,14 +632,22 @@ private fun Answers(
         }
       } else if (call.install != null) {
         // Installing is approving: the version goes live, then Coach hears. Not offered where it can't be done.
-        if (install != null) ApprovalGate { PrimaryButton(if (sending) Words.Version.installing else Words.Version.installWith(biometry), install, enabled = !sending) }
+        if (install != null) ApprovalGate {
+          PrimaryButton(if (sending) Words.Version.installing else installWords(biometry), install, enabled = !sending)
+        }
       } else if (call.approvableOnce) {
         // Back after extra room: the first step went through, and this is the second, said plainly with KIFF's reason.
         if (call.kiffId != null && call.kiffId in state.roomGiven) {
           Text(SecondStep.words(call.reason), style = scaled(13, color = Theme.amberText))
         }
         ApprovalGate {
-          PrimaryButton(Words.NeedsYou.approveOnceWith(biometry), approvePurchase ?: { send(Answer.ApproveOnce) }, Modifier, enabled = !sending)
+          // While the answer is on its way, the button says so; what came of it is tafs cloud's, never assumed here (book page 4).
+          PrimaryButton(
+            if (sending) Words.Common.sending else approveOnceWords(biometry),
+            approvePurchase ?: { send(Answer.ApproveOnce) },
+            Modifier.testTag(HELD_APPROVE),
+            enabled = !sending,
+          )
         }
       } else {
         // Over a total the Card keeps across calls: approving once can't pass it (kiff/tafs#138, item 49). Extra room
@@ -597,18 +662,35 @@ private fun Answers(
         )
         // How much of its totals is from calls the tool refused, in KIFF's words: they count until KIFF confirms nothing moved.
         state.taf(call.tafId)?.let(::pendingLines)?.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
-        if (state.canManageCards) ApprovalGate { PrimaryButton(Words.NeedsYou.extraRoomWith(biometry), { send(Answer.ExtraRoom) }, enabled = !sending) }
+        if (state.canManageCards) ApprovalGate {
+          PrimaryButton(
+            if (sending) Words.Common.sending else extraRoomWords(biometry),
+            { send(Answer.ExtraRoom) },
+            enabled = !sending,
+          )
+        }
         // A lasting change is Coach's: a new conversation about this taf (kiff/tafs#107).
         improveInCoach?.let { improve ->
           OutlineButton(Words.NeedsYou.changeLimit, { improve(call.tafId) }, Modifier.fillMaxWidth(), enabled = !sending)
         }
       }
-      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      // The other choices side by side; at large text they stack, each the card's width, so none is cut short and Refuse stays
+      // in the card (the design book's pages 4 and 9, as the iPhone's).
+      val stacked = choicesStack(androidx.compose.ui.platform.LocalDensity.current.fontScale)
+      @Composable
+      fun Choices(content: @Composable (Modifier) -> Unit) {
+        if (stacked) {
+          Column(Modifier.fillMaxWidth().testTag(HELD_CHOICES), verticalArrangement = Arrangement.spacedBy(8.dp)) { content(Modifier.fillMaxWidth()) }
+        } else {
+          Row(Modifier.fillMaxWidth().testTag(HELD_CHOICES), horizontalArrangement = Arrangement.spacedBy(6.dp)) { content(Modifier.weight(1f)) }
+        }
+      }
+      Choices { each ->
         // Read only in part: Refuse alone, no next step and no Change, even on a mail that read.
-        if (!call.isPurchase && !call.unreadable) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, Modifier.weight(1f).confirms(), enabled = !sending) }
+        if (!call.isPurchase && !call.unreadable) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, each.confirms(), enabled = !sending) }
         // On a mail send, Change refuses it with the person's own words for the taf; it opens their box, it answers nothing yet.
-        if (call.mail != null && !call.unreadable) OutlineButton(Words.NeedsYou.change, { changing = true }, Modifier.weight(1f).testTag(HELD_MAIL_CHANGE), enabled = !sending)
-        OutlineButton(Words.NeedsYou.refuse, { send(Answer.Refuse) }, Modifier.weight(1f).confirms(), color = Theme.no, enabled = !sending)
+        if (call.mail != null && !call.unreadable) OutlineButton(Words.NeedsYou.change, { changing = true }, each.testTag(HELD_MAIL_CHANGE), enabled = !sending)
+        OutlineButton(Words.NeedsYou.refuse, { send(Answer.Refuse) }, each.confirms(), color = Theme.no, enabled = !sending)
       }
       if (changing) ChangeDialog(sending, onClose = { changing = false }) { note -> changing = false; send(Answer.Change(note)) }
     } else {

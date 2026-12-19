@@ -1774,6 +1774,7 @@ object Words {
   object Export {
     fun deviceNotSaved(device: String): String = Res.s(R.string.export_device_not_saved, device, Words.demonstrative(device, capital = true))
     val downloadAbout: String get() = Res.s(R.string.export_download_about)
+    val downloadAccountElsewhere: String get() = Res.s(R.string.export_download_account_elsewhere)
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
     val downloadGone: String get() = Res.s(R.string.export_download_gone)
     val downloadKept: String get() = Res.s(R.string.export_download_kept)
@@ -3646,6 +3647,7 @@ object Words {
       val noPlan: String get() = Res.s(R.string.voice_call_no_plan)
       val noteLabel: String get() = Res.s(R.string.voice_call_note_label)
       fun onlyOutput(output: String): String = Res.s(R.string.voice_call_only_output, output)
+      fun onlyOutputHeadphones(output: String): String = Res.s(R.string.voice_call_only_output_headphones, output)
       val outputPhone: String get() = Res.s(R.string.voice_call_output_phone)
       val outputSpeaker: String get() = Res.s(R.string.voice_call_output_speaker)
       val speaking: String get() = Res.s(R.string.voice_call_speaking)

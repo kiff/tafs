@@ -4,6 +4,8 @@
 
     <!-- Confirms each approval with a strong biometric, never the screen lock. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Only to ask whether a fingerprint is set up, so an approve button names the fingerprint only then (Biometry.of). -->
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Shows an alert when a taf needs you (Android 13 and later asks first). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

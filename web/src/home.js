@@ -1,6 +1,10 @@
 // Home's Overview (docs/web.md, "Home"; tafs-macos docs/overview.md): `GET /v1/home` on tafs cloud, which counts and words
 // everything. The web reads it as the macOS 12 app's `Home` does, and draws it.
 
+import { readSettingUp } from "./sidebar.js";
+import { readLabels, labelIDs } from "./overview.js";
+import { readHealth } from "./activity.js";
+
 /** A taf as drawn, or undefined for one that doesn't read (no id or name). */
 function tafOf(t) {
   if (!t || typeof t !== "object" || typeof t.id !== "string" || typeof t.name !== "string") return undefined;
@@ -11,21 +15,38 @@ function tafOf(t) {
     agent: str(t.kiff_agent),
     color: Number.isInteger(t.color) ? t.color : 0,
     state: str(t.state) ?? "",
+    // tafs cloud's own status ("paused" for one whose schedule is off), which its page's Runs reads, never Home's state.
+    status: str(t.status),
     unscheduled: t.unscheduled === true,
     nextRunWords: str(t.next_run_words),
     nextRun: str(t.next_run),
     lastRun: str(t.last_run),
+    lastChange: str(t.last_change),
+    // Whether it belongs in the sidebar now, as tafs cloud decides for every app; undefined from a tafs cloud that sends none.
+    relevantNow: typeof t.relevant_now === "boolean" ? t.relevant_now : undefined,
     jobSummary: str(t.job_summary),
     waiting: Number.isInteger(t.waiting) ? t.waiting : 0,
     workLine: str(t.work?.line),
+    workStatus: str(t.work?.status),
+    // tafs cloud's words for the zone its times are in, and for a schedule kept in another zone, as sent.
+    timeZoneWords: str(t.time_zone_words),
+    scheduleTimeZoneWords: str(t.schedule_time_zone_words),
     attention: t.work?.attention === true,
     healthLevel: str(t.health?.level),
     healthLine: Array.isArray(t.health?.lines) ? str(t.health.lines[0]) : undefined,
+    // Every line of its health, each read on its own, for its page's Activity.
+    health: readHealth(t.health),
     finishWords: str(t.finish?.words),
+    // Its Cards as tafs cloud sends them with the list (`card.cards`); the Overview's Card column says the first.
+    cards: Array.isArray(t.card?.cards) ? t.card.cards.filter((c) => c && typeof c === "object") : [],
+    labels: labelIDs(t.labels),
   };
 }
 
-/** Home as drawn: `{tafs, headline, needsYou}`, or `{unreadable: true}` when the list of tafs doesn't read (never "No tafs yet"). */
+/**
+ * Home as drawn: `{tafs, headline, needsYou, settingUp, labels, labelsAll}`, or `{unreadable: true}` when the list of tafs doesn't read
+ * (never "No tafs yet").
+ */
 export function readHome(answer) {
   if (!answer || !Array.isArray(answer.tafs)) return { unreadable: true };
   const tafs = answer.tafs.map(tafOf);
@@ -33,7 +54,8 @@ export function readHome(answer) {
   const headline = typeof answer.headline?.words === "string" ? answer.headline.words : undefined;
   const n = answer.needs_you;
   const needsYou = n && Number.isInteger(n.count) && typeof n.words === "string" ? { count: n.count, words: n.words } : undefined;
-  return { tafs: order(tafs), headline, needsYou };
+  const labelsAll = typeof answer.labels_words?.all === "string" && answer.labels_words.all.trim() ? answer.labels_words.all.trim() : undefined;
+  return { tafs: order(tafs), headline, needsYou, settingUp: readSettingUp(answer.setting_up), labels: readLabels(answer.labels), labelsAll };
 }
 
 /**

@@ -8,7 +8,8 @@ import Foundation
 /// carries the unit and decimal places KIFF declares for it; where KIFF declares
 /// none, or could not read it, the amount is a bare number. The app never guesses a
 /// currency or a scale from a parameter's name.
-enum KIFFMapping {
+// `visible`, `showsNothing` and `drawsNothingAlone` are in DrawsNothing.swift, which the Watch app builds too.
+extension KIFFMapping {
     /// A summed quantity ("sum(amount_cents)") is an amount; "count" is a count.
     static func isSum(_ quantity: String) -> Bool { quantity.lowercased().hasPrefix("sum(") }
 
@@ -504,25 +505,6 @@ enum KIFFMapping {
         }
         let blocks = ids.map { byID[$0] ?? [] }
         return blocks.allSatisfy({ !$0.isEmpty }) ? blocks : nil
-    }
-
-    /// A line from KIFF, a vendor or a taf as the approval and the record draw it: no direction
-    /// character (U+202A–U+202E, U+2066–U+2069, U+200E, U+200F, U+061C, `FileText.isDirection`), so a payee name
-    /// can't reorder how an amount or an IBAN beside it looks; any other control character becomes a space.
-    static func visible(_ text: String) -> String {
-        var kept = String.UnicodeScalarView()
-        for scalar in text.unicodeScalars where !FileText.isDirection(scalar) {
-            // A control, or a Unicode line or paragraph separator (U+2028, U+2029), is a space on one line (table B, B1g).
-            kept.append(FileText.isControl(scalar) || scalar.value == 0x2028 || scalar.value == 0x2029 ? " " : scalar)
-        }
-        return String(kept)
-    }
-
-    /// Words that show nothing once drawn: blank, or only direction marks, controls, line separators and the characters
-    /// that draw nothing (`TafsCloud.Handling.hidden`: U+00AD, U+180E, U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F,
-    /// tags). They are no words (table B's B2 rows, B2g). One of those inside real words is drawn as sent (B1h).
-    static func showsNothing(_ text: String) -> Bool {
-        visible(text).unicodeScalars.allSatisfy { TafsCloud.Handling.hidden($0) || $0.properties.isWhitespace }
     }
 
     /// A server's words as drawn (`visible`), trimmed: empty when they show nothing (`showsNothing`), so every check for

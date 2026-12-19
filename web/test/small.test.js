@@ -13,7 +13,10 @@ test("the hosts are KIFF's, tafs cloud's and planque's; only this machine with ?
   assert.deepEqual(hostsFor(loc("https://tafs.kiff.dev/")), { ...HOSTS, back: RETURN, pairing: true });
   assert.deepEqual(hostsFor(loc("https://tafs.kiff.dev/?fake")), { ...HOSTS, back: RETURN, pairing: true }, "no page off this machine can move the hosts");
   assert.equal(hostsFor(loc("https://tafs.kiff.dev/")).pairing, true, "Add this computer is offered: KIFF takes a web pairing since cloud#833");
-  assert.deepEqual(hostsFor(loc("http://127.0.0.1:8787/web/?fake")), { kiff: "http://127.0.0.1:8787/fake/kiff", cloud: "http://127.0.0.1:8787/fake/cloud", planque: "http://127.0.0.1:8787/fake/planque", back: "http://127.0.0.1:8787/web/?fake", pairing: true });
+  assert.deepEqual(hostsFor(loc("http://127.0.0.1:8787/web/?fake")), { kiff: "http://127.0.0.1:8787/fake/kiff", cloud: "http://127.0.0.1:8787/fake/cloud", planque: "http://127.0.0.1:8787/fake/planque", back: "http://127.0.0.1:8787/web/?fake", pairing: true,
+    receiptSigner: "0x2c7536e3605d9c16a7a3d7b1898e529396a65c23" });
+  // Off the fake, no receipt signer but KIFF's: the hosts carry none.
+  assert.equal(hostsFor(loc("https://tafs.kiff.dev/?fake")).receiptSigner, undefined);
   assert.equal(HOSTS.planque, "https://planque.kiff.dev", "planque's own base, as every app signs it");
   assert.deepEqual(hostsFor(loc("http://localhost:8787/web/")).kiff, HOSTS.kiff);
 });
@@ -36,6 +39,11 @@ test("an id in a path is escaped as every app escapes it", () => {
   assert.equal(escaped("taf-1"), "taf-1");
   assert.equal(escaped("me@acme"), "me@acme");
   assert.equal(escaped("a/b"), "a%2Fb");
+  // A step up is never an id: `..` would take a taf's halt to every taf's, and escaped dots are read as dots too.
+  assert.equal(new URL("https://x.test/v1/tafs/%2E%2E/halt").pathname, "/v1/halt");
+  for (const bad of ["", ".", "..", undefined, 3]) assert.throws(() => escaped(bad), RangeError, String(bad));
+  assert.equal(escaped("..."), "...");
+  assert.equal(escaped("a..b"), "a..b");
 });
 
 test("a refusal's words: tafs cloud's, else its error, else the app's line with the status", () => {
@@ -57,4 +65,19 @@ test("the legal pages, in the page's language where kiff.dev has one", () => {
   assert.equal(legal.kiffPrivacy("pt-BR"), "https://kiff.dev/pt-br/privacy");
   assert.equal(legal.kiffTerms("en"), "https://kiff.dev/terms");
   assert.equal(site("zh-Hant"), "zh");
+});
+
+test("every path the web builds escapes its ids one way: no encodeURIComponent but in a query's value", async () => {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const dir = new URL("../src/", import.meta.url);
+  const files = [...(await readdir(dir)).map((f) => f), ...(await readdir(new URL("ui/", dir))).map((f) => `ui/${f}`)].filter((f) => f.endsWith(".js"));
+  const loose = [];
+  for (const f of files) {
+    const text = await readFile(new URL(f, dir), "utf8");
+    for (const m of text.matchAll(/encodeURIComponent\(/g)) {
+      // A query's value (`?name=${…}`, `&name=${…}`) may be; a path's segment never is.
+      if (!/[?&][a-z_]+=\$\{$/.test(text.slice(Math.max(0, m.index - 20), m.index))) loose.push(`${f}:${text.slice(0, m.index).split("\n").length}`);
+    }
+  }
+  assert.deepEqual(loose, []);
 });

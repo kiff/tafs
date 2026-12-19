@@ -70,7 +70,14 @@ On Android, Coach opens from ✦ Coach on the home list, as a screen of its own
 - **Previous conversations** lists them newest first. On Android, a long press asks about that chat by its title: Archive,
   or, under Archived, Put back. There's no menu that could open over another row.
 - **The empty chat** shows the same starts as iOS (`CoachWords.EXAMPLES`,
-  `IMPROVE_EXAMPLES`).
+  `IMPROVE_EXAMPLES`). On Android it starts with the job (the design book's page 5, `CoachStarts`):
+  - "Ask anything about your tafs" and its line lead, in Coach's own blue wash (`coach-intro`), which no other screen uses.
+  - Coach's tools card, when it's asked for, comes next, under the introduction instead of above the conversation
+    (`LocalCoachStartTools`). Once the conversation has begun it's back above it, as before.
+  - "Improve a taf" (`coach.improve_a_taf`) is said once, then each taf this person manages by its own name with a caret.
+    Each row is still read whole ("Improve Refunds") and still starts that taf's own conversation. With none, there's no
+    heading.
+  - Then tafs cloud's recipes by category, and the box, as before.
 - **Coach's news** of the tasks it handed tafs shows under the thread, with "While you
   were away" together (`CoachLines`).
 
