@@ -1,4 +1,5 @@
-// The web's side of each module's comparison with the iPad: every main screen at an iPad's size (1194 × 834), light and
+// The web's side of each module's comparison with the iPad: every main screen at the iPad's capture size (a 13-inch iPad
+// in portrait, 1032 × 1376 at 2×, as ios.yml's screenshots), light and
 // dark, against the local fake, saved where TAFS_WEB_CAPTURES points (the Web workflow uploads them). Nothing is asserted
 // about the look here: the captures go beside the iPad's, for the owner's eye. A screen that doesn't open fails the test.
 
@@ -20,7 +21,7 @@ after(async () => {
 });
 
 async function signedIn(colorScheme) {
-  const ctx = await browser.newContext({ locale: "en-US", colorScheme, viewport: { width: 1194, height: 834 } });
+  const ctx = await browser.newContext({ locale: "en-US", colorScheme, viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage();
   await p.goto(`${fake.url}/web/?fake`);
   await p.check("#consent");

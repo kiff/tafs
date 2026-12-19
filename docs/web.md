@@ -34,7 +34,7 @@ everywhere else a taf is its initial on its colour (`TafAvatar`). The tab's icon
 iPad's, made small (`web/assets`), and the package ships each one. The iPad's sidebar icons are SF Symbols, which only
 Apple's platforms may draw, so the web draws the apps' own line icons in their place, path for path from Android's
 drawables (`icons.test.js` keeps them equal).
-`e2e/captures.e2e.test.js` saves each main screen at an iPad's size, light and dark, and the Web workflow
+`e2e/captures.e2e.test.js` saves each main screen at the iPad's capture size (13-inch, portrait), light and dark, and the Web workflow
 uploads them (`web-captures`), for the owner to set beside the iPad's.
 
 ## Signing in
