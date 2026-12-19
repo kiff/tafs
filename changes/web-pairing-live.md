@@ -1,0 +1,1 @@
+- **tafs on the web** (being built, not served yet): Add this computer with your phone is offered against KIFF itself, now that KIFF's pairing takes a browser. See [web.md](../docs/web.md).

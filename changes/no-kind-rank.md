@@ -1,0 +1,1 @@
+- **Fix:** a Card where you lowered a tool's kind on your phone is approved again. KIFF already checks every drafted kind against what the tool does, so tafs cloud's own second copy of that check, which refused your change, is removed.

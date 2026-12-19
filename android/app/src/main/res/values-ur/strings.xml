@@ -92,6 +92,9 @@
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔</string>
     <string name="approval_ask_paused_row">روکا گیا: ایک گھنٹے میں اس کی تین درخواستیں مسترد ہوئیں، ان کا جواب نہیں ملا یا وہ منسوخ ہوئیں۔</string>
     <string name="approval_ask_paused_unnamed">یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔</string>
+    <string name="approval_ask_stale">%1$s پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_stale_asker">%1$s کے مانگنے کے بعد یہ درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے %1$s سے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_stale_unnamed">آپ کے فون پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
@@ -109,6 +112,7 @@
     <string name="approval_check_timed_out">فنگر پرنٹ کی جانچ کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_continue_without">منظوریوں کے بغیر جاری رکھیں</string>
     <string name="approval_device_can_not_approve_approve">یہ آلہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور آلے پر منظور کریں۔</string>
+    <string name="approval_device_can_not_approve_phone">یہ آلہ اسے منظور نہیں کر سکتا۔ اسے اپنے فون پر منظور کریں۔</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s نے آپ کو نہیں پہچانا، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID یا Touch ID</string>
@@ -532,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ہر کال پہلے آپ سے پوچھتی ہے</string>
     <string name="card_held_for_each">" ہر %1$s کے لیے"</string>
-    <string name="card_held_for_each_join">" ہر ایک کے لیے "</string>
     <string name="card_held_for_item">" %1$s کے لیے"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s کال کی اس کی حد سے زیادہ: یہ %2$s ہوتی</item>

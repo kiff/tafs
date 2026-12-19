@@ -92,6 +92,9 @@
     <string name="approval_ask_paused">Questo computer per ora non può chiedere a %1$s.</string>
     <string name="approval_ask_paused_row">In pausa: in un\'ora, tre sue richieste sono state rifiutate, sono rimaste senza risposta o sono state annullate.</string>
     <string name="approval_ask_paused_unnamed">Questo computer per ora non può chiedere al tuo telefono.</string>
+    <string name="approval_ask_stale">La richiesta è cambiata mentre aspettava su %1$s. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.</string>
+    <string name="approval_ask_stale_asker">Questa richiesta è cambiata dopo che %1$s l\'ha chiesta. Non è stato approvato nulla: chiedi di nuovo da %1$s per vedere quella nuova.</string>
+    <string name="approval_ask_stale_unnamed">La richiesta è cambiata mentre aspettava sul tuo telefono. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.</string>
     <string name="approval_ask_wait_left">Conferma con il volto o l\'impronta. %1$s rimanenti.</string>
     <string name="approval_asked_from_device">Arriva da %1$s.</string>
     <string name="approval_biometry_face">lo sblocco con il volto</string>
@@ -109,6 +112,7 @@
     <string name="approval_check_timed_out">Il controllo dell\'impronta è scaduto. Riprova.</string>
     <string name="approval_continue_without">Continua senza approvazioni</string>
     <string name="approval_device_can_not_approve_approve">Questo dispositivo non può approvare. Approva su un altro dispositivo connesso al tuo account.</string>
+    <string name="approval_device_can_not_approve_phone">Questo dispositivo non può approvarlo. Approvalo sul telefono.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>
@@ -532,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Ogni chiamata ti chiede prima</string>
     <string name="card_held_for_each">" per ogni %1$s"</string>
-    <string name="card_held_for_each_join">" per ogni "</string>
     <string name="card_held_for_item">" per %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Oltre il suo limite di %1$s chiamata: questa sarebbe la %2$s</item>
