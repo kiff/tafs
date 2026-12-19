@@ -740,7 +740,8 @@ export function handler(state) {
       if (chat[2] === "conversation") return json(res, 200, c);
       const body = JSON.parse(raw || "{}");
       state.sent.push({ id, route: chat[2].split("/")[0], body });
-      if (chat[2] === "messages" && state.aiConsent !== "given") {
+      // A turn, or a questions card's answers, that would start Coach's run wait for the AI-data consent.
+      if ((chat[2] === "messages" || (chat[3] && body.answer && typeof body.answer === "object")) && state.aiConsent !== "given") {
         const cases = JSON.parse(await readFile(path.join(ROOT, "contracts", "ai-consent.json"), "utf8")).cases;
         return json(res, 403, cases.find((c) => c.name === "a turn refused for want of it").body);
       }
@@ -754,6 +755,14 @@ export function handler(state) {
       if (chat[2] === "steer") return json(res, 200, { sent: true });
       const card = c.components.find((x) => x.component?.id === decodeURIComponent(chat[3]));
       if (!card) return json(res, 409, { error: "not_waiting", words: "That question was already answered." });
+      // `answerFail` answers a card's answer with that status, the card left waiting.
+      if (state.answerFail) return json(res, state.answerFail, { error: "fake_refused" });
+      if (body.answer && typeof body.answer === "object") {
+        // A questions card's answers, held as tafs cloud holds them: answered, in the person's words.
+        const said = Object.values(body.answer).map((a) => a.value ?? a.values?.join(", ") ?? a.own).join(" · ");
+        card.answer = { state: "answered", words: said };
+        return json(res, 200, { session: card.session ?? "s1", run: "r_answered", status: "running" });
+      }
       card.answer = body.answer;
       return json(res, 200, {});
     }

@@ -1,0 +1,2 @@
+Correzioni:
+• Indietro dalle impostazioni di un taf porta alla sua pagina.
