@@ -55,7 +55,11 @@
 # ...), so neither stack can write over the other's; it reads kiff/agents' test stack (agents-test, agents-test/, ...);
 # push is off (TAFS_PUSH=off, so TAFS_EXPECT_ACCOUNT must name the account); no GitHub deploy or Android release role
 # is made; and its own address and planque's are given, PLANQUE_URL and, after the first run, TAFS_PUBLIC_URL (the
-# first takes the function's own URL), neither of them a kiff.dev host or an address by number.
+# first takes the function's own URL), neither of them a kiff.dev host or an address by number. Every other address or
+# domain it's given (doors, the voice relay, the welcome video) is held to the same, and a secret named by ARN must be in
+# the expected account. It refuses production's account (by its hash, as kiff/agents' infra/stack.sh pins it), and a
+# production run refuses any other account. KIFF stays production's (api.kiff.dev) on test by design: the test stack
+# uses KIFF through test accounts, as kiff/agents' does.
 #
 # Applied on 2026-10-14 step by step (each part checked before the next), not by
 # running this file; it records what exists and can repair it.
@@ -73,16 +77,45 @@ case "$STACK" in
 esac
 # A test stack's own address or planque's: https, and never production's (a kiff.dev host, any case, port, user part
 # or trailing dot) or an address by number.
-test_host_ok() { # name, url
-  local rest host
-  case "$2" in https://*) rest=${2#https://} ;; *) echo "$1 must be an https address, not \"$2\"" >&2; return 1 ;; esac
-  host=${rest%%[/?#]*}; host=${host##*@}; host=${host%%:*}; host=${host%.}
-  host=$(printf '%s' "$host" | tr '[:upper:]' '[:lower:]')
+test_domain_ok() { # name, host or domain
+  local host
+  host=$(printf '%s' "${2%.}" | tr '[:upper:]' '[:lower:]')
   case "$host" in
-    ""|kiff.dev|*.kiff.dev) echo "$1 is production's ($host) on the test stack: refused, nothing changed" >&2; return 1 ;;
+    ""|*[!a-z0-9.-]*) echo "$1 has no plain host name (\"$2\") on the test stack: refused, nothing changed" >&2; return 1 ;;
+    kiff.dev|*.kiff.dev) echo "$1 is production's ($host) on the test stack: refused, nothing changed" >&2; return 1 ;;
     *[!0-9.]*) ;;
     *) echo "$1 is an address by number ($host) on the test stack: refused, nothing changed" >&2; return 1 ;;
   esac
+}
+test_host_ok() { # name, url, scheme (https unless given)
+  local scheme=${3:-https} rest host
+  case "$2" in "$scheme"://*) rest=${2#"$scheme"://} ;; *) echo "$1 must start with $scheme://, not \"$2\"" >&2; return 1 ;; esac
+  host=${rest%%[/?#]*}; host=${host##*@}; host=${host%%:*}
+  test_domain_ok "$1" "$host"
+}
+# The other settings a test stack could point at production, as given or as the function keeps them: each address and
+# domain through the same check, and a secret named by ARN only in the expected account.
+test_values_ok() {
+  local v d
+  for v in DOORS_PUBLIC_URL TAFS_VOICE_RELAY_KEYS_URL TAFS_WELCOME_VIDEO_URL; do
+    [ -z "${!v:-}" ] || test_host_ok "$v" "${!v}" || return 1
+  done
+  [ -z "${TAFS_VOICE_RELAY_URL:-}" ] || test_host_ok TAFS_VOICE_RELAY_URL "$TAFS_VOICE_RELAY_URL" wss || return 1
+  [ -z "${DOORS_EMAIL_DOMAIN:-}" ] || test_domain_ok DOORS_EMAIL_DOMAIN "$DOORS_EMAIL_DOMAIN" || return 1
+  for d in ${DOORS_OWN_MAIL_DOMAINS//[;,]/ }; do test_domain_ok DOORS_OWN_MAIL_DOMAINS "$d" || return 1; done
+  for v in TAFS_SECRET_ID SEALED_CLAIM_SECRET_ID DOORS_SECRET_ID; do
+    case "${!v:-}" in
+      arn:*) [ "$(printf '%s' "${!v}" | cut -d: -f5)" = "${TAFS_EXPECT_ACCOUNT:-}" ] || {
+        echo "$v names a secret in another account than TAFS_EXPECT_ACCOUNT on the test stack: refused, nothing changed" >&2; return 1; } ;;
+    esac
+  done
+}
+# Production's AWS account, as the SHA-256 of its id (kiff/agents' infra/stack.sh pins the same: tafs cloud and kiff/agents
+# share it). The hash keeps the id out of this public repository.
+PRODUCTION_ACCOUNT_SHA256=4a239c5ff57402fba6420ffd0141271a353fceae91dab1f0234dad291580193e
+sha256_of() {
+  if command -v sha256sum >/dev/null; then printf '%s' "$1" | sha256sum | cut -c1-64
+  else printf '%s' "$1" | shasum -a 256 | cut -c1-64; fi
 }
 if [ "$STACK" = test ]; then
   [ "${TAFS_PUSH:-off}" = off ] || { echo "TAFS_STACK=test pushes nothing: TAFS_PUSH must be off or unset" >&2; exit 1; }
@@ -92,6 +125,7 @@ if [ "$STACK" = test ]; then
   # Given, or kept from the function below; a first run takes the function's own URL once it exists.
   TAFS_PUBLIC_URL=${TAFS_PUBLIC_URL:-}
   [ -z "$TAFS_PUBLIC_URL" ] || test_host_ok TAFS_PUBLIC_URL "$TAFS_PUBLIC_URL" || exit 1
+  test_values_ok || exit 1
 else
   TAFS_PUBLIC_URL=https://cloud.tafs.kiff.dev
 fi
@@ -145,6 +179,15 @@ set_trust() {
 }
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+# Production's account builds production alone, and the test stack never builds there: by the account's hash, before
+# any change.
+if [ "$STACK" = test ]; then
+  [ "$(sha256_of "$ACCOUNT")" != "$PRODUCTION_ACCOUNT_SHA256" ] || {
+    echo "TAFS_STACK=test: these credentials are production's account: refused, nothing changed" >&2; exit 1; }
+else
+  [ "$(sha256_of "$ACCOUNT")" = "$PRODUCTION_ACCOUNT_SHA256" ] || {
+    echo "production's run (no TAFS_STACK) in another account than production's: refused, nothing changed" >&2; exit 1; }
+fi
 if [ "$PUSH" = off ]; then
   [ -n "${TAFS_EXPECT_ACCOUNT:-}" ] && [ "$TAFS_EXPECT_ACCOUNT" = "$ACCOUNT" ] || {
     echo "TAFS_PUSH=off runs only where TAFS_EXPECT_ACCOUNT names this account: refused, nothing changed" >&2; exit 1; }
@@ -325,6 +368,8 @@ esac
 case "${TAFS_PHONE_LIVE:-}" in
   *,*|*=*) echo "TAFS_PHONE_LIVE can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
+# What a test stack's function keeps is held to the same as what's given (a value set there by hand included).
+if [ "$STACK" = test ]; then test_values_ok || exit 1; fi
 # tafs cloud may read its one secret, nothing more.
 TAFS_SECRET_READ=""
 if [ -n "$TAFS_SECRET_ID" ]; then

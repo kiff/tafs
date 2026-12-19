@@ -19,7 +19,7 @@ describe("infra/aws.sh TAFS_PUSH", () => {
 
   it("refuses off unless TAFS_EXPECT_ACCOUNT is the account it runs in, and where tafs cloud already pushes", () => {
     const at = script.indexOf("ACCOUNT=$(aws sts get-caller-identity");
-    const guard = script.slice(at, at + 700);
+    const guard = script.slice(at, at + 1400);
     expect(guard).toContain('[ "$TAFS_EXPECT_ACCOUNT" = "$ACCOUNT" ]');
     expect(guard).toContain("Environment.Variables.APNS_KEY_ID");
     expect(guard).toMatch(/already pushes .*exit 1/);
