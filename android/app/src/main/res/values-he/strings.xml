@@ -93,6 +93,9 @@
     <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע.</string>
     <string name="approval_ask_paused_row">מושהה: תוך שעה, שלוש מהבקשות שלו נדחו, לא נענו או בוטלו.</string>
     <string name="approval_ask_paused_unnamed">המחשב הזה לא יכול לבקש מהטלפון שלך כרגע.</string>
+    <string name="approval_ask_stale">הבקשה השתנתה בזמן שחיכתה ב-%1$s. שום דבר לא אושר: אפשר לבקש שוב כדי לראות את החדשה.</string>
+    <string name="approval_ask_stale_asker">הבקשה הזו השתנתה אחרי ש-%1$s ביקש אותה. שום דבר לא אושר: אפשר לבקש שוב מ-%1$s כדי לראות את החדשה.</string>
+    <string name="approval_ask_stale_unnamed">הבקשה השתנתה בזמן שחיכתה בטלפון שלך. שום דבר לא אושר: אפשר לבקש שוב כדי לראות את החדשה.</string>
     <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
     <string name="approval_biometry_face">פתיחה בזיהוי פנים</string>
@@ -110,6 +113,7 @@
     <string name="approval_check_timed_out">הזמן של בדיקת טביעת האצבע אזל. יש לנסות שוב.</string>
     <string name="approval_continue_without">המשך בלי אישורים</string>
     <string name="approval_device_can_not_approve_approve">ההתקן הזה לא יכול לאשר. יש לאשר בהתקן אחר שמחובר לחשבון שלך.</string>
+    <string name="approval_device_can_not_approve_phone">ההתקן הזה לא יכול לאשר את זה. יש לאשר בטלפון.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s לא זיהה אותך, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID או Touch ID</string>
@@ -551,7 +555,6 @@
     </plurals>
     <string name="card_held_each_call_asks">כל קריאה שואלת אותך קודם</string>
     <string name="card_held_for_each">" לכל %1$s"</string>
-    <string name="card_held_for_each_join">" לכל "</string>
     <string name="card_held_for_item">" עבור %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">מעבר למגבלה של קריאה אחת: זו תהיה ה-%2$s</item>

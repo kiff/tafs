@@ -48,7 +48,7 @@ class TranscribeOnPhoneTest {
   }
 
   private fun listening(phone: Phone) =
-    WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true).also { it.listen() }
+    WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }).also { it.listen() }
 
   @Test fun theTextBackJoinsWhatWasHeardGoesToTheReviewAndTheRecordingIsDeleted() = runTest {
     val phone = Phone { Asked.Answered(WatchReply.Transcribed("to Thursday at ten")) }
@@ -103,7 +103,7 @@ class TranscribeOnPhoneTest {
       override suspend fun ask(request: WatchRequest): Asked = Asked.Unreachable().also { asked += request }
       override suspend fun sendVoice(id: String, file: File) = false
     }
-    val m = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }, reviewFirst = true).also { it.listen() }
+    val m = WatchModel(phone, now = { t }, unlocked = { true }, newClientId = { "w_00000001" }).also { it.listen() }
     val audio = recording()
     m.transcribeOnPhone(audio, "", "en")
     assertTrue(phone.asked.isEmpty())

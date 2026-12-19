@@ -7,9 +7,10 @@ import { render } from "../../../chrome/src/chatmd.js";
 import { setWords } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
 
-export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer }) {
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start }) {
   const screen = direction(w.lang);
   const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
+  if (!thread && start) return h("main", { class: "chat" }, top, startAskView(w, start));
   if (!thread) return h("main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
   const list = h("ol", { class: "messages", "aria-live": "polite" });
   for (const m of thread.messages) {
@@ -72,4 +73,19 @@ export function consentView({ screen, onAllow, onNotNow, busy = false, keys = { 
       h("button", { class: "quiet", id: "consent-not-now", type: "button", disabled: busy, "aria-disabled": busy ? "true" : undefined, onclick: () => { if (!busy) onNotNow(); } }, screen.notNow),
       h("button", { id: "consent-allow", type: "button", onclick: allowClick, onfocus: () => { if (!keys.redrawing) keys.tabbed = keys.lastKey === "Tab"; }, onblur: () => { if (!keys.redrawing) keys.tabbed = false; } }, screen.allow)));
   return dialog;
+}
+
+/**
+ * Coach's start on a browser that asks its phone (tafs-macos `PhoneAskArea`, #496): "This device can't approve…", then Start,
+ * which asks the phone; while the ask waits, its line ("Sent to {phone}") and Cancel; once it's over, its outcome and Ask
+ * again where the design offers it. The phone starts Coach; this page follows it.
+ */
+export function startAskView(w, { line, busy, onAsk, onCancel }) {
+  const first = !line;
+  return h("section", { class: "start-ask", id: "coach-start" },
+    h("p", {}, w("approval.device_can_not_approve_approve")),
+    // A line that repeats the one above (a refused "can't approve") isn't drawn twice.
+    line && line.text !== w("approval.device_can_not_approve_approve") ? h("p", { class: line.cancel ? "needs-you" : "soft", "aria-live": "polite" }, line.text) : null,
+    line?.cancel ? h("button", { class: "quiet", id: "coach-start-cancel", onclick: onCancel }, w("common.cancel")) : null,
+    first || line.again ? h("button", { class: "approve", id: "coach-start-ask", disabled: Boolean(busy), onclick: onAsk }, busy ? w("common.sending") : first ? w("coach.start") : w("approval.ask_again")) : null);
 }
