@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Esse código já foi usado. Mostre um novo no seu computador.</string>
     <string name="settings_devices_pair_yes">Sim, associar</string>
     <string name="settings_devices_passkey_add">Adicionar uma chave de acesso neste telefone</string>
+    <string name="settings_devices_passkey_add_on_phone">Para adicionar uma chave de acesso, use o seu telefone: Conta › Dispositivos.</string>
     <string name="settings_devices_passkey_added">A chave de acesso deste telefone foi adicionada.</string>
     <string name="settings_devices_passkey_admins_only">Só os proprietários e administradores da conta podem adicionar uma chave de acesso.</string>
     <string name="settings_devices_passkey_needs_approver">Para adicionar uma chave de acesso, use um dispositivo que possa aprovar.</string>

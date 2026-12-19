@@ -2753,6 +2753,7 @@
     <string name="settings_devices_pair_used">លេខកូដនោះត្រូវបានប្រើរួចហើយ។ បង្ហាញលេខកូដថ្មីនៅលើកុំព្យូទ័ររបស់អ្នក។</string>
     <string name="settings_devices_pair_yes">បាទ/ចាស ផ្គូផ្គងវា</string>
     <string name="settings_devices_passkey_add">បន្ថែម passkey នៅលើទូរសព្ទនេះ</string>
+    <string name="settings_devices_passkey_add_on_phone">ដើម្បីបន្ថែម passkey សូមប្រើទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍។</string>
     <string name="settings_devices_passkey_added">passkey របស់ទូរសព្ទនេះត្រូវបានបន្ថែម។</string>
     <string name="settings_devices_passkey_admins_only">មានតែម្ចាស់ និងអ្នកគ្រប់គ្រងគណនីប៉ុណ្ណោះដែលអាចបន្ថែម passkey។</string>
     <string name="settings_devices_passkey_needs_approver">ដើម្បីបន្ថែម passkey សូមប្រើឧបករណ៍ដែលអាចអនុម័តបាន។</string>

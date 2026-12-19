@@ -2836,6 +2836,7 @@
     <string name="settings_devices_pair_used">Ai kod është përdorur tashmë. Shfaqni një të ri në kompjuterin tuaj.</string>
     <string name="settings_devices_pair_yes">Po, çiftojeni</string>
     <string name="settings_devices_passkey_add">Shtoni një çelës kalimi në këtë telefon</string>
+    <string name="settings_devices_passkey_add_on_phone">Për të shtuar një çelës kalimi, përdorni telefonin tuaj: Llogaria › Pajisjet.</string>
     <string name="settings_devices_passkey_added">Çelësi i kalimit i këtij telefoni u shtua.</string>
     <string name="settings_devices_passkey_admins_only">Vetëm pronarët dhe administratorët e llogarisë mund të shtojnë një çelës kalimi.</string>
     <string name="settings_devices_passkey_needs_approver">Për të shtuar një çelës kalimi, përdorni një pajisje që mund të miratojë.</string>

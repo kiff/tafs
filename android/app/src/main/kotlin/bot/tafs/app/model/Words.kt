@@ -3020,6 +3020,7 @@ object Words {
       val pairUsed: String get() = Res.s(R.string.settings_devices_pair_used)
       val pairYes: String get() = Res.s(R.string.settings_devices_pair_yes)
       val passkeyAdd: String get() = Res.s(R.string.settings_devices_passkey_add)
+      val passkeyAddOnPhone: String get() = Res.s(R.string.settings_devices_passkey_add_on_phone)
       val passkeyAdded: String get() = Res.s(R.string.settings_devices_passkey_added)
       val passkeyAdminsOnly: String get() = Res.s(R.string.settings_devices_passkey_admins_only)
       val passkeyNeedsApprover: String get() = Res.s(R.string.settings_devices_passkey_needs_approver)

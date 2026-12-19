@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Taj je kôd već upotrebljen. Prikažite novi na računaru.",
   "settings.devices.pair_yes": "Da, uparite ga",
   "settings.devices.passkey_add": "Dodajte pristupni ključ na ovaj telefon",
+  "settings.devices.passkey_add_on_phone": "Da dodate pristupni ključ, upotrebite telefon: Nalog › Uređaji.",
   "settings.devices.passkey_added": "Pristupni ključ ovog telefona je dodat.",
   "settings.devices.passkey_admins_only": "Pristupni ključ mogu dodati samo vlasnici i administratori naloga.",
   "settings.devices.passkey_needs_approver": "Da dodate pristupni ključ, upotrebite uređaj koji može odobravati.",

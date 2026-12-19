@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Codul a fost deja folosit. Afișați unul nou pe computer.",
   "settings.devices.pair_yes": "Da, asociați-l",
   "settings.devices.passkey_add": "Adăugați o cheie de acces pe acest telefon",
+  "settings.devices.passkey_add_on_phone": "Pentru a adăuga o cheie de acces, folosiți telefonul: Cont › Dispozitive.",
   "settings.devices.passkey_added": "Cheia de acces a acestui telefon a fost adăugată.",
   "settings.devices.passkey_admins_only": "Doar proprietarii și administratorii contului pot adăuga o cheie de acces.",
   "settings.devices.passkey_needs_approver": "Pentru a adăuga o cheie de acces, folosiți un dispozitiv care poate aproba.",
