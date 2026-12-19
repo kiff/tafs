@@ -570,6 +570,8 @@ struct HeldCall: Identifiable, Hashable, Codable {
     /// or one saved before them.
     var agent: String?
     var breachOutcomes: [String]?
+    /// KIFF's word that "Allow this from now on" is offered on this held call (`allowable`); nil when KIFF didn't say yes.
+    var kiffAllowable: Bool?
     /// A step a taf wants to take in a paired Chrome (docs/chrome.md, "The approval card"): which site, what
     /// it does there in planque's words, and what the page showed. Nil for any other call.
     var browser: BrowserStep?

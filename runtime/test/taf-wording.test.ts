@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { definition } from "../src/cloud/tafdef.js";
-import { NOTE_CLAIM_FIX, noteClaimsOn, TAF_WORDING } from "../src/cloud/taf-wording.js";
+import { NOTE_CLAIM_FIX, TAF_WORDING } from "../src/cloud/taf-wording.js";
 import { JOBS } from "../src/jobs.js";
 
 /** A pattern as kiff/agents' show compiles it (RE2, whole words, without case), in JS: \pL is \p{L}. */
@@ -16,8 +16,6 @@ function claims(text: string): string | undefined {
 
 // A taf said "I've also noted the tab name for future runs" with no memory write: its next run had nothing.
 describe("a taf's note claims", () => {
-  afterEach(() => { delete process.env.TAFS_NOTE_CLAIMS; });
-
   it("matches a note claim and its paraphrases in each of Coach's 8 languages, with that language's own words in its place", () => {
     const said: Record<string, string> = {
       "I've also noted the tab name for future runs.": "I didn't save that.",
@@ -75,11 +73,8 @@ describe("a taf's note claims", () => {
     expect(TAF_WORDING.length).toBe(8);
   });
 
-  it("goes on every taf's definition only once kiff/agents serves it (TAFS_NOTE_CLAIMS=on)", () => {
+  it("goes on every taf's definition", () => {
     const job = JOBS[0]!;
-    expect(noteClaimsOn()).toBe(false);
-    expect(definition("t1", job).wording).toBeUndefined();
-    process.env.TAFS_NOTE_CLAIMS = "on";
     expect(definition("t1", job).wording).toEqual(TAF_WORDING);
     expect(definition("t1", job).instructions).toContain("only after your memory write went through in this run");
   });

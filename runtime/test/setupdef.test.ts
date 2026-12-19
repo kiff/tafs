@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { COACH_TOOLS, PLANQUE, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_CORE, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
+import { COACH_TOOLS, PLANQUE, planqueURL, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_CORE, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
 
 /** Coach's know-how as a whole: the core and every skill (the Coach skills design), where a line is pinned wherever it lives. */
 const COACH_TEXT = [SETUP_CORE, ...COACH_SKILLS.map((s) => s.body)].join("\n");
@@ -541,5 +541,25 @@ describe("Coach's kept calls", () => {
     const d = definition("taf-aaaa0000000000000000", jobById("refunds")!);
     expect(d.keep.call_trace).toBeUndefined();
     expect(d.trace).toBeUndefined();
+  });
+});
+
+// A test stack's planque (PLANQUE_URL, infra/aws.sh with TAFS_STACK=test) is the one Coach asks for grants: never
+// production's there. Unset or blank, production's, as before.
+describe("the planque Coach's definition names", () => {
+  it("is production's unless PLANQUE_URL names another, and the definition carries it", () => {
+    expect(planqueURL({})).toBe(PLANQUE);
+    expect(planqueURL({ PLANQUE_URL: "  " })).toBe(PLANQUE);
+    expect(planqueURL({ PLANQUE_URL: "https://planque-test.example.net/" })).toBe("https://planque-test.example.net");
+    const was = process.env.PLANQUE_URL;
+    try {
+      process.env.PLANQUE_URL = "https://planque-test.example.net";
+      expect(setupDefinition("setup-x").planque).toBe("https://planque-test.example.net");
+      delete process.env.PLANQUE_URL;
+      expect(setupDefinition("setup-x").planque).toBe(PLANQUE);
+    } finally {
+      if (was === undefined) delete process.env.PLANQUE_URL;
+      else process.env.PLANQUE_URL = was;
+    }
   });
 });
