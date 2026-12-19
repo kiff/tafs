@@ -427,8 +427,8 @@ struct SetupThread: Equatable {
             drawn = notice.agreeableRows != nil
         } else {
             guard let rules = notice.rules?.count else { return false }
-            let rows = (notice.text ?? "").components(separatedBy: "\n")
-                .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            // A row that draws nothing (`KIFFMapping.showsNothing`) isn't a row, so it never counts toward the rules.
+            let rows = (notice.text ?? "").components(separatedBy: "\n").filter { !KIFFMapping.showsNothing($0) }
             drawn = rows.count >= max(rules, 1)
         }
         // tafs cloud's own verdict on this confirm (`agreeable`, served on every confirm that asks for an Agree): Agree

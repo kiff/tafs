@@ -3295,6 +3295,8 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(try agrees(text: #""Buys: asks you each time\nSends mail: asks you each time""#, rules: two), "a row for each rule")
         XCTAssertTrue(try agrees(text: #""Buys: asks you each time\r\nSends mail: asks you each time""#, rules: two), "rows written with \\r\\n")
         XCTAssertFalse(try agrees(text: #""Buys: asks you each time\n \n\n""#, rules: two), "blank rows aren't rules")
+        XCTAssertFalse(try agrees(text: #""Buys: asks you each time\n\u200b""#, rules: two), "a row that draws nothing isn't a rule")
+        XCTAssertFalse(try agrees(text: #""\u2060\ufeff""#, rules: "[]"), "nor is it the one readable row")
         XCTAssertTrue(try agrees(text: #""It uses no tools.""#, rules: "[]"), "rules: [] needs one readable row")
         XCTAssertFalse(try agrees(text: #"" \n""#, rules: "[]"), "and none isn't enough")
         for rules in [nil, #""two""#, "{}"] as [String?] {
