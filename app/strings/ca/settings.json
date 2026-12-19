@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "Aquest codi ja s'ha utilitzat. Mostra'n un de nou al teu ordinador.",
   "settings.devices.pair_yes": "Sí, aparella'l",
   "settings.devices.passkey_add": "Afegeix una clau d'accés en aquest telèfon",
+  "settings.devices.passkey_add_on_phone": "Per afegir una clau d'accés, utilitza el telèfon: Compte › Dispositius.",
   "settings.devices.passkey_added": "La clau d'accés d'aquest telèfon s'ha afegit.",
   "settings.devices.passkey_admins_only": "Només els propietaris i administradors del compte poden afegir una clau d'accés.",
   "settings.devices.passkey_needs_approver": "Per afegir una clau d'accés, utilitza un dispositiu que pugui aprovar.",

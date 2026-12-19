@@ -63,6 +63,7 @@
   "settings.devices.pair_used": "O kod zaten kullanıldı. Bilgisayarınızda yeni bir kod gösterin.",
   "settings.devices.pair_yes": "Evet, eşleştir",
   "settings.devices.passkey_add": "Bu telefona bir geçiş anahtarı ekle",
+  "settings.devices.passkey_add_on_phone": "Bir geçiş anahtarı eklemek için telefonunuzu kullanın: Hesap › Cihazlar.",
   "settings.devices.passkey_added": "Bu telefonun geçiş anahtarı eklendi.",
   "settings.devices.passkey_admins_only": "Geçiş anahtarını yalnızca hesabın sahipleri ve yöneticileri ekleyebilir.",
   "settings.devices.passkey_needs_approver": "Bir geçiş anahtarı eklemek için onay verebilen bir cihaz kullanın.",

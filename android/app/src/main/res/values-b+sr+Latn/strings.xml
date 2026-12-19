@@ -2919,6 +2919,7 @@
     <string name="settings_devices_pair_used">Taj je kôd već upotrebljen. Prikažite novi na računaru.</string>
     <string name="settings_devices_pair_yes">Da, uparite ga</string>
     <string name="settings_devices_passkey_add">Dodajte pristupni ključ na ovaj telefon</string>
+    <string name="settings_devices_passkey_add_on_phone">Da dodate pristupni ključ, upotrebite telefon: Nalog › Uređaji.</string>
     <string name="settings_devices_passkey_added">Pristupni ključ ovog telefona je dodat.</string>
     <string name="settings_devices_passkey_admins_only">Pristupni ključ mogu dodati samo vlasnici i administratori naloga.</string>
     <string name="settings_devices_passkey_needs_approver">Da dodate pristupni ključ, upotrebite uređaj koji može odobravati.</string>

@@ -251,4 +251,22 @@ final class RecordFieldsTests: XCTestCase {
         XCTAssertEqual(RecordView.spent(euros + [entry("900.00", "EUR", moved: false)]), eurSum, "only what moved is summed")
         XCTAssertNil(RecordView.spent([]))
     }
+
+    /// The receipt (the owner's iPad, a refused "Fill in and click on a page"): the On row names the target as the record
+    /// line does, as Android's; Copy receipt and Share put out KIFF's signed receipt byte for byte, as Android's do, so what
+    /// the call acted on is in it as KIFF signed it, and nothing is added that would stop it checking out. A receipt not
+    /// signed yet can be checked again from the sheet, as on Android.
+    func testTheReceiptsOnRowAndCopiedTextAreAndroids() throws {
+        XCTAssertEqual(ReceiptView.onLine(arg: "url", value: "https://example.test/newsletter"), "url https://example.test/newsletter")
+        XCTAssertEqual(ReceiptView.onLine(arg: "page_url", value: "https://example.test/a"), "page url https://example.test/a")
+        XCTAssertEqual(ReceiptView.onLine(arg: nil, value: "https://example.test/a"), "https://example.test/a", "no leading space")
+        let raw = Data(#"{"trace_id":"tr_1","causal_chain":[{"kind":"decision","data":{"on_hash":"sha256:ab","amount":{"value":"12.00","unit":"EUR"}}}]}"#.utf8)
+        XCTAssertEqual(ReceiptView.copiedText(raw), String(decoding: raw, as: UTF8.self), "the receipt as KIFF signed it")
+        XCTAssertNil(ReceiptView.copiedText(nil))
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/RecordView.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("line(Words.Receipt.Fact.on, Self.onLine(arg: entry.onArg, value: value))"))
+        XCTAssertTrue(source.contains("if let text = Self.copiedText(raw) {"))
+        XCTAssertTrue(source.contains("Button(Words.Approval.checkAgain) { Task { await loadReceipt() } }"))
+    }
 }
