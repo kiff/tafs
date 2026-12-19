@@ -54,7 +54,7 @@ export function readCard(raw) {
     type: said(c.type) ?? "",
     session: said(raw.session),
     at: typeof raw.at === "string" ? raw.at : undefined,
-    // Drawn as text with no direction mark that could reorder what's beside it (qa-kiff's Security read, as Card lines).
+    // Drawn as text with no direction mark that could reorder what's beside it, as Card lines are.
     title: said(c.title) && visible(said(c.title)),
     text: said(c.text) && visibleText(said(c.text)),
     options,
