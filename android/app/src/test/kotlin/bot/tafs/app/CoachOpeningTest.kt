@@ -103,8 +103,8 @@ class CoachOpeningTest {
     assertTrue("LocalCoachStartTools provides if (state.coachCloudId != null && !folded && !keyboard && toolsCard && startsShown)" in src)
     assertTrue("val startsShown = state.chatItems(COACH_CHAT).isEmpty() && !state.thinking(COACH_CHAT)" in src)
     // The wash is Coach's alone.
-    val coach = Regex("Theme\\.coach\\.copy\\(alpha = 0\\.08f\\)")
-    val uses = File("src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" }.filter { coach.containsMatchIn(it.readText()) }.map { it.name }.toList()
+    val coach = Regex("Theme\\.coachWash\\b")
+    val uses = File("src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" && it.name != "Theme.kt" }.filter { coach.containsMatchIn(it.readText()) }.map { it.name }.toList()
     assertEquals(listOf("CoachChats.kt"), uses)
     assertFalse("no text repeats the action on each row", "Words.Coach.improveTaf(taf.name),\n          style" in File("src/main/kotlin/bot/tafs/app/views/CoachChats.kt").readText())
   }

@@ -236,7 +236,7 @@ fun CoachStarts(state: AppState, improve: (String) -> Unit = {}, fill: (String) 
     // Start with the job (the design book's page 5): what Coach can help with leads, in Coach's own blue wash, which no other
     // screen uses, so a setup conversation stays recognizable.
     Column(
-      Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Theme.coach.copy(alpha = 0.08f)).padding(16.dp).testTag(COACH_INTRO),
+      Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Theme.coachWash).padding(16.dp).testTag(COACH_INTRO),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Text(improving?.let { Words.Coach.improveTaf(it) } ?: CoachWords.ASK_ANYTHING, style = scaled(26, FontWeight.Bold, Theme.ink, display = true))
