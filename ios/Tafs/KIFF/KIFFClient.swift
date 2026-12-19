@@ -960,7 +960,7 @@ final class KIFFClient {
         enum CodingKeys: String, CodingKey { case to, cc, bcc, from, subject, body, format, attachments, reply, draft, signature }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            func shown(_ s: String) -> String { KIFFMapping.visible(s).trimmingCharacters(in: .whitespacesAndNewlines) }
+            func shown(_ s: String) -> String { KIFFMapping.shownText(s) }
             func list(_ k: CodingKeys) throws -> [String] { try (c.decodeIfPresent([String].self, forKey: k) ?? []).map(shown) }
             var m = HeldMail()
             m.to = try list(.to)
@@ -2685,7 +2685,7 @@ struct HeldMoves: Codable, Hashable {
               case .number(let scale)? = o["scale"], scale >= 0, scale == scale.rounded(),
               case .string(let currency)? = o["currency"], currency.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil,
               case .string(let raw)? = o["text"] else { return nil }
-        let text = KIFFMapping.visible(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = KIFFMapping.shownText(raw)
         return text.isEmpty ? nil : HeldMoves(read: true, text: text)
     }
 }

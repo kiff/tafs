@@ -291,7 +291,7 @@ final class PlanqueClient {
             var title = ""
             /// The title as drawn, with no direction character; the id when there's no title left.
             var shownTitle: String {
-                let shown = KIFFMapping.visible(title).trimmingCharacters(in: .whitespacesAndNewlines)
+                let shown = KIFFMapping.shownText(title)
                 return shown.isEmpty ? id : shown
             }
             enum CodingKeys: String, CodingKey { case id, title }
@@ -361,7 +361,7 @@ final class PlanqueClient {
                 state = ((try? c.decodeIfPresent(String.self, forKey: .state)) ?? nil) ?? ""
                 ok = ((try? c.decodeIfPresent(Bool.self, forKey: .ok)) ?? nil) ?? false
                 // planque's words, read through `visible` as every other line drawn from a server: no direction character.
-                words = KIFFMapping.visible((((try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
+                words = KIFFMapping.shownText(((try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil) ?? "")
             }
         }
 
@@ -385,7 +385,7 @@ final class PlanqueClient {
                 func text(_ k: CodingKeys) -> String { (((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
                 // The button's words through `visible`; `id` and `how` are codes, kept as sent.
                 id = text(.id); words = KIFFMapping.visible(text(.words)); how = text(.how)
-                let s = KIFFMapping.visible(text(.stops)); stops = s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : s
+                let s = KIFFMapping.visible(text(.stops)); stops = KIFFMapping.showsNothing(s) ? nil : s
             }
             /// One this app knows how to take, with its words: anything else isn't drawn.
             var known: Bool {

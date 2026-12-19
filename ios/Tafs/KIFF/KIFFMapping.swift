@@ -523,6 +523,13 @@ enum KIFFMapping {
         visible(text).unicodeScalars.allSatisfy { TafsCloud.Handling.hidden($0) || $0.properties.isWhitespace }
     }
 
+    /// A server's words as drawn (`visible`), trimmed: empty when they show nothing (`showsNothing`), so every check for
+    /// "no words" (a mail's To, a move's text, a computer's name, a setup line) treats invisible-only words as none, as a
+    /// held reason does (table B, B2g).
+    static func shownText(_ text: String) -> String {
+        showsNothing(text) ? "" : visible(text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// `visible`, keeping the text's line breaks: a held call's ask, which KIFF writes on several lines, is drawn on as
     /// many. "\r\n", "\r", U+2028 and U+2029 are one break (table B, B1f, B1g); every other control character still becomes a space.
     static func visibleLines(_ text: String) -> String {

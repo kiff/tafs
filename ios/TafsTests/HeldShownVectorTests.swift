@@ -57,4 +57,12 @@ final class HeldShownVectorTests: XCTestCase {
         XCTAssertEqual(call.reason, KIFFMapping.outcomeText("limit_reached"))
         XCTAssertFalse(call.approvableOnce, "B2g: Refuse only")
     }
+
+    /// Beyond the reason: every "no words" check reads words as drawn (`shownText`), so words made only of U+200B, U+2060
+    /// or U+FEFF are none there too. A mail's To of only a zero-width space is no To: the mail doesn't read, and the hold
+    /// is Refuse only. Inside real words they're kept as sent.
+    func testWordsThatShowNothingAreNoneWhereverTheyAreRead() throws {
+        XCTAssertEqual(KIFFMapping.shownText("\u{200B}\u{FEFF} \u{2060}"), "")
+        XCTAssertEqual(KIFFMapping.shownText(" Ana\u{200B}Lopez "), "Ana\u{200B}Lopez")
+    }
 }
