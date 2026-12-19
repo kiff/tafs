@@ -5,7 +5,7 @@ import XCTest
 /// `built_combined`), read as `built_cards` is and signed with planque's approve under one Face ID, as Android's.
 @MainActor
 final class BuiltCombinedTests: XCTestCase {
-    static let planque = #"{"grant":"g_01","body":{"digest":"dg_1"}}"#
+    nonisolated static let planque = #"{"grant":"g_01","body":{"digest":"dg_1"}}"#
 
     nonisolated static func askJSON(step: String = "tools_and_cards", scheme: String = "kiff.requests.v1", kiff: String? = nil,
                                     planque: String? = BuiltCombinedTests.planque, extra: String = "") -> String {
