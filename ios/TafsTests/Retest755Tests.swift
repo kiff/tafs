@@ -36,10 +36,11 @@ final class Retest755Tests: XCTestCase {
                             extraRoom: usd(3000), baseLimit: usd(30000), roomEnds: ends)
         XCTAssertEqual(rule.ownTotal, usd(30000))
         XCTAssertEqual(rule.summary, "up to \(usd(5000).formatted) each; more asks you first · \(usd(30000).formatted) in total a day, then it asks you · +\(usd(3000).formatted) extra room until \(ends.endsWords)")
-        XCTAssertEqual(rule.left(used: usd(28000)), "\(usd(5000).formatted) left today", "what's left counts the extra room")
 
         let card = TafCard(id: "c", title: "Refunds", rules: [rule],
-                           total: CardTotal(limit: usd(33000), used: usd(28000), window: .day, extra: usd(3000), base: usd(30000), roomEnds: ends))
+                           total: CardTotal(limit: usd(33000), used: usd(28000), window: .day, extra: usd(3000), base: usd(30000), roomEnds: ends,
+                                            remaining: usd(5000)))
+        // What's left is KIFF's figure, which counts the extra room.
         XCTAssertEqual(card.hero?.figure, usd(5000).formatted)
         XCTAssertEqual(card.hero?.words, "left today of \(usd(30000).formatted) + \(usd(3000).formatted) extra room until \(ends.endsWords)")
 
@@ -74,7 +75,7 @@ final class Retest755Tests: XCTestCase {
                       "count_per_window":null,"window":"day"}],
             "used":{},"usage_unknown":[],
             "cards":[{"id":"live","title":"Refund a payment","environment":"","live":true,"active":true,"expires":null,"rules":[],
-               "total":{"limit":{"minor":33000,"unit":"USD","scale":2},"used":{"minor":28000,"unit":"USD","scale":2},"window":"day",
+               "total":{"limit":{"minor":33000,"unit":"USD","scale":2},"used":{"minor":28000,"unit":"USD","scale":2},"remaining":{"minor":5000,"unit":"USD","scale":2},"window":"day",
                         "extra_room":{"minor":3000,"unit":"USD","scale":2},"base_limit":{"minor":30000,"unit":"USD","scale":2},
                         "room_window_end":"2026-10-25T23:00:00Z"},"calls":null}]}}],
          "others":[],"removing":[]}

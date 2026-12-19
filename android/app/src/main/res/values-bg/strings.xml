@@ -536,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Всяка заявка първо ви пита</string>
     <string name="card_held_for_each">" за всеки %1$s"</string>
-    <string name="card_held_for_each_join">" за всеки "</string>
     <string name="card_held_for_item">" за %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Над лимита му от %1$s заявка: тази би била %2$s поред</item>

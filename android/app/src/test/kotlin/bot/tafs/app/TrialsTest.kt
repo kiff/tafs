@@ -61,7 +61,8 @@ class TrialsTest {
 
   private fun draft(status: String = "draft", version: String = "v3") =
     """{"id":"dr_t","agent_id":"refunds-1","status":"$status","version":"$version","label":"Refunds",
-        "cards":[{"grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":10000,"unit":"EUR","scale":2}]}]}]}"""
+        "cards":[{"grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":10000,"unit":"EUR","scale":2}]}],
+                  "lines":["Refund a payment: up to €100.00 each"]}]}"""
 
   private fun reads() {
     transport.answer("GET /v1/me", 200, me)

@@ -574,7 +574,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Kiekviena užklausa pirmiausia klausia jūsų</string>
     <string name="card_held_for_each">" kiekvienam: %1$s"</string>
-    <string name="card_held_for_each_join">" kiekvienam: "</string>
     <string name="card_held_for_item">" – %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Viršijamas %1$s užklausos limitas: ši būtų %2$s</item>

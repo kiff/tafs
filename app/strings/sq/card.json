@@ -65,7 +65,6 @@
   },
   "card.held.each_call_asks": "Çdo thirrje ju pyet më parë",
   "card.held.for_each": " për çdo: {name}",
-  "card.held.for_each_join": " për çdo: ",
   "card.held.for_item": " për: {item}",
   "card.held.over_count": {
     "one": "Mbi kufirin e {count} thirrjeje: kjo do të ishte thirrja e {nth}",

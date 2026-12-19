@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, chatTitle, forgetOwnCredits, handle, HELD_FULL_WORDS, type HTTPEvent, MEMORY, NOT_SENT_WORDS, oldFormCard, RESUMED_SINCE, type Taf } from "../src/cloud/handler.js";
+import { CHAT, chatTitle, forgetOwnCredits, handle, HELD_FULL_WORDS, type HTTPEvent, knobCardOf, MEMORY, NOT_SENT_WORDS, oldFormCard, RESUMED_SINCE, type Taf } from "../src/cloud/handler.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { keys as coachKeys } from "../src/cloud/coach.js";
 import { driveKeys } from "../src/cloud/drive.js";
@@ -1819,6 +1819,14 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
 });
 
 describe("a drafted version's install card in the chat", () => {
+  it("is drawn only from a whole answer: a well-formed taf id and a version that is a whole number from 1", () => {
+    expect(knobCardOf(JSON.stringify({ taf_id: "taf-leads", version: 3 }))).toEqual({ type: "knob", id: "knob-v3", version: 3, taf_id: "taf-leads" });
+    for (const version of [0, -1, 2.5, "3", null, undefined]) expect(knobCardOf(JSON.stringify({ taf_id: "taf-leads", version })), String(version)).toBeUndefined();
+    for (const taf_id of ["", "taf leads", "taf/../x", "t".repeat(81), 7, null]) expect(knobCardOf(JSON.stringify({ taf_id, version: 3 })), String(taf_id)).toBeUndefined();
+    expect(knobCardOf("not json")).toBeUndefined();
+    expect(knobCardOf(undefined)).toBeUndefined();
+  });
+
   // 16 Dec: Coach drafted a version and only wrote about it, so there was no card and nothing to approve.
   const dialed = async (w: World, tool = "taf_dial") => {
     const r = await w.agents.api.startRun("t_acme", RAE, "Check every 15 minutes", ANA);

@@ -536,7 +536,6 @@
     </plurals>
     <string name="card_held_each_call_asks">प्रत्येक कलले पहिले तपाईंलाई सोध्छ</string>
     <string name="card_held_for_each">" प्रत्येक %1$s का लागि"</string>
-    <string name="card_held_for_each_join">" प्रत्येकका लागि "</string>
     <string name="card_held_for_item">" %1$s का लागि"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">यसको %1$s कलको सीमा नाघ्यो: यो %2$s हुने थियो</item>

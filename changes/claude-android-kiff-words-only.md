@@ -1,0 +1,3 @@
+- Android: a Card's lines are KIFF's words alone. A draft whose Card has terms and no line from KIFF is refused before anything is drawn or signed ("KIFF's words for this Card are missing").
+- Android: a held call says why in KIFF's own words, else KIFF's outcome in the words every app uses, never KIFF's machine reason or the app's wording of its figures. With no words of KIFF's, it can only be refused.
+- Android: while a taf needs attention (an app it uses is signed out), its line is its status alone, with no Ready and no next run beside it.

@@ -612,7 +612,6 @@
     </plurals>
     <string name="card_held_each_call_asks">كل استدعاء يسألك أولًا</string>
     <string name="card_held_for_each">" لكل %1$s"</string>
-    <string name="card_held_for_each_join">" لكل "</string>
     <string name="card_held_for_item">" لـ %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="zero">تجاوز حدها البالغ %1$s استدعاء: سيكون هذا الاستدعاء رقم %2$s</item>

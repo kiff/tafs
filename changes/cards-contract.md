@@ -1,0 +1,1 @@
+- **Setup:** a read you agreed asks you each time gets a Card tafs builds to ask you every call, and a refund rule with two limits on each refund (one asks, one refuses) is signed as you agreed it ([coach.md](docs/coach.md)).

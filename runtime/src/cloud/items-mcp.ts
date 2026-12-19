@@ -183,7 +183,7 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
     const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
     // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
     // and domain aside, and only the three of its count.
-    const ITEM_GRANT_SHOWN = ["action", "title", "tool_class", "kind_floor", "kind_known", "app", "kind_unknown"];
+    const ITEM_GRANT_SHOWN = ["action", "title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown"];
     const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
     // Each check in turn, by name; the first that fails is the refusal. All of them hold for a Card that's right.
     const checks: Array<[ItemCardCheck, boolean]> = [

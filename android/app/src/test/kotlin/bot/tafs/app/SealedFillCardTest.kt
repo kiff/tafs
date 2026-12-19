@@ -62,7 +62,7 @@ class SealedFillCardTest {
   /** A held sealed fill as KIFF serves it, with its `browser_sha256` (the served block's own, unless [sha] says otherwise). */
   private fun held(fill: String, sha: String = hashOf(block(fill))) =
     """{"id":"ce_1","subject":"a-1","action":"browser_act","title":"Fill a field","entity_id":"op_9K3T","proposal_id":"prop_1","accounting_version":1,
-       "next_steps":[],"breaches":[],"arguments":{"op":"op_9K3T"},"created_at":"$t0","expires_at":"2099-01-01T00:00:00Z",
+       "reason_text":"Filling a saved sign-in asks you","next_steps":[],"breaches":[],"arguments":{"op":"op_9K3T"},"created_at":"$t0","expires_at":"2099-01-01T00:00:00Z",
        "browser":${block(fill)},"browser_sha256":"$sha"}"""
 
   /** planque's block's `release_fields`: what the release signs, and nothing else. */
@@ -146,18 +146,16 @@ class SealedFillCardTest {
   @Test fun noStandingRuleIsOfferedForASealedFill() = runTest {
     val m = model(held(fill()))
     val call = m.state.value.held.single()
-    // Even over a limit "Allow this from now on" could change: a sealed fill is always held, and never allowed from the phone.
-    val overALimit = call.copy(breachOutcomes = listOf(bot.tafs.app.model.HoldAllow.ALLOWABLE.first()))
-    assertTrue(overALimit.needsRelease)
-    assertTrue(bot.tafs.app.model.HoldAllow.allowable(overALimit.copy(needsRelease = false)))
-    assertFalse(bot.tafs.app.model.HoldAllow.allowable(overALimit))
-    assertFalse(m.openAllowNow(overALimit))
+    // A sealed fill is always held, and never allowed from the phone: KIFF serves it not allowable, so nothing opens.
+    assertTrue(call.needsRelease)
+    assertFalse(call.allowable)
+    assertFalse(m.openAllowNow(call))
   }
 
   /** A held call as KIFF sends it, with [browser] as its block's raw JSON. */
   private fun heldWith(id: String, browser: String) =
     """{"id":"$id","subject":"a-1","action":"browser_act","title":"A step","entity_id":"op_$id","proposal_id":"prop_$id","accounting_version":1,
-       "next_steps":[],"breaches":[],"arguments":{"op":"op_$id"},"created_at":"$t0","expires_at":"2099-01-01T00:00:00Z","browser":$browser}"""
+       "reason_text":"Filling a saved sign-in asks you","next_steps":[],"breaches":[],"arguments":{"op":"op_$id"},"created_at":"$t0","expires_at":"2099-01-01T00:00:00Z","browser":$browser}"""
 
   @Test fun aFillThatCantBeDrawnStillCantBeAllowed() = runTest {
     // A sealed fill with no site: the step's block can't be drawn, yet it's a fill, so it's refused all the same.
