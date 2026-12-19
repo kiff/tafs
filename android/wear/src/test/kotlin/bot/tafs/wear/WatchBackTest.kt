@@ -12,6 +12,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.MaterialTheme
 import bot.tafs.watchlink.AskLine
@@ -161,6 +164,9 @@ class WatchBackTest {
   @Test fun backGoesFromATafsSettingsToItsPageThenThePages() {
     var open by mutableStateOf<WatchModel.OpenTaf?>(WatchModel.OpenTaf("taf_1", parcels, WatchModel.TafRead.Read(page)))
     show(Page.Tafs, act = actions(closeTaf = { did += "close taf"; open = null }), taf = { open })
+    // A taf opens on its chat: one swipe to its page.
+    compose.onRoot().performTouchInput { swipeLeft() }
+    compose.waitForIdle()
     compose.onNodeWithText("${Words.Watch.itsSettings} ›").performClick()
     compose.waitForIdle()
     compose.onNodeWithText(Words.Watch.haltThis).performClick()
@@ -224,7 +230,7 @@ class WatchBackTest {
       override val durationMs = 12_000L
       override fun delete() { erased++ }
     }
-    val model = WatchModel({ Asked.Unreachable() }, unlocked = { true }, reviewFirst = true)
+    val model = WatchModel({ Asked.Unreachable() }, unlocked = { true })
     model.listen()
     runBlocking { model.heard("Move my call to six", recording) }
     assertTrue(model.voice.value is WatchModel.Voice.Review)

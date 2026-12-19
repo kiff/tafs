@@ -45,7 +45,6 @@
   "card.ended_on": "បានបញ្ចប់ {date}",
   "card.ends": "បញ្ចប់",
   "card.extra_room": "+{extra} កន្លែងបន្ថែម {window}",
-  "card.extra_room_prefix": "+{formatted} កន្លែងបន្ថែម ",
   "card.extra_room_until": "+{extra} កន្លែងបន្ថែមរហូតដល់ {ends}",
   "card.figure_left": "នៅសល់ {figure}",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "ការហៅនីមួយៗសួរអ្នកជាមុន",
   "card.held.for_each": " សម្រាប់ {name} នីមួយៗ",
-  "card.held.for_each_join": " សម្រាប់នីមួយៗ ",
   "card.held.for_item": " សម្រាប់ {item}",
   "card.held.over_count": {
     "other": "លើសដែនកំណត់ការហៅ {count} របស់វា៖ នេះនឹងជា {nth}"
@@ -86,13 +84,6 @@
   "card.left_extra_room": "នៅសល់ {current} ក្នុងចំណោម {own} + {extra} កន្លែងបន្ថែម{until}{note}",
   "card.limit_can_not_raised_right": "មិនអាចបង្កើនដែនកំណត់ពីទីនេះបានឥឡូវនេះទេ។",
   "card.limit_raised_read_balance_again": "ដែនកំណត់ត្រូវបានបង្កើន។ អានសមតុល្យម្តងទៀតមុនពេលបង្កើនវាម្តងទៀត។",
-  "card.line.calls_in_window": {
-    "other": "ការហៅ {count} {window}{then}"
-  },
-  "card.line.more_asks": "; លើសពីនេះសួរអ្នកជាមុន",
-  "card.line.then_asks": " បន្ទាប់មកវាសួរអ្នក",
-  "card.line.total_in_window": "សរុប {amount} {window}{then}",
-  "card.line.up_to_each": "រហូតដល់ {amount} ក្នុងមួយ",
   "card.more": {
     "other": "ទៀត {count}"
   },
@@ -146,5 +137,6 @@
   "card.window.this_month": "ខែនេះ",
   "card.window.this_week": "សប្តាហ៍នេះ",
   "card.window.today": "ថ្ងៃនេះ",
-  "card.within_card": "ក្នុង Card"
+  "card.within_card": "ក្នុង Card",
+  "card.words_unread": "មិនអាចអានពាក្យរបស់ KIFF សម្រាប់ Card នេះបានទេ។"
 }

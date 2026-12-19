@@ -8,7 +8,7 @@ final class CoachToolsTests: XCTestCase {
     private func held(action: String, arguments: String, subject: String = "setup-acme") throws -> KIFFClient.CardException {
         let json = """
         {"id":"ce_9","proposal_id":"p9","subject":"\(subject)","action":"\(action)","entity_id":"call_9","title":"Install a version",
-          "status":"held","breaches":[{"mandate_id":"coach-version-install","outcome":"limit_reached","quantity":"count","limit":0}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"coach-version-install","outcome":"limit_reached","quantity":"count","limit":0}],
           "arguments":\(arguments),"created_at":"2026-10-23T18:00:00Z","expires_at":"2099-10-23T18:10:00Z","accounting_version":1}
         """
         return try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: Data(json.utf8))
@@ -408,7 +408,6 @@ final class CoachToolsTests: XCTestCase {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubProtocol.self]
         let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
-        XCTAssertEqual(cloud.mcpURL.absoluteString, "https://cloud.test/v1/mcp")
         StubProtocol.responses["GET /v1/tafs/setup_1/conversation"] = (200, """
         {"messages":[],"coach_lines":[{"at":"2026-10-23T18:00:00Z","taf":"Refunds","said":"Refunded order 42."},{"at":"never","taf":"Refunds","said":"x"}]}
         """)

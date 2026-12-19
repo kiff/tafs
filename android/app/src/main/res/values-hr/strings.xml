@@ -91,7 +91,11 @@
     <string name="approval_ask_no_answer">Nema odgovora s uređaja %1$s. Ništa nije poslano.</string>
     <string name="approval_ask_no_answer_unnamed">Nema odgovora s vašeg telefona. Ništa nije poslano.</string>
     <string name="approval_ask_paused">Ovo računalo zasad ne može tražiti uređaj %1$s.</string>
+    <string name="approval_ask_paused_row">Pauzirano: u jednom satu tri su njegova zahtjeva odbijena, ostala bez odgovora ili otkazana.</string>
     <string name="approval_ask_paused_unnamed">Ovo računalo zasad ne može tražiti vaš telefon.</string>
+    <string name="approval_ask_stale">Zahtjev se promijenio dok je čekao na uređaju %1$s. Ništa nije odobreno: zatražite ponovno da vidite novi.</string>
+    <string name="approval_ask_stale_asker">Ovaj se zahtjev promijenio nakon što ga je uređaj %1$s zatražio. Ništa nije odobreno: zatražite ponovno s uređaja %1$s da vidite novi.</string>
+    <string name="approval_ask_stale_unnamed">Zahtjev se promijenio dok je čekao na vašem telefonu. Ništa nije odobreno: zatražite ponovno da vidite novi.</string>
     <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
@@ -109,6 +113,7 @@
     <string name="approval_check_timed_out">Isteklo je vrijeme za provjeru otiska prsta. Pokušajte ponovno.</string>
     <string name="approval_continue_without">Nastavite bez odobrenja</string>
     <string name="approval_device_can_not_approve_approve">Ovaj uređaj ne može odobravati. Odobrite na drugom uređaju prijavljenom na vaš račun.</string>
+    <string name="approval_device_can_not_approve_phone">Ovaj uređaj to ne može odobriti. Odobrite to na telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">Prepoznavanje nije uspjelo (%1$s) pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ili Touch ID</string>
@@ -124,6 +129,7 @@
     <string name="approval_key_lost">Prijavite se ponovno KIFF-om da biste odobravali s ovog telefona.</string>
     <string name="approval_key_not_accepted">KIFF nije prihvatio ključ za odobravanje ovog uređaja. Pokušajte ponovno.</string>
     <string name="approval_key_not_accepted_support">I dalje ne radi? Pišite na support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Dopustite ovom računalu da ponovno traži</string>
     <string name="approval_locked_after_too_many_tries">Zaključano zbog previše pokušaja: %1$s. Zaključajte ovaj uređaj (%2$s), otključajte ga šifrom, pa provjerite ponovno.</string>
     <string name="approval_locked_unlock_device">Zaključano zbog previše pokušaja: %1$s. Otključajte ovaj uređaj šifrom, pa pokušajte ponovno.</string>
     <string name="approval_new_fingerprint">Ako kasnije dodate još jedan otisak prsta, odobravanje na ovom telefonu prestaje dok ga ponovno ne odobrite.</string>
@@ -534,7 +540,6 @@
     <string name="card_ended_on">Završeno %1$s</string>
     <string name="card_ends">Završava</string>
     <string name="card_extra_room">+%1$s dodatnog prostora %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s dodatnog prostora "</string>
     <string name="card_extra_room_until">+%1$s dodatnog prostora do %2$s</string>
     <string name="card_figure_left">preostalo: %1$s</string>
     <plurals name="card_heading">
@@ -549,7 +554,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Svaki poziv najprije pita vas</string>
     <string name="card_held_for_each">" za svaki: %1$s"</string>
-    <string name="card_held_for_each_join">" za svaki: "</string>
     <string name="card_held_for_item">" za: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Iznad ograničenja od %1$s poziva: ovo bi bio %2$s poziv</item>
@@ -583,15 +587,6 @@
     <string name="card_left_extra_room">preostalo %1$s od %2$s + %3$s dodatnog prostora%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Ograničenje se trenutačno ne može podići odavde.</string>
     <string name="card_limit_raised_read_balance_again">Ograničenje je podignuto. Pročitajte stanje ponovno prije nego što ga podignete još jednom.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s poziv %2$s%3$s</item>
-        <item quantity="few">%1$s poziva %2$s%3$s</item>
-        <item quantity="other">%1$s poziva %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; više pita vas najprije</string>
-    <string name="card_line_then_asks">, zatim pita vas</string>
-    <string name="card_line_total_in_window">%1$s ukupno %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s po pozivu</string>
     <plurals name="card_more">
         <item quantity="one">još %1$s</item>
         <item quantity="few">još %1$s</item>
@@ -654,6 +649,7 @@
     <string name="card_window_this_week">ovaj tjedan</string>
     <string name="card_window_today">danas</string>
     <string name="card_within_card">unutar Carda</string>
+    <string name="card_words_unread">KIFF-ove riječi za ovu Card nije bilo moguće pročitati.</string>
     <string name="chat_answer_copy_label">Kopirajte ovaj odgovor</string>
     <string name="chat_answer_more">Više radnji</string>
     <string name="chat_answered_card_above">Umjesto toga ste napisali</string>
@@ -1014,6 +1010,7 @@
     <string name="coach_improve_cant_find_work">Ne može pronaći posao koji treba raditi</string>
     <string name="coach_improve_how_is_it_going">Kako ide?</string>
     <string name="coach_improve_why_refused">Zašto je nešto odbijeno ili zadržano?</string>
+    <string name="coach_improve_a_taf">Poboljšajte taf</string>
     <string name="coach_improve_line">Recite što treba promijeniti ili pitajte kako ide. Način rada Coach kreće od onoga što je napravio %1$s i što dopušta njegov Card.</string>
     <string name="coach_improve_no_files">Datoteke idu uz vašu sljedeću poruku: najprije pošaljite ovu, pa ih priložite.</string>
     <string name="coach_improve_taf">Poboljšajte taf %1$s</string>
@@ -2533,6 +2530,7 @@
     <string name="record_extra_room">Dodatni prostor od vas · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Njegov je Card dobio prostor za ovaj ukupni iznos, do ponovnog postavljanja. Ako je i iznad ograničenja za jedan poziv, poziv se zbog toga ponovno zadržava</string>
     <string name="record_filter_all">Sve</string>
+    <string name="record_filter_all_activity">Sva aktivnost</string>
     <string name="record_filter_done">Gotovo</string>
     <string name="record_filter_held">Zadržano</string>
     <string name="record_filter_money_moved">Novac premješten</string>
@@ -3618,7 +3616,6 @@
     <string name="watch_nothing_waits">Ništa ne čeka vas.</string>
     <string name="watch_open_on_phone">Otvorite na telefonu</string>
     <string name="watch_opened_on_phone">Otvoreno na telefonu</string>
-    <string name="watch_page_brief">Sažetak</string>
     <string name="watch_page_inbox">Pristigle</string>
     <string name="watch_paused_still_answers">Pauzirano: njegov je raspored isključen. I dalje odgovara na ono što pošaljete.</string>
     <string name="watch_phone_could_not_reach_cloud">Vaš telefon nije mogao doći do tafs clouda. Pokušajte ponovno.</string>

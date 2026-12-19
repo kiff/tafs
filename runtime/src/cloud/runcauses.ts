@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Run, RunStatus } from "./agents.js";
-import { TOOL_REACH } from "./grant.js";
+import { TOOLS } from "./coach.js";
 import { TOOL_NAMES } from "./tool-names.js";
 
 /**
@@ -43,7 +43,7 @@ const known = (v: unknown, list: readonly string[]): string | undefined =>
 
 /** A tool's name as printed: a browser tool by its name, Coach's tools and a managed app's catalog codes as written, else `other`. */
 export function toolName(tool: string): string {
-  if (BROWSE_TOOLS.includes(tool) || Object.hasOwn(TOOL_REACH, tool) || Object.hasOwn(TOOL_NAMES, tool)) return tool;
+  if (BROWSE_TOOLS.includes(tool) || TOOLS.some((t) => t.name === tool) || Object.hasOwn(TOOL_NAMES, tool)) return tool;
   const base = tool.replace(/_[a-z0-9]{4}$/, "");
   return BROWSE_TOOLS.includes(base) ? base : "other";
 }

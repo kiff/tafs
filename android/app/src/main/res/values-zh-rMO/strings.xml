@@ -89,7 +89,11 @@
     <string name="approval_ask_no_answer">%1$s 沒有回應。未傳送任何內容。</string>
     <string name="approval_ask_no_answer_unnamed">您的手機沒有回應。未傳送任何內容。</string>
     <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。</string>
+    <string name="approval_ask_paused_row">已暫停：一小時內，這部電腦有三次請求遭拒、未獲回應或被取消。</string>
     <string name="approval_ask_paused_unnamed">這部電腦暫時無法向您的手機請求。</string>
+    <string name="approval_ask_stale">請求在 %1$s 上等待時已變更。未核准任何項目：再次請求即可查看新的請求。</string>
+    <string name="approval_ask_stale_asker">%1$s 提出請求後，此請求已變更。未核准任何項目：從 %1$s 再次請求即可查看新的請求。</string>
+    <string name="approval_ask_stale_unnamed">請求在您的手機上等待時已變更。未核准任何項目：再次請求即可查看新的請求。</string>
     <string name="approval_ask_wait_left">請使用臉部或指紋確認。剩餘 %1$s。</string>
     <string name="approval_asked_from_device">此請求來自 %1$s。</string>
     <string name="approval_biometry_face">臉部解鎖</string>
@@ -107,6 +111,7 @@
     <string name="approval_check_timed_out">指紋檢查逾時。請再試一次。</string>
     <string name="approval_continue_without">不使用核准功能，繼續</string>
     <string name="approval_device_can_not_approve_approve">這部裝置無法核准。請在另一部已登入您帳號的裝置上核准。</string>
+    <string name="approval_device_can_not_approve_phone">這部裝置無法核准此項目。請在您的手機上核准。</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s無法辨識您，因此未核准任何項目。請求仍保留：準備好時再次核准。</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID 或 Touch ID</string>
@@ -122,6 +127,7 @@
     <string name="approval_key_lost">請重新以 KIFF 登入，才能從這部手機核准。</string>
     <string name="approval_key_not_accepted">KIFF 未接受這部裝置的核准金鑰。請再試一次。</string>
     <string name="approval_key_not_accepted_support">仍然不行嗎？請寫信至 support@kiff.dev。</string>
+    <string name="approval_let_ask_again">允許這部電腦再次請求</string>
     <string name="approval_locked_after_too_many_tries">%1$s因嘗試次數過多而鎖定。請鎖定這部%2$s，用其密碼解鎖，然後再次檢查。</string>
     <string name="approval_locked_unlock_device">%1$s因嘗試次數過多而鎖定。請用密碼解鎖這部裝置，然後再試一次。</string>
     <string name="approval_new_fingerprint">如果您之後新增其他指紋，在您重新核准之前，這部手機將無法核准。</string>
@@ -500,7 +506,6 @@
     <string name="card_ended_on">%1$s結束</string>
     <string name="card_ends">結束</string>
     <string name="card_extra_room">%2$s額外額度 +%1$s</string>
-    <string name="card_extra_room_prefix">"額外額度 +%1$s "</string>
     <string name="card_extra_room_until">額外額度 +%1$s，至 %2$s</string>
     <string name="card_figure_left">剩餘 %1$s</string>
     <plurals name="card_heading">
@@ -511,7 +516,6 @@
     </plurals>
     <string name="card_held_each_call_asks">每次呼叫都會先詢問您</string>
     <string name="card_held_for_each">，每個%1$s</string>
-    <string name="card_held_for_each_join">，每個</string>
     <string name="card_held_for_item">，%1$s</string>
     <plurals name="card_held_over_count">
         <item quantity="other">超過它 %1$s 次呼叫的上限：這會是第 %2$s 次</item>
@@ -541,13 +545,6 @@
     <string name="card_left_extra_room">剩餘 %1$s，共 %2$s + %3$s 額外額度%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">目前無法從這裡提高上限。</string>
     <string name="card_limit_raised_read_balance_again">上限已提高。再次提高之前，請重新讀取餘額。</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%2$s %1$s 次呼叫%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">；超過的部分會先詢問您</string>
-    <string name="card_line_then_asks">，之後它會詢問您</string>
-    <string name="card_line_total_in_window">%2$s合計 %1$s%3$s</string>
-    <string name="card_line_up_to_each">每次最多 %1$s</string>
     <plurals name="card_more">
         <item quantity="other">另有 %1$s 項</item>
     </plurals>
@@ -602,6 +599,7 @@
     <string name="card_window_this_week">本週</string>
     <string name="card_window_today">今天</string>
     <string name="card_within_card">在 Card 範圍內</string>
+    <string name="card_words_unread">無法讀取 KIFF 針對此 Card 的文字。</string>
     <string name="chat_answer_copy_label">拷貝此回覆</string>
     <string name="chat_answer_more">更多操作</string>
     <string name="chat_answered_card_above">您改為輸入了訊息</string>
@@ -946,6 +944,7 @@
     <string name="coach_improve_cant_find_work">它找不到該做的工作</string>
     <string name="coach_improve_how_is_it_going">進行得如何？</string>
     <string name="coach_improve_why_refused">為什麼有項目被拒絕或保留？</string>
+    <string name="coach_improve_a_taf">改進 taf</string>
     <string name="coach_improve_line">說明需要變更什麼，或詢問進行得如何。Coach 模式會從 %1$s 做過的事以及它的 Card 所允許的範圍開始。</string>
     <string name="coach_improve_no_files">檔案會隨您的下一則訊息送出：請先傳送這一則，再附加檔案。</string>
     <string name="coach_improve_taf">改進 %1$s</string>
@@ -2377,6 +2376,7 @@
     <string name="record_extra_room">由您增加額度 · %1$s · %2$s</string>
     <string name="record_extra_room_detail">它的 Card 取得了這個總額的額度，直到重設為止。若同時超過單次呼叫的上限，這次呼叫會因此再次被保留</string>
     <string name="record_filter_all">全部</string>
+    <string name="record_filter_all_activity">所有活動</string>
     <string name="record_filter_done">已完成</string>
     <string name="record_filter_held">已保留</string>
     <string name="record_filter_money_moved">金額異動</string>
@@ -3418,7 +3418,6 @@
     <string name="watch_nothing_waits">沒有需要您處理的項目。</string>
     <string name="watch_open_on_phone">在手機上開啟</string>
     <string name="watch_opened_on_phone">已在手機上開啟</string>
-    <string name="watch_page_brief">摘要</string>
     <string name="watch_page_inbox">收件匣</string>
     <string name="watch_paused_still_answers">已暫停：它的排程已關閉。它仍會回覆您傳送的內容。</string>
     <string name="watch_phone_could_not_reach_cloud">您的手機無法連線到 tafs cloud。請再試一次。</string>

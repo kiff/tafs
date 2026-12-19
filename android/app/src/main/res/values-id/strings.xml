@@ -89,7 +89,11 @@
     <string name="approval_ask_no_answer">Tidak ada jawaban dari %1$s. Tidak ada yang dikirim.</string>
     <string name="approval_ask_no_answer_unnamed">Tidak ada jawaban dari ponsel Anda. Tidak ada yang dikirim.</string>
     <string name="approval_ask_paused">Komputer ini untuk sementara tidak dapat meminta ke %1$s.</string>
+    <string name="approval_ask_paused_row">Dijeda: dalam satu jam, tiga permintaannya ditolak, tidak dijawab, atau dibatalkan.</string>
     <string name="approval_ask_paused_unnamed">Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda.</string>
+    <string name="approval_ask_stale">Permintaan berubah saat menunggu di %1$s. Tidak ada yang disetujui: minta lagi untuk melihat yang baru.</string>
+    <string name="approval_ask_stale_asker">Permintaan ini berubah setelah %1$s memintanya. Tidak ada yang disetujui: minta lagi dari %1$s untuk melihat yang baru.</string>
+    <string name="approval_ask_stale_unnamed">Permintaan berubah saat menunggu di ponsel Anda. Tidak ada yang disetujui: minta lagi untuk melihat yang baru.</string>
     <string name="approval_ask_wait_left">Konfirmasikan dengan wajah atau sidik jari Anda. Sisa %1$s.</string>
     <string name="approval_asked_from_device">Ini berasal dari %1$s.</string>
     <string name="approval_biometry_face">buka kunci dengan wajah</string>
@@ -107,6 +111,7 @@
     <string name="approval_check_timed_out">Pemeriksaan sidik jari kehabisan waktu. Coba lagi.</string>
     <string name="approval_continue_without">Lanjutkan tanpa persetujuan</string>
     <string name="approval_device_can_not_approve_approve">Perangkat ini tidak dapat menyetujui. Setujui di perangkat lain yang masuk ke akun Anda.</string>
+    <string name="approval_device_can_not_approve_phone">Perangkat ini tidak dapat menyetujui ini. Setujui di ponsel Anda.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s tidak mengenali Anda, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID atau Touch ID</string>
@@ -122,6 +127,7 @@
     <string name="approval_key_lost">Masuk dengan KIFF lagi untuk menyetujui dari ponsel ini.</string>
     <string name="approval_key_not_accepted">KIFF tidak menerima kunci persetujuan perangkat ini. Coba lagi.</string>
     <string name="approval_key_not_accepted_support">Masih tidak berfungsi? Tulis ke support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Izinkan komputer ini meminta lagi</string>
     <string name="approval_locked_after_too_many_tries">%1$s terkunci setelah terlalu banyak percobaan. Kunci %2$s ini, buka dengan kode sandinya, lalu periksa lagi.</string>
     <string name="approval_locked_unlock_device">%1$s terkunci setelah terlalu banyak percobaan. Buka kunci perangkat ini dengan kode sandinya, lalu coba lagi.</string>
     <string name="approval_new_fingerprint">Jika Anda menambahkan sidik jari lain nanti, persetujuan di ponsel ini berhenti sampai Anda menyetujuinya lagi.</string>
@@ -500,7 +506,6 @@
     <string name="card_ended_on">Berakhir %1$s</string>
     <string name="card_ends">Berakhir</string>
     <string name="card_extra_room">+%1$s ruang tambahan %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s ruang tambahan "</string>
     <string name="card_extra_room_until">+%1$s ruang tambahan hingga %2$s</string>
     <string name="card_figure_left">sisa %1$s</string>
     <plurals name="card_heading">
@@ -511,7 +516,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Setiap panggilan bertanya kepada Anda lebih dulu</string>
     <string name="card_held_for_each">" untuk setiap %1$s"</string>
-    <string name="card_held_for_each_join">" untuk setiap "</string>
     <string name="card_held_for_item">" untuk %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">Melebihi batasnya sebesar %1$s panggilan: ini akan menjadi panggilan nomor %2$s</item>
@@ -541,13 +545,6 @@
     <string name="card_left_extra_room">sisa %1$s dari %2$s + %3$s ruang tambahan%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Batas tidak dapat dinaikkan dari sini saat ini.</string>
     <string name="card_limit_raised_read_balance_again">Batas dinaikkan. Baca saldo lagi sebelum menaikkannya sekali lagi.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s panggilan %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; selebihnya bertanya kepada Anda lebih dulu</string>
-    <string name="card_line_then_asks">, lalu ia bertanya kepada Anda</string>
-    <string name="card_line_total_in_window">%1$s total %2$s%3$s</string>
-    <string name="card_line_up_to_each">hingga %1$s per panggilan</string>
     <plurals name="card_more">
         <item quantity="other">%1$s lagi</item>
     </plurals>
@@ -602,6 +599,7 @@
     <string name="card_window_this_week">minggu ini</string>
     <string name="card_window_today">hari ini</string>
     <string name="card_within_card">dalam Card</string>
+    <string name="card_words_unread">Kata-kata KIFF untuk Card ini tidak dapat dibaca.</string>
     <string name="chat_answer_copy_label">Salin jawaban ini</string>
     <string name="chat_answer_more">Tindakan lainnya</string>
     <string name="chat_answered_card_above">Anda menulis sebagai gantinya</string>
@@ -946,6 +944,7 @@
     <string name="coach_improve_cant_find_work">Tidak dapat menemukan pekerjaan yang harus dilakukan</string>
     <string name="coach_improve_how_is_it_going">Bagaimana perkembangannya?</string>
     <string name="coach_improve_why_refused">Mengapa sesuatu ditolak atau ditahan?</string>
+    <string name="coach_improve_a_taf">Tingkatkan taf</string>
     <string name="coach_improve_line">Katakan apa yang perlu diubah, atau tanyakan perkembangannya. Mode Coach dimulai dari apa yang dilakukan %1$s dan apa yang diizinkan Card-nya.</string>
     <string name="coach_improve_no_files">File ikut pesan Anda berikutnya: kirim yang ini dulu, lalu lampirkan.</string>
     <string name="coach_improve_taf">Tingkatkan %1$s</string>
@@ -2377,6 +2376,7 @@
     <string name="record_extra_room">Ruang tambahan dari Anda · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-nya mendapat ruang untuk total ini, sampai diatur ulang. Jika juga melebihi batas satu panggilan, panggilan itu ditahan lagi karenanya</string>
     <string name="record_filter_all">Semua</string>
+    <string name="record_filter_all_activity">Semua aktivitas</string>
     <string name="record_filter_done">Selesai</string>
     <string name="record_filter_held">Ditahan</string>
     <string name="record_filter_money_moved">Uang dipindahkan</string>
@@ -3418,7 +3418,6 @@
     <string name="watch_nothing_waits">Tidak ada yang menunggu Anda.</string>
     <string name="watch_open_on_phone">Buka di ponsel</string>
     <string name="watch_opened_on_phone">Dibuka di ponsel Anda</string>
-    <string name="watch_page_brief">Ringkasan</string>
     <string name="watch_page_inbox">Kotak Masuk</string>
     <string name="watch_paused_still_answers">Dijeda: jadwalnya mati. Ia tetap menjawab apa yang Anda kirim.</string>
     <string name="watch_phone_could_not_reach_cloud">Ponsel Anda tidak dapat menjangkau tafs cloud. Coba lagi.</string>

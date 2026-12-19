@@ -113,7 +113,11 @@ object Words {
     fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
     val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
+    val askPausedRow: String get() = Res.s(R.string.approval_ask_paused_row)
     val askPausedUnnamed: String get() = Res.s(R.string.approval_ask_paused_unnamed)
+    fun askStale(device: String): String = Res.s(R.string.approval_ask_stale, device)
+    fun askStaleAsker(device: String): String = Res.s(R.string.approval_ask_stale_asker, device)
+    val askStaleUnnamed: String get() = Res.s(R.string.approval_ask_stale_unnamed)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
@@ -135,6 +139,7 @@ object Words {
     val checkTimedOut: String get() = Res.s(R.string.approval_check_timed_out)
     val continueWithout: String get() = Res.s(R.string.approval_continue_without)
     val deviceCanNotApproveApprove: String get() = Res.s(R.string.approval_device_can_not_approve_approve)
+    val deviceCanNotApprovePhone: String get() = Res.s(R.string.approval_device_can_not_approve_phone)
     fun didNotRecogniseYouNothing(either: String): String = Res.s(R.string.approval_did_not_recognise_you_nothing, either)
     val faceId: String get() = Res.s(R.string.approval_face_id)
     val faceIdTouchId: String get() = Res.s(R.string.approval_face_id_touch_id)
@@ -152,6 +157,7 @@ object Words {
     val keyLost: String get() = Res.s(R.string.approval_key_lost)
     val keyNotAccepted: String get() = Res.s(R.string.approval_key_not_accepted)
     val keyNotAcceptedSupport: String get() = Res.s(R.string.approval_key_not_accepted_support)
+    val letAskAgain: String get() = Res.s(R.string.approval_let_ask_again)
     fun lockedAfterTooManyTries(either: String, device: String): String = Res.s(R.string.approval_locked_after_too_many_tries, either, device, Words.demonstrative(device))
     fun lockedUnlockDevice(either: String): String = Res.s(R.string.approval_locked_unlock_device, either)
     val newFingerprint: String get() = Res.s(R.string.approval_new_fingerprint)
@@ -546,7 +552,6 @@ object Words {
     fun endedOn(date: String): String = Res.s(R.string.card_ended_on, date)
     val ends: String get() = Res.s(R.string.card_ends)
     fun extraRoom(extra: String, window: String): String = Res.s(R.string.card_extra_room, extra, window)
-    fun extraRoomPrefix(formatted: String): String = Res.s(R.string.card_extra_room_prefix, formatted)
     fun extraRoomUntil(extra: String, ends: String): String = Res.s(R.string.card_extra_room_until, extra, ends)
     fun figureLeft(figure: String): String = Res.s(R.string.card_figure_left, figure)
     fun heading(count: Int): String = Res.p(R.plurals.card_heading, count, Res.number(count))
@@ -554,7 +559,6 @@ object Words {
       fun countInWindow(count: Int, window: String, each: String, nth: String, item: String): String = Res.p(R.plurals.card_held_count_in_window, count, Res.number(count), window, each, nth, item)
       val eachCallAsks: String get() = Res.s(R.string.card_held_each_call_asks)
       fun forEach(name: String): String = Res.s(R.string.card_held_for_each, name)
-      val forEachJoin: String get() = Res.s(R.string.card_held_for_each_join)
       fun forItem(item: String): String = Res.s(R.string.card_held_for_item, item)
       fun overCount(count: Int, nth: String): String = Res.p(R.plurals.card_held_over_count, count, Res.number(count), nth)
       fun overOneCall(amount: String, cap: String): String = Res.s(R.string.card_held_over_one_call, amount, cap)
@@ -583,13 +587,6 @@ object Words {
     fun leftExtraRoom(current: String, own: String, extra: String, until: String, note: String): String = Res.s(R.string.card_left_extra_room, current, own, extra, until, note)
     val limitCanNotRaisedRight: String get() = Res.s(R.string.card_limit_can_not_raised_right)
     val limitRaisedReadBalanceAgain: String get() = Res.s(R.string.card_limit_raised_read_balance_again)
-    object Line {
-      fun callsInWindow(count: Int, window: String, then: String): String = Res.p(R.plurals.card_line_calls_in_window, count, Res.number(count), window, then)
-      val moreAsks: String get() = Res.s(R.string.card_line_more_asks)
-      val thenAsks: String get() = Res.s(R.string.card_line_then_asks)
-      fun totalInWindow(amount: String, window: String, then: String): String = Res.s(R.string.card_line_total_in_window, amount, window, then)
-      fun upToEach(amount: String): String = Res.s(R.string.card_line_up_to_each, amount)
-    }
     fun more(count: Int): String = Res.p(R.plurals.card_more, count, Res.number(count))
     val noActions: String get() = Res.s(R.string.card_no_actions)
     val noActionsShort: String get() = Res.s(R.string.card_no_actions_short)
@@ -642,6 +639,7 @@ object Words {
       val today: String get() = Res.s(R.string.card_window_today)
     }
     val withinCard: String get() = Res.s(R.string.card_within_card)
+    val wordsUnread: String get() = Res.s(R.string.card_words_unread)
   }
   object Chat {
     object Answer {
@@ -1014,6 +1012,7 @@ object Words {
       val howIsItGoing: String get() = Res.s(R.string.coach_improve_how_is_it_going)
       val whyRefused: String get() = Res.s(R.string.coach_improve_why_refused)
     }
+    val improveATaf: String get() = Res.s(R.string.coach_improve_a_taf)
     fun improveLine(name: String): String = Res.s(R.string.coach_improve_line, name)
     val improveNoFiles: String get() = Res.s(R.string.coach_improve_no_files)
     fun improveTaf(taf: String): String = Res.s(R.string.coach_improve_taf, taf)
@@ -2566,6 +2565,7 @@ object Words {
     val extraRoomDetail: String get() = Res.s(R.string.record_extra_room_detail)
     object Filter {
       val all: String get() = Res.s(R.string.record_filter_all)
+      val allActivity: String get() = Res.s(R.string.record_filter_all_activity)
       val done: String get() = Res.s(R.string.record_filter_done)
       val held: String get() = Res.s(R.string.record_filter_held)
       val moneyMoved: String get() = Res.s(R.string.record_filter_money_moved)
@@ -3739,7 +3739,6 @@ object Words {
     val openOnPhone: String get() = Res.s(R.string.watch_open_on_phone)
     val openedOnPhone: String get() = Res.s(R.string.watch_opened_on_phone)
     object Page {
-      val brief: String get() = Res.s(R.string.watch_page_brief)
       val inbox: String get() = Res.s(R.string.watch_page_inbox)
     }
     val pausedStillAnswers: String get() = Res.s(R.string.watch_paused_still_answers)

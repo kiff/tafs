@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem ment el.</string>
     <string name="approval_ask_no_answer_unnamed">Nem jött válasz a telefonodról. Semmi sem ment el.</string>
     <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s.</string>
+    <string name="approval_ask_paused_row">Szüneteltetve: egy órán belül három kérését elutasították, nem kapott rájuk választ, vagy visszavonták őket.</string>
     <string name="approval_ask_paused_unnamed">Ez a számítógép egyelőre nem kérhet a telefonodtól.</string>
+    <string name="approval_ask_stale">A kérés megváltozott, amíg ezen várt: %1$s. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat.</string>
+    <string name="approval_ask_stale_asker">Ez a kérés megváltozott, miután ez kérte: %1$s. Semmi sem lett jóváhagyva: kérd újra innen: %1$s, hogy lásd az újat.</string>
+    <string name="approval_ask_stale_unnamed">A kérés megváltozott, amíg a telefonodon várt. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat.</string>
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">Az ujjlenyomat-ellenőrzés időtúllépés miatt megszakadt. Próbáld újra.</string>
     <string name="approval_continue_without">Folytatás jóváhagyások nélkül</string>
     <string name="approval_device_can_not_approve_approve">Ez az eszköz nem tud jóváhagyni. Hagyd jóvá egy másik, a fiókodba bejelentkezett eszközön.</string>
+    <string name="approval_device_can_not_approve_phone">Ez az eszköz ezt nem tudja jóváhagyni. Hagyd jóvá a telefonodon.</string>
     <string name="approval_did_not_recognise_you_nothing">Nem ismert fel (%1$s), így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vagy Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">Jelentkezz be újra a KIFF-fel, hogy erről a telefonról jóváhagyhass.</string>
     <string name="approval_key_not_accepted">A KIFF nem fogadta el ennek az eszköznek a jóváhagyási kulcsát. Próbáld újra.</string>
     <string name="approval_key_not_accepted_support">Még mindig nem működik? Írj ide: support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Engedd, hogy ez a számítógép újra kérhessen</string>
     <string name="approval_locked_after_too_many_tries">Túl sok próbálkozás után zárolva: %1$s. Zárold le ezt az eszközt (%2$s), oldd fel a jelkódjával, majd ellenőrizd újra.</string>
     <string name="approval_locked_unlock_device">Túl sok próbálkozás után zárolva: %1$s. Oldd fel ezt az eszközt a jelkódjával, majd próbáld újra.</string>
     <string name="approval_new_fingerprint">Ha később újabb ujjlenyomatot adsz hozzá, a jóváhagyás ezen a telefonon leáll, amíg újra jóvá nem hagyod.</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">Véget ért: %1$s</string>
     <string name="card_ends">Vége</string>
     <string name="card_extra_room">+%1$s extra keret %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra keret "</string>
     <string name="card_extra_room_until">+%1$s extra keret eddig: %2$s</string>
     <string name="card_figure_left">%1$s maradt</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Minden hívás előbb téged kérdez</string>
     <string name="card_held_for_each">" minden %1$s esetén"</string>
-    <string name="card_held_for_each_join">" mindegyik esetén: "</string>
     <string name="card_held_for_item">" ehhez: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Túllépi a(z) %1$s hívásos limitjét: ez lenne a(z) %2$s</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">maradt %1$s, ennyiből: %2$s + %3$s extra keret%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">A limit most innen nem emelhető.</string>
     <string name="card_limit_raised_read_balance_again">A limit meg lett emelve. Mielőtt újra emeled, olvasd be újra az egyenleget.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s hívás %2$s%3$s</item>
-        <item quantity="other">%1$s hívás %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; a több előbb téged kérdez</string>
-    <string name="card_line_then_asks">, utána téged kérdez</string>
-    <string name="card_line_total_in_window">összesen %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">egyenként legfeljebb %1$s</string>
     <plurals name="card_more">
         <item quantity="one">még %1$s</item>
         <item quantity="other">még %1$s</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">ezen a héten</string>
     <string name="card_window_today">ma</string>
     <string name="card_within_card">a Cardon belül</string>
+    <string name="card_words_unread">A KIFF szövegét ehhez a Cardhoz nem sikerült beolvasni.</string>
     <string name="chat_answer_copy_label">A válasz másolása</string>
     <string name="chat_answer_more">További műveletek</string>
     <string name="chat_answered_card_above">Helyette írtál</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Nem találja a munkát, amit el kellene végeznie</string>
     <string name="coach_improve_how_is_it_going">Hogy halad?</string>
     <string name="coach_improve_why_refused">Miért lett valami elutasítva vagy visszatartva?</string>
+    <string name="coach_improve_a_taf">Egy taf javítása</string>
     <string name="coach_improve_line">Mondd el, mi változzon, vagy kérdezd meg, hogy halad. A Coach mód abból indul, amit %1$s csinált, és amit a Cardja enged.</string>
     <string name="coach_improve_no_files">A fájlok a következő üzeneteddel mennek: előbb ezt küldd el, aztán csatold őket.</string>
     <string name="coach_improve_taf">%1$s javítása</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">Extra keret tőled · %1$s · %2$s</string>
     <string name="record_extra_room_detail">A Cardja megkapta a keretet ehhez az összesítőhöz, amíg le nem nullázódik. Ha az egy hívásra szóló limitet is túllépi, a hívás emiatt újra vissza lesz tartva</string>
     <string name="record_filter_all">Összes</string>
+    <string name="record_filter_all_activity">Összes tevékenység</string>
     <string name="record_filter_done">Kész</string>
     <string name="record_filter_held">Visszatartva</string>
     <string name="record_filter_money_moved">Pénzmozgás</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">Semmi sem vár rád.</string>
     <string name="watch_open_on_phone">Megnyitás a telefonon</string>
     <string name="watch_opened_on_phone">Megnyitva a telefonodon</string>
-    <string name="watch_page_brief">Összefoglaló</string>
     <string name="watch_page_inbox">Bejövő</string>
     <string name="watch_paused_still_answers">Szüneteltetve: az ütemezése ki van kapcsolva. Arra, amit küldesz, továbbra is válaszol.</string>
     <string name="watch_phone_could_not_reach_cloud">A telefonod nem érte el a tafs cloudot. Próbáld újra.</string>

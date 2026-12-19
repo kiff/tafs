@@ -182,8 +182,7 @@ struct Offering: Decodable, Equatable {
 
     /// A line as drawn: no direction character, and none at all when nothing visible is left.
     static func visible(_ value: String) -> String? {
-        let clean = KIFFMapping.visible(value)
-        return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+        KIFFMapping.showsNothing(value) ? nil : KIFFMapping.visible(value)
     }
 
     fileprivate static func text<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> String? {
@@ -210,10 +209,6 @@ extension Offering {
         /// `not_drawn` (no button was drawn) or `store_account` (this store account doesn't hold the current plan).
         case nothing(String)
     }
-
-    /// Some plan draws Choose: what makes the page "Choose a plan". KIFF always lists the current plan, so a list holding
-    /// only that one offers nothing to choose.
-    var offersAPlan: Bool { plans.contains { draw($0) == .choose } }
 
     /// Whether choosing this plan replaces the account's plan rather than starting a first one.
     func replaces(_ item: Item) -> Bool {

@@ -195,8 +195,16 @@ enum Words {
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// Paused: three of its asks in an hour were declined, went unanswered or were cancelled.
+        static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now.
         static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
+        /// The request changed while it waited on {device}. Nothing was approved: ask again to see the new one.
+        static func askStale(device: String) -> String { Words.line("approval.ask_stale", device) }
+        /// This request changed after {device} asked. Nothing was approved: ask again from {device} to see the new one.
+        static func askStaleAsker(device: String) -> String { Words.line("approval.ask_stale_asker", device) }
+        /// The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.
+        static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.
@@ -235,6 +243,8 @@ enum Words {
         static var continueWithout: String { Words.line("approval.continue_without") }
         /// This device can't approve. Approve on another device signed in to your account.
         static var deviceCanNotApproveApprove: String { Words.line("approval.device_can_not_approve_approve") }
+        /// This device can't approve this. Approve it on your phone.
+        static var deviceCanNotApprovePhone: String { Words.line("approval.device_can_not_approve_phone") }
         /// {either} didn't recognise you, so nothing was approved. The request is kept: approve again when you're ready.
         static func didNotRecogniseYouNothing(either: String) -> String { Words.line("approval.did_not_recognise_you_nothing", either) }
         /// Face ID
@@ -267,6 +277,8 @@ enum Words {
         static var keyNotAccepted: String { Words.line("approval.key_not_accepted") }
         /// Still not working? Write to support@kiff.dev.
         static var keyNotAcceptedSupport: String { Words.line("approval.key_not_accepted_support") }
+        /// Let this computer ask again
+        static var letAskAgain: String { Words.line("approval.let_ask_again") }
         /// {either} is locked after too many tries. Lock this {device}, unlock it with its passcode, then check again.
         static func lockedAfterTooManyTries(either: String, device: String) -> String { Words.line("approval.locked_after_too_many_tries", either, device, Words.demonstrative(device)) }
         /// {either} is locked after too many tries. Unlock this device with its passcode, then try again.
@@ -1007,8 +1019,6 @@ enum Words {
         static var ends: String { Words.line("card.ends") }
         /// +{extra} extra room {window}
         static func extraRoom(extra: String, window: String) -> String { Words.line("card.extra_room", extra, window) }
-        /// +{formatted} extra room 
-        static func extraRoomPrefix(formatted: String) -> String { Words.line("card.extra_room_prefix", formatted) }
         /// +{extra} extra room until {ends}
         static func extraRoomUntil(extra: String, ends: String) -> String { Words.line("card.extra_room_until", extra, ends) }
         /// {figure} left
@@ -1022,8 +1032,6 @@ enum Words {
             static var eachCallAsks: String { Words.line("card.held.each_call_asks") }
             ///  for each {name}
             static func forEach(name: String) -> String { Words.line("card.held.for_each", name) }
-            ///  for each 
-            static var forEachJoin: String { Words.line("card.held.for_each_join") }
             ///  for {item}
             static func forItem(item: String) -> String { Words.line("card.held.for_item", item) }
             /// Over its limit of {count} calls: this would be the {nth}
@@ -1077,18 +1085,6 @@ enum Words {
         static var limitCanNotRaisedRight: String { Words.line("card.limit_can_not_raised_right") }
         /// The limit was raised. Read the balance again before raising it once more.
         static var limitRaisedReadBalanceAgain: String { Words.line("card.limit_raised_read_balance_again") }
-        enum Line {
-            /// {count} calls {window}{then}
-            static func callsInWindow(count: Int, window: String, then: String) -> String { Words.count("card.line.calls_in_window", count, window, then) }
-            /// ; more asks you first
-            static var moreAsks: String { Words.line("card.line.more_asks") }
-            /// , then it asks you
-            static var thenAsks: String { Words.line("card.line.then_asks") }
-            /// {amount} in total {window}{then}
-            static func totalInWindow(amount: String, window: String, then: String) -> String { Words.line("card.line.total_in_window", amount, window, then) }
-            /// up to {amount} each
-            static func upToEach(amount: String) -> String { Words.line("card.line.up_to_each", amount) }
-        }
         /// {count} more
         static func more(count: Int) -> String { Words.count("card.more", count) }
         /// No actions yet
@@ -1187,6 +1183,8 @@ enum Words {
         }
         /// within the Card
         static var withinCard: String { Words.line("card.within_card") }
+        /// KIFF's words for this Card couldn't be read.
+        static var wordsUnread: String { Words.line("card.words_unread") }
     }
     enum Chat {
         enum Answer {
@@ -1887,6 +1885,8 @@ enum Words {
             /// Why was something refused or held?
             static var whyRefused: String { Words.line("coach.improve.why_refused") }
         }
+        /// Improve a taf
+        static var improveATaf: String { Words.line("coach.improve_a_taf") }
         /// Say what should change, or ask how it's going. Coach mode starts from what {name} did and what its Card allows.
         static func improveLine(name: String) -> String { Words.line("coach.improve_line", name) }
         /// Files go with your next message: send this one first, then attach them.
@@ -4782,6 +4782,8 @@ enum Words {
         enum Filter {
             /// All
             static var all: String { Words.line("record.filter.all") }
+            /// All activity
+            static var allActivity: String { Words.line("record.filter.all_activity") }
             /// Done
             static var done: String { Words.line("record.filter.done") }
             /// Held
@@ -6952,8 +6954,6 @@ enum Words {
         /// Opened on your phone
         static var openedOnPhone: String { Words.line("watch.opened_on_phone") }
         enum Page {
-            /// Brief
-            static var brief: String { Words.line("watch.page.brief") }
             /// Inbox
             static var inbox: String { Words.line("watch.page.inbox") }
         }

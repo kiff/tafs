@@ -119,7 +119,7 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
 
   @Test fun aTafsPage() = shot("04-taf") { pages(Page.Tafs, taf = open) }
 
-  @Test fun itsSettings() = shot("05-taf-settings") { TafScreen(open, null, act, openInbox = {}, pager = rememberPagerState(initialPage = 1) { 2 }) }
+  @Test fun itsSettings() = shot("05-taf-settings") { TafScreen(open, null, act, openInbox = {}, pager = rememberPagerState(initialPage = 2) { 3 }) }
 
   @Test fun chooseWhichToHalt() = shot("06-halt-pick") {
     pages(Page.Coach, haltPick = WatchModel.HaltPick(listOf(parcels, support, leads), setOf("taf_1", "taf_3")))
@@ -178,7 +178,7 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
       bot.tafs.watchlink.ChatLine("m1", mine = true, at = "2026-11-19T20:00:00Z", text = "Anything late today?"),
       bot.tafs.watchlink.ChatLine("m2", mine = false, at = "2026-11-19T20:00:05Z", text = "Two parcels, both reshipped."),
     )))
-    TafScreen(WatchModel.OpenTaf("taf_1", parcels, WatchModel.TafRead.Read(page), chat), null, act, openInbox = {}, chat = true,
+    TafScreen(WatchModel.OpenTaf("taf_1", parcels, WatchModel.TafRead.Read(page), chat), null, act, openInbox = {},
       pager = rememberPagerState { 3 })
   }
 

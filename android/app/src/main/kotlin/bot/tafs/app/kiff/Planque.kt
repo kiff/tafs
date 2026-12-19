@@ -6,6 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -330,9 +331,6 @@ data class PickedFile(val id: String, val title: String = "") {
   }
 }
 
-@Serializable
-internal data class Grants(val grants: List<Grant> = emptyList())
-
 /** planque's answer to an approval. */
 @Serializable
 data class Approved(
@@ -410,10 +408,11 @@ class PlanqueClient(
    * What a grant's digest covers, as its `digest_v` says (docs/android-app.md › Connect apps). Without one, the request alone (v1).
    * With `digest_v: 2`, the request with the words the person reads and their language, `{"lang", "request", "text"}`, so the phone
    * proves the words it shows, in that language, are the ones signed. Null for a version this app doesn't know, or a v2 grant
-   * without its words or language: nothing is covered, so nothing matches and nothing is signed.
+   * without its words or language: nothing is covered, so nothing matches and nothing is signed. A request that isn't an object
+   * (null, which the grant's decode would read as an empty request, or a string, an array, a number) covers nothing either.
    */
   internal fun digestCovers(raw: JsonObject): JsonElement? {
-    val request = raw["request"] ?: return null
+    val request = raw["request"] as? JsonObject ?: return null
     return when (val v = raw["digest_v"]) {
       null -> request
       else -> {
@@ -432,17 +431,27 @@ class PlanqueClient(
    */
   suspend fun grants(signedBy: ((ByteArray) -> String)? = null): List<Grant> {
     val data = raw("GET", "grants", null, signedBy)
-    val grants = KiffClient.json.decodeFromString<Grants>(String(data)).grants
-    // The grant as planque sent it, numbers as written, so the digest is planque's.
-    val raws = runCatching { KiffClient.json.parseToJsonElement(String(data)).jsonObject["grants"]?.jsonArray }.getOrNull().orEmpty()
-    val paired = pairedRaws(grants.map { it.id }, raws)
-    return grants.mapIndexed { i, grant ->
+    // The grants as planque sent them, numbers as written, so each digest is planque's.
+    val raws = grantEntries(String(data))
+    // Each read on its own: one planque wrote in a shape this app can't read is left out alone, never every card with it.
+    val decoded = raws.map { runCatching { grantJson.decodeFromJsonElement(Grant.serializer(), it) }.getOrNull() }
+    decoded.count { it == null }.takeIf { it > 0 }?.let(::logUnreadable)
+    // Each entry's id by its place, unread ones included, so a grant is still checked against its own entry alone.
+    val ids = raws.mapIndexed { i, entry -> decoded[i]?.id ?: (((entry as? JsonObject)?.get("id") as? JsonPrimitive)?.takeIf { it.isString }?.content ?: "") }
+    val paired = pairedRaws(ids, raws)
+    return decoded.mapIndexedNotNull { i, grant ->
+      if (grant == null) return@mapIndexedNotNull null
       val raw = paired[i]
       val covered = raw?.let(::digestCovers)
       val matches = covered != null && runCatching { sha256Hex(Jcs.canonical(covered).toByteArray()) == grant.digest }.getOrDefault(false)
-      if (!matches) logMismatch(grant.digest, grant.status, raw?.get("digest_v"), if (raw == null) unpairedCause(grants.map { it.id }, raws, i) else mismatchCause(raw, covered))
+      if (!matches) logMismatch(grant.digest, grant.status, raw?.get("digest_v"), if (raw == null) unpairedCause(ids, raws, i) else mismatchCause(raw, covered))
       grant.copy(digestMatches = matches)
     }
+  }
+
+  /** One logcat line for grants left out because they couldn't be read: their count only, no id or words. */
+  private fun logUnreadable(count: Int) {
+    runCatching { android.util.Log.w(LOG_TAG, unreadableLine(count)) }
   }
 
   /** The digests whose mismatch was logged: each one once, however often the grants are read. Never logged themselves. */
@@ -507,6 +516,24 @@ class PlanqueClient(
     }
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
     return decode(raw("POST", "grants/${escaped(grant.id)}/$step", body))
+  }
+
+  /**
+   * Approves [grant] for a computer's ask: this phone's own full approve body, in its JCS bytes (the digest, and for a grant with
+   * a profile KIFF's [words] for it as this phone shows them), naming the ask (`Kiff-Ask`), so planque has KIFF close that ask
+   * when it checks the signature. Signed by [approval], the approval key behind its own fingerprint, as a `planque.request.v1`:
+   * never inside an approval window, since KIFF closes an ask only on the approval key's signature.
+   */
+  suspend fun approveAsked(grant: Grant, ask: String, words: ProfileWords?, approval: suspend (built: () -> ByteArray) -> String): Approved {
+    if (!grant.digestMatches || askedApproveBody(grant) == null) throw PlanqueError.DigestMismatch
+    // A profile is approved only with KIFF's words for exactly it, as the person read them.
+    if (grant.request.profile != null && words == null) throw PlanqueError.DigestMismatch
+    val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+      put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+      words?.let { put("kiff_profile", it.approval()) }
+    }
+    val body = Jcs.canonical(JsonObject(fields)).toByteArray()
+    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
   }
 
   /**
@@ -1028,6 +1055,21 @@ class PlanqueClient(
   }
 
   companion object {
+    /**
+     * A grant's approve body as a computer's ask carries it, in its JCS bytes: `{"digest":…}`, and for a grant with a profile
+     * `kiff_profile` with the profile's own hash alone (`profile_sha256`, [ProfileWords.digest]). KIFF's words for the profile
+     * are this phone's to read and sign ([approveAsked]); KIFF closes the ask only on a signed approve with the same digest and
+     * profile hash. Null for a grant that uses the owner's own Chrome (its sites are signed here, never asked), so it isn't drawn
+     * from an ask. As the iPhone's `askedApproveBody`.
+     */
+    fun askedApproveBody(grant: Grant): ByteArray? {
+      if (grant.request.usesOwnChrome) return null
+      val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+        put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+        grant.request.profile?.let { put("kiff_profile", JsonObject(mapOf("profile_sha256" to kotlinx.serialization.json.JsonPrimitive(ProfileWords.digest(it))))) }
+      }
+      return Jcs.canonical(JsonObject(fields)).toByteArray()
+    }
     /** planque's address, unless a build sets another. */
     const val DEFAULT_URL = "https://planque.kiff.dev"
 
@@ -1061,6 +1103,26 @@ class PlanqueClient(
       }
     }
 
+    /**
+     * The list's entries as planque sent them. An answer that isn't a JSON object, or whose `grants` isn't a list, is no read at all
+     * and fails as before; with no `grants`, there are none.
+     */
+    fun grantEntries(text: String): List<JsonElement> {
+      val grants = KiffClient.json.parseToJsonElement(text).jsonObject["grants"] ?: return emptyList()
+      return grants as? JsonArray ?: throw kotlinx.serialization.SerializationException("planque's grants aren't a list")
+    }
+
+    /**
+     * How one grant is read: a `null` where the app keeps a default reads as that default, as the iPhone and the Mac read it
+     * (planque writes a request's `tools` with no `omitempty`, so one with none yet, a "see what it offers" request, may come as
+     * `null`). A grant with no `id`, or a value of the wrong kind, still can't be read, and is left out alone. The digest is
+     * always checked against the entry as sent, never this reading of it.
+     */
+    val grantJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; coerceInputValues = true }
+
+    /** The diagnostics line for grants left out unread: the count alone. */
+    fun unreadableLine(count: Int): String = "grants left out, unreadable: $count"
+
     /** Why a grant has no entry to check ([pairedRaws]), in a few fixed words. */
     fun unpairedCause(ids: List<String>, raws: List<JsonElement>, i: Int): String = when {
       raws.size != ids.size -> "a list of another length"
@@ -1074,7 +1136,7 @@ class PlanqueClient(
      */
     fun mismatchCause(raw: JsonObject?, covered: JsonElement?): String = when {
       raw == null -> "not in the list as sent"
-      raw["request"] == null -> "no request"
+      raw["request"] !is JsonObject -> "no request"
       covered == null -> if ((raw["digest_v"] as? JsonPrimitive)?.let { !it.isString && it.content == "2" } == true) "v2 without its words or language" else "a digest_v the app doesn't know"
       else -> "the hash differs"
     }

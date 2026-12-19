@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही पठाइएन।</string>
     <string name="approval_ask_no_answer_unnamed">तपाईंको फोनबाट जवाफ आएन। केही पठाइएन।</string>
     <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन।</string>
+    <string name="approval_ask_paused_row">रोकिएको छ: एक घण्टाभित्र यसका तीन अनुरोध अस्वीकार भए, तिनको जवाफ आएन वा ती रद्द भए।</string>
     <string name="approval_ask_paused_unnamed">यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन।</string>
+    <string name="approval_ask_stale">%1$s मा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।</string>
+    <string name="approval_ask_stale_asker">%1$s ले मागेपछि यो अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न %1$s बाट फेरि माग्नुहोस्।</string>
+    <string name="approval_ask_stale_unnamed">तपाईंको फोनमा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।</string>
     <string name="approval_ask_wait_left">अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>
     <string name="approval_biometry_face">अनुहारले अनलक</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">फिंगरप्रिन्ट जाँचको समय सकियो। फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_continue_without">स्वीकृतिविना जारी राख्नुहोस्</string>
     <string name="approval_device_can_not_approve_approve">यो उपकरणले स्वीकृत गर्न सक्दैन। तपाईंको खातामा साइन इन भएको अर्को उपकरणमा स्वीकृत गर्नुहोस्।</string>
+    <string name="approval_device_can_not_approve_phone">यो उपकरणले यसलाई स्वीकृत गर्न सक्दैन। यसलाई आफ्नो फोनमा स्वीकृत गर्नुहोस्।</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s ले तपाईंलाई चिनेन, त्यसैले केही स्वीकृत भएन। अनुरोध राखिएको छ: तयार हुँदा फेरि स्वीकृत गर्नुहोस्।</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID वा Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">यो फोनबाट स्वीकृत गर्न KIFF बाट फेरि साइन इन गर्नुहोस्।</string>
     <string name="approval_key_not_accepted">KIFF ले यो उपकरणको स्वीकृति कुञ्जी स्वीकार गरेन। फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_key_not_accepted_support">अझै काम गरेन? support@kiff.dev मा लेख्नुहोस्।</string>
+    <string name="approval_let_ask_again">यो कम्प्युटरलाई फेरि माग्न दिनुहोस्</string>
     <string name="approval_locked_after_too_many_tries">धेरै प्रयासपछि %1$s लक भयो। यो %2$s लक गर्नुहोस्, यसको पासकोडले अनलक गर्नुहोस्, अनि फेरि जाँच्नुहोस्।</string>
     <string name="approval_locked_unlock_device">धेरै प्रयासपछि %1$s लक भयो। यो उपकरण यसको पासकोडले अनलक गर्नुहोस्, अनि फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_new_fingerprint">पछि अर्को फिंगरप्रिन्ट थप्नुभयो भने तपाईंले फेरि स्वीकृत नगरेसम्म यो फोनमा स्वीकृति रोकिन्छ।</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">%1$s मा सकियो</string>
     <string name="card_ends">सकिन्छ</string>
     <string name="card_extra_room">%2$s +%1$s थप ठाउँ</string>
-    <string name="card_extra_room_prefix">"+%1$s थप ठाउँ "</string>
     <string name="card_extra_room_until">%2$s सम्म +%1$s थप ठाउँ</string>
     <string name="card_figure_left">%1$s बाँकी</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">प्रत्येक कलले पहिले तपाईंलाई सोध्छ</string>
     <string name="card_held_for_each">" प्रत्येक %1$s का लागि"</string>
-    <string name="card_held_for_each_join">" प्रत्येकका लागि "</string>
     <string name="card_held_for_item">" %1$s का लागि"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">यसको %1$s कलको सीमा नाघ्यो: यो %2$s हुने थियो</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s थप ठाउँमध्ये %1$s बाँकी%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">सीमा अहिले यहाँबाट बढाउन सकिँदैन।</string>
     <string name="card_limit_raised_read_balance_again">सीमा बढाइयो। फेरि बढाउनुअघि बाँकी फेरि पढ्नुहोस्।</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s कल%3$s</item>
-        <item quantity="other">%2$s %1$s कल%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; त्यसभन्दा बढीले पहिले तपाईंलाई सोध्छ</string>
-    <string name="card_line_then_asks">, त्यसपछि तपाईंलाई सोध्छ</string>
-    <string name="card_line_total_in_window">%2$s जम्मा %1$s%3$s</string>
-    <string name="card_line_up_to_each">प्रति एक %1$s सम्म</string>
     <plurals name="card_more">
         <item quantity="one">थप %1$s</item>
         <item quantity="other">थप %1$s</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">यो हप्ता</string>
     <string name="card_window_today">आज</string>
     <string name="card_within_card">Card भित्र</string>
+    <string name="card_words_unread">यो Card का लागि KIFF का शब्द पढ्न सकिएन।</string>
     <string name="chat_answer_copy_label">यो जवाफ प्रतिलिपि गर्नुहोस्</string>
     <string name="chat_answer_more">थप कार्यहरू</string>
     <string name="chat_answered_card_above">तपाईंले यसको सट्टा लेख्नुभयो</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">यसले गर्नुपर्ने काम भेट्टाउँदैन</string>
     <string name="coach_improve_how_is_it_going">कस्तो चलिरहेको छ?</string>
     <string name="coach_improve_why_refused">किन केही अस्वीकार वा रोकियो?</string>
+    <string name="coach_improve_a_taf">एउटा taf सुधार्नुहोस्</string>
     <string name="coach_improve_line">के परिवर्तन गर्नुपर्छ भन्नुहोस्, वा कस्तो चलिरहेको छ सोध्नुहोस्। Coach मोड %1$s ले के गर्‍यो र यसको Card ले के अनुमति दिन्छ त्यहीँबाट सुरु हुन्छ।</string>
     <string name="coach_improve_no_files">फाइलहरू तपाईंको अर्को सन्देशसँग जान्छन्: पहिले यो पठाउनुहोस्, त्यसपछि संलग्न गर्नुहोस्।</string>
     <string name="coach_improve_taf">%1$s सुधार्नुहोस्</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">तपाईंले थप ठाउँ दिनुभयो · %1$s · %2$s</string>
     <string name="record_extra_room_detail">यसको Card ले यो जम्माका लागि ठाउँ पायो, रिसेट नभएसम्म। एउटा कलको सीमाभन्दा पनि बढी भए, कल त्यसका लागि फेरि रोकिन्छ</string>
     <string name="record_filter_all">सबै</string>
+    <string name="record_filter_all_activity">सबै गतिविधि</string>
     <string name="record_filter_done">सम्पन्न</string>
     <string name="record_filter_held">रोकिएको</string>
     <string name="record_filter_money_moved">पैसा सरेको</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">तपाईंलाई कुनै कुराले पर्खिरहेको छैन।</string>
     <string name="watch_open_on_phone">फोनमा खोल्नुहोस्</string>
     <string name="watch_opened_on_phone">फोनमा खोलियो</string>
-    <string name="watch_page_brief">सारांश</string>
     <string name="watch_page_inbox">इनबक्स</string>
     <string name="watch_paused_still_answers">पज गरिएको: यसको तालिका बन्द छ। तपाईंले पठाएकालाई यसले अझै जवाफ दिन्छ।</string>
     <string name="watch_phone_could_not_reach_cloud">तपाईंको फोनले tafs cloud मा पुग्न सकेन। फेरि प्रयास गर्नुहोस्।</string>

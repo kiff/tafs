@@ -152,8 +152,33 @@ final class KIFFClient {
         return opened
     }
 
-    /// Closes the held window, signed by the device key (`signedBy`): the app was away, or the
-    /// screen locked. Forgotten here either way.
+    /// The person is using the app: KIFF slides the window this phone holds to five minutes from now
+    /// (`POST /v1/me/window/{id}/renew`, device-signed, no body). A window KIFF says has ended or isn't this session's (409),
+    /// or doesn't know (404), is forgotten here: the next approval asks for Face ID. So is one a 200 answers closed, or as
+    /// another window. Any other failure leaves it as it was. Answers KIFF's words for the window still held, as it said them.
+    @discardableResult
+    func renewWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async -> String? {
+        guard let held = window else { return nil }
+        do {
+            let read: WindowRead = try await send("POST", "\(Self.windowPath)/\(escaped(held.id))/renew", body: [String: String](), signedBy: sign)
+            guard window?.id == held.id else { return nil }
+            guard let now = read.window, now.id == held.id, now.open else {
+                window = nil
+                return nil
+            }
+            window = now
+            return now.words
+        } catch KIFFError.server(let status, _, _) where status == 404 || status == 409 {
+            if window?.id == held.id { window = nil }
+        } catch KIFFError.windowRefused {
+            if window?.id == held.id { window = nil }
+        } catch {}
+        return nil
+    }
+
+    /// Closes the held window, signed by the device key (`signedBy`): the screen locked, a step that takes its own Face ID
+    /// is next (a new connection, another taf's step, a drive's start), or a routine or connect call ended. Forgotten here
+    /// either way.
     func closeWindow(signedBy sign: @escaping @MainActor (Data) throws -> String) async throws {
         guard let held = window else { return }
         window = nil
@@ -194,7 +219,7 @@ final class KIFFClient {
     static func signsSetup(_ path: String) -> Bool {
         if signedSetupPaths.contains(path) { return true }
         // Opening an approval window, and closing it (kiff/tafs#494).
-        if path == windowPath || (path.hasPrefix(windowPath + "/") && path.hasSuffix("/close")) { return true }
+        if path == windowPath || (path.hasPrefix(windowPath + "/") && (path.hasSuffix("/close") || path.hasSuffix("/renew"))) { return true }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         // Groups and sharing: each change is the person's act behind Face ID.
         // A group, renamed or deleted (/v1/groups/{id}), or its people
@@ -807,12 +832,24 @@ final class KIFFClient {
         /// Whether something the owner must see before saying yes was sent but can't be read or drawn here: then the call is
         /// shown with Refuse only (`needs_you.held_unreadable`), never Approve, Extra room, a next step or Allow. The same
         /// field list on every app: KIFF's line, amount, every argument (where a send's recipient is), the mail, and the
-        /// reason; `taf_about` and `taf_reason` are the taf's words and count neither way.
+        /// reason; `taf_about` and `taf_reason` are the taf's words and count neither way. A hold KIFF sent no words for
+        /// why it's held (`kiffReason`) isn't read whole either: the app words no breach itself, so it's never approved on
+        /// words of the app's.
         var partlyRead: Bool {
             func unread<T>(_ field: LenientItem<T>?) -> Bool { field != nil && field?.value == nil }
             return unread(summaryField) || unread(amountField) || unread(amountTextField) || unread(detailsField)
                 || unread(mailBlock) || unread(argumentsUnavailableField) || argumentsUnavailableField?.value == true
-                || argumentsUnread || (detailsField?.value?.isEmpty == false && arguments == nil)
+                || argumentsUnread || (detailsField?.value?.isEmpty == false && arguments == nil) || kiffReason == nil
+        }
+
+        /// Why the call is held, in KIFF's own words for the owner: its `reason_text`, in the reader's language. Never the
+        /// breach's or the hold's `reason`, KIFF's words for machines. Nil when KIFF sent none, or nothing that shows once drawn
+        /// (blank, or only direction marks and control characters, which `visible` takes out): the hold then shows its
+        /// outcome's label and is Refuse only (`partlyRead`), as on every app. Decided on the text as drawn, never the raw one;
+        /// KIFF's text itself is returned, so its readers draw it (`visible`, or `visibleLines`, which keeps its line breaks).
+        var kiffReason: String? {
+            guard let reasonText, !KIFFMapping.showsNothing(reasonText) else { return nil }
+            return reasonText
         }
 
         /// The hold's `browser` block, read without ever failing the hold: the step card when it can be drawn, and
@@ -923,7 +960,7 @@ final class KIFFClient {
         enum CodingKeys: String, CodingKey { case to, cc, bcc, from, subject, body, format, attachments, reply, draft, signature }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            func shown(_ s: String) -> String { KIFFMapping.visible(s).trimmingCharacters(in: .whitespacesAndNewlines) }
+            func shown(_ s: String) -> String { KIFFMapping.shownText(s) }
             func list(_ k: CodingKeys) throws -> [String] { try (c.decodeIfPresent([String].self, forKey: k) ?? []).map(shown) }
             var m = HeldMail()
             m.to = try list(.to)
@@ -1067,9 +1104,8 @@ final class KIFFClient {
 
                 /// A line of KIFF's as drawn: no direction character, and none at all when nothing visible is left.
                 static func words(_ value: String?) -> String? {
-                    guard let value else { return nil }
-                    let clean = KIFFMapping.visible(value)
-                    return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+                    guard let value, !KIFFMapping.showsNothing(value) else { return nil }
+                    return KIFFMapping.visible(value)
                 }
             }
 
@@ -1587,18 +1623,20 @@ final class KIFFClient {
         /// Its Cards exactly as KIFF sent them, every key, for a check that reads them whole (`ItemCards.only`): set by
         /// `draft(id:)` from the same answer, never decoded leniently.
         var rawCards: [JSONValue]? = nil
-        /// What its owner reads, by category (KIFF's `lines`, design/card-lines.md, cloud#733): each line's group, category and
-        /// served words. Nil from a draft with none, or none that reads: it's drawn from its Cards as before.
+        /// What its owner reads, by category (KIFF's `category_lines`, design/card-lines.md, cloud#733): each line's group,
+        /// category and served words. Nil from a draft with none, or none that reads: KIFF's own lines for each Card are
+        /// drawn instead (`DraftCard.lines`). Only that key, as tafs-windows#556 and tafs-linux#319: KIFF no longer serves a
+        /// draft's top-level `lines`.
         var mayDo: MayDoLines? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
-            case mayDo = "lines"
+            case mayDo = "category_lines"
         }
 
         /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none
-        /// is kept, and the approval draws the Cards' lines instead, so no permission is ever left unread. The draft still
-        /// reads. Groups come in the order the approval draws them (design/card-lines-apple-mockup).
+        /// is kept, and the approval draws KIFF's lines for each Card instead, so no permission is ever left unread. The draft
+        /// still reads. Groups come in the order the approval draws them (design/card-lines-apple-mockup).
         struct MayDoLines: Decodable, Equatable {
             enum Group: String, CaseIterable { case goesAhead = "goes_ahead", asksFirst = "asks_first", handsToYou = "hands_to_you", cant }
             struct Line: Equatable { let group: Group; let category: String; let words: String }
@@ -1636,24 +1674,24 @@ final class KIFFClient {
         var confirmed: Bool { status == "confirmed" }
         /// KIFF took the owner's signature for it: confirmed, or confirmed and its key claimed since.
         var signed: Bool { status == "confirmed" || status == "claimed" }
-        /// Each Card's lines, as the owner reads them together before one Face ID confirms them
-        /// all: two grants that read alike, on one Card or two, each add their action
-        /// (kiff/tafs#138). Every place that shows a draft's Cards reads them from here.
-        var cardLines: [[String]] {
-            let all = cards ?? []
-            let alike = DraftCard.alike(all.flatMap { $0.grants ?? [] })
-            return all.map { $0.lines(alike: alike) }
-        }
+        /// Each Card's lines, as the owner reads them together before one Face ID confirms them all: only KIFF's own words
+        /// for each Card (`DraftCard.lines`), none for a Card KIFF sent none for. Every place that shows a draft's Cards
+        /// reads them from here.
+        var cardLines: [[String]] { (cards ?? []).map(\.lines) }
         /// Every Card's lines in one list (`cardLines`).
         var lines: [String] { cardLines.flatMap { $0 } }
-        /// A Card the owner reads opens a category KIFF didn't word: one of its Cards (`DraftCard.opensUnworded`),
-        /// the Card in force one revises, read as "now", or a Card it retires. As the Mac's.
+        /// A Card the owner reads isn't in KIFF's words: one of its Cards opens a category KIFF didn't word
+        /// (`DraftCard.opensUnworded`), or has terms and no line of KIFF's (`DraftCard.termsUnworded`), whatever the draft's
+        /// `category_lines` (every screen that shows a Card draws its own lines); or the Card in force one revises, read as
+        /// "now", or a Card it retires has terms and no line of KIFF's. The app words no Card itself, so drawn as it is the owner would sign terms they never read. As
+        /// Android's `card_words_missing`.
         var opensUnworded: Bool {
-            (cards ?? []).contains { $0.opensUnworded || $0.current?.opensUnworded == true }
-                || (retires ?? []).contains { $0.current?.opensUnworded == true }
+            (cards ?? []).contains { $0.opensUnworded || $0.termsUnworded || $0.current?.termsUnworded == true }
+                || (retires ?? []).contains { $0.current?.termsUnworded == true }
         }
-        /// A draft not yet signed whose Cards open a category KIFF didn't word: it's never drawn or signed. One already
-        /// signed is read as it is (its status, its Cards issued): nothing is signed from it again. As Android's.
+        /// A draft not yet signed with a Card the owner can't read in KIFF's words (`opensUnworded`): it's never drawn or
+        /// signed. One already signed is read as it is (its status, its Cards issued): nothing is signed from it again. As
+        /// Android's.
         var refusedUnworded: Bool { opensUnworded && !signed }
 
         /// "Refunds assistant's Card": the name it was submitted with, never its agent id
@@ -1714,6 +1752,11 @@ final class KIFFClient {
             /// floor, and counted.
             var kindUnknownFlag: LooseBool?
             var kindUnknown: Bool { kindUnknownFlag?.value == true }
+            /// The kinds KIFF lets the person sign this grant as (`kind_choices`, kiff/cloud `kindChoices`), least strict first.
+            /// KIFF's own list, never worked out here: on a `read` floor it never offers `write`, which KIFF won't issue. Read
+            /// leniently (`LooseList`): a value that isn't a list of words is none, and so no change is offered.
+            var kindChoicesList: LooseList?
+            var kindChoices: [String]? { kindChoicesList?.values }
             /// What KIFF does with the grant's calls on its Card (`gate`: none, closed, asks, limits, open or unknown), served by
             /// KIFF (kiff/cloud handlers/card_gate.go) and never worked out here; with, for an access gate (`gate_why: access`),
             /// what the tool's other calls get (`gate_else`), the values an opening holds for in KIFF's words (`gate_when`), and
@@ -1742,6 +1785,12 @@ final class KIFFClient {
             var toolClass: String? { toolClassText?.value }
             var kindFloor: String? { kindFloorText?.value }
             /// A string, or nothing when it's of another shape.
+            /// A list of words, read without ever failing the grant: anything but a list of strings is none.
+            struct LooseList: Decodable, Equatable {
+                let values: [String]?
+                init(_ values: [String]?) { self.values = values }
+                init(from decoder: Decoder) throws { values = try? decoder.singleValueContainer().decode([String].self) }
+            }
             struct Loose: Decodable, Equatable {
                 let value: String?
                 init(_ value: String?) { self.value = value }
@@ -1752,7 +1801,7 @@ final class KIFFClient {
             }
             enum CodingKeys: String, CodingKey {
                 case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
-                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known", kindUnknownFlag = "kind_unknown"
+                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known", kindUnknownFlag = "kind_unknown", kindChoicesList = "kind_choices"
                 case gateText = "gate", gateWhyText = "gate_why", gateElseText = "gate_else", gateWhenText = "gate_when", gateLimitText = "gate_limit", gateFromText = "gate_from"
             }
         }
@@ -1778,8 +1827,8 @@ final class KIFFClient {
         /// What KIFF does with a call past a limit: "owner" holds it for the owner, "refuse"
         /// refuses it; nil from a KIFF that doesn't say.
         var onExceed: String?
-        /// KIFF's own words for the Card, shown as they come: the app words it only for a KIFF
-        /// that doesn't send them, so the two apps and KIFF never word a Card apart.
+        /// KIFF's own words for the Card, shown as they come: the app never words a Card itself, so the apps and KIFF
+        /// never word a Card apart.
         var kiffLines: [String]?
         /// The Card's other terms, as a draft's body carries them, read so the draft can be
         /// compared with the Card in force (`HoldAllow`): who holds it, where it applies, and
@@ -1826,78 +1875,29 @@ final class KIFFClient {
                 case subject, subjects, domain, environment, location, validFrom = "valid_from", validUntil = "valid_until"
             }
             var lines: [String] { DraftCard(grants: grants, aggregates: aggregates, onExceed: onExceed, kiffLines: kiffLines).lines }
-            /// These terms open a category KIFF didn't word (`DraftCard.opensUnworded`).
-            var opensUnworded: Bool { DraftCard(grants: grants, aggregates: aggregates, onExceed: onExceed, kiffLines: kiffLines).opensUnworded }
+            /// These terms have an action or a total and no line of KIFF's (`DraftCard.termsUnworded`).
+            var termsUnworded: Bool { DraftCard(grants: grants, aggregates: aggregates, onExceed: onExceed, kiffLines: kiffLines).termsUnworded }
         }
-
-        /// Past a limit, the call asks the owner first: the lines say so.
-        var asksPastLimits: Bool { onExceed == "owner" }
 
         /// The Card opens a category of call (irreversible, delete or money), limits an action to some values
-        /// (`resources`: the recipients a mail may go to), or carries a purchase rule, and KIFF sent no words for it. The app's own lines never word
-        /// an opening or a scope, so drawn from them the owner would sign what can't be undone, what moves money, or
-        /// who a taf may write to, without reading it. Such a draft is never shown or signed (`KIFFClient.draft`).
+        /// (`resources`: the recipients a mail may go to), or carries a purchase rule, and KIFF sent no words for it. The app
+        /// never words a Card itself, so the owner would sign what can't be undone, what moves money, or who a taf may write
+        /// to, without reading it. Such a draft is never shown or signed (`KIFFClient.draft`).
         var opensUnworded: Bool {
-            kiffShown.isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil || $0.purchase != nil }
+            lines.isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil || $0.purchase != nil }
         }
 
-        /// KIFF's lines as the signing screens draw them: `visible` (no direction character, so a name in a line can't
-        /// reorder how an amount beside it looks; any other control character a space), and a line left blank dropped.
-        /// Lines that are all blank count as none, so the Card is worded by the app, or refused as unworded.
-        var kiffShown: [String] {
-            (kiffLines ?? []).map(KIFFMapping.visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-        }
+        /// The Card has terms (an action or a total) and KIFF sent no line for it: drawn, it would show nothing of what's
+        /// signed. A draft with such a Card is refused (`AgentDraft.opensUnworded`), even worded by category: the version,
+        /// Allow and ask screens draw only a Card's own lines.
+        var termsUnworded: Bool { lines.isEmpty && !((grants ?? []).isEmpty && (aggregates ?? []).isEmpty) }
 
-        /// The lines the owner approves, in their words (kiff/tafs#94): "Refund a payment: up
-        /// to €100.00 each", "€1,000.00 in total a day", "20 calls a day"; on a Card that asks
-        /// past its limits, "…; more asks you first", "…, then it asks you", and a count of 0
-        /// is "Each call asks you first". KIFF's own `lines` win when sent. Each action by its
-        /// title, never its name (kiff/tafs#138). Where two read alike (a vendor's shared label,
-        /// "Write Stripe API data"), each adds its action in words, never a grant prefix. An
-        /// amount's unit is KIFF's, or the number stays bare: never a guessed name or currency,
-        /// never "sum(amount)".
-        var lines: [String] { lines(alike: Self.alike(grants ?? [])) }
-
-        /// The names, ignoring case, that more than one of these grants would read as.
-        static func alike(_ grants: [Grant]) -> Set<String> {
-            var seen: Set<String> = [], twice: Set<String> = []
-            for g in grants {
-                let name = KIFFMapping.name(g.action, title: g.title).lowercased()
-                if !seen.insert(name).inserted { twice.insert(name) }
-            }
-            return twice
-        }
-
-        /// The lines, where a grant whose name is in `alike` (from every Card the owner reads
-        /// together) adds its action in words.
-        func lines(alike: Set<String>) -> [String] {
-            let shown = kiffShown
-            if !shown.isEmpty { return shown }
-            var out: [String] = []
-            for g in grants ?? [] {
-                let name = KIFFMapping.name(g.action, title: g.title)
-                let caps = (g.perActionMax ?? []).map { cap in
-                    KIFFMapping.isSum(cap.quantity)
-                        ? Words.Card.Line.upToEach(amount: "\(KIFFMapping.money(cap.max, unit: cap.unit, scale: cap.scale).formatted)")
-                        : Words.Card.Line.upToEach(amount: "\(cap.max)")
-                }
-                let action = alike.contains(name.lowercased()) ? "\(name) · \(KIFFMapping.toolWords(g.action))" : name
-                let more = asksPastLimits ? Words.Card.Line.moreAsks : ""
-                out.append(caps.isEmpty ? action : "\(action): " + caps.joined(separator: ", ") + more)
-            }
-            let then = asksPastLimits ? Words.Card.Line.thenAsks : ""
-            for a in aggregates ?? [] {
-                // KIFF's own window, exactly: never a lifetime or hourly total read as a day's.
-                let window = Window(a.window)
-                if KIFFMapping.isSum(a.quantity) {
-                    out.append("\(KIFFMapping.money(a.limit, unit: a.unit, scale: a.scale).formatted) \(window.sumLabel)\(then)")
-                } else if asksPastLimits && a.limit == 0 {
-                    out.append(Words.Card.Held.eachCallAsks)
-                } else {
-                    out.append(Words.Card.Line.callsInWindow(count: Int(a.limit), window: window.label, then: then))
-                }
-            }
-            return out
+        /// The lines the owner approves: KIFF's own `lines` for the Card, as the signing screens draw them, `visible` (no
+        /// direction character, so a name in a line can't reorder how an amount beside it looks; any other control
+        /// character a space), and a line left blank dropped. None when KIFF sent none, or only blank ones: the app never
+        /// words a Card's actions or limits from its figures.
+        var lines: [String] {
+            (kiffLines ?? []).filter { !KIFFMapping.showsNothing($0) }.map(KIFFMapping.visible)
         }
     }
 
@@ -1913,9 +1913,9 @@ final class KIFFClient {
         return try await send("POST", "/v1/me/agent-drafts", body: Body(agentID: agentID, label: label))
     }
 
-    /// A draft as it is now: has someone confirmed it since it was submitted? One whose Card opens a category
-    /// without KIFF's words for it is refused here (`CardWordsMissing`), so no path draws or signs it: Coach's
-    /// setup, a version's switch, a trial, or allow from now on. As Android's and the Mac's.
+    /// A draft as it is now: has someone confirmed it since it was submitted? One with a Card the owner can't read in
+    /// KIFF's words (`AgentDraft.opensUnworded`) is refused here (`CardWordsMissing`), so no path draws or signs it:
+    /// Coach's setup, a version's switch, a trial, or allow from now on. As Android's and the Mac's.
     /// The person's kinds on a setup approval, sent with its confirm: each pick, by action, and each previewed Card's
     /// digest of the lines it was shown (`kinds` and `kinds_said`, kiff/cloud k4 › the setup's one approval).
     struct KindPicks: Equatable {
@@ -2684,7 +2684,7 @@ struct HeldMoves: Codable, Hashable {
               case .number(let scale)? = o["scale"], scale >= 0, scale == scale.rounded(),
               case .string(let currency)? = o["currency"], currency.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil,
               case .string(let raw)? = o["text"] else { return nil }
-        let text = KIFFMapping.visible(raw).trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = KIFFMapping.shownText(raw)
         return text.isEmpty ? nil : HeldMoves(read: true, text: text)
     }
 }

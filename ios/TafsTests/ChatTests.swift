@@ -361,6 +361,26 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(taf.id, TafsCloud.ChatMessage(at: at, from: .taf, text: "Done.", session: "s1").id)
     }
 
+    /// Connected apps' Ask Coach: a new Coach conversation with "Help me connect {app} for a taf." in the box, nothing sent;
+    /// an app not listed opens a new one, empty. Someone who may not use Coach gets Coach as it opens anywhere else, with no
+    /// words written in. Fails when the box is left empty (plant: no `setupDraft` in `askCoachToConnect`).
+    func testAskCoachFromConnectedAppsOpensANewConversationWithItsFirstMessageWritten() async throws {
+        let (model, _) = await kiffModel()
+        model.askCoachToConnect("Stripe")
+        XCTAssertEqual(model.setupDraft, "", "no words for someone who may not use Coach")
+        StubProtocol.responses["GET /v1/me/access"] = (200, #"{"agents":{"rae-k3f9":{"use":true,"oversee":true,"manage":true,"groups":[]},"setup":{"use":true,"oversee":true,"manage":true,"groups":[]}}}"#)
+        await model.refreshPeople()
+        model.coachOpen = false
+        model.setupDraft = "an old draft"
+        model.askCoachToConnect(" Stripe ")
+        XCTAssertTrue(model.coachOpen)
+        XCTAssertTrue(model.setupFresh, "a new conversation")
+        XCTAssertEqual(model.setupDraft, "Help me connect Stripe for a taf.")
+        model.askCoachToConnect(nil)
+        XCTAssertEqual(model.setupDraft, "", "an app not listed: empty")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.httpMethod == "POST" && ($0.url?.path ?? "").hasSuffix("/messages") }.isEmpty, "nothing is sent")
+    }
+
     /// A taf hands a setting to Coach with an `ask_coach` card (kiff/tafs#476, gap 15): it's in
     /// its chat at its time, and no other card of its thread is; Ask Coach opens Coach on the
     /// taf with its words in the box, nothing sent.
@@ -707,7 +727,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -732,7 +752,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -755,7 +775,7 @@ final class ChatTests: XCTestCase {
         let (model, _) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -805,7 +825,7 @@ final class ChatTests: XCTestCase {
         await model.loadChat(id)
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
           "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
         """)
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
@@ -1350,7 +1370,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"stripe_refund","entity_id":"ord_4502",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
           "parameters":{"amount_cents":48000},"created_at":"2026-10-14T09:02:00Z","expires_at":"2099-10-14T10:51:00Z",
           "accounting_version":2}]}
         """)
@@ -1378,7 +1398,7 @@ final class ChatTests: XCTestCase {
         let (model, id) = await kiffModel()
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
         {"exceptions":[{"id":"ce_7","proposal_id":"p7","subject":"rae-k3f9","action":"stripe_refund","entity_id":"ch_1",
-          "status":"held","breaches":[{"mandate_id":"m1","outcome":"cumulative_exceeded","quantity":"sum(amount_cents)","limit":2800}],
+          "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"cumulative_exceeded","quantity":"sum(amount_cents)","limit":2800}],
           "parameters":{"amount_cents":2000},"created_at":"2026-10-14T08:00:00Z","expires_at":"2099-10-14T10:51:00Z",
           "accounting_version":2}]}
         """)

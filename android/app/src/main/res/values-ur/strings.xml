@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_no_answer_unnamed">آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔</string>
+    <string name="approval_ask_paused_row">روکا گیا: ایک گھنٹے میں اس کی تین درخواستیں مسترد ہوئیں، ان کا جواب نہیں ملا یا وہ منسوخ ہوئیں۔</string>
     <string name="approval_ask_paused_unnamed">یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔</string>
+    <string name="approval_ask_stale">%1$s پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_stale_asker">%1$s کے مانگنے کے بعد یہ درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے %1$s سے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_stale_unnamed">آپ کے فون پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">فنگر پرنٹ کی جانچ کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_continue_without">منظوریوں کے بغیر جاری رکھیں</string>
     <string name="approval_device_can_not_approve_approve">یہ آلہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور آلے پر منظور کریں۔</string>
+    <string name="approval_device_can_not_approve_phone">یہ آلہ اسے منظور نہیں کر سکتا۔ اسے اپنے فون پر منظور کریں۔</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s نے آپ کو نہیں پہچانا، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID یا Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">اس فون سے منظور کرنے کے لیے KIFF سے دوبارہ سائن اِن کریں۔</string>
     <string name="approval_key_not_accepted">KIFF نے اس آلے کی منظوری کی کلید قبول نہیں کی۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_key_not_accepted_support">اب بھی کام نہیں کر رہا؟ support@kiff.dev کو لکھیں۔</string>
+    <string name="approval_let_ask_again">اس کمپیوٹر کو دوبارہ مانگنے دیں</string>
     <string name="approval_locked_after_too_many_tries">بہت زیادہ کوششوں کے بعد %1$s لاک ہو گیا۔ اس %2$s کو لاک کریں، اس کے پاس کوڈ سے ان لاک کریں، پھر دوبارہ جانچیں۔</string>
     <string name="approval_locked_unlock_device">بہت زیادہ کوششوں کے بعد %1$s لاک ہو گیا۔ اس آلے کو اس کے پاس کوڈ سے ان لاک کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="approval_new_fingerprint">بعد میں دوسرا فنگر پرنٹ شامل کرنے پر اس فون پر منظوری تب تک رک جاتی ہے جب تک اسے دوبارہ منظور نہ کیا جائے۔</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">%1$s کو ختم ہوا</string>
     <string name="card_ends">ختم ہوتا ہے</string>
     <string name="card_extra_room">+%1$s اضافی جگہ %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s اضافی جگہ "</string>
     <string name="card_extra_room_until">+%1$s اضافی جگہ %2$s تک</string>
     <string name="card_figure_left">%1$s باقی</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ہر کال پہلے آپ سے پوچھتی ہے</string>
     <string name="card_held_for_each">" ہر %1$s کے لیے"</string>
-    <string name="card_held_for_each_join">" ہر ایک کے لیے "</string>
     <string name="card_held_for_item">" %1$s کے لیے"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s کال کی اس کی حد سے زیادہ: یہ %2$s ہوتی</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s اضافی جگہ میں سے %1$s باقی%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">حد ابھی یہاں سے بڑھائی نہیں جا سکتی۔</string>
     <string name="card_limit_raised_read_balance_again">حد بڑھائی گئی۔ اسے دوبارہ بڑھانے سے پہلے بقیہ رقم دوبارہ پڑھیں۔</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s کال%3$s</item>
-        <item quantity="other">%2$s %1$s کال%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">؛ اس سے زیادہ پر پہلے آپ سے پوچھتا ہے</string>
-    <string name="card_line_then_asks">، پھر وہ آپ سے پوچھتا ہے</string>
-    <string name="card_line_total_in_window">%2$s کل %1$s%3$s</string>
-    <string name="card_line_up_to_each">ہر ایک کے لیے %1$s تک</string>
     <plurals name="card_more">
         <item quantity="one">%1$s اور</item>
         <item quantity="other">%1$s اور</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">اس ہفتے</string>
     <string name="card_window_today">آج</string>
     <string name="card_within_card">Card کے اندر</string>
+    <string name="card_words_unread">اس Card کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔</string>
     <string name="chat_answer_copy_label">اس جواب کو کاپی کریں</string>
     <string name="chat_answer_more">مزید اعمال</string>
     <string name="chat_answered_card_above">آپ نے اس کے بجائے لکھا</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">اسے وہ کام نہیں مل رہا جو اسے کرنا ہے</string>
     <string name="coach_improve_how_is_it_going">کیسا چل رہا ہے؟</string>
     <string name="coach_improve_why_refused">کچھ مسترد یا روکا کیوں گیا؟</string>
+    <string name="coach_improve_a_taf">کسی taf کو بہتر بنائیں</string>
     <string name="coach_improve_line">بتائیں کیا بدلنا چاہیے، یا پوچھیں کیسا چل رہا ہے۔ Coach موڈ اس سے شروع ہوتا ہے جو %1$s نے کیا اور جس کی اجازت اس کا Card دیتا ہے۔</string>
     <string name="coach_improve_no_files">فائلیں آپ کے اگلے پیغام کے ساتھ جاتی ہیں: پہلے یہ بھیجیں، پھر انہیں منسلک کریں۔</string>
     <string name="coach_improve_taf">%1$s کو بہتر بنائیں</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">آپ کی طرف سے اضافی گنجائش · %1$s · %2$s</string>
     <string name="record_extra_room_detail">اس کے Card کو اس کل کی گنجائش ملی، ری سیٹ ہونے تک۔ ایک کال کی حد سے بھی اوپر ہو تو کال اسی کے لیے دوبارہ روکی جاتی ہے</string>
     <string name="record_filter_all">سب</string>
+    <string name="record_filter_all_activity">تمام سرگرمی</string>
     <string name="record_filter_done">ہو گیا</string>
     <string name="record_filter_held">روکا گیا</string>
     <string name="record_filter_money_moved">رقم منتقل ہوئی</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">کچھ آپ کا منتظر نہیں۔</string>
     <string name="watch_open_on_phone">فون پر کھولیں</string>
     <string name="watch_opened_on_phone">فون پر کھل گیا</string>
-    <string name="watch_page_brief">بریف</string>
     <string name="watch_page_inbox">ان باکس</string>
     <string name="watch_paused_still_answers">رکا ہوا: اس کا شیڈول بند ہے۔ آپ جو بھیجیں اس کا جواب پھر بھی دیتا ہے۔</string>
     <string name="watch_phone_could_not_reach_cloud">آپ کا فون tafs cloud تک نہیں پہنچ سکا۔ دوبارہ کوشش کریں۔</string>

@@ -52,7 +52,6 @@
   "card.ended_on": "Beendet am {date}",
   "card.ends": "Endet",
   "card.extra_room": "+{extra} Zusatzspielraum {window}",
-  "card.extra_room_prefix": "+{formatted} Zusatzspielraum ",
   "card.extra_room_until": "+{extra} Zusatzspielraum bis {ends}",
   "card.figure_left": "noch {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Jeder Aufruf fragt dich zuerst",
   "card.held.for_each": " pro {name}",
-  "card.held.for_each_join": " pro ",
   "card.held.for_item": " für {item}",
   "card.held.over_count": {
     "one": "Über seinem Limit von {count} Aufruf: das wäre der {nth}",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "noch {current} von {own} + {extra} Zusatzspielraum{until}{note}",
   "card.limit_can_not_raised_right": "Das Limit lässt sich gerade nicht von hier aus erhöhen.",
   "card.limit_raised_read_balance_again": "Das Limit wurde erhöht. Lies das Guthaben erneut, bevor du es noch einmal erhöhst.",
-  "card.line.calls_in_window": {
-    "one": "{count} Aufruf {window}{then}",
-    "other": "{count} Aufrufe {window}{then}"
-  },
-  "card.line.more_asks": "; für mehr fragt er dich zuerst",
-  "card.line.then_asks": ", dann fragt er dich",
-  "card.line.total_in_window": "{amount} insgesamt {window}{then}",
-  "card.line.up_to_each": "bis zu {amount} pro Aufruf",
   "card.more": {
     "one": "{count} weitere",
     "other": "{count} weitere"
@@ -162,5 +152,6 @@
   "card.window.this_month": "diesen Monat",
   "card.window.this_week": "diese Woche",
   "card.window.today": "heute",
-  "card.within_card": "innerhalb der Card"
+  "card.within_card": "innerhalb der Card",
+  "card.words_unread": "KIFFs Worte zu dieser Card konnten nicht gelesen werden."
 }

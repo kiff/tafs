@@ -52,7 +52,6 @@
   "card.ended_on": "Lõppes {date}",
   "card.ends": "Lõpeb",
   "card.extra_room": "+{extra} lisaruumi {window}",
-  "card.extra_room_prefix": "+{formatted} lisaruumi ",
   "card.extra_room_until": "+{extra} lisaruumi kuni {ends}",
   "card.figure_left": "{figure} jäänud",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Iga päring küsib kõigepealt sinult",
   "card.held.for_each": " iga {name} kohta",
-  "card.held.for_each_join": " iga ",
   "card.held.for_item": " ({item})",
   "card.held.over_count": {
     "one": "Üle {count} päringu limiidi: see oleks {nth}",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "jäänud {current}, limiit {own} + {extra} lisaruumi{until}{note}",
   "card.limit_can_not_raised_right": "Limiiti ei saa praegu siit suurendada.",
   "card.limit_raised_read_balance_again": "Limiiti suurendati. Enne uuesti suurendamist loe saldo uuesti.",
-  "card.line.calls_in_window": {
-    "one": "{count} päring {window}{then}",
-    "other": "{count} päringut {window}{then}"
-  },
-  "card.line.more_asks": "; rohkema korral küsib see kõigepealt sinult",
-  "card.line.then_asks": ", siis küsib see sinult",
-  "card.line.total_in_window": "{amount} kokku {window}{then}",
-  "card.line.up_to_each": "kuni {amount} korraga",
   "card.more": {
     "one": "veel {count}",
     "other": "veel {count}"
@@ -162,5 +152,6 @@
   "card.window.this_month": "sel kuul",
   "card.window.this_week": "sel nädalal",
   "card.window.today": "täna",
-  "card.within_card": "Cardi piires"
+  "card.within_card": "Cardi piires",
+  "card.words_unread": "KIFFi sõnu selle Cardi kohta ei õnnestunud lugeda."
 }

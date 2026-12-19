@@ -138,8 +138,10 @@ final class PlanqueClient {
                 var toolkit: String?
             }
             let server: String
-            let agent: String
-            let tools: [Tool]
+            /// The taf's KIFF agent; empty when planque sends none.
+            var agent: String
+            /// The tools asked for; none for a request that only reads what a vendor offers (`tools` absent or null).
+            var tools: [Tool]
             var connector: Connector?
             /// `api_key` for a vendor reached with a key the owner gives; none for one signed in to.
             var kind: String? = nil
@@ -289,7 +291,7 @@ final class PlanqueClient {
             var title = ""
             /// The title as drawn, with no direction character; the id when there's no title left.
             var shownTitle: String {
-                let shown = KIFFMapping.visible(title).trimmingCharacters(in: .whitespacesAndNewlines)
+                let shown = KIFFMapping.shownText(title)
                 return shown.isEmpty ? id : shown
             }
             enum CodingKeys: String, CodingKey { case id, title }
@@ -359,7 +361,7 @@ final class PlanqueClient {
                 state = ((try? c.decodeIfPresent(String.self, forKey: .state)) ?? nil) ?? ""
                 ok = ((try? c.decodeIfPresent(Bool.self, forKey: .ok)) ?? nil) ?? false
                 // planque's words, read through `visible` as every other line drawn from a server: no direction character.
-                words = KIFFMapping.visible((((try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
+                words = KIFFMapping.shownText(((try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil) ?? "")
             }
         }
 
@@ -383,7 +385,7 @@ final class PlanqueClient {
                 func text(_ k: CodingKeys) -> String { (((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
                 // The button's words through `visible`; `id` and `how` are codes, kept as sent.
                 id = text(.id); words = KIFFMapping.visible(text(.words)); how = text(.how)
-                let s = KIFFMapping.visible(text(.stops)); stops = s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : s
+                let s = KIFFMapping.visible(text(.stops)); stops = KIFFMapping.showsNothing(s) ? nil : s
             }
             /// One this app knows how to take, with its words: anything else isn't drawn.
             var known: Bool {
@@ -405,8 +407,8 @@ final class PlanqueClient {
         /// nil (the row then says the app). Never the provider's id for a managed app, which planque
         /// sends as `account` only to be sent back.
         var name: String? {
-            if let t = title?.trimmingCharacters(in: .whitespaces), !t.isEmpty { return t }
-            if request.connector == nil, let a = account?.trimmingCharacters(in: .whitespaces), !a.isEmpty { return a }
+            if let t = title.map(KIFFMapping.shownText), !t.isEmpty { return t }
+            if request.connector == nil, let a = account.map(KIFFMapping.shownText), !a.isEmpty { return a }
             return nil
         }
         var connected: Bool { status == "connected" || connectedNow }
@@ -453,7 +455,7 @@ final class PlanqueClient {
         var shownAgentName: String? { Self.shown(agentName) }
         /// A server's words for a row: `visible`, and none when nothing's left. The value itself stays as sent.
         static func shown(_ text: String?) -> String? {
-            text.map(KIFFMapping.visible).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            text.flatMap { KIFFMapping.showsNothing($0) ? nil : KIFFMapping.visible($0) }
         }
         /// A sign-in planque holds that no taf uses yet: the owner can see and end it.
         var holdsSignIn: Bool { listed || (status == "pending" && signedIn == true) }
@@ -490,26 +492,35 @@ final class PlanqueClient {
     /// `readSigner` signs this read alone, leaving `signer` as it is: a refresh that runs
     /// while a Face ID step waits on the vendor's page must not end that step's signer.
     func grants(signedBy readSigner: (@MainActor (Data) throws -> String)? = nil) async throws -> [Grant] {
-        struct Response: Decodable { let grants: [Grant] }
+        // Each grant read on its own, as the Mac's list: one this app can't read is left out, never the whole list with it,
+        // so the other cards still read. A planque grant of a newer shape once kept every approval card on "Reading…".
+        struct Lenient: Decodable {
+            let grant: Grant?
+            init(from decoder: Decoder) throws { grant = try? Grant(from: decoder) }
+        }
+        struct Response: Decodable { let grants: [Lenient] }
         let data = try await raw("GET", "grants", body: nil, signer: readSigner)
-        var grants = try KIFFClient.decoder.decode(Response.self, from: data).grants
+        let read = try KIFFClient.decoder.decode(Response.self, from: data).grants
+        let unread = read.filter { $0.grant == nil }.count
+        if unread > 0 { DriveDiagnostics.shared.error("planque grants not read: \(unread) of \(read.count)") }
         // The request as planque sent it, numbers as written, so the digest is planque's.
         let raws = (try? JCS.parse(data))?["grants"]?.array ?? []
         // Each grant with planque's entry at its own position, never looked up by id: two entries with one id
         // (one request, then another carrying the first's digest) would mark the second as matching from the
         // first's bytes, and approving it would sign what wasn't shown. An id that repeats, or a list of
         // another length, pairs nothing: no grant matches, and nothing is signed.
-        let ids = grants.map(\.id)
-        let paired = raws.count == grants.count && Set(ids).count == ids.count
-        for i in grants.indices {
-            guard paired, raws[i]["id"]?.string == grants[i].id, let request = raws[i]["request"] else { continue }
-            let raw = raws[i]
-            grants[i].profile = request["profile"]
-            guard let covered = Self.digestCovers(raw), let canonical = try? JCS.canonical(covered) else { continue }
+        // Positions are planque's own, the grants left out included, so each read grant meets its own entry.
+        let ids = read.compactMap { $0.grant?.id }
+        let paired = raws.count == read.count && Set(ids).count == ids.count
+        return read.indices.compactMap { i in
+            guard var grant = read[i].grant else { return nil }
+            guard paired, raws[i]["id"]?.string == grant.id, let request = raws[i]["request"] else { return grant }
+            grant.profile = request["profile"]
+            guard let covered = Self.digestCovers(raws[i]), let canonical = try? JCS.canonical(covered) else { return grant }
             let hash = SHA256.hash(data: canonical).map { String(format: "%02x", $0) }.joined()
-            grants[i].digestMatches = hash == grants[i].digest
+            grant.digestMatches = hash == grant.digest
+            return grant
         }
-        return grants
     }
 
     struct Approved: Decodable, Equatable {
@@ -644,6 +655,40 @@ final class PlanqueClient {
         let data = try await raw("POST", prepared.path, body: prepared.body, headers: [Self.keyHeader: prepared.key],
                                  together: (signedAt: prepared.signedAt, signature: signature, with: other))
         return try KIFFClient.decoder.decode(Grant.self, from: data)
+    }
+
+    /// A grant's approve as a computer's ask names it (3.1), in JCS bytes: `{"digest"}`, and for a grant with a profile
+    /// `kiff_profile` with the profile's own hash alone (`profile_sha256`). KIFF's words for the profile are this phone's
+    /// to read, as its own approval card reads them, and sign (`approveAsked`); KIFF closes the ask only on a signed approve with the same
+    /// grant digest and profile hash. Nothing for a grant whose digest doesn't match, nor for one that uses the owner's own
+    /// Chrome: its approve carries this phone's signature over its sites (`chromeSitesSig`), which an ask never carries, so
+    /// it's approved on the phone's own card, as Android's.
+    static func askedApproveBody(_ grant: Grant) throws -> Data {
+        struct Asked: Encodable {
+            struct Profile: Encodable {
+                let profileSHA256: String
+                enum CodingKeys: String, CodingKey { case profileSHA256 = "profile_sha256" }
+            }
+            let digest: String
+            let kiffProfile: Profile?
+            enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile" }
+        }
+        guard grant.digestMatches else { throw PlanqueError.digestMismatch }
+        guard grant.request.browser?.driver != "extension" else { throw NotAsked() }
+        let profile = try grant.profile.map { Asked.Profile(profileSHA256: try ProfileWords.digest($0)) }
+        return try JCS.canonical(try JSONEncoder().encode(Asked(digest: grant.digest, kiffProfile: profile)))
+    }
+
+    /// A grant a computer's ask never names (`askedApproveBody`): only ever read with `try?`, so it's never shown.
+    struct NotAsked: Error {}
+
+    /// Approves `grant` for a computer's ask (3.1): this phone's own full approve body (with KIFF's words for a profile, as
+    /// shown here), in JCS bytes, naming the ask (`Kiff-Ask`), so planque has KIFF close that ask when it checks the
+    /// signature. Signed with the approval key, never in a window.
+    func approveAsked(_ grant: Grant, ask: String, words: ProfileWords? = nil) async throws -> Approved {
+        let body = try JCS.canonical(try JSONEncoder().encode(try Self.approveBody(grant, words: words)))
+        let data = try await raw("POST", "grants/\(escaped(grant.id))/approve", body: body, headers: [Asks.header: ask])
+        return try KIFFClient.decoder.decode(Approved.self, from: data)
     }
 
     /// Approves `grant` as shown, with KIFF's words for its profile when it has one.
@@ -1312,5 +1357,20 @@ final class PlanqueClient {
             throw PlanqueError.server(status: status, message: said.error ?? Words.Error.connectionAnswered(status: "\(status)"), words: words)
         }
         return data
+    }
+}
+
+/// A request as planque sends it, read as the Mac reads it: `tools` and `agent` absent or null read as none, so a request
+/// that only reads what a vendor offers (no tools yet) is still read. In an extension, so the memberwise init stays.
+extension PlanqueClient.Grant.Request {
+    private enum Keys: String, CodingKey { case server, agent, tools, connector, kind, browser }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        server = try c.decode(String.self, forKey: .server)
+        agent = try c.decodeIfPresent(String.self, forKey: .agent) ?? ""
+        tools = try c.decodeIfPresent([Tool].self, forKey: .tools) ?? []
+        connector = try c.decodeIfPresent(Connector.self, forKey: .connector)
+        kind = try c.decodeIfPresent(String.self, forKey: .kind)
+        browser = try c.decodeIfPresent(Browser.self, forKey: .browser)
     }
 }

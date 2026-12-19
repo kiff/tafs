@@ -89,7 +89,11 @@
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้</string>
+    <string name="approval_ask_paused_row">หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธ ไม่ได้รับคำตอบ หรือถูกยกเลิก</string>
     <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้</string>
+    <string name="approval_ask_stale">คำขอเปลี่ยนไประหว่างรออยู่บน %1$s ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่</string>
+    <string name="approval_ask_stale_asker">คำขอนี้เปลี่ยนไปหลังจากที่ %1$s ขอ ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งจาก %1$s เพื่อดูคำขอใหม่</string>
+    <string name="approval_ask_stale_unnamed">คำขอเปลี่ยนไประหว่างรออยู่บนโทรศัพท์ของคุณ ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่</string>
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
@@ -107,6 +111,7 @@
     <string name="approval_check_timed_out">การตรวจลายนิ้วมือหมดเวลา ลองอีกครั้ง</string>
     <string name="approval_continue_without">ดำเนินการต่อโดยไม่มีการอนุมัติ</string>
     <string name="approval_device_can_not_approve_approve">อุปกรณ์นี้อนุมัติไม่ได้ ให้อนุมัติบนอุปกรณ์อื่นที่เข้าสู่ระบบบัญชีของคุณ</string>
+    <string name="approval_device_can_not_approve_phone">อุปกรณ์นี้อนุมัติรายการนี้ไม่ได้ ให้อนุมัติบนโทรศัพท์ของคุณ</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s จำคุณไม่ได้ จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID หรือ Touch ID</string>
@@ -122,6 +127,7 @@
     <string name="approval_key_lost">เข้าสู่ระบบด้วย KIFF อีกครั้งเพื่ออนุมัติจากโทรศัพท์เครื่องนี้</string>
     <string name="approval_key_not_accepted">KIFF ไม่ยอมรับกุญแจอนุมัติของอุปกรณ์นี้ ลองอีกครั้ง</string>
     <string name="approval_key_not_accepted_support">ยังใช้ไม่ได้ใช่ไหม เขียนถึง support@kiff.dev</string>
+    <string name="approval_let_ask_again">อนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
     <string name="approval_locked_after_too_many_tries">%1$s ถูกล็อกเพราะลองหลายครั้งเกินไป ล็อก%2$sเครื่องนี้ ปลดล็อกด้วยรหัสผ่าน แล้วตรวจสอบอีกครั้ง</string>
     <string name="approval_locked_unlock_device">%1$s ถูกล็อกเพราะลองหลายครั้งเกินไป ปลดล็อกอุปกรณ์นี้ด้วยรหัสผ่าน แล้วลองอีกครั้ง</string>
     <string name="approval_new_fingerprint">หากคุณเพิ่มลายนิ้วมืออื่นภายหลัง การอนุมัติบนโทรศัพท์เครื่องนี้จะหยุดจนกว่าคุณจะอนุมัติอีกครั้ง</string>
@@ -500,7 +506,6 @@
     <string name="card_ended_on">สิ้นสุดเมื่อ %1$s</string>
     <string name="card_ends">สิ้นสุด</string>
     <string name="card_extra_room">+%1$s พื้นที่เพิ่ม %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s พื้นที่เพิ่ม "</string>
     <string name="card_extra_room_until">+%1$s พื้นที่เพิ่มจนถึง %2$s</string>
     <string name="card_figure_left">เหลือ %1$s</string>
     <plurals name="card_heading">
@@ -511,7 +516,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ทุกการเรียกจะถามคุณก่อน</string>
     <string name="card_held_for_each">" สำหรับแต่ละ %1$s"</string>
-    <string name="card_held_for_each_join">" สำหรับแต่ละ "</string>
     <string name="card_held_for_item">" สำหรับ %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="other">เกินขีดจำกัด %1$s การเรียกของมัน: นี่จะเป็นครั้งที่ %2$s</item>
@@ -541,13 +545,6 @@
     <string name="card_left_extra_room">เหลือ %1$s จาก %2$s + %3$s พื้นที่เพิ่ม%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ตอนนี้เพิ่มขีดจำกัดจากที่นี่ไม่ได้</string>
     <string name="card_limit_raised_read_balance_again">เพิ่มขีดจำกัดแล้ว อ่านยอดคงเหลืออีกครั้งก่อนเพิ่มอีก</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="other">%1$s การเรียก %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; มากกว่านั้นจะถามคุณก่อน</string>
-    <string name="card_line_then_asks">" จากนั้นมันจะถามคุณ"</string>
-    <string name="card_line_total_in_window">รวม %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">สูงสุด %1$s ต่อครั้ง</string>
     <plurals name="card_more">
         <item quantity="other">อีก %1$s</item>
     </plurals>
@@ -602,6 +599,7 @@
     <string name="card_window_this_week">สัปดาห์นี้</string>
     <string name="card_window_today">วันนี้</string>
     <string name="card_within_card">ภายใน Card</string>
+    <string name="card_words_unread">อ่านถ้อยคำของ KIFF สำหรับ Card นี้ไม่ได้</string>
     <string name="chat_answer_copy_label">คัดลอกคำตอบนี้</string>
     <string name="chat_answer_more">การดำเนินการเพิ่มเติม</string>
     <string name="chat_answered_card_above">คุณเขียนข้อความแทน</string>
@@ -946,6 +944,7 @@
     <string name="coach_improve_cant_find_work">มันหางานที่ควรทำไม่เจอ</string>
     <string name="coach_improve_how_is_it_going">เป็นอย่างไรบ้าง</string>
     <string name="coach_improve_why_refused">ทำไมบางสิ่งถูกปฏิเสธหรือพักไว้</string>
+    <string name="coach_improve_a_taf">ปรับปรุง taf</string>
     <string name="coach_improve_line">บอกว่าควรเปลี่ยนอะไร หรือถามว่าเป็นอย่างไรบ้าง โหมด Coach เริ่มจากสิ่งที่ %1$s ทำและสิ่งที่ Card ของมันอนุญาต</string>
     <string name="coach_improve_no_files">ไฟล์จะไปพร้อมข้อความถัดไปของคุณ: ส่งข้อความนี้ก่อน แล้วค่อยแนบ</string>
     <string name="coach_improve_taf">ปรับปรุง %1$s</string>
@@ -2377,6 +2376,7 @@
     <string name="record_extra_room">คุณเพิ่มพื้นที่ · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card ของมันได้รับพื้นที่สำหรับยอดรวมนี้ จนกว่าจะรีเซ็ต หากยังเกินขีดจำกัดสำหรับหนึ่งการเรียกด้วย การเรียกนั้นจะถูกพักไว้อีกครั้งเพราะเรื่องนั้น</string>
     <string name="record_filter_all">ทั้งหมด</string>
+    <string name="record_filter_all_activity">กิจกรรมทั้งหมด</string>
     <string name="record_filter_done">ทำแล้ว</string>
     <string name="record_filter_held">พักไว้</string>
     <string name="record_filter_money_moved">เงินเคลื่อนไหว</string>
@@ -3418,7 +3418,6 @@
     <string name="watch_nothing_waits">ไม่มีอะไรรอคุณอยู่</string>
     <string name="watch_open_on_phone">เปิดบนโทรศัพท์</string>
     <string name="watch_opened_on_phone">เปิดบนโทรศัพท์แล้ว</string>
-    <string name="watch_page_brief">สรุป</string>
     <string name="watch_page_inbox">กล่องข้อความ</string>
     <string name="watch_paused_still_answers">หยุดชั่วคราว: กำหนดการของมันปิดอยู่ มันยังตอบสิ่งที่คุณส่ง</string>
     <string name="watch_phone_could_not_reach_cloud">โทรศัพท์ของคุณเชื่อมต่อ tafs cloud ไม่ได้ ลองอีกครั้ง</string>

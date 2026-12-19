@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_no_answer_unnamed">Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։</string>
+    <string name="approval_ask_paused_row">Դադարեցված է. մեկ ժամում նրա երեք խնդրանքը մերժվել են, մնացել են անպատասխան կամ չեղարկվել են։</string>
     <string name="approval_ask_paused_unnamed">Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։</string>
+    <string name="approval_ask_stale">Հարցումը փոխվեց, մինչ սպասում էր %1$s սարքում։ Ոչինչ չհաստատվեց․ կրկին խնդրեք՝ նորը տեսնելու համար։</string>
+    <string name="approval_ask_stale_asker">Այս հարցումը փոխվեց այն բանից հետո, երբ %1$s սարքը խնդրեց։ Ոչինչ չհաստատվեց․ կրկին խնդրեք %1$s սարքից՝ նորը տեսնելու համար։</string>
+    <string name="approval_ask_stale_unnamed">Հարցումը փոխվեց, մինչ սպասում էր ձեր հեռախոսում։ Ոչինչ չհաստատվեց․ կրկին խնդրեք՝ նորը տեսնելու համար։</string>
     <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
     <string name="approval_biometry_face">դեմքով ապակողպումը</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">Մատնահետքի ստուգման ժամանակը սպառվեց։ Փորձեք նորից։</string>
     <string name="approval_continue_without">Շարունակեք առանց հաստատումների</string>
     <string name="approval_device_can_not_approve_approve">Այս սարքը չի կարող հաստատել։ Հաստատեք ձեր հաշվում մուտք գործած մեկ այլ սարքում։</string>
+    <string name="approval_device_can_not_approve_phone">Այս սարքը չի կարող սա հաստատել։ Հաստատեք այն ձեր հեռախոսով։</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s-ը ձեզ չճանաչեց, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID կամ Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">Նորից մուտք գործեք KIFF-ով՝ այս հեռախոսից հաստատելու համար։</string>
     <string name="approval_key_not_accepted">KIFF-ը չընդունեց այս սարքի հաստատման բանալին։ Փորձեք նորից։</string>
     <string name="approval_key_not_accepted_support">Դեռ չի՞ աշխատում։ Գրեք support@kiff.dev։</string>
+    <string name="approval_let_ask_again">Թույլ տվեք այս համակարգչին կրկին խնդրել</string>
     <string name="approval_locked_after_too_many_tries">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Կողպեք այս սարքը (%2$s), ապակողպեք իր կոդով, ապա նորից ստուգեք։</string>
     <string name="approval_locked_unlock_device">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Ապակողպեք այս սարքը իր կոդով, ապա նորից փորձեք։</string>
     <string name="approval_new_fingerprint">Եթե հետագայում ավելացնեք ևս մեկ մատնահետք, այս հեռախոսով հաստատումը կդադարի, մինչև նորից չհաստատեք։</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">Ավարտվել է %1$s</string>
     <string name="card_ends">Ավարտվում է</string>
     <string name="card_extra_room">+%1$s լրացուցիչ տարածք %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s լրացուցիչ տարածք "</string>
     <string name="card_extra_room_until">+%1$s լրացուցիչ տարածք մինչև %2$s</string>
     <string name="card_figure_left">մնացել է՝ %1$s</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Յուրաքանչյուր զանգ նախ հարցնում է ձեզ</string>
     <string name="card_held_for_each">" յուրաքանչյուրի համար՝ %1$s"</string>
-    <string name="card_held_for_each_join">" յուրաքանչյուրի համար՝ "</string>
     <string name="card_held_for_item">" համար՝ %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s զանգի սահմանաչափը գերազանցում է․ սա կլիներ %2$s-րդ զանգը</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">մնացել է %1$s %2$s-ից + %3$s լրացուցիչ տարածք%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Սահմանաչափը հիմա այստեղից հնարավոր չէ բարձրացնել։</string>
     <string name="card_limit_raised_read_balance_again">Սահմանաչափը բարձրացվեց։ Նորից կարդացեք մնացորդը, նախքան կրկին բարձրացնելը։</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s զանգ %2$s%3$s</item>
-        <item quantity="other">%1$s զանգ %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">․ ավելիի համար նախ հարցնում է ձեզ</string>
-    <string name="card_line_then_asks">, ապա հարցնում է ձեզ</string>
-    <string name="card_line_total_in_window">%1$s ընդհանուր %2$s%3$s</string>
-    <string name="card_line_up_to_each">մինչև %1$s մեկ զանգի համար</string>
     <plurals name="card_more">
         <item quantity="one">ևս %1$s</item>
         <item quantity="other">ևս %1$s</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">այս շաբաթ</string>
     <string name="card_window_today">այսօր</string>
     <string name="card_within_card">Card-ի շրջանակներում</string>
+    <string name="card_words_unread">KIFF-ի բառերը այս Card-ի համար չկարողացան կարդացվել։</string>
     <string name="chat_answer_copy_label">Պատճենեք այս պատասխանը</string>
     <string name="chat_answer_more">Ավելի շատ գործողություններ</string>
     <string name="chat_answered_card_above">Դրա փոխարեն գրեցիք</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Չի գտնում այն աշխատանքը, որ պետք է անի</string>
     <string name="coach_improve_how_is_it_going">Ինչպե՞ս է ընթանում։</string>
     <string name="coach_improve_why_refused">Ինչու՞ մերժվեց կամ պահվեց ինչ-որ բան։</string>
+    <string name="coach_improve_a_taf">Բարելավեք taf-ը</string>
     <string name="coach_improve_line">Ասեք, թե ինչ պետք է փոխվի, կամ հարցրեք, թե ինչպես է ընթանում։ Coach-ի ռեժիմը սկսվում է նրանից, ինչ արեց %1$s-ը և ինչ թույլատրում է նրա Card-ը։</string>
     <string name="coach_improve_no_files">Ֆայլերը գնում են ձեր հաջորդ հաղորդագրության հետ․ նախ ուղարկեք սա, ապա կցեք դրանք։</string>
     <string name="coach_improve_taf">Բարելավեք %1$s-ը</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">Լրացուցիչ տարածք՝ ձեր կողմից · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Նրա Card-ը ստացավ տարածք այս ընդհանուրի համար, մինչև վերակայումը։ Եթե գերազանցում է նաև մեկ զանգի սահմանաչափը, զանգը նորից պահվում է դրա համար</string>
     <string name="record_filter_all">Բոլորը</string>
+    <string name="record_filter_all_activity">Ամբողջ գործունեությունը</string>
     <string name="record_filter_done">Կատարված</string>
     <string name="record_filter_held">Պահված</string>
     <string name="record_filter_money_moved">Գումարը տեղափոխվեց</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">Ոչինչ չի սպասում ձեզ։</string>
     <string name="watch_open_on_phone">Բացեք հեռախոսում</string>
     <string name="watch_opened_on_phone">Բացվեց հեռախոսում</string>
-    <string name="watch_page_brief">Ամփոփում</string>
     <string name="watch_page_inbox">Մուտքային</string>
     <string name="watch_paused_still_answers">Դադարեցված է․ նրա ժամանակացույցը անջատված է։ Այն դեռ պատասխանում է նրան, ինչ ուղարկում եք։</string>
     <string name="watch_phone_could_not_reach_cloud">Ձեր հեռախոսը չկարողացավ կապվել tafs cloud-ի հետ։ Փորձեք նորից։</string>

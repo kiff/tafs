@@ -160,7 +160,9 @@ object KiffMapping {
       // Its run waits for a connected app's event (the slow-tools design): not the owner's, in the connection's words.
       h.work?.status == "waiting_on_app" -> taf.copy(state = TafState.idle, now = visible(h.work.line))
       // Something went wrong first (a failed check, its health, a run stopped or failed): tafs cloud's line, never "Working".
-      h.work?.attention == true && h.work.line.isNotBlank() -> taf.copy(state = TafState.idle, now = visible(h.work.line))
+      // While tafs cloud says it needs attention (docs/api.md: an app it uses signed out, a failed check), its line is the taf's
+      // status alone: no state chip ("Ready" would read as all's well) and no next run.
+      h.work?.attention == true && h.work.line.isNotBlank() -> taf.copy(state = TafState.idle, now = visible(h.work.line), attention = true)
       // A taf with no schedule isn't at work until it's told something (kiff/tafs#138, item 55): tafs cloud's line says where
       // from ("Works from its doors and its chat" for one with an open door), the app's own only where it sends none.
       h.state == "working" && h.unscheduled == true ->
@@ -194,7 +196,7 @@ object KiffMapping {
       cloudId = h.id,
       paused = h.status == "paused",
       nextRun = h.nextRun,
-      nextRunWords = h.nextRunWords?.takeIf { it.isNotBlank() }?.let(::visible),
+      nextRunWords = h.nextRunWords?.takeIf { it.isNotBlank() && !taf.attention }?.let(::visible),
       worksFromChat = h.unscheduled == true,
       workLine = h.work?.line?.takeIf { h.unscheduled == true && it.isNotBlank() }?.let(::visible),
       results = h.results,
@@ -217,10 +219,10 @@ object KiffMapping {
           rules = c.rules.map(::rule),
           total = c.total?.let { t ->
             amount(t.limit)?.let { limit ->
-              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords)
+              CardTotal(limit, amount(t.used), window(t.window), amount(t.extraRoom), amount(t.baseLimit), t.roomWindowEnd, t.pendingText, t.unitWords, amount(t.remaining))
             }
           },
-          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText) },
+          calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText, remaining = it.remaining) },
           counted = c.counted.orEmpty().filter { it.lines.isNotEmpty() },
           eachItem = c.eachItem.orEmpty().filter { it.isNotBlank() },
           // KIFF's own words for a single Card in force, each line with no direction character, as the signing screens draw them.
@@ -411,11 +413,12 @@ object KiffMapping {
     val breach = reasonBreach(e)
     // A held purchase draws KIFF's words for its case, and signs the case as the answer's last line (docs/purchases.md).
     val purchase = PurchaseHold.read(e.purchase)
-    // KIFF's own words first; the app's only where KIFF sends none. A held money call that carries KIFF's `moves` (read or not)
-    // takes its amount from KIFF alone: no figure is worked out from the call's parameters then, not even in the reason.
-    val noMoves = e.moves == null || e.moves is kotlinx.serialization.json.JsonNull
-    val fromParameters = if (noMoves) moneyReason(e) else null
-    val reason = e.reasonText?.takeIf { it.isNotBlank() } ?: fromParameters ?: countReason(e) ?: breach?.reason ?: e.reason ?: outcomeText(breach?.outcome)
+    // Why it's held, as every app draws it: KIFF's own words (`reason_text`, in the reader's language), else KIFF's outcome in the
+    // shared words (`outcomeText`). Never KIFF's machine reason, and never the app's own wording of a breach's figures.
+    // Decided as it's drawn (`visible`): a reason of only direction marks or control characters says nothing, so it's none. Kept as
+    // KIFF sent it otherwise: its line breaks are drawn on the card (`visibleLines`), never folded into one line here.
+    val kiffWhy = e.reasonText?.takeIf(::shows)
+    val reason = kiffWhy ?: outcomeText(breach?.outcome)
     // A gateway call is filed under its tool call's id, which says nothing to the owner: what it's on is in
     // its arguments, as KIFF keeps them (kiff/tafs#102).
     val name = visible(says(e.action, e.title))
@@ -424,7 +427,9 @@ object KiffMapping {
     val kiffDetails = heldLines(e.details)
     // Any held version_install that isn't Coach's readable install (its taf or version doesn't read, Coach's agent isn't known
     // yet, or another agent holds it): Refuse only, keyed on the action, so Approve once never stands in for an install.
-    val unread = unreadable(e, kiffDetails) || (installs == null && e.action == "version_install")
+    // A hold KIFF sent no words for (no `reason_text`, or only blank once drawn) is Refuse only, as on every app: approving a hold
+    // whose why the owner can't read is never offered.
+    val unread = unreadable(e, kiffDetails) || (installs == null && e.action == "version_install") || kiffWhy == null
     return HeldCall(
       id = heldId(e.id),
       tafId = e.subject,
@@ -439,6 +444,8 @@ object KiffMapping {
       proposalId = e.proposalId,
       approvableOnce = (e.canApproveOnce ?: true) && !unread,
       unreadable = unread,
+      // KIFF decides whether a Card change can lift it; the app adds only that it read every field it would show.
+      allowable = e.allowable == true && !unread,
       accountingVersion = e.accountingVersion,
       nextSteps = e.nextSteps ?: emptyList(),
       details = if (installs != null) emptyList() else details(e),
@@ -453,7 +460,7 @@ object KiffMapping {
       browserSha256 = e.browserSha256?.takeIf { it.isNotEmpty() },
       // The badge is the purchase's own reason, else the hold's in KIFF's words (`reason_text`), never the app's, as on the Mac.
       purchase = (purchase as? PurchaseHold.Read.Readable)?.approval?.let { p ->
-        if (p.words.reason != null) p else p.copy(words = p.words.copy(reason = e.reasonText?.takeIf { it.isNotBlank() }?.let(::visible)))
+        if (p.words.reason != null) p else p.copy(words = p.words.copy(reason = kiffWhy?.let(::visible)))
       },
       purchaseLine = when (purchase) {
         is PurchaseHold.Read.Readable -> purchase.approval.line
@@ -503,8 +510,8 @@ object KiffMapping {
   /**
    * A line from KIFF, a vendor or a taf as an approval, the record, a notification or the watch draws it: no
    * direction character (U+202A–U+202E, U+2066–U+2069, U+200E, U+200F, U+061C, the set iOS's `FileText.isDirection` names), so a
-   * payee name can't reorder how an amount or an IBAN beside it looks; any other control character becomes a space. Right-to-left
-   * letters themselves stay.
+   * payee name can't reorder how an amount or an IBAN beside it looks; any other control character, and the line and paragraph
+   * separators (U+2028, U+2029), become a space. Right-to-left letters themselves stay.
    */
   fun visible(text: String): String {
     val out = StringBuilder(text.length)
@@ -513,7 +520,7 @@ object KiffMapping {
       val c = text.codePointAt(i)
       when {
         isDirection(c) -> Unit
-        Character.isISOControl(c) -> out.append(' ')
+        Character.isISOControl(c) || c == 0x2028 || c == 0x2029 -> out.append(' ')
         else -> out.appendCodePoint(c)
       }
       i += Character.charCount(c)
@@ -523,11 +530,11 @@ object KiffMapping {
 
   /**
    * As [visible], but a line break stays one: KIFF's ask for a held call can run to several lines (what it sends, to whom, the
-   * subject, the message), and the owner reads them as KIFF wrote them. Only the line feed is kept (a CR LF becomes one); every
-   * other control, and every direction mark, goes as in [visible].
+   * subject, the message), and the owner reads them as KIFF wrote them. A CR LF, a lone CR, or a line or paragraph separator (U+2028,
+   * U+2029) is one line break (table B, vectors/held-shown.json B1f, B1g); every other control, and every direction mark, goes as in [visible].
    */
   fun visibleLines(text: String): String =
-    text.replace("\r\n", "\n").split('\n').joinToString("\n") { visible(it) }
+    text.replace("\r\n", "\n").replace('\r', '\n').replace('\u2028', '\n').replace('\u2029', '\n').split('\n').joinToString("\n") { visible(it) }
 
   /**
    * KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. The Card in force and every
@@ -537,6 +544,17 @@ object KiffMapping {
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C
+
+  /**
+   * A character that draws nothing: zero-width and invisible characters, deprecated format characters and tags (U+00AD, U+180E,
+   * U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F, U+E0000–U+E007F), the iPhone's `Handling.hidden`. Inside words it's drawn
+   * as sent; words of only these (with spaces, controls or direction marks) say nothing (table B, B2g and B2h).
+   */
+  fun isInvisible(c: Int): Boolean = c == 0xAD || c == 0x180E || c in 0x200B..0x200D || c in 0x2060..0x2064 || c == 0xFEFF ||
+    c in 0x206A..0x206F || c in 0xE0000..0xE007F
+
+  /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [isInvisible] (table B, B2b–B2h). */
+  fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !isInvisible(it) }
 
   fun tafSays(reason: String?, max: Int = TAF_REASON_MAX): String? {
     if (reason == null) return null
@@ -571,57 +589,6 @@ object KiffMapping {
     if (e.canApproveOnce == false) e.breaches.firstOrNull { it.outcome != "per_action_exceeded" }?.let { return it }
     return e.breaches.firstOrNull()
   }
-
-  /**
-   * Why a call is held, with its amounts written as the app writes money everywhere else (kiff/tafs#206
-   * 6.8), when KIFF declares the limit's unit and it is the amount's: "€150 is over the €100 limit for
-   * one call". Otherwise null, and KIFF's own words show.
-   */
-  fun moneyReason(e: CardException): String? {
-    val b = reasonBreach(e) ?: return null
-    val limit = b.limit ?: return null
-    val unit = b.unit ?: return null
-    if (b.unitAmbiguous == true) return null
-    val amount = amountOf(e) ?: return null
-    if (amount.currency != unit) return null
-    val cap = Money.of(limit, unit, b.scale ?: amount.scale).formatted
-    return when (b.outcome) {
-      "per_action_exceeded" -> Words.Card.Held.overOneCall(amount = amount.formatted, cap = cap)
-      "limit_reached" -> Words.Card.Held.overTotal(amount = amount.formatted, cap = cap)
-      else -> null
-    }
-  }
-
-  /**
-   * A hold over a count of calls, in the Card's words, for a KIFF that doesn't send its own: a limit of 0 means each call asks
-   * first; otherwise which call this would be ("20 calls a day: this would be the 21st"). Never the machine's "count limit 0
-   * per calendar_day reached".
-   */
-  fun countReason(e: CardException): String? {
-    val b = reasonBreach(e) ?: return null
-    if (b.outcome != "limit_reached" || b.quantity != "count") return null
-    val limit = b.limit ?: return null
-    if (limit == 0L) return Words.Card.Held.eachCallAsks
-    val nth = ordinal((b.used ?: limit) + (b.draw ?: 1))
-    val window = b.window ?: return Words.Card.Held.overCount(count = limit.toInt(), nth = nth)
-    // A total for each item apart says so, and which item: "1 call in any 7 days for each invoice id: this would be the 2nd for in_42".
-    val each = b.per?.takeIf { it.isNotBlank() }?.let { Words.Card.Held.forEach(name = it.lowercase().replace('_', ' ')) }.orEmpty()
-    val item = if (each.isNotEmpty()) b.value?.takeIf { it.isNotBlank() }?.let { Words.Card.Held.forItem(item = it) }.orEmpty() else ""
-    return Words.Card.Held.countInWindow(count = limit.toInt(), window = windowWords(window), each = each, nth = nth, item = item)
-  }
-
-  /** A KIFF window in the words a Card's totals use (docs/tafs.md); one KIFF adds later shows as it is sent, never as a day. */
-  fun windowWords(window: String): String = when (window) {
-    "calendar_day" -> Words.Card.Window.aDay
-    "rolling_24h" -> Words.Card.Window.anyDay
-    "rolling_1h" -> Words.Card.Window.anyHour
-    "rolling_7d" -> Words.Card.Window.anyWeek
-    "lifetime" -> Words.Card.Window.inTotal
-    else -> window
-  }
-
-  /** 1st, 2nd, 3rd, 11th, 21st: as the lines' language writes a number in order. */
-  fun ordinal(n: Long): String = bot.tafs.app.model.Res.ordinal(n)
 
   /**
    * What a held gateway call is on, as KIFF keeps its arguments ("payment_intent: pi_…"): one line an argument, and a

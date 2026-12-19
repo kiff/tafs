@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär.</string>
+    <string name="approval_ask_paused_row">Saklandy: bir sagadyň içinde onuň üç soragy ret edildi, jogapsyz galdy ýa-da ýatyryldy.</string>
     <string name="approval_ask_paused_unnamed">Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär.</string>
+    <string name="approval_ask_stale">Haýyş %1$s enjamynda garaşyp durka üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin täzeden soraň.</string>
+    <string name="approval_ask_stale_asker">Bu haýyş %1$s enjamy soranyndan soň üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin %1$s enjamyndan täzeden soraň.</string>
+    <string name="approval_ask_stale_unnamed">Haýyş telefonyňyzda garaşyp durka üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin täzeden soraň.</string>
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">Barmak yzy barlagynyň wagty gutardy. Täzeden synanyşyň.</string>
     <string name="approval_continue_without">Tassyklamasyz dowam ediň</string>
     <string name="approval_device_can_not_approve_approve">Bu enjam tassyklap bilmeýär. Hasabyňyza giren başga enjamda tassyklaň.</string>
+    <string name="approval_device_can_not_approve_phone">Bu enjam muny tassyklap bilmeýär. Ony telefonyňyzda tassyklaň.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s sizi tanamady, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ýa-da Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">Bu telefondan tassyklamak üçin KIFF bilen täzeden giriň.</string>
     <string name="approval_key_not_accepted">KIFF bu enjamyň tassyklama açaryny kabul etmedi. Täzeden synanyşyň.</string>
     <string name="approval_key_not_accepted_support">Henizem işlemeýärmi? support@kiff.dev salgysyna ýazyň.</string>
+    <string name="approval_let_ask_again">Bu kompýutere täzeden soramaga rugsat beriň</string>
     <string name="approval_locked_after_too_many_tries">%1$s gaty köp synanyşykdan soň gulplandy. Bu %2$s-i gulplaň, ony paroly bilen açyň, soňra täzeden barlaň.</string>
     <string name="approval_locked_unlock_device">%1$s gaty köp synanyşykdan soň gulplandy. Bu enjamy paroly bilen açyň, soňra täzeden synanyşyň.</string>
     <string name="approval_new_fingerprint">Soňra başga barmak yzy goşsaňyz, bu telefonda tassyklamak siz täzeden tassyklaýançaňyz durýar.</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">%1$s gutardy</string>
     <string name="card_ends">Gutarýar</string>
     <string name="card_extra_room">+%1$s goşmaça ýer %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s goşmaça ýer "</string>
     <string name="card_extra_room_until">+%1$s goşmaça ýer %2$s çenli</string>
     <string name="card_figure_left">%1$s galdy</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Her çagyryş ilki sizden soraýar</string>
     <string name="card_held_for_each">" her %1$s üçin"</string>
-    <string name="card_held_for_each_join">" her biri üçin "</string>
     <string name="card_held_for_item">" %1$s üçin"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s çagyryş çäginden artyk: bu %2$s bolardy</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">%2$s + %3$s goşmaça ýerden %1$s galdy%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Çägi häzir bu ýerden ýokary galdyryp bolmaýar.</string>
     <string name="card_limit_raised_read_balance_again">Çäk ýokary galdyryldy. Ony ýene ýokary galdyrmazdan öň galyndyny täzeden okaň.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%2$s %1$s çagyryş%3$s</item>
-        <item quantity="other">%2$s %1$s çagyryş%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; has köp bolsa ilki sizden soraýar</string>
-    <string name="card_line_then_asks">, soňra ol sizden soraýar</string>
-    <string name="card_line_total_in_window">%2$s jemi %1$s%3$s</string>
-    <string name="card_line_up_to_each">her biri %1$s çenli</string>
     <plurals name="card_more">
         <item quantity="one">ýene %1$s</item>
         <item quantity="other">ýene %1$s</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">şu hepde</string>
     <string name="card_window_today">şu gün</string>
     <string name="card_within_card">Card-yň çäginde</string>
+    <string name="card_words_unread">Bu Card üçin KIFF-iň sözleri okalyp bilinmedi.</string>
     <string name="chat_answer_copy_label">Bu jogaby göçüriň</string>
     <string name="chat_answer_more">Has köp hereket</string>
     <string name="chat_answered_card_above">Muňa derek ýazdyňyz</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Ol etmeli işini tapyp bilmeýär</string>
     <string name="coach_improve_how_is_it_going">Işler nähili barýar?</string>
     <string name="coach_improve_why_refused">Näme üçin bir zat ret edildi ýa-da saklandy?</string>
+    <string name="coach_improve_a_taf">Bir taf-y kämilleşdiriň</string>
     <string name="coach_improve_line">Näme üýtgemelidigini aýdyň, ýa-da işleriň nähili barýandygyny soraň. Coach rejimi %1$s-yň eden zadyndan we Card-yň rugsat berýänindan başlaýar.</string>
     <string name="coach_improve_no_files">Faýllar indiki habaryňyz bilen gidýär: ilki muny iberiň, soňra olary goşuň.</string>
     <string name="coach_improve_taf">%1$s-y kämilleşdiriň</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">Siz goşmaça ýer berdiňiz · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Onuň Card-y bu jem üçin, täzeden başlanýança, ýer aldy. Bir çagyryş üçin çäkden hem artyk bolsa, çagyryş ol üçin täzeden saklanýar</string>
     <string name="record_filter_all">Hemmesi</string>
+    <string name="record_filter_all_activity">Ähli işjeňlik</string>
     <string name="record_filter_done">Edildi</string>
     <string name="record_filter_held">Saklanan</string>
     <string name="record_filter_money_moved">Pul geçdi</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">Size hiç zat garaşmaýar.</string>
     <string name="watch_open_on_phone">Telefonda açyň</string>
     <string name="watch_opened_on_phone">Telefonyňyzda açyldy</string>
-    <string name="watch_page_brief">Gysgaça maglumat</string>
     <string name="watch_page_inbox">Inbox</string>
     <string name="watch_paused_still_answers">Bes edildi: onuň tertibi öçük. Ol henizem iberýän zadyňyza jogap berýär.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefonyňyz tafs cloud-a baglanyp bilmedi. Täzeden synanyşyň.</string>

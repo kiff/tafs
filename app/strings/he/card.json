@@ -59,7 +59,6 @@
   "card.ended_on": "הסתיים ב-{date}",
   "card.ends": "מסתיים",
   "card.extra_room": "+{extra} מקום נוסף {window}",
-  "card.extra_room_prefix": "+{formatted} מקום נוסף ",
   "card.extra_room_until": "+{extra} מקום נוסף עד {ends}",
   "card.figure_left": "נותרו {figure}",
   "card.heading": {
@@ -74,7 +73,6 @@
   },
   "card.held.each_call_asks": "כל קריאה שואלת אותך קודם",
   "card.held.for_each": " לכל {name}",
-  "card.held.for_each_join": " לכל ",
   "card.held.for_item": " עבור {item}",
   "card.held.over_count": {
     "one": "מעבר למגבלה של קריאה אחת: זו תהיה ה-{nth}",
@@ -108,15 +106,6 @@
   "card.left_extra_room": "נותר {current} מתוך {own} + {extra} מקום נוסף{until}{note}",
   "card.limit_can_not_raised_right": "אי אפשר להעלות את המגבלה מכאן כרגע.",
   "card.limit_raised_read_balance_again": "המגבלה הועלתה. יש לקרוא את היתרה שוב לפני שמעלים אותה פעם נוספת.",
-  "card.line.calls_in_window": {
-    "one": "קריאה אחת {window}{then}",
-    "two": "שתי קריאות {window}{then}",
-    "other": "{count} קריאות {window}{then}"
-  },
-  "card.line.more_asks": "; יותר שואל אותך קודם",
-  "card.line.then_asks": ", ואז הוא שואל אותך",
-  "card.line.total_in_window": "{amount} בסך הכול {window}{then}",
-  "card.line.up_to_each": "עד {amount} לכל אחד",
   "card.more": {
     "one": "עוד אחד",
     "two": "עוד שניים",
@@ -178,5 +167,6 @@
   "card.window.this_month": "החודש",
   "card.window.this_week": "השבוע",
   "card.window.today": "היום",
-  "card.within_card": "בתוך ה-Card"
+  "card.within_card": "בתוך ה-Card",
+  "card.words_unread": "לא ניתן היה לקרוא את המילים של KIFF ל-Card הזה."
 }

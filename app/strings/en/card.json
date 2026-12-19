@@ -52,7 +52,6 @@
   "card.ended_on": "Ended {date}",
   "card.ends": "Ends",
   "card.extra_room": "+{extra} extra room {window}",
-  "card.extra_room_prefix": "+{formatted} extra room ",
   "card.extra_room_until": "+{extra} extra room until {ends}",
   "card.figure_left": "{figure} left",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Each call asks you first",
   "card.held.for_each": " for each {name}",
-  "card.held.for_each_join": " for each ",
   "card.held.for_item": " for {item}",
   "card.held.over_count": {
     "one": "Over its limit of {count} calls: this would be the {nth}",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "left {current} of {own} + {extra} extra room{until}{note}",
   "card.limit_can_not_raised_right": "The limit can't be raised from here right now.",
   "card.limit_raised_read_balance_again": "The limit was raised. Read the balance again before raising it once more.",
-  "card.line.calls_in_window": {
-    "one": "{count} call {window}{then}",
-    "other": "{count} calls {window}{then}"
-  },
-  "card.line.more_asks": "; more asks you first",
-  "card.line.then_asks": ", then it asks you",
-  "card.line.total_in_window": "{amount} in total {window}{then}",
-  "card.line.up_to_each": "up to {amount} each",
   "card.more": {
     "one": "{count} more",
     "other": "{count} more"
@@ -162,5 +152,6 @@
   "card.window.this_month": "this month",
   "card.window.this_week": "this week",
   "card.window.today": "today",
-  "card.within_card": "within the Card"
+  "card.within_card": "within the Card",
+  "card.words_unread": "KIFF's words for this Card couldn't be read."
 }

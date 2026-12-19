@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { ceilingAllows, COACH_CARDS, COACH_CEILING, COACH_CEILING_CARD, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachCeilingGiven, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { coachTool, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
@@ -58,56 +58,14 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(coachFirstConsent([at("tafs_state"), { name: "web_read", url: "https://vendor.test/mcp", mode: "sealed" }], mcp)).toBe(true);
   });
 
-  it("takes the ceiling only on a Card of listed tools, a stop or a pause only where every call asks, as KIFF validates it", () => {
-    // Every Card of Coach's, as KIFF's validateCeiling would take it: none holding a tool off the list.
-    expect(COACH_CARDS.filter(ceilingAllows).map((c) => c.id)).toEqual(["coach-reads", "coach-version-try", "coach-run-stop", "coach-taf-pause",
-      "coach-taf-door", "coach-taf-dial", "coach-app-look", "coach-checks", "coach-estimates", "coach-offering", "coach-web-reads", "coach-labels",
-      "coach-business", "coach-missions", "coach-mission-create"]);
-    for (const c of COACH_CARDS) expect(ceilingAllows(c), c.id).toBe(c.actions.every((a) => COACH_LISTED.has(a)));
-    const card = (actions: string[], limit: number, asks: boolean) => ({ id: "x", actions, limit, asks });
-    expect(ceilingAllows(card(["tafs_state", "taf_task"], 20, false))).toBe(false);
-    expect(ceilingAllows(card(["run_stop"], 0, true))).toBe(true);
-    expect(ceilingAllows(card(["run_stop"], 5, true))).toBe(false);
-    expect(ceilingAllows(card(["run_stop"], 0, false))).toBe(false);
-    expect(ceilingAllows(card(["tafs_state", "taf_pause"], 500, false))).toBe(false);
-    expect(ceilingAllows(card([], 0, true))).toBe(false);
-  });
-
-  it("drafts the ceiling on Coach's one Card behind its switch, and counts that Card given only with it", () => {
-    const ceilings = () => (coachCardsDraft("setup-acme").cards as Array<{ id: string; ceiling?: string }>).filter((c) => c.ceiling).map((c) => [c.id, c.ceiling]);
-    expect(ceilings()).toEqual([]);
-    process.env.TAFS_COACH_CEILING = "on";
-    try {
-      expect(ceilings()).toEqual([[COACH_CEILING_CARD, COACH_CEILING]]);
-      const reads = COACH_CARDS.find((c) => c.id === COACH_CEILING_CARD)!;
-      expect(coachCardHeld(reads, { on_exceed: "refuse", actions: reads.actions })).toBe(false);
-      expect(coachCardHeld(reads, { on_exceed: "refuse", actions: [...reads.actions, "web_read"], ceiling: COACH_CEILING })).toBe(true);
-      const dial = COACH_CARDS.find((c) => c.id === "coach-taf-dial")!;
-      expect(coachCardHeld(dial, { on_exceed: "refuse" })).toBe(true);
-    } finally { delete process.env.TAFS_COACH_CEILING; }
+  it("drafts no ceiling on any of Coach's Cards, and counts a Card in force given by its own terms", () => {
+    // Nothing is added to a Card of Coach's without the person's signature: no Card is drafted with a ceiling.
+    expect((coachCardsDraft("setup-acme").cards as Array<Record<string, unknown>>).some((c) => "ceiling" in c)).toBe(false);
     // A Card in force missing one of its own actions isn't given; a listing with no grants isn't compared.
-    const reads = COACH_CARDS.find((c) => c.id === COACH_CEILING_CARD)!;
+    const reads = COACH_CARDS.find((c) => c.id === "coach-reads")!;
     expect(coachCardHeld(reads, { actions: ["tafs_state"] })).toBe(false);
     expect(coachCardHeld(reads, { actions: ["taf_run", "tafs_state"] })).toBe(true);
     expect(coachCardHeld(reads, {})).toBe(true);
-  });
-
-  it("gives a listed tool by the ceiling only on Coach's Card in force, never one another Card of Coach's held that isn't", () => {
-    const card = (id: string, actions: string[], more: Partial<{ active: boolean; ceiling: string; holders: string[] }> = {}) =>
-      ({ id, actions, holders: ["setup-acme"], active: true, ...more });
-    const ceiling = card("coach-reads", ["tafs_state", "taf_run", "web_read"], { ceiling: COACH_CEILING });
-    expect([...coachCeilingGiven([ceiling], "setup-acme")]).toEqual(["tafs_state", "taf_run", "web_read"]);
-    // What KIFF says it just added counts too, and an unlisted name never does.
-    expect([...coachCeilingGiven([ceiling], "setup-acme", ["app_look", "app_act"])]).toEqual(["tafs_state", "taf_run", "web_read", "app_look"]);
-    // Revoked or ended on another Card of Coach's: the owner took it away.
-    expect(coachCeilingGiven([ceiling, card("coach-web-reads", ["web_read"], { active: false })], "setup-acme").has("web_read")).toBe(false);
-    expect(coachCeilingGiven([ceiling, card("coach-web-reads", ["web_read"], { active: false })], "setup-acme", ["web_read"]).has("web_read")).toBe(false);
-    // Another agent's Card doesn't take it away, nor give it.
-    expect(coachCeilingGiven([ceiling, card("other", ["web_read"], { active: false, holders: ["rae"] })], "setup-acme").has("web_read")).toBe(true);
-    expect(coachCeilingGiven([{ ...ceiling, holders: ["rae"] }], "setup-acme").size).toBe(0);
-    // No ceiling Card in force: nothing.
-    expect(coachCeilingGiven([{ ...ceiling, active: false }], "setup-acme", ["web_read"]).size).toBe(0);
-    expect(coachCeilingGiven([card("coach-reads", ["tafs_state"])], "setup-acme", ["web_read"]).size).toBe(0);
   });
 });
 
@@ -267,8 +225,8 @@ describe("labels and the business description", () => {
     expect(COACH_CARDS.find((c) => c.actions.includes("business_context"))).toMatchObject({ id: "coach-business", limit: 0, asks: true });
     const built = coachCardsDraft("agent_coach").cards.find((c: { id: string }) => c.id === "coach-business");
     expect(built).toMatchObject({ on_exceed: "owner" });
-    const does = coachToolsStep("en").groups.flatMap((g) => g.tools).find((x) => x.name === wordsIn("en").cts_business_context)!.does;
-    expect(does).toMatch(/waits for you|waits for your approval/);
+    // The step says it as data: its line has no figure (KIFF's Card lines carry every figure).
+    expect(coachToolsStep("en").groups.flatMap((g) => g.tools).find((x) => x.tool === "business_context")).toMatchObject({ limit: 0, asks: true });
   });
 });
 
@@ -591,7 +549,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const init = await w.rpc("initialize", { protocolVersion: "2025-06-18" });
     expect(init.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "tafs" } });
     const list = await w.rpc("tools/list");
-    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
+    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_resume", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
     for (const t of list.result?.tools ?? []) expect(t.inputSchema.required).toContain(OP_ARG);
     expect(TOOLS.map((t) => t.name)).not.toContain("hold_answer");
   });
@@ -887,6 +845,31 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("run_stop", { taf: RAE, run: run.id })).json).toMatchObject({ status: "CANCELLED" });
     expect((await w.tool("taf_pause", { taf: RAE, action: "pause" })).json).toMatchObject({ schedule: "paused" });
     expect(await w.tool("taf_pause", { taf: "nobody", action: "pause" })).toMatchObject({ isError: true, text: expect.stringContaining("no taf") });
+  });
+
+  // A resume restarts what runs, so it's its own tool and its own approval (taf_resume), and it never lifts a halt.
+  it("pauses with taf_pause only, resumes with taf_resume, and a resume leaves a halt on and says so", async () => {
+    const w = world();
+    expect((await w.tool("taf_pause", { taf: RAE })).json).toMatchObject({ schedule: "paused" });
+    expect(await w.tool("taf_pause", { taf: RAE, action: "resume" })).toMatchObject({ isError: true, text: expect.stringContaining("taf_resume") });
+    expect((await w.tool("taf_resume", { taf: RAE })).json).toEqual(expect.objectContaining({ taf: "Refunds", schedule: "on" }));
+    expect((await w.tool("taf_resume", { taf: RAE })).json).not.toHaveProperty("halted");
+    await w.agents.api.halt(T, RAE);
+    const halted = (await w.tool("taf_resume", { taf: RAE })).json as Record<string, unknown>;
+    expect(halted).toMatchObject({ schedule: "on", halted: true, held_count: 0, note: expect.stringContaining("still halted") });
+    expect((await w.agents.api.halted(T, RAE)).halted).toBe(true);
+  });
+
+  // A halt that can't be read is never answered as "on" with nothing said: Coach would tell the person it runs.
+  it("a resume whose halt can't be read says so, and claims neither halted nor free", async () => {
+    const w = world();
+    await w.agents.api.halt(T, RAE);
+    const read = vi.spyOn(w.agents.api, "halted").mockRejectedValue(new Error("agents unavailable"));
+    const out = (await w.tool("taf_resume", { taf: RAE })).json as Record<string, unknown>;
+    expect(out).toMatchObject({ taf: "Refunds", schedule: "on", halted: "unknown", note: expect.stringContaining("couldn't be read") });
+    expect(out.note).toContain("only the person lifts a halt");
+    read.mockRestore();
+    expect((await w.agents.api.halted(T, RAE)).halted).toBe(true);
   });
 
   it("log one line per call: the tool, how it ended, and the taf's id only when it was named by id", async () => {
@@ -1565,43 +1548,37 @@ describe("a run's note acts at most once (kiff/agents sends it at least once)", 
 });
 
 describe("Coach's tools step, at the end of a first Start", () => {
-  it("groups every tool once, in four groups, with each Card's limit in its line in every language", () => {
+  it("groups every tool once, in four groups, each line saying what it does and why with no figure, in every language", () => {
     const grouped = COACH_TOOL_GROUPS.flatMap((g) => g.tools);
     expect([...grouped].sort()).toEqual(TOOLS.map((t) => t.name).sort());
     for (const lang of LANGUAGES) {
       const step = coachToolsStep(lang);
       expect(step.groups).toHaveLength(4);
       for (const k of ["title", "intro", "details", "give", "not_now", "row"] as const) expect(step[k].trim()).not.toBe("");
-      const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
       COACH_TOOL_GROUPS.forEach((g, gi) => {
         const group = step.groups[gi]!;
         expect(group.name && group.line).toBeTruthy();
         g.tools.forEach((tool, ti) => {
           const line = group.tools[ti]!;
           expect(line.name && line.does && line.why).toBeTruthy();
+          // Every figure on the step is KIFF's own Card lines: tafs cloud's line is the tool's sentence alone, no Card figure.
+          expect(line.does, `${lang} ${tool}`).toBe((wordsIn(lang) as unknown as Record<string, string>)[`cts_${tool}_does`]);
           const card = COACH_CARDS.find((c) => c.actions.includes(tool))!;
-          if (card.limit > 0) expect(line.does, `${lang} ${tool}`).toContain(n(card.limit));
+          if (card.limit > 0) expect(line.does, `${lang} ${tool}`).not.toContain(new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(card.limit));
         });
       });
     }
   });
 
-  it("says a tool waits for you only where its Card holds, and only the limit where it refuses", () => {
+  it("says what each tool does with no figure and no wait: those are KIFF's Card lines, one source", () => {
     const step = coachToolsStep("en");
     const does = Object.fromEntries(COACH_TOOL_GROUPS.flatMap((g, gi) => g.tools.map((t, ti) => [t, step.groups[gi]!.tools[ti]!.does])));
-    for (const card of COACH_CARDS) {
-      for (const tool of card.actions) {
-        expect(/waits for you|waits for your approval/.test(does[tool]!), tool).toBe(card.asks);
-      }
-    }
-    expect(does.tafs_state).toBe("Read each taf, its versions and its open runs. Up to 500 a day, counted with “Read a run”.");
-    expect(does.taf_task).toBe("Hand a taf a task or a message. The taf works under its own Card. Up to 50 a day; after that, each one waits for you.");
-    expect(does.version_install).toBe("Put a version live. Each one waits for your approval.");
+    for (const tool of Object.keys(does)) expect(does[tool], tool).not.toMatch(/waits for you|waits for your approval|a day/);
+    expect(does.tafs_state).toBe("Read each taf, its versions and its open runs.");
+    expect(does.taf_task).toBe("Hand a taf a task or a message. The taf works under its own Card.");
+    expect(does.version_install).toBe("Put a version live.");
     // The row shows while any tool is still to give, some given or none: it never says Coach has none.
     expect(step.row).toBe("Coach's tools are waiting for you · Give them");
-    expect(does.app_look).toContain("Up to 2,000 a day.");
-    expect(does.app_act).toContain("Up to 1,000 a day.");
-    expect(coachToolsStep("de").groups[3]!.tools[0]!.does).toContain("2.000");
     // No biometric named and no count of confirmations, in any language: the phone knows what it asks for, and it asks once.
     for (const lang of LANGUAGES) expect(JSON.stringify(coachToolsStep(lang)).toLowerCase(), lang).not.toMatch(/fingerprint|face id|fingerabdruck|empreinte|huella|impronta|impressão digital|vingerafdruck|vingerafdruk|odcisk|twice|zweimal|deux fois|dos veces|due volte|duas vezes|twee keer|dwa razy/);
   });

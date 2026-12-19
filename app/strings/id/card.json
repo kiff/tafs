@@ -45,7 +45,6 @@
   "card.ended_on": "Berakhir {date}",
   "card.ends": "Berakhir",
   "card.extra_room": "+{extra} ruang tambahan {window}",
-  "card.extra_room_prefix": "+{formatted} ruang tambahan ",
   "card.extra_room_until": "+{extra} ruang tambahan hingga {ends}",
   "card.figure_left": "sisa {figure}",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "Setiap panggilan bertanya kepada Anda lebih dulu",
   "card.held.for_each": " untuk setiap {name}",
-  "card.held.for_each_join": " untuk setiap ",
   "card.held.for_item": " untuk {item}",
   "card.held.over_count": {
     "other": "Melebihi batasnya sebesar {count} panggilan: ini akan menjadi panggilan nomor {nth}"
@@ -86,13 +84,6 @@
   "card.left_extra_room": "sisa {current} dari {own} + {extra} ruang tambahan{until}{note}",
   "card.limit_can_not_raised_right": "Batas tidak dapat dinaikkan dari sini saat ini.",
   "card.limit_raised_read_balance_again": "Batas dinaikkan. Baca saldo lagi sebelum menaikkannya sekali lagi.",
-  "card.line.calls_in_window": {
-    "other": "{count} panggilan {window}{then}"
-  },
-  "card.line.more_asks": "; selebihnya bertanya kepada Anda lebih dulu",
-  "card.line.then_asks": ", lalu ia bertanya kepada Anda",
-  "card.line.total_in_window": "{amount} total {window}{then}",
-  "card.line.up_to_each": "hingga {amount} per panggilan",
   "card.more": {
     "other": "{count} lagi"
   },
@@ -146,5 +137,6 @@
   "card.window.this_month": "bulan ini",
   "card.window.this_week": "minggu ini",
   "card.window.today": "hari ini",
-  "card.within_card": "dalam Card"
+  "card.within_card": "dalam Card",
+  "card.words_unread": "Kata-kata KIFF untuk Card ini tidak dapat dibaca."
 }

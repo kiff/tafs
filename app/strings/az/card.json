@@ -52,7 +52,6 @@
   "card.ended_on": "Bitdi: {date}",
   "card.ends": "Bitir",
   "card.extra_room": "+{extra} əlavə yer {window}",
-  "card.extra_room_prefix": "+{formatted} əlavə yer ",
   "card.extra_room_until": "+{extra} əlavə yer {ends} tarixinədək",
   "card.figure_left": "{figure} qalıb",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Hər çağırış əvvəlcə sizdən soruşur",
   "card.held.for_each": " hər {name} üçün",
-  "card.held.for_each_join": " hər biri üçün ",
   "card.held.for_item": " bunun üçün: {item}",
   "card.held.over_count": {
     "one": "{count} çağırış limitini aşır: bu, {nth} olacaq",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "qalıb {current}, {own} + {extra} əlavə yerdən{until}{note}",
   "card.limit_can_not_raised_right": "Limit hazırda buradan artırıla bilmir.",
   "card.limit_raised_read_balance_again": "Limit artırıldı. Yenidən artırmazdan əvvəl balansı bir daha oxuyun.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} çağırış{then}",
-    "other": "{window} {count} çağırış{then}"
-  },
-  "card.line.more_asks": "; çoxu əvvəlcə sizdən soruşur",
-  "card.line.then_asks": ", sonra sizdən soruşur",
-  "card.line.total_in_window": "{window} cəmi {amount}{then}",
-  "card.line.up_to_each": "hər biri {amount}-dək",
   "card.more": {
     "one": "daha {count}",
     "other": "daha {count}"
@@ -162,5 +152,6 @@
   "card.window.this_month": "bu ay",
   "card.window.this_week": "bu həftə",
   "card.window.today": "bu gün",
-  "card.within_card": "Card daxilində"
+  "card.within_card": "Card daxilində",
+  "card.words_unread": "KIFF-in bu Card üçün sözləri oxuna bilmədi."
 }

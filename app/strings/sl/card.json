@@ -66,7 +66,6 @@
   "card.ended_on": "Končana {date}",
   "card.ends": "Konča se",
   "card.extra_room": "+{extra} dodatnega prostora {window}",
-  "card.extra_room_prefix": "+{formatted} dodatnega prostora ",
   "card.extra_room_until": "+{extra} dodatnega prostora do {ends}",
   "card.figure_left": "še {figure}",
   "card.heading": {
@@ -83,7 +82,6 @@
   },
   "card.held.each_call_asks": "Vsak klic najprej vpraša vas",
   "card.held.for_each": " za vsak {name}",
-  "card.held.for_each_join": " za vsak ",
   "card.held.for_item": " za {item}",
   "card.held.over_count": {
     "one": "Prek njegove omejitve {count} klica: to bi bil {nth}",
@@ -119,16 +117,6 @@
   "card.left_extra_room": "ostane {current} od {own} + {extra} dodatnega prostora{until}{note}",
   "card.limit_can_not_raised_right": "Omejitve trenutno ni mogoče zvišati od tu.",
   "card.limit_raised_read_balance_again": "Omejitev je bila zvišana. Preden jo znova zvišate, znova preberite stanje.",
-  "card.line.calls_in_window": {
-    "one": "{count} klic {window}{then}",
-    "two": "{count} klica {window}{then}",
-    "few": "{count} klici {window}{then}",
-    "other": "{count} klicev {window}{then}"
-  },
-  "card.line.more_asks": "; več najprej vpraša vas",
-  "card.line.then_asks": ", nato vpraša vas",
-  "card.line.total_in_window": "skupno {amount} {window}{then}",
-  "card.line.up_to_each": "do {amount} vsak",
   "card.more": {
     "one": "še {count}",
     "two": "še {count}",
@@ -194,5 +182,6 @@
   "card.window.this_month": "ta mesec",
   "card.window.this_week": "ta teden",
   "card.window.today": "danes",
-  "card.within_card": "znotraj Card"
+  "card.within_card": "znotraj Card",
+  "card.words_unread": "Besed KIFF za to Card ni bilo mogoče prebrati."
 }

@@ -53,7 +53,7 @@ class ActivityPagingTest {
       sendChat = { _, _, _, _ -> }, issuer = "You",
       doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
       coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
-      connections = ConnectionActions({}, { false }),
+      connections = ConnectionActions({ false }),
       loadActivity = { _, filter, more, _ ->
         val before = pages
         // AppModel drops a request while a load runs, or for a next page when there is none.

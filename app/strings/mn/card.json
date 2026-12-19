@@ -52,7 +52,6 @@
   "card.ended_on": "{date}-д дууссан",
   "card.ends": "Дуусна",
   "card.extra_room": "{window} +{extra} нэмэлт зай",
-  "card.extra_room_prefix": "+{formatted} нэмэлт зай ",
   "card.extra_room_until": "{ends} хүртэл +{extra} нэмэлт зай",
   "card.figure_left": "{figure} үлдсэн",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Дуудлага бүр эхлээд танаас асууна",
   "card.held.for_each": " {name} бүрт",
-  "card.held.for_each_join": " бүрт ",
   "card.held.for_item": " {item}-д",
   "card.held.over_count": {
     "one": "Түүний {count} дуудлагын хязгаараас хэтэрсэн: энэ нь {nth} байх байсан",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "{own} + {extra} нэмэлт зайнаас {current} үлдсэн{until}{note}",
   "card.limit_can_not_raised_right": "Хязгаарыг яг одоо эндээс нэмэгдүүлэх боломжгүй.",
   "card.limit_raised_read_balance_again": "Хязгаарыг нэмэгдүүлсэн. Дахин нэмэгдүүлэхээсээ өмнө үлдэгдлийг дахин уншина уу.",
-  "card.line.calls_in_window": {
-    "one": "{window} {count} дуудлага{then}",
-    "other": "{window} {count} дуудлага{then}"
-  },
-  "card.line.more_asks": "; түүнээс илүүд эхлээд танаас асууна",
-  "card.line.then_asks": ", дараа нь танаас асууна",
-  "card.line.total_in_window": "{window} нийт {amount}{then}",
-  "card.line.up_to_each": "тус бүр {amount} хүртэл",
   "card.more": {
     "one": "дахин {count}",
     "other": "дахин {count}"
@@ -162,5 +152,6 @@
   "card.window.this_month": "энэ сард",
   "card.window.this_week": "энэ долоо хоногт",
   "card.window.today": "өнөөдөр",
-  "card.within_card": "Card-ын хүрээнд"
+  "card.within_card": "Card-ын хүрээнд",
+  "card.words_unread": "Энэ Card-д зориулсан KIFF-ийн үгийг уншиж чадсангүй."
 }

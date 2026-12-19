@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">Няма отговор от %1$s. Нищо не беше изпратено.</string>
     <string name="approval_ask_no_answer_unnamed">Няма отговор от телефона ви. Нищо не беше изпратено.</string>
     <string name="approval_ask_paused">Засега този компютър не може да иска от %1$s.</string>
+    <string name="approval_ask_paused_row">Спряно: за един час три негови искания бяха отказани, останаха без отговор или бяха отменени.</string>
     <string name="approval_ask_paused_unnamed">Засега този компютър не може да иска от телефона ви.</string>
+    <string name="approval_ask_stale">Заявката се промени, докато чакаше на %1$s. Нищо не беше одобрено: поискайте отново, за да видите новата.</string>
+    <string name="approval_ask_stale_asker">Тази заявка се промени, след като %1$s я поиска. Нищо не беше одобрено: поискайте отново от %1$s, за да видите новата.</string>
+    <string name="approval_ask_stale_unnamed">Заявката се промени, докато чакаше на телефона ви. Нищо не беше одобрено: поискайте отново, за да видите новата.</string>
     <string name="approval_ask_wait_left">Потвърдете с лицето си или с пръстов отпечатък. Остават %1$s.</string>
     <string name="approval_asked_from_device">Заявката идва от %1$s.</string>
     <string name="approval_biometry_face">отключване с лице</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">Времето за проверка на пръстовия отпечатък изтече. Опитайте отново.</string>
     <string name="approval_continue_without">Продължаване без одобрения</string>
     <string name="approval_device_can_not_approve_approve">Това устройство не може да одобрява. Одобрявайте на друго устройство, влязло в акаунта ви.</string>
+    <string name="approval_device_can_not_approve_phone">Това устройство не може да одобри това. Одобрете го от телефона си.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s не ви разпозна, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">Влезте отново с KIFF, за да одобрявате от този телефон.</string>
     <string name="approval_key_not_accepted">KIFF не прие ключа за одобрение на това устройство. Опитайте отново.</string>
     <string name="approval_key_not_accepted_support">Още не работи? Пишете на support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Разрешете на този компютър да иска отново</string>
     <string name="approval_locked_after_too_many_tries">%1$s е заключено след твърде много опити. Заключете този %2$s, отключете го с кода за достъп и проверете отново.</string>
     <string name="approval_locked_unlock_device">%1$s е заключено след твърде много опити. Отключете това устройство с кода за достъп и опитайте отново.</string>
     <string name="approval_new_fingerprint">Ако по-късно добавите друг пръстов отпечатък, одобряването на този телефон спира, докато не го одобрите отново.</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">Приключила на %1$s</string>
     <string name="card_ends">Приключва</string>
     <string name="card_extra_room">+%1$s допълнителен лимит %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s допълнителен лимит "</string>
     <string name="card_extra_room_until">+%1$s допълнителен лимит до %2$s</string>
     <string name="card_figure_left">остават %1$s</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Всяка заявка първо ви пита</string>
     <string name="card_held_for_each">" за всеки %1$s"</string>
-    <string name="card_held_for_each_join">" за всеки "</string>
     <string name="card_held_for_item">" за %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Над лимита му от %1$s заявка: тази би била %2$s поред</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">остава %1$s от %2$s + %3$s допълнителен лимит%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Лимитът не може да бъде увеличен оттук в момента.</string>
     <string name="card_limit_raised_read_balance_again">Лимитът беше увеличен. Прочетете наличността отново, преди да го увеличите пак.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s заявка %2$s%3$s</item>
-        <item quantity="other">%1$s заявки %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; за повече първо ви пита</string>
-    <string name="card_line_then_asks">, след това ви пита</string>
-    <string name="card_line_total_in_window">общо %1$s %2$s%3$s</string>
-    <string name="card_line_up_to_each">до %1$s всяко</string>
     <plurals name="card_more">
         <item quantity="one">още %1$s</item>
         <item quantity="other">още %1$s</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">тази седмица</string>
     <string name="card_window_today">днес</string>
     <string name="card_within_card">в рамките на Card</string>
+    <string name="card_words_unread">Текстът на KIFF за тази Card не можа да бъде прочетен.</string>
     <string name="chat_answer_copy_label">Копиране на този отговор</string>
     <string name="chat_answer_more">Още действия</string>
     <string name="chat_answered_card_above">Вместо това написахте</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Не намира работата, която трябва да свърши</string>
     <string name="coach_improve_how_is_it_going">Как върви?</string>
     <string name="coach_improve_why_refused">Защо нещо беше отказано или задържано?</string>
+    <string name="coach_improve_a_taf">Подобряване на taf</string>
     <string name="coach_improve_line">Кажете какво да се промени или попитайте как върви. Режимът Coach започва от това, което %1$s е направил, и от това, което позволява неговата Card.</string>
     <string name="coach_improve_no_files">Файловете отиват със следващото ви съобщение: първо изпратете това, после ги прикачете.</string>
     <string name="coach_improve_taf">Подобряване на %1$s</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">Допълнителен лимит от вас · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Неговата Card получи лимита за този общ лимит, докато не се нулира. Ако е и над лимита за една заявка, заявката се задържа отново заради това</string>
     <string name="record_filter_all">Всички</string>
+    <string name="record_filter_all_activity">Цялата дейност</string>
     <string name="record_filter_done">Направени</string>
     <string name="record_filter_held">Задържани</string>
     <string name="record_filter_money_moved">Преведени пари</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">Нищо не ви чака.</string>
     <string name="watch_open_on_phone">Отваряне на телефона</string>
     <string name="watch_opened_on_phone">Отворено на телефона</string>
-    <string name="watch_page_brief">Резюме</string>
     <string name="watch_page_inbox">Входящи</string>
     <string name="watch_paused_still_answers">На пауза: графикът му е изключен. Все пак отговаря на това, което изпращате.</string>
     <string name="watch_phone_could_not_reach_cloud">Телефонът ви не успя да се свърже с tafs cloud. Опитайте отново.</string>

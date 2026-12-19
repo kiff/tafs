@@ -84,10 +84,15 @@ overrides and isolates (U+202A-202E, U+2066-2069) and the tag characters (U+E000
 ZWNJ, ZWJ, LRM and RLM among them), shown back exactly as it will be signed and sent, before Face ID or the fingerprint, and
 signed by the note's hash in `kiff.answer.v1`.
 The Record keeps the refusal with those words as signed, as what happened ("Refused, with your words for the taf: “…”", `record.refused_with_words`), never as a Card next step.
-The words only refuse; a changed send is a new hold and a new card. Where KIFF
-sends none, the app writes it, never the machine's reason: money in the app's money words, and
-a count of calls as "Each call asks you first" for a limit of 0, otherwise "20 calls a day:
-this would be the 21st", in each window's words (`KiffMapping.countReason`). A call Coach's
+The words only refuse; a changed send is a new hold and a new card. Why a call is held is
+KIFF's own words for it (`reason_text`, in the reader's language), else KIFF's outcome in the
+shared words ("Over the Card's limit for one action", "Outside the Card"), never KIFF's machine
+reason and never the app's own wording of a breach's figures. A hold KIFF sent no `reason_text`
+for, or sent only blank or invisible characters (direction marks, controls), is Refuse only:
+approving a hold whose why the owner can't read is never offered. Android (`KiffMapping.held`),
+iPhone and iPad draw it the same way, and the Mac does for a missing or blank one. A draft Card
+with terms and none of KIFF's own lines for it (even when the draft has `category_lines`) is
+refused, "KIFF's words for this Card are missing", never drawn blank and signed. A call Coach's
 own agent holds is titled **Coach**, with Coach's mark, never "A taf" (`AppState.holder`).
 
 Over a total, approving once can't pass it, and the card says so. Someone who may use
@@ -307,26 +312,30 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
   window is held (`SetupComponent.windowWords`, `SetupApproval.approveLine`), and names Face ID
   anywhere else.
 - **Closing.** When the screen turns off the app closes it at once (`POST /v1/me/window/{id}/close`,
-  device-signed); before a drive starts too. On Android, leaving the app doesn't close it: a
-  vendor's sign-in page, the share sheet or a call doesn't end the fingerprint session, only the
-  screen locking and KIFF's own clock do (`wentToBackground` keeps it, `screenLocked` drops it).
-  The iPhone and iPad still close it at once when the app leaves the foreground, until they follow:
-  the window's words and its taf or setup are forgotten on the phone before anything else runs, and
-  the close goes to KIFF after (`AppModel.dropWindow` on Android; `wentToBackground` and
-  `screenLocked` on iPhone and iPad).
+  device-signed); before a drive starts too. Leaving the app doesn't close it, on Android, iPhone
+  and iPad alike: a vendor's sign-in page, the share sheet or a call doesn't end the fingerprint
+  session, only the screen locking and KIFF's own clock do (Android's `wentToBackground` keeps it
+  and `screenLocked` drops it; iPhone and iPad close it only in `screenLocked`, and read KIFF's words
+  again in `cameToForeground`). While it's held, each touch renews it at KIFF (`POST /v1/me/window/{id}/renew`,
+  device-signed), at most every 30 seconds (`usedApp`, from `UseWatcher` on iPhone and iPad), so it ends five minutes after
+  the last use, with no cap; a renewal KIFF answers 409 or 404 forgets it. The lock is iOS's protected-data signal, which
+  needs a passcode: on an iPhone or iPad with none, only the five minutes of no use (and KIFF's clock) end it. On a lock, the window's words and its taf or setup are forgotten on
+  the phone before anything else runs, and the close goes to KIFF after (`AppModel.dropWindow` on
+  Android; `screenLocked` on iPhone and iPad).
   It's the app that sees the background or a lock, not KIFF: a window the close never reached
   ends at KIFF's own time. The app forgets it at sign-out and at a new sign-in. KIFF ends it itself at sign-out,
-  at its cap (15 minutes from the fingerprint), on a halt or a new approval key. Whether a window
+  on a halt or a new approval key. Whether a window
   is open is never decided on the phone: an ended one comes back as `window_required`.
 - **A sign-in's confirm, after the vendor's page.** On Android the session goes on while that page has the screen, so Coach's
   step (`makeAskedCall`) confirms as a tap in the window it rode: connecting asks for one fingerprint
   (`AppModel.confirmAfterVendor`). Only when KIFF's clock ended the window meanwhile does planque refuse the confirm
   (`window_required`, at the signature, before it reads the code); then the confirm asks for its **own fingerprint**, in the
   step's own words, and the approval key signs it with the same code (`PlanqueClient.confirmWithApprovalKey`). A step that rode
-  no window, or a phone with no approval key, confirms as before. On iPhone and iPad the window closes on leaving, so the
-  confirm there is still the approval key's, behind its own fingerprint. Before it (Android 160 and earlier), the confirm was refused, and the retry ran the whole step again,
+  no window, or a phone with no approval key, confirms as before. On iPhone and iPad the window is kept too, so the confirm
+  (`routineInWindow`) is a tap in the window still held; if KIFF's clock ended it, planque's `window_required` takes one
+  Face ID, in the step's own words, and a new window for the confirm. Before it (Android 160 and earlier), the confirm was refused, and the retry ran the whole step again,
   a new sign-in each time. A connection outside Coach's step (Connect again, Connect apps) opens a new window for the confirm
-  instead (`ConnectWindowTest`). The iPhone and iPad follow.
+  instead (`ConnectWindowTest`); on iPhone and iPad, `routineInWindow` opens one.
 
 ## Set up approvals on this device
 

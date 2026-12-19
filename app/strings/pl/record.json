@@ -69,6 +69,7 @@
   "record.extra_room": "Dodatkowy zapas od Ciebie · {at} · {summary}",
   "record.extra_room_detail": "Jego Card dostała zapas na tę sumę, do jej wyzerowania. Jeśli przekracza też limit na jedno wywołanie, wywołanie znowu jest z tego powodu oczekujące",
   "record.filter.all": "Wszystkie",
+  "record.filter.all_activity": "Cała aktywność",
   "record.filter.done": "Gotowe",
   "record.filter.held": "Oczekujące",
   "record.filter.money_moved": "Przelane środki",

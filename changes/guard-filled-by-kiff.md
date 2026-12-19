@@ -1,0 +1,1 @@
+- **Coach:** KIFF now adds its own daily count itself, to the Cards its rules put it on, so the Cards that Coach and tafs cloud draft carry none. Nothing changes in what a person sees or signs.

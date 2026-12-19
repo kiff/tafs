@@ -59,7 +59,6 @@
   "card.ended_on": "Završeno {date}",
   "card.ends": "Završava se",
   "card.extra_room": "+{extra} dodatnog prostora {window}",
-  "card.extra_room_prefix": "+{formatted} dodatnog prostora ",
   "card.extra_room_until": "+{extra} dodatnog prostora do {ends}",
   "card.figure_left": "preostalo: {figure}",
   "card.heading": {
@@ -74,7 +73,6 @@
   },
   "card.held.each_call_asks": "Svaki poziv prvo pita vas",
   "card.held.for_each": " za svaki: {name}",
-  "card.held.for_each_join": " za svaki: ",
   "card.held.for_item": " za: {item}",
   "card.held.over_count": {
     "one": "Preko ograničenja od {count} poziva: ovo bi bio {nth} poziv",
@@ -108,15 +106,6 @@
   "card.left_extra_room": "preostalo {current} od {own} + {extra} dodatnog prostora{until}{note}",
   "card.limit_can_not_raised_right": "Ograničenje trenutno ne može da se podigne odavde.",
   "card.limit_raised_read_balance_again": "Ograničenje je podignuto. Ponovo pročitajte stanje pre nego što ga podignete još jednom.",
-  "card.line.calls_in_window": {
-    "one": "{count} poziv {window}{then}",
-    "few": "{count} poziva {window}{then}",
-    "other": "{count} poziva {window}{then}"
-  },
-  "card.line.more_asks": "; za više prvo pita vas",
-  "card.line.then_asks": ", zatim pita vas",
-  "card.line.total_in_window": "{amount} ukupno {window}{then}",
-  "card.line.up_to_each": "do {amount} po pozivu",
   "card.more": {
     "one": "još {count}",
     "few": "još {count}",
@@ -178,5 +167,6 @@
   "card.window.this_month": "ovog meseca",
   "card.window.this_week": "ove nedelje",
   "card.window.today": "danas",
-  "card.within_card": "unutar Carda"
+  "card.within_card": "unutar Carda",
+  "card.words_unread": "KIFF-ove reči za ovu Card nije bilo moguće pročitati."
 }

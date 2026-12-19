@@ -45,7 +45,6 @@
   "card.ended_on": "สิ้นสุดเมื่อ {date}",
   "card.ends": "สิ้นสุด",
   "card.extra_room": "+{extra} พื้นที่เพิ่ม {window}",
-  "card.extra_room_prefix": "+{formatted} พื้นที่เพิ่ม ",
   "card.extra_room_until": "+{extra} พื้นที่เพิ่มจนถึง {ends}",
   "card.figure_left": "เหลือ {figure}",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "ทุกการเรียกจะถามคุณก่อน",
   "card.held.for_each": " สำหรับแต่ละ {name}",
-  "card.held.for_each_join": " สำหรับแต่ละ ",
   "card.held.for_item": " สำหรับ {item}",
   "card.held.over_count": {
     "other": "เกินขีดจำกัด {count} การเรียกของมัน: นี่จะเป็นครั้งที่ {nth}"
@@ -86,13 +84,6 @@
   "card.left_extra_room": "เหลือ {current} จาก {own} + {extra} พื้นที่เพิ่ม{until}{note}",
   "card.limit_can_not_raised_right": "ตอนนี้เพิ่มขีดจำกัดจากที่นี่ไม่ได้",
   "card.limit_raised_read_balance_again": "เพิ่มขีดจำกัดแล้ว อ่านยอดคงเหลืออีกครั้งก่อนเพิ่มอีก",
-  "card.line.calls_in_window": {
-    "other": "{count} การเรียก {window}{then}"
-  },
-  "card.line.more_asks": "; มากกว่านั้นจะถามคุณก่อน",
-  "card.line.then_asks": " จากนั้นมันจะถามคุณ",
-  "card.line.total_in_window": "รวม {amount} {window}{then}",
-  "card.line.up_to_each": "สูงสุด {amount} ต่อครั้ง",
   "card.more": {
     "other": "อีก {count}"
   },
@@ -146,5 +137,6 @@
   "card.window.this_month": "เดือนนี้",
   "card.window.this_week": "สัปดาห์นี้",
   "card.window.today": "วันนี้",
-  "card.within_card": "ภายใน Card"
+  "card.within_card": "ภายใน Card",
+  "card.words_unread": "อ่านถ้อยคำของ KIFF สำหรับ Card นี้ไม่ได้"
 }

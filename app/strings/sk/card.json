@@ -59,7 +59,6 @@
   "card.ended_on": "Skončila {date}",
   "card.ends": "Končí",
   "card.extra_room": "+{extra} priestoru navyše {window}",
-  "card.extra_room_prefix": "+{formatted} priestoru navyše ",
   "card.extra_room_until": "+{extra} priestoru navyše do {ends}",
   "card.figure_left": "zostáva {figure}",
   "card.heading": {
@@ -74,7 +73,6 @@
   },
   "card.held.each_call_asks": "Každé volanie sa vás najprv opýta",
   "card.held.for_each": " pre každé {name}",
-  "card.held.for_each_join": " pre každé ",
   "card.held.for_item": " pre {item}",
   "card.held.over_count": {
     "one": "Nad jeho limit {count} volanie: toto by bolo {nth}",
@@ -108,15 +106,6 @@
   "card.left_extra_room": "zostáva {current} z {own} + {extra} priestoru navyše{until}{note}",
   "card.limit_can_not_raised_right": "Limit teraz odtiaľto nemožno zvýšiť.",
   "card.limit_raised_read_balance_again": "Limit bol zvýšený. Kým ho zvýšite znova, načítajte zostatok znova.",
-  "card.line.calls_in_window": {
-    "one": "{count} volanie {window}{then}",
-    "few": "{count} volania {window}{then}",
-    "other": "{count} volaní {window}{then}"
-  },
-  "card.line.more_asks": "; viac sa vás najprv opýta",
-  "card.line.then_asks": ", potom sa opýta vás",
-  "card.line.total_in_window": "spolu {amount} {window}{then}",
-  "card.line.up_to_each": "do {amount} za každé",
   "card.more": {
     "one": "ešte {count}",
     "few": "ešte {count}",
@@ -178,5 +167,6 @@
   "card.window.this_month": "tento mesiac",
   "card.window.this_week": "tento týždeň",
   "card.window.today": "dnes",
-  "card.within_card": "v rámci Card"
+  "card.within_card": "v rámci Card",
+  "card.words_unread": "Slová KIFF k tejto Card sa nepodarilo načítať."
 }

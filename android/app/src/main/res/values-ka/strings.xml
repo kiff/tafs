@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">პასუხი არ მოსულა მოწყობილობიდან: %1$s. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_no_answer_unnamed">პასუხი არ მოსულა თქვენი ტელეფონიდან. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_paused">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$s.</string>
+    <string name="approval_ask_paused_row">შეჩერებულია: ერთ საათში მისი სამი თხოვნა უარყოფილ იქნა, უპასუხოდ დარჩა ან გაუქმდა.</string>
     <string name="approval_ask_paused_unnamed">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა თქვენს ტელეფონზე.</string>
+    <string name="approval_ask_stale">მოთხოვნა შეიცვალა, სანამ ელოდებოდა მოწყობილობაზე: %1$s. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ.</string>
+    <string name="approval_ask_stale_asker">ეს მოთხოვნა შეიცვალა მას შემდეგ, რაც ის მოითხოვა მოწყობილობამ: %1$s. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ მოწყობილობიდან: %1$s.</string>
+    <string name="approval_ask_stale_unnamed">მოთხოვნა შეიცვალა, სანამ თქვენს ტელეფონზე ელოდებოდა. არაფერი დამტკიცებულა: ახლის სანახავად ხელახლა ითხოვეთ.</string>
     <string name="approval_ask_wait_left">დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა %1$s.</string>
     <string name="approval_asked_from_device">მოთხოვნა მოდის მოწყობილობიდან: %1$s.</string>
     <string name="approval_biometry_face">სახით განბლოკვა</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">თითის ანაბეჭდის შემოწმებას დრო ამოეწურა. სცადეთ ხელახლა.</string>
     <string name="approval_continue_without">გააგრძელეთ დამტკიცებების გარეშე</string>
     <string name="approval_device_can_not_approve_approve">ამ მოწყობილობას დამტკიცება არ შეუძლია. დაამტკიცეთ სხვა მოწყობილობაზე, რომელიც თქვენს ანგარიშშია შესული.</string>
+    <string name="approval_device_can_not_approve_phone">ამ მოწყობილობას ამის დამტკიცება არ შეუძლია. დაამტკიცეთ ტელეფონზე.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s-მა ვერ გიცნოთ, ამიტომ არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ან Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">კვლავ შედით KIFF-ით, რომ ამ ტელეფონიდან დაამტკიცოთ.</string>
     <string name="approval_key_not_accepted">KIFF-მა ამ მოწყობილობის დამტკიცების გასაღები არ მიიღო. სცადეთ ხელახლა.</string>
     <string name="approval_key_not_accepted_support">მაინც არ მუშაობს? მისწერეთ support@kiff.dev-ზე.</string>
+    <string name="approval_let_ask_again">ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს</string>
     <string name="approval_locked_after_too_many_tries">%1$s ჩაიკეტა ზედმეტი მცდელობის შემდეგ. ჩაკეტეთ ეს მოწყობილობა (%2$s), განბლოკეთ მისი პაროლით, შემდეგ შეამოწმეთ ხელახლა.</string>
     <string name="approval_locked_unlock_device">%1$s ჩაიკეტა ზედმეტი მცდელობის შემდეგ. განბლოკეთ ეს მოწყობილობა მისი პაროლით, შემდეგ სცადეთ ხელახლა.</string>
     <string name="approval_new_fingerprint">თუ მოგვიანებით სხვა თითის ანაბეჭდს დაამატებთ, ამ ტელეფონზე დამტკიცება შეწყდება, სანამ ხელახლა არ დაამტკიცებთ.</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">დასრულდა %1$s</string>
     <string name="card_ends">მთავრდება</string>
     <string name="card_extra_room">+%1$s დამატებითი სივრცე %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s დამატებითი სივრცე "</string>
     <string name="card_extra_room_until">+%1$s დამატებითი სივრცე %2$s-მდე</string>
     <string name="card_figure_left">დარჩა: %1$s</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">ყოველი ზარი ჯერ გეკითხებათ</string>
     <string name="card_held_for_each">" თითოეულისთვის: %1$s"</string>
-    <string name="card_held_for_each_join">" თითოეულისთვის: "</string>
     <string name="card_held_for_item">" ამისთვის: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">%1$s ზარის ლიმიტს ზემოთ: ეს იქნებოდა %2$s ზარი</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">დარჩა %1$s %2$s-დან + %3$s დამატებითი სივრცე%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">ლიმიტი ახლა აქედან ვერ გაიზრდება.</string>
     <string name="card_limit_raised_read_balance_again">ლიმიტი გაიზარდა. წაიკითხეთ ბალანსი ხელახლა, სანამ კიდევ გაზრდით.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s ზარი %2$s%3$s</item>
-        <item quantity="other">%1$s ზარი %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; მეტისთვის ჯერ გეკითხებათ</string>
-    <string name="card_line_then_asks">, შემდეგ გეკითხებათ</string>
-    <string name="card_line_total_in_window">%1$s სულ %2$s%3$s</string>
-    <string name="card_line_up_to_each">%1$s-მდე თითო ზარზე</string>
     <plurals name="card_more">
         <item quantity="one">კიდევ %1$s</item>
         <item quantity="other">კიდევ %1$s</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">ამ კვირაში</string>
     <string name="card_window_today">დღეს</string>
     <string name="card_within_card">Card-ის ფარგლებში</string>
+    <string name="card_words_unread">ამ Card-ისთვის KIFF-ის სიტყვები ვერ წაიკითხა.</string>
     <string name="chat_answer_copy_label">დააკოპირეთ ეს პასუხი</string>
     <string name="chat_answer_more">მეტი მოქმედება</string>
     <string name="chat_answered_card_above">ამის ნაცვლად დაწერეთ</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">ვერ პოულობს სამუშაოს, რომელიც უნდა გააკეთოს</string>
     <string name="coach_improve_how_is_it_going">როგორ მიდის?</string>
     <string name="coach_improve_why_refused">რატომ უარყვეს ან დააკავეს რამე?</string>
+    <string name="coach_improve_a_taf">გააუმჯობესეთ taf</string>
     <string name="coach_improve_line">თქვით, რა უნდა შეიცვალოს, ან ჰკითხეთ, როგორ მიდის. Coach-ის რეჟიმი იწყება იმით, რაც გააკეთა %1$s-მა და რასაც მისი Card უშვებს.</string>
     <string name="coach_improve_no_files">ფაილები მიდის თქვენს შემდეგ შეტყობინებასთან ერთად: ჯერ ეს გააგზავნეთ, შემდეგ მიამაგრეთ.</string>
     <string name="coach_improve_taf">გააუმჯობესეთ %1$s</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">დამატებითი სივრცე თქვენგან · %1$s · %2$s</string>
     <string name="record_extra_room_detail">მისმა Card-მა მიიღო სივრცე ამ ჯამისთვის, განულებამდე. თუ ერთ ზარზე ლიმიტსაც აღემატება, ზარი ხელახლა იკავება ამის გამო</string>
     <string name="record_filter_all">ყველა</string>
+    <string name="record_filter_all_activity">ყველა აქტივობა</string>
     <string name="record_filter_done">შესრულებული</string>
     <string name="record_filter_held">დაკავებული</string>
     <string name="record_filter_money_moved">ფული გადავიდა</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">არაფერი გელოდებათ.</string>
     <string name="watch_open_on_phone">გახსენით ტელეფონზე</string>
     <string name="watch_opened_on_phone">გაიხსნა ტელეფონზე</string>
-    <string name="watch_page_brief">მიმოხილვა</string>
     <string name="watch_page_inbox">შემოსულები</string>
     <string name="watch_paused_still_answers">დაპაუზებულია: მისი განრიგი გამორთულია. ის მაინც პასუხობს, რასაც გაუგზავნით.</string>
     <string name="watch_phone_could_not_reach_cloud">თქვენმა ტელეფონმა ვერ დაუკავშირდა tafs cloud-ს. სცადეთ ხელახლა.</string>

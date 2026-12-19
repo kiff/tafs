@@ -21,7 +21,7 @@ describe("Setup's definition on kiff/agents", () => {
       ["deferred_tools", "drafts", "effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "planque", "defer_vendor_tools", "close_in_text", "price", "price_fast", "show", "skills", "speed", "thinking", "trace", "wording"].sort());
     expect(d.drafts).toBe(true);
     // Coach's tools load only when its conversation needs them (kiff/tafs#206).
-    expect(d.deferred_tools).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
+    expect(d.deferred_tools).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_resume", "taf_phone_line", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
   });
 
   // The owner's first words came after every tool turn, about 22 s on 5 Nov: one short line first.
@@ -104,8 +104,8 @@ describe("Setup's definition on kiff/agents", () => {
 
   it("a taf's definition doesn't get Setup's tools", () => {
     const taf = definition(ID, jobById("refunds"));
-    // Its own card alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach.
-    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach"]]);
+    // Its own cards alone, never Coach's (gap 15): kiff/agents' show tool, limited to ask_coach and its own question.
+    expect([taf.show, taf.show_types]).toEqual([true, ["ask_coach", "ask_owner"]]);
     expect(taf.planque).toBeUndefined();
     expect(taf.drafts).toBeUndefined();
   });
@@ -295,7 +295,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("Test or live is the owner's choice, never yours");
     // The owner picks the mode; Coach states it as fact only when the connection reports it (recipe 3, 5 Nov).
     expect(flat).toContain('"Test mode, recommended to start" or "Live mode"');
-    expect(flat).toContain("A mode pinned on the calls is what the calls do. When the connection doesn't report it, say once, in the rules notice");
+    expect(flat).toContain("A mode pinned on the calls is what the calls do. It holds the mode the owner agreed, whatever the Cards say: never tell them a mode isn't set, or that a rule doesn't hold it, while their calls are pinned to it. When the connection doesn't report it, say once, in the rules notice");
     expect(flat).toContain("Never carry a mode over from earlier conversations or rules: read it again, or ask again");
     // A Stripe sign-in where the owner picked live on Stripe's own page was asked "test or live" again, and the answer
     // pinned the other mode: a mode the connection reports its sign-in chose is the owner's choice, never asked again.
@@ -341,7 +341,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("or from the owner, who can tell it in its chat");
     // An Eval's judges: the result's sentence told the owner to pass each refund
     // "for charge ch_… of this customer", an ask for an id.
-    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads");
+    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So it always has both reads: one that lists or searches the items it acts on (an owner's message names the customer or the amount, not the vendor's id), and one that reads a single item by its id, to check it before acting on it. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
     expect(flat).toContain("Never show how with an example holding an id or its placeholder (a tool's id, an order or ticket number)");
     expect(flat).toContain("A taf needs a way to find its work, not only a way to act, to be called ready");
     // The whole job, from the vendor's catalog, with room to act (kiff/tafs#107).
@@ -380,7 +380,7 @@ describe("Setup's definition on kiff/agents", () => {
     // The owner installed a version Coach made: the plan ends, never "install it" again.
     expect(flat).toContain(`A line "[taf <name> version N live]" says the owner installed it: if you made it here, show its plan with the last step done`);
     expect(flat).toContain("Then make it as the taf's next version, never as a new taf");
-    expect(flat).toContain("with each Card it changes written again under the same id, as KIFF holds it, with only the agreed change");
+    expect(flat).toContain("with each Card it changes written again under the same id, as KIFF holds it, every grant's opens kept as they are, with only the agreed change");
     // Option values are ids, the words go in the label: show refuses "EUR" (kiff/tafs#323).
     expect(flat).toContain(`An option's value is a lower-case id (a-z 0-9 - _) and its label carries the words: value eur, label "EUR".`);
     // A change that can add or replace asks which (kiff/tafs#236, item 31).
@@ -406,7 +406,10 @@ describe("Setup's definition on kiff/agents", () => {
     // A money argument's unit is the currency code, cents being its scale: a Card in "cents" with the call in EUR had KIFF
     // refuse every refund (Eval 44871215788, setup EN run 1), and an invalid unit wasn't registered (Eval 44861045509).
     // Any currency, the one the operation uses, so a USD account's refund tool is in USD.
-    expect(flat).toContain('Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…; never "cents": cents are scale 2), and make it required');
+    expect(flat).toContain('Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…, a unit unit_lookup reads from the item too; never "cent" or "cents": cents are scale 2), and make it required');
+    // A scale without its unit: planque took it, and KIFF refused the tool only at the owner's approval (the Setup Eval,
+    // 18 Dec).
+    expect(flat).toContain("and make it required. Never a scale without its unit: KIFF refuses it at the owner's approval. The amount is only an argument the vendor's operation takes for the money it moves");
     expect(flat).toContain("money it moves, in its own units, named from its fields as the vendor's docs give them, never one you make up");
     // An operation about money without an amount field gets none made up (kiff/tafs#464, item 12).
     expect(flat).toContain("The operation's fields say whether it moves money, not what it is about: one about money that takes no amount field (contesting a claim on a payment, reminding a customer of an invoice) moves no money here. It has no amount argument, and its Card limits its calls a day.");
@@ -492,7 +495,7 @@ describe("Setup's definition on kiff/agents", () => {
     // up on every message, one more wait each time (kiff/tafs#138, item 58).
     expect(flat).toContain("never a read of the accounts), and the mode, on every tool that takes them, reads included");
     expect(flat).toContain("A taf then never looks them up: a lookup is a wait on every message");
-    expect(flat).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day");
+    expect(flat).toContain("Reads go on a Card of their own, with no total: KIFF adds its own count there");
     expect(flat).toContain("Show plan again with every step done or skipped");
     // The nightly of 2026-10-19 (62 words in one message): the day and the mode are lines
     // of the rules notice, not repeated in every message.

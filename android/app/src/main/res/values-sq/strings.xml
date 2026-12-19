@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_no_answer_unnamed">Asnjë përgjigje nga telefoni juaj. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin.</string>
+    <string name="approval_ask_paused_row">Në pauzë: brenda një ore, tri nga kërkesat e tij u refuzuan, mbetën pa përgjigje ose u anuluan.</string>
     <string name="approval_ask_paused_unnamed">Ky kompjuter nuk mund t\'i kërkojë telefonit tuaj për momentin.</string>
+    <string name="approval_ask_stale">Kërkesa ndryshoi ndërsa priste te pajisja %1$s. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>
+    <string name="approval_ask_stale_asker">Kjo kërkesë ndryshoi pasi pajisja %1$s e kërkoi. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$s për të parë të renë.</string>
+    <string name="approval_ask_stale_unnamed">Kërkesa ndryshoi ndërsa priste te telefoni juaj. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">Koha për kontrollin e gjurmës së gishtit mbaroi. Provoni sërish.</string>
     <string name="approval_continue_without">Vazhdoni pa miratime</string>
     <string name="approval_device_can_not_approve_approve">Kjo pajisje nuk mund të miratojë. Miratoni në një pajisje tjetër të hyrë në llogarinë tuaj.</string>
+    <string name="approval_device_can_not_approve_phone">Kjo pajisje nuk mund ta miratojë këtë. Miratojeni në telefonin tuaj.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s nuk ju njohu, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ose Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">Hyni sërish me KIFF për të miratuar nga ky telefon.</string>
     <string name="approval_key_not_accepted">KIFF nuk e pranoi çelësin e miratimit të kësaj pajisjeje. Provoni sërish.</string>
     <string name="approval_key_not_accepted_support">Ende nuk funksionon? Shkruani te support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Lejojeni këtë kompjuter të kërkojë përsëri</string>
     <string name="approval_locked_after_too_many_tries">%1$s është kyçur pas shumë përpjekjesh. Kyçeni këtë pajisje (%2$s), zhbllokojeni me kodin e saj, pastaj kontrolloni sërish.</string>
     <string name="approval_locked_unlock_device">%1$s është kyçur pas shumë përpjekjesh. Zhbllokojeni këtë pajisje me kodin e saj, pastaj provoni sërish.</string>
     <string name="approval_new_fingerprint">Nëse shtoni një gjurmë gishti tjetër më vonë, miratimi në këtë telefon ndalon derisa ta miratoni sërish.</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">Përfundoi më %1$s</string>
     <string name="card_ends">Përfundon</string>
     <string name="card_extra_room">+%1$s hapësirë shtesë %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s hapësirë shtesë "</string>
     <string name="card_extra_room_until">+%1$s hapësirë shtesë deri më %2$s</string>
     <string name="card_figure_left">mbeten: %1$s</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Çdo thirrje ju pyet më parë</string>
     <string name="card_held_for_each">" për çdo: %1$s"</string>
-    <string name="card_held_for_each_join">" për çdo: "</string>
     <string name="card_held_for_item">" për: %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Mbi kufirin e %1$s thirrjeje: kjo do të ishte thirrja e %2$s</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">mbeten %1$s nga %2$s + %3$s hapësirë shtesë%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Kufiri nuk mund të rritet që këtu tani.</string>
     <string name="card_limit_raised_read_balance_again">Kufiri u rrit. Lexoni sërish gjendjen para se ta rrisni edhe një herë.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s thirrje %2$s%3$s</item>
-        <item quantity="other">%1$s thirrje %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; për më shumë ju pyet më parë</string>
-    <string name="card_line_then_asks">, pastaj ju pyet</string>
-    <string name="card_line_total_in_window">%1$s gjithsej %2$s%3$s</string>
-    <string name="card_line_up_to_each">deri në %1$s për thirrje</string>
     <plurals name="card_more">
         <item quantity="one">edhe %1$s</item>
         <item quantity="other">edhe %1$s</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">këtë javë</string>
     <string name="card_window_today">sot</string>
     <string name="card_within_card">brenda Card-it</string>
+    <string name="card_words_unread">Fjalët e KIFF për këtë Card nuk u lexuan dot.</string>
     <string name="chat_answer_copy_label">Kopjoni këtë përgjigje</string>
     <string name="chat_answer_more">Më shumë veprime</string>
     <string name="chat_answered_card_above">Shkruat në vend të kësaj</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">Nuk e gjen punën që duhet të bëjë</string>
     <string name="coach_improve_how_is_it_going">Si po shkon?</string>
     <string name="coach_improve_why_refused">Pse u refuzua ose u mbajt diçka?</string>
+    <string name="coach_improve_a_taf">Përmirësoni një taf</string>
     <string name="coach_improve_line">Thoni çfarë duhet të ndryshojë, ose pyesni si po shkon. Mënyra Coach nis nga ajo që bëri %1$s dhe ajo që lejon Card-i i tij.</string>
     <string name="coach_improve_no_files">Skedarët shkojnë me mesazhin tuaj të radhës: dërgojeni më parë këtë, pastaj bashkëngjitini.</string>
     <string name="coach_improve_taf">Përmirësoni %1$s</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">Hapësirë shtesë nga ju · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-i i tij mori hapësirën për këtë total, deri sa të rivendoset. Mbi një kufi për një thirrje gjithashtu, thirrja mbahet sërish për këtë</string>
     <string name="record_filter_all">Të gjitha</string>
+    <string name="record_filter_all_activity">I gjithë aktiviteti</string>
     <string name="record_filter_done">Të kryera</string>
     <string name="record_filter_held">E mbajtur</string>
     <string name="record_filter_money_moved">Para të zhvendosura</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">Asgjë nuk ju pret.</string>
     <string name="watch_open_on_phone">Hapni në telefon</string>
     <string name="watch_opened_on_phone">U hap në telefon</string>
-    <string name="watch_page_brief">Përmbledhja</string>
     <string name="watch_page_inbox">Kutia hyrëse</string>
     <string name="watch_paused_still_answers">Pezulluar: orari i tij është joaktiv. Ende u përgjigjet atyre që dërgoni.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefoni juaj nuk arriti të lidhej me tafs cloud. Provoni sërish.</string>

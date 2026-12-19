@@ -52,7 +52,6 @@
   "card.ended_on": "Véget ért: {date}",
   "card.ends": "Vége",
   "card.extra_room": "+{extra} extra keret {window}",
-  "card.extra_room_prefix": "+{formatted} extra keret ",
   "card.extra_room_until": "+{extra} extra keret eddig: {ends}",
   "card.figure_left": "{figure} maradt",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Minden hívás előbb téged kérdez",
   "card.held.for_each": " minden {name} esetén",
-  "card.held.for_each_join": " mindegyik esetén: ",
   "card.held.for_item": " ehhez: {item}",
   "card.held.over_count": {
     "one": "Túllépi a(z) {count} hívásos limitjét: ez lenne a(z) {nth}",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "maradt {current}, ennyiből: {own} + {extra} extra keret{until}{note}",
   "card.limit_can_not_raised_right": "A limit most innen nem emelhető.",
   "card.limit_raised_read_balance_again": "A limit meg lett emelve. Mielőtt újra emeled, olvasd be újra az egyenleget.",
-  "card.line.calls_in_window": {
-    "one": "{count} hívás {window}{then}",
-    "other": "{count} hívás {window}{then}"
-  },
-  "card.line.more_asks": "; a több előbb téged kérdez",
-  "card.line.then_asks": ", utána téged kérdez",
-  "card.line.total_in_window": "összesen {amount} {window}{then}",
-  "card.line.up_to_each": "egyenként legfeljebb {amount}",
   "card.more": {
     "one": "még {count}",
     "other": "még {count}"
@@ -162,5 +152,6 @@
   "card.window.this_month": "ebben a hónapban",
   "card.window.this_week": "ezen a héten",
   "card.window.today": "ma",
-  "card.within_card": "a Cardon belül"
+  "card.within_card": "a Cardon belül",
+  "card.words_unread": "A KIFF szövegét ehhez a Cardhoz nem sikerült beolvasni."
 }

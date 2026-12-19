@@ -62,15 +62,23 @@ APNS_SECRET=tafs/apns-key
 # The "tafs push" key (Sandbox & Production, team scoped), and the app it pushes to.
 # Its id and the Apple team come from the environment: this repository is public.
 # On a rerun (the Infra workflow's), each is kept from the function when it isn't given.
+# TAFS_PUSH=off: a stack with no phone pushes (the test stack, kiff-test): no APNs key, id or team, no FCM, nothing granted
+# for them. Unset is on, production's behaviour. Off is refused below unless TAFS_EXPECT_ACCOUNT names the account this
+# runs in, and wherever tafs cloud already pushes, so a stray variable can't take push from production.
+PUSH=${TAFS_PUSH:-on}
+case "$PUSH" in on|off) ;; *) echo "TAFS_PUSH is on or off, not \"$PUSH\"" >&2; exit 1 ;; esac
 for v in APNS_KEY_ID APNS_TEAM_ID; do
+  [ "$PUSH" = off ] && { printf -v "$v" '%s' ""; continue; }
   if [ -z "${!v:-}" ]; then
     kept=$(command aws --region "$REGION" lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
     printf -v "$v" '%s' "$kept"
   fi
 done
-APNS_KEY_ID=${APNS_KEY_ID:?set APNS_KEY_ID to the tafs push key id}
-APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
+if [ "$PUSH" = on ]; then
+  APNS_KEY_ID=${APNS_KEY_ID:?set APNS_KEY_ID to the tafs push key id}
+  APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
+fi
 APNS_TOPIC=bot.tafs.app
 LAMBDA_ROLE=tafs-cloud-lambda
 TABLE=tafs-cloud-names
@@ -99,6 +107,12 @@ set_trust() {
 }
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+if [ "$PUSH" = off ]; then
+  [ -n "${TAFS_EXPECT_ACCOUNT:-}" ] && [ "$TAFS_EXPECT_ACCOUNT" = "$ACCOUNT" ] || {
+    echo "TAFS_PUSH=off runs only where TAFS_EXPECT_ACCOUNT names this account: refused, nothing changed" >&2; exit 1; }
+  pushing=$(aws lambda get-function-configuration --function-name "$FN" --query Environment.Variables.APNS_KEY_ID --output text 2>/dev/null || true)
+  case "$pushing" in ""|None) ;; *) echo "TAFS_PUSH=off: $FN here already pushes (it has an APNs key): refused, nothing changed" >&2; exit 1 ;; esac
+fi
 OIDC_ARN=arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com
 echo "account $ACCOUNT"
 
@@ -134,7 +148,7 @@ done
 
 APNS_READ=""
 APNS_ENV=""
-if [ -z "$TAFS_SECRET_ID" ]; then
+if [ -z "$TAFS_SECRET_ID" ] && [ "$PUSH" = on ]; then
   # The APNs key, as a placeholder until a person puts the .p8 in it.
   if ! APNS_SECRET_ARN=$(aws secretsmanager describe-secret --secret-id "$APNS_SECRET" --query ARN --output text 2>/dev/null); then
     APNS_SECRET_ARN=$(aws secretsmanager create-secret --name "$APNS_SECRET" --description "tafs push: APNs key $APNS_KEY_ID" \
@@ -188,10 +202,9 @@ AGENTS_FN_ARN=arn:aws:lambda:$AGENTS_REGION:$ACCOUNT:function:agents
 AGENTS_SECRETS=arn:aws:secretsmanager:$AGENTS_REGION:$ACCOUNT:secret
 # The doors (docs/doors.md), off unless a deployment sets them up: each setting
 # as passed in, or else the one tafs-cloud already has, so a rerun never turns
-# a door off. DOORS_KEEP_CASES, "on" or unset, keeps the doors' mail threads as
-# cases (doors/cases.ts). Names only here; the values live on the function.
+# a door off. Names only here; the values live on the function.
 DOORS_ENV=""
-for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_OWN_MAIL_DOMAINS DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION DOORS_KEEP_CASES; do
+for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_OWN_MAIL_DOMAINS DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION; do
   # With the one secret set, the doors' keys are in it: their old secret isn't named.
   if [ "$v" = DOORS_SECRET_ID ] && [ -n "$TAFS_SECRET_ID" ]; then DOORS_SECRET_ID=""; continue; fi
   if [ -z "${!v:-}" ]; then
@@ -214,6 +227,8 @@ fi
 # from tafs-cloud on a rerun like the doors' settings.
 FCM_ENV=""
 for v in FCM_PROJECT_ID FCM_SECRET_ID; do
+  # No Firebase at all with push off: no project, no secret named.
+  [ "$PUSH" = off ] && { printf -v "$v" '%s' ""; continue; }
   # With the one secret set, the Firebase key is in it: its old secret isn't named.
   if [ "$v" = FCM_SECRET_ID ] && [ -n "$TAFS_SECRET_ID" ]; then FCM_SECRET_ID=""; continue; fi
   if [ -z "${!v:-}" ]; then
@@ -223,7 +238,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_SIGNED_REMOVE, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_COACH_CEILING, TAFS_COACH_TALKS_FIRST, TAFS_SWEEP_LEFTOVERS, TAFS_BRIEF_PUSH, TAFS_BRIEF_HELD_WAIT, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES (the same), TAFS_PHONE_LIVE (the same), TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS, TAFS_COACH_GRANT, TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# tafs cloud's feature flags (TAFS_SIGNED_REMOVE, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_COACH_TALKS_FIRST, TAFS_SWEEP_LEFTOVERS, TAFS_BRIEF_PUSH, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES, TAFS_NOTICE_ROWS (the same), TAFS_PHONE_LIVE (the same), TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS,: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
 # accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_KINDS, the kinds of account it's on for
@@ -238,7 +253,7 @@ done
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_TEST_TENANTS TAFS_SIGNED_REMOVE TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_COACH_CEILING TAFS_COACH_TALKS_FIRST TAFS_SWEEP_LEFTOVERS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_PHONE_LIVE TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_COACH_GRANT TAFS_ASK_OWNER TAFS_MAY_DO TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
+for v in TAFS_TEST_TENANTS TAFS_SIGNED_REMOVE TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_COACH_TALKS_FIRST TAFS_SWEEP_LEFTOVERS TAFS_BRIEF_PUSH TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_NOTICE_ROWS TAFS_PHONE_LIVE TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -265,6 +280,9 @@ case "${TAFS_PHONE_TENANTS:-}" in
 esac
 case "${TAFS_CARD_LINES:-}" in
   *,*|*=*) echo "TAFS_CARD_LINES can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
+esac
+case "${TAFS_NOTICE_ROWS:-}" in
+  *,*|*=*) echo "TAFS_NOTICE_ROWS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
 case "${TAFS_PHONE_LIVE:-}" in
   *,*|*=*) echo "TAFS_PHONE_LIVE can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
@@ -311,7 +329,10 @@ LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn -
 # The function.
 AGENTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents --query FunctionUrl --output text)
 AGENTS_ALERTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents-kiffalerts --query FunctionUrl --output text)kiff/alerts
-ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV,APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
+# The push settings, only with push on: a stack with TAFS_PUSH=off has none.
+PUSH_ENV=""
+[ "$PUSH" = on ] && PUSH_ENV=",APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC"
+ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
 if ! aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   for i in 1 2 3 4 5 6; do  # a new role takes a few seconds to be assumable
     if aws lambda create-function --function-name "$FN" --runtime nodejs22.x --architectures arm64 \

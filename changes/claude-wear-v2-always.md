@@ -1,0 +1,1 @@
+- **Wear OS: Back from a taf's settings goes to its page again**, not its chat; from its page or its chat, Back goes to the pages. The watch's first-version screens and the two switches that kept them are gone ([watch-wear.md](../docs/watch-wear.md)).

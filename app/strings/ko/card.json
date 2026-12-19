@@ -45,7 +45,6 @@
   "card.ended_on": "{date} 종료",
   "card.ends": "종료",
   "card.extra_room": "{window} 추가 허용 +{extra}",
-  "card.extra_room_prefix": "추가 허용 +{formatted} ",
   "card.extra_room_until": "{ends}까지 추가 허용 +{extra}",
   "card.figure_left": "{figure} 남음",
   "card.heading": {
@@ -56,7 +55,6 @@
   },
   "card.held.each_call_asks": "호출할 때마다 먼저 나에게 묻습니다",
   "card.held.for_each": " ({name}별)",
-  "card.held.for_each_join": " · ",
   "card.held.for_item": " ({item})",
   "card.held.over_count": {
     "other": "호출 {count}회 한도 초과: 이번이 {nth}번째입니다"
@@ -86,13 +84,6 @@
   "card.left_extra_room": "{own} + 추가 허용 {extra}{until} 중 {current} 남음{note}",
   "card.limit_can_not_raised_right": "지금은 여기서 한도를 올릴 수 없습니다.",
   "card.limit_raised_read_balance_again": "한도를 올렸습니다. 다시 올리기 전에 잔액을 다시 확인하세요.",
-  "card.line.calls_in_window": {
-    "other": "{window} 호출 {count}회{then}"
-  },
-  "card.line.more_asks": "; 그 이상은 먼저 나에게 묻습니다",
-  "card.line.then_asks": ", 그 이상은 나에게 묻습니다",
-  "card.line.total_in_window": "{window} 합계 {amount}{then}",
-  "card.line.up_to_each": "건당 최대 {amount}",
   "card.more": {
     "other": "{count}개 더"
   },
@@ -146,5 +137,6 @@
   "card.window.this_month": "이번 달",
   "card.window.this_week": "이번 주",
   "card.window.today": "오늘",
-  "card.within_card": "Card 안에서"
+  "card.within_card": "Card 안에서",
+  "card.words_unread": "이 Card에 대한 KIFF의 설명을 읽지 못했습니다."
 }

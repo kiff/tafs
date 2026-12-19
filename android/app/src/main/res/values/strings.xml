@@ -90,7 +90,11 @@
     <string name="approval_ask_no_answer">No answer from %1$s. Nothing was sent.</string>
     <string name="approval_ask_no_answer_unnamed">No answer from your phone. Nothing was sent.</string>
     <string name="approval_ask_paused">This computer can\'t ask %1$s for now.</string>
+    <string name="approval_ask_paused_row">Paused: three of its asks in an hour were declined, went unanswered or were cancelled.</string>
     <string name="approval_ask_paused_unnamed">This computer can\'t ask your phone for now.</string>
+    <string name="approval_ask_stale">The request changed while it waited on %1$s. Nothing was approved: ask again to see the new one.</string>
+    <string name="approval_ask_stale_asker">This request changed after %1$s asked. Nothing was approved: ask again from %1$s to see the new one.</string>
+    <string name="approval_ask_stale_unnamed">The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.</string>
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
@@ -108,6 +112,7 @@
     <string name="approval_check_timed_out">The fingerprint check timed out. Try again.</string>
     <string name="approval_continue_without">Continue without approvals</string>
     <string name="approval_device_can_not_approve_approve">This device can\'t approve. Approve on another device signed in to your account.</string>
+    <string name="approval_device_can_not_approve_phone">This device can\'t approve this. Approve it on your phone.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s didn\'t recognise you, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID or Touch ID</string>
@@ -123,6 +128,7 @@
     <string name="approval_key_lost">Sign in with KIFF again to approve from this phone.</string>
     <string name="approval_key_not_accepted">KIFF didn\'t accept this device\'s approval key. Try again.</string>
     <string name="approval_key_not_accepted_support">Still not working? Write to support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Let this computer ask again</string>
     <string name="approval_locked_after_too_many_tries">%1$s is locked after too many tries. Lock this %2$s, unlock it with its passcode, then check again.</string>
     <string name="approval_locked_unlock_device">%1$s is locked after too many tries. Unlock this device with its passcode, then try again.</string>
     <string name="approval_new_fingerprint">If you add another fingerprint later, approving on this phone stops until you approve it again.</string>
@@ -517,7 +523,6 @@
     <string name="card_ended_on">Ended %1$s</string>
     <string name="card_ends">Ends</string>
     <string name="card_extra_room">+%1$s extra room %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s extra room "</string>
     <string name="card_extra_room_until">+%1$s extra room until %2$s</string>
     <string name="card_figure_left">%1$s left</string>
     <plurals name="card_heading">
@@ -530,7 +535,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Each call asks you first</string>
     <string name="card_held_for_each">" for each %1$s"</string>
-    <string name="card_held_for_each_join">" for each "</string>
     <string name="card_held_for_item">" for %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Over its limit of %1$s calls: this would be the %2$s</item>
@@ -562,14 +566,6 @@
     <string name="card_left_extra_room">left %1$s of %2$s + %3$s extra room%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">The limit can\'t be raised from here right now.</string>
     <string name="card_limit_raised_read_balance_again">The limit was raised. Read the balance again before raising it once more.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s call %2$s%3$s</item>
-        <item quantity="other">%1$s calls %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; more asks you first</string>
-    <string name="card_line_then_asks">, then it asks you</string>
-    <string name="card_line_total_in_window">%1$s in total %2$s%3$s</string>
-    <string name="card_line_up_to_each">up to %1$s each</string>
     <plurals name="card_more">
         <item quantity="one">%1$s more</item>
         <item quantity="other">%1$s more</item>
@@ -628,6 +624,7 @@
     <string name="card_window_this_week">this week</string>
     <string name="card_window_today">today</string>
     <string name="card_within_card">within the Card</string>
+    <string name="card_words_unread">KIFF\'s words for this Card couldn\'t be read.</string>
     <string name="chat_answer_copy_label">Copy this answer</string>
     <string name="chat_answer_more">More actions</string>
     <string name="chat_answered_card_above">You wrote instead</string>
@@ -980,6 +977,7 @@
     <string name="coach_improve_cant_find_work">It can\'t find the work it should do</string>
     <string name="coach_improve_how_is_it_going">How is it going?</string>
     <string name="coach_improve_why_refused">Why was something refused or held?</string>
+    <string name="coach_improve_a_taf">Improve a taf</string>
     <string name="coach_improve_line">Say what should change, or ask how it\'s going. Coach mode starts from what %1$s did and what its Card allows.</string>
     <string name="coach_improve_no_files">Files go with your next message: send this one first, then attach them.</string>
     <string name="coach_improve_taf">Improve %1$s</string>
@@ -2455,6 +2453,7 @@
     <string name="record_extra_room">Extra room by you · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Its Card got the room for this total, until it resets. Over a limit for one call as well, the call is held again for that</string>
     <string name="record_filter_all">All</string>
+    <string name="record_filter_all_activity">All activity</string>
     <string name="record_filter_done">Done</string>
     <string name="record_filter_held">Held</string>
     <string name="record_filter_money_moved">Money moved</string>
@@ -3518,7 +3517,6 @@
     <string name="watch_nothing_waits">Nothing waits for you.</string>
     <string name="watch_open_on_phone">Open on phone</string>
     <string name="watch_opened_on_phone">Opened on your phone</string>
-    <string name="watch_page_brief">Brief</string>
     <string name="watch_page_inbox">Inbox</string>
     <string name="watch_paused_still_answers">Paused: its schedule is off. It still answers what you send.</string>
     <string name="watch_phone_could_not_reach_cloud">Your phone couldn\'t reach tafs cloud. Try again.</string>

@@ -73,7 +73,7 @@ final class ApprovalKeyTests: XCTestCase {
 
     private static let heldJSON = """
     {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502",
-      "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
+      "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
       "parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z",
       "accounting_version":2}]}
     """
@@ -299,7 +299,7 @@ final class ApprovalKeyTests: XCTestCase {
 
     /// Coach's held install of version `n` of `taf`, from Coach's own agent (`setup-acme`), as KIFF lists it.
     private static func coachInstall(id: String, taf: String, n: Int) -> String {
-        #"{"id":"\#(id)","proposal_id":"p_\#(id)","subject":"setup-acme","action":"version_install","entity_id":"call_\#(id)","title":"Install a version","status":"held","breaches":[{"mandate_id":"coach-version-install","outcome":"limit_reached","quantity":"count","limit":0}],"arguments":{"taf":"\#(taf)","n":\#(n),"tafs_op":"op_\#(id)"},"details":["taf: \#(taf)","n: \#(n)"],"created_at":"2026-10-23T18:00:00Z","expires_at":"2099-10-23T18:10:00Z","accounting_version":1}"#
+        #"{"id":"\#(id)","proposal_id":"p_\#(id)","subject":"setup-acme","action":"version_install","entity_id":"call_\#(id)","title":"Install a version","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"coach-version-install","outcome":"limit_reached","quantity":"count","limit":0}],"arguments":{"taf":"\#(taf)","n":\#(n),"tafs_op":"op_\#(id)"},"details":["taf: \#(taf)","n: \#(n)"],"created_at":"2026-10-23T18:00:00Z","expires_at":"2099-10-23T18:10:00Z","accounting_version":1}"#
     }
 
     /// A plain-tap install takes no Face ID, so Coach's held install of that version is answered behind a Face ID of its

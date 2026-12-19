@@ -52,7 +52,6 @@
   "card.ended_on": "Përfundoi më {date}",
   "card.ends": "Përfundon",
   "card.extra_room": "+{extra} hapësirë shtesë {window}",
-  "card.extra_room_prefix": "+{formatted} hapësirë shtesë ",
   "card.extra_room_until": "+{extra} hapësirë shtesë deri më {ends}",
   "card.figure_left": "mbeten: {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Çdo thirrje ju pyet më parë",
   "card.held.for_each": " për çdo: {name}",
-  "card.held.for_each_join": " për çdo: ",
   "card.held.for_item": " për: {item}",
   "card.held.over_count": {
     "one": "Mbi kufirin e {count} thirrjeje: kjo do të ishte thirrja e {nth}",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "mbeten {current} nga {own} + {extra} hapësirë shtesë{until}{note}",
   "card.limit_can_not_raised_right": "Kufiri nuk mund të rritet që këtu tani.",
   "card.limit_raised_read_balance_again": "Kufiri u rrit. Lexoni sërish gjendjen para se ta rrisni edhe një herë.",
-  "card.line.calls_in_window": {
-    "one": "{count} thirrje {window}{then}",
-    "other": "{count} thirrje {window}{then}"
-  },
-  "card.line.more_asks": "; për më shumë ju pyet më parë",
-  "card.line.then_asks": ", pastaj ju pyet",
-  "card.line.total_in_window": "{amount} gjithsej {window}{then}",
-  "card.line.up_to_each": "deri në {amount} për thirrje",
   "card.more": {
     "one": "edhe {count}",
     "other": "edhe {count}"
@@ -162,5 +152,6 @@
   "card.window.this_month": "këtë muaj",
   "card.window.this_week": "këtë javë",
   "card.window.today": "sot",
-  "card.within_card": "brenda Card-it"
+  "card.within_card": "brenda Card-it",
+  "card.words_unread": "Fjalët e KIFF për këtë Card nuk u lexuan dot."
 }

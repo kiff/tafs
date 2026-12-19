@@ -52,7 +52,6 @@
   "card.ended_on": "Terminó el {date}",
   "card.ends": "Termina",
   "card.extra_room": "+{extra} de margen extra {window}",
-  "card.extra_room_prefix": "+{formatted} de margen extra ",
   "card.extra_room_until": "+{extra} de margen extra hasta {ends}",
   "card.figure_left": "Quedan {figure}",
   "card.heading": {
@@ -65,7 +64,6 @@
   },
   "card.held.each_call_asks": "Cada llamada te pregunta primero",
   "card.held.for_each": " por cada {name}",
-  "card.held.for_each_join": " por cada ",
   "card.held.for_item": " para {item}",
   "card.held.over_count": {
     "one": "Supera su límite de {count} llamada: esta sería la {nth}",
@@ -97,14 +95,6 @@
   "card.left_extra_room": "quedan {current} de {own} + {extra} de margen extra{until}{note}",
   "card.limit_can_not_raised_right": "Ahora mismo no se puede subir el límite desde aquí.",
   "card.limit_raised_read_balance_again": "Se subió el límite. Vuelve a leer el saldo antes de subirlo otra vez.",
-  "card.line.calls_in_window": {
-    "one": "{count} llamada {window}{then}",
-    "other": "{count} llamadas {window}{then}"
-  },
-  "card.line.more_asks": "; si es más, te pregunta primero",
-  "card.line.then_asks": ", después te pregunta",
-  "card.line.total_in_window": "{amount} en total {window}{then}",
-  "card.line.up_to_each": "hasta {amount} cada vez",
   "card.more": {
     "one": "{count} más",
     "other": "{count} más"
@@ -162,5 +152,6 @@
   "card.window.this_month": "este mes",
   "card.window.this_week": "esta semana",
   "card.window.today": "hoy",
-  "card.within_card": "dentro de la Card"
+  "card.within_card": "dentro de la Card",
+  "card.words_unread": "No se pudieron leer las palabras de KIFF para esta Card."
 }

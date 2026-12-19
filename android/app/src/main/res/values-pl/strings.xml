@@ -92,7 +92,11 @@
     <string name="approval_ask_no_answer">Brak odpowiedzi z urządzenia %1$s. Nic nie zostało wysłane.</string>
     <string name="approval_ask_no_answer_unnamed">Brak odpowiedzi z Twojego telefonu. Nic nie zostało wysłane.</string>
     <string name="approval_ask_paused">Ten komputer na razie nie może prosić urządzenia %1$s.</string>
+    <string name="approval_ask_paused_row">Wstrzymano: w ciągu godziny trzy jego prośby zostały odrzucone, pozostały bez odpowiedzi lub zostały anulowane.</string>
     <string name="approval_ask_paused_unnamed">Ten komputer na razie nie może prosić Twojego telefonu.</string>
+    <string name="approval_ask_stale">Prośba zmieniła się, gdy czekała na urządzeniu %1$s. Nic nie zostało zatwierdzone: poproś ponownie, aby zobaczyć nową.</string>
+    <string name="approval_ask_stale_asker">Ta prośba zmieniła się po tym, jak urządzenie %1$s o nią poprosiło. Nic nie zostało zatwierdzone: poproś ponownie z urządzenia %1$s, aby zobaczyć nową.</string>
+    <string name="approval_ask_stale_unnamed">Prośba zmieniła się, gdy czekała na Twoim telefonie. Nic nie zostało zatwierdzone: poproś ponownie, aby zobaczyć nową.</string>
     <string name="approval_ask_wait_left">Potwierdź twarzą lub odciskiem palca. Zostało %1$s.</string>
     <string name="approval_asked_from_device">Prosi o to urządzenie %1$s.</string>
     <string name="approval_biometry_face">rozpoznawanie twarzy</string>
@@ -110,6 +114,7 @@
     <string name="approval_check_timed_out">Upłynął limit czasu sprawdzania odcisku palca. Spróbuj ponownie.</string>
     <string name="approval_continue_without">Kontynuuj bez zatwierdzeń</string>
     <string name="approval_device_can_not_approve_approve">To urządzenie nie może zatwierdzać. Zatwierdź na innym urządzeniu zalogowanym na Twoje konto.</string>
+    <string name="approval_device_can_not_approve_phone">To urządzenie nie może tego zatwierdzić. Zatwierdź to na telefonie.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s Cię nie rozpoznało, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID lub Touch ID</string>
@@ -125,6 +130,7 @@
     <string name="approval_key_lost">Zaloguj się ponownie przez KIFF, aby zatwierdzać z tego telefonu.</string>
     <string name="approval_key_not_accepted">KIFF nie przyjął klucza zatwierdzania tego urządzenia. Spróbuj ponownie.</string>
     <string name="approval_key_not_accepted_support">Nadal nie działa? Napisz na support@kiff.dev.</string>
+    <string name="approval_let_ask_again">Pozwól temu komputerowi znów prosić</string>
     <string name="approval_locked_after_too_many_tries">%1$s jest zablokowane po zbyt wielu próbach. Zablokuj ten %2$s, odblokuj go kodem, a potem sprawdź ponownie.</string>
     <string name="approval_locked_unlock_device">%1$s jest zablokowane po zbyt wielu próbach. Odblokuj to urządzenie kodem, a potem spróbuj ponownie.</string>
     <string name="approval_new_fingerprint">Jeśli później dodasz kolejny odcisk palca, zatwierdzanie na tym telefonie przestanie działać, dopóki nie zatwierdzisz go ponownie.</string>
@@ -551,7 +557,6 @@
     <string name="card_ended_on">Zakończona %1$s</string>
     <string name="card_ends">Kończy się</string>
     <string name="card_extra_room">+%1$s dodatkowego zapasu %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s dodatkowego zapasu "</string>
     <string name="card_extra_room_until">+%1$s dodatkowego zapasu do %2$s</string>
     <string name="card_figure_left">Zostało %1$s</string>
     <plurals name="card_heading">
@@ -568,7 +573,6 @@
     </plurals>
     <string name="card_held_each_call_asks">Każde wywołanie najpierw pyta Ciebie</string>
     <string name="card_held_for_each">" dla każdego %1$s"</string>
-    <string name="card_held_for_each_join">" dla każdego "</string>
     <string name="card_held_for_item">" dla %1$s"</string>
     <plurals name="card_held_over_count">
         <item quantity="one">Ponad limit %1$s wywołania: to byłoby %2$s</item>
@@ -604,16 +608,6 @@
     <string name="card_left_extra_room">zostało %1$s z %2$s + %3$s dodatkowego zapasu%4$s%5$s</string>
     <string name="card_limit_can_not_raised_right">Limitu nie można teraz podnieść stąd.</string>
     <string name="card_limit_raised_read_balance_again">Limit został podniesiony. Odczytaj saldo ponownie, zanim podniesiesz go jeszcze raz.</string>
-    <plurals name="card_line_calls_in_window">
-        <item quantity="one">%1$s wywołanie %2$s%3$s</item>
-        <item quantity="few">%1$s wywołania %2$s%3$s</item>
-        <item quantity="many">%1$s wywołań %2$s%3$s</item>
-        <item quantity="other">%1$s wywołania %2$s%3$s</item>
-    </plurals>
-    <string name="card_line_more_asks">; przy większej kwocie najpierw pyta Ciebie</string>
-    <string name="card_line_then_asks">, potem pyta Ciebie</string>
-    <string name="card_line_total_in_window">%1$s łącznie %2$s%3$s</string>
-    <string name="card_line_up_to_each">do %1$s za każde</string>
     <plurals name="card_more">
         <item quantity="one">jeszcze %1$s</item>
         <item quantity="few">jeszcze %1$s</item>
@@ -680,6 +674,7 @@
     <string name="card_window_this_week">w tym tygodniu</string>
     <string name="card_window_today">dziś</string>
     <string name="card_within_card">w ramach Card</string>
+    <string name="card_words_unread">Nie udało się odczytać opisu KIFF dla tej Card.</string>
     <string name="chat_answer_copy_label">Kopiuj tę odpowiedź</string>
     <string name="chat_answer_more">Więcej akcji</string>
     <string name="chat_answered_card_above">Wiadomość zamiast odpowiedzi</string>
@@ -1048,6 +1043,7 @@
     <string name="coach_improve_cant_find_work">Nie może znaleźć pracy, którą powinien wykonać</string>
     <string name="coach_improve_how_is_it_going">Jak mu idzie?</string>
     <string name="coach_improve_why_refused">Dlaczego coś zostało odrzucone lub jest oczekujące?</string>
+    <string name="coach_improve_a_taf">Ulepsz tafa</string>
     <string name="coach_improve_line">Powiedz, co powinno się zmienić, albo zapytaj, jak idzie. Tryb Coach zaczyna od tego, co zrobił %1$s i na co pozwala jego Card.</string>
     <string name="coach_improve_no_files">Pliki trafią do następnej wiadomości: najpierw wyślij tę, a potem je załącz.</string>
     <string name="coach_improve_taf">Ulepsz %1$s</string>
@@ -2611,6 +2607,7 @@
     <string name="record_extra_room">Dodatkowy zapas od Ciebie · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jego Card dostała zapas na tę sumę, do jej wyzerowania. Jeśli przekracza też limit na jedno wywołanie, wywołanie znowu jest z tego powodu oczekujące</string>
     <string name="record_filter_all">Wszystkie</string>
+    <string name="record_filter_all_activity">Cała aktywność</string>
     <string name="record_filter_done">Gotowe</string>
     <string name="record_filter_held">Oczekujące</string>
     <string name="record_filter_money_moved">Przelane środki</string>
@@ -3718,7 +3715,6 @@
     <string name="watch_nothing_waits">Nic na Ciebie nie czeka.</string>
     <string name="watch_open_on_phone">Otwórz na telefonie</string>
     <string name="watch_opened_on_phone">Otwarto na telefonie</string>
-    <string name="watch_page_brief">Podsumowanie</string>
     <string name="watch_page_inbox">Skrzynka</string>
     <string name="watch_paused_still_answers">Wstrzymane: harmonogram jest wyłączony. Taf nadal odpowiada na to, co wysyłasz.</string>
     <string name="watch_phone_could_not_reach_cloud">Telefon nie mógł połączyć się z tafs cloud. Spróbuj ponownie.</string>
