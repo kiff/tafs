@@ -66,7 +66,6 @@
   "card.ended_on": "Zakończona {date}",
   "card.ends": "Kończy się",
   "card.extra_room": "+{extra} dodatkowego zapasu {window}",
-  "card.extra_room_prefix": "+{formatted} dodatkowego zapasu ",
   "card.extra_room_until": "+{extra} dodatkowego zapasu do {ends}",
   "card.figure_left": "Zostało {figure}",
   "card.heading": {
@@ -193,5 +192,6 @@
   "card.window.this_month": "w tym miesiącu",
   "card.window.this_week": "w tym tygodniu",
   "card.window.today": "dziś",
-  "card.within_card": "w ramach Card"
+  "card.within_card": "w ramach Card",
+  "card.words_unread": "Nie udało się odczytać opisu KIFF dla tej Card."
 }

@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "इसे वह काम नहीं मिल रहा जो इसे करना चाहिए",
   "coach.improve.how_is_it_going": "कैसा चल रहा है?",
   "coach.improve.why_refused": "कुछ अस्वीकार या रोका क्यों गया?",
+  "coach.improve_a_taf": "किसी taf को बेहतर करें",
   "coach.improve_line": "बताएँ क्या बदलना चाहिए, या पूछें कैसा चल रहा है। Coach मोड {name} ने जो किया और उसका Card जो अनुमति देता है, उससे शुरू होता है।",
   "coach.improve_no_files": "फ़ाइलें आपके अगले संदेश के साथ जाती हैं: पहले यह भेजें, फिर उन्हें जोड़ें।",
   "coach.improve_taf": "{taf} को बेहतर करें",

@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Nó không tìm thấy công việc cần làm",
   "coach.improve.how_is_it_going": "Mọi việc thế nào rồi?",
   "coach.improve.why_refused": "Vì sao có việc bị từ chối hoặc giữ lại?",
+  "coach.improve_a_taf": "Cải thiện một taf",
   "coach.improve_line": "Hãy nói điều gì cần đổi, hoặc hỏi mọi việc thế nào. Chế độ Coach bắt đầu từ những gì {name} đã làm và những gì Card của nó cho phép.",
   "coach.improve_no_files": "Các tệp đi cùng tin nhắn tiếp theo của bạn: hãy gửi tin này trước, rồi đính kèm chúng.",
   "coach.improve_taf": "Cải thiện {taf}",

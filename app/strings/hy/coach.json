@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Չի գտնում այն աշխատանքը, որ պետք է անի",
   "coach.improve.how_is_it_going": "Ինչպե՞ս է ընթանում։",
   "coach.improve.why_refused": "Ինչու՞ մերժվեց կամ պահվեց ինչ-որ բան։",
+  "coach.improve_a_taf": "Բարելավեք taf-ը",
   "coach.improve_line": "Ասեք, թե ինչ պետք է փոխվի, կամ հարցրեք, թե ինչպես է ընթանում։ Coach-ի ռեժիմը սկսվում է նրանից, ինչ արեց {name}-ը և ինչ թույլատրում է նրա Card-ը։",
   "coach.improve_no_files": "Ֆայլերը գնում են ձեր հաջորդ հաղորդագրության հետ․ նախ ուղարկեք սա, ապա կցեք դրանք։",
   "coach.improve_taf": "Բարելավեք {taf}-ը",

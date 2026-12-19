@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "它找不到該做的工作",
   "coach.improve.how_is_it_going": "進行得如何？",
   "coach.improve.why_refused": "為什麼有項目被拒絕或保留？",
+  "coach.improve_a_taf": "改進 taf",
   "coach.improve_line": "說明需要變更什麼，或詢問進行得如何。Coach 模式會從 {name} 做過的事以及它的 Card 所允許的範圍開始。",
   "coach.improve_no_files": "檔案會隨您的下一則訊息送出：請先傳送這一則，再附加檔案。",
   "coach.improve_taf": "改進 {taf}",

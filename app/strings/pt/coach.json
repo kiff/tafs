@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Não encontra o trabalho que devia fazer",
   "coach.improve.how_is_it_going": "Como está a correr?",
   "coach.improve.why_refused": "Porque é que algo foi recusado ou retido?",
+  "coach.improve_a_taf": "Melhorar um taf",
   "coach.improve_line": "Diga o que deve mudar, ou pergunte como está a correr. O modo Coach parte do que {name} fez e do que o seu Card permite.",
   "coach.improve_no_files": "Os ficheiros vão com a próxima mensagem: envie primeiro esta e depois anexe-os.",
   "coach.improve_taf": "Melhorar {taf}",

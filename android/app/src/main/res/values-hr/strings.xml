@@ -540,7 +540,6 @@
     <string name="card_ended_on">Završeno %1$s</string>
     <string name="card_ends">Završava</string>
     <string name="card_extra_room">+%1$s dodatnog prostora %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s dodatnog prostora "</string>
     <string name="card_extra_room_until">+%1$s dodatnog prostora do %2$s</string>
     <string name="card_figure_left">preostalo: %1$s</string>
     <plurals name="card_heading">
@@ -659,6 +658,7 @@
     <string name="card_window_this_week">ovaj tjedan</string>
     <string name="card_window_today">danas</string>
     <string name="card_within_card">unutar Carda</string>
+    <string name="card_words_unread">KIFF-ove riječi za ovu Card nije bilo moguće pročitati.</string>
     <string name="chat_answer_copy_label">Kopirajte ovaj odgovor</string>
     <string name="chat_answer_more">Više radnji</string>
     <string name="chat_answered_card_above">Umjesto toga ste napisali</string>
@@ -1019,6 +1019,7 @@
     <string name="coach_improve_cant_find_work">Ne može pronaći posao koji treba raditi</string>
     <string name="coach_improve_how_is_it_going">Kako ide?</string>
     <string name="coach_improve_why_refused">Zašto je nešto odbijeno ili zadržano?</string>
+    <string name="coach_improve_a_taf">Poboljšajte taf</string>
     <string name="coach_improve_line">Recite što treba promijeniti ili pitajte kako ide. Način rada Coach kreće od onoga što je napravio %1$s i što dopušta njegov Card.</string>
     <string name="coach_improve_no_files">Datoteke idu uz vašu sljedeću poruku: najprije pošaljite ovu, pa ih priložite.</string>
     <string name="coach_improve_taf">Poboljšajte taf %1$s</string>
@@ -2539,6 +2540,7 @@
     <string name="record_extra_room">Dodatni prostor od vas · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Njegov je Card dobio prostor za ovaj ukupni iznos, do ponovnog postavljanja. Ako je i iznad ograničenja za jedan poziv, poziv se zbog toga ponovno zadržava</string>
     <string name="record_filter_all">Sve</string>
+    <string name="record_filter_all_activity">Sva aktivnost</string>
     <string name="record_filter_done">Gotovo</string>
     <string name="record_filter_held">Zadržano</string>
     <string name="record_filter_money_moved">Novac premješten</string>

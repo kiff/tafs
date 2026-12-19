@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Tas nevar atrast darbu, kas tam jādara",
   "coach.improve.how_is_it_going": "Kā sokas?",
   "coach.improve.why_refused": "Kāpēc kaut kas tika atteikts vai aizturēts?",
+  "coach.improve_a_taf": "Uzlabot taf",
   "coach.improve_line": "Pasaki, kas jāmaina, vai pajautā, kā sokas. Coach režīms sāk no tā, ko {name} izdarīja un ko atļauj tā Card.",
   "coach.improve_no_files": "Faili tiek sūtīti ar nākamo ziņu: vispirms nosūti šo, tad pievieno tos.",
   "coach.improve_taf": "Uzlabot {taf}",

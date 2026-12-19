@@ -1,7 +1,7 @@
 import XCTest
 @testable import TafsWatch
 
-/// Not cut off by a pause (row 44, A; `VoiceModel`, behind `WatchVoice.on`): the watch records until ✓, the limit, or about
+/// Not cut off by a pause (row 44, A; `VoiceModel`): the watch records until ✓, the limit, or about
 /// 8 s with nothing said; the phone makes the text; the words go to Check before sending; and the file never stays.
 @MainActor
 final class VoiceModelTests: XCTestCase {

@@ -523,7 +523,6 @@
     <string name="card_ended_on">Terminée le %1$s</string>
     <string name="card_ends">Fin</string>
     <string name="card_extra_room">+%1$s de marge supplémentaire %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s de marge supplémentaire "</string>
     <string name="card_extra_room_until">+%1$s de marge supplémentaire jusqu\'au %2$s</string>
     <string name="card_figure_left">%1$s restants</string>
     <plurals name="card_heading">
@@ -633,6 +632,7 @@
     <string name="card_window_this_week">cette semaine</string>
     <string name="card_window_today">aujourd\'hui</string>
     <string name="card_within_card">dans la Card</string>
+    <string name="card_words_unread">Les textes de KIFF pour cette Card n\'ont pas pu être lus.</string>
     <string name="chat_answer_copy_label">Copier cette réponse</string>
     <string name="chat_answer_more">Plus d\'actions</string>
     <string name="chat_answered_card_above">Vous avez écrit à la place</string>
@@ -985,6 +985,7 @@
     <string name="coach_improve_cant_find_work">Il ne trouve pas le travail qu\'il doit faire</string>
     <string name="coach_improve_how_is_it_going">Comment ça se passe ?</string>
     <string name="coach_improve_why_refused">Pourquoi quelque chose a-t-il été refusé ou retenu ?</string>
+    <string name="coach_improve_a_taf">Améliorer un taf</string>
     <string name="coach_improve_line">Dites ce qui doit changer, ou demandez comment ça se passe. Le mode Coach part de ce que %1$s a fait et de ce que sa Card autorise.</string>
     <string name="coach_improve_no_files">Les fichiers partent avec votre prochain message : envoyez d\'abord celui-ci, puis joignez-les.</string>
     <string name="coach_improve_taf">Améliorer %1$s</string>
@@ -2461,6 +2462,7 @@
     <string name="record_extra_room">Marge supplémentaire par vous · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Sa Card a obtenu la marge pour ce total, jusqu\'à sa remise à zéro. Si l\'appel dépasse aussi une limite pour un appel, il est à nouveau retenu pour celle-ci</string>
     <string name="record_filter_all">Tout</string>
+    <string name="record_filter_all_activity">Toute l\'activité</string>
     <string name="record_filter_done">Terminés</string>
     <string name="record_filter_held">Retenus</string>
     <string name="record_filter_money_moved">Argent transféré</string>

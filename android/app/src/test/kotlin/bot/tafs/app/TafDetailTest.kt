@@ -71,10 +71,28 @@ class TafDetailTest {
     val money = TafCard.merged("c", "Refunds", refunds.rules, null, used = mapOf("refund" to Money.eur(40.0)))
     assertEquals("${Money.eur(1_960.0).formatted} left today of ${Money.eur(2_000.0).formatted}", money.heroLine)
     // The limit is written as the language writes numbers, as the count is (#1571): never "of 10000".
-    val big = TafCard("c", "Reads", rules = emptyList(), calls = bot.tafs.app.model.CardTotal(10_000, 1, Window.day))
+    val big = TafCard("c", "Reads", rules = emptyList(), calls = bot.tafs.app.model.CardTotal(10_000, 1, Window.day, remaining = 9_999))
     assertEquals("9,999 calls left today of 10,000", big.heroLine)
     assertEquals("calls left today of 10,000", big.hero!!.words)
     assertEquals("9,999", big.hero!!.figure)
+  }
+
+  /**
+   * What's left is KIFF's (`remaining`), never limit minus used: here they differ (calls the tool refused still count, so KIFF says
+   * less is left than a subtraction would), and the face, its one-line form and the stack's edge all say KIFF's figure.
+   */
+  @Test fun whatIsLeftIsKiffsRemainingNeverLimitMinusUsed() {
+    val calls = TafCard("c", "Reads", rules = emptyList(), calls = bot.tafs.app.model.CardTotal(10, 3, Window.day, remaining = 5))
+    assertEquals("5", calls.hero!!.figure)
+    assertEquals("5 calls left today of 10", calls.heroLine)
+    assertEquals(bot.tafs.app.model.Words.Card.callsLeft(count = 5), calls.leftLine)
+    val money = TafCard("m", "Refunds", rules = emptyList(),
+      total = bot.tafs.app.model.CardTotal(Money.eur(100.0), Money.eur(20.0), Window.day, remaining = Money.eur(70.0)))
+    assertEquals(Money.eur(70.0).formatted, money.hero!!.figure)
+    // With no remaining from KIFF, nothing is left over a subtraction: the limit alone, use unavailable.
+    val unsaid = TafCard("u", "Reads", rules = emptyList(), calls = bot.tafs.app.model.CardTotal(10, 3, Window.day))
+    assertEquals("10", unsaid.hero!!.figure)
+    assertEquals(null, unsaid.leftLine)
   }
 
   @Test fun useKiffCouldNotReadIsNeverShownAsZero() {

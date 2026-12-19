@@ -540,7 +540,6 @@
     <string name="card_ended_on">Beidzās %1$s</string>
     <string name="card_ends">Beidzas</string>
     <string name="card_extra_room">+%1$s papildu rezerve %2$s</string>
-    <string name="card_extra_room_prefix">"+%1$s papildu rezerve "</string>
     <string name="card_extra_room_until">+%1$s papildu rezerve līdz %2$s</string>
     <string name="card_figure_left">atlicis %1$s</string>
     <plurals name="card_heading">
@@ -659,6 +658,7 @@
     <string name="card_window_this_week">šonedēļ</string>
     <string name="card_window_today">šodien</string>
     <string name="card_within_card">Card ietvaros</string>
+    <string name="card_words_unread">KIFF formulējumu šai Card nevarēja nolasīt.</string>
     <string name="chat_answer_copy_label">Kopēt šo atbildi</string>
     <string name="chat_answer_more">Citas darbības</string>
     <string name="chat_answered_card_above">Tu uzrakstīji tā vietā</string>
@@ -1019,6 +1019,7 @@
     <string name="coach_improve_cant_find_work">Tas nevar atrast darbu, kas tam jādara</string>
     <string name="coach_improve_how_is_it_going">Kā sokas?</string>
     <string name="coach_improve_why_refused">Kāpēc kaut kas tika atteikts vai aizturēts?</string>
+    <string name="coach_improve_a_taf">Uzlabot taf</string>
     <string name="coach_improve_line">Pasaki, kas jāmaina, vai pajautā, kā sokas. Coach režīms sāk no tā, ko %1$s izdarīja un ko atļauj tā Card.</string>
     <string name="coach_improve_no_files">Faili tiek sūtīti ar nākamo ziņu: vispirms nosūti šo, tad pievieno tos.</string>
     <string name="coach_improve_taf">Uzlabot %1$s</string>
@@ -2539,6 +2540,7 @@
     <string name="record_extra_room">Tu devi papildu rezervi · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Tā Card saņēma rezervi šai kopsummai, līdz tā tiek atiestatīta. Ja tiek pārsniegts arī viena izsaukuma limits, izsaukums tiek atkal aizturēts tā dēļ</string>
     <string name="record_filter_all">Visi</string>
+    <string name="record_filter_all_activity">Visas aktivitātes</string>
     <string name="record_filter_done">Izdarīts</string>
     <string name="record_filter_held">Aizturēts</string>
     <string name="record_filter_money_moved">Naudas kustība</string>

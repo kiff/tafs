@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Ne najde dela, ki naj bi ga opravil",
   "coach.improve.how_is_it_going": "Kako mu gre?",
   "coach.improve.why_refused": "Zakaj je bilo nekaj zavrnjeno ali zadržano?",
+  "coach.improve_a_taf": "Izboljšaj taf",
   "coach.improve_line": "Povejte, kaj naj se spremeni, ali vprašajte, kako mu gre. Način Coach izhaja iz tega, kar je {name} naredil in kar dovoli njegova Card.",
   "coach.improve_no_files": "Datoteke gredo z vašim naslednjim sporočilom: najprej pošljite tega, nato jih priložite.",
   "coach.improve_taf": "Izboljšaj {taf}",

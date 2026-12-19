@@ -89,10 +89,13 @@ call", with that call.
 
 ### tafs cloud: the offer and the draft
 
-**Whether there's an offer** is the app's to decide, from the held call it already read from
-KIFF, with no request: there's one when the person manages Cards (`cards.manage`), the
-exception's `kind` is a hold (not `card_unit`), and every breach is `per_action_exceeded`,
-`limit_reached` or `resource_not_on_card`. A "never" is refused, not held, so it never shows.
+**Whether there's an offer** is KIFF's, served on the held call itself, with no request: `allowable`,
+and `allowable_reason` when it's false. KIFF says yes only for a hold (not `card_unit`, not Coach's
+install) whose every breach a Card change lifts (`per_action_exceeded`, `limit_reached` or
+`resource_not_on_card`), and never for one only the phone answers (a purchase, a sealed fill). A
+"never" is refused, not held, so it never shows. Android shows the button where the person manages
+Cards (`cards.manage`), KIFF says `allowable`, and every field of the call read; with no `allowable`
+(a KIFF from before it), there's no offer. The other apps follow.
 
 **`POST /v1/tafs/{id}/holds/{exception}/allow`**, on the tap, asks KIFF for the draft
 (`allow-draft`) and the replay. Its body is `{}` for the exact figure, or `{"round": true}` for the rounded one. It

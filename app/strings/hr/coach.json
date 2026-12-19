@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Ne može pronaći posao koji treba raditi",
   "coach.improve.how_is_it_going": "Kako ide?",
   "coach.improve.why_refused": "Zašto je nešto odbijeno ili zadržano?",
+  "coach.improve_a_taf": "Poboljšajte taf",
   "coach.improve_line": "Recite što treba promijeniti ili pitajte kako ide. Način rada Coach kreće od onoga što je napravio {name} i što dopušta njegov Card.",
   "coach.improve_no_files": "Datoteke idu uz vašu sljedeću poruku: najprije pošaljite ovu, pa ih priložite.",
   "coach.improve_taf": "Poboljšajte taf {taf}",

@@ -1115,7 +1115,7 @@ class PlanqueTest {
   private val reaskGrant get() = grant("g1", "connected", extra = ""","setup_reads_ask":{"tools":["list_charges","other_list"],"digest":"$askDigest"}""")
   private val previewRoute = "GET /v1/me/setup-reads/preview"
   private val reaskCard =
-    """{"id":"setup-reads-g1","lines":["Other list: reads, as you set it","List charges: reads"],"grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"list_charges","tool_class":"read"}]}"""
+    """{"id":"setup-reads-g1","lines":["Other list: reads, as you set it","List charges: reads"],"grants":[{"action":"other_list","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]},{"action":"list_charges","tool_class":"read","kind_choices":["read","irreversible","delete"]}]}"""
   private fun signReask(key: String = "critical") = """{"outcome":"sign","ask":{"id":"ask_1","step":"connect","key":"$key","message":"tafs.connect.v1|t_01|g1|$askDigest","reason":"Let Setup read Stripe again",""" +
     """"planque":{"grant":"g1","body":{"digest":"$askDigest"}}}}"""
 
@@ -1711,6 +1711,21 @@ class PlanqueTest {
     for (other in listOf(req.copy(path = "/v1/me/agent-drafts/dr_1/confirm"), req.copy(method = "PUT"), req.copy(id = "connect"), req.copy(path = "/v1/connections/batch"))) {
       assertNull(other.toString(), AppModel.expectedApprovalMessage(built.copy(request = other), withDraft, "t_01", null, null))
     }
+    // A combined step's Card half (built_combined): Coach's draft at the version shown, or the built set on KIFF's draft route. Never
+    // both, never neither, and never another route.
+    val tools = bot.tafs.app.kiff.PlanqueAsk("g1", KiffClient.json.parseToJsonElement("""{"digest":"d1"}"""))
+    for (step in listOf("tools_and_cards", "key_and_cards")) {
+      val combined = bot.tafs.app.kiff.ApprovalAsk("ask_1", step, "", "r", planque = tools, scheme = "kiff.requests.v1", request = req)
+      assertEquals(step, "", AppModel.expectedApprovalMessage(combined, withDraft, "t_01", "d1", null))
+      assertNull(step, AppModel.expectedApprovalMessage(combined, approvalComponent(), "t_01", "d1", null))
+      assertNull(step, AppModel.expectedApprovalMessage(combined.copy(kiff = bot.tafs.app.kiff.KiffAsk("dr_1", "v3")), withDraft, "t_01", "d1", "v3"))
+      assertNull(step, AppModel.expectedApprovalMessage(combined.copy(request = null), withDraft, "t_01", "d1", null))
+      assertNull(step, AppModel.expectedApprovalMessage(combined, withDraft, "t_01", "d2", null))
+      assertEquals(step, "", AppModel.expectedApprovalMessage(combined.copy(request = null, kiff = bot.tafs.app.kiff.KiffAsk("dr_1", "v3")), withDraft, "t_01", "d1", "v3"))
+      for (other in listOf(req.copy(path = "/v1/me/agent-drafts/dr_1/confirm"), req.copy(method = "PUT"), req.copy(id = "connect"))) {
+        assertNull("$step $other", AppModel.expectedApprovalMessage(combined.copy(request = other), withDraft, "t_01", "d1", null))
+      }
+    }
   }
 
   @Test fun theConnectStepsBodyMustBeTheOneTheCardShowedWithKiffsProfileWords() {
@@ -1815,7 +1830,7 @@ class PlanqueTest {
 
     // The phone said it can sign the step; one fingerprint, for both.
     val ask = bodyOf(transport.requestsTo(askRoute).single())
-    assertEquals("a card with no mark never says it draws it", """["key_and_cards"]""", ask.getValue("can").toString())
+    assertEquals("a card with no mark never says it draws it", """["key_and_cards","built_combined"]""", ask.getValue("can").toString())
     assertEquals(listOf("Connect the bank to Invoices"), auth.asked)
 
     // Each request carries the one signature and the other's message hash, at the same time.
@@ -1869,7 +1884,7 @@ class PlanqueTest {
     m.approveCoach(approvalComponent().copy(draft = "dr_1", signsRead = KiffClient.json.parseToJsonElement("""{"card":true}""")), digest, "v3")
 
     // The phone said it can sign the step, and that the card drew what it signs; one fingerprint, for both.
-    assertEquals("""["tools_and_cards","built_cards","signs"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
+    assertEquals("""["tools_and_cards","built_cards","built_combined","signs"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
     assertEquals(listOf("Connect Stripe to Refunds"), auth.asked)
 
     // planque's approve goes with the body tafs cloud built, and each request carries the one signature and the other's hash.
@@ -1946,8 +1961,171 @@ class PlanqueTest {
     val m = model()
     coachWithCard(m)
     m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
-    assertEquals("""["tools_and_cards","built_cards"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
+    assertEquals("""["tools_and_cards","built_cards","built_combined"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
     assertTrue(auth.asked.isEmpty())
+  }
+
+  // MARK: The combined steps with tafs cloud's built set (built_combined, 3.2 step 4)
+
+  /** tools_and_cards carrying tafs cloud's built set in place of Coach's draft: planque's part, KIFF's draft route, no `kiff`. */
+  private val toolsAndBuilt =
+    """{"outcome":"sign","ask":{"id":"ask_1","step":"tools_and_cards","scheme":"kiff.requests.v1","message":"","reason":"Connect Stripe to Refunds","key":"critical",
+       "planque":{"grant":"g1","body":{"digest":"DIGEST"}},
+       "request":{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":BODY},"preview":{"card_title":"Not KIFF's","cards":[]}}}"""
+
+  private fun toolsAndBuiltReads(
+    approved: String = """{"status":"connected"}""",
+    preview: String = builtPreview,
+    ask: String = toolsAndBuilt.replace("DIGEST", digest).replace("BODY", builtBody),
+  ) {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, ask)
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, draft)
+    transport.answer("POST /v1/me/agent-drafts/preview", 200, preview)
+    transport.answer(approve, 200, approved)
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_built","agent_id":"refunds-1","status":"confirmed"}""")
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+  }
+
+  /**
+   * One fingerprint for the tools and the Cards tafs cloud built: KIFF's words for exactly the built bytes on their own screen first
+   * (never tafs cloud's relayed preview), then the approval key signs `kiff.requests.v1` over planque's approve and KIFF's draft
+   * request; each goes with the one signature and the other's hash, the tools first, and the report names the draft KIFF made.
+   * Fails when the built set is signed before its screen's Approve, sent under its own v1 signature, or reported without KIFF's draft.
+   */
+  @Test fun oneFingerprintApprovesTheToolsAndSendsTheBuiltCardsEachCheckedByItsOwnService() = runTest {
+    toolsAndBuiltReads()
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3") }
+    runCurrent()
+    assertEquals("""["tools_and_cards","built_cards","built_combined"]""", bodyOf(transport.requestsTo(askRoute).single()).getValue("can").toString())
+    // KIFF's own title and lines, from this phone's preview: tafs cloud's relayed one is never read.
+    assertEquals("Refunds", m.builtCardsShown.value?.title)
+    assertTrue("nothing signed before the screen's Approve", auth.asked.isEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    m.answerBuiltCards(true)
+    run.await()
+    assertEquals(listOf("Connect Stripe to Refunds"), auth.asked)
+
+    val approved = transport.requestsTo(approve).single()
+    val sent = transport.requestsTo("POST /v1/me/agent-drafts").single()
+    assertTrue("Coach's draft is never confirmed", transport.requestsTo(confirmRoute).isEmpty())
+    assertEquals(builtBody, String(sent.body!!))
+    val toPlanque = fields(approved.headers.getValue("Planque-Device-Signature"))
+    val toKiff = fields(sent.headers.getValue("KIFF-Device-Signature"))
+    assertEquals(toPlanque.getValue("t"), toKiff.getValue("t"))
+    assertEquals(toPlanque.getValue("v3"), toKiff.getValue("v3"))
+    assertNull("never a v1 beside it", toPlanque["v1"] ?: toKiff["v1"])
+    val at = toKiff.getValue("t")
+    val planqueBase = approved.url.substringBefore("/v1/accounts")
+    val approveHash = KiffClient.messageHash(PlanqueClient.message(planqueBase, "t_01", "POST", "/v1/accounts/t_01/grants/g1/approve", approved.body!!, at))
+    val draftHash = KiffClient.messageHash(KiffClient.requestMessage("t_01", "POST", "/v1/me/agent-drafts", sent.body!!, at))
+    assertEquals("sha256:$draftHash", toPlanque.getValue("with"))
+    assertEquals("sha256:$approveHash", toKiff.getValue("with"))
+    val verify = Signature.getInstance("SHA256withECDSA")
+    verify.initVerify(KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(signer.approvalPublicKeyDER)))
+    verify.update(KiffClient.requestsMessage("t_01", at, approveHash, draftHash))
+    assertTrue(verify.verify(Base64.getDecoder().decode(toKiff.getValue("v3"))))
+
+    val report = bodyOf(transport.requestsTo(reportRoute).single())
+    assertEquals("confirmed", report.getValue("result").jsonPrimitive.content)
+    assertEquals("dr_built", report.getValue("draft").jsonPrimitive.content)
+  }
+
+  /** Tools that didn't connect never have the built Cards sent. Fails when KIFF's draft request goes before planque says connected. */
+  @Test fun toolsThatDidntConnectNeverHaveTheBuiltCardsSent() = runTest {
+    toolsAndBuiltReads("""{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3") }
+    runCurrent()
+    m.answerBuiltCards(true)
+    run.await()
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertEquals("not_connected", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+  }
+
+  /** Cancel on the built Cards' screen signs nothing and sends nothing to either service. Fails when Cancel is read as Approve. */
+  @Test fun cancellingTheBuiltCardsOfACombinedStepSignsNothing() = runTest {
+    toolsAndBuiltReads()
+    val m = model()
+    coachWithCard(m)
+    val run = async { m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3") }
+    runCurrent()
+    m.answerBuiltCards(false)
+    run.await()
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo(reportRoute).isEmpty())
+  }
+
+  /**
+   * The built set of a combined step is held to KIFF's own preview as `built_cards` is: one for other bytes shows nothing and signs
+   * nothing on either side. Fails when the combined path skips [bot.tafs.app.kiff.SignCheck.draft].
+   */
+  @Test fun aCombinedStepsBuiltSetKiffDoesntWordIsNeverShownOrSigned() = runTest {
+    toolsAndBuiltReads(preview = builtPreview.replace("od1", "od2"))
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
+    assertNull(m.builtCardsShown.value)
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
+  }
+
+  /** A combined step naming both Coach's draft and a built set is neither: nothing is shown or signed. */
+  @Test fun aCombinedStepWithBothCardHalvesIsNeverSigned() = runTest {
+    toolsAndBuiltReads(
+      ask = toolsAndBuilt.replace("DIGEST", digest).replace("BODY", builtBody)
+        .replace(""""preview":""", """"kiff":{"draft":"dr_1","version":"v3"},"preview":"""),
+    )
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
+    assertNull(m.builtCardsShown.value)
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(transport.requestsTo(confirmRoute).isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  /** key_and_cards with the built set: the key and the built Cards under one fingerprint, the key first, KIFF's draft reported. */
+  @Test fun oneFingerprintGivesTheKeyAndSendsTheBuiltCards() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${keyGrant()}]}""")
+    transport.answer(askRoute, 200, keyAndCards.replace("DIGEST", digestOf(keyRequest))
+      .replace(""""kiff":{"draft":"dr_1","version":"v3"}""", """"request":{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":$builtBody}"""))
+    transport.answer(key, 200, keyGrant("connected"))
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, draft)
+    transport.answer("POST /v1/me/agent-drafts/preview", 200, builtPreview)
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_built","agent_id":"refunds-1","status":"confirmed"}""")
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    val m = model()
+    coachWithCard(m)
+    transport.answer(grants, 200, """{"grants":[${keyGrant("connected")}]}""")
+    val run = async { m.approveCoachWithKey(approvalComponent().copy(draft = "dr_1"), digestOf(keyRequest), "v3", "  test-key-0001\n") }
+    runCurrent()
+    assertEquals("Refunds", m.builtCardsShown.value?.title)
+    assertTrue(auth.asked.isEmpty())
+    m.answerBuiltCards(true)
+    assertTrue(run.await())
+    val keyed = transport.requestsTo(key).single()
+    val sent = transport.requestsTo("POST /v1/me/agent-drafts").single()
+    val toPlanque = fields(keyed.headers.getValue("Planque-Device-Signature"))
+    val toKiff = fields(sent.headers.getValue("KIFF-Device-Signature"))
+    val at = toKiff.getValue("t")
+    val planqueBase = keyed.url.substringBefore("/v1/accounts")
+    val keyHash = KiffClient.messageHash(PlanqueClient.message(planqueBase, "t_01", "POST", "/v1/accounts/t_01/grants/g1/key", keyed.body!!, at))
+    val draftHash = KiffClient.messageHash(KiffClient.requestMessage("t_01", "POST", "/v1/me/agent-drafts", sent.body!!, at))
+    assertEquals("sha256:$draftHash", toPlanque.getValue("with"))
+    assertEquals("sha256:$keyHash", toKiff.getValue("with"))
+    assertTrue(transport.requestsTo(confirmRoute).isEmpty())
+    assertEquals("dr_built", bodyOf(transport.requestsTo(reportRoute).single()).getValue("draft").jsonPrimitive.content)
   }
 
   // MARK: The Cards tafs cloud built from the agreed rules (built_cards, 3.2 step 4)
@@ -1962,9 +2140,9 @@ class PlanqueTest {
   /** KIFF's own preview of exactly those bytes, asked for by this phone. */
   private val builtPreview = """{"openings_digest":"od1","card_title":"Refunds","cards":[{"id":"c-refund","lines":["May refund up to 5.00 EUR a call","Past that it's refused"]}]}"""
 
-  private fun builtReads(preview: String = builtPreview, body: String = builtBody, draftRead: Pair<Int, String> = 200 to draft) {
+  private fun builtReads(preview: String = builtPreview, body: String = builtBody, draftRead: Pair<Int, String> = 200 to draft, held: String = grant()) {
     reads()
-    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(grants, 200, """{"grants":[$held]}""")
     transport.answer(askRoute, 200, builtAsk.replace("BODY", body))
     transport.answer("GET /v1/me/agent-drafts/dr_1", draftRead.first, draftRead.second)
     transport.answer("POST /v1/me/agent-drafts/preview", 200, preview)
@@ -2078,6 +2256,24 @@ class PlanqueTest {
     assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
     assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/preview").isEmpty())
     assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
+  }
+
+  /**
+   * A grant this phone doesn't hold yet (not in planque's list) says nothing about its browser, so the built set is never asked
+   * for it, and tafs cloud answering `built_cards` anyway signs nothing. Fails when an unheld grant reads as not own Chrome
+   * (plant: `builtOffered` back to `!ownChrome`).
+   */
+  @Test fun builtCardsForAGrantThePhoneDoesntHoldAreNeverAskedOrSigned() = runTest {
+    builtReads(held = "")
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(approvalComponent().copy(draft = "dr_1"), digest, "v3")
+    val can = bodyOf(transport.requestsTo(askRoute).single())["can"].toString()
+    assertFalse(can, can.contains("built_cards") || can.contains("built_combined"))
+    assertNull(m.builtCardsShown.value)
+    assertTrue("no fingerprint", auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/preview").isEmpty())
   }
 
   /** A second Approve on the screen does nothing: one fingerprint, one draft sent. Fails when an answer can be taken twice. */

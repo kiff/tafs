@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "Yapması gereken işi bulamıyor",
   "coach.improve.how_is_it_going": "Nasıl gidiyor?",
   "coach.improve.why_refused": "Bir şey neden reddedildi veya tutuldu?",
+  "coach.improve_a_taf": "Bir taf'ı geliştir",
   "coach.improve_line": "Neyin değişmesi gerektiğini söyleyin veya nasıl gittiğini sorun. Coach modu, {name} taf'ının yaptıklarından ve Card'ının izin verdiklerinden yola çıkar.",
   "coach.improve_no_files": "Dosyalar bir sonraki mesajınızla gider: önce bunu gönderin, sonra ekleyin.",
   "coach.improve_taf": "{taf} taf'ını geliştir",

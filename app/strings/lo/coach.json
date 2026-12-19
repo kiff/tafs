@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "ມັນຊອກວຽກທີ່ຄວນເຮັດບໍ່ເຫັນ",
   "coach.improve.how_is_it_going": "ເປັນແນວໃດແລ້ວ?",
   "coach.improve.why_refused": "ເປັນຫຍັງບາງຢ່າງຈຶ່ງຖືກປະຕິເສດ ຫຼື ພັກໄວ້?",
+  "coach.improve_a_taf": "ປັບປຸງ taf",
   "coach.improve_line": "ບອກວ່າຄວນປ່ຽນຫຍັງ ຫຼື ຖາມວ່າເປັນແນວໃດແລ້ວ. ໂໝດ Coach ເລີ່ມຈາກສິ່ງທີ່ {name} ເຮັດ ແລະ ສິ່ງທີ່ Card ຂອງມັນອະນຸຍາດ.",
   "coach.improve_no_files": "ໄຟລ໌ໄປກັບຂໍ້ຄວາມຕໍ່ໄປຂອງທ່ານ: ສົ່ງອັນນີ້ກ່ອນ ແລ້ວແນບໄຟລ໌.",
   "coach.improve_taf": "ປັບປຸງ {taf}",

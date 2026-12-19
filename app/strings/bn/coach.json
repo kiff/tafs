@@ -93,6 +93,7 @@
   "coach.improve.cant_find_work": "এটি যে কাজ করার কথা তা খুঁজে পাচ্ছে না",
   "coach.improve.how_is_it_going": "কেমন চলছে?",
   "coach.improve.why_refused": "কেন কিছু প্রত্যাখ্যাত বা ধরে রাখা হয়েছে?",
+  "coach.improve_a_taf": "একটি taf উন্নত করুন",
   "coach.improve_line": "কী বদলাতে হবে বলুন, অথবা কেমন চলছে জিজ্ঞেস করুন। Coach মোড শুরু হয় {name} যা করেছে এবং এর Card যা অনুমতি দেয় তা থেকে।",
   "coach.improve_no_files": "ফাইল আপনার পরবর্তী বার্তার সঙ্গে যায়: আগে এটি পাঠান, তারপর সেগুলো সংযুক্ত করুন।",
   "coach.improve_taf": "{taf} উন্নত করুন",
