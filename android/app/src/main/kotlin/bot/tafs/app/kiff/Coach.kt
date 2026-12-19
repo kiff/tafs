@@ -948,6 +948,19 @@ data class SkippedFiring(
  * digest (`rows_digest`, which an Agree names), with no `lines_error` (KIFF couldn't word them: nothing is drawn as worded), and
  * every Card with a line once drawn (shownLines). Anything less draws no rows at all, as on the iPhone and the Mac.
  */
+/**
+ * A rules notice served as before (no rows of KIFF's): a row of its text that shows something for each of its rules, counting only
+ * rows that draw something ([KiffMapping.visible], then not only whitespace and [KiffMapping.isInvisible]). Kept beside tafs cloud's
+ * `agreeable` until tafs cloud counts rows with the same hidden set; a row of only U+200B is no row.
+ */
+fun SetupComponent.rulesRowsShown(): Boolean {
+  val count = (rules as? kotlinx.serialization.json.JsonArray)?.size ?: return false
+  val rows = text.orEmpty().split("\n").count { row ->
+    KiffMapping.visible(row).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !KiffMapping.isInvisible(it) }
+  }
+  return rows >= maxOf(count, 1)
+}
+
 fun SetupComponent.servesRows(): Boolean =
   linesError == null && !rowsDigest.isNullOrBlank() && rules is kotlinx.serialization.json.JsonArray &&
     !cards.isNullOrEmpty() && cards.all { rowLines(it.lines).isNotEmpty() }

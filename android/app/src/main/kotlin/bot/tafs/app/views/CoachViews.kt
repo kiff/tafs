@@ -59,6 +59,7 @@ import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.kiff.SetupComponent
 import bot.tafs.app.kiff.rowsByRule
+import bot.tafs.app.kiff.rulesRowsShown
 import bot.tafs.app.kiff.servesRows
 import bot.tafs.app.kiff.SetupQuestion
 import bot.tafs.app.kiff.ShownComponent
@@ -572,7 +573,11 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
       val notice = if (c.agrees != null) bot.tafs.app.kiff.agreedNotice(shown, state.coachComponents + state.tafCards.values.flatten()) else null
       // Over a notice tafs cloud served rows on (`cards`, `lines_error` or a digest), Agree stands only on rows drawn (servesRows), as
       // the iPhone's `drawn && agreeable`; a notice served as before (none of them) leaves tafs cloud's verdict alone.
-      val rowsKept = notice?.component?.let { n -> (n.cards == null && n.linesError == null && n.rowsDigest == null) || n.servesRows() } ?: true
+      // Served as before (no rows), its own text still needs a row that draws something per rule (rulesRowsShown), beside
+      // `agreeable`, until tafs cloud counts rows with the same hidden set.
+      val rowsKept = notice?.component?.let { n ->
+        if (n.cards == null && n.linesError == null && n.rowsDigest == null) n.rulesRowsShown() else n.servesRows()
+      } ?: true
       val agreeable = (c.agrees == null || notice != null) && notice?.component?.linesError == null && rowsKept &&
         (c.agreeable ?: (c.agrees == null && c.options.orEmpty().none { it.value == "agree" }))
       // Whether the rules it agrees to are drawn above it: then a refused Agree says the rules can't be agreed to yet, never that

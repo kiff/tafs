@@ -165,6 +165,22 @@ class RulesNoticeTest {
   @Test fun overKiffsRowsTafsCloudTakingItOffersAgree() = overRows(true)
 
   /**
+   * A notice served as before (no rows of KIFF's): its rows are still counted here, beside tafs cloud's `agreeable`, and a row of
+   * only characters that draw nothing (U+200B) is no row, so Agree isn't offered over it, until tafs cloud counts the same way.
+   */
+  @Test fun aNoticeWhoseOnlyRowDrawsNothingOffersNoAgreeEvenWhereAgreeableSaysYes() {
+    fun plain(text: String) = KiffClient.json.decodeFromString(SetupComponent.serializer(),
+      """{"type":"notice","id":"rules-1","text":"$text","rules":[{"tool":"browse_pay","over":"refuse"}]}""")
+    val thread = androidx.compose.runtime.mutableStateOf(listOf(shown(plain("\\u200B\\u2060")), shown(confirm.copy(agreeable = true), at = "03:25")))
+    compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { thread.value.forEach { CoachCard(it, AppState(coachComponents = thread.value), actions) } } } }
+    assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+    thread.value = listOf(shown(plain("Pay a checkout: up to 5 EUR")), shown(confirm.copy(agreeable = true), at = "03:25"))
+    compose.waitForIdle()
+    assertEquals(1, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+  }
+
+  /**
    * Agree follows the rows: over a notice served with rows that aren't drawn (no digest, a Card that draws nothing, no rules list),
    * no Agree, even where tafs cloud's `agreeable` says yes, as the iPhone's `drawn && agreeable`. The way out stays.
    */
