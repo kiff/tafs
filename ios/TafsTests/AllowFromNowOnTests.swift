@@ -39,25 +39,24 @@ final class AllowFromNowOnTests: XCTestCase {
         return HoldAllow.matches(d, try offer(offerJSON), agent: agent, hold: hold, action: "create_refund")
     }
 
-    private func held(_ outcomes: [String]?, kiffID: String? = "ce_9") -> HeldCall {
+    private func held(_ outcomes: [String]?, kiffID: String? = "ce_9", allowable: Bool? = true) -> HeldCall {
         var call = HeldCall(tafID: UUID(), proposed: ProposedAction(action: "create_refund", summary: "Refund a payment"), reason: "Over",
                             heldAt: Date(), expiresAt: Date().addingTimeInterval(600))
         call.kiffID = kiffID
         call.agent = "refunds-1"
         call.accountingVersion = 3
         call.breachOutcomes = outcomes
+        call.kiffAllowable = allowable
         return call
     }
 
-    // MARK: The app's own rule for the button
+    // MARK: KIFF's word for the button
 
-    func testTheButtonShowsOnAHoldACardChangeCanLift() {
-        XCTAssertTrue(HoldAllow.allowable(held(["per_action_exceeded"])))
-        XCTAssertTrue(HoldAllow.allowable(held(["limit_reached", "resource_not_on_card"])))
-        XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded", "action_not_on_card"])), "one breach no Card change lifts")
-        XCTAssertFalse(HoldAllow.allowable(held(["something_new"])), "a breach this app doesn't know")
-        XCTAssertFalse(HoldAllow.allowable(held([])), "no breach")
-        XCTAssertFalse(HoldAllow.allowable(held(nil)), "a sample, or a call saved before its breaches were kept")
+    func testTheButtonShowsOnlyWhereKIFFSaysACardChangeLetsTheCallGoOn() {
+        XCTAssertTrue(HoldAllow.allowable(held(["per_action_exceeded"])), "KIFF says yes")
+        XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"], allowable: nil)), "KIFF says nothing: no button, whatever the breach")
+        XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"], allowable: false)), "KIFF says no")
+        XCTAssertTrue(HoldAllow.allowable(held(["something_new"])), "a breach this app doesn't know: KIFF's word stands")
         XCTAssertFalse(HoldAllow.allowable(held(["per_action_exceeded"], kiffID: nil)), "not KIFF's")
     }
 
@@ -77,12 +76,17 @@ final class AllowFromNowOnTests: XCTestCase {
 
     /// The held call KIFF sends carries what the rule reads: its agent and each breach's outcome.
     func testAHeldCallKeepsItsAgentAndItsBreaches() throws {
-        let json = #"{"id":"ce_9","subject":"refunds-1","action":"create_refund","entity_id":"ch_1","status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"c1","outcome":"per_action_exceeded","quantity":"amount","limit":15000}],"parameters":{"amount":32000},"created_at":"2026-11-12T09:00:00Z","expires_at":"2099-01-01T00:00:00Z","accounting_version":3}"#
+        let json = #"{"id":"ce_9","subject":"refunds-1","action":"create_refund","entity_id":"ch_1","status":"held","allowable":true,"reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"c1","outcome":"per_action_exceeded","quantity":"amount","limit":15000}],"parameters":{"amount":32000},"created_at":"2026-11-12T09:00:00Z","expires_at":"2099-01-01T00:00:00Z","accounting_version":3}"#
         let e = try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: Data(json.utf8))
         let call = KIFFMapping.held(e, tafID: UUID())
         XCTAssertEqual(call.agent, "refunds-1")
         XCTAssertEqual(call.breachOutcomes, ["per_action_exceeded"])
         XCTAssertTrue(HoldAllow.allowable(call))
+        // Without KIFF's yes there's no button; a value that isn't a Boolean is none, and the held call still reads.
+        for other in [#""allowable":true,"#, #""allowable":"yes","#, #""allowable":null,"#] {
+            let read = try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: Data(json.replacingOccurrences(of: #""allowable":true,"#, with: other == #""allowable":true,"# ? "" : other).utf8))
+            XCTAssertFalse(HoldAllow.allowable(KIFFMapping.held(read, tafID: UUID())), other)
+        }
         // A sign-in fill is never allowable, whatever its breaches: it needs a release this app can't make.
         var fill = call
         fill.needsRelease = true

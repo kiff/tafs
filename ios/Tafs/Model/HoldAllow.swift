@@ -1,20 +1,15 @@
 import Foundation
 
 /// "Allow this from now on" on a held call (docs/allow-from-now-on.md). Whether to offer it is
-/// the app's own rule, from the held call KIFF sent, with no request. What it offers is tafs
+/// KIFF's, served on the held call (`allowable`), as Android and the Mac read it. What it offers is tafs
 /// cloud's. What's signed is KIFF's draft, which the phone reads itself and signs only when it
 /// is what was offered.
 enum HoldAllow {
-    /// The breaches a Card change can lift. A "never" is refused, not held, so it never shows here.
-    static let liftable: Set<String> = ["per_action_exceeded", "limit_reached", "resource_not_on_card"]
-
-    /// A hold (not Coach's install; a currency mismatch is never listed as one) whose every
-    /// breach a Card change can lift.
+    /// Offered only where KIFF says so (`HeldCall.kiffAllowable`); this phone keeps no copy of KIFF's rule. Never a
+    /// sign-in fill: a Card that let fills go on their own would allow them without a release. Never a call that isn't
+    /// KIFF's (a sample).
     static func allowable(_ call: HeldCall) -> Bool {
-        // Never a sign-in fill: a Card that let fills go on their own would allow them without a release.
-        guard call.needsRelease != true else { return false }
-        guard call.install == nil, call.kiffID != nil, let outcomes = call.breachOutcomes, !outcomes.isEmpty else { return false }
-        return outcomes.allSatisfy(liftable.contains)
+        call.kiffAllowable == true && call.needsRelease != true && call.kiffID != nil
     }
 
     /// The device signs what the person saw. KIFF's draft is for `agent` (and, when KIFF says,
