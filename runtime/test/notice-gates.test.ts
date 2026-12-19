@@ -28,7 +28,9 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
   it("reads every gate tafs cloud enforces from the rule, never from words", () => {
     const g = (r: unknown) => gatesOf(rulesOf({ type: "notice", rules: [r] })![0]).map((x) => ("limit" in x ? `${x.gate}@${x.limit.window}` : x.gate));
     expect(g({ tool: "read_charge", over: "ask" })).toEqual(["gate_ask_each"]);
-    expect(g({ tool: "delete_charge", over: "refuse" })).toEqual(["gate_never"]);
+    // No figure: the Card holds it with KIFF's count alone, so it runs, whichever its over. Only a count of 0 refused is never.
+    expect(g({ tool: "list_charges", over: "refuse" })).toEqual(["gate_goes_ahead"]);
+    expect(g({ tool: "delete_charge", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] })).toEqual(["gate_never"]);
     expect(g({ tool: "create_refund", over: "ask", limits: [each(500)] })).toEqual(["gate_within", "gate_waits_past@call"]);
     expect(g({ tool: "create_refund", over: "refuse", limits: [each(500)] })).toEqual(["gate_within", "gate_refused_past@call"]);
     expect(g({ tool: "create_refund", over: "ask", limits: [each(500, "ask"), day(5000, "refuse")] })).toEqual(["gate_within", "gate_waits_past@call", "gate_refused_past@calendar_day"]);
@@ -117,9 +119,15 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
   });
 
   it("has every gate's words in every full language", () => {
-    for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ja", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant"] as const) {
+    // The full languages, and the right-to-left ones written to 100% (ar, he, ur), whose lines must never ship in English.
+    for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ja", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant", "ar", "he", "ur"] as const) {
       const w = wordsIn(lang);
-      for (const k of ["gate_ask_each", "gate_waits_past", "gate_refused_past", "gate_never", "gate_within"] as const) expect(w[k].trim(), `${lang} ${k}`).not.toBe("");
+      for (const k of ["gate_ask_each", "gate_waits_past", "gate_refused_past", "gate_never", "gate_within", "gate_goes_ahead", "gate_each"] as const) {
+        expect(w[k].trim(), `${lang} ${k}`).not.toBe("");
+        if (lang !== "en") expect(w[k], `${lang} ${k} is its own`).not.toBe(wordsIn("en")[k]);
+      }
+      expect(w.gate_waits_past_figure("X"), `${lang} figure`).toContain("X");
+      expect(w.gate_refused_past_figure("X"), `${lang} figure`).toContain("X");
     }
   });
 });

@@ -1625,7 +1625,11 @@ export function gatesOf(rule: AgreedRule): Gate[] {
   if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask")) {
     return [{ gate: "gate_ask_each" }, ...limits.filter((l) => (l.over ?? rule.over) === "refuse").map((limit): Gate => ({ gate: "gate_refused_past", limit }))];
   }
-  if (!limits.length) return [{ gate: rule.over === "refuse" ? "gate_never" : "gate_within" }];
+  // No figure: its Card holds the call with KIFF's own count alone, so it runs (`over` says what happens past a figure, and
+  // there is none). Never "Never allowed." on a read that runs (the read in notice-rows' test).
+  if (!limits.length) return [{ gate: "gate_goes_ahead" }];
+  // A count of 0 refused: no call is ever allowed.
+  if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "refuse")) return [{ gate: "gate_never" }];
   return [{ gate: "gate_within" }, ...limits.map((limit): Gate => ({ gate: (limit.over ?? rule.over) === "ask" ? "gate_waits_past" : "gate_refused_past", limit }))];
 }
 
@@ -1663,7 +1667,8 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   const alone: string[] = [];
   for (const r of rules) {
     const cur = given.find((g) => fold(g.tool) === fold(r.tool))?.currency;
-    const said = gatesOf(r).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)).join(" ");
+    // Each sentence once: two figures that can't be named (no currency) would otherwise read alike twice.
+    const said = [...new Set(gatesOf(r).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)))].join(" ");
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";
     // Every gate names its tool, so where it lands can never make it read as another tool's (a line Coach mapped to the
