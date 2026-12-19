@@ -1,1 +1,0 @@
-- **Two lines for the design book's rows, in every language:** Coach's opening offers "Improve a taf" (`coach.improve_a_taf`), and the Record's filter menu reads "All activity" when no filter is picked (`record.filter.all_activity`). Nothing reads them yet: each screen's PR draws them.
