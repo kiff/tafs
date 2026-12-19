@@ -5006,6 +5006,27 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
+  // A Setup Eval, 19 Dec (run 22, "signs what was agreed"): a charge lookup agreed with only KIFF's own count, and
+  // `over: "ask"` past it, lost the count as KIFF's when the notice was read and kept the ask, so the check read it as
+  // "asks you each time" and refused the draft until it asked on every call, an ask the owner never agreed.
+  it("never reads a rule whose only figure is KIFF's count as asking each time, whatever its over", async () => {
+    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    const lookup = (gate: string) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner", aggregates: [],
+      grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate, kind: "read" }] });
+    for (const over of ["ask", "refuse"] as const) {
+      const t = await setUp("refuse", theTools);
+      t.rules("rules-1", [...RULES, { tool: "read_charge", over, limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }]);
+      const check = async () => (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("none")];
+      expect(await check(), over).not.toMatchObject({ code: "rules_ask_unheld" });
+    }
+    // Agreed as asking each time, with no figure: the same Card is still refused (the row above it).
+    const asks = await setUp("refuse", theTools);
+    asks.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }]);
+    asks.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("none")];
+    expect((await asks.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: asks.w.agents.events.get(asks.w.stored.session) ?? [] })).body).toMatchObject({ code: "rules_ask_unheld" });
+  });
+
   // A pay the owner agreed buys within its limits without asking is signed so, its purchase rule the agreed one.
   it("signs a checkout pay that buys within its limits where the owner agreed it", async () => {
     const payTools = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" },

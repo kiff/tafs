@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import bot.tafs.app.kiff.onPlanque
 import bot.tafs.app.kiff.Ask
 import bot.tafs.app.kiff.AskAct
 import bot.tafs.app.kiff.Asks
@@ -57,6 +58,53 @@ class AsksTest {
   private fun asked(url: String, body: String) = Ask(id = "ask_1", status = "open", computerName = "Mac", method = "POST", url = url, body = body,
     bodySha256 = MessageDigestHex.sha256(body.toByteArray()))
   private val controlBatch = """{"connections":[{"name":"kiff_control","control":true},{"name":"kiff_control_2","control":true}]}"""
+
+  private val planque = "https://planque.kiff.dev"
+  private val approve = "$planque/v1/accounts/t_01/grants/g_1/approve"
+  private val hex = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  private val hex2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  private val hex3 = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+
+  /**
+   * A connection's approve, asked by a computer (KIFF's `GrantApproveAskable`): drawn only on planque's host, which the caller
+   * names, only on a grant's approve, and only with a body that is exactly its own JCS bytes, hashes only. As the iPhone's
+   * `testAConnectionsApproveIsPlanquesRouteWithItsJCSHashesOnly`. Fails when the body check is dropped (plant:
+   * `grantApproveAskable` always true).
+   */
+  @Test fun aConnectionsApproveIsPlanquesRouteWithItsJcsHashesOnly() {
+    val plain = """{"digest":"$hex"}"""
+    // A profile is named by its own hash alone: KIFF's words for it are the phone's to read, in its own language, and sign.
+    val profiled = """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2"}}"""
+    assertEquals(AskAct.PlanqueGrant("t_01", "g_1"), Asks.act(asked(approve, plain), kiff, tafs, gateway, planque))
+    assertEquals(AskAct.PlanqueGrant("t_01", "g_1"), Asks.act(asked(approve, profiled), kiff, tafs, gateway, planque))
+    assertTrue(Asks.act(asked(approve, plain), kiff, tafs, gateway, planque)!!.onPlanque)
+    assertFalse(AskAct.CoachTools.onPlanque)
+    val never = mapOf(
+      "keys out of JCS order" to asked(approve, """{"kiff_profile":{"profile_sha256":"$hex2"},"digest":"$hex"}"""),
+      "a space" to asked(approve, """{"digest": "$hex"}"""),
+      "a line after it" to asked(approve, "$plain\n"),
+      "another field" to asked(approve, """{"chrome_sites_sig":"x","digest":"$hex"}"""),
+      "upper-case hex" to asked(approve, """{"digest":"${hex.uppercase()}"}"""),
+      "a short digest" to asked(approve, """{"digest":"${hex.drop(1)}"}"""),
+      "a digest that's a number" to asked(approve, """{"digest":1}"""),
+      "a profile's words hash, which a computer can't know" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words_sha256":"$hex3"}}"""),
+      "a profile's words language" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words_lang":"fr"}}"""),
+      "a profile with a word in it" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"$hex2","words":"x"}}"""),
+      "a profile with no hash" to asked(approve, """{"digest":"$hex","kiff_profile":{}}"""),
+      "an upper-case profile hash" to asked(approve, """{"digest":"$hex","kiff_profile":{"profile_sha256":"${hex2.uppercase()}"}}"""),
+      "a key named twice" to asked(approve, """{"digest":"$hex","digest":"$hex"}"""),
+      "not an object" to asked(approve, "[]"),
+      "no body" to asked(approve, ""),
+      "planque's connect-fresh" to asked("$planque/v1/accounts/t_01/grants/g_1/connect-fresh", plain),
+      "planque's confirm" to asked("$planque/v1/accounts/t_01/grants/g_1/confirm", plain),
+      "planque's grant delete" to asked("$planque/v1/accounts/t_01/grants/g_1", plain),
+      "the approve on KIFF's host" to asked("$kiff/v1/accounts/t_01/grants/g_1/approve", plain),
+      "the approve on tafs cloud's host" to asked("$tafs/v1/accounts/t_01/grants/g_1/approve", plain),
+    )
+    for ((why, ask) in never) assertNull(why, Asks.act(ask, kiff, tafs, gateway, planque))
+    // A caller that names no planque draws none of its routes.
+    assertNull(Asks.act(asked(approve, plain), kiff, tafs, gateway))
+  }
 
   /**
    * Coach's tools step, asked by a computer (the gateway's batch, KIFF's `BatchAskable`): drawn only on the gateway's host, only
