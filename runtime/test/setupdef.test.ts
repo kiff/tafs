@@ -341,7 +341,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("or from the owner, who can tell it in its chat");
     // An Eval's judges: the result's sentence told the owner to pass each refund
     // "for charge ch_… of this customer", an ask for an id.
-    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So it always has a read that lists or searches the items it acts on, not only one that reads an item by its id: an owner's message names the customer or the amount, not the vendor's id.");
+    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So it always has both reads: one that lists or searches the items it acts on (an owner's message names the customer or the amount, not the vendor's id), and one that reads a single item by its id, to check it before acting on it. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
     expect(flat).toContain("Never show how with an example holding an id or its placeholder (a tool's id, an order or ticket number)");
     expect(flat).toContain("A taf needs a way to find its work, not only a way to act, to be called ready");
     // The whole job, from the vendor's catalog, with room to act (kiff/tafs#107).
@@ -406,7 +406,7 @@ describe("Setup's definition on kiff/agents", () => {
     // A money argument's unit is the currency code, cents being its scale: a Card in "cents" with the call in EUR had KIFF
     // refuse every refund (Eval 44871215788, setup EN run 1), and an invalid unit wasn't registered (Eval 44861045509).
     // Any currency, the one the operation uses, so a USD account's refund tool is in USD.
-    expect(flat).toContain('Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…; never "cents": cents are scale 2), and make it required');
+    expect(flat).toContain('Name the argument that moves money, its unit the currency code the operation uses (EUR, USD…, a unit unit_lookup reads from the item too; never "cent" or "cents": cents are scale 2), and make it required');
     // A scale without its unit: planque took it, and KIFF refused the tool only at the owner's approval (the Setup Eval,
     // 18 Dec).
     expect(flat).toContain("and make it required. Never a scale without its unit: KIFF refuses it at the owner's approval. The amount is only an argument the vendor's operation takes for the money it moves");

@@ -1,0 +1,3 @@
+- Coach gives every taf both reads it needs: one that finds the items it acts on, and one that checks a single item by its id before acting.
+- A rules notice says a payment lookup asks you before each use, before you agree.
+- A rule whose only limit was KIFF's own daily count no longer turns into "asks you each time".

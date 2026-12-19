@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import runner_pick  # noqa: E402
-from runner_pick import asks, busy, decide, github_waiting, waiting
+from runner_pick import asks, busy, decide, decide_many, github_waiting, waiting
 
 
 def job(status, *labels):
@@ -100,6 +100,25 @@ class Decide(unittest.TestCase):
     def test_the_pc_pool_has_no_github_queue_rule(self):
         self.assertIsNone(github_waiting([job("queued", "macos-26")], "pc-ci"))
 
+    def test_many_one_free_machine_takes_one(self):
+        # One free machine of three: the first job takes it; the second sees it queued on ours, and GitHub's queue
+        # (now holding nothing) isn't longer, so it goes to GitHub.
+        jobs = [job("in_progress", MAC)] * 2
+        self.assertEqual([w for w, _ in decide_many(jobs, "cloud-mac", 3, 2)], ["own", "github"])
+
+    def test_many_counts_githubs_placed_jobs(self):
+        # GitHub's queue grows with each job placed there, until ours is the shorter again.
+        jobs = [job("in_progress", MAC)] * 3 + [job("queued", MAC)]
+        self.assertEqual([w for w, _ in decide_many(jobs, "cloud-mac", 3, 4)], ["github", "github", "own", "github"])
+
+    def test_many_on_the_pc_counts_its_own(self):
+        # One PC: the first job takes it, the second sees it busy and goes to GitHub.
+        self.assertEqual([w for w, _ in decide_many([], "pc-ci", 1, 2)], ["own", "github"])
+
+    def test_many_of_one_is_decide(self):
+        jobs = [job("in_progress", MAC)] * 3 + [job("queued", MAC)] + [job("queued", "macos-26")] * 4
+        self.assertEqual(decide_many(jobs, "cloud-mac", 3, 1), [decide(jobs, "cloud-mac", 3)])
+
     def test_one_pc(self):
         self.assertEqual(decide([], "pc-ci", 1)[0], "own")
         self.assertEqual(decide([job("queued", "self-hosted", "pc-ci")], "pc-ci", 1)[0], "github")
@@ -138,9 +157,36 @@ class Main(unittest.TestCase):
         self.assertIn("1 of 2", why)  # run 8's job only; run 7 (this run) would make it 2 of 2
         self.assertFalse([p for p in asked if "/runs/7/" in p])
 
+    @mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "kiff/tafs", "GITHUB_RUN_ID": "7"})
+    def test_jobs_n_prints_n_decisions(self):
+        def gh(path):
+            if "/workflows/" in path:
+                return {"workflow_runs": [{"id": 8}] if "in_progress" in path else []}
+            return {"jobs": [job("in_progress", MAC)]}
+        with mock.patch.object(runner_pick, "gh", side_effect=gh):
+            where, why = self.run_main(["x", "cloud-mac", "3", "--jobs", "4", "ios.yml"])
+        # 1 of 3 busy: two jobs take the two free machines, the third goes to GitHub, and the fourth waits on ours,
+        # whose queue (none) is now shorter than GitHub's (one).
+        self.assertEqual(where.split("\n"), ["own", "own", "github", "own"])
+        self.assertEqual(len(why.strip().split("\n")), 4)
+
+    @mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "kiff/tafs", "GITHUB_RUN_ID": "7"})
+    def test_jobs_n_failed_read_keeps_all_ours(self):
+        with mock.patch.object(runner_pick, "gh", side_effect=RuntimeError("rate limited")):
+            where, _ = self.run_main(["x", "cloud-mac", "3", "--jobs", "3", "ios.yml"])
+        self.assertEqual(where.split("\n"), ["own"] * 3)
+
+    def test_jobs_n_bad_count_exits(self):
+        for bad in (["--jobs", "0", "ios.yml"], ["--jobs", "11", "ios.yml"], ["--jobs", "x", "ios.yml"], ["--jobs", "2"],
+                    ["--jobs", "\u00b2", "ios.yml"], ["--jobs", "9" * 5000, "ios.yml"]):
+            with self.assertRaises(SystemExit):
+                runner_pick.main(["x", "cloud-mac", "3", *bad])
+
     def test_bad_usage_exits(self):
-        with self.assertRaises(SystemExit):
-            runner_pick.main(["x", "cloud-mac", "two", "ios.yml"])
+        for slots in ("two", "\u00b2", "9" * 5000):
+            with self.assertRaises(SystemExit) as e:
+                runner_pick.main(["x", "cloud-mac", slots, "ios.yml"])
+            self.assertIn("usage", str(e.exception.code))
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -154,6 +200,31 @@ def block(workflow, job):
 
 
 class Wiring(unittest.TestCase):
+    def test_ios_places_test_and_the_screenshots_together_only_on_a_pull_request(self):
+        b = block("ios.yml", "mac-label")
+        self.assertIn("needs: changes", b)
+        self.assertIn('runner_pick.py cloud-mac "$CLOUD_MAC_HOSTS" --jobs "${#jobs[@]}"', b)
+        self.assertIn("mac.yml", b)
+        self.assertIn('[ "$DRAFT" != true ]', b)
+        j = block("ios.yml", "screenshots")
+        self.assertIn("runs-on: ${{ needs.mac-label.outputs.shots || 'macos-26' }}", j)
+        self.assertIn("needs: [changes, mac-label]", j)
+        self.assertIn("!cancelled() && needs.changes.result == 'success'", j)
+
+    def test_xcuitest_jobs_keep_githubs_runner(self):
+        # ipad and watch run XCUITest, which needs a console session our CI Macs don't have.
+        for job in ("ipad", "watch"):
+            self.assertIn("runs-on: macos-26", block("ios.yml", job), job)
+
+    def test_no_release_or_signing_job_is_routed(self):
+        # A release, TestFlight or signing job keeps a fixed runner: never runner_pick, however full the queue.
+        for workflow in ("mac-testflight.yml", "mac-developer-id.yml"):
+            with open(os.path.join(HERE, "..", ".github", "workflows", workflow), encoding="utf-8") as f:
+                self.assertNotIn("runner_pick", f.read(), workflow)
+        for job in ("testflight", "watch-store-shots", "cloud-mac-label"):
+            self.assertNotIn("runner_pick", block("ios.yml", job), job)
+        self.assertIn("runs-on: macos-26", block("ios.yml", "watch-store-shots"))
+
     def test_ios_overflows_only_a_pull_request(self):
         b = block("ios.yml", "mac-label")
         self.assertIn('[ "$EVENT" = pull_request ]', b)

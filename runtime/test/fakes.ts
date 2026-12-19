@@ -2,6 +2,16 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
+import { gatesUnsaid, readsCountDropped, rulesOf } from "../src/cloud/rules.js";
+import { money } from "../src/cloud/allow.js";
+import { type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
+
+/** A rules notice a test shows as it is, without the gate lines Coach's skill adds (the fake agents' `show`): `ungated({...})`. */
+const UNGATED = new WeakSet<object>();
+export function ungated<T extends object>(component: T): T {
+  UNGATED.add(component);
+  return component;
+}
 import type { DoorStore } from "../src/cloud/doors/model.js";
 import type { Accounts, AgentsAPI, Archived, Claim, Claims, Keys, Names, Removal, Removals, Slots, Taf, Tafs } from "../src/cloud/handler.js";
 
@@ -838,6 +848,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
   };
 
+  /** The tools a test's KIFF asks for on every call, by planque's name (a read it classes money): a rules notice's gate says so. */
+  const gatedAsks = new Set<string>();
   /** What the agent said in a run, as kiff/agents records it: a job run's last answer is its report. */
   const say = (run: Run, text: string, at?: string) => {
     const s = sessions.find((x) => x.id === run.session)!;
@@ -847,8 +859,25 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     events.set(run.session, list);
     s.updated = time;
   };
-  /** A component the agent showed in a run (kiff/agents#91), as kiff/agents records it. */
-  const show = (run: Run, component: object, at?: string) => {
+  /**
+   * A component the agent showed in a run (kiff/agents#91), as kiff/agents records it. A rules notice is shown as Coach's skill
+   * writes it: with each rule's gate line, word for word as tafs cloud words it (rules.ts gatesUnsaid), in its language, for
+   * the tools KIFF asks for every call in `gatedAsks` (a money read's class, which only the test knows) and browse_act. A test
+   * of a notice without its gate pushes the event itself.
+   */
+  const show = (run: Run, given: object, at?: string) => {
+    const c = given as Record<string, unknown>;
+    let component = given;
+    if (c.type === "notice" && Array.isArray(c.rules) && typeof c.text === "string" && !UNGATED.has(given)) {
+      const lang: Lang = typeof c.lang === "string" && (LANGUAGES as readonly string[]).includes(c.lang) ? (c.lang as Lang) : "en";
+      const tools = (c.rules as Array<{ tool?: unknown }>).map((r) => String(r.tool ?? ""));
+      const asks = new Set([...gatedAsks, ...tools.filter((t) => /^browse_act(_[a-z0-9]+)?$/.test(t))]);
+      // The rules as Approve reads them: a read (the fixtures' list_, get_, read_ … tools) whose only figure is KIFF's count goes ahead.
+      const reads = { id: "grt_fake", request: { tools: tools.map((t) => ({ tool: t, name: t, read_only: /^(list|get|read|search|find|lookup)_/.test(t) })) } };
+      const parsed = readsCountDropped(rulesOf(c) ?? [], [reads as never]);
+      const lines = gatesUnsaid(c, wordsIn(lang), (m, u) => money(m, u, lang), undefined, asks, parsed);
+      if (lines.length) component = { ...c, text: `${c.text}\n${lines.join("\n")}` };
+    }
     const s = sessions.find((x) => x.id === run.session)!;
     const list = events.get(run.session) ?? [];
     const time = at ?? now().toISOString();
@@ -862,7 +891,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools };
+  return { gatedAsks, api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */
