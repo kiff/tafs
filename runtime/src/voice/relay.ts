@@ -194,6 +194,18 @@ export class RelayCall {
    * whether no audio came, or audio came and no speech was heard in it.
    */
   private readonly heard = { frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0 };
+  /**
+   * When, in ms from the voice's open, the call first reached each point: Voice Live heard speech start (`ms_to_speech`),
+   * gave the person's first transcript (`ms_to_transcript`, never its words), and ended its first audio, the greeting
+   * (`ms_to_greeting_end`); and when the phone first said its audio route changed (`ms_to_route_change`, from its mic
+   * counts, so within one of them; negative before the open). Times only, so a slow start says where its seconds went (19 Dec:
+   * the owner's call took about 10 s to start listening, and nothing said whether the greeting, a route change or Voice Live
+   * held it). A point never reached is left out.
+   */
+  private readonly firsts: { ms_to_speech?: number; ms_to_transcript?: number; ms_to_greeting_end?: number; ms_to_route_change?: number } = {};
+  private routeChanges = 0;
+  /** When the phone first said its route changed (Date.now()), turned into `ms_to_route_change` at the end. */
+  private routeChangedAt = 0;
   /** The app's own microphone and send counts, from its last `mic` message (micCounts), for the end's log line. */
   private mic: Record<string, number> = {};
   private micAt = 0;
@@ -262,6 +274,10 @@ export class RelayCall {
       const mic = micCounts(f.text);
       if (mic) {
         const now = Date.now();
+        // Read on every count the app sends, before the one-a-second keep, so the first route change is timed to its count.
+        const routes = mic.mic_route_changes ?? 0;
+        if (routes > this.routeChanges && !this.routeChangedAt) this.routeChangedAt = now;
+        this.routeChanges = Math.max(this.routeChanges, routes);
         if (now - this.micAt >= MIC_EVERY_MS) [this.mic, this.micAt] = [mic, now];
         return;
       }
@@ -376,6 +392,10 @@ export class RelayCall {
     fromFar(this.far, ev, (out) => this.voice?.send(out));
     const h = heard(ev);
     if (h?.kind === "speech_started") this.heard.speech++;
+    if (h && this.openedAt) {
+      const key = h.kind === "speech_started" ? "ms_to_speech" : h.kind === "transcript" ? "ms_to_transcript" : h.kind === "audio_done" ? "ms_to_greeting_end" : undefined;
+      if (key && this.firsts[key] === undefined) this.firsts[key] = Date.now() - this.openedAt;
+    }
     if (h && this.engine) this.engine.onHeard(h);
   }
 
@@ -451,7 +471,8 @@ export class RelayCall {
     try {
       this.voice?.close();
     } catch { /* already closed */ }
-    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.mic, ...this.engine?.answers(), ...this.engine?.cutIns(), all_to_taf: this.d.live.allToTaf ? 1 : 0 });
+    if (this.routeChangedAt && this.openedAt) this.firsts.ms_to_route_change = this.routeChangedAt - this.openedAt;
+    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.firsts, ...this.mic, ...this.engine?.answers(), ...this.engine?.cutIns(), all_to_taf: this.d.live.allToTaf ? 1 : 0 });
     await this.link?.end(reason, seconds);
   }
 }
