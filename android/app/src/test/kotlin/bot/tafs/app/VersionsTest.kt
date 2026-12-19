@@ -56,7 +56,9 @@ class VersionsTest {
     """{"id":"dr_1","agent_id":"refunds-1","status":"$status","version":"$version","label":"Refunds",
         "cards":[{"grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":10000,"unit":"EUR","scale":2}]}],
                   "aggregates":[{"quantity":"sum(amount)","limit":100000,"window":"day","unit":"EUR","scale":2}],
-                  "revises":"c1","current":{"grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":5000,"unit":"EUR","scale":2}]}]}}]}"""
+                  "lines":["Refund a payment: up to €100.00 each","€1,000.00 in total a day"],
+                  "revises":"c1","current":{"grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":5000,"unit":"EUR","scale":2}]}],
+                    "lines":["Refund a payment: up to €50.00 each"]}}]}"""
 
   private fun reads(manage: Boolean = true) {
     transport.answer("GET /v1/me", 200, me)
@@ -293,24 +295,32 @@ class VersionsTest {
     assertNotNull("both worded by KIFF", m.versionCard(version, "refunds-1"))
   }
 
-  @Test fun aCardThatOpensNothingNeedsNoLinesOfKiffs() {
-    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(draft()).opensUnworded)
-    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(doorDraft(lines = null)).opensUnworded)
-    // A Card it retires is drawn from its terms too: one that opens a category needs KIFF's lines, like any other.
+  /**
+   * Every Card with terms is drawn in KIFF's lines only: one KIFF sent none for (a new Card, the terms in force it revises, or a
+   * Card it retires) makes the draft unapprovable. A Card with no terms needs none. Fails when the app words a Card again
+   * (plant: `opensUnworded` back to openings and scopes only).
+   */
+  @Test fun everyCardWithTermsNeedsKiffsLines() {
+    fun unworded(json: String) = KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(json).opensUnworded
+    assertFalse(unworded(draft()))
+    assertTrue(unworded(doorDraft(lines = null)))
+    // A plain Card, no opening and no scope: KIFF's lines all the same.
+    val plain = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"create_refund"}]LINES}]}"""
+    assertTrue(unworded(plain.replace("LINES", "")))
+    assertFalse(unworded(plain.replace("LINES", ""","lines":["Refund a payment"]""")))
+    // A total alone is terms too.
+    assertTrue(unworded("""{"id":"dr_1","status":"draft","version":"v3","cards":[{"aggregates":[{"quantity":"count","limit":20,"window":"day"}]}]}"""))
+    // The terms in force a revision shows, and a Card it retires, need KIFF's lines like any other.
+    val revised = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"create_refund"}],"lines":["Refund a payment"],"revises":"c1","current":{"grants":[{"action":"create_refund"}]LINES}}]}"""
+    assertTrue(unworded(revised.replace("LINES", "")))
+    assertFalse(unworded(revised.replace("LINES", ""","lines":["Refund a payment"]""")))
     val retires = """{"id":"dr_1","status":"draft","version":"v3","cards":[],"retires":[{"id":"c9","current":{"grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]LINES}}]}"""
-    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", "")).opensUnworded)
-    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", ""","lines":["Send an email","May do what can't be undone"]""")).opensUnworded)
-    // A grant with a purchase rule and no opening: only KIFF's lines word the rule, so without them it's refused too.
-    val buys = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"browse_pay","purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}]LINES}]}"""
-    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("LINES", "")).opensUnworded)
-    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("LINES", ""","lines":["Buys: asks you each time · up to €5 a purchase"]""")).opensUnworded)
-    assertFalse("a null rule is none", KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("{\"mode\":\"ask_each_time\",\"currency\":\"EUR\",\"per_purchase\":500}", "null").replace("LINES", "")).opensUnworded)
-    // A Card scoped to named values says whom only in KIFF's lines: without them, the app's own would read as acting on anything.
-    val scoped = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"read_rows","resources":{"parameter":"spreadsheet_id","values":["1AbC"]}}]LINES}]}"""
-    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(scoped.replace("LINES", "")).opensUnworded)
-    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(scoped.replace("LINES", ""","lines":["Read rows · only when spreadsheet_id is 1AbC"]""")).opensUnworded)
-    // Signed already: read as it is, since nothing more is signed on it.
-    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(doorDraft(lines = null).replace("\"status\":\"draft\"", "\"status\":\"confirmed\"")).let { !it.signed && it.opensUnworded })
+    assertTrue(unworded(retires.replace("LINES", "")))
+    assertFalse(unworded(retires.replace("LINES", ""","lines":["Send an email","May do what can't be undone"]""")))
+    // Blank lines are no words.
+    assertTrue(unworded(plain.replace("LINES", ""","lines":["  ",""]""")))
+    // A Card with no terms at all needs none.
+    assertFalse(unworded("""{"id":"dr_1","status":"draft","version":"v3","cards":[{"revises":"c1","unchanged":true}]}"""))
   }
 
   /**
@@ -815,83 +825,16 @@ class VersionsTest {
 
   // MARK: What KIFF and tafs cloud send, and the words
 
-  @Test fun aDraftsCardsReadInTheOwnersWordsNowAndAfter() {
+  /** A draft's Cards read in KIFF's own lines, now and after: the app words none of them itself. */
+  @Test fun aDraftsCardsReadInKiffsWordsNowAndAfter() {
     val d = KiffClient.json.decodeFromString<AgentDraft>(draft())
     val card = d.cards!!.single()
-    assertEquals(listOf("Refund a payment: up to ${Money.of(10000, "EUR", 2).formatted} each", "${Money.of(100000, "EUR", 2).formatted} in total a day"), d.cardLines.single())
-    assertEquals(listOf("Refund a payment: up to ${Money.of(5000, "EUR", 2).formatted} each"), card.current!!.lines)
+    assertEquals(listOf("Refund a payment: up to €100.00 each", "€1,000.00 in total a day"), d.cardLines.single())
+    assertEquals(listOf("Refund a payment: up to €50.00 each"), card.current!!.lines)
     assertFalse(card.isUnchanged)
     assertEquals("c1", card.revises)
     assertFalse(d.confirmed)
     assertTrue(KiffClient.json.decodeFromString<AgentDraft>(draft("confirmed")).confirmed)
-  }
-
-  @Test fun aCountIsCallsAndABareNumberStaysBare() {
-    val card = KiffClient.json.decodeFromString<DraftCard>(
-      """{"grants":[{"action":"list_charges","per_action_max":[{"quantity":"count","max":5}]}],"aggregates":[{"quantity":"count","limit":1,"window":"day"},{"quantity":"count","limit":20,"window":"week"}]}""",
-    )
-    assertEquals(listOf("list charges: up to 5 each", "1 call a day", "20 calls a week"), card.lines)
-  }
-
-  private fun asking(onExceed: String?, count: Long, window: String = "day") = KiffClient.json.decodeFromString<DraftCard>(
-    """{"grants":[{"action":"create_refund","title":"Refund a payment","per_action_max":[{"quantity":"sum(amount)","max":4000,"unit":"USD","scale":2}]}],
-        "aggregates":[{"quantity":"sum(amount)","limit":30000,"window":"$window","unit":"USD","scale":2},{"quantity":"count","limit":$count,"window":"$window"}]
-        ${onExceed?.let { ""","on_exceed":"$it"""" } ?: ""}}""",
-  )
-
-  @Test fun aCardThatAsksPastItsLimitsSaysSoOnEveryLine() {
-    val each = Money.of(4000, "USD", 2).formatted
-    val total = Money.of(30000, "USD", 2).formatted
-    for ((window, words) in listOf("day" to "a day", "week" to "a week", "month" to "a month")) {
-      assertEquals(
-        listOf("Refund a payment: up to $each each; more asks you first", "$total in total $words, then it asks you", "Each call asks you first"),
-        asking("owner", 0, window).lines,
-      )
-      assertEquals("1 call $words, then it asks you", asking("owner", 1, window).lines.last())
-      assertEquals("20 calls $words, then it asks you", asking("owner", 20, window).lines.last())
-    }
-  }
-
-  @Test fun aCardThatRefusesPastItsLimitsOrDoesntSayReadsAsBefore() {
-    val each = Money.of(4000, "USD", 2).formatted
-    val total = Money.of(30000, "USD", 2).formatted
-    for (onExceed in listOf("refuse", null, "something_new")) {
-      assertEquals(listOf("Refund a payment: up to $each each", "$total in total a day", "0 calls a day"), asking(onExceed, 0).lines)
-      assertEquals("1 call a day", asking(onExceed, 1).lines.last())
-      assertEquals("20 calls a day", asking(onExceed, 20).lines.last())
-    }
-  }
-
-  @Test fun twoGrantsThatReadAlikeNeverShowTheirToolIds() {
-    // The same tool through two of planque's grants: its ids differ only by planque's own suffix ("…_aaa1", "…_aaa1_bbb2"). The
-    // owner reads the tool's name, once where the terms are the same, and by its terms where they differ; never an id.
-    val same = KiffClient.json.decodeFromString<DraftCard>(
-      """{"grants":[{"action":"list_client_invoices_aaa1","title":"List client invoices"},{"action":"list_client_invoices_aaa1_bbb2","title":"List client invoices"}]}""",
-    )
-    assertEquals(listOf("List client invoices"), same.lines)
-    val differ = KiffClient.json.decodeFromString<DraftCard>(
-      """{"grants":[{"action":"list_client_invoices_aaa1","title":"List client invoices","per_action_max":[{"quantity":"count","max":5}]},
-          {"action":"list_client_invoices_aaa1_bbb2","title":"List client invoices"}]}""",
-    )
-    assertEquals(listOf("List client invoices: up to 5 each", "List client invoices"), differ.lines)
-    // Across two Cards read together, too.
-    val draft = KiffClient.json.decodeFromString<AgentDraft>(
-      """{"id":"d1","version":"1","cards":[{"grants":[{"action":"list_client_invoices_aaa1","title":"List client invoices"}]},
-          {"grants":[{"action":"list_client_invoices_aaa1_bbb2","title":"List client invoices"}]}]}""",
-    )
-    assertEquals(listOf(listOf("List client invoices"), listOf("List client invoices")), draft.cardLines)
-    assertTrue((same.lines + differ.lines + draft.cardLines.flatten()).none { "aaa1" in it || "bbb2" in it })
-  }
-
-  @Test fun twoToolsUnderOneNameAreStillToldApartByTheirWords() {
-    // Under one name, two tools whose words after it are real words, not planque's four-character suffixes, read apart.
-    val card = KiffClient.json.decodeFromString<DraftCard>(
-      """{"grants":[{"action":"send_email","title":"Send"},{"action":"send_sms","title":"Send"}]}""",
-    )
-    assertEquals(listOf("Send · send email", "Send · send sms"), card.lines)
-    assertFalse(DraftCard.onlyPlanqueSuffix("Send", "send email"))
-    assertTrue(DraftCard.onlyPlanqueSuffix("List client invoices", "list client invoices aaa1 bbb2"))
-    assertFalse(DraftCard.onlyPlanqueSuffix("List client invoices", "list client invoices"))
   }
 
   @Test fun kiffsOwnLinesAreShownAsTheyCome() {
@@ -900,16 +843,6 @@ class VersionsTest {
           "current":{"aggregates":[{"quantity":"count","limit":20,"window":"day"}],"lines":["20 calls a day"]}}""",
     )
     assertEquals(listOf("Each call asks you first, in KIFF's words"), card.lines)
-    assertEquals(listOf("Each call asks you first, in KIFF's words"), card.lines(setOf("anything")))
-    assertEquals(listOf("20 calls a day"), card.current!!.lines)
-  }
-
-  @Test fun aRevisionReadsEachSidesOwnPolicyNowAndAfter() {
-    val card = KiffClient.json.decodeFromString<DraftCard>(
-      """{"revises":"c1","on_exceed":"owner","aggregates":[{"quantity":"count","limit":0,"window":"day"}],
-          "current":{"on_exceed":"refuse","aggregates":[{"quantity":"count","limit":20,"window":"day"}]}}""",
-    )
-    assertEquals(listOf("Each call asks you first"), card.lines)
     assertEquals(listOf("20 calls a day"), card.current!!.lines)
   }
 
@@ -947,24 +880,6 @@ class VersionsTest {
       listOf(bot.tafs.app.views.DraftCardShown.New(listOf("Refund a payment", "20 calls a day", "Send an email", "20 calls a day"))),
       bot.tafs.app.views.draftCardsShown(d),
     )
-    // Built from the grants too (no KIFF lines): the total follows each tool.
-    val built = KiffClient.json.decodeFromString<AgentDraft>(
-      """{"id":"d","status":"draft","version":"v1","cards":[
-          {"grants":[{"action":"refund","title":"Refund a payment"}],"aggregates":[{"quantity":"count","limit":20,"window":"day"}]},
-          {"grants":[{"action":"send_email","title":"Send an email"}],"aggregates":[{"quantity":"count","limit":20,"window":"day"}]}]}""",
-    )
-    val lines = (bot.tafs.app.views.draftCardsShown(built).single() as bot.tafs.app.views.DraftCardShown.New).lines
-    assertEquals("each tool and its own total: $lines", 4, lines.size)
-    assertEquals("the same total, once for each Card", lines[1], lines[3])
-  }
-
-  @Test fun twoGrantsThatReadAlikeEachAddTheirActionInWords() {
-    val d = KiffClient.json.decodeFromString<AgentDraft>(
-      """{"id":"d","status":"draft","version":"v1","cards":[
-          {"grants":[{"action":"create_refund","title":"Write Stripe API data"}]},
-          {"grants":[{"action":"update_customer","title":"Write Stripe API data"}]}]}""",
-    )
-    assertEquals(listOf(listOf("Write Stripe API data · create refund"), listOf("Write Stripe API data · update customer")), d.cardLines)
   }
 
   @Test fun aCardKiffKeepsAsItIsReadsAsUnchangedOnlyWhereKiffSaysSo() {
@@ -977,7 +892,9 @@ class VersionsTest {
   @Test fun aDraftsUnknownFieldsAreIgnoredAndAnUnreadCardIsNull() {
     val d = KiffClient.json.decodeFromString<AgentDraft>("""{"id":"d","status":"draft","version":"v1","brand_new":1,"retires":[{"id":"c9","current":{"grants":[{"action":"create_refund"}]}}]}""")
     assertNull(d.cards)
-    assertEquals("create refund", d.retires!!.single().current!!.lines.single())
+    // The retired Card's terms come with no line of KIFF's: none is made up here, and the draft can't be approved.
+    assertTrue(d.retires!!.single().current!!.lines.isEmpty())
+    assertTrue(d.opensUnworded)
   }
 
   @Test fun theBylineSaysWhoMadeItInTafsCloudsWordsAndWhetherItBringsACard() {

@@ -28,10 +28,10 @@ class ToolKindsTest {
 
   @Test fun rowsComeFromKiffsClassesInTheCardsOrder() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"stripe_list_charges","title":"Look up payments","tool_class":"read","kind_known":true},""" +
-        """{"action":"gmail_add_label","title":"Add a label","tool_class":"delete","kind_floor":"irreversible"},""" +
-        """{"action":"stripe_api_details","tool_class":"irreversible","kind_floor":"read"},""" +
-        """{"action":"stripe_create_refund","title":"Refund a payment","tool_class":"money"},""" +
+      """{"action":"stripe_list_charges","title":"Look up payments","tool_class":"read","kind_known":true,"kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"gmail_add_label","title":"Add a label","tool_class":"delete","kind_floor":"irreversible","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"stripe_api_details","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"stripe_create_refund","title":"Refund a payment","tool_class":"money","kind_choices":["money"]},""" +
         """{"action":"no_class_here","title":"Not drawn"}""",
     ))
     assertEquals(listOf("stripe_list_charges", "gmail_add_label", "stripe_api_details", "stripe_create_refund"), rows.map { it.action })
@@ -45,7 +45,7 @@ class ToolKindsTest {
 
   @Test fun aGrantsOwnKindWinsAndTheGroupsGoReadsFirstMoneyLast() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"refund","tool_class":"money"},{"action":"label","tool_class":"delete","kind":"write","kind_floor":"write"},{"action":"read","tool_class":"read"}""",
+      """{"action":"refund","tool_class":"money","kind_choices":["money"]},{"action":"label","tool_class":"delete","kind":"write","kind_floor":"write","kind_choices":["write","irreversible","delete"]},{"action":"read","tool_class":"read","kind_choices":["read","irreversible","delete"]}""",
     ))
     assertEquals(ToolKind.write, rows.single { it.action == "label" }.kind)
     assertEquals(listOf(ToolKind.read, ToolKind.write, ToolKind.money), ToolKinds.groups(rows).map { it.first })
@@ -57,9 +57,9 @@ class ToolKindsTest {
    */
   @Test fun aGatedRowSaysWhatKiffServesForItsCallsNeverAsksFromItsKindAlone() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"create_refund","title":"Stripe refund","tool_class":"money","gate":"asks"},""" +
-        """{"action":"list_payments","title":"Look up payments","tool_class":"money","gate":"closed"},""" +
-        """{"action":"get_payment","title":"Read one payment","tool_class":"money","gate":"closed"}""",
+      """{"action":"create_refund","title":"Stripe refund","tool_class":"money","gate":"asks","kind_choices":["money"]},""" +
+        """{"action":"list_payments","title":"Look up payments","tool_class":"money","gate":"closed","kind_choices":["money"]},""" +
+        """{"action":"get_payment","title":"Read one payment","tool_class":"money","gate":"closed","kind_choices":["money"]}""",
     ))
     val groups = ToolKinds.groups(rows)
     assertEquals(listOf(listOf("create_refund"), listOf("list_payments", "get_payment")), groups.map { g -> g.second.map { it.action } })
@@ -74,11 +74,11 @@ class ToolKindsTest {
    */
   @Test fun afterAPickEachRowsGateIsThePickedReadsNeverTheUnpickedOnes() {
     val drafted = ToolKinds.rows(cards(
-      """{"action":"api_details","title":"API details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"closed"},""" +
-        """{"action":"list_payments","title":"Look up payments","tool_class":"read","gate":"none"}""",
+      """{"action":"api_details","title":"API details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"closed","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"list_payments","title":"Look up payments","tool_class":"read","gate":"none","kind_choices":["read","irreversible","delete"]}""",
     ))
     val picked = cards(
-      """{"action":"api_details","title":"API details","tool_class":"irreversible","kind":"read","kind_floor":"read","kind_unknown":true,"gate":"unknown"}""",
+      """{"action":"api_details","title":"API details","tool_class":"irreversible","kind":"read","kind_floor":"read","kind_unknown":true,"gate":"unknown","kind_choices":["read","irreversible","delete"]}""",
     )
     val rows = ToolKinds.withGatesOf(drafted, picked)
     val details = rows.first { it.action == "api_details" }
@@ -102,10 +102,10 @@ class ToolKindsTest {
    */
   @Test fun afterAPickEveryGateFieldIsThePickedReadsEachApart() {
     val drafted = ToolKinds.rows(cards(
-      """{"action":"t","title":"Share","tool_class":"irreversible","gate":"asks","gate_when":"under 10","gate_limit":"guard"}""",
+      """{"action":"t","title":"Share","tool_class":"irreversible","gate":"asks","gate_when":"under 10","gate_limit":"guard","kind_choices":["irreversible","delete"]}""",
     ))
     val picked = cards(
-      """{"action":"t","title":"Share","tool_class":"irreversible","gate":"closed","gate_why":"access","gate_else":"limits","gate_when":"under 50"}""",
+      """{"action":"t","title":"Share","tool_class":"irreversible","gate":"closed","gate_why":"access","gate_else":"limits","gate_when":"under 50","kind_choices":["irreversible","delete"]}""",
     )
     val before = drafted.single()
     assertEquals("under 10", before.gateWhen)
@@ -124,7 +124,7 @@ class ToolKindsTest {
    * to the drafted Cards. Fails when the current-picks check is dropped from KindPicking.picked.
    */
   @Test fun aReadForPicksSinceChangedIsNoneAndTheSheetDrawsTheDraft() {
-    val draft = bot.tafs.app.kiff.AgentDraft(id = "d1", version = "v1", cards = cards("""{"action":"t","tool_class":"irreversible","gate":"closed"}"""))
+    val draft = bot.tafs.app.kiff.AgentDraft(id = "d1", version = "v1", cards = cards("""{"action":"t","tool_class":"irreversible","gate":"closed","kind_choices":["irreversible","delete"]}"""))
     val key = ToolKinds.pickKey(draft)
     val readFor = mapOf("t" to ToolKind.read)
     val previews = mapOf(key to (readFor to draft))
@@ -139,14 +139,14 @@ class ToolKindsTest {
 
   /** A gate this app doesn't know, or of another shape, reads "not known" as a missing one does: never a softer line. */
   @Test fun aGateOfAnotherShapeOrValueReadsNotKnown() {
-    fun row(gate: String) = ToolKinds.rows(cards("""{"action":"m","tool_class":"money"$gate}""")).single()
+    fun row(gate: String) = ToolKinds.rows(cards("""{"action":"m","tool_class":"money"$gate,"kind_choices":["money"]}""")).single()
     for (g in listOf("", ",\"gate\":\"later\"", ",\"gate\":7", ",\"gate\":\"\"")) {
       assertEquals(g, ToolKindRow.Gate.missing, row(g).gate)
       assertEquals(g, Words.MayDo.Kind.unknown, ToolKinds.rule(row(g)))
       assertTrue(g, row(g).gateNotKnown)
     }
     assertEquals("without gate_why, gate_else draws nothing", emptyList<String>(),
-      ToolKinds.accessLines(ToolKinds.rows(cards("""{"action":"s","tool_class":"irreversible","gate":"asks","gate_else":"limits"}""")).single()))
+      ToolKinds.accessLines(ToolKinds.rows(cards("""{"action":"s","tool_class":"irreversible","gate":"asks","gate_else":"limits","kind_choices":["irreversible","delete"]}""")).single()))
   }
 
   /**
@@ -155,8 +155,8 @@ class ToolKindsTest {
    */
   @Test fun noneOnAStricterKindReadsNotKnownOnTheRowToo() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"below","tool_class":"irreversible","kind_floor":"irreversible","kind":"write","gate":"none"},""" +
-        """{"action":"r","tool_class":"read","gate":"none"},{"action":"w","tool_class":"write","gate":"none"}""",
+      """{"action":"below","tool_class":"irreversible","kind_floor":"irreversible","kind":"write","gate":"none","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"r","tool_class":"read","gate":"none","kind_choices":["read","irreversible","delete"]},{"action":"w","tool_class":"write","gate":"none","kind_choices":["write","irreversible","delete"]}""",
     ))
     val below = rows.single { it.action == "below" }
     assertEquals(ToolKind.irreversible, below.kind)
@@ -241,7 +241,7 @@ class ToolKindsTest {
 
   @Test fun eachActionOnceAndOddShapesAreNone() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"a","tool_class":"write"},{"action":"a","tool_class":"delete"},""" +
+      """{"action":"a","tool_class":"write","kind_choices":["write","irreversible","delete"]},{"action":"a","tool_class":"delete","kind_choices":["delete"]},""" +
         """{"action":"b","tool_class":7},{"action":"c","tool_class":"write","kind_floor":{"x":1},"kind_known":"true"},{"action":"d","tool_class":"spend"}""",
     ))
     assertEquals(listOf("a", "c"), rows.map { it.action })
@@ -250,18 +250,18 @@ class ToolKindsTest {
     assertFalse("kind_known only as a JSON true", rows[1].sureness == ToolKindRow.Sureness.known)
   }
 
-  @Test fun theChoicesRunFromTheFloorUpNeverIntoMoney() {
-    assertEquals(listOf(ToolKind.irreversible, ToolKind.delete), ToolKinds.choices(ToolKind.irreversible, ToolKind.delete))
-    assertEquals(listOf(ToolKind.money), ToolKinds.choices(ToolKind.read, ToolKind.money))
-    assertTrue(ToolKinds.choices(ToolKind.read, ToolKind.irreversible).none { it == ToolKind.money })
-    assertTrue("no write on a read floor (KIFF refuses it)", ToolKinds.choices(ToolKind.read, ToolKind.irreversible).none { it == ToolKind.write })
-    assertEquals("a tool that is a read stays a read", listOf(ToolKind.read, ToolKind.write, ToolKind.irreversible, ToolKind.delete), ToolKinds.choices(ToolKind.read, ToolKind.read))
+  /** The kinds a row offers are KIFF's `kind_choices`, in its order: none worked out here from the floor and the class. */
+  @Test fun theChoicesAreKiffsListAsServed() {
+    assertEquals(listOf(ToolKind.read, ToolKind.irreversible, ToolKind.delete), ToolKinds.choices(listOf("read", "irreversible", "delete")))
+    assertEquals(listOf(ToolKind.money), ToolKinds.choices(listOf("money")))
+    assertEquals("none served: no change offered", emptyList<ToolKind>(), ToolKinds.choices(null))
+    assertEquals("a kind this app doesn't know: none offered", emptyList<ToolKind>(), ToolKinds.choices(listOf("write", "sideways")))
   }
 
   @Test fun aPickIsOnlyAKindTheRowOffersAndTheDraftedKindTakesItBack() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"details","tool_class":"irreversible","kind_floor":"read"},{"action":"label","tool_class":"delete","kind_floor":"irreversible"},""" +
-        """{"action":"refund","tool_class":"money"},{"action":"known","tool_class":"write","kind_known":true}""",
+      """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]},{"action":"label","tool_class":"delete","kind_floor":"irreversible","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"refund","tool_class":"money","kind_choices":["money"]},{"action":"known","tool_class":"write","kind_known":true,"kind_choices":["write","irreversible","delete"]}""",
     ))
     var picks = ToolKinds.pick(rows, emptyMap(), "details", ToolKind.read)!!
     assertEquals(mapOf("details" to ToolKind.read), picks)
@@ -291,10 +291,10 @@ class ToolKindsTest {
 
   @Test fun notKnownIsKiffsWordAndSaysReadOnlyOnlyOnAReadFloor() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},""" +
-        """{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind_unknown":"true"},""" +
-        """{"action":"floorOnly","tool_class":"irreversible","kind_floor":"read"},""" +
-        """{"action":"noFloor","tool_class":"irreversible","kind_unknown":true}""",
+      """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind_unknown":"true","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"floorOnly","tool_class":"irreversible","kind_floor":"read","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"noFloor","tool_class":"irreversible","kind_unknown":true,"kind_choices":["irreversible","delete"]}""",
     ))
     // "not known" wherever KIFF says it doesn't know the tool, never worked out from the floor.
     assertEquals(listOf("details", "noFloor"), rows.filter { it.notKnown }.map { it.action })
@@ -306,8 +306,8 @@ class ToolKindsTest {
     assertTrue(section.contains("drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app, offersReads = changeable)"))
     // KIFF serves asks for an unknown tool it asks about: the read floor says "{app} marks it as read-only", else it just asks.
     val asks = ToolKinds.rows(cards(
-      """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"},""" +
-        """{"action":"noFloor","tool_class":"irreversible","kind_unknown":true,"gate":"asks"}""",
+      """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"noFloor","tool_class":"irreversible","kind_unknown":true,"gate":"asks","kind_choices":["irreversible","delete"]}""",
     ))
     assertEquals(Words.MayDo.Kind.unknownWhy("Stripe"), ToolKinds.unknownWhy(asks[0], "Stripe"))
     assertEquals(Words.MayDo.Kind.unknownWhyWrite, ToolKinds.unknownWhy(asks[1], "Stripe"))
@@ -319,10 +319,10 @@ class ToolKindsTest {
    */
   @Test fun itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"},""" +
+      """{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]},""" +
         """{"action":"signed","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","kind_unknown":true,""" +
-        """"gate":"asks","gate_why":"access","gate_else":"limits"},""" +
-        """{"action":"handsOut","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","kind_unknown":true,"gate":"unknown"}""",
+        """"gate":"asks","gate_why":"access","gate_else":"limits","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"handsOut","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","kind_unknown":true,"gate":"unknown","kind_choices":["read","irreversible","delete"]}""",
     ))
     val (drafted, signed, handsOut) = rows
     assertTrue(drafted.mayBeSaidToRead)
@@ -347,11 +347,11 @@ class ToolKindsTest {
    */
   @Test fun anAccessGateKiffCantSayYetAndAGateWhyNotReadHereNeverReadSofter() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"unknownElse","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits"},""" +
-        """{"action":"unknownEvery","tool_class":"irreversible","gate":"unknown","gate_why":"access"},""" +
-        """{"action":"otherValue","tool_class":"irreversible","gate":"wobbly","gate_why":"access","gate_else":"limits"},""" +
-        """{"action":"someCalls","tool_class":"irreversible","gate":"asks","gate_why":"amount"},""" +
-        """{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"amount","gate_from":"person_read"}""",
+      """{"action":"unknownElse","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"unknownEvery","tool_class":"irreversible","gate":"unknown","gate_why":"access","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"otherValue","tool_class":"irreversible","gate":"wobbly","gate_why":"access","gate_else":"limits","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"someCalls","tool_class":"irreversible","gate":"asks","gate_why":"amount","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"amount","gate_from":"person_read","kind_choices":["read","irreversible","delete"]}""",
     ))
     val (unknownElse, unknownEvery, otherValue, someCalls, marked) = rows
     assertEquals(Words.MayDo.Kind.unknown, ToolKinds.rule(unknownElse))
@@ -372,12 +372,12 @@ class ToolKindsTest {
   @Test fun kiffsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall() {
     val rows = ToolKinds.rows(cards(
       """{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","kind_unknown":true,""" +
-        """"gate":"limits","gate_from":"person_read"},""" +
-        """{"action":"asks","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"asks","gate_from":"person_read"},""" +
-        """{"action":"access","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"access","gate_from":"person_read"},""" +
-        """{"action":"other","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":"person_reads"},""" +
-        """{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":true},""" +
-        """{"action":"unmarked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"limits"}""",
+        """"gate":"limits","gate_from":"person_read","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"asks","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"asks","gate_from":"person_read","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"access","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"access","gate_from":"person_read","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"other","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":"person_reads","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":true,"kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"unmarked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"limits","kind_choices":["read","irreversible","delete"]}""",
     ))
     assertEquals(listOf("marked"), rows.filter { it.saidReads }.map { it.action })
     val marked = rows.first()
@@ -400,9 +400,9 @@ class ToolKindsTest {
 
   @Test fun aSignedKindBelowKiffsFloorIsDrawnAtTheClass() {
     val rows = ToolKinds.rows(cards(
-      """{"action":"below","tool_class":"irreversible","kind_floor":"irreversible","kind":"write"},""" +
-        """{"action":"readFloor","tool_class":"irreversible","kind_floor":"read","kind":"read"},""" +
-        """{"action":"stricter","tool_class":"write","kind_floor":"write","kind":"delete"}""",
+      """{"action":"below","tool_class":"irreversible","kind_floor":"irreversible","kind":"write","kind_choices":["irreversible","delete"]},""" +
+        """{"action":"readFloor","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_choices":["read","irreversible","delete"]},""" +
+        """{"action":"stricter","tool_class":"write","kind_floor":"write","kind":"delete","kind_choices":["write","irreversible","delete"]}""",
     ))
     // KIFF refuses a kind below its floor, so it's never shown as what the taf may do.
     assertEquals(ToolKind.irreversible, rows.single { it.action == "below" }.kind)

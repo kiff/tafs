@@ -48,14 +48,13 @@ class WatchActivity : ComponentActivity() {
     // A screen lock set and the watch unlocked now: the confirmation for an ask, a Refuse and a Halt (docs/watch-wear.md).
     WatchModel(
       DataLayerPhone(this), unlocked = { keyguard.isDeviceSecure && !keyguard.isDeviceLocked }, secure = { keyguard.isDeviceSecure }, tile = TileCount(EncryptedTileStore.of(this)),
-      // Only v2 keeps a message for later, an Inbox, and signs out on the watch alone.
-      drafts = if (WATCH_V2) PreferencesDraftStore(this) else null,
-      inboxStore = if (WATCH_V2) KeptInboxStore.of(this) else null,
-      signIn = if (WATCH_V2) PreferencesWatchSignIn(this) else null,
-      cache = if (WATCH_V2) WatchCache(KeystoreCacheStore(this), System::currentTimeMillis) else null,
-      // Coach's conversation, kept across opens (docs/watch-wear.md, "What the watch keeps").
-      // Behind its switch until the owner's yes and the Privacy page's line ([KEEP_THREADS]).
-      thread = if (WATCH_V2 && KEEP_THREADS) KeptThreadStore.of(this) else null,
+      // A message kept for later, an Inbox, and Sign out on the watch alone.
+      drafts = PreferencesDraftStore(this),
+      inboxStore = KeptInboxStore.of(this),
+      signIn = PreferencesWatchSignIn(this),
+      cache = WatchCache(KeystoreCacheStore(this), System::currentTimeMillis),
+      // Coach's conversation, kept across opens, as the Privacy page's watch line says (docs/watch-wear.md, "What the watch keeps").
+      thread = KeptThreadStore.of(this),
       // The phone's account mark: what's kept is drawn only once a reply this open says it's the same sign-in (AccountMark).
       marks = PreferencesMarkStore(this),
       // An account wiped: its answers' notifications and any recording go with it, and the pins, the last calls and the Talk
@@ -70,7 +69,7 @@ class WatchActivity : ComponentActivity() {
     )
   }
 
-  private val listener by lazy { Listener(this, model, lifecycleScope, keepAudio = WATCH_V2 && BuildConfig.KEEP_AUDIO, phoneFallback = WATCH_V2) }
+  private val listener by lazy { Listener(this, model, lifecycleScope, keepAudio = BuildConfig.KEEP_AUDIO, phoneFallback = true) }
   private val playback by lazy { FilePlayback() }
   private var speaker: Speaker? = null
 
@@ -206,10 +205,10 @@ class WatchActivity : ComponentActivity() {
           else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
           onDispose { window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
         }
-        // v2: past 30 s, listening stops by itself and the words go to the review.
+        // Past 30 s, listening stops by itself and the words go to the review.
         val listeningSince = (voice as? WatchModel.Voice.Listening)?.since
         androidx.compose.runtime.LaunchedEffect(listeningSince) {
-          if (WATCH_V2 && listeningSince != null) {
+          if (listeningSince != null) {
             kotlinx.coroutines.delay(LISTEN_LIMIT_MS)
             model.reachedLimit(listeningSince)
             listener.stop()
@@ -244,15 +243,15 @@ class WatchActivity : ComponentActivity() {
           askHaltAll = model::askHaltAll,
           confirmHaltAll = { lifecycleScope.launch { model.confirmHaltAll() } },
           cancelHaltAll = model::cancelHaltAll,
-          // v2 opens the microphone's screen first, and listens on Start.
-          listen = { if (WATCH_V2) talk() else listen() },
+          // The microphone's screen first, and listening on Start.
+          listen = { talk() },
           closeVoice = { listener.cancel(); model.closeVoice() },
           retry = { lifecycleScope.launch { model.retry() } },
           open = model::open,
           // The whole answer once it's read (Read more), never only its first line.
           hear = { ask -> speaker().say(model.heard(ask)) },
           readWhole = { id -> lifecycleScope.launch { model.readWhole(id) } },
-          reply = { ask -> if (WATCH_V2) talk(ask.id) else listen(ask.id) },
+          reply = { ask -> talk(ask.id) },
           closeResult = model::closeResult,
           dismiss = model::dismissOutcome,
           start = { replyTo -> listen(replyTo) },
@@ -271,9 +270,9 @@ class WatchActivity : ComponentActivity() {
           followAnswer = { id -> model.followAnswer(id) },
           keepTrying = { model.keepTrying() },
           rereadTaf = { model.rereadTaf() },
-          keep = if (WATCH_V2) model::keepForLater else null,
+          keep = model::keepForLater,
           deleteKept = model::deleteKept,
-          playback = if (WATCH_V2) playback else null,
+          playback = playback,
           openItem = { item ->
             if (item.kind == InboxItem.Kind.ASK) model.open(model.askOf(item)) else model.markRead(item.id)
             lifecycleScope.launch { model.sendMarks() }
@@ -322,13 +321,12 @@ class WatchActivity : ComponentActivity() {
         if (call != null) {
           // Talk from the wrist: the call over every page until it's ended and closed.
           TalkScreen(call, name = taf?.takeIf { it.tafId == call.tafId }?.name.orEmpty(), act = actions)
-        } else if (WATCH_V2) {
+        } else {
           WatchPages(shown, outcome, confirmingHaltAll, voice, result, working, ready, actions, kept = kept, timing = timing,
             // The Inbox kept on the watch, or, when it can't be (locked, no screen lock), what the phone answered now.
             probe = if (BuildConfig.TIMING) probe else null, linkTrace = if (BuildConfig.TIMING) linkTrace?.line else null, inbox = inbox.takeIf { inboxKept }, taf = taf, haltPick = haltPick,
             signedOutHere = signedOutHere, signInAsk = signInAsk, calendar = calendar, account = account, thread = thread, answered = answered, linking = linking, tafChatOff = tafChatOff, wholes = wholes)
         }
-        else WatchScreen(shown, outcome, confirmingHaltAll, voice, result, working, ready, actions, timing = timing, whole = result?.let { wholes[it.id] })
         // Open on phone, said on the watch (row 28): the platform's own confirmation, in tafs's words, then back where it was.
         val openedNow by opened.collectAsState()
         OpenedOnPhone(openedNow) { opened.value = null }
@@ -357,7 +355,7 @@ class WatchActivity : ComponentActivity() {
     }
     if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true) {
       intent.removeExtra(EXTRA_LISTEN)
-      if (WATCH_V2) talk() else listen()
+      talk()
     }
   }
 
@@ -433,7 +431,7 @@ class WatchActivity : ComponentActivity() {
     // Put away: what's kept stays (the conversation, a taf's chat, a review's words), so the app comes back as it was; a review's
     // recording is erased, and any recording left over is swept. A locked watch keeps no Inbox.
     model.putAway()
-    if (WATCH_V2) model.clearInboxIfLocked()
+    model.clearInboxIfLocked()
     VoiceFiles.sweep(VoiceFiles.dir(this))
   }
 
@@ -660,103 +658,6 @@ internal class Actions(
   }
 }
 
-/**
- * The watch's screen. The microphone's screens and a result's card take the whole face; otherwise the microphone is first, with
- * the asks at work and Needs you's count under it, then Needs you and Your tafs below. [list] is the screen's own scroll unless a
- * caller (the store screenshots) opens it on another item.
- */
-@Composable
-internal fun WatchScreen(
-  shown: WatchModel.Shown,
-  outcome: WatchModel.Outcome?,
-  confirmingHaltAll: Boolean,
-  voice: WatchModel.Voice?,
-  result: AskLine?,
-  working: List<AskLine>,
-  ready: List<AskLine>,
-  act: Actions,
-  // Opened on the microphone.
-  list: ScalingLazyListState = rememberScalingLazyListState(initialCenterItemIndex = 0),
-  timing: String? = null,
-  whole: WatchModel.Whole? = null,
-) {
-  when {
-    voice != null -> return VoiceScreen(voice, act)
-    result != null -> return ResultScreen(result, act, timing, whole)
-    outcome is WatchModel.Outcome.Halting -> return HaltingScreen(outcome.taf)
-  }
-  WatchList(state = list) {
-    item { AskHome(status(shown, working, ready), act.listen, opens(working, ready, act)) }
-    outcome?.let { item { OutcomeCard(it, act) } }
-    when (shown) {
-      WatchModel.Shown.Asking -> line(Words.Watch.askingPhone)
-      WatchModel.Shown.SignedOut -> line(Words.Watch.signInOnPhone)
-      is WatchModel.Shown.PhoneUnreachable -> {
-        line(Words.Watch.needsPhoneTafs)
-        line(shown.why.line)
-        if (shown.why == LinkFailure.NoApp) item {
-          Button(onClick = act.openStoreOnPhone, modifier = Modifier.fillMaxWidth().testTag(OPEN_STORE_ON_PHONE), colors = neutralButton()) { Text(Words.Watch.openOnPhone) }
-        }
-        item { Button(onClick = act.tryAgain, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Common.tryAgain) } }
-      }
-      WatchModel.Shown.OpenOnPhone -> item {
-        Button(onClick = { act.openOnPhone("needs-you") }, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Watch.openOnPhone) }
-      }
-      is WatchModel.Shown.Read -> {
-        item { ListHeader { Text(Words.NeedsYou.title, color = Look.held) } }
-        // Nothing waits: the owner's all-clear (board 12) above Needs you's own words.
-        if (shown.needsYou.allClear) item { AllClearIllustration() }
-        line(shown.needsYou.words)
-        for (call in shown.needsYou.calls) item { HeldCallCard(call, act) }
-        shown.tafs?.let { read ->
-          item { ListHeader { Text(Words.Home.yourTafs) } }
-          for (taf in read.tafs) item { TafRow(taf, act) }
-          if (!read.allHalted && read.tafs.isNotEmpty()) item {
-            if (confirmingHaltAll) {
-              // Asked once more on the wrist: every taf stops until resumed on the phone.
-              Card(onClick = act.cancelHaltAll, modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                  Text(Words.HaltAll.title, style = MaterialTheme.typography.titleSmall)
-                  Button(onClick = act.confirmHaltAll, modifier = Modifier.fillMaxWidth(), colors = dangerButton()) { Text(Words.Halt.allNow) }
-                  Button(onClick = act.cancelHaltAll, modifier = Modifier.fillMaxWidth(), colors = neutralButton(onCard = true)) { Text(Words.Common.cancel) }
-                }
-              }
-            } else {
-              Button(onClick = act.askHaltAll, modifier = Modifier.fillMaxWidth(), colors = dangerQuietButton()) { Text(Words.Halt.allNow) }
-            }
-          }
-        }
-        item { Text(Words.Watch.askTextOnly, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-      }
-    }
-  }
-}
-
-/**
- * The lines under the microphone: each ask at work or ready, by its taf and tafs cloud's word, when there are one or two; past
- * that, how many, at work with Coach's blue dot and ready with the green one; then Needs you's count, in amber, when something
- * waits.
- */
-internal fun status(shown: WatchModel.Shown, working: List<AskLine>, ready: List<AskLine>): List<Pair<String, androidx.compose.ui.graphics.Color?>> {
-  val lines = mutableListOf<Pair<String, androidx.compose.ui.graphics.Color?>>()
-  if (working.size + ready.size <= 2) {
-    working.forEach { lines += stateLine(it) to Look.coach }
-    ready.forEach { lines += stateLine(it) to Look.done }
-  } else {
-    lines += listOfNotNull(
-      working.size.takeIf { it > 0 }?.let(Words.Watch::workingCount),
-      ready.size.takeIf { it > 0 }?.let(Words.Watch::readyCount),
-    ).joinToString(" · ") to null
-  }
-  val count = (shown as? WatchModel.Shown.Read)?.needsYou?.count ?: 0
-  if (count > 0) lines += Words.Watch.needsYouCount(count) to Look.held
-  return lines
-}
-
-/** What tapping each status line opens: a ready ask's card; the others open nothing. */
-private fun opens(working: List<AskLine>, ready: List<AskLine>, act: Actions): List<() -> Unit> =
-  if (working.size + ready.size > 2) emptyList() else working.map { {} } + ready.map { ask -> { act.open(ask) } }
-
 internal fun ScalingLazyListScope.line(words: String) = item {
   Text(words, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
 }
@@ -780,34 +681,5 @@ internal fun OutcomeCard(outcome: WatchModel.Outcome, act: Actions) {
         Button(onClick = { act.openOnPhone("needs-you") }, modifier = Modifier.fillMaxWidth(), colors = neutralButton(onCard = true)) { Text(Words.Watch.openOnPhone) }
       }
     }
-  }
-}
-
-/**
- * A held call as the phone's Needs you words it: its taf, what it wants, KIFF's amount and the reason. Refuse, where the phone
- * can answer it; approving is always the phone's.
- */
-@Composable
-internal fun HeldCallCard(call: HeldLine, act: Actions) {
-  Card(onClick = { act.openOnPhone("needs-you") }, modifier = Modifier.fillMaxWidth()) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(call.taf, style = MaterialTheme.typography.titleSmall)
-      Text(call.wants)
-      call.amount?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-      call.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-      if (call.refusable) {
-        Button(onClick = { act.refuse(call.holdId) }, modifier = Modifier.fillMaxWidth(), colors = dangerQuietButton(onCard = true)) { Text(Words.NeedsYou.refuse) }
-      }
-      Button(onClick = { act.openOnPhone("needs-you") }, modifier = Modifier.fillMaxWidth(), colors = heldButton()) { Text(Words.Watch.approveOnPhone) }
-    }
-  }
-}
-
-@Composable
-private fun TafRow(taf: TafLine, act: Actions) {
-  Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    Text(taf.name, style = MaterialTheme.typography.titleSmall)
-    Text(taf.state, style = MaterialTheme.typography.bodySmall)
-    if (!taf.halted) Button(onClick = { act.halt(taf.tafId) }, modifier = Modifier.fillMaxWidth(), colors = dangerQuietButton()) { Text(Words.Halt.now) }
   }
 }

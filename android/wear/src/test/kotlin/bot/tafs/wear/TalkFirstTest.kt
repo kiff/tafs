@@ -88,19 +88,19 @@ class TalkFirstTest {
   private val page = WatchReply.TafPage("taf_1", "Late parcels", "Working", halted = false, job = "Reships parcels that are late")
 
   @Test fun aTafPageOffersPinAndUnpinUnderTalk() {
-    compose.setContent { MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page)), null, actions(), openInbox = {}) } }
+    compose.setContent { MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page)), null, actions(), openInbox = {}, pager = rememberPagerState(initialPage = 1) { 3 }) } }
     compose.onNodeWithTag(TAF_PIN).performClick()
     assertEquals(listOf("pin taf_1"), did)
   }
 
   @Test fun aPinnedTafsPageOffersUnpin() {
-    compose.setContent { MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page)), null, actions(pins = listOf("taf_1")), openInbox = {}) } }
+    compose.setContent { MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page)), null, actions(pins = listOf("taf_1")), openInbox = {}, pager = rememberPagerState(initialPage = 1) { 3 }) } }
     compose.onNodeWithText(Words.Watch.unpin).performClick()
     assertEquals(listOf("unpin taf_1"), did)
   }
 
   @Test fun withFourPinnedAnotherTafOffersNoPin() {
-    compose.setContent { MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page)), null, actions(pins = listOf("a", "b", "c", "d")), openInbox = {}) } }
+    compose.setContent { MaterialTheme { TafScreen(WatchModel.OpenTaf("taf_1", null, WatchModel.TafRead.Read(page)), null, actions(pins = listOf("a", "b", "c", "d")), openInbox = {}, pager = rememberPagerState(initialPage = 1) { 3 }) } }
     compose.onAllNodesWithText(Words.Watch.pinToCall).assertCountEquals(0)
   }
 }

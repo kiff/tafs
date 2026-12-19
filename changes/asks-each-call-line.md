@@ -1,0 +1,1 @@
+- **Coach:** when an app's tools are approved, Coach hears which of them KIFF classes money, each by its own name.

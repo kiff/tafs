@@ -1,0 +1,1 @@
+- **tafs cloud: "What this taf may do" is gone from approval cards** (the owner's choice): the apps draw KIFF's own lines for the Card the person approves. A `may_do` block on a card is dropped before any app reads it, `TAFS_MAY_DO` is gone, and typed-message marks are no longer kept ([chat.md](../docs/chat.md)).

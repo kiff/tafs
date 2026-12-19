@@ -65,7 +65,6 @@
   },
   "card.held.each_call_asks": "Elke aanroep vraagt het je eerst",
   "card.held.for_each": " voor elke {name}",
-  "card.held.for_each_join": " voor elke ",
   "card.held.for_item": " voor {item}",
   "card.held.over_count": {
     "one": "Boven de limiet van {count} aanroep: dit zou de {nth} zijn",
