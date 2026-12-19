@@ -546,10 +546,12 @@ object KiffMapping {
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C
 
   /**
-   * A character that takes no space and draws nothing: the zero-width space (U+200B), the word joiner (U+2060) and the byte order
-   * mark (U+FEFF). Inside words it's drawn as sent; words of only these (with spaces, controls or direction marks) say nothing.
+   * A character that draws nothing: zero-width and invisible characters, deprecated format characters and tags (U+00AD, U+180E,
+   * U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F, U+E0000–U+E007F), the iPhone's `Handling.hidden`. Inside words it's drawn
+   * as sent; words of only these (with spaces, controls or direction marks) say nothing (table B, B2g and B2h).
    */
-  fun isInvisible(c: Int): Boolean = c == 0x200B || c == 0x2060 || c == 0xFEFF
+  fun isInvisible(c: Int): Boolean = c == 0xAD || c == 0x180E || c in 0x200B..0x200D || c in 0x2060..0x2064 || c == 0xFEFF ||
+    c in 0x206A..0x206F || c in 0xE0000..0xE007F
 
   /** Whether KIFF's words show anything once drawn ([visible]): not when they're only spaces, controls, direction marks and [isInvisible] (table B, B2b–B2g). */
   fun shows(text: String): Boolean = visible(text).codePoints().anyMatch { !Character.isWhitespace(it) && !Character.isSpaceChar(it) && !isInvisible(it) }

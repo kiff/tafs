@@ -454,6 +454,36 @@
       }
     },
     {
+      "id": "B2h",
+      "says": "Words of only other characters that draw nothing (U+00AD, U+180E, U+200C, U+200D, U+2061 to U+2064, U+206A to U+206F, the tags U+E0000 to U+E007F) are no words too: the outcome's words, and Refuse only",
+      "hold": {
+        "id": "ce_b2h",
+        "subject": "setup-acme",
+        "entity_id": "call_b2h",
+        "status": "held",
+        "action": "taf_results",
+        "created_at": "2026-10-30T22:50:00Z",
+        "expires_at": "2026-10-30T23:00:00Z",
+        "can_approve_once": true,
+        "breaches": [
+          {
+            "outcome": "limit_reached",
+            "quantity": "count",
+            "limit": 20,
+            "used": 20,
+            "draw": 1,
+            "window": "calendar_day",
+            "reason": "count limit 20 per calendar_day reached: 20 used, this action draws 1"
+          }
+        ],
+        "reason_text": "\u00ad\u180e\u200c\u200d\u2061\u2064\u206a\u206f\udb40\udc41\udb40\udc7f"
+      },
+      "expect": {
+        "outcome": "limit_reached",
+        "approve_once": false
+      }
+    },
+    {
       "id": "B3a",
       "says": "can't be approved once: the first breach that isn't one action's decides",
       "hold": {

@@ -740,7 +740,8 @@ whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping
 feed is kept, a CR LF or a lone CR is one, every other control and direction mark goes as anywhere else, and KIFF's
 spaces stay as sent). The line and paragraph separators (U+2028, U+2029) are a break on the card and a space on one line
 (`KiffMapping.visible` makes them a space everywhere a line from KIFF is drawn). A reason that shows nothing once drawn
-(only spaces, controls, direction marks and the characters that draw nothing, U+200B, U+2060, U+FEFF: `KiffMapping.shows`)
+(only spaces, controls, direction marks and the characters that draw nothing, the iPhone's set: U+00AD, U+180E,
+U+200B–U+200D, U+2060–U+2064, U+FEFF, U+206A–U+206F and the tags U+E0000–U+E007F; `KiffMapping.shows`)
 is none: the outcome's words, and Refuse only. One of those characters inside real words is drawn as sent. Home's row, the watch and the Record
 keep the reason on one line. With no words of KIFF's (none, blank, or only direction marks and control characters once
 drawn), the reason is KIFF's outcome in the shared words, and the call is Refuse only. The table every app reads,
