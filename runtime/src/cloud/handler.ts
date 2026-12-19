@@ -6779,7 +6779,7 @@ async function draftCheckRoute(event: HTTPEvent, grant: string, me: KIFFIdentity
   if (conversation !== undefined && (!Array.isArray(conversation) || conversation.length > CHECK_EVENTS_MAX || !conversation.every((e) => e && typeof e === "object" && !Array.isArray(e)))) {
     throw new HTTPError(400, `conversation is the card's conversation: its events in order, at most ${CHECK_EVENTS_MAX}`);
   }
-  const ctx = conversation ? withShownRules(checkContext(event, me, deps), conversation as Array<{ kind?: string; run?: string; body?: unknown }>) : checkContext(event, me, deps);
+  const ctx = conversation ? withShownRules(checkContext(event, me, deps), conversation as Array<{ kind?: string; run?: string; body?: unknown }>, await accountLang(me.tenantID, deps, langOf(event))) : checkContext(event, me, deps);
   // One read of the grants, with the caller's proof (planque takes each signed read once), for the check and the step.
   let read: Awaited<ReturnType<typeof readGrants>> | undefined;
   const out = await (async () => {
@@ -6821,7 +6821,7 @@ async function noAppCheckRoute(event: HTTPEvent, draft: string, me: KIFFIdentity
   }
   const events = conversation as Array<{ kind?: string; run?: string; body?: unknown }>;
   const card = noAppCard(events, draft);
-  const ctx = withShownRules(checkContext(event, me, deps), events);
+  const ctx = withShownRules(checkContext(event, me, deps), events, await accountLang(me.tenantID, deps, langOf(event)));
   const out = await checkNoApp({ draft, shown_draft: shown, ...(card ? { card } : {}) }, ctx).catch(approvalFailure);
   console.log(`approval check: ${out.outcome === "ok" ? "ok" : out.code}`);
   return out.outcome === "answered" && REDRAFT_CODES.has(out.code) ? { ...out, redraft: true } : out;
@@ -6891,7 +6891,11 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
   const conversation = () => (read ??= deps.agents.session(me.tenantID, session, ownerKey(me)));
   return {
     ...ctx,
-    rulesAgreement: async () => rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID) }),
+    // What the owner agreed, as they were served it (agreed-text.ts), in the account's language: the text Approve checks.
+    rulesAgreement: async () => {
+      const account = await accountLang(me.tenantID, deps, ctx.lang ?? "en");
+      return rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account) });
+    },
     sessionStarted: async () => (await conversation()).session.started,
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
     addedHere: async (grant) => toolsAddedInSession((await conversation()).events, grant),
@@ -6905,10 +6909,10 @@ const CHECK_EVENTS_MAX = 2000;
  * withRules for a conversation its caller shows (the check route's `conversation`): the rules the owner agreed in those
  * events, read by the same rule (rulesAgreement), with the same switches.
  */
-function withShownRules(ctx: import("./approval.js").DecideContext, events: ReadonlyArray<{ kind?: string; run?: string; body?: unknown }>): import("./approval.js").DecideContext {
+function withShownRules(ctx: import("./approval.js").DecideContext, events: ReadonlyArray<{ kind?: string; run?: string; body?: unknown }>, account?: Lang): import("./approval.js").DecideContext {
   return {
     ...ctx,
-    rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant) }),
+    rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant), agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en") }),
   };
 }
 

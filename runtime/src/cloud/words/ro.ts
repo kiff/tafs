@@ -187,6 +187,8 @@ export const ro: Words = {
   version_money_write_closed: "Această versiune nu poate fi folosită încă: unul dintre instrumentele ei mută bani, dar Card-ul ei nu permite acest lucru. Coach poate redacta din nou Card-ul ei. Nu s-a schimbat nimic.",
   approval_rules_line_figure: (figure: string) => `Regulile asupra cărora ați convenit spun ${figure}, dar nicio limită din ele nu este ${figure}, așa că niciun Card nu ar respecta-o. Nu s-a aprobat nimic. Coach arată din nou regulile, ca să le acceptați mai întâi.`,
   approval_rules_unsaid: "Regulile asupra cărora ați convenit nu au precizat fiecare limită pe care o conține acest Card. Nu s-a aprobat nimic. Coach arată din nou regulile cu fiecare limită în ele, ca să le acceptați mai întâi.",
+  approval_rules_gates_unsaid: "Regulile pe care le-ați acceptat nu spuneau când fiecare instrument vă întreabă, merge mai departe sau este refuzat, așa cum face această Card. Nu s-a aprobat nimic. Coach arată din nou regulile spunând asta, ca să le acceptați mai întâi.",
+  approval_rules_kiff_asks: "Regulile pe care le-ați acceptat nu spuneau că sunteți întrebat înainte de fiecare utilizare a unui instrument pentru care KIFF vă întreabă mereu. Nu s-a aprobat nimic. Coach arată din nou regulile spunând asta, ca să le acceptați mai întâi.",
   approval_rules_unagreed: "Coach l-a redactat înainte să fiți de acord cu regulile pe care le-a arătat. Nu s-a aprobat nimic. Acceptați mai întâi regulile, iar Coach îl redactează din nou.",
   approval_rules_required: "Coach l-a redactat fără să vă arate regulile pe care să le acceptați. Nu s-a aprobat nimic. Coach vă arată mai întâi regulile.",
   approval_rules_first: "Mai întâi regulile: acceptați-le, apoi Coach vă arată aprobarea.",

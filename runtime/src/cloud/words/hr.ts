@@ -187,6 +187,8 @@ export const hr: Words = {
   version_money_write_closed: "Ova se verzija još ne može koristiti: jedan od njezinih alata pomiče novac, ali njezina Card to ne dopušta. Coach može ponovno sastaviti njezinu Card. Ništa nije promijenjeno.",
   approval_rules_line_figure: (figure: string) => `Pravila s kojima ste se složili navode ${figure}, ali nijedno ograničenje u njima nije ${figure}, pa ga nijedan Card ne bi poštovao. Ništa nije odobreno. Coach ponovno prikazuje pravila, da im se prvo složite.`,
   approval_rules_unsaid: "Pravila s kojima ste se složili nisu navela svako ograničenje koje ovaj Card sadrži. Ništa nije odobreno. Coach ponovno prikazuje pravila sa svakim ograničenjem u njima, da im se prvo složite.",
+  approval_rules_gates_unsaid: "Pravila koja ste prihvatili nisu rekla kada vas svaki alat pita, nastavlja ili se odbija, kao što to čini ova Card. Ništa nije odobreno. Coach ponovno prikazuje pravila s tim podatkom, kako biste ih prvo prihvatili.",
+  approval_rules_kiff_asks: "Pravila koja ste prihvatili nisu rekla da vas pitamo prije svake upotrebe alata za koji vas KIFF uvijek pita. Ništa nije odobreno. Coach ponovno prikazuje pravila s tim podatkom, kako biste ih prvo prihvatili.",
   approval_rules_unagreed: "Coach je ovo sastavio prije nego što ste se složili s pravilima koja je prikazao. Ništa nije odobreno. Prvo se složite s pravilima, a Coach će ga ponovno sastaviti.",
   approval_rules_required: "Coach je ovo sastavio a da vam nije prikazao pravila s kojima se trebate složiti. Ništa nije odobreno. Coach vam prvo prikazuje pravila.",
   approval_rules_first: "Prvo pravila: prihvatite ih i Coach vam prikazuje odobrenje.",

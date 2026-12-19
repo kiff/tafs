@@ -187,6 +187,8 @@ export const cs: Words = {
   version_money_write_closed: "Tuto verzi zatím nelze použít: jeden z jejích nástrojů přesouvá peníze, ale její Card to nedovoluje. Coach může její Card navrhnout znovu. Nic se nezměnilo.",
   approval_rules_line_figure: (figure: string) => `Pravidla, se kterými jste souhlasili, uvádějí ${figure}, ale žádný limit v nich není ${figure}, takže by ho žádná Card nedodržela. Nic nebylo schváleno. Coach pravidla ukáže znovu, abyste s nimi nejdřív souhlasili.`,
   approval_rules_unsaid: "Pravidla, se kterými jste souhlasili, neuváděla každý limit, který tato Card obsahuje. Nic nebylo schváleno. Coach pravidla ukáže znovu s každým limitem, abyste s nimi nejdřív souhlasili.",
+  approval_rules_gates_unsaid: "Pravidla, se kterými jste souhlasili, neuváděla, kdy se vás každý nástroj zeptá, pokračuje nebo je zamítnut, jak to dělá tato Card. Nic nebylo schváleno. Coach znovu ukáže pravidla s tímto údajem, abyste nejprve souhlasili.",
+  approval_rules_kiff_asks: "Pravidla, se kterými jste souhlasili, neuváděla, že se vás zeptáme před každým použitím nástroje, na který se KIFF vždy ptá. Nic nebylo schváleno. Coach znovu ukáže pravidla s tímto údajem, abyste nejprve souhlasili.",
   approval_rules_unagreed: "Coach to připravil dřív, než jste souhlasili s pravidly, která ukázal. Nic nebylo schváleno. Nejdřív s pravidly souhlaste a Coach to připraví znovu.",
   approval_rules_required: "Coach to připravil, aniž by vám ukázal pravidla, se kterými máte souhlasit. Nic nebylo schváleno. Coach vám nejdřív ukáže pravidla.",
   approval_rules_first: "Nejdřív pravidla: odsouhlaste je a Coach vám ukáže schválení.",

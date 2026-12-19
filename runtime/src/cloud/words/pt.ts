@@ -193,6 +193,8 @@ export const pt: Words = {
   version_money_write_closed: "Esta versão ainda não pode ser usada: uma das ferramentas movimenta dinheiro, mas o Card não o permite. O Coach pode redigir novamente o Card. Nada foi alterado.",
   approval_rules_line_figure: (figure: string) => `As regras que aceitou dizem ${figure}, mas nenhum limite nelas é ${figure}, por isso nenhum Card o cumpriria. Nada foi aprovado. O Coach volta a mostrar as regras, para que as aceite primeiro.`,
   approval_rules_unsaid: "As regras que aceitou não diziam todos os limites deste Card. Nada foi aprovado. O Coach volta a mostrar as regras com cada limite, para que as aceite primeiro.",
+  approval_rules_gates_unsaid: "As regras que aceitou não diziam quando cada ferramenta lhe pergunta, avança ou é recusada, como esta Card faz. Nada foi aprovado. O Coach mostra as regras de novo a dizê-lo, para que as aceite primeiro.",
+  approval_rules_kiff_asks: "As regras que aceitou não diziam que lhe é perguntado antes de cada utilização de uma ferramenta sobre a qual o KIFF lhe pergunta sempre. Nada foi aprovado. O Coach mostra as regras de novo a dizê-lo, para que as aceite primeiro.",
   approval_rules_unagreed: "O Coach redigiu isto antes de aceitar as regras que mostrou. Nada foi aprovado. Aceite primeiro as regras e o Coach volta a redigi-lo.",
   approval_rules_required: "O Coach redigiu isto sem lhe mostrar as regras para aceitar. Nada foi aprovado. O Coach mostra-lhe primeiro as regras.",
   approval_rules_first: "Primeiro as regras: aceite-as e o Coach mostra-lhe a aprovação.",

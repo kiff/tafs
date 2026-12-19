@@ -187,6 +187,8 @@ export const hu: Words = {
   version_money_write_closed: "Ez a verzió még nem használható: az egyik eszköze pénzt mozgat, de a Cardja ezt nem engedi. A Coach újra megfogalmazhatja a Cardját. Semmi sem változott.",
   approval_rules_line_figure: (figure: string) => `A szabályok, amelyeket elfogadtál, ${figure} értéket mondanak, de egyik limitjük sem ${figure}, így egy Card sem tartaná be. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat, hogy előbb elfogadhasd őket.`,
   approval_rules_unsaid: "A szabályok, amelyeket elfogadtál, nem mondták ki a Card minden limitjét. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat az összes limittel, hogy előbb elfogadhasd őket.",
+  approval_rules_gates_unsaid: "Az elfogadott szabályok nem mondták meg, mikor kérdez meg minden eszköz, mikor halad, vagy mikor utasítják el, ahogy ez a Card teszi. Semmit nem hagytunk jóvá. Coach újra megmutatja a szabályokat ezzel együtt, hogy előbb elfogadd.",
+  approval_rules_kiff_asks: "Az elfogadott szabályok nem mondták, hogy megkérdeznek minden olyan eszköz használata előtt, amelyről a KIFF mindig megkérdez. Semmit nem hagytunk jóvá. Coach újra megmutatja a szabályokat ezzel együtt, hogy előbb elfogadd.",
   approval_rules_unagreed: "A Coach ezt azelőtt fogalmazta meg, hogy elfogadtad volna az általa mutatott szabályokat. Semmi sem lett jóváhagyva. Fogadd el előbb a szabályokat, és a Coach újra megfogalmazza.",
   approval_rules_required: "A Coach ezt anélkül fogalmazta meg, hogy megmutatta volna az elfogadandó szabályokat. Semmi sem lett jóváhagyva. A Coach előbb megmutatja a szabályokat.",
   approval_rules_first: "Előbb a szabályok: ha elfogadja őket, a Coach megmutatja a jóváhagyást.",

@@ -193,6 +193,8 @@ export const de: Words = {
   version_money_write_closed: "Diese Version kann noch nicht genutzt werden: Eines ihrer Tools bewegt Geld, aber ihre Card erlaubt das nicht. Coach kann ihre Card neu entwerfen. Es wurde nichts geändert.",
   approval_rules_line_figure: (figure: string) => `Die Regeln, denen du zugestimmt hast, nennen ${figure}, aber keines ihrer Limits ist ${figure}, also würde keine Card es einhalten. Es wurde nichts genehmigt. Coach zeigt die Regeln noch einmal, damit du zuerst zustimmst.`,
   approval_rules_unsaid: "Die Regeln, denen du zugestimmt hast, nannten nicht jedes Limit dieser Card. Es wurde nichts genehmigt. Coach zeigt die Regeln noch einmal mit jedem Limit, damit du zuerst zustimmst.",
+  approval_rules_gates_unsaid: "Die Regeln, denen du zugestimmt hast, sagten nicht, wann jedes Tool dich fragt, einfach läuft oder abgelehnt wird, wie diese Card es tut. Es wurde nichts genehmigt. Coach zeigt die Regeln noch einmal mit diesen Angaben, damit du zuerst zustimmst.",
+  approval_rules_kiff_asks: "Die Regeln, denen du zugestimmt hast, sagten nicht, dass du vor jeder Nutzung eines Tools gefragt wirst, bei dem KIFF dich immer fragt. Es wurde nichts genehmigt. Coach zeigt die Regeln noch einmal mit dieser Angabe, damit du zuerst zustimmst.",
   approval_rules_unagreed: "Coach hat das entworfen, bevor du den gezeigten Regeln zugestimmt hast. Es wurde nichts genehmigt. Stimme zuerst den Regeln zu, dann entwirft Coach es neu.",
   approval_rules_required: "Coach hat das entworfen, ohne dir die Regeln zur Zustimmung zu zeigen. Es wurde nichts genehmigt. Coach zeigt dir zuerst die Regeln.",
   approval_rules_first: "Zuerst die Regeln: stimm ihnen zu, dann zeigt Coach die Genehmigung.",

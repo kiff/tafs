@@ -191,6 +191,8 @@ export const ko: Words = {
   version_money_write_closed: "이 버전은 아직 사용할 수 없습니다. 이 버전의 도구 중 하나가 돈을 옮기지만 Card가 이를 허용하지 않습니다. Coach가 Card를 다시 작성할 수 있습니다. 변경된 것은 없습니다.",
   approval_rules_line_figure: (figure: string) => `내가 합의한 규칙에는 ${figure}(이)라고 되어 있지만, 그 안에 ${figure}인 한도가 없어 어떤 Card도 이를 지키지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 주니, 먼저 합의하세요.`,
   approval_rules_unsaid: "내가 합의한 규칙에 이 Card의 모든 한도가 나와 있지 않았습니다. 승인된 것은 없습니다. Coach가 각 한도를 담은 규칙을 다시 보여 주니, 먼저 합의하세요.",
+  approval_rules_gates_unsaid: "동의한 규칙에는 이 Card처럼 각 도구가 언제 묻는지, 진행하는지, 거부되는지가 없었습니다. 아무것도 승인되지 않았습니다. Coach가 이를 담아 규칙을 다시 보여 드리니 먼저 동의해 주세요.",
+  approval_rules_kiff_asks: "동의한 규칙에는 KIFF가 항상 묻는 도구를 쓸 때마다 먼저 묻는다는 내용이 없었습니다. 아무것도 승인되지 않았습니다. Coach가 이를 담아 규칙을 다시 보여 드리니 먼저 동의해 주세요.",
   approval_rules_unagreed: "Coach가 보여 준 규칙에 내가 합의하기 전에 이 초안을 작성했습니다. 승인된 것은 없습니다. 먼저 규칙에 합의하면 Coach가 다시 초안을 작성합니다.",
   approval_rules_required: "Coach가 합의할 규칙을 보여 주지 않고 이 초안을 작성했습니다. 승인된 것은 없습니다. Coach가 먼저 규칙을 보여 줍니다.",
   approval_rules_first: "규칙이 먼저입니다. 규칙에 동의하면 Coach가 승인을 보여 드립니다.",

@@ -187,6 +187,8 @@ export const lt: Words = {
   version_money_write_closed: "Šios versijos dar negalima naudoti: vienas jos įrankių perkelia pinigus, bet jos Card to neleidžia. Coach gali iš naujo parengti jos Card. Niekas nepakeista.",
   approval_rules_line_figure: (figure: string) => `Taisyklėse, dėl kurių sutarėte, nurodyta ${figure}, bet nė vienas jų limitas nėra ${figure}, todėl jokia Card jo nesilaikytų. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles, kad pirmiausia su jomis sutiktumėte.`,
   approval_rules_unsaid: "Taisyklėse, dėl kurių sutarėte, nebuvo paminėti visi šio Card limitai. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles su kiekvienu limitu, kad pirmiausia su jomis sutiktumėte.",
+  approval_rules_gates_unsaid: "Taisyklės, su kuriomis sutikote, nenurodė, kada kiekvienas įrankis jūsų klausia, veikia ar yra atmetamas, kaip tai daro ši Card. Niekas nepatvirtinta. Coach vėl rodo taisykles su tuo, kad pirmiausia sutiktumėte.",
+  approval_rules_kiff_asks: "Taisyklės, su kuriomis sutikote, nenurodė, kad prieš kiekvieną įrankio, dėl kurio KIFF visada klausia, naudojimą jūsų bus klausiama. Niekas nepatvirtinta. Coach vėl rodo taisykles su tuo, kad pirmiausia sutiktumėte.",
   approval_rules_unagreed: "Coach tai parengė, kol dar nebuvote sutikę su taisyklėmis, kurias parodė. Niekas nebuvo patvirtinta. Pirmiausia sutikite su taisyklėmis, ir Coach parengs jį iš naujo.",
   approval_rules_required: "Coach tai parengė nepaprodęs taisyklių, su kuriomis reikia sutikti. Niekas nebuvo patvirtinta. Coach pirmiausia parodys taisykles.",
   approval_rules_first: "Pirmiausia taisyklės: sutikite su jomis, ir Coach parodys patvirtinimą.",
