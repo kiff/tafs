@@ -2665,6 +2665,22 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   sealed fill and Coach's install are approved only from their own card, so their ask offers Decline only. **Approve** is Needs
   you's own answer (`answer`), its `kiff.answer.v1` signature over KIFF's record behind the fingerprint, with the ask's id in
   `Kiff-Ask` (`KiffClient.approveOnce`), so KIFF closes the ask; Needs you's own Approve names no ask.
+- **A connection's approve at planque**: a computer asks for `POST /v1/accounts/{tenant}/grants/{id}/approve` on planque's own
+  host, with a body that is exactly its own JCS bytes and hashes only: `digest` (64 lower-case hex) and, for a grant with a
+  profile, `kiff_profile` with its `profile_sha256` alone, and no other field (`AskAct.PlanqueGrant`,
+  `Asks.grantApproveAskable`, as KIFF's `GrantApproveAskable` takes it). KIFF's words for a profile are never in an ask: a
+  computer can't know them in the phone's language. Its frame is this phone's own
+  read of planque on its own account (`AskFrame.Grant`): a request nobody answered yet (`pending`), its digest planque's, drawn
+  in planque's own words for it, and only while this phone's own approve body is the ask's byte for byte
+  (`PlanqueClient.askedApproveBody`). A grant with a profile is drawn with KIFF's words for exactly that profile, in this
+  phone's language, as the connection's own card draws them (`ProfileWordsLines`); with those words unread, its ask offers
+  Decline only. A grant that uses the owner's own Chrome is never asked: its approve carries this phone's signature over its
+  sites. **Approve** goes through the connection's own approval (`AppModel.connect` with the ask): the approval key signs this
+  phone's own full approve body (the digest, and KIFF's words for a profile as shown) behind its fingerprint, in JCS bytes,
+  with the ask's id in `Kiff-Ask`, never inside an approval window (`PlanqueClient.approveAsked`). KIFF closes the ask only
+  when the signed digest and profile hash are the ask's. An ask that no longer matches says it can't be approved here
+  (`approval.ask_cant_approve_here`). The vendor's sign-in follows here as it does for this phone's own Connect. The generic
+  path never sends it to KIFF or tafs cloud (`AskAct.onPlanque`). The same on the iPhone (`AskAct.planqueGrant`).
 - **The visible alert** (frame A1): tafs cloud's alert naming `computer_ask` (the ask's id) shows tafs cloud's words, which
   name no item, and opens Needs you, where the ask is drawn first. It's tagged `ask:{id}`, so an `answered` push naming the same
   `computer_ask` clears that alert and no other (`AlertPayload.parse`). The background `change: "computer_ask"` reads the asks
@@ -2673,7 +2689,9 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
 Tests: `AsksTest` (the drawn and never-drawn vectors, the stored bytes and headers on both hosts), `AsksModelTest`
 (the push, Approve, Decline, and an act with no screen never sent), `AskApproveOnceTest` (the no-body rule, the routes never
 asked, the drawn held call and its answer naming the ask, a hold this phone doesn't hold never sent) and
-`ComputerAskAlertTest` (the alert's tag and its clear).
+`ComputerAskAlertTest` (the alert's tag and its clear), and `PlanqueAskTest` (a connection's ask drawn from this phone's
+read and signed by the approval key naming the ask with no window; another body, a grant no longer pending, another
+account's: no frame, nothing sent).
 
 ## How a taf uses websites, and sign-in health
 
