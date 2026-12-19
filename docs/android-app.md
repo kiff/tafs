@@ -2665,6 +2665,16 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   sealed fill and Coach's install are approved only from their own card, so their ask offers Decline only. **Approve** is Needs
   you's own answer (`answer`), its `kiff.answer.v1` signature over KIFF's record behind the fingerprint, with the ask's id in
   `Kiff-Ask` (`KiffClient.approveOnce`), so KIFF closes the ask; Needs you's own Approve names no ask.
+- **A computer KIFF stopped from asking** (KIFF's ask pause: three of its asks in an hour declined, expired or cancelled):
+  Devices reads KIFF's `ask_paused` on each device (`GET /v1/me/devices`, a JSON `true` only; `Device.askPaused`). Such a row,
+  never this phone's own, says so in KIFF's sense (`approval.ask_paused_row`) and offers **Let this computer ask again**
+  (`approval.let_ask_again`). The tap signs `POST /v1/me/devices/{id}/lift-ask-pause` with `{}` with the approval key
+  behind the fingerprint, never an approval window (`KiffClient.liftAskPause`, `AppModel.liftAskPause`). It's offered only
+  signed in to KIFF with this phone's key: elsewhere the row has no button (`RootView` passes the action only there, as Add a
+  device). One at a time per computer: while one is on its way the button is dimmed and a second tap, or call, sends nothing and
+  asks for no second fingerprint. Once KIFF takes it, Devices is read again. If KIFF refuses, Devices is read
+  first, then the refusal is said above the rows. A fingerprint not given sends nothing and says so. KIFF decides whether
+  the pause lifts; the app only draws its `ask_paused`.
 - **A connection's approve at planque**: a computer asks for `POST /v1/accounts/{tenant}/grants/{id}/approve` on planque's own
   host, with a body that is exactly its own JCS bytes and hashes only: `digest` (64 lower-case hex) and, for a grant with a
   profile, `kiff_profile` with its `profile_sha256` alone, and no other field (`AskAct.PlanqueGrant`,

@@ -1,0 +1,1 @@
+- The test start names Setup's skills from this tafs's own definition, and refuses a test whose definition is another.

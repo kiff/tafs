@@ -179,7 +179,7 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
- *   POST /v1/test/setup-start           {text, has_taf?, agent?}: a test account's first Setup message and skills (testSetupStart)
+ *   POST /v1/test/setup-start           {text, has_taf?, agent?, definition_skills?}: a test account's first Setup message and skills (testSetupStart)
  *   POST /v1/test/setup-message         {text}: a test account's later Setup message, with the language line (testSetupMessage)
  *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
  *   GET  /v1/tafs
@@ -7626,13 +7626,15 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
     deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
+  // No definition read: the chat starts with no skill loaded (Coach reads what it needs with read_skill). Said, so it's seen.
+  if (!live) console.log(JSON.stringify({ event: "coach_start_definition_unread", taf: taf.id }));
   const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
   if (start.skills.length) at.skills = start.skills;
   return start.text;
 }
 
 /**
- * `POST /v1/test/setup-start` {text, has_taf?, agent?}: a test account's first Setup chat as tafs cloud would start it,
+ * `POST /v1/test/setup-start` {text, has_taf?, agent?, definition_skills?}: a test account's first Setup chat as tafs cloud would start it,
  * the skills and the first message, from the same start a person's chat runs (startOf). Only for an account in
  * TAFS_TEST_TENANTS, signed in as its person (the e2e's own session), as a first message is: any other gets 404, and a key 403. It starts and writes nothing; the e2e,
  * which drives Setup in kiff/agents itself, sends the message with those skills. `has_taf` says the account has a taf
@@ -7647,12 +7649,28 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
   if (!text.trim()) throw new HTTPError(400, "text: the owner's first words");
   const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
   const entry = entryOf(text);
-  const [state, held, live, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
+  const [state, held, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
     entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps, false),
-    deps.agents.getAgent(me.tenantID, agent).catch(() => undefined),
     deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
-  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  // The e2e drives Setup in a kiff/agents of its own, from this tafs's own definition (setupDefinition, as the Eval writes
+  // it to defs/setup.json): the skills are named at that definition's versions, never at a definition production kiff/agents
+  // holds for the account. Setup Eval run 24: that one wasn't there, so every start named no skill and the taf step failed
+  // "skills not read" 3 of 3. A start that names fewer skills than it chose is refused, never sent short.
+  const named = setupDefinition(agent).skills ?? [];
+  // Drift guard: the skills the e2e's own definition names (`definition_skills`, from its defs/setup.json) must be this
+  // tafs's, or its Setup isn't the one these skills are for; refused, saying both. None sent: checked nothing, and said so.
+  const sent = Array.isArray(body.definition_skills) ? body.definition_skills as Array<{ name?: unknown; version?: unknown }> : undefined;
+  if (!sent) console.log(JSON.stringify({ event: "test_setup_start_unchecked", agent }));
+  else {
+    const ours = new Map(named.map((s) => [s.name, s.version]));
+    const theirs = new Map(sent.map((s) => [String(s?.name ?? ""), String(s?.version ?? "")]));
+    const off = [...new Set([...ours.keys(), ...theirs.keys()])].filter((k) => ours.get(k) !== theirs.get(k)).sort();
+    if (off.length) throw new HTTPError(409, `the e2e's Setup definition isn't this tafs cloud's: ${off.map((k) => `${k} ${theirs.get(k) ?? "none"} there, ${ours.get(k) ?? "none"} here`).join("; ")}`);
+  }
+  const start = startOf(me, text, entry, state, held, named, itemsReady);
+  const chosen = startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state);
+  if (start.skills.length < chosen.length) throw new HTTPError(500, "the start's skills aren't all named by Setup's definition");
   return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
 }
 

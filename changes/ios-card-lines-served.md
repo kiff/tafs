@@ -1,0 +1,2 @@
+- iPhone and iPad: a draft Card's limits are drawn only in KIFF's own lines for that Card; a Card that comes without them can't be approved, and says KIFF's words are missing.
+- iPhone and iPad: a held call says why in KIFF's words, else in a short shared label such as "Over the Card's limit for one action"; without KIFF's words it can only be refused.
