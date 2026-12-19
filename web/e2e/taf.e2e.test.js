@@ -130,14 +130,14 @@ test("two Cards: a click brings one to the front; KIFF's own lines, what's count
   await ctx.close();
 });
 
-test("a taf shared with the person: no share line, and its Cards issued by the account", async () => {
+test("a taf shared with the person: no share line, and its Cards issued by the account, by its name", async () => {
   const had = fake.state.access;
   fake.state.access = { agents: { rae: { use: true, oversee: false, manage: false } } };
   try {
     const { ctx, p, problems } = await onRae();
     await p.waitForSelector(".card-column .card-face");
     assert.equal(await p.locator(".share-line").count(), 0);
-    assert.match(await p.textContent(".card-column .card-face"), /Issued byThe account/);
+    assert.match(await p.textContent(".card-column .card-face"), /Issued byFake Shop/);
     assert.deepEqual(problems, []);
     await ctx.close();
   } finally {

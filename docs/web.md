@@ -490,8 +490,9 @@ with what's new right under the title and the current version's lines below it.
 The macOS 12 app's Account page (`web/src/ui/settings.js`; tafs-macos `Sources/App/account/AccountView.swift`), in its
 order, with what a browser signed in with KIFF has. Home's **Account** button opens it; **Back** goes Home.
 
-- **Your account:** the mode ("Signed in with KIFF"), the KIFF account from KIFF's own `GET /v1/me` (signed), and who
-  signed in when KIFF names them.
+- **Your account:** the mode ("Signed in with KIFF"), the KIFF account from KIFF's own `GET /v1/me` (signed: its
+  `tenant_display_name`, else its `tenant_slug`, as the Mac's `Me`), and who signed in (the email, unless it is the
+  account's own name). The account's row opens its own page, **KIFF account** (below).
 - **View only:** while the browser asks no phone, the line Needs you uses ("This device can't approve…": a view
   session approves nothing), and **Add this computer**, the pairing under Needs you, once KIFF takes a browser's pairing
   (only against the local fake until then).
@@ -502,8 +503,38 @@ order, with what a browser signed in with KIFF has. Home's **Account** button op
   for its answer and then reads the row again (a withdrawal tafs cloud took reads not given even if that read fails). Not given: its title opens the consent screen, as in the chat (Not now in
   focus, no key allows by accident); Allow gives it to the version read.
 - **People & apps:** Connect apps.
+- **Legal:** tafs's Terms and Privacy policy on kiff.dev, in the page's language where kiff.dev has it, else saying it's in
+  English (`settings.legal_in_english`), each in a new tab with no opener.
 - **About:** the version.
 - **Sign out**, asked first as the Mac asks ("Sign out of KIFF?"), with Cancel in focus. Home no longer carries it.
+
+### KIFF account
+
+The iPad's `AccountView` and the Mac's `KiffAccountPage` (`web/src/account.js`, `web/src/ui/account.js`; tafs-macos
+`KiffAccountView.swift`, `DownloadMyDataView.swift`): the account's name, its id (the slug, only when the name isn't it),
+who is signed in, and its time zone with what uses it. **Back** goes to Account.
+
+- **Download my data**, where tafs cloud answers `GET /v1/me/data-export` (not 404; tafs cloud's `contracts/data-export.json`):
+  its title and what it carries, then its state, read leniently as every app reads it (an unknown status is none; ready
+  needs an https link to a host with no user or password in it, else it reads failed).
+  - **Start** is the person's own click: the browser never starts an export without it. It sends `POST /v1/me/data-export` with one proof: this browser's device key over planque's
+    `GET …/export/mine` (`planque.request.v1`, with KIFF's `d=` device id), which tafs cloud forwards. That's a read: it
+    approves nothing. With no device id, nothing is signed and the zip's README says planque's part is missing.
+  - **An admin's download is the whole account's** (KIFF's `account.export`): other members' chats and records. A
+    browser's key isn't held to the Mac's standard (any script on the page can sign with it, and a shared computer keeps
+    it), so the web never signs or sends planque's `export` proof or KIFF's `kiff_signature`.
+    For an admin the row says to start it from tafs on their phone or Mac (`export.download_account_elsewhere`), and
+    once it's ready, Save works here. A test scans `web/src` for any code that builds either.
+  - **Preparing** is read again every 5 seconds while the page shows; a refusal for the session ends it, one for the
+    right says why under the row and stops reading.
+  - **Save** reads the state again for a fresh one-minute link, and the zip comes from that link alone, named
+    `tafs-data-<day>.zip` for the day of the click that made it, in the person's zone. The browser saves it where it
+    saves downloads. There's no Share (a browser has no share sheet for a file it doesn't hold).
+  - Where tafs cloud doesn't offer it, the page shows no data row: the web has no Export my chats.
+- **Delete account…**, in red at the bottom, apart from everything else, only when KIFF lists `account.delete` (or lists
+  no capabilities). As on the Mac, a click says "This computer doesn't delete accounts…" and where to do it, and sends
+  nothing. The browser never deletes.
+- The time zone is shown, not changed: changing it is the phone's or a computer app's.
 
 ### Connect apps
 

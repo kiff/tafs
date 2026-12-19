@@ -28,6 +28,8 @@ import { homeView } from "./ui/home.js";
 import { chatView, consentView, heldCallCard } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
+import { kiffAccountView } from "./ui/account.js";
+import { readMe, DATA_EXPORT_PATH, DATA_EXPORT_POLL_MS, readDataExport, fileSize, exportFileName, refusedKey, tapFailedKey, exportMinePath, readProof, startBody } from "./account.js";
 import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
 import { openView, decline } from "./hands.js";
@@ -235,9 +237,10 @@ async function loadSide() {
   const me = await read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 }));
   if (await watch.read(me.status, session.token)) return null;
   if (me.status === 200) {
-    side.account = accountLine(me.data);
-    // Who is signed in, for a Card's issuer (the account's name) and the share line (never naming the person).
-    side.me = { email: typeof me.data?.email === "string" ? me.data.email : undefined, account: typeof me.data?.account === "string" ? me.data.account : undefined };
+    // Who is signed in, as the Mac reads KIFF's `/v1/me`: for a Card's issuer (the account's name) and the share line
+    // (never naming the person).
+    side.me = readMe(me.data);
+    side.account = accountLine(side.me);
     side.capabilities = Array.isArray(me.data?.capabilities) ? me.data.capabilities : undefined;
   }
   const cloud = (path) => cloudGet({ fetch, base: hosts.cloud, session, path, lang, timeZone }).catch(() => ({ status: 0 }));
@@ -493,7 +496,7 @@ async function showSettings() {
   choose("account");
   const redraw = () => draw(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
-      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onPair: hosts.pairing ? showPair : undefined, onApps: showApps,
+      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, onPair: hosts.pairing ? showPair : undefined, onApps: showApps,
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
       onConsent: () => showConsentFromSettings(consent.screen, redraw, (row) => { consent = row ?? consent; }),
       onWithdraw: async () => {
@@ -519,8 +522,93 @@ async function showSettings() {
   ]);
   if (left) return;
   if (await watch.read(m.status, session.token)) return;
-  me = m.status === 200 ? m.data : null;
+  me = m.status === 200 ? readMe(m.data) : null;
   consent = c.row;
+  redraw();
+}
+
+/**
+ * Account › KIFF account, as the iPad's `AccountView` and the Mac's `KiffAccountPage` (docs/web.md, "Account"): KIFF's
+ * `/v1/me` signed; Download my data from tafs cloud, a preparing one read again every 5 seconds while the page shows; Delete
+ * account says where it's done and sends nothing.
+ */
+async function showKiffAccount() {
+  stopChat();
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  const x = { data: undefined, starting: false, fetching: false, why: undefined, deleteAsked: false };
+  let me = null, left = false, follow;
+  stopChat = () => { left = true; clearTimeout(follow); };
+  choose("account");
+  const redraw = () => { if (!left) draw(kiffAccountView({ w, me, x, size: (n) => fileSize(n, lang),
+    onBack: () => { stopChat(); showSettings(); }, onStart: start, onSave: saveZip,
+    onDelete: () => { x.deleteAsked = true; redraw(); document.getElementById("delete-elsewhere")?.focus(); } })); };
+  // One read of the download's state: true while the page may read again. A refusal for the session ends it (as every
+  // read); one for the right says why under the row and stops reading; a read that only failed keeps what was shown.
+  const readState = async () => {
+    const r = await cloudGet({ ...ctx, path: DATA_EXPORT_PATH }).catch(() => ({ status: 0 }));
+    if (left || (await watch.read(r.status, session.token))) return false;
+    if (r.status === 404) x.data = null;
+    else if (r.status === 200) x.data = readDataExport(r.data);
+    else if (r.status === 403) { x.why = typeof r.data?.words === "string" && r.data.words ? r.data.words : w(refusedKey(403)); return false; }
+    return true;
+  };
+  const keepReading = () => {
+    clearTimeout(follow);
+    if (left || x.data?.status !== "preparing") return;
+    follow = setTimeout(async () => { if (await readState()) { redraw(); keepReading(); } else redraw(); }, DATA_EXPORT_POLL_MS);
+  };
+  // Start, the person's own click: this browser's read proof for planque's `export/mine` and nothing else (an admin's
+  // whole-account export is started on their phone or Mac, so the page draws no Start for them).
+  async function start() {
+    if (x.starting || !me || me.exportsAccount) return;
+    x.starting = true;
+    x.why = undefined;
+    redraw();
+    const mine = await readProof({ base: hosts.planque, tenant: session.tenant, path: exportMinePath(session.tenant), keyPair, deviceId: me.deviceId }).catch(() => undefined);
+    if (left) return;
+    const r = await cloudSend({ ...ctx, method: "POST", path: DATA_EXPORT_PATH, body: startBody(mine) }).catch(() => ({ status: 0 }));
+    if (left || (await watch.read(r.status, session.token))) return;
+    x.starting = false;
+    if (r.status === 200) x.data = readDataExport(r.data);
+    else if (r.status === 404) x.data = null;
+    else if (r.status === 0) {
+      // It may have reached tafs cloud: its state says. Preparing shows as preparing; otherwise it didn't reach it.
+      if (!(await readState())) return redraw();
+      if (x.data?.status !== "preparing") x.why = w("error.offline");
+    } else x.why = typeof r.data?.words === "string" && r.data.words ? r.data.words : w(refusedKey(r.status));
+    redraw();
+    keepReading();
+  }
+  // Save: a fresh read for a fresh one-minute link, and the zip from that link alone, never an earlier one.
+  async function saveZip() {
+    if (x.fetching) return;
+    x.fetching = true;
+    x.why = undefined;
+    redraw();
+    const r = await cloudGet({ ...ctx, path: DATA_EXPORT_PATH }).catch(() => ({ status: 0 }));
+    if (left || (await watch.read(r.status, session.token))) return;
+    x.fetching = false;
+    if (r.status !== 200) {
+      x.why = typeof r.data?.words === "string" && r.data.words ? r.data.words : w(tapFailedKey(r.status === 404 ? -1 : r.status));
+      return redraw();
+    }
+    x.data = readDataExport(r.data);
+    if (x.data.status === "ready") {
+      const a = Object.assign(document.createElement("a"), { href: x.data.url, download: exportFileName(x.data.at, timeZone), rel: "noopener", hidden: true });
+      document.body.append(a);
+      a.click();
+      a.remove();
+    } else x.why = w(x.data.status === "none" ? "export.download_gone" : "export.download_failed");
+    redraw();
+    keepReading();
+  }
+  redraw();
+  const m = await read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 }));
+  if (left || (await watch.read(m.status, session.token))) return;
+  me = m.status === 200 ? readMe(m.data) : null;
+  redraw();
+  if (await readState()) keepReading();
   redraw();
 }
 

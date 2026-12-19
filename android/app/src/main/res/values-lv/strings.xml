@@ -1794,6 +1794,7 @@
     <string name="error_youre_signed_out">Tava sesija ir beigusies. Pieraksties vēlreiz.</string>
     <string name="export_device_not_saved">Šis %1$s nevarēja saglabāt failus.</string>
     <string name="export_download_about">Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē.</string>
+    <string name="export_download_account_elsewhere">Konta lejupielāde tiek sākta tafs lietotnē tālrunī vai Mac datorā. Kad tā būs gatava, varēsi to saglabāt šeit.</string>
     <string name="export_download_failed">Tavus datus neizdevās sagatavot.</string>
     <string name="export_download_gone">Šī lejupielāde vairs netiek glabāta. Sāc jaunu ar “Lejupielādēt manus datus”.</string>
     <string name="export_download_kept">Lejupielāde tiek glabāta 24 stundas. Jauna lejupielāde to aizstāj.</string>

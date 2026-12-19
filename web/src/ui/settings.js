@@ -1,20 +1,23 @@
 // Account (docs/web.md, "Account"; tafs-macos Sources/App/account/AccountView.swift): the macOS 12 app's page, in its order,
-// with what a browser signed in with KIFF has: your account, view only (with Add this computer), the language, AI use (tafs
-// cloud's own words), the version, and Sign out, asked first.
+// with what a browser signed in with KIFF has: your account (its KIFF account page), view only (with Add this computer),
+// the language, AI use (tafs cloud's own words), Legal, the version, and Sign out, asked first.
 
 import { h } from "./dom.js";
+import { legal, legalLabel } from "./legal.js";
 
 const group = (title, ...rows) => h("section", { class: "group" }, title ? h("h2", {}, title) : null, h("div", { class: "panel" }, rows));
 const row = (label, value, attrs = {}) => h("div", { class: "row", ...attrs }, h("span", {}, label), value != null ? h("span", { class: "soft value" }, value) : null);
 
 export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version,
-  onBack, onPair, onApps, onLanguage, onConsent, onWithdraw, onSignOut }) {
+  onBack, onAccount, onPair, onApps, onLanguage, onConsent, onWithdraw, onSignOut }) {
   const parts = [
     h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("settings.title"))),
     group(w("settings.your_account"),
       row(w("settings.mode"), w("settings.mode_kiff")),
-      row(w("settings.kiff_account"), me?.tenant ?? "", { id: "kiff-account" }),
-      typeof me?.email === "string" && me.email ? row(w("settings.signed_in_as"), me.email) : null),
+      // The KIFF account's own page, as the iPad's row: its name, opening its id, zone, data and Delete account.
+      h("button", { class: "row link", id: "kiff-account", type: "button", onclick: onAccount },
+        h("span", {}, w("settings.kiff_account")), h("span", { class: "soft value" }, me?.account ?? "")),
+      me?.signedInAs ? row(w("settings.signed_in_as"), me.signedInAs) : null),
   ];
   // Exactly when KIFF says this session asks no phone: it approves nothing (a view session), said in the line Needs you
   // uses, and adding it with the phone where KIFF takes that.
@@ -40,6 +43,10 @@ export function settingsView({ w, me, device, asksPhone, language, languages, co
     if (consentNote) rows.push(h("p", { class: "note row", role: "alert" }, consentNote));
     parts.push(group(null, ...rows));
   }
+  // tafs's own pages, in the page's language where kiff.dev has them, else saying they're in English, as the iPad's.
+  const link = (id, words, href) => h("a", { class: "row link amber", id, href, target: "_blank", rel: "noopener noreferrer" }, legalLabel(w, words, language));
+  parts.push(group(w("settings.legal"), link("legal-terms", w("settings.terms"), legal.tafsTerms(language)),
+    link("legal-privacy", w("settings.privacy_policy"), legal.tafsPrivacy(language))));
   parts.push(group(w("settings.about"), row(w("settings.version"), version)));
   parts.push(group(null, h("button", { class: "row link no", id: "sign-out", onclick: onSignOut }, w("settings.sign_out"))));
   return h("main", { class: "settings" }, parts);

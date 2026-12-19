@@ -1980,6 +1980,7 @@
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
     <string name="export_device_not_saved">تعذّر على هذا الجهاز (%1$s) حفظ الملفات.</string>
     <string name="export_download_about">محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
+    <string name="export_download_account_elsewhere">يبدأ تنزيل حسابك من تطبيق tafs على هاتفك أو جهاز Mac. عندما يصبح جاهزًا، يمكنك حفظه هنا.</string>
     <string name="export_download_failed">تعذّر تجهيز بياناتك.</string>
     <string name="export_download_gone">لم يعد هذا التنزيل محفوظًا. ابدأ تنزيلًا جديدًا من «تنزيل بياناتي».</string>
     <string name="export_download_kept">يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.</string>

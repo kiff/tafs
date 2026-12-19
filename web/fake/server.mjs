@@ -87,7 +87,10 @@ export function fakeState() {
     // A taf's open trial (`GET /v1/tafs/{id}/trial`, null for none) and its own chat; a message to it is kept in `sent`.
     trial: null, trialMessages: [],
     // KIFF's capabilities for the session (`/v1/me`), none sent unless a test sets them.
-    meCapabilities: undefined,
+    meCapabilities: undefined, meAccount: "Fake Shop", meZone: "Europe/Paris",
+    // Download my data (`/v1/me/data-export`, contracts/data-export.json): its state; `dataExportOff` answers 404; a start
+    // is `preparing` for `dataExportReads` reads, then ready; `dataExportFail` refuses each start with that status.
+    dataExport: { status: "none" }, dataExportOff: false, dataExportReads: 1, dataExportFail: undefined,
     // The Record (`GET /v1/record`), as tafs cloud answers it: `record` holds every call, newest first; a page is
     // `recordPage` calls; `recordFail` answers each read with that status; `recordChanged` refuses the next cursor (409);
     // `recordSlowFor` answers that search late, after a newer one.
@@ -265,7 +268,9 @@ export function handler(state) {
       const s = state.sessions.get(bearer);
       if (!s) return json(res, 401, { error: "invalid_token" });
       if (!signedBy(req, s, "/v1/me", raw)) return json(res, 401, { error: "bad_signature" });
-      return json(res, 200, { subject: "sub_fake", tenant: s.tenant, approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com", ...(state.meCapabilities ? { capabilities: state.meCapabilities } : {}) });
+      // KIFF's own fields (cloud api/internal/handlers/me.go): the account's slug and name, the zone, and the role.
+      return json(res, 200, { subject: "sub_fake", tenant_id: s.tenant, tenant_slug: "fake-shop", tenant_display_name: state.meAccount, time_zone: state.meZone,
+        member_role: "owner", approval_mode: "view", device_id: "dev_fake_web", email: "you@example.com", ...(state.meCapabilities ? { capabilities: state.meCapabilities } : {}) });
     }
     // KIFF's usage (`GET /v1/me/usage`), signed by the device key as every KIFF read: who bills the plan (`kiffUsage`).
     if (p === "/fake/kiff/v1/me/usage" && req.method === "GET") {
@@ -443,6 +448,28 @@ export function handler(state) {
       state.sent.push({ route: "usage/credits", period });
       if (state.creditsFail) return json(res, state.creditsFail, { error: "unavailable", words: "Credits are being counted. Try again in a minute." });
       return json(res, 200, state.credits[period]);
+    }
+    // Download my data: tafs cloud's answer, with a start's planque proof checked as planque checks a device's read.
+    if (p === "/fake/cloud/v1/me/data-export") {
+      if (state.dataExportOff) return json(res, 404, { error: "data_export_off" });
+      if (req.method === "POST") {
+        const sent = JSON.parse(raw || "{}");
+        const tenant = [...state.sessions.values()][0]?.tenant ?? "";
+        const uri = `/v1/accounts/${encodeURIComponent(tenant)}/export/mine`;
+        const m = /^t=([^,]+),v1=([^,]+),d=(.+)$/.exec(sent.planque_signatures?.mine ?? "");
+        const message = m && ["planque.request.v1", `http://${req.headers.host}/fake/planque`, tenant, "GET", uri, createHash("sha256").update("").digest("hex"), m[1]].join("\n");
+        const mine = Boolean(m && m[3] === "dev_fake_web" && [...state.sessions.values()].some((x) =>
+          createVerify("SHA256").update(message).verify(createPublicKey({ key: Buffer.from(x.pub, "base64url"), format: "der", type: "spki" }), Buffer.from(m[2], "base64"))));
+        state.sent.push({ route: "data-export/start", keys: Object.keys(sent).sort(), proofs: Object.keys(sent.planque_signatures ?? {}).sort(), mine });
+        if (state.dataExportFail) return json(res, state.dataExportFail, { error: "refused" });
+        state.dataExport = { status: "preparing", at: "2026-12-19T15:00:00.000Z", reads: state.dataExportReads };
+        return json(res, 200, { status: "preparing", at: state.dataExport.at });
+      }
+      const d = state.dataExport;
+      if (d.status === "preparing" && --d.reads < 0) state.dataExport = { status: "ready", at: d.at, size: 48213504, url: "https://downloads.example/exp_1", expires: "2026-12-19T15:01:00.000Z" };
+      const { reads, ...answer } = state.dataExport;
+      state.sent.push({ route: "data-export/read", status: answer.status });
+      return json(res, 200, answer);
     }
     if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
       return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });

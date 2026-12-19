@@ -427,3 +427,9 @@ progress.meter.amber::-moz-progress-bar { background: var(--amber); }
 .usage-billing .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 a.button { display: inline-block; text-decoration: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; white-space: nowrap; }
 a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
+/* Account › KIFF account: a group's footnote, Download my data's head and its ready line. */
+.settings .foot-note { margin: -10px 4px 18px; font-size: 13px; }
+.settings .download-head { display: block; }
+.settings .download-head p { margin: 4px 0 0; font-size: 13px; }
+.settings .row.ok { color: #2ecc8f; font-weight: 600; }
+.settings a.row { text-decoration: none; }
