@@ -11846,7 +11846,17 @@ final class AppModel: ObservableObject {
                     return
                 }
                 let came: Came
-                if ask.step == RequestsTogether.toolsAndCards {
+                if ask.step == RequestsTogether.toolsAndCards, ask.kiff == nil {
+                    // The tools and tafs cloud's built Cards in place of Coach's draft (`built_combined`): KIFF's preview on its
+                    // own sheet, then one Face ID over both. Only where this tap said it can.
+                    guard can?.contains(RequestsTogether.builtCombined) == true,
+                          let together = try await approveToolsAndBuilt(ask, component: component, tenant: tenant,
+                                                                        shown: shown, words: words, gen: gen) else {
+                        if can?.contains(RequestsTogether.builtCombined) != true { cardNotes[component.id] = Self.askNotThisCards }
+                        return
+                    }
+                    came = together
+                } else if ask.step == RequestsTogether.toolsAndCards {
                     // The tools added to a connected app and the Card over them, under one Face ID.
                     guard let together = try await approveToolsAndCard(ask, component: component, tenant: tenant,
                                                                        shown: shown, shownDraft: shownDraft, words: words, gen: gen) else { return }
@@ -12270,6 +12280,92 @@ final class AppModel: ObservableObject {
         asked.answer(ok)
     }
 
+    /// Tools added to a connected app and tafs cloud's Cards built from what the owner agreed, in place of Coach's draft, under
+    /// one Face ID (`tools_and_cards` with `request`, E4 3a′, as Android's). The planque part is this card's, built by the phone
+    /// for the digest shown (`toolsAndBuiltIsThisCards`); the Card part is read as `built_cards` is: the request strictly
+    /// (`Built.readCombined`), its body as this phone's canonical JSON, held to this phone's own KIFF preview
+    /// (`builtCardsCheck`), and KIFF's words on their own sheet before anything is signed. Then one signature over both
+    /// (`kiff.requests.v1`): the tools go first, and the draft only once planque says the app is connected, so no Card is made
+    /// over tools that aren't in. What came of it names KIFF's new draft. A refusal before the signature notes the card and is
+    /// never reported; nil then, and for Cancel or a Face ID that didn't confirm.
+    private func approveToolsAndBuilt(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String,
+                                      shown: String?, words: ProfileWords?, gen: Int) async throws -> Came? {
+        let notThis = Self.askNotThisCards
+        let grant = component.grant.flatMap { id in grants.first { $0.id == id } }
+        guard let grant, let shown, let body = try? PlanqueClient.approveBody(grant, words: words),
+              Self.toolsAndBuiltIsThisCards(ask, grant: grant.id, body: body, shownDigest: shown),
+              let request = ask.built, request.method == "POST", request.path == Self.builtCardsPath,
+              let bytes = try? JCS.canonical(request.body) else {
+            cardNotes[component.id] = notThis
+            return nil
+        }
+        // KIFF's own words for exactly the bytes to be signed, read with this phone's session: nothing of tafs cloud's is drawn.
+        let preview = try? await kiff.previewDraft(bytes)
+        guard gen == accountGeneration else { return nil }
+        let shownCards: BuiltCardsPreview
+        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
+        case .refused(let why):
+            cardNotes[component.id] = why
+            return nil
+        case .sign(let title, let lines):
+            shownCards = BuiltCardsPreview(component: component.id, cardTitle: title, lines: lines)
+        }
+        guard await askBuiltCards(shownCards), gen == accountGeneration else {
+            if gen == accountGeneration { cardNotes[component.id] = Words.Approval.cancelled }
+            return nil
+        }
+        let signedAt = SigningTime.next()
+        let approveRequest: PlanqueClient.PreparedApprove, draft: KIFFClient.Prepared
+        do {
+            approveRequest = try planque.prepareApprove(grantID: grant.id, body: body, signedAt: signedAt)
+            draft = try kiff.prepare(method: request.method, path: request.path, body: bytes, gateway: false, signedAt: signedAt)
+        } catch {
+            cardNotes[component.id] = error.localizedDescription
+            return nil
+        }
+        let approveHash = RequestsTogether.hash(approveRequest.message), draftHash = RequestsTogether.hash(draft.message)
+        let signature: String
+        do {
+            signature = try await signer.signApproval(RequestsTogether.message(tenant: tenant, signedAt: signedAt, approveHash, draftHash),
+                                                      reason: ask.reason)
+        } catch {
+            guard gen == accountGeneration else { return nil }
+            cardNotes[component.id] = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
+            return nil
+        }
+        guard gen == accountGeneration else { return nil }
+        // The tools first, then the Cards.
+        let tools: Came
+        do {
+            let approved = try await planque.approve(approveRequest, signature: signature, with: draftHash)
+            tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
+        } catch VendorSignIn.SignInError.cancelled {
+            return Came(result: "sign_in_closed")
+        } catch {
+            return Came(result: "failed", why: error.localizedDescription)
+        }
+        guard tools.result == "connected", gen == accountGeneration else { return tools }
+        let made: KIFFClient.AgentDraft
+        do {
+            made = try await kiff.submitDraft(draft, signatureHeader: RequestsTogether.header(signedAt: signedAt, signature: signature, with: approveHash))
+        } catch {
+            return Came(result: "failed", why: error.localizedDescription)
+        }
+        guard gen == accountGeneration else { return nil }
+        await keepKIFFAlerts(tenant: tenant, gen: gen)
+        guard !made.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return Came(result: "failed", why: Words.Coach.noDraftNamed) }
+        return Came(result: "confirmed", draft: made.id)
+    }
+
+    /// Whether a `tools_and_cards` ask with built Cards is this card's: its grant, and planque's approve exactly as this phone
+    /// builds it for the digest shown (and KIFF's words for its profile), with no Coach draft in it. The Card part is checked
+    /// on its own (`builtCardsCheck`).
+    nonisolated static func toolsAndBuiltIsThisCards(_ ask: TafsCloud.ApprovalDecision.Ask, grant: String, body: PlanqueClient.ApproveBody,
+                                                     shownDigest: String) -> Bool {
+        guard ask.step == RequestsTogether.toolsAndCards, ask.kiff == nil, let p = ask.planque, ask.built != nil else { return false }
+        return p.grant == grant && p.body == body && body.digest == shownDigest
+    }
+
     /// Tools added to a connected app and the taf's Card over them, under one Face ID
     /// (`tools_and_cards`, docs/secure-connection.md). The phone checks the ask is this card's, for
     /// what the person was shown, builds planque's approve and KIFF's confirm itself with one
@@ -12343,9 +12439,10 @@ final class AppModel: ObservableObject {
         return card == ["cards", RequestsTogether.keyAndCards, RequestsTogether.toolsAndCards, RequestsTogether.builtCards].contains(step)
     }
 
-    /// The steps an approval offers to sign with a drawn Card: `built_cards` only where `builtOffered` takes the grant.
+    /// The steps an approval offers to sign with a drawn Card: `built_cards` and `built_combined` only where `builtOffered`
+    /// takes the grant.
     nonisolated static func canSign(grant: PlanqueClient.Grant?, shown: String?) -> [String] {
-        builtOffered(grant, shown: shown) ? [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
+        builtOffered(grant, shown: shown) ? [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.builtCombined, RequestsTogether.signs]
                                           : [RequestsTogether.toolsAndCards, RequestsTogether.signs]
     }
 
