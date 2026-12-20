@@ -4421,7 +4421,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.claims.held.size).toBe(0);
   });
 
-  // The owner, 20 Dec: a setup's hand-off rides in its one approval. The taf is made with exactly the hand-off approved
+  // A setup's hand-off rides in its one approval, never a second. The taf is made with exactly the hand-off approved
   // with its draft, each taf still live, as a place in its definition, with no version or install to approve again.
   it("makes the taf with exactly the hand-off approved with its draft, and asks no second approval", async () => {
     const BILLING = "taf-bbbb0000000000000000";

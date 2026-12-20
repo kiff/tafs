@@ -2883,7 +2883,7 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
 export const APPROVED_DRAFT_KEPT_MS = 7 * 24 * 3600_000;
 
 /**
- * A setup's hand-off, approved in the job's one approval (the owner, 20 Dec): its approval card names the tafs the new taf
+ * A setup's hand-off is approved in the job's one approval, never a second: its approval card names the tafs the new taf
  * hands its result to (`hands_off`), each another live taf of the account. tafs cloud draws the line the owner reads, keeps
  * the exact list with the ask, and makes the taf with it (from_setup). A later change goes through the dial, as any.
  */

@@ -789,7 +789,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toBeUndefined();
   });
 
-  // The owner, 20 Dec: a setup's hand-off rides in its one approval. The card names the account's tafs the new taf hands its
+  // A setup's hand-off rides in its one approval, never a second. The card names the account's tafs the new taf hands its
   // result to; the owner reads them by tafs cloud's names in the card's words, Approve keeps the exact list, and the
   // approval keeps it by the draft for the taf made from it. A card naming no live taf of the account is never approved.
   it("a setup's hand-off: read in the card's words, kept by Approve exactly, and refused when it names no live taf", async () => {
