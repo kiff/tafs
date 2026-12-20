@@ -1800,7 +1800,8 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?:
     }
   }
   // Each tool KIFF asks for every call, as the rule that covers it names it (ruleOf, as the other checks map a numbered or
-  // job-named tool): a read KIFF classes money, a read KIFF's draft gates "asks", or a browser's fill and click.
+  // job-named tool): a read KIFF classes money, a read KIFF's draft gates "asks", a write KIFF's draft gates "asks" whose rule
+  // has no figure of the owner's, or a browser's fill and click.
   const asks = new Set<string>();
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
@@ -1814,8 +1815,12 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?:
       if (t.read_only === true && !listed && !(card?.cls === "money" || card?.asks)) return undefined;
       const money = t.read_only === true && (fold(classes.get(kiff)) === "money" || card?.cls === "money");
       // KIFF's gate "asks" on a read is an ask on every call (as rules_ask_unheld reads it); on a write with figures it's what
-      // happens past them, which the rule's own gates say.
-      if (money || (t.read_only === true && card?.asks) || /^browse_act(_[a-z0-9]+)?$/.test(kiff)) asks.add(fold(rule.tool));
+      // happens past them, which the rule's own gates say. On a write the owner gave no figure (none, or KIFF's own count
+      // alone: no limits once read), nothing of theirs opens it, so KIFF's gate "asks" is an ask on every call too: a delete,
+      // an unreviewed send. Bench 11 and 19, 20 Dec: such a rule is "held with KIFF's count alone", which goes ahead only
+      // where KIFF doesn't gate the tool (a draft, a label).
+      const figureless = !(rule.limits ?? []).length;
+      if (money || (card?.asks && (t.read_only === true || figureless)) || /^browse_act(_[a-z0-9]+)?$/.test(kiff)) asks.add(fold(rule.tool));
     }
   }
   // A tool KIFF asks for on every call whose agreed rule doesn't ask each call: the notice would promise less asking than KIFF
