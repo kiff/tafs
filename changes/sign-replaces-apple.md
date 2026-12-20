@@ -1,0 +1,1 @@
+- **iPhone and iPad:** the phone signs tafs cloud's built Cards that take the place of the draft Approve showed, and only when they name that draft at the version you saw. See [docs/ios-app.md](docs/ios-app.md).
