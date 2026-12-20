@@ -6793,7 +6793,7 @@ async function draftCheckRoute(event: HTTPEvent, grant: string, me: KIFFIdentity
   let read: Awaited<ReturnType<typeof readGrants>> | undefined;
   const out = await (async () => {
     read = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
-    return checkDraft({ grant, draft, shown_draft: shown }, ctx, read);
+    return checkDraft({ grant, draft, shown_draft: shown, can }, ctx, read);
   })().catch(approvalFailure);
   const checkedOnRead = checkedOnReadFor(read?.find((g) => g.id === grant), draft, can);
   console.log(`approval check: ${out.outcome === "ok" ? "ok" : out.code}`);
