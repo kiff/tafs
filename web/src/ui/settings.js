@@ -40,7 +40,7 @@ export function settingsView({ w, me, device, asksPhone, language, languages, co
       ["light", "dark", "system"].map((t) => h("button", { type: "button", role: "tab", "data-theme-choice": t, "aria-selected": theme === t ? "true" : "false", onclick: () => onTheme(t) }, w(`settings.theme.${t}`))));
     parts.push(group(w("settings.theme_title"), seg));
   }
-  parts.push(group(w("settings.language_title"), row(w("settings.language_title"), own(language)), h("label", { class: "row" }, h("span", { class: "amber" }, w("settings.change_language")), pick)));
+  parts.push(group(w("settings.language_title"), row(w("settings.language_title"), own(language)), h("label", { class: "row lang" }, h("span", { class: "amber" }, w("settings.change_language")), pick)));
   // The AI-data consent: given, with Withdraw; not given, its screen. tafs cloud's words, as sent.
   if (consent) {
     const rows = consent.given

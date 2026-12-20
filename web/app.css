@@ -145,6 +145,15 @@ h1.large-title { margin: 0; font: 700 34px/1.2 system-ui, -apple-system, "Segoe 
 /* A row that opens a screen keeps its value at the end, beside its chevron, and every row is 17 points, a button's too. */
 .settings .row.link:not(.amber):not(.no) { justify-content: flex-start; }
 .settings .row.link .value { margin-inline-start: auto; }
+/* A link row with no value keeps its chevron at the row's end, as the iPad's rows do. */
+.settings .row.link:not(:has(.value))::after { margin-inline-start: auto; }
+/* Change language, as the iPad's link row: the list is the browser's own, opened from the whole row, its value said once above. */
+.settings label.row.lang { position: relative; cursor: pointer; }
+.settings label.row.lang::after { content: "›"; color: var(--dim); font-size: 22px; line-height: 1; margin-inline-start: auto; }
+.settings label.row.lang select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.settings label.row.lang:focus-within { outline: 2px solid var(--amber-text); outline-offset: 2px; border-radius: 8px; }
+/* Theme: the segmented picker inside its card, with the card's own space around it, as the iPad's. */
+.settings .panel > .seg { margin: 14px 0; }
 .settings button.row, .settings a.row { font-size: 17px; }
 .settings .row select { background: transparent; border: 0; color: var(--soft); font: inherit; }
 .settings .row:last-child { border-bottom: 0; }
