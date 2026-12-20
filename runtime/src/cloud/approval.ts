@@ -3047,6 +3047,12 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
     return true;
   };
   const byID = new Map(read.map((c) => [(c as { id?: unknown })?.id, c] as const));
+  // KIFF adds no Card to a draft: its record holds exactly the Cards signed, by id, none more.
+  const signedIDs = new Set(signed.map((c) => (c as { id?: unknown })?.id));
+  const extra = read.find((c) => !signedIDs.has((c as { id?: unknown })?.id));
+  if (extra) return { card: str((extra as { id?: unknown }).id), path: "card" };
+  const missing = signed.find((c) => !byID.has((c as { id?: unknown })?.id));
+  if (missing || read.length !== signed.length) return { card: str((missing as { id?: unknown } | undefined)?.id), path: "card" };
   for (const [index, c] of signed.entries()) {
     const id = (c as { id?: unknown })?.id;
     if (typeof id !== "string" || !byID.has(id)) return { card: typeof id === "string" ? id : "", path: "card" };

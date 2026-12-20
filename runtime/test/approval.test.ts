@@ -1173,6 +1173,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(heldWhy([opened], [bareGrant], NOTHING_ADDED)).toMatchObject({ path: "openings_digest" });
     expect(heldWhy([opened], [bareGrant])).toMatchObject({ path: "openings_digest" });
     expect(heldWhy([opened], [bareGrant], named)).toBeUndefined();
+    // A Card nobody signed, in KIFF's record beside the signed ones (a money Card, say): never held.
+    const unsigned = served({ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "refund_k3", opens: [{ class: "money" }] }], aggregates: [] });
+    expect(heldWhy([...asKIFF, unsigned], signed, digest)).toMatchObject({ card: "c2", path: "card" });
+    expect(heldWhy([served(lookups), unsigned], [lookups], NOTHING_ADDED)).toMatchObject({ card: "c2", path: "card" });
     // A signed Card KIFF doesn't hold: never.
     expect(heldWhy([asKIFF[0]], signed, digest)).toMatchObject({ card: "refunds-x-refund-refused", path: "card" });
     // Nothing added: held as signed on the digest of nothing, or with no digest kept. A digest that promised KIFF's guard and
