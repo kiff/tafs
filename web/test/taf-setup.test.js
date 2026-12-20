@@ -46,8 +46,10 @@ test("what starts a taf: its schedules and app events in tafs cloud's words (els
     { id: "d1", kind: "door", label: "Its door" },
   ], setting: { busy: "latest" } });
   assert.deepEqual(k, { schedules: [{ id: "s1", label: "Weekdays 09:00", words: "Every weekday at 09:00" }, { id: "s2", label: "Fridays 17:00", words: "Fridays 17:00" }],
-    events: [{ id: "e1", label: "New ticket", words: "When a ticket comes in" }], results: [], busy: "latest" });
-  assert.deepEqual(readKnob({ wakes: [] }), { schedules: [], events: [], results: [] });
+    events: [{ id: "e1", label: "New ticket", words: "When a ticket comes in" }], followUps: [], results: [], busy: "latest" });
+  assert.deepEqual(readKnob({ wakes: [] }), { schedules: [], events: [], followUps: [], results: [] });
+  assert.deepEqual(readKnob({ wakes: [{ id: "f1", kind: "follow_up", label: "Check again", words: "Check dispute #4825 again", expires: "2026-11-04T09:00:00.000Z" }] }).followUps,
+    [{ id: "f1", words: "Check dispute #4825 again", at: "2026-11-04T09:00:00.000Z" }]);
   assert.equal(readKnob({}), undefined);
 });
 

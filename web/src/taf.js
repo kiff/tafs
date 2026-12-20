@@ -296,7 +296,12 @@ export function readKnob(data) {
   // Where results go (`results`): each place with its label, its words and whether it's on.
   const results = (Array.isArray(data.results) ? data.results : []).flatMap((x) => (typeof x?.id === "string" && typeof x.label === "string"
     ? [{ id: x.id, place: typeof x.place === "string" ? x.place : "", label: x.label, words: typeof x.words === "string" ? x.words : "", on: x.on === true }] : []));
-  return { schedules: items("schedule"), events: items("app_event"), results, ...(busy === "skip" || busy === "latest" ? { busy } : {}),
+  // Follow-ups it set itself: each in its words, with when it's due (`expires`).
+  const followUps = data.wakes.filter((x) => x?.kind === "follow_up").flatMap((x) => {
+    const words = typeof x.words === "string" && x.words.trim() ? x.words : typeof x.label === "string" ? x.label : "";
+    return typeof x.id === "string" && words ? [{ id: x.id, words, ...(typeof x.expires === "string" && !Number.isNaN(Date.parse(x.expires)) ? { at: x.expires } : {}) }] : [];
+  });
+  return { schedules: items("schedule"), events: items("app_event"), followUps, results, ...(busy === "skip" || busy === "latest" ? { busy } : {}),
     // A version waiting to go live (`pending`): its places aren't the live taf's.
     ...(data.pending ? { pending: true } : {}) };
 }

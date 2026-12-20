@@ -55,7 +55,8 @@ before(async () => {
     : `${name}, within its Card.` })) };
   fake.state.knobs = Object.fromEntries(SAMPLE.map(([, id]) => [id, { wakes: [
     { id: "trg_schedule_1", kind: "schedule", label: "Weekdays 09:00", words: "Every weekday at 09:00" },
-    { id: "trg_event_1", kind: "app_event", label: "New ticket", words: "When a ticket comes in on Zendesk" }], setting: { wakes: [], busy: "skip", results: [] } }]));
+    { id: "trg_event_1", kind: "app_event", label: "New ticket", words: "When a ticket comes in on Zendesk" },
+    { id: "trg_follow_1", kind: "follow_up", label: "Check again", words: "Check ticket #4825 again", expires: "2026-11-04T09:00:00.000Z" }], setting: { wakes: [], busy: "skip", results: [] } }]));
   fake.state.setups = Object.fromEntries(SAMPLE.map(([, id]) => [id, { memory: { count: 3, title: "3 notes", latest: "You'd rather I explain a decision in one line than in a paragraph." },
     connections: [{ id: "grt_zendesk", name: "Zendesk", status: "connected", reconnect: false, action_count: 3, action_words: "3 actions", running: false },
       { id: "grt_slack", name: "Slack", status: "connected", reconnect: false, action_count: 1, action_words: "1 action", running: true }],

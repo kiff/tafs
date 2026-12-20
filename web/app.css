@@ -312,14 +312,16 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .taf-tabs [role="tab"][aria-selected="true"] { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
-  :root:not([data-theme="light"]) :is(.taf-tabs [role="tab"], .seg button)[aria-selected="true"] { background: #636366; box-shadow: none; }
+  :root:not([data-theme="light"]) :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"]) { background: #636366; box-shadow: none; }
 }
 :root[data-theme="dark"] :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
-:root[data-theme="dark"] :is(.taf-tabs [role="tab"], .seg button)[aria-selected="true"] { background: #636366; box-shadow: none; }
+:root[data-theme="dark"] :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"]) { background: #636366; box-shadow: none; }
 /* Account's Theme, as the iPad's segmented picker: Light, Dark, System. */
 .seg { display: flex; width: 100%; background: rgb(118 118 128 / .12); border-radius: 999px; padding: 2px; margin: 12px 0; }
 .seg button { flex: 1; background: transparent; color: var(--ink); font-weight: 400; font-size: 13px; padding: 7px; border-radius: 999px; }
-.seg button[aria-selected="true"] { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
+/* The chosen one, a tab or a radio (Starts when's "if still working", shown and not changeable here). */
+.seg button:disabled { opacity: 1; cursor: default; color: var(--ink); }
+.seg button:is([aria-selected="true"], [aria-checked="true"]) { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
 .taf-tabs [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 .taf-chat-row { display: flex; gap: 20px; align-items: flex-start; }
 .taf-chat-row > .chat { flex: 1; min-width: 0; }
@@ -377,6 +379,9 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .setup-tab .start-none { font-size: 15px; }
 .setup-tab .next-run { font-size: 13px; }
 .setup-tab .start-event { display: grid; gap: 2px; }
+.setup-tab .follow-up { display: grid; gap: 2px; }
+.setup-tab .follow-words { font-size: 15px; color: var(--ink); }
+.setup-tab .follow-at { font-size: 12px; }
 .setup-tab .event-words { font-size: 13px; }
 .setup-tab .if-busy { display: grid; gap: 6px; }
 .setup-tab .if-busy p { font-size: 13px; }

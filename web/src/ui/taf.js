@@ -33,7 +33,7 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
     tabs.map((t) => h("button", { role: "tab", id: `tab-${t}`, "aria-selected": t === tab ? "true" : "false", "aria-controls": "taf-panel",
       tabindex: t === tab ? "0" : "-1", onclick: () => on.tab?.(t), onkeydown: (e) => arrows(e, tabs, tab, on) }, w(`taf.section.${t}`)))));
   const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on })
-    : tab === "setup" ? setupTab({ w, taf, setup, time, manages, on })
+    : tab === "setup" ? setupTab({ w, taf, setup, time, day, manages, on })
     : h("div", { class: "taf-chat-row" }, tab === "activity" ? activityTab({ w, taf, manages, act: act ?? {}, time, on })
       // An open trial puts its bar over its own chat; the live chat comes back once it ends.
       : trial ? h("div", { class: "trial-chat" }, trialBar({ w, trial: trial.open, name: taf.name, empty: trial.empty, day }), chat) : chat,
@@ -323,8 +323,8 @@ function callRow({ w, e, manages, on }) {
  * remembers (`MemorySummaryPanel`): how many notes, and the latest in two lines. Until each is read, a line says so; one that
  * couldn't be read says why, with Try again.
  */
-export function setupTab({ w, taf, setup, time, manages = false, on }) {
-  if (setup?.page === "starts") return startsWhen({ w, setup, on });
+export function setupTab({ w, taf, setup, time, day, manages = false, on }) {
+  if (setup?.page === "starts") return startsWhen({ w, setup, on, when: time && day ? (iso) => `${day(iso)}, ${time(iso)}` : undefined });
   if (setup?.page === "results") return resultsGoTo({ w, setup, on });
   const loading = h("p", { class: "soft" }, w("common.loading"));
   const failed = (why) => h("div", { class: "panel failed" }, h("p", { class: "soft" }, why),
@@ -394,7 +394,7 @@ function subPage({ w, setup, on, title, cls, reading }) {
   return { back, head, waiting };
 }
 
-function startsWhen({ w, setup, on }) {
+function startsWhen({ w, setup, on, when }) {
   const { back, head, waiting } = subPage({ w, setup, on, title: "setup.starts_when", cls: "starts-when", reading: "setup.reading_starts" });
   if (waiting) return waiting;
   const k = setup.knob, row = setup.row;
@@ -409,7 +409,12 @@ function startsWhen({ w, setup, on }) {
   const events = k.events.length ? h("div", { class: "panel", id: "starts-events" }, h("p", { class: "eyebrow" }, w("setup.app_events")),
     k.events.map((e) => h("div", { class: "start-event" }, h("p", { class: "start-words" }, e.label),
       e.words && e.words !== e.label ? h("p", { class: "soft event-words" }, e.words) : null))) : null;
-  return h("div", { class: "setup-tab starts-when" }, back, head, schedule, events);
+  // Follow-ups it set itself, as the iPad's: each in its words (15) and when it's due (12, dim); removing one is the
+  // approving device's, so no Remove here. A taf's doors aren't read on the web (the reviewed set), so they're not here.
+  const follow = k.followUps.length ? h("div", { class: "panel", id: "starts-follow-ups" }, h("p", { class: "eyebrow" }, w("setup.follow_ups")),
+    k.followUps.map((f) => h("div", { class: "follow-up" }, h("p", { class: "follow-words" }, f.words),
+      f.at && when ? h("p", { class: "dim follow-at" }, when(f.at)) : null))) : null;
+  return h("div", { class: "setup-tab starts-when" }, back, head, schedule, events, follow);
 }
 
 /** A place as the iPad's `placeRow`: its title at 15 semibold, its line at 13, its switch (shown, not changeable here). */

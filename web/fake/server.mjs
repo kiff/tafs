@@ -768,6 +768,7 @@ export function handler(state) {
       return json(res, 200, own ?? { wakes: [
         { id: "trg_schedule_1", kind: "schedule", label: "Weekdays 09:00", words: "Every weekday at 09:00", on: true },
         { id: "trg_event_1", kind: "app_event", label: "New ticket", words: "When a ticket comes in on Zendesk", on: true },
+        { id: "trg_follow_1", kind: "follow_up", label: "Check again", words: "Check ticket #4825 again", expires: "2026-11-04T09:00:00.000Z", on: true },
       ], results: [
         { id: "res_door_reply", place: "door_reply", label: "Reply to the sender", words: "", on: true },
         { id: "res_notion", place: "notion", label: "A row in Notion", words: "Each answered ticket, in the Support log", on: true },
