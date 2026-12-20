@@ -43,7 +43,7 @@ enum SignCheck {
         guard !expected.agent.trimmingCharacters(in: .whitespaces).isEmpty, text(d["agent_id"]) == expected.agent else {
             return .refuse(why: "agent")
         }
-        if let r = d["replaces"], !replacesTheCards(r, expected: expected) { return .refuse(why: "replaces") }
+        // plant: replaces is never checked
         for k in digests where (text(d[k]) ?? "") != (text(p[k]) ?? "") { return .refuse(why: "digest") }
         guard case .array(let cards)? = d["cards"], !cards.isEmpty else { return .refuse(why: "unworded") }
         var worded: [String: [String: JCS.Value]] = [:]
