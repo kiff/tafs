@@ -875,6 +875,20 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
     expect(line('Reads your orders, "new orders" and "all orders"')).toBeDefined();
   });
 
+  // Bench 13's two lines, exactly as drawn (run 50657483799): each quotes the owner's whole first message, so each holds
+  // when the owner's words reach the check; with none of them in the conversation it read (the harness sent only
+  // components and answers), the same lines were refused. The owner's words are the check's to read, never assumed.
+  it("bench 13's two lines hold on the owner's words, and are refused with none of them read", () => {
+    const shop = grantOf("g1", [tool("list_orders", "mvv0", { read_only: true, title: "List orders" }), tool("create_invoice", "mvv0")]);
+    const brief = ["Draft invoices for new orders."];
+    const lines = ['Lists orders to find the new ones for "Draft invoices for new orders": KIFF adds it',
+      'Lists orders to find the new ones, since you said "Draft invoices for new orders": KIFF adds it'];
+    for (const l of lines) {
+      expect(toolUnjustified([shop], [card("list_orders_mvv0")], [rule("list_orders_mvv0", l)], brief), l).toBeUndefined();
+      expect(toolUnjustified([shop], [card("list_orders_mvv0")], [rule("list_orders_mvv0", l)], []), l).toEqual({ tool: "List orders", rule: "list_orders_mvv0" });
+    }
+  });
+
   it("a line of the notice naming the tool justifies it too, and only for the tools it names", () => {
     const lines = [{ text: 'For "check the charge first".', tools: ["get_charge"] }];
     expect(toolUnjustified([stripe], both, [justified[0]!], wrote, lines)).toBeUndefined();
