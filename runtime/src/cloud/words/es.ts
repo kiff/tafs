@@ -186,6 +186,7 @@ export const es: Words = {
   approval_day_total_twice: (tool: string) => `Esta Card fijaría dos totales diarios para «${tool}», y uno podría decidir pasado el límite distinto de lo acordado. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_count_on_amount: (tool: string) => `Esta Card también contaría las llamadas a «${tool}», además de sus límites de importe: un número que nadie acordó y que podría retener llamadas que los límites permiten. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_rules_on_exceed: (tool: string) => `Esta Card decidiría pasado el límite de «${tool}» de forma distinta a las reglas que aceptaste. No se aprobó nada. Coach la redacta de nuevo.`,
+  approval_tool_unjustified: (tool: string) => `Este borrador le daría «${tool}» al taf, y nada de lo que escribiste aquí dice que la tarea lo necesite. No se aprobó nada. Coach lo comprueba contigo o lo redacta de nuevo sin él.`,
   approval_opens_unneeded: (tool: string) => `Esta Card permitiría que «${tool}» hiciera más que leer, aunque solo lee. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_gate_closed: (tool: string) => `Esta Card rechazaría cada llamada de «${tool}», aunque las reglas que aceptaste le dejan ejecutarse o preguntarte antes. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_list_without_one: (tool: string) => `Este taf podría encontrar sus elementos con «${tool}», pero no podría leer uno para comprobarlo antes de actuar. No se aprobó nada. Coach añade esa lectura y vuelve a pedirlo.`,
