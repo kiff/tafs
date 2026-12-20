@@ -769,6 +769,8 @@ export const keys = {
    * by another chat of the person's, so a new chat starts without them.
    */
   chatNotes: (tenant: string, person: string, session: string) => `${tenant}#coach-chat-notes#${person}#${session}`,
+  /** A Coach chat tafs cloud opened to improve a taf in force (the improve route), by its session: never read from words. */
+  improving: (tenant: string, session: string) => `${tenant}#coach-improving#${session}`,
 };
 
 /** A task's ref: the account, so the note finds its record, and a value no one guesses. */

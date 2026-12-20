@@ -12009,7 +12009,7 @@ final class AppModel: ObservableObject {
                     // own sheet, then one Face ID over both. Only where this tap said it can.
                     guard can?.contains(RequestsTogether.builtCombined) == true,
                           let together = try await approveToolsAndBuilt(ask, component: component, tenant: tenant,
-                                                                        shown: shown, words: words, gen: gen) else {
+                                                                        shown: shown, shownDraft: shownDraft, words: words, gen: gen) else {
                         if can?.contains(RequestsTogether.builtCombined) != true { cardNotes[component.id] = Self.askNotThisCards }
                         return
                     }
@@ -12021,7 +12021,7 @@ final class AppModel: ObservableObject {
                     came = together
                 } else if ask.step == RequestsTogether.builtCards {
                     // tafs cloud's Cards built from what the owner agreed: KIFF's preview on its own sheet, then its own Face ID.
-                    guard let built = await approveBuiltCards(ask, component: component, tenant: tenant, gen: gen) else { return }
+                    guard let built = await approveBuiltCards(ask, component: component, tenant: tenant, shownDraft: shownDraft, gen: gen) else { return }
                     came = built
                 } else {
                     // The phone is the last check, not a signing service: it signs only the message this card
@@ -12288,7 +12288,7 @@ final class AppModel: ObservableObject {
     /// draft. An ask refused before anything is signed says why on the card and is never signed or reported, as Android; only a
     /// failure after the signature is reported. Nil when nothing was sent and nothing is reported: a refusal, Cancel, or a Face ID
     /// that didn't confirm (the card says so).
-    private func approveBuiltCards(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String, gen: Int) async -> Came? {
+    private func approveBuiltCards(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String, shownDraft: String?, gen: Int) async -> Came? {
         let signer = self.signer
         let notThis = Words.Coach.askNotThisCards
         // A refusal before anything is signed says so on the card and reports nothing, as Android's: nothing was tried.
@@ -12301,7 +12301,7 @@ final class AppModel: ObservableObject {
         let preview = try? await kiff.previewDraft(bytes)
         guard gen == accountGeneration else { return nil }
         let shown: BuiltCardsPreview
-        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
+        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }, draft: component.draft, version: shownDraft) {
         case .refused(let why):
             cardNotes[component.id] = why
             return nil
@@ -12375,15 +12375,16 @@ final class AppModel: ObservableObject {
 
     /// Shown = signed for built Cards, as Coach's own start and Android's: `bytes` (the body's canonical JSON) held to `preview`,
     /// KIFF's answer to this phone's own preview of them (nil: it failed), for `agent`, the agent of the draft this card shows as
-    /// this phone read it (nil: unread, so nothing is). `SignCheck.draft` holds a draft's keys, the agent at the top and as every
+    /// this phone read it (nil: unread, so nothing is), and `draft` and `version`, that draft's id and the version the card
+    /// showed, which a `replaces` in the body must name. `SignCheck.draft` holds a draft's keys, the agent at the top and as every
     /// Card's `subject` (a Card with none is refused), KIFF's digests and every Card worded. KIFF's `card_title` must be there too.
     /// Words missing are said in "couldn't be read" words; anything else is not this card's.
-    nonisolated static func builtCardsCheck(_ bytes: Data, preview: Data?, agent: String?) -> BuiltCardsCheck {
+    nonisolated static func builtCardsCheck(_ bytes: Data, preview: Data?, agent: String?, draft: String? = nil, version: String? = nil) -> BuiltCardsCheck {
         let notThis = BuiltCardsCheck.refused(why: Words.Coach.askNotThisCards)
         let missing = BuiltCardsCheck.refused(why: Words.Approval.cardWordsMissing)
         guard let agent, !agent.isEmpty else { return notThis }
         let said: [[String]]
-        switch SignCheck.draft(bytes, preview: preview, expected: .init(agent: agent)) {
+        switch SignCheck.draft(bytes, preview: preview, expected: .init(agent: agent, draft: draft, version: version)) {
         case .refuse(let why): return why == "unworded" ? missing : notThis
         case .sign(let lines): said = lines
         }
@@ -12447,7 +12448,7 @@ final class AppModel: ObservableObject {
     /// over tools that aren't in. What came of it names KIFF's new draft. A refusal before the signature notes the card and is
     /// never reported; nil then, and for Cancel or a Face ID that didn't confirm.
     private func approveToolsAndBuilt(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String,
-                                      shown: String?, words: ProfileWords?, gen: Int) async throws -> Came? {
+                                      shown: String?, shownDraft: String?, words: ProfileWords?, gen: Int) async throws -> Came? {
         let notThis = Self.askNotThisCards
         let grant = component.grant.flatMap { id in grants.first { $0.id == id } }
         guard let grant, let shown, let body = try? PlanqueClient.approveBody(grant, words: words),
@@ -12461,7 +12462,7 @@ final class AppModel: ObservableObject {
         let preview = try? await kiff.previewDraft(bytes)
         guard gen == accountGeneration else { return nil }
         let shownCards: BuiltCardsPreview
-        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
+        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }, draft: component.draft, version: shownDraft) {
         case .refused(let why):
             cardNotes[component.id] = why
             return nil
