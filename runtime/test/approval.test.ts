@@ -6034,6 +6034,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     await recorded.w.coach.put(coachKeys.improving("t_acme", recorded.w.stored.session), { taf: "refunds-x" }, new Date(NOW.getTime() + 86_400_000));
     recorded.rules("rules-1", RULES, true, undefined, undefined, undefined, true, ["list_charges"]);
     expect(await recorded.tap()).toMatchObject({ outcome: "sign" });
+    // The record unread (the store throws): never an improvement on a guess, so the chat is checked as a setup's.
+    const unread = await setUp("refuse");
+    const get = unread.w.coach.get.bind(unread.w.coach);
+    unread.w.coach.get = async (key: string) => { if (key.includes("#coach-improving#")) throw new Error("store down"); return get(key); };
+    unread.rules("rules-1", RULES, true, undefined, undefined, undefined, true, ["list_charges"]);
+    expect(await unread.tap()).toMatchObject({ outcome: "answered", note: WORDS.toolUnjustified("List charges") });
   });
 
   it("a write the agreed rules say nothing of isn't signed", async () => {

@@ -872,6 +872,13 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
     const ja = (line: string) => toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", line)], ["\u3053\u306E\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044\u3002"]);
     expect(ja("\u300C\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044\u300D")).toBeUndefined();
     expect(ja("\u300C\u8FD4\u91D1\u300D")).toBeDefined();
+    // Two quotes in one line are two spans, never the gap between them read as a third: a line quoting the owner twice,
+    // curly or French, justifies its tool.
+    expect(quotedSpans("Refunds: \u201Crefund charge ch_1\u201D and \u201Cif the customer asks\u201D")).toEqual(["refund charge ch_1", "if the customer asks"]);
+    expect(quotedSpans("Rembourse \u00ABrefund charge ch_1\u00BB et \u00ABif the customer asks\u00BB")).toEqual(["refund charge ch_1", "if the customer asks"]);
+    const twice = (line: string) => toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", line)], ["Refund charge ch_1 if the customer asks."]);
+    expect(twice("Refunds: \u201Crefund charge ch_1\u201D and \u201Cif the customer asks\u201D")).toBeUndefined();
+    expect(twice("Rembourse \u00ABrefund charge ch_1\u00BB et \u00ABif the customer asks\u00BB")).toBeUndefined();
     // An apostrophe is a letter, never a quotation mark.
     expect(quotedSpans("it's the customer's charge")).toEqual([]);
   });

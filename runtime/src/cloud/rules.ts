@@ -693,20 +693,24 @@ function wordsKey(t: string): string {
   return ` ${quoteKey(t).replace(/(?:(?!')\p{P})+/gu, " ").replace(/\s+/g, " ").trim()} `;
 }
 
-/** The spans a line puts in quotation marks (QUOTES), each as quoteKey writes it, trimmed of edge punctuation. */
+/**
+ * The spans a line puts in quotation marks (QUOTES), each as quoteKey writes it, trimmed of edge punctuation. Read in one
+ * pass from the start: each opening mark is paired with its nearest closing mark, and the reading goes on after it, so the
+ * gap between two quotes ("A" and "B", «A» et «B») is never read as one.
+ */
 export function quotedSpans(line: string): string[] {
   const out: string[] = [];
-  for (const [open, close] of QUOTES) {
-    let from = 0;
-    for (;;) {
-      const a = line.indexOf(open, from);
-      if (a < 0) break;
-      const b = line.indexOf(close, a + open.length);
-      if (b < 0) break;
-      const span = quoteKey(line.slice(a + open.length, b)).replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, "");
-      if (span) out.push(span);
-      from = b + close.length;
+  for (let i = 0; i < line.length; ) {
+    const closes = QUOTES.filter(([open]) => line.startsWith(open, i))
+      .map(([open, close]) => line.indexOf(close, i + open.length)).filter((b) => b >= 0);
+    if (!closes.length) {
+      i++;
+      continue;
     }
+    const b = Math.min(...closes);
+    const span = quoteKey(line.slice(i + 1, b)).replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, "");
+    if (span) out.push(span);
+    i = b + 1;
   }
   return out;
 }
