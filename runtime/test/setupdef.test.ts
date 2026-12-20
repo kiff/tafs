@@ -341,11 +341,11 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("or from the owner, who can tell it in its chat");
     // An Eval's judges: the result's sentence told the owner to pass each refund
     // "for charge ch_… of this customer", an ask for an id.
-    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So it always has both reads: one that lists or searches the items it acts on (an owner's message names the customer or the amount, not the vendor's id), and one that reads a single item by its id, to check it before acting on it. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
+    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So where it finds its own items it has both reads: one that lists or searches them (an owner's message names the customer or the amount, not the vendor's id), and one that reads a single item by its id, to check it before acting on it; where the person names the item, the read of one alone. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
     expect(flat).toContain("Never show how with an example holding an id or its placeholder (a tool's id, an order or ticket number)");
     expect(flat).toContain("A taf needs a way to find its work, not only a way to act, to be called ready");
     // The whole job, from the vendor's catalog, with room to act (kiff/tafs#107).
-    expect(flat).toContain("the tools the whole job needs: to find the work (list or search), to check one item (read it), and to act (the write)");
+    expect(flat).toContain("the tools the whole job needs: a list or search only where it must find its items, a read for one item, and the write");
     expect(flat).toContain("never narrow an argument to stand in for a limit");
     expect(flat).toContain("reading in the owner's account is open, with no limits");
     expect(flat).toContain("check its tools cover the whole job: find the work, check an item, act on it, and say what it did");

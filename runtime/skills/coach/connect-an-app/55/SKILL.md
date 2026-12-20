@@ -54,9 +54,9 @@ If planque says the owner's phone isn't set up, show a warning to start again; d
   (create_refund_02sv), never as the vendor's tool (create_refund). A name planque refused as not served:
   choose again from the tools it lists, and ask again; only when none
   answers the job, say so.
-  Choose, from the vendor's own catalog, the tools the whole job needs:
-  to find the work (list or search), to check one item (read it), and to act
-  (the write). An owner's "only" or "nothing else" limits the writes, never
+  Choose, from the vendor's own catalog, the tools the whole job needs: a list
+  or search only where it must find its items, a read for one item, and the
+  write. An owner's "only" or "nothing else" limits the writes, never
   those reads. Choose each read by the fields that answer the job's question, not by its name. Pin with fixed_arguments what must never
   change: the account (the grant's own, as planque's status lists it: never a read of the accounts), and the mode, on every tool that takes them, reads
   included,
