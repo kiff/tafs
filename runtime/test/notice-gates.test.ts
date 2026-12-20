@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { withLine } from "../src/cloud/handler.js";
 import { money } from "../src/cloud/allow.js";
-import { gatesOf, gatesUnsaid, readsCountDropped, rulesOf, withGateWords } from "../src/cloud/rules.js";
+import { gatesOf, gatesUnsaid, purchaseOf, readsCountDropped, rulesOf, withGateWords } from "../src/cloud/rules.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 
 // Design (A), Setup Eval runs 22 and 23: the notice the owner agreed to said "Reads a charge to check it before refunding"
@@ -113,6 +113,39 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect(withGateWords(plain, en, eur)).toBe(plain);
     const noText = { type: "notice", rules: [{ tool: "x", over: "ask" }] };
     expect(withGateWords(noText, en, eur)).toBe(noText);
+  });
+
+  // 3.4's read-back, 20 Dec: a pay rule that asks each time (its purchase mode) with refused figures was served "asks you each
+  // time" in Coach's words and "Within these limits, it goes ahead without asking you" in its gate line. A checkout pay's ask
+  // is every purchase: said first, then only the figures past which a purchase is refused, served and checked alike.
+  it("says a checkout pay that asks asks before each use, then only its refused figures, never \"goes ahead\"", () => {
+    const pay = { tool: "browse_pay", over: "ask" as const, currency: "EUR", limits: [each(3000, "refuse"), day(3000, "refuse")] };
+    const rule = rulesOf({ type: "notice", rules: [pay] })![0]!;
+    expect(gatesOf(rule).map((g) => g.gate)).toEqual(["gate_ask_each", "gate_refused_past", "gate_refused_past"]);
+    const served = withGateWords({ type: "notice", text: "Pays with a card made for this order alone.", rules: [pay] }, en, eur) as { text: string };
+    expect(served.text).toContain("Browse pay: Asks you before each use. Past €30 each, it's refused. Past €30 a day, it's refused.");
+    expect(served.text).not.toContain("goes ahead without asking you");
+    expect(gatesUnsaid(served, en, eur)).toEqual([]);
+    // The words and the Card are one reading (payAsksEachTime): the same rule's purchase holds every pay for the owner, so what
+    // the owner reads ("asks you before each use") is what KIFF does (its purchase mode "ask_each_time").
+    const ticked = ["card_on_page"] as const;
+    const asked = purchaseOf({ ...rule, ways: [...ticked] }, "browse_pay", [...ticked]);
+    expect(asked).toMatchObject({ want: { mode: "ask_each_time", per_purchase: 3000, per_day: 3000 } });
+    // A figure that asks, or a count of 0 a day, asks each time too, in the words and the Card alike.
+    for (const r of [{ ...pay, over: "refuse" as const, limits: [each(3000, "ask")] }, { ...pay, over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] }]) {
+      const read = rulesOf({ type: "notice", rules: [r] })![0]!;
+      expect(gatesOf(read)[0]).toEqual({ gate: "gate_ask_each" });
+      expect(purchaseOf({ ...read, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
+    }
+    // A pay agreed as "ask" whose only figure is KIFF's own count (dropped as KIFF's, kiffsCountOnly) asks each time, never "goes
+    // ahead": the words and the purchase read it alike (Security's must on this PR).
+    const kiffsOnly = rulesOf({ type: "notice", rules: [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }] })![0]!;
+    expect(gatesOf(kiffsOnly)).toEqual([{ gate: "gate_ask_each" }]);
+    expect(purchaseOf({ ...kiffsOnly, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
+    // A pay that doesn't ask (over refuse) still goes ahead within its figures, and buys within its limits.
+    const open = rulesOf({ type: "notice", rules: [{ ...pay, over: "refuse" }] })![0]!;
+    expect(gatesOf(open)[0]).toEqual({ gate: "gate_within" });
+    expect(purchaseOf({ ...open, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "within_limits" } });
   });
 
   it("serves the gates in the app's language, on the path the apps and the Eval read (withLine)", () => {
