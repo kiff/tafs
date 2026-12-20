@@ -41,6 +41,7 @@
   "needs_you.details_closed": "Szczegóły ▸",
   "needs_you.details_open": "Szczegóły ▾",
   "needs_you.empty_hint": "Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj i na ekranie blokady.",
+  "needs_you.empty_hint_here": "Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj.",
   "needs_you.expired": "wygasło",
   "needs_you.expired_line": "Wygasło. Nikt nie odpowiedział na czas, więc KIFF to odrzucił i nic nie zostało wysłane.",
   "needs_you.extra_room": "Dodatkowy zapas",

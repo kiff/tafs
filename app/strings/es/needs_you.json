@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Detalles ▸",
   "needs_you.details_open": "Detalles ▾",
   "needs_you.empty_hint": "Cuando un taf pide algo fuera de su Card, aparece aquí y en tu pantalla de bloqueo.",
+  "needs_you.empty_hint_here": "Cuando un taf pide algo fuera de su Card, aparece aquí.",
   "needs_you.expired": "caducada",
   "needs_you.expired_line": "Caducada. Nadie respondió a tiempo, así que KIFF la rechazó y no se envió nada.",
   "needs_you.extra_room": "Margen extra",

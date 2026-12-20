@@ -38,6 +38,7 @@
   "needs_you.details_closed": "Detail ▸",
   "needs_you.details_open": "Detail ▾",
   "needs_you.empty_hint": "Saat sebuah taf meminta sesuatu di luar Card-nya, permintaan itu muncul di sini dan di layar kunci Anda.",
+  "needs_you.empty_hint_here": "Saat sebuah taf meminta sesuatu di luar Card-nya, permintaan itu muncul di sini.",
   "needs_you.expired": "kedaluwarsa",
   "needs_you.expired_line": "Kedaluwarsa. Tidak ada yang menjawab tepat waktu, jadi KIFF menolaknya dan tidak ada yang dikirim.",
   "needs_you.extra_room": "Ruang tambahan",

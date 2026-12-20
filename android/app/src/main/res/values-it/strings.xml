@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Dettagli ▸</string>
     <string name="needs_you_details_open">Dettagli ▾</string>
     <string name="needs_you_empty_hint">Quando un taf chiede qualcosa fuori dalla sua Card, compare qui e sulla schermata di blocco.</string>
+    <string name="needs_you_empty_hint_here">Quando un taf chiede qualcosa fuori dalla sua Card, compare qui.</string>
     <string name="needs_you_expired">scaduta</string>
     <string name="needs_you_expired_line">Scaduta. Nessuno ha risposto in tempo, quindi KIFF l\'ha rifiutata e non è stato inviato nulla.</string>
     <string name="needs_you_extra_room">Margine extra</string>

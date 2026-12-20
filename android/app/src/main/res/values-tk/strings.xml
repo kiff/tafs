@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Jikme-jiklikler ▸</string>
     <string name="needs_you_details_open">Jikme-jiklikler ▾</string>
     <string name="needs_you_empty_hint">taf Card-yň daşynda bir zat soranda, ol şu ýerde we gulp ekranyňyzda görünýär.</string>
+    <string name="needs_you_empty_hint_here">taf Card-yň daşynda bir zat soranda, ol şu ýerde görünýär.</string>
     <string name="needs_you_expired">möhleti gutardy</string>
     <string name="needs_you_expired_line">Möhleti gutardy. Hiç kim wagtynda jogap bermedi, şonuň üçin KIFF ony ret etdi we hiç zat iberilmedi.</string>
     <string name="needs_you_extra_room">Goşmaça ýer</string>

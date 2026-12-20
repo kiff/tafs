@@ -2170,6 +2170,7 @@
     <string name="needs_you_details_closed">Podrobnosti ▸</string>
     <string name="needs_you_details_open">Podrobnosti ▾</string>
     <string name="needs_you_empty_hint">Když taf žádá o něco mimo svou Card, objeví se to tady a na zamčené obrazovce.</string>
+    <string name="needs_you_empty_hint_here">Když taf žádá o něco mimo svou Card, objeví se to tady.</string>
     <string name="needs_you_expired">vypršelo</string>
     <string name="needs_you_expired_line">Vypršelo. Nikdo neodpověděl včas, takže to KIFF odmítl a nic se neodeslalo.</string>
     <string name="needs_you_extra_room">Více prostoru</string>

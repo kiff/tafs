@@ -1957,6 +1957,7 @@
     <string name="needs_you_details_closed">ព័ត៌មានលម្អិត ▸</string>
     <string name="needs_you_details_open">ព័ត៌មានលម្អិត ▾</string>
     <string name="needs_you_empty_hint">នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ និងលើអេក្រង់ចាក់សោរបស់អ្នក។</string>
+    <string name="needs_you_empty_hint_here">នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ។</string>
     <string name="needs_you_expired">ផុតកំណត់</string>
     <string name="needs_you_expired_line">ផុតកំណត់។ គ្មាននរណាឆ្លើយទាន់ពេលទេ ដូច្នេះ KIFF បានបដិសេធ ហើយគ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="needs_you_extra_room">កន្លែងបន្ថែម</string>

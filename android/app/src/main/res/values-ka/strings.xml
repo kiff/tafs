@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">დეტალები ▸</string>
     <string name="needs_you_details_open">დეტალები ▾</string>
     <string name="needs_you_empty_hint">როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ და თქვენს ჩაკეტილ ეკრანზე გამოჩნდება.</string>
+    <string name="needs_you_empty_hint_here">როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ გამოჩნდება.</string>
     <string name="needs_you_expired">ვადა გაუვიდა</string>
     <string name="needs_you_expired_line">ვადა გაუვიდა. ვერავინ უპასუხა დროზე, ამიტომ KIFF-მა უარი თქვა და არაფერი გაიგზავნა.</string>
     <string name="needs_you_extra_room">დამატებითი სივრცე</string>

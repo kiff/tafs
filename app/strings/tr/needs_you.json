@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Ayrıntılar ▸",
   "needs_you.details_open": "Ayrıntılar ▾",
   "needs_you.empty_hint": "Bir taf Card'ının dışında bir şey istediğinde burada ve kilit ekranınızda görünür.",
+  "needs_you.empty_hint_here": "Bir taf Card'ının dışında bir şey istediğinde burada görünür.",
   "needs_you.expired": "süresi doldu",
   "needs_you.expired_line": "Süresi doldu. Kimse zamanında yanıtlamadı, bu yüzden KIFF reddetti ve hiçbir şey gönderilmedi.",
   "needs_you.extra_room": "Ek pay",

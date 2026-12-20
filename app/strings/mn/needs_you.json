@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Дэлгэрэнгүй ▸",
   "needs_you.details_open": "Дэлгэрэнгүй ▾",
   "needs_you.empty_hint": "Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд болон таны түгжээтэй дэлгэц дээр гарч ирнэ.",
+  "needs_you.empty_hint_here": "Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд гарч ирнэ.",
   "needs_you.expired": "хугацаа дууссан",
   "needs_you.expired_line": "Хугацаа дууссан. Хэн ч цагтаа хариулаагүй тул KIFF татгалзсан бөгөөд юу ч илгээгдээгүй.",
   "needs_you.extra_room": "Нэмэлт зай",

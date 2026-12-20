@@ -2099,6 +2099,7 @@
     <string name="needs_you_details_closed">פרטים ◂</string>
     <string name="needs_you_details_open">פרטים ▾</string>
     <string name="needs_you_empty_hint">כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן ובמסך הנעילה שלך.</string>
+    <string name="needs_you_empty_hint_here">כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן.</string>
     <string name="needs_you_expired">פג תוקף</string>
     <string name="needs_you_expired_line">פג תוקף. אף אחד לא השיב בזמן, ולכן KIFF דחה והבקשה לא נשלחה.</string>
     <string name="needs_you_extra_room">מקום נוסף</string>

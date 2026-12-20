@@ -38,6 +38,7 @@
   "needs_you.details_closed": "詳細 ▸",
   "needs_you.details_open": "詳細 ▾",
   "needs_you.empty_hint": "tafがCardの範囲外のことを求めると、こことロック画面に表示されます。",
+  "needs_you.empty_hint_here": "tafがCardの範囲外のことを求めると、ここに表示されます。",
   "needs_you.expired": "期限切れ",
   "needs_you.expired_line": "期限切れです。時間内に誰も回答しなかったため、KIFFが拒否し、何も送信されませんでした。",
   "needs_you.extra_room": "枠を追加",

@@ -3891,6 +3891,8 @@ enum Words {
         static var detailsOpen: String { Words.line("needs_you.details_open") }
         /// When a taf asks for something outside its Card, it shows up here and on your lock screen.
         static var emptyHint: String { Words.line("needs_you.empty_hint") }
+        /// When a taf asks for something outside its Card, it shows up here.
+        static var emptyHintHere: String { Words.line("needs_you.empty_hint_here") }
         /// expired
         static var expired: String { Words.line("needs_you.expired") }
         /// Expired. Nobody answered in time, so KIFF refused it and nothing was sent.

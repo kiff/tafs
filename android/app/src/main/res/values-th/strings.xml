@@ -1957,6 +1957,7 @@
     <string name="needs_you_details_closed">รายละเอียด ▸</string>
     <string name="needs_you_details_open">รายละเอียด ▾</string>
     <string name="needs_you_empty_hint">เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่และบนหน้าจอล็อกของคุณ</string>
+    <string name="needs_you_empty_hint_here">เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่</string>
     <string name="needs_you_expired">หมดอายุ</string>
     <string name="needs_you_expired_line">หมดอายุแล้ว ไม่มีใครตอบทันเวลา KIFF จึงปฏิเสธและไม่มีอะไรถูกส่ง</string>
     <string name="needs_you_extra_room">เพิ่มพื้นที่</string>
