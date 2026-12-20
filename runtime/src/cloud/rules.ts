@@ -1743,6 +1743,10 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
     // Every rule is said, from its data alone (option 3): a rule KIFF asks for on every call says so because its data does,
     // which Approve holds it to (approval.ts rules_kiff_asks), never by a word override one reader has and another hasn't.
+    // A rule that only goes ahead is left unsaid (as tafs cloud served it before option 3): no reader here knows KIFF's
+    // classes, so "goes ahead without asking you" could be untrue of a read KIFF asks about every time, and silence promises
+    // no asking. Approve, which reads KIFF's classes, still demands "asks you before each use" where KIFF asks.
+    if (onlyGoesAhead(r, kiffAsks ?? new Set())) continue;
     const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";
@@ -1791,6 +1795,11 @@ function toolNames(tool: string, titles?: ReadonlyMap<string, string>): string[]
   return [...new Set([toolNamed(tool, titles), toolNamed(tool)])];
 }
 
+/** Whether a rule's only gate is "goes ahead" (no figure, no ask), KIFF's asking for its tool aside (`kiffAsks`). */
+function onlyGoesAhead(r: AgreedRule, kiffAsks: ReadonlySet<string>): boolean {
+  return gatesOf(r, kiffAsks.has(r.tool.trim().toLowerCase())).every((g) => g.gate === "gate_goes_ahead");
+}
+
 /** A rule's gate sentences, each said once (two figures that can't be named, with no currency, would read alike twice). */
 function gateLine(r: AgreedRule, given: ReadonlyArray<{ tool?: unknown; currency?: unknown }>, words: GateWords, money: (minor: number, unit: string | undefined) => string, kiffAsks: ReadonlySet<string>): string {
   const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
@@ -1814,6 +1823,8 @@ export function gatesUnsaid(notice: Record<string, unknown>, words: GateWords, m
   const text = typeof notice.text === "string" ? notice.text : "";
   const missing: string[] = [];
   for (const r of rules) {
+    // Never demanded, as never served (withGateWords): a rule that only goes ahead, where KIFF doesn't ask.
+    if (onlyGoesAhead(r, kiffAsks)) continue;
     const said = gateLine(r, given, words, money, kiffAsks);
     if (!toolNames(r.tool, titles).some((n) => text.includes(`${n}: ${said}`))) missing.push(`${toolNamed(r.tool, titles)}: ${said}`);
   }

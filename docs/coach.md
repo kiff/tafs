@@ -611,7 +611,9 @@ things (`runtime/src/cloud/approval.ts`):
   **Each rule's gate, in the words the owner agrees to (design (A); Setup Eval runs 22 and 23; option 3, 19 Dec).** Each
   rule's gate comes from its data alone (`rules.ts` `gatesOf`), never from Coach's words, a tool's name or KIFF's classes:
   - asks before each use (a count of 0 asked, or a rule that asks with no figure);
-  - goes ahead (no figure, or only KIFF's own count written as KIFF's);
+  - goes ahead (no figure, or only KIFF's own count written as KIFF's): tafs cloud says no line for it, served, recorded or
+    checked alike. Only Approve reads KIFF's classes, so "goes ahead without asking you" could be untrue of a read KIFF asks
+    about every time, and silence promises no asking. Where KIFF does ask, Approve demands "asks you before each use";
   - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window. A
     figure kept per something (one invoice per order) and KIFF's own guard (a count of 10,000 a calendar day, kept per
     nothing, matched whole) are named only as "this limit": no word says what a limit is kept per, "1 in total" would

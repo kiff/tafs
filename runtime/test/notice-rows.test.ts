@@ -122,8 +122,8 @@ describe("the rules notice's rows are KIFF's lines for the built Cards (notice-r
     expect(served).not.toHaveProperty("limit_lines");
     expect(served.rules).toEqual(NOTICE.rules);
     // Coach's text is kept, with each rule's gate said after it by tafs cloud from its data alone (option 3, agreedNotice): the
-    // read with no figure goes ahead, as Approve then holds it (a read KIFF asks for is refused by its data, rules_kiff_asks).
-    expect(served.text).toBe(`${NOTICE.text}\nList charges: Goes ahead without asking you.\nCreate refund: Within these limits, it goes ahead without asking you. Past this limit, it's refused.`);
+    // read with no figure only goes ahead, so it's left unsaid (a read KIFF asks for is refused by its data, rules_kiff_asks).
+    expect(served.text).toBe(`${NOTICE.text}\nCreate refund: Within these limits, it goes ahead without asking you. Past this limit, it's refused.`);
     expect(served.text).not.toContain("Never allowed.");
     expect(withLine({ type: "notice", id: "n", text: "t", limit_lines: [{ tool: "x", words: "Coach's own" }] })).toEqual({ type: "notice", id: "n", text: "t" });
   });
