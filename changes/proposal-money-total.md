@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach proposes a figure only for a money tool's day total, and asks about nothing else you didn't give. See [docs/coach.md](docs/coach.md).
