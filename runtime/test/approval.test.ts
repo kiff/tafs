@@ -6070,6 +6070,10 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const r = await off.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.toolUnjustified("List charges") });
     expect(String(r.answer)).toContain(`If none do, leave "List charges" out`);
+    // What is never a quote, and that each tool's own line quotes (bench 23, 20 Dec: a retold card answer, twice, and a
+    // read left unquoted beside another tool's quote).
+    expect(String(r.answer)).toContain(`never an option they chose on one of your questions, and never your own retelling of an answer ("You said …")`);
+    expect(String(r.answer)).toContain("Each tool's own line quotes them, even where another tool's line already does.");
     expect(off.s.checks).toEqual([]);
     const on = await setUp("refuse");
     on.rules("rules-1", RULES);
