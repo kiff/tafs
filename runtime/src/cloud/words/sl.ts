@@ -182,6 +182,7 @@ export const sl: Words = {
   approval_rules_on_exceed: (tool: string) => `Ta Card bi po preseganju omejitve orodja „${tool}“ odločal drugače kot pravila, s katerimi ste se strinjali. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_opens_unneeded: (tool: string) => `Ta Card bi orodju „${tool}“ dovolil več kot branje, čeprav samo bere. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_gate_closed: (tool: string) => `Ta Card bi zavrnil vsak klic orodja „${tool}“, čeprav pravila, s katerimi ste se strinjali, dovolijo, da teče ali vas najprej vpraša. Nič ni bilo odobreno. Coach ga pripravi znova.`,
+  approval_list_without_one: (tool: string) => `Ta taf bi lahko s „${tool}“ našel svoje elemente, ne bi pa mogel prebrati posameznega, da bi ga preveril pred dejanjem. Nič ni bilo odobreno. Coach doda to branje in znova vpraša.`,
   approval_rules_missing: (tool: string) => `Pravila, s katerimi ste se strinjali, ne povedo nič o tem, kaj „${tool}“ naredi po preseganju omejitve. Nič ni bilo odobreno. Coach vam znova pokaže pravila.`,
   approval_rules_unpinned: (tool: string) => `Pravila, s katerimi ste se strinjali, pravijo, da povezava hrani pravilo za „${tool}“, a ga ne. Nič ni bilo odobreno. Coach vam znova pokaže pravila.`,
   approval_rules_figures: (tool: string) => `Ta Card ima za „${tool}“ omejitev, ki ni tista iz pravil, s katerimi ste se strinjali. Nič ni bilo odobreno. Coach ga pripravi znova.`,

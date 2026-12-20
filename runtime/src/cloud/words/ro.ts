@@ -182,6 +182,7 @@ export const ro: Words = {
   approval_rules_on_exceed: (tool: string) => `Acest Card ar decide depășirea limitei pentru „${tool}” altfel decât regulile asupra cărora ați convenit. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_opens_unneeded: (tool: string) => `Acest Card i-ar permite lui „${tool}” mai mult decât citirea, deși doar citește. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_gate_closed: (tool: string) => `Acest Card ar refuza fiecare apel al „${tool}”, deși regulile asupra cărora ați convenit îl lasă să ruleze sau să vă întrebe mai întâi. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
+  approval_list_without_one: (tool: string) => `Acest taf și-ar putea găsi elementele cu „${tool}”, dar nu ar putea citi unul anume ca să-l verifice înainte să acționeze. Nu s-a aprobat nimic. Coach adaugă acea citire și cere din nou.`,
   approval_rules_missing: (tool: string) => `Regulile asupra cărora ați convenit nu spun nimic despre ce face „${tool}” după ce își depășește limita. Nu s-a aprobat nimic. Coach vă arată din nou regulile.`,
   approval_rules_unpinned: (tool: string) => `Regulile asupra cărora ați convenit spun că conexiunea păstrează o regulă pentru „${tool}”, dar nu o păstrează. Nu s-a aprobat nimic. Coach vă arată din nou regulile.`,
   approval_rules_figures: (tool: string) => `Acest Card are pentru „${tool}” o limită care nu este cea din regulile asupra cărora ați convenit. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
