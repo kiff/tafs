@@ -54,7 +54,7 @@ import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldR
 import { readRecipes, homeWords, mayUseCoach, galleryRecipes, galleryTitle, galleryHand, gallerySample, galleryOwnWords } from "./recipes.js";
 import { noTafView, recipeSheet, galleryView } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
-import { readCards, issuer, halts, jobOf, readTafSetup, readNotes, tafRowOf, readKnob } from "./taf.js";
+import { readCards, issuer, halts, jobOf, readTafSetup, readNotes, tafRowOf, readKnob, underAttention } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
 import { readActivity, appendActivity, readWork, readRunsPage, readRunNow } from "./activity.js";
 import { indexedStore } from "../../chrome/src/store.js";
@@ -1782,7 +1782,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         haltSheet: haltSheetActions(t.id, haltRedraw(() => { if (!left) redraw(); }), "taf-halt"),
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
-        startsWhen: () => { setup.page = "starts"; setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
+        startsWhen: () => { setup.page = "starts"; setup.attention = underAttention(t); setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
         resultsGoTo: () => { setup.page = "results"; setup.email = side.me?.email; setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
         startsAgain: () => { setup.knobFailure = undefined; redraw(); loadKnob(); },
         setupBack: () => { const from = setup.page === "results" ? "setup-results" : "setup-starts"; setup.page = undefined; again(from); },

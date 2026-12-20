@@ -261,15 +261,18 @@ export function tafRowOf(data, id) {
  */
 export function readKnob(data) {
   if (!Array.isArray(data?.wakes)) return undefined;
+  // Each stop with its label and its words: a schedule draws its words, else its label; an app event its label, its words under.
   const items = (kind) => data.wakes.filter((x) => x?.kind === kind).flatMap((x) => {
-    const words = typeof x.words === "string" && x.words.trim() ? x.words : typeof x.label === "string" ? x.label : "";
-    return typeof x.id === "string" && words ? [{ id: x.id, words }] : [];
+    const label = typeof x.label === "string" ? x.label.trim() : "", said = typeof x.words === "string" ? x.words.trim() : "";
+    return typeof x.id === "string" && (label || said) ? [{ id: x.id, label: label || said, words: said || label }] : [];
   });
   const busy = data.setting?.busy;
   // Where results go (`results`): each place with its label, its words and whether it's on.
   const results = (Array.isArray(data.results) ? data.results : []).flatMap((x) => (typeof x?.id === "string" && typeof x.label === "string"
     ? [{ id: x.id, place: typeof x.place === "string" ? x.place : "", label: x.label, words: typeof x.words === "string" ? x.words : "", on: x.on === true }] : []));
-  return { schedules: items("schedule"), events: items("app_event"), results, ...(busy === "skip" || busy === "latest" ? { busy } : {}) };
+  return { schedules: items("schedule"), events: items("app_event"), results, ...(busy === "skip" || busy === "latest" ? { busy } : {}),
+    // A version waiting to go live (`pending`): its places aren't the live taf's.
+    ...(data.pending ? { pending: true } : {}) };
 }
 
 /** tafs' own places, in the iPad's order (`ResultsGoToView.builtInOrder`). */
@@ -280,6 +283,13 @@ export const BUILT_IN_PLACES = Object.freeze(["door_reply", "app", "owner_email"
  * the knob's own places that are on. In the built-in order.
  */
 export function liveBuiltIns(row, knob) {
-  const on = new Set(row?.liveResults ?? (knob?.results ?? []).filter((r) => r.on).map((r) => r.place));
+  // Without the live taf's, the knob's own only when no version waits to go live: else none shows as on.
+  const on = new Set(row?.liveResults ?? (knob?.pending ? [] : (knob?.results ?? []).filter((r) => r.on).map((r) => r.place)));
   return BUILT_IN_PLACES.filter((p) => on.has(p));
 }
+
+/**
+ * Under attention, as the iPad's `Taf.underAttention`: a working or ready taf that needs looking at, its work line drawn in
+ * place of its state. Its next run isn't drawn then (`showsNextRun`).
+ */
+export const underAttention = (taf) => Boolean(taf?.attention) && Boolean(str(taf.workLine)?.trim()) && ["working", "idle"].includes(taf.state);

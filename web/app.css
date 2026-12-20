@@ -373,6 +373,8 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .setup-tab .start-words { font-size: 15px; font-weight: 600; color: var(--ink); }
 .setup-tab .start-none { font-size: 15px; }
 .setup-tab .next-run { font-size: 13px; }
+.setup-tab .start-event { display: grid; gap: 2px; }
+.setup-tab .event-words { font-size: 13px; }
 .setup-tab .if-busy { display: grid; gap: 6px; }
 .setup-tab .if-busy p { font-size: 13px; }
 /* Results go to: each place a row, its switch the iPad's (51 by 31, green when on), shown and not changeable here. */

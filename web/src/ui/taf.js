@@ -367,30 +367,31 @@ function notesPanel({ w, setup, time }) {
  * iPad's segmented choice, not changeable here), then its app events. Changing what starts it is the approving device's.
  */
 /** A sub-page of Setup: Back to Setup, its title, and until its knob is read, a line (or why it couldn't be, with Try again). */
-function subPage({ w, setup, on, title, cls }) {
+function subPage({ w, setup, on, title, cls, reading }) {
   const back = h("button", { class: "setup-back", id: "setup-back", onclick: () => on.setupBack?.() }, icon("back"), h("span", {}, w("taf.section.setup")));
   const head = h("h2", { class: "setup-title" }, w(title));
   const waiting = setup.knob ? null : h("div", { class: `setup-tab ${cls}` }, back, head, setup.knobFailure
     ? h("div", { class: "panel failed" }, h("p", { class: "soft" }, setup.knobFailure),
       h("button", { class: "panel-link", id: "starts-again", onclick: () => on.startsAgain?.() }, w("common.try_again")))
-    : h("p", { class: "dim" }, w("setup.reading_starts")));
+    : h("p", { class: "dim" }, w(reading)));
   return { back, head, waiting };
 }
 
 function startsWhen({ w, setup, on }) {
-  const { back, head, waiting } = subPage({ w, setup, on, title: "setup.starts_when", cls: "starts-when" });
+  const { back, head, waiting } = subPage({ w, setup, on, title: "setup.starts_when", cls: "starts-when", reading: "setup.reading_starts" });
   if (waiting) return waiting;
   const k = setup.knob, row = setup.row;
   const schedule = h("div", { class: "panel", id: "starts-schedule" }, h("p", { class: "eyebrow" }, w("setup.schedule")),
     k.schedules.length ? k.schedules.map((s) => h("p", { class: "start-words" }, s.words))
       : h("p", { class: "soft start-none" }, w(row?.worksFromChat ? "setup.no_start" : "setup.no_schedule")),
-    row?.nextRunWords && !row.paused ? h("p", { class: "dim next-run" }, `${row.nextRunWords} · ${row.timeZone ?? "UTC"}`) : null,
+    row?.nextRunWords && !row.paused && !setup.attention ? h("p", { class: "dim next-run" }, `${row.nextRunWords} · ${row.timeZone ?? "UTC"}`) : null,
     k.schedules.length ? h("div", { class: "if-busy" }, h("p", { class: "soft" }, w("setup.if_busy")),
       h("div", { class: "seg", role: "radiogroup", "aria-label": w("setup.if_still_working") },
         [["skip", "setup.skip_it"], ["latest", "setup.run_after"]].map(([v, key]) => h("button", { role: "radio", disabled: true,
           "aria-checked": (k.busy ?? "skip") === v ? "true" : "false", "data-busy": v }, w(key))))) : null);
   const events = k.events.length ? h("div", { class: "panel", id: "starts-events" }, h("p", { class: "eyebrow" }, w("setup.app_events")),
-    k.events.map((e) => h("p", { class: "start-words" }, e.words))) : null;
+    k.events.map((e) => h("div", { class: "start-event" }, h("p", { class: "start-words" }, e.label),
+      e.words && e.words !== e.label ? h("p", { class: "soft event-words" }, e.words) : null))) : null;
   return h("div", { class: "setup-tab starts-when" }, back, head, schedule, events);
 }
 
@@ -407,7 +408,7 @@ function placeRow(title, line, isOn, place) {
  * device's, so the switches show where results go and don't move.
  */
 function resultsGoTo({ w, setup, on }) {
-  const { back, head, waiting } = subPage({ w, setup, on, title: "setup.results_go_to", cls: "results-go-to" });
+  const { back, head, waiting } = subPage({ w, setup, on, title: "setup.results_go_to", cls: "results-go-to", reading: "setup.reading_results" });
   if (waiting) return waiting;
   const live = new Set(liveBuiltIns(setup.row, setup.knob));
   const words = { door_reply: ["setup.place.reply_title", "setup.place.reply_words"], app: ["setup.place.app_title", "setup.place.app_words"] };

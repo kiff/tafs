@@ -106,7 +106,7 @@ test("Starts when shows what starts it as the iPad's, read only, and Back return
     assert.equal(await p.textContent("#starts-schedule .next-run"), "Next run Mon 09:00 · Europe/Paris");
     assert.equal(await p.getAttribute('#starts-schedule [data-busy="skip"]', "aria-checked"), "true");
     assert.equal(await p.locator("#starts-schedule .seg button:not([disabled])").count(), 0);
-    assert.match(await p.textContent("#starts-events"), /App events\s*When a ticket comes in on Zendesk/);
+    assert.deepEqual(await p.$$eval("#starts-events .start-event p", (els) => els.map((e) => e.textContent)), ["New ticket", "When a ticket comes in on Zendesk"]);
     assert.deepEqual(fake.state.sent.filter((s) => s.route === "knob").length, 1);
     await p.click("#setup-back");
     await p.waitForSelector("#setup-job");

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { jobOf, readTafSetup, readNotes, noteTitle, readKnob, tafRowOf, liveBuiltIns } from "../src/taf.js";
+import { jobOf, readTafSetup, readNotes, noteTitle, readKnob, tafRowOf, liveBuiltIns, underAttention } from "../src/taf.js";
 
 const contract = (f) => JSON.parse(readFileSync(new URL(`../../contracts/${f}`, import.meta.url), "utf8")).answer;
 
@@ -45,8 +45,8 @@ test("what starts a taf: its schedules and app events in tafs cloud's words (els
     { id: "e1", kind: "app_event", label: "New ticket", words: "When a ticket comes in" },
     { id: "d1", kind: "door", label: "Its door" },
   ], setting: { busy: "latest" } });
-  assert.deepEqual(k, { schedules: [{ id: "s1", words: "Every weekday at 09:00" }, { id: "s2", words: "Fridays 17:00" }],
-    events: [{ id: "e1", words: "When a ticket comes in" }], results: [], busy: "latest" });
+  assert.deepEqual(k, { schedules: [{ id: "s1", label: "Weekdays 09:00", words: "Every weekday at 09:00" }, { id: "s2", label: "Fridays 17:00", words: "Fridays 17:00" }],
+    events: [{ id: "e1", label: "New ticket", words: "When a ticket comes in" }], results: [], busy: "latest" });
   assert.deepEqual(readKnob({ wakes: [] }), { schedules: [], events: [], results: [] });
   assert.equal(readKnob({}), undefined);
 });
@@ -67,4 +67,14 @@ test("tafs' own places on: the live taf's results first, else the knob's own pla
   assert.deepEqual(liveBuiltIns({ liveResults: ["owner_email", "door_reply"] }, knob), ["door_reply", "owner_email"]);
   assert.deepEqual(liveBuiltIns(undefined, knob), ["owner_email"]);
   assert.deepEqual(liveBuiltIns({ liveResults: [] }, knob), []);
+  // A version waiting to go live: its places never show as the live taf's.
+  assert.deepEqual(liveBuiltIns(undefined, { ...knob, pending: true }), []);
+});
+
+test("under attention as the iPad's: a working or ready taf with attention and a work line; no next run is drawn then", () => {
+  assert.equal(underAttention({ attention: true, workLine: "Oldest case waiting 5 h", state: "working" }), true);
+  assert.equal(underAttention({ attention: true, workLine: "Oldest case waiting 5 h", state: "idle" }), true);
+  assert.equal(underAttention({ attention: true, workLine: "x", state: "waiting" }), false);
+  assert.equal(underAttention({ attention: true, workLine: " ", state: "working" }), false);
+  assert.equal(underAttention({ attention: false, workLine: "x", state: "working" }), false);
 });
