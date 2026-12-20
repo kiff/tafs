@@ -5212,6 +5212,28 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(await again.tap()).toMatchObject({ outcome: "sign" });
   });
 
+  // Bench 11 and 19, 20 Dec: a write the person gave no figure is held with KIFF's count alone. That goes ahead only where KIFF
+  // doesn't gate the tool: on one it gates (a delete, an unreviewed send), no count of the owner's opens it, so KIFF asks
+  // every call, and its draft says so (gate "asks"). A rule that says it goes ahead is refused by its data, as for a read.
+  it("refuses a write KIFF gates whose rule has no figure of the owner's but doesn't ask; never an ungated write, nor one with figures", async () => {
+    const theTools = [...tools, { tool: "delete_note", name: "delete_note_k3", title: "Delete a note" }];
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const KIFF_ASKS = `KIFF asks the owner before each use of "delete_note"`;
+    const tap = async (rule: Record<string, unknown>, gate: string, aggregates: unknown[] = [guard]) => {
+      const t = await setUp("refuse", theTools);
+      t.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "delete_note_k3", class: "irreversible" }];
+      t.rules("rules-1", [...RULES, rule], true, undefined, undefined, undefined, false);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "delete_note_k3", gate }], aggregates }];
+      return t.tap();
+    };
+    // Held with KIFF's count alone (its only figure, dropped as KIFF's): KIFF gates it, so it asks every call.
+    expect(String((await tap({ tool: "delete_note", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }, "asks")).answer)).toContain(KIFF_ASKS);
+    // Ungated (a draft, a label: KIFF's gate "none"): KIFF's count alone lets it go ahead, as its rule says.
+    expect(String((await tap({ tool: "delete_note", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }, "none")).answer ?? "")).not.toContain(KIFF_ASKS);
+    // With the owner's own count, KIFF's "asks" is what happens past it, which the rule's gates say.
+    expect(String((await tap({ tool: "delete_note", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10 }] }, "asks", [{ quantity: "count", limit: 10, window: "calendar_day" }])).answer ?? "")).not.toContain(KIFF_ASKS);
+  });
+
   // A failed read of KIFF's classes is never "no class": a read KIFF classes money would be said to go ahead. With a read-only
   // tool whose class no Card gives, Approve reads again and signs nothing; a Card's own tool_class is enough without the list.
   it("reads again, never signs, when KIFF's classes can't be read for a read the rules cover", async () => {
