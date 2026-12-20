@@ -108,7 +108,11 @@ h1.large-title { margin: 0; font: 700 34px/1.2 system-ui, -apple-system, "Segoe 
 .settings button.row.link, .settings a.row.link { text-decoration: none; font-weight: 400; color: var(--ink); }
 .settings button.row.link.amber, .settings a.row.link.amber { color: var(--amber-text); }
 .settings button.row.link.no { color: var(--no); }
-.settings .row.link:not(.amber):not(.no)::after { content: "›"; color: var(--dim); font-size: 22px; line-height: 1; }
+.settings .row.link:not(.amber):not(.no)::after { content: "›"; color: var(--dim); font-size: 22px; line-height: 1; margin-inline-start: 10px; }
+/* A row that opens a screen keeps its value at the end, beside its chevron, and every row is 17 points, a button's too. */
+.settings .row.link:not(.amber):not(.no) { justify-content: flex-start; }
+.settings .row.link .value { margin-inline-start: auto; }
+.settings button.row, .settings a.row { font-size: 17px; }
 .settings .row select { background: transparent; border: 0; color: var(--soft); font: inherit; }
 .settings .row:last-child { border-bottom: 0; }
 .settings button.row { background: none; border-radius: 0; color: inherit; font: inherit; }
