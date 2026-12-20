@@ -131,8 +131,8 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
    that opens a screen ends in a chevron, an action is tinted, and nothing is underlined. */
 h1.large-title { margin: 0; font: 700 34px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
 .settings .group { margin: 22px 0; }
-/* A section's header, as the iPad's inset-grouped List draws it: 17, the system's secondary grey. */
-.settings .group h2 { font-size: 17px; font-weight: 400; color: #888787; margin: 0 0 8px; padding-inline-start: 20px; }
+/* A section's header, as the iPad's inset-grouped List draws it: 17 semibold, the system's secondary grey. */
+.settings .group h2 { font-size: 17px; font-weight: 600; color: #888787; margin: 0 0 8px; padding-inline-start: 20px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .settings .group h2 { color: #98989F; } }
 :root[data-theme="dark"] .settings .group h2 { color: #98989F; }
 .settings .panel { background: var(--panel); border-radius: 26px; padding: 0 20px; }
