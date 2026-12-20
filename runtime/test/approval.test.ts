@@ -945,7 +945,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(asked.request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds" } });
     expect(asked.request.body.cards.length).toBeGreaterThan(0);
     // The phone shows KIFF's preview of exactly the body it signs, and that body carries what KIFF previewed it over.
-    expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: asked.request.body.cards });
+    // It replaces Coach's waiting draft at the version checked, inside the bytes signed (the owner, item 11: (2)).
+    expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: asked.request.body.cards, replaces: { draft: "drf_1", version: "v3" } });
     expect(asked.request.body).toMatchObject({ openings_digest: "od_1" });
     expect((r.ask as { preview: { cards: unknown[] } }).preview.cards).toHaveLength(asked.request.body.cards.length);
     // KIFF's preview unread: nothing is signed, read again.
@@ -987,7 +988,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(built).toMatchObject({ outcome: "ok", version: "v3", step: "built_cards" });
     const request = built.request as { method: string; path: string; body: { agent_id: string; label: string; cards: unknown[] } };
     expect(request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds", openings_digest: "od_1" } });
-    expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: request.body.cards });
+    expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: request.body.cards, replaces: { draft: "drf_1", version: "v3" } });
     expect((built.preview as { cards: unknown[] }).cards).toHaveLength(request.body.cards.length);
     // Nothing signed or kept: no ask stored, no draft made or confirmed.
     expect(s.drafts.drf_1!.status).toBe("draft");
@@ -1116,7 +1117,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // The apps' report route never finds the test route's ask.
     expect((await w.call("POST", `${ASK}/${asked.id}`, { result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
     // KIFF's own record is the only proof: the draft it made from the signed set, issued for this agent, holding every term.
-    s.drafts.drf_built = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: asked.request.body.cards };
+    s.drafts.drf_built = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: asked.request.body.cards, replaces: { draft: "drf_1", version: "v3" } };
     const settled = await w.call("POST", `/v1/test/approval/${asked.id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature);
     expect(settled).toMatchObject({ status: 200, body: { outcome: "answered", answer: "approved" } });
     // No Coach is told: the card in tafs cloud's own chat waits as it did.
@@ -1163,26 +1164,20 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((coachs.body as { answer: string }).answer).toMatch(/^failed: /);
     s.drafts.drf_1 = { ...s.drafts.drf_1, status: "draft", cards };
     // KIFF's record of the signed set, with fields of its own beside them: approved.
-    s.drafts.drf_9 = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: signed.map((c) => ({ ...c, revision: 1, active: true })) };
+    // KIFF's record of the set signed, holding every term but replacing nothing, or Coach's draft at another version: never
+    // this approval, since the taf's claim wouldn't be Coach's draft's (the owner, item 11: (2)).
+    const held = signed.map((c) => ({ ...c, revision: 1, active: true }));
+    s.drafts.drf_none = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: held };
+    expect(((await reportOn("drf_none")).body as { answer: string }).answer).toMatch(/^failed: /);
+    s.drafts.drf_stale = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: held, replaces: { draft: "drf_1", version: "v2" } };
+    expect(((await reportOn("drf_stale")).body as { answer: string }).answer).toMatch(/^failed: /);
+    s.drafts.drf_9 = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: held, replaces: { draft: "drf_1", version: "v3" } };
     const done = await reportOn("drf_9");
     expect(done.body).toMatchObject({ outcome: "answered", answer: "approved" });
     expect(last.told()).toMatchObject({ answer: "approved" });
-    // Coach's draft, which the built set replaced, is discarded at KIFF, and only once approved: the refusals above left it.
-    expect(s.discarded).toEqual(["drf_1"]);
-    // A discard KIFF refuses leaves the draft to expire, and the approval stands.
-    s.discardDown = 503;
-    expect((await reportOn("drf_9")).body).toMatchObject({ outcome: "answered", answer: "approved" });
-    s.discardDown = undefined;
-    // Coach's draft confirmed some other way (another app answered the same card on the cards step): its Cards are the
-    // owner's, and KIFF's delete would revoke them, so it's left alone. The approval stands.
-    s.discarded = [];
-    const w4 = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    const open = (await w4.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "confirmed" };
-    const kept = await w4.call("POST", `${ASK}/${(open.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_9" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
-    expect(kept.body).toMatchObject({ outcome: "answered", answer: "approved" });
-    expect(s.discarded).toEqual([]);
-    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "draft" };
+    // Coach's draft, which the built set replaced, is left to KIFF, which marks it replaced and moves its claim to the new
+    // draft: discarding it would leave the taf no key (the owner, item 11: (2)).
+    expect(s.discarded ?? []).toEqual([]);
     // A draft KIFF hasn't issued yet, for this agent, is never approved: the phone's word alone isn't KIFF's.
     const early = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     s.drafts.drf_8 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: [] };
@@ -1356,10 +1351,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       const a = r.ask as { id: string; request: { body: { cards: unknown[] } } };
       const report = (body: unknown) => w.call("POST", `${ASK}/${a.id}`, body, SIGNED);
       // KIFF made the draft, but the tools aren't in: not approved.
-      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards };
+      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards, replaces: { draft: "drf_1", version: "v3" } };
       expect((await report({ result: "confirmed", draft: "drf_new" })).body.answer).toMatch(/^failed: /);
     });
-    it("approves with the connection in, never on Coach's own draft, and discards Coach's draft", async () => {
+    it("approves with the connection in, never on Coach's own draft, and leaves Coach's draft to KIFF, which marks it replaced", async () => {
       const { s, w, r } = await asked(steps[0], ["built_combined"]);
       const a = r.ask as { id: string; request: { body: { cards: unknown[] } } };
       s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools })];
@@ -1370,10 +1365,11 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       const again = await asked(steps[0], ["built_combined"]);
       const b = again.r.ask as { id: string; request: { body: { cards: unknown[] } } };
       again.s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools })];
-      again.s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: b.request.body.cards };
+      again.s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: b.request.body.cards, replaces: { draft: "drf_1", version: "v3" } };
       const ok = await again.w.call("POST", `${ASK}/${b.id}`, { result: "confirmed", draft: "drf_new" }, SIGNED);
       expect(ok.body.answer).toBe("approved");
-      expect(again.s.discarded).toEqual(["drf_1"]);
+      // Its claim moved to the new draft: discarding it would leave the taf no key.
+      expect(again.s.discarded ?? []).toEqual([]);
     });
     // A two-app taf (the P0 of 14 Nov, on the built set): Coach's Card over Gmail's send is kept beside the built Cards and
     // signed with them. KIFF issues the new draft and the refunds app is connected, but Gmail's tools wait: never approved,
@@ -1394,7 +1390,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       const a = r.ask as { id: string; request: { body: { cards: Array<{ grants: Array<{ action: string }> }> } } };
       expect(a.request.body.cards.some((c) => c.grants.some((x) => x.action === "send_draft_m1"))).toBe(true);
       s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools }), gmail("pending")];
-      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards };
+      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards, replaces: { draft: "drf_1", version: "v3" } };
       const rep = await w.call("POST", `${ASK}/${a.id}`, { result: "confirmed", draft: "drf_new" }, SIGNED);
       expect(rep.body.answer).not.toBe("approved");
       expect(String(rep.body.answer)).toMatch(/Gmail's tools \(grant g_2\) still wait/);

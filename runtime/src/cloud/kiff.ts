@@ -189,12 +189,12 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
   });
 }
 
-export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string } | undefined> {
+async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replaces?: { draft: string; version: string }; replacedBy?: string } | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }
   if (res.status === 404) return undefined;
   if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for the draft`);
-  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown };
+  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaces?: { draft?: unknown; version?: unknown }; replaced_by?: unknown };
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
   return { status: expired ? "expired" : d.status ?? "", agent: d.agent_id ?? "", ...(typeof d.version === "string" && d.version ? { version: d.version } : {}),
     // Its Cards as KIFF shows them (each with its actions, limits and what happens past them), for a check before signing.
@@ -204,7 +204,24 @@ export async function draftInfo(token: string, draftID: string, doFetch: Fetch =
     // force allows, so a tap inside an approval window does; "critical" when it needs the fingerprint.
     ...(d.confirm_key === "window" || d.confirm_key === "critical" ? { confirmKey: d.confirm_key } : {}),
     // The name it was submitted with, such as the taf's being set up: what the phone's signing prompt names.
-    ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}) };
+    ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}),
+    // The waiting draft this one replaced, at the version it replaced it (a built set, 20 Dec: it takes over that draft's
+    // claim), and on that draft, the one that replaced it.
+    ...(typeof d.replaces?.draft === "string" && typeof d.replaces.version === "string" ? { replaces: { draft: d.replaces.draft, version: d.replaces.version } } : {}),
+    ...(typeof d.replaced_by === "string" && d.replaced_by ? { replacedBy: d.replaced_by } : {}) };
+}
+
+/**
+ * A KIFF draft as tafs cloud checks it (draftRead). A draft a built set replaced (KIFF's `replaced`, 20 Dec) reads as the
+ * draft that replaced it, one hop and no further, with `replacedBy` saying so: its claim moved there, so every reader (the
+ * report, the hand-over's wait, the chat's read) reads that draft's status in its place. One whose replacement KIFF
+ * doesn't have reads `replaced`, which never confirms (dropped).
+ */
+export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replaces?: { draft: string; version: string }; replacedBy?: string } | undefined> {
+  const d = await draftRead(token, draftID, doFetch, base, now);
+  if (d?.status !== "replaced" || !d.replacedBy) return d;
+  const by = await draftRead(token, d.replacedBy, doFetch, base, now);
+  return by ? { ...by, replacedBy: d.replacedBy } : d;
 }
 
 /** Whether a draft's Cards are issued: confirmed, or claimed, which is later still with the same Cards. */
@@ -214,7 +231,7 @@ export function issued(status: string | undefined): boolean {
 
 /** Whether a draft will never be confirmed: discarded, failed, expired, or not there. */
 export function dropped(status: string | undefined): boolean {
-  return status === undefined || status === "discarded" || status === "failed" || status === "expired";
+  return status === undefined || status === "discarded" || status === "failed" || status === "expired" || status === "replaced";
 }
 
 /** Whether a KIFF draft is confirmed (see issued), read with the owner's own session. */
