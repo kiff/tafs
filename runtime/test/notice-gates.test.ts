@@ -137,6 +137,11 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       expect(gatesOf(read)[0]).toEqual({ gate: "gate_ask_each" });
       expect(purchaseOf({ ...read, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
     }
+    // A pay agreed as "ask" whose only figure is KIFF's own count (dropped as KIFF's, kiffsCountOnly) asks each time, never "goes
+    // ahead": the words and the purchase read it alike (Security's must on this PR).
+    const kiffsOnly = rulesOf({ type: "notice", rules: [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }] })![0]!;
+    expect(gatesOf(kiffsOnly)).toEqual([{ gate: "gate_ask_each" }]);
+    expect(purchaseOf({ ...kiffsOnly, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
     // A pay that doesn't ask (over refuse) still goes ahead within its figures, and buys within its limits.
     const open = rulesOf({ type: "notice", rules: [{ ...pay, over: "refuse" }] })![0]!;
     expect(gatesOf(open)[0]).toEqual({ gate: "gate_within" });

@@ -1690,16 +1690,18 @@ export function gatesOf(rule: AgreedRule, kiffAsks = false): Gate[] {
   // A call KIFF asks for every time, whatever its rule (`kiffAsks`: a read KIFF classes money, or a browser's fill and
   // click, from KIFF's own class, never the tool's name; approval.ts moneyLookupsOff, browseOpensOff).
   if (kiffAsks) return [{ gate: "gate_ask_each" }];
+  // A checkout pay whose rule asks holds every purchase for the owner (its purchase rule's mode: KIFF asks before each pay),
+  // within its figures too: it's said first, and only a figure past which a purchase is refused follows. Never "within these
+  // limits, it goes ahead" on a pay that asks (3.4's read-back, 20 Dec: the notice said both), nor "goes ahead" on one whose
+  // only figure was KIFF's own count: purchaseOf asks each time on it all the same (payAsksEachTime).
+  if (isCheckoutPay({ tool: rule.tool }) && payAsksEachTime(rule)) {
+    const limits = rule.limits ?? [];
+    return [{ gate: "gate_ask_each" }, ...limits.filter((l) => (l.over ?? rule.over) === "refuse").map((limit): Gate => ({ gate: "gate_refused_past", limit }))];
+  }
   // Only KIFF's own count, which the parser dropped (tafs#3811): the call goes ahead, and the owner set no figure to name.
   if (kiffsCountOnly.has(rule)) return [{ gate: "gate_goes_ahead" }];
   if (asksEachTime(rule)) return [{ gate: "gate_ask_each" }];
   const limits = rule.limits ?? [];
-  // A checkout pay whose rule asks holds every purchase for the owner (its purchase rule's mode: KIFF asks before each pay),
-  // within its figures too: it's said first, and only a figure past which a purchase is refused follows. Never "within these
-  // limits, it goes ahead" on a pay that asks (3.4's read-back, 20 Dec: the notice said both).
-  if (isCheckoutPay({ tool: rule.tool }) && payAsksEachTime(rule)) {
-    return [{ gate: "gate_ask_each" }, ...limits.filter((l) => (l.over ?? rule.over) === "refuse").map((limit): Gate => ({ gate: "gate_refused_past", limit }))];
-  }
   // A count of 0 that asks ("0 a day, asked") asks before every call, whatever else the rule holds: it's said first, and only a
   // figure past which it's refused follows ("Past €50 a day, it's refused"). Never "Past 0 a day, it waits for you".
   if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask")) {
