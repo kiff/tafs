@@ -726,6 +726,37 @@ export function asksEachTime(rule: AgreedRule | undefined): boolean {
 }
 
 /**
+ * The first tool whose drafted grant KIFF serves gate "closed" for every call (a class the Card doesn't open, or a count
+ * of 0 refused) where the rule the owner agreed lets it run or asks them: a refusal they never agreed. Bench 14 and 19,
+ * 20 Dec: a delete agreed as asking was drafted unopened, and a label agreed to run on its own was closed. Only KIFF's own
+ * gate on the draft decides; a rule that is never allowed (a count of 0 refused) agrees with it. A checkout's pay is its
+ * purchase rule's, never this check's.
+ */
+export function gateClosedOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string } | undefined {
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      if (isCheckoutPay(t)) continue;
+      const name = fold(t.name || t.tool);
+      if (!name) continue;
+      const rule = ruleOf(t, suffix, rules);
+      if (!rule || gatesOf(rule).some((x) => x.gate === "gate_never")) continue;
+      const closed = cards.some((raw) => {
+        const gs = (raw as { grants?: unknown }).grants;
+        // Every call closed: a gate "closed" for the calls that hand out access alone (gate_why "access") closes only those, and
+        // the others take gate_else.
+        return (Array.isArray(gs) ? gs : []).some((x) => {
+          const v = x as { action?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown };
+          return fold(v.action) === name && fold(v.gate) === "closed" && (fold(v.gate_why) !== "access" || fold(v.gate_else) === "closed");
+        });
+      });
+      if (closed) return { tool: t.title || t.name || t.tool || name, action: name };
+    }
+  }
+  return undefined;
+}
+
+/**
  * The first read the owner agreed asks them each time (asksEachTime: "Asks you each time for now", or "0 a day, asked")
  * that KIFF wouldn't be proved to ask on the draft's Cards: every grant covering it must carry KIFF's gate, and every
  * call must ask on each. Only KIFF's word on the grant is read, never a class guessed here: a grant with no gate (KIFF has

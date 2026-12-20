@@ -206,6 +206,7 @@ export const en = {
   approval_card_id: "A Card in this draft isn't marked as this taf's own, so it could clash with another taf's Card. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
   approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
+  approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", while the rules you agreed let it run or ask you first. Nothing was approved. Coach drafts it again.`,
   approval_opens_unneeded: (tool: string) => `This Card would open "${tool}" for more than KIFF knows it does: it only reads. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
