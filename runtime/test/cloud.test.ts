@@ -4425,12 +4425,12 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
   // with its draft, each taf still live, as a place in its definition, with no version or install to approve again.
   it("makes the taf with exactly the hand-off approved with its draft, and asks no second approval", async () => {
     const BILLING = "taf-bbbb0000000000000000";
-    const made = async (body: Record<string, unknown>, live = true) => {
+    const made = async (body: Record<string, unknown>, live = true, target: Record<string, unknown> = {}, approved: string[] = [BILLING]) => {
       const w = world();
       w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
-      if (live) w.tafs.held.set(`t_acme#${BILLING}`, { id: BILLING, name: "Billing", job: "custom", kiffAgent: "billing-x", nameClaim: "b", created: "2026-10-14T09:00:00Z" });
+      if (live) w.tafs.held.set(`t_acme#${BILLING}`, { id: BILLING, name: "Billing", job: "custom", kiffAgent: "billing-x", nameClaim: "b", created: "2026-10-14T09:00:00Z", ...target } as never);
       const coach = memoryCoach(() => w.now);
-      await coach.put(approvedHandsOffKey("t_acme", "drf_s1"), { hands_off: [BILLING] }, new Date(w.now.getTime() + 3_600_000));
+      await coach.put(approvedHandsOffKey("t_acme", "drf_s1"), { hands_off: approved }, new Date(w.now.getTime() + 3_600_000));
       return { w, r: await call(w, "POST", "/v1/tafs", { token: "ana", body, deps: { ...depsOf(w), coach } }) };
     };
     const { w, r } = await made(BODY);
@@ -4454,6 +4454,13 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     const gone = await made(BODY, false);
     expect(gone.r.status).toBe(409);
     expect(gone.w.agents.calls).toEqual([]);
+    // Being removed, or Setup itself: no place for a hand-off. More than two, or one twice, isn't a hand-off tafs makes.
+    for (const [why, target, approved] of [["removing", { removing: true }, [BILLING]], ["Setup", { job: "setup" }, [BILLING]],
+      ["three", {}, [BILLING, "taf-cccc0000000000000000", "taf-dddd0000000000000000"]], ["twice", {}, [BILLING, BILLING]]] as const) {
+      const o = await made(BODY, true, target, [...approved]);
+      expect(o.r.status, why).toBe(409);
+      expect(o.w.agents.calls, why).toEqual([]);
+    }
   });
 
   // Customer zero B9 (7 Dec): "Every weekday at 9:00" came out "works from its chat". A job at set times on its own (a

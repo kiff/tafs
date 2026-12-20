@@ -125,7 +125,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, HANDS_OFF_MAX, approvedHandsOffKey, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, approvedHandsOffKey, handsOffShownKey, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5163,6 +5163,8 @@ async function markHandsOff(me: KIFFIdentity, components: ThreadComponent[], dep
     live ??= await liveTafsOf(me.tenantID, deps).catch(() => []);
     const named = ids.map((id) => live!.find((t) => t.id === id));
     if (ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || named.some((t) => !t)) continue;
+    // A line the apps would cut is never drawn (nor approved, handsOffRefused).
+    if (wordsIn(lang).approval_hands_off(named.map((t) => t!.name)).length > HANDS_OFF_WORDS_MAX) continue;
     const words = wordsIn(lang);
     c.component = { ...card, hands_off_words: words.approval_hands_off(named.map((t) => t!.name)) } as ThreadComponent["component"];
   }
@@ -5180,7 +5182,8 @@ function handsOffOf(v: unknown): string[] {
  */
 async function handsOffAt(tenant: string, draft: string, named: unknown, deps: Deps): Promise<VendorPlace[]> {
   const kept = deps.coach ? (await deps.coach.get(approvedHandsOffKey(tenant, draft)).catch(() => undefined)) as { hands_off?: unknown } | undefined : undefined;
-  const approved = handsOffOf(kept?.hands_off).slice(0, HANDS_OFF_MAX);
+  const approved = handsOffOf(kept?.hands_off);
+  if (approved.length > HANDS_OFF_MAX || new Set(approved).size !== approved.length) throw new HTTPError(409, "the hand-off approved with this draft isn't one tafs cloud makes: show the approval again", { code: "hands_off_unapproved" });
   if (named !== undefined) {
     const said = handsOffOf(named);
     if (said.length !== approved.length || said.some((id) => !approved.includes(id))) {
@@ -5215,18 +5218,24 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${errorKind(err)}`));
   // The hand-off's line goes where every app draws tafs cloud's words on an approval card (signs.words), after what's
   // there, plain and capped: the owner reads it before signing (the PM, 20 Dec: one rule in every app).
+  // It comes first, whole, and only the words after it are cut to the cap. What a read drew is kept for Approve, which takes
+  // a hand-off only once a read drew its whole line (handsOffRefused); a read with no signs drew none, and clears it.
   for (const c of components) {
-    const card = c.component as { type?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
+    const card = c.component as { type?: unknown; id?: unknown; hands_off?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
     if (card?.type !== "approval" || typeof card.hands_off_words !== "string") continue;
     const { hands_off_words: line, ...rest } = card;
-    if (!rest.signs) { c.component = rest as ThreadComponent["component"]; continue; }
-    const words = [rest.signs.words, line].filter(Boolean).join(" ").slice(0, HANDS_OFF_WORDS_MAX);
-    c.component = { ...rest, signs: { ...rest.signs, words } } as ThreadComponent["component"];
+    const key = typeof rest.id === "string" && deps.coach ? handsOffShownKey(me.tenantID, taf.id, rest.id) : undefined;
+    if (!rest.signs) {
+      c.component = rest as ThreadComponent["component"];
+      if (key) await deps.coach!.remove(key).catch(() => undefined);
+      continue;
+    }
+    const after = rest.signs.words ? ` ${rest.signs.words}`.slice(0, Math.max(0, HANDS_OFF_WORDS_MAX - line.length)) : "";
+    c.component = { ...rest, signs: { ...rest.signs, words: `${line}${after}` } } as ThreadComponent["component"];
+    if (key) await deps.coach!.put(key, { hands_off: handsOffOf(rest.hands_off), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
   }
 }
 
-/** The longest signs.words a card carries once its hand-off line is in: plain text, cut, never wrapped into the Card. */
-const HANDS_OFF_WORDS_MAX = 400;
 
 /**
  * The first iPhone build that can approve a taf with no app (tafs#2539). iPhone 1.0, build 4280 (on sale since 2 Dec), takes
@@ -7887,6 +7896,9 @@ async function testApproval(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   ask.card = { ...(card.draft ? { draft: card.draft } : {}), ...(card.grant ? { grant: card.grant } : {}), ...(card.hands_off?.length ? { hands_off: card.hands_off } : {}) };
   const ctx = approvalContext(event, me, { id: TEST_TAP_TAF } as Taf, component, deps);
+  // No app draws this card: the caller, a test account's own, reads its conversation as the owner would, so the hand-off it
+  // shows is the one read (handsOffRefused), kept under the test taf alone.
+  if (card.hands_off?.length && deps.coach) await deps.coach.put(handsOffShownKey(me.tenantID, TEST_TAP_TAF, component), { hands_off: card.hands_off, at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS));
   const coded = await decideCoded(ask, withShownRules({ ...ctx, session: str(body.session).trim() }, events, await accountLang(me.tenantID, deps, langOf(event)))).catch((err) => {
     console.log(approvalAskLine(component, "approval", ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);

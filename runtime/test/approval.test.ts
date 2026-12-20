@@ -810,6 +810,62 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
     expect((await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "confirmed" }, SIGNED)).body).toMatchObject({ answer: "approved" });
     expect(await w.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toMatchObject({ hands_off: [REFUNDS] });
+    // A later approval of the same draft's Cards with no hand-off leaves none for the taf made from it.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const none = await world(s, { draft: "drf_1" });
+    const r2 = await none.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
+    s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
+    await none.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: [REFUNDS] }, new Date("2027-01-01"));
+    expect((await none.call("POST", `${ASK}/${(r2.body.ask as { id: string }).id}`, { result: "confirmed" }, SIGNED)).body).toMatchObject({ answer: "approved" });
+    expect(await none.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toMatchObject({ hands_off: [] });
+    // Approve takes a hand-off only once a read drew its whole line for the owner: with no read yet, or after one that drew
+    // no signs (planque's grants unread), the card is read again, never approved over words never shown.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const unread = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
+    expect((await unread.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    await unread.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    s.grantsDown = 503;
+    const dark = await unread.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    s.grantsDown = undefined;
+    const darkCard = (dark.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!;
+    expect(darkCard.component.signs?.words ?? "").not.toContain("hands its result");
+    expect((await unread.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    // Kept only for the card's own draft: a phone that asks for another draft gets none of this card's hand-off.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    s.drafts.drf_2 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const elsewhere = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
+    await elsewhere.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const r3 = await elsewhere.call("POST", ASK, { grant: "g_1", draft: "drf_2", shown_draft: "v3" });
+    expect(r3.body).toMatchObject({ outcome: "sign", ask: { step: "cards", kiff: { draft: "drf_2" } } });
+    s.drafts.drf_2 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
+    await elsewhere.call("POST", `${ASK}/${(r3.body.ask as { id: string }).id}`, { result: "confirmed" }, SIGNED);
+    expect(await elsewhere.coach.get(approvedHandsOffKey("t_acme", "drf_2"))).toMatchObject({ hands_off: [] });
+    // The apps draw 160 characters of these words: a line that can't fit whole there is never drawn nor approved, and one
+    // that fits comes first, whole, before any other words.
+    const LONG = "A taf with a long name that takes most of sixty characters", OTHER = "taf-oooo0000000000000000";
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const long = await world(s, { draft: "drf_1", hands_off: [REFUNDS, OTHER] });
+    long.tafs.held.set(`t_acme#${REFUNDS}`, { ...long.tafs.held.get(`t_acme#${REFUNDS}`)!, name: LONG });
+    long.tafs.held.set(`t_acme#${OTHER}`, { ...long.tafs.held.get(`t_acme#${REFUNDS}`)!, id: OTHER, name: `${LONG}!` });
+    const longRead = await long.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect(((longRead.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "")).not.toContain("hands its result");
+    expect((await long.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    // A first connection's card already says the Card comes next: the hand-off line goes first, whole, within 160.
+    const first = services();
+    first.grants = [grant()];
+    first.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const fw = await world(first, { draft: "drf_1", hands_off: [REFUNDS] });
+    const fread = await fw.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const fwords = (fread.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "";
+    expect(fwords.startsWith(wordsIn("en").approval_hands_off(["Refunds"]))).toBe(true);
+    expect(fwords.length).toBeLessThanOrEqual(160);
+    // A taf being removed is no place for a hand-off: no line, never approved.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const going = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
+    going.tafs.held.set(`t_acme#${REFUNDS}`, { ...going.tafs.held.get(`t_acme#${REFUNDS}`)!, removing: true } as never);
+    const goingRead = await going.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect(((goingRead.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "")).not.toContain("hands its result");
+    expect((await going.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
     // A taf that isn't one of the account's live tafs (Setup included): no line, and never approved.
     for (const named of [["taf-nope000000000000000000"], [COACH], [REFUNDS, REFUNDS]]) {
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
