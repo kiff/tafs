@@ -188,6 +188,7 @@ export const es: Words = {
   approval_rules_on_exceed: (tool: string) => `Esta Card decidiría pasado el límite de «${tool}» de forma distinta a las reglas que aceptaste. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Cuando termine, entrega su resultado a «${names[0]}» y «${names[1]}», que actúan cada uno con su propia Card.` : `Cuando termine, entrega su resultado a «${names[0]}», que actúa con su propia Card.`,
   approval_hands_off_refused: "Esta aprobación no puede entregar el resultado a los tafs que nombra: puede nombrar uno o dos de tus propios tafs, cada uno una sola vez. No se aprobó nada. Coach vuelve a mostrar la aprobación.",
+  approval_tool_unjustified: (tool: string) => `Este borrador le daría «${tool}» al taf, y nada de lo que escribiste aquí dice que la tarea lo necesite. No se aprobó nada. Coach lo comprueba contigo o lo redacta de nuevo sin él.`,
   approval_opens_unneeded: (tool: string) => `Esta Card permitiría que «${tool}» hiciera más que leer, aunque solo lee. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_gate_closed: (tool: string) => `Esta Card rechazaría cada llamada de «${tool}», aunque las reglas que aceptaste le dejan ejecutarse o preguntarte antes. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_list_without_one: (tool: string) => `Este taf podría encontrar sus elementos con «${tool}», pero no podría leer uno para comprobarlo antes de actuar. No se aprobó nada. Coach añade esa lectura y vuelve a pedirlo.`,

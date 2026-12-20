@@ -182,6 +182,7 @@ export const vi: Words = {
   approval_rules_on_exceed: (tool: string) => `Card này sẽ quyết định khi vượt giới hạn của "${tool}" khác với các quy tắc bạn đã đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Khi xong, taf này chuyển kết quả cho "${names[0]}" và "${names[1]}", mỗi taf hành động theo Card riêng của mình.` : `Khi xong, taf này chuyển kết quả cho "${names[0]}", taf đó hành động theo Card riêng của mình.`,
   approval_hands_off_refused: "Phê duyệt này không thể chuyển kết quả cho các taf được nêu: phê duyệt chỉ có thể nêu một hoặc hai taf của bạn, mỗi taf một lần. Chưa có gì được phê duyệt. Coach hiển thị lại phê duyệt.",
+  approval_tool_unjustified: (tool: string) => `Bản nháp này sẽ cấp "${tool}" cho taf, nhưng không điều gì bạn viết ở đây nói rằng công việc cần nó. Chưa có gì được phê duyệt. Coach sẽ hỏi lại bạn, hoặc soạn lại bản nháp mà không có nó.`,
   approval_opens_unneeded: (tool: string) => `Card này sẽ cho "${tool}" làm nhiều hơn là đọc, trong khi công cụ này chỉ đọc. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_gate_closed: (tool: string) => `Card này sẽ từ chối mọi lần gọi "${tool}", trong khi các quy tắc bạn đã đồng ý cho nó chạy hoặc hỏi bạn trước. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_list_without_one: (tool: string) => `taf này có thể tìm các mục của nó bằng "${tool}", nhưng không thể đọc một mục để kiểm tra trước khi hành động. Chưa có gì được phê duyệt. Coach thêm quyền đọc đó và yêu cầu lại.`,

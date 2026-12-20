@@ -182,6 +182,7 @@ export const sl: Words = {
   approval_rules_on_exceed: (tool: string) => `Ta Card bi po preseganju omejitve orodja „${tool}“ odločal drugače kot pravila, s katerimi ste se strinjali. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Ko konča, preda svoj rezultat tafoma „${names[0]}“ in „${names[1]}“, od katerih vsak deluje po svojem Card.` : `Ko konča, preda svoj rezultat tafu „${names[0]}“, ki deluje po svojem Card.`,
   approval_hands_off_refused: "Ta odobritev ne more predati rezultata tafom, ki jih navaja: navede lahko enega ali dva vaša tafa, vsakega le enkrat. Nič ni bilo odobreno. Coach znova pokaže odobritev.",
+  approval_tool_unjustified: (tool: string) => `Ta osnutek bi tafu dal „${tool}“, in nič, kar ste tu napisali, ne pravi, da ga naloga potrebuje. Nič ni bilo odobreno. Coach to preveri z vami ali pripravi osnutek znova brez njega.`,
   approval_opens_unneeded: (tool: string) => `Ta Card bi orodju „${tool}“ dovolil več kot branje, čeprav samo bere. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_gate_closed: (tool: string) => `Ta Card bi zavrnil vsak klic orodja „${tool}“, čeprav pravila, s katerimi ste se strinjali, dovolijo, da teče ali vas najprej vpraša. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_list_without_one: (tool: string) => `Ta taf bi lahko s „${tool}“ našel svoje elemente, ne bi pa mogel prebrati posameznega, da bi ga preveril pred dejanjem. Nič ni bilo odobreno. Coach doda to branje in znova vpraša.`,

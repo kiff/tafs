@@ -7892,13 +7892,13 @@ class AppModel(
           if (asked.step == "key_and_cards") {
             // The key and its Card under one signature, built here from the two requests: never without the pasted key.
             val key = together ?: run { note(c.id, CoachWords.ASK_NOT_THIS_CARDS); return true }
-            came = keyAndCards(asked, c.id, grantId, shownDigest, key, tenant, c.draft, builtShown) ?: return true
+            came = keyAndCards(asked, c.id, grantId, shownDigest, key, tenant, c.draft, shownDraft, builtShown) ?: return true
           } else if (asked.step == "tools_and_cards") {
             // The connection's tools and its Card under one signature, built here from the two requests.
-            came = toolsAndCards(asked, c.id, grantId, shownDigest, tenant, c.draft, builtShown) ?: return true
+            came = toolsAndCards(asked, c.id, grantId, shownDigest, tenant, c.draft, shownDraft, builtShown) ?: return true
           } else if (asked.step == "built_cards") {
             // The Cards tafs cloud built from the agreed rules, in place of Coach's: shown in KIFF's words, then signed.
-            came = builtCards(asked, c.id, c.draft, grantId, builtShown, tenant) ?: return true
+            came = builtCards(asked, c.id, c.draft, shownDraft, grantId, builtShown, tenant) ?: return true
           } else if (reaskGrant != null && asked.step == "connect" && askedDigest(asked) == reaskGrant.setupReadsAsk?.digest) {
             // tafs cloud's connect step at the re-ask's digest: the person's picks go in, from KIFF's preview read for exactly them,
             // and the approval key signs it behind its own fingerprint, never a window's tap, whatever tafs cloud's hint says.
@@ -8055,7 +8055,7 @@ class AppModel(
    */
   private suspend fun toolsAndCards(
     asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, tenant: String, cardDraft: String?,
-    builtShown: String? = shownDigest,
+    shownDraft: String?, builtShown: String? = shownDigest,
   ): Came? {
     val p = asked.planque ?: return Came.Of("failed", why = Words.Connect.tafsCloudNamedNoConnection)
     val k = asked.kiff
@@ -8073,7 +8073,7 @@ class AppModel(
     if (p.body != built) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     // tafs cloud's built set in place of Coach's draft (`built_combined`): held to KIFF's own preview and shown in KIFF's words on its
     // own screen, before the one fingerprint; Cancel there signs nothing.
-    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, grantId, builtShown, tenant) ?: return null else null
+    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, shownDraft, grantId, builtShown, tenant) ?: return null else null
     // Encoded once, so the hash signed is the hash of what's sent.
     val body = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), built).toByteArray()
     planque.tenant = tenant
@@ -8123,8 +8123,8 @@ class AppModel(
    * Coach's own start is signed. KIFF's answer names the draft it made: that's the report. Null when nothing was signed (said on the
    * card).
    */
-  private suspend fun builtCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, cardDraft: String?, grantId: String, shownDigest: String?, tenant: String): Came? {
-    val (r, bytes) = builtDraftApproved(asked, noteKey, cardDraft, grantId, shownDigest, tenant) ?: return null
+  private suspend fun builtCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, cardDraft: String?, shownDraft: String?, grantId: String, shownDigest: String?, tenant: String): Came? {
+    val (r, bytes) = builtDraftApproved(asked, noteKey, cardDraft, shownDraft, grantId, shownDigest, tenant) ?: return null
     approvalReason = asked.reason
     var prepared: KiffClient.Prepared? = null
     val signature = try {
@@ -8160,6 +8160,7 @@ class AppModel(
     asked: bot.tafs.app.kiff.ApprovalAsk,
     noteKey: String,
     cardDraft: String?,
+    shownDraft: String?,
     grantId: String,
     shownDigest: String?,
     tenant: String,
@@ -8190,7 +8191,10 @@ class AppModel(
       note(noteKey, Words.Connect.approveNotRead(why = ErrorWords.of(e)))
       return null
     }
-    val lines = when (val out = bot.tafs.app.kiff.SignCheck.draft(String(bytes), preview, bot.tafs.app.kiff.SignCheck.Expected(agent))) {
+    // A built set that replaces Coach's draft names exactly the draft and version this card showed the owner (shownDraft), or
+    // nothing is signed; KIFF decides whether the replacement counts.
+    val expected = bot.tafs.app.kiff.SignCheck.Expected(agent, bot.tafs.app.kiff.SignCheck.Replaces(draftId, shownDraft))
+    val lines = when (val out = bot.tafs.app.kiff.SignCheck.draft(String(bytes), preview, expected)) {
       is bot.tafs.app.kiff.SignCheck.Out.Sign -> out.lines
       is bot.tafs.app.kiff.SignCheck.Out.Refuse -> { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
     }
@@ -8282,7 +8286,7 @@ class AppModel(
    */
   private suspend fun keyAndCards(
     asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, key: String, tenant: String,
-    cardDraft: String?, builtShown: String? = shownDigest,
+    cardDraft: String?, shownDraft: String?, builtShown: String? = shownDigest,
   ): Came? {
     val k = asked.kiff
     if (k == null && asked.request == null) return Came.Of("failed", why = Words.Coach.noDraftNamed)
@@ -8291,7 +8295,7 @@ class AppModel(
     if (!grant.digestMatches || grant.digest != shownDigest) { note(noteKey, VersionWords.OUT_OF_DATE_CARD); return null }
     val words = grant.request.profile?.let { _state.value.profileWordsFor(grant) ?: run { note(noteKey, Words.Connect.profileWordsUnread); return null } }
     // tafs cloud's built set in place of Coach's draft (`built_combined`), as for the tools: shown in KIFF's words before the fingerprint.
-    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, grantId, builtShown, tenant) ?: return null else null
+    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, shownDraft, grantId, builtShown, tenant) ?: return null else null
     planque.tenant = tenant
     planque.deviceLoader = { kiff.thisDeviceId() }
     kiff.tenant = tenant

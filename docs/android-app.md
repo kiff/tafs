@@ -2341,7 +2341,9 @@ must be KIFF's `POST /v1/me/agent-drafts` (`AppModel.expectedApprovalMessage`); 
 last check (`AppModel.builtCards`). It reads the card's own draft from KIFF for its agent and writes the built draft as its own
 canonical bytes (RFC 8785). It asks KIFF itself for its words for exactly those bytes (`KiffClient.previewDraft`), never using
 tafs cloud's `preview`, and holds them to that preview (`SignCheck.draft`): only a draft's keys, that agent at the top and on
-every Card, KIFF's digests, and every Card worded. Anything else says "not this card" and signs nothing. KIFF's words then go on
+every Card, KIFF's digests, and every Card worded. A built set that takes the place of the card's draft (`replaces`) must
+name exactly that draft at the version the card showed the owner (`shown_draft`), as `{draft, version}`, both strings, and
+nothing else; KIFF decides whether the replacement counts. Anything else says "not this card" and signs nothing. KIFF's words then go on
 their own screen, after the card's Approve: KIFF's `card_title` (with none, nothing is shown or signed) and each Card's lines
 (`AppModel.askBuiltCards`, drawn in `RootView`). Cancel, or dismissing it, signs nothing and reports nothing. Its **Approve**
 has the approval key sign `kiff.request.v1` over the route and those bytes behind the fingerprint, as Coach's own start is
@@ -3492,6 +3494,11 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
   (`CoachStartTest`, `aSignInLeftOnItsVendorsPageGivesWayToANewApproval`).
 - **An app's first sign-in card** has no draft yet (a Card is drafted over the tools that sign-in brings), and still draws
   tafs cloud's `signs.words` ("Its Card: you approve it next"), so the owner knows a second approval follows (Android 1.27.2).
+- **A card that signs draws tafs cloud's own line too** (`signs.words` where `signs.card` is true, such as "Hands its result
+  to Billing"; `ServedWords`): above the Card, on an app's card and a taf with no app alike, so it's read before the
+  fingerprint. It's drawn as served, plain, apart from KIFF's lines and never under the Card's heading, and cut at
+  `SERVED_WORDS_MAX` characters and three lines. None served, or words that draw nothing, draw nothing. It signs nothing:
+  Approve signs the same draft at the same version with it or without (`ServedWordsCardTest`).
 - **Coach's Start is one screen** (`StartScreen`): tafs cloud's line, Coach's Cards in KIFF's words, the tools folded under
   their details, what Start does (tafs cloud's `words.does`, drawn only when sent: the app has no line of its own about the
   fingerprint, since 1.26.1), and its button. Start, or the first Send, signs it all under one fingerprint.

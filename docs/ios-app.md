@@ -656,7 +656,9 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     for exactly those bytes with its own session (`KIFFClient.previewDraft`), and holds them to that preview
     (`builtCardsCheck`, `SignCheck.draft`): only a draft's keys, the agent of the draft this card shows as the phone read
     it, at the top and as every Card's `subject` (a Card with none is refused), KIFF's digests, every Card worded, and
-    KIFF's `card_title`. Words missing are said in the "couldn't be read" words; anything else, or a preview that
+    KIFF's `card_title`. A body that takes the place of the draft the card shows (`replaces`) must name exactly that draft
+    at the version the card showed the owner, as `{draft, version}`, both strings, and nothing else (`SignCheck`'s
+    `replaces`); KIFF decides whether the replace counts. Words missing are said in the "couldn't be read" words; anything else, or a preview that
     failed, is said on the card as not this card's, and nothing is drawn, signed or reported (as Android: a refusal
     before anything is signed reports nothing; a failure after the signature is reported `failed`).
   - What the person reads is KIFF's title and lines from that preview, never Coach's draft and never tafs cloud's, on a

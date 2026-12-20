@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
+import { type AgreedRule, toolUnjustified, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -103,7 +103,7 @@ export interface ApprovalGrant {
  * a read that didn't come back) wait for the owner's tap, as before.
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
-  "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
+  "rules_on_exceed", "tool_unjustified", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "list_without_one", "gate_closed", "item_cards", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
@@ -1074,6 +1074,13 @@ export const ASK_REFUSED_BY_RULES = (tool: string) => `KIFF asks the owner befor
  * default to go ahead (the owner's rule for 2.6, 18 Dec), so Coach keeps the ask: never re-agrees it as a read unasked.
  */
 /**
+ * Said when a tool the draft covers has no rule whose line quotes the owner's own words that need it (toolUnjustified):
+ * both ways out, and Coach judges which, since only it can tell what the owner's words need.
+ */
+export const TOOL_UNJUSTIFIED = (tool: string, ruled: boolean) =>
+  `failed: the draft covers "${tool}", but ${ruled ? `its rule's line in the notice the owner agreed doesn't quote` : "no line in the notice the owner agreed quotes"} the owner's own words that need it. At setup, each tool's rule line (or a line of the notice naming the tool) quotes, in quotation marks, the words the owner wrote in this chat that need that tool, a read's too. If some of their words need "${tool}", show the rules again with that quote in its line, get them agreed, and draft again. If none do, leave "${tool}" out: ask planque again without it, and draft again without it. Change nothing else.`;
+
+/**
  * Said when a Card opens money on a write the owner's rules gave no amount (moneyUnopened): the owner opens money with
  * their own figures, so Coach never drafts it open without them, and never adds one of its own.
  */
@@ -1408,6 +1415,8 @@ interface Pending {
   /** built_cards, or a combined step with the built set: the agent it drafts for, so the report is checked against it. */
   /** built_cards: the Cards as signed, so the report is approved only on a KIFF draft that holds every term of them. */
   signed_cards?: unknown[];
+  /** built_cards, or a combined step with the built set: KIFF's openings digest the phone signed, what KIFF may add. */
+  openings_digest?: string;
   agent?: string;
   grant: string;
   vendor: string;
@@ -1484,6 +1493,7 @@ export function approvalWords(lang: Lang = "en") {
     countOnAmount: w.approval_count_on_amount,
     rulesOnExceed: w.approval_rules_on_exceed,
     rulesMissing: w.approval_rules_missing,
+    toolUnjustified: w.approval_tool_unjustified,
     rulesUnpinned: w.approval_rules_unpinned,
     rulesFigures: w.approval_rules_figures,
     rulesLineFigure: w.approval_rules_line_figure,
@@ -1785,6 +1795,13 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);
   const off = rulesMismatch([grant, ...others], cards, rules);
   if (!off) {
+    // At setup, each tool the draft covers is one the owner's own words need, and its rule's line quotes them: Coach
+    // justifies each tool (bench 06, 20 Dec, granted a list of charges the brief never asked for). Only the quote is
+    // checked: whether the words need the tool is Coach's to judge. A taf improved in force keeps its setup's brief. The
+    // rules as agreed, a read's whose only figure was KIFF's count too: its line is what the owner read.
+    const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
+    const unjustified = improving ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? []);
+    if (unjustified) return { outcome: "answered", answer: TOOL_UNJUSTIFIED(unjustified.tool, unjustified.rule !== undefined), note: W.toolUnjustified(unjustified.tool), code: "tool_unjustified" };
     // A read the owner agreed asks them each time must be one KIFF asks for: its gate on the draft says so, or the owner
     // signs a Card that runs it unasked (a Setup Eval, 18 Dec, "signs what was agreed": the charge read's gate "none").
     // Money stays closed until the owner opens it with an amount: a figureless rule never signs a Card opening money,
@@ -1979,6 +1996,8 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
+  /** Whether tafs cloud opened this conversation to improve a taf in force (its own record, never a message's words). */
+  improving?: () => Promise<boolean>;
 }
 
 /** Where the Card a conversation approved for a connection is noted: one draft per connection, per conversation. */
@@ -2577,7 +2596,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
       if (built) {
         const { request, preview } = built;
         const id = ctx.newID();
-        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
+        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards], ...(digestOf(request) ? { openings_digest: digestOf(request) } : {}) };
         await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), withHandsOff(pending, ask), new Date(ctx.now.getTime() + ASK_KEPT_MS));
         await noteSending(grant, ctx);
         return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, preview, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
@@ -2633,7 +2652,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
         {
           const { request, preview } = built;
           const id = ctx.newID();
-          const pending: Pending = { step: both, grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
+          const pending: Pending = { step: both, grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards], ...(digestOf(request) ? { openings_digest: digestOf(request) } : {}) };
           await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), withHandsOff(pending, ask), new Date(ctx.now.getTime() + ASK_KEPT_MS));
           await noteSending(grant, ctx);
           return {
@@ -3031,9 +3050,12 @@ async function builtDraftHeld(report: Report, pending: Pending, ctx: ReportConte
   const named = report.draft && report.draft !== pending.draft ? report.draft : undefined;
   const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
   const replacesPending = draft?.replaces?.draft === pending.draft && draft?.replaces?.version === pending.version;
-  if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards) && replacesPending) {
+  const held = draft ? heldWhy(draft.cards, pending.signed_cards, pending.openings_digest) : undefined;
+  if (draft && issued(draft.status) && draft.agent === pending.agent && !held && replacesPending) {
     return "approved";
   }
+  // Which check refused, by ids and field paths alone, never a figure: the next run says it (bench 06, 20 Dec).
+  if (draft) console.log(JSON.stringify({ event: "built_report_refused", step: pending.step, status: draft.status, agent: draft.agent === pending.agent, replaces: replacesPending, ...(held ? { card: held.card, path: held.path } : {}) }));
   if (draft && issued(draft.status) && draft.agent === pending.agent) {
     // KIFF has the draft, issued, but not with the Cards signed: say what it is, never that there's none.
     return { answer: `failed: ${W.cardsNotIssued(W.draftIs(draft.status))}`, note: W.cardsNotIssued(W.draftIs(draft.status)) };
@@ -3046,24 +3068,99 @@ async function builtDraftHeld(report: Report, pending: Pending, ctx: ReportConte
 /**
  * Whether KIFF's record of a draft holds the Cards tafs cloud gave the phone to sign: each signed Card is there by its id,
  * with every field it was signed with, equal (KIFF may add fields of its own beside them, never change one). None signed,
- * or none read, holds nothing.
+ * or none read, holds nothing. Why not, when not (heldWhy).
  */
-export function holdsSigned(read: readonly unknown[] | undefined, signed: readonly unknown[] | undefined): boolean {
-  if (!read || !signed?.length) return false;
-  const within = (want: unknown, got: unknown): boolean => {
-    if (Array.isArray(want)) return Array.isArray(got) && got.length === want.length && want.every((w, i) => within(w, got[i]));
-    if (want && typeof want === "object") {
-      if (!got || typeof got !== "object" || Array.isArray(got)) return false;
-      return Object.entries(want as Record<string, unknown>).every(([k, w]) => within(w, (got as Record<string, unknown>)[k]));
+export function holdsSigned(read: readonly unknown[] | undefined, signed: readonly unknown[] | undefined, openingsDigest?: string): boolean {
+  return heldWhy(read, signed, openingsDigest) === undefined;
+}
+
+/**
+ * Where KIFF's record departs from the Cards signed, as a Card id and a field path (ids and names, never a figure), or
+ * undefined where it holds them.
+ *
+ * KIFF adds two things at create (cloud draft_openings.go), both in the openings digest the preview showed and the phone
+ * signed: its guard (KIFFGuard), an aggregate of its own on a Card that had none, and an irreversible tool's openings, in a
+ * grant that named none. Those are read past only when the digest recomputed from them is the one signed: the tag alone is
+ * never the proof. Every signed entry stays there, in its place and equal; nothing is removed, reordered or raised, and
+ * nothing else is added (bench 06, 20 Dec: a confirmed built draft read as not issued).
+ */
+export function heldWhy(read: readonly unknown[] | undefined, signed: readonly unknown[] | undefined, openingsDigest?: string): { card: string; path: string } | undefined {
+  if (!read || !signed?.length) return { card: "", path: read ? "signed" : "read" };
+  const lines: string[] = [];
+  const guarded: number[] = [];
+  let why: string | undefined;
+  const within = (want: unknown, got: unknown, path: string, adds?: { card: string; action?: string; index: number }): boolean => {
+    const key = path.slice(path.lastIndexOf(".") + 1);
+    if (Array.isArray(want)) {
+      if (!Array.isArray(got)) { why = path; return false; }
+      let theirs = got;
+      if (key === "aggregates" && adds && !want.some(isKiffsGuard)) {
+        const guards = got.filter(isKiffsGuard);
+        if (guards.length > 1) { why = path; return false; }
+        if (guards.length === 1) { theirs = got.filter((a) => !isKiffsGuard(a)); guarded.push(adds.index); }
+      }
+      if (key === "opens" && adds?.action !== undefined && want.length === 0 && got.length > 0) {
+        for (const o of got as Array<{ class?: unknown; argument?: unknown; value?: unknown }>) {
+          lines.push(goJSON(["opening", adds.card, adds.action, str(o?.class), str(o?.argument), str(o?.value)]));
+        }
+        theirs = [];
+      }
+      if (theirs.length !== want.length) { why = path; return false; }
+      return want.every((w, i) => within(w, theirs[i], `${path}.${i}`, key === "grants" && adds ? { ...adds, action: str((w as { action?: unknown })?.action) } : undefined));
     }
-    return want === got;
+    if (want && typeof want === "object") {
+      if (!got || typeof got !== "object" || Array.isArray(got)) { why = path; return false; }
+      // A key the signed entry left out is read as empty where KIFF may add to it: a grant's openings, a Card's aggregates.
+      // So what KIFF put there goes through the same digest, or is refused, never past unseen (an opening widens).
+      const entries = Object.entries(want as Record<string, unknown>);
+      const at = (k: string) => adds && !(k in (want as object)) && k in (got as object);
+      if (adds?.action !== undefined && at("opens")) entries.push(["opens", []]);
+      if (adds && adds.action === undefined && path === "card" && at("aggregates")) entries.push(["aggregates", []]);
+      return entries.every(([k, w]) =>
+        within(w, (got as Record<string, unknown>)[k], `${path}.${k}`, k === "aggregates" || k === "grants" || k === "opens" ? adds : undefined));
+    }
+    if (want !== got) { why = path; return false; }
+    return true;
   };
   const byID = new Map(read.map((c) => [(c as { id?: unknown })?.id, c] as const));
-  return signed.every((c) => {
+  // KIFF adds no Card to a draft: its record holds exactly the Cards signed, by id, none more.
+  const signedIDs = new Set(signed.map((c) => (c as { id?: unknown })?.id));
+  const extra = read.find((c) => !signedIDs.has((c as { id?: unknown })?.id));
+  if (extra) return { card: str((extra as { id?: unknown }).id), path: "card" };
+  const missing = signed.find((c) => !byID.has((c as { id?: unknown })?.id));
+  if (missing || read.length !== signed.length) return { card: str((missing as { id?: unknown } | undefined)?.id), path: "card" };
+  for (const [index, c] of signed.entries()) {
     const id = (c as { id?: unknown })?.id;
-    return typeof id === "string" && byID.has(id) && within(c, byID.get(id));
-  });
+    if (typeof id !== "string" || !byID.has(id)) return { card: typeof id === "string" ? id : "", path: "card" };
+    if (!within(c, byID.get(id), "card", { card: id, index })) return { card: id, path: why ?? "card" };
+  }
+  // What KIFF added is what the phone signed it would add, or nothing is read past.
+  for (const i of guarded) {
+    const g = KIFF_GUARD_DIGEST;
+    lines.push(goJSON(["guard", i, str((signed[i] as { id?: unknown })?.id), g.quantity, g.limit, g.window, g.origin]));
+  }
+  // KIFF's record is what the signed digest said KIFF would add, no more and no less: nothing added is the digest of no
+  // lines, so a digest that promised an addition the record lacks is refused too. No digest kept, nothing may be added.
+  const digest = `sha256:${createHash("sha256").update(lines.map((l) => `${l}\n`).join("")).digest("hex")}`;
+  if (openingsDigest !== undefined ? digest !== openingsDigest : lines.length > 0) return { card: "", path: "openings_digest" };
+  return undefined;
 }
+
+/** The openings digest a built request's signed body carries (KIFF's preview's), or none. */
+function digestOf(request: { body?: unknown }): string | undefined {
+  const d = (request.body as { openings_digest?: unknown } | undefined)?.openings_digest;
+  return typeof d === "string" && d ? d : undefined;
+}
+
+/** KIFF's guard as its digest lines it (mandate.KIFFGuard): a count of 10,000 a calendar day, its own. */
+const KIFF_GUARD_DIGEST = { quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" } as const;
+
+/** A JSON line as Go's encoding/json writes it: <, >, & and the two line separators escaped, so a digest matches KIFF's. */
+function goJSON(v: unknown): string {
+  return JSON.stringify(v).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}
+
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
   const W = approvalWords(ctx.lang);

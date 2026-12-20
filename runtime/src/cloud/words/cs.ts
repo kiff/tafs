@@ -182,6 +182,7 @@ export const cs: Words = {
   approval_rules_on_exceed: (tool: string) => `Tato Card by po překročení limitu pro „${tool}“ rozhodovala jinak než pravidla, se kterými jste souhlasili. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Až skončí, předá svůj výsledek tafům „${names[0]}“ a „${names[1]}“, z nichž každý jedná podle vlastní Card.` : `Až skončí, předá svůj výsledek tafu „${names[0]}“, který jedná podle vlastní Card.`,
   approval_hands_off_refused: "Toto schválení nemůže předat výsledek tafům, které uvádí: může uvést jeden nebo dva vaše vlastní tafy, každý jen jednou. Nic nebylo schváleno. Coach ukáže schválení znovu.",
+  approval_tool_unjustified: (tool: string) => `Tento návrh by tafu dal „${tool}“, a nic, co jste tu napsali, neříká, že to úkol potřebuje. Nic nebylo schváleno. Coach to s vámi ověří, nebo návrh připraví znovu bez toho.`,
   approval_opens_unneeded: (tool: string) => `Tato Card by „${tool}“ dovolila víc než čtení, přestože jen čte. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_gate_closed: (tool: string) => `Tato Card by odmítala každé volání „${tool}“, přestože pravidla, se kterými jste souhlasili, mu dovolují běžet nebo se vás nejdřív zeptat. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_list_without_one: (tool: string) => `Tento taf by mohl najít své položky pomocí „${tool}“, ale nemohl by žádnou přečíst, aby ji před akcí zkontroloval. Nic nebylo schváleno. Coach toto čtení přidá a požádá znovu.`,
