@@ -40,7 +40,8 @@ button.quiet { background: transparent; color: var(--soft); border: 1px solid va
    and Continue at the foot, full width; Continue on the brand's sweep once the terms are agreed, grey until then. */
 .sign-in.welcome { max-width: none; min-height: 100vh; gap: 14px; grid-template-rows: auto auto auto auto 1fr; padding: 40px 24px 28px; }
 .welcome .first-run-art { max-width: 200px; margin: 0 auto 10px; }
-.welcome-title { font-size: 48px; margin: 0; }
+h1.display.welcome-title { font-size: 48px; margin: 0; }
+.welcome .age { font-size: 12px; }
 .welcome-lead { margin: 0; font-size: 16px; }
 .welcome .points { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
 .welcome .point { display: flex; align-items: baseline; gap: 10px; }

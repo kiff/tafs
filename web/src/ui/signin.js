@@ -39,6 +39,8 @@ export function signInView({ w, device, ticked, note, onTick, onContinue }) {
       point("sign_in.welcome.revoked_lead", "sign_in.welcome.revoked_rest", "no")),
     h("div", { class: "welcome-foot" },
       consentView({ w, ticked, onTick }),
+      // The age line, as the iPad's (`Onboarding.ageLine`), 12 dim.
+      h("p", { class: "dim age" }, w("onboarding.age")),
       h("p", { class: "dim small" }, w("sign_in.lead", { device })),
       note ? h("p", { class: "no", role: "alert" }, note) : null,
       h("button", { id: "continue", class: "brand", disabled: !ticked, onclick: onContinue }, w("common.continue"))));
