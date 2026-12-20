@@ -216,7 +216,7 @@ export const en = {
   approval_rules_on_exceed: (tool: string) => `This Card would decide past the limit of "${tool}" differently from the rules you agreed. Nothing was approved. Coach drafts it again.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `When it's done, it hands its result to "${names[0]}" and "${names[1]}", which each act under their own Card.` : `When it's done, it hands its result to "${names[0]}", which acts under its own Card.`,
   approval_hands_off_refused: "This approval can't hand the result to the tafs it names: it can name one or two of your own tafs, each once. Nothing was approved. Coach shows it again.",
-  approval_list_without_one: (tool: string) => `This taf could find its items with "${tool}" but couldn't read one to check it before acting. Nothing was approved. Coach adds that read and asks again.`,
+  approval_list_without_one: (tool: string) => `This taf could find its items with "${tool}" but couldn't read one to check it before acting. Nothing was approved. Coach asks the app for that read, adds it to the Card, and asks again.`,
   approval_opens_unneeded: (tool: string) => `This Card would let "${tool}" do more than read, but it only reads. Nothing was approved. Coach drafts it again.`,
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
   approval_tool_unjustified: (tool: string) => `This draft would give the taf "${tool}", and nothing you wrote here says the job needs it. Nothing was approved. Coach checks it with you, or drafts it again without it.`,

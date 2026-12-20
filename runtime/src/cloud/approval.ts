@@ -282,7 +282,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   }
   // A job that lists or searches its items with no read of one, by planque's word on each granted tool (bench 01, 02).
   const listed = listWithoutOneOff([grant, ...others]);
-  if (listed) return withTheRest({ outcome: "answered" as const, answer: `failed: ${LIST_WITHOUT_ONE(listed.tool)} Ask for it, draft it again that way, and change nothing else.`, note: W.listWithoutOne(listed.title), code: "list_without_one" }, await alsoFailing(grant, others, draft, ctx));
+  if (listed) return withTheRest({ outcome: "answered" as const, answer: `failed: ${LIST_WITHOUT_ONE(listed.tool)} First ask the app for its read of one item with a new planque request that names that tool, read-only; once planque grants it, put that read on the Card, draft it again that way, and change nothing else.`, note: W.listWithoutOne(listed.title), code: "list_without_one" }, await alsoFailing(grant, others, draft, ctx));
   // An opening KIFF's class never calls for: a read opened irreversible or delete, a term the owner never agreed (bench 04).
   const unneeded = served ? opensUnneededOff(draft.cards, served) : undefined;
   if (unneeded) return withTheRest({ outcome: "answered" as const, answer: `failed: ${OPENS_UNNEEDED(unneeded.tool, unneeded.cls)} Draft it again that way, and change nothing else.`, note: W.opensUnneeded(unneeded.tool), code: "opens_unneeded" }, await alsoFailing(grant, others, draft, ctx));
@@ -721,7 +721,7 @@ export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { to
  * lets run outright is named, so Coach redrafts; a tool no Card covers can't run at all.
  */
 /** What Coach hears of a job that lists its items with no read of one (listWithoutOneOff). */
-export const LIST_WITHOUT_ONE = (tool: string) => `planque marks "${tool}" a list or search, and none of the taf's tools reads one item by its id: a taf that finds its items checks the one before acting on it (set-up-a-taf). Add the app's read of one item to the taf's request.`;
+export const LIST_WITHOUT_ONE = (tool: string) => `planque marks "${tool}" a list or search, and none of the tools planque granted this taf reads one item by its id: a taf that finds its items checks the one before acting on it (set-up-a-taf). A Card names only tools the grant holds, so putting the read on the Card alone doesn't add it.`;
 
 /**
  * The first granted tool planque marks a list or search (`tool_kinds` "list") on a taf none of whose granted tools reads one
