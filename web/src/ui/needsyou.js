@@ -91,12 +91,12 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   // Held calls KIFF listed that this page couldn't read still wait: the count, in a panel edged in amber, after the held
   // calls, as the iPad's (`needs-you.held-unread`), even when nothing else is shown.
   const unread = list.unread ? h("section", { class: "panel-ipad amber-edge", id: "held-unread" }, h("p", { class: "ink" }, w.count("needs_you.held_unread", list.unread))) : null;
-  // Nothing waiting only when every list is empty and nothing unread waits: Board 6 above the iPad's line. The iPad's hint
-  // under it ("…and on your lock screen") isn't true in a browser, so it's left out.
+  // Nothing waiting only when every list is empty and nothing unread waits: Board 6 above the iPad's two lines, the hint
+  // the browser's own (`needs_you.empty_hint_here`: the iPad's sentence up to its lock screen, which a browser hasn't).
   if (!list.holds.length && !anyPart(home)) {
     if (unread) parts.push(unread);
     else parts.push(nothingWaitingArt(), h("section", { class: "panel-ipad", id: "nothing-waiting" },
-      h("p", { class: "strong" }, w("needs_you.nothing_waiting"))));
+      h("p", { class: "strong" }, w("needs_you.nothing_waiting")), h("p", { class: "soft" }, w("needs_you.empty_hint_here"))));
     return h("main", { class: "needs-you-screen" }, parts);
   }
   for (const hold of list.holds) {

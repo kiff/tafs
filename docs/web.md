@@ -773,8 +773,8 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 - **A card:** the taf, by the KIFF agent the call is for (or "A taf"); the time left, counting down every second, then
   "expired"; KIFF's amount text for a money call (`moves`, read strictly, else "KIFF couldn't read the amount."); KIFF's
   name for the call and why it's held; the taf's own words in a box of their own, drawn plain; "Nothing is sent until you
-  approve." An empty list draws the iPad's: Board 6 (nothing waiting) above "Nothing is waiting." in a panel, without the
-  apps' hint about the lock screen, which isn't true here. The title is the iPad's (34, bold, rounded), with no Back: the
+  approve." An empty list draws the iPad's: Board 6 (nothing waiting) above "Nothing is waiting." in a panel, and under it the
+  browser's own hint (`needs_you.empty_hint_here`: "…it shows up here."), without the apps' lock screen, which isn't true here. The title is the iPad's (34, bold, rounded), with no Back: the
   sidebar stays beside it, as in the iPad's split view. Held calls KIFF listed that the page couldn't read are counted in
   a panel edged in amber, after the held calls. Each held call is the iPad's card (`HeldCallCard`, the design book's page 3): the
   panel's ground with an amber edge, the taf's initial and name (wrapped, never cut) with the time left, KIFF's amount at
