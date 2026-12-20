@@ -728,8 +728,18 @@ main.calendar { max-width: 1200px; }
 .cal-agenda-text .soft { font-size: 12px; color: var(--dim); }
 .cal-agenda .cal-time { flex: none; width: 46px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--soft); }
 .cal-agenda .cal-dot { width: 9px; height: 9px; }
-/* Plan & usage, as the Mac's: panels, the balance edged by its tone, its meter a thin capsule. */
-main.usage section.panel, main.usage .panel { margin-bottom: 10px; }
+/* Plan & usage, as the iPad's: its title in the bar; panels on the card colour with a hairline, 18 round, 10 apart; the
+   balance edged by its tone, its meter a thin capsule; the credits' eyebrow, segmented switch and total at 17 semibold. */
+main.usage { max-width: 760px; }
+main.usage section.panel, main.usage .panel { margin-bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+main.usage .panel p { margin: 0; font-size: 15px; color: var(--ink); }
+main.usage .panel p + p { margin-top: 6px; }
+main.usage .panel p.soft { font-size: 14px; color: var(--soft); }
+.usage-credits .usage-heading { margin: 0; }
+.usage-credits .seg { margin: 10px 0 12px; }
+main.usage .usage-total { font-size: 17px; font-weight: 600; }
+main.usage #usage-words { font-size: 17px; font-weight: 600; }
+main.usage #usage-meter { margin: 10px 0 8px; }
 .usage-balance.bad { border: 1px solid var(--no); }
 .usage-balance.amber { border: 1px solid var(--amber); }
 .strong { font-weight: 600; }
@@ -739,7 +749,6 @@ progress.meter.ok::-webkit-progress-value { background: var(--ok); border-radius
 progress.meter.amber::-webkit-progress-value { background: var(--amber); border-radius: 999px; }
 progress.meter.ok::-moz-progress-bar { background: var(--ok); }
 progress.meter.amber::-moz-progress-bar { background: var(--amber); }
-.usage-heading { font-size: 18px; margin: 20px 0 8px; }
 .usage-billing .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 a.button { display: inline-block; text-decoration: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; white-space: nowrap; }
 a.button.quiet { color: var(--soft); border: 1px solid var(--line); }
