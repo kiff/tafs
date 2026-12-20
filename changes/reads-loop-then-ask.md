@@ -1,0 +1,1 @@
+- **Fixed: a taf that only reads was still refused at Approve when its reads were agreed as "KIFF adds it, then asks".** KIFF's own daily guard is now KIFF's whether the rule says refuse or ask past it, since the owner read those reads as going ahead. And a limit kept per something, such as one invoice per order, is no longer told as "1 in total" in the rules the owner agrees to.

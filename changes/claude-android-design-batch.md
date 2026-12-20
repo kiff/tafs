@@ -1,0 +1,3 @@
+- Android: a held call's Approve once, Install and Extra room name only the method this phone will really ask (your fingerprint only when one is set up, else face unlock, else no method), never the screen lock, and say "Sending…" while the answer goes. At large text the other choices stack.
+- Android: Home's Needs you is one entrance. Its count leads, then up to two waiting jobs, each shown whole. Each taf's row has one text edge, and its state moves under a long name instead of cutting it.
+- Android: Coach's empty chat starts with the job. "Ask anything about your tafs" leads on Coach's blue background, Coach's tools come under it, and "Improve a taf" is said once above the tafs' names.

@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
+    <string name="approval_biometry_face_or_fingerprint">ใบหน้าหรือลายนิ้วมือของคุณ</string>
     <string name="approval_biometry_fingerprint">ลายนิ้วมือของคุณ</string>
     <string name="approval_biometry_screen_lock">การล็อกหน้าจอของคุณ</string>
     <string name="approval_biometry_timed_out">%1$s หมดเวลา ลองอีกครั้ง</string>
     <string name="approval_can_not_used_right_try">ตอนนี้ใช้ %1$s ไม่ได้ ลองอีกครั้งในอีกสักครู่</string>
     <string name="approval_cancelled">ยกเลิกแล้ว ไม่มีอะไรเปลี่ยนแปลง</string>
     <string name="approval_cancelled_nothing_approved_request_kept">ยกเลิกแล้ว จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
-    <string name="approval_cant_approve_none_enrolled">การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้</string>
+    <string name="approval_cant_approve_none_enrolled">การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้ หรือการปลดล็อกด้วยใบหน้าที่แอปใช้ได้</string>
     <string name="approval_cant_approve_temporarily_unavailable">ตอนนี้ใช้เซนเซอร์ลายนิ้วมือไม่ได้ ลองอีกครั้งในอีกสักครู่</string>
     <string name="approval_cant_approve_unsupported">โทรศัพท์เครื่องนี้อนุมัติไม่ได้ ให้อนุมัติจากอุปกรณ์อื่นที่รองรับ</string>
     <string name="approval_card_words_missing">ไม่มีถ้อยคำของ KIFF สำหรับ Card นี้ จึงอนุมัติไม่ได้ ยังไม่ได้อนุมัติอะไร</string>
@@ -1664,6 +1665,7 @@
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="export_device_not_saved">%1$sเครื่องนี้บันทึกไฟล์ไม่ได้</string>
     <string name="export_download_about">แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
+    <string name="export_download_account_elsewhere">การดาวน์โหลดของทั้งบัญชีคุณเริ่มจาก tafs บนโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์ เมื่อพร้อมแล้ว คุณบันทึกได้ที่นี่</string>
     <string name="export_download_failed">เตรียมข้อมูลของคุณไม่สำเร็จ</string>
     <string name="export_download_gone">ไฟล์ดาวน์โหลดนี้ไม่ได้เก็บไว้แล้ว เริ่มใหม่ได้จากดาวน์โหลดข้อมูลของฉัน</string>
     <string name="export_download_kept">ไฟล์ดาวน์โหลดจะเก็บไว้ 24 ชั่วโมง การดาวน์โหลดใหม่จะแทนที่ไฟล์นี้</string>
@@ -1955,6 +1957,7 @@
     <string name="needs_you_details_closed">รายละเอียด ▸</string>
     <string name="needs_you_details_open">รายละเอียด ▾</string>
     <string name="needs_you_empty_hint">เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่และบนหน้าจอล็อกของคุณ</string>
+    <string name="needs_you_empty_hint_here">เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่</string>
     <string name="needs_you_expired">หมดอายุ</string>
     <string name="needs_you_expired_line">หมดอายุแล้ว ไม่มีใครตอบทันเวลา KIFF จึงปฏิเสธและไม่มีอะไรถูกส่ง</string>
     <string name="needs_you_extra_room">เพิ่มพื้นที่</string>
@@ -3323,6 +3326,7 @@
     <string name="voice_call_no_plan">การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ</string>
     <string name="voice_call_note_label">บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ</string>
     <string name="voice_call_only_output">ตอนนี้มีเพียง %1$s เชื่อมต่อหูฟังหรือ AirPods เพื่อเลือกที่นี่</string>
+    <string name="voice_call_only_output_headphones">ตอนนี้มีเพียง %1$s เชื่อมต่อหูฟังเพื่อเลือกที่นี่</string>
     <string name="voice_call_output_phone">โทรศัพท์</string>
     <string name="voice_call_output_speaker">ลำโพง</string>
     <string name="voice_call_speaking">กำลังพูด…</string>

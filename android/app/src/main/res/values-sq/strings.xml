@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
+    <string name="approval_biometry_face_or_fingerprint">fytyrën ose gjurmën tuaj të gishtit</string>
     <string name="approval_biometry_fingerprint">gjurmën tuaj të gishtit</string>
     <string name="approval_biometry_screen_lock">kyçjen tuaj të ekranit</string>
     <string name="approval_biometry_timed_out">Koha për: %1$s mbaroi. Provoni sërish.</string>
     <string name="approval_can_not_used_right_try">%1$s nuk mund të përdoret tani. Provoni sërish pas pak.</string>
     <string name="approval_cancelled">U anulua. Asgjë nuk ndryshoi.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">U anulua, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
-    <string name="approval_cant_approve_none_enrolled">Miratimi kërkon një gjurmë gishti në këtë telefon.</string>
+    <string name="approval_cant_approve_none_enrolled">Miratimi kërkon një gjurmë gishti në këtë telefon ose zhbllokim me fytyrë që aplikacionet mund ta përdorin.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sensori i gjurmës së gishtit nuk mund të përdoret tani. Provoni sërish pas pak.</string>
     <string name="approval_cant_approve_unsupported">Ky telefon nuk mund të miratojë. Miratoni nga një pajisje tjetër e mbështetur.</string>
     <string name="approval_card_words_missing">Mungojnë fjalët e KIFF për këtë Card, prandaj nuk mund të miratohet. Asgjë nuk u miratua.</string>
@@ -1725,6 +1726,7 @@
     <string name="error_youre_signed_out">Keni dalë nga llogaria. Hyni sërish.</string>
     <string name="export_device_not_saved">Kjo pajisje (%1$s) nuk i ruajti dot skedarët.</string>
     <string name="export_download_about">Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.</string>
+    <string name="export_download_account_elsewhere">Shkarkimi i gjithë llogarisë tënde niset nga tafs në telefon, në tablet ose në kompjuter. Kur të jetë gati, mund ta ruash këtu.</string>
     <string name="export_download_failed">Të dhënat tuaja nuk mund të përgatiteshin.</string>
     <string name="export_download_gone">Ky shkarkim nuk ruhet më. Nisni një të ri te Shkarkoni të dhënat e mia.</string>
     <string name="export_download_kept">Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.</string>
@@ -2026,6 +2028,7 @@
     <string name="needs_you_details_closed">Detaje ▸</string>
     <string name="needs_you_details_open">Detaje ▾</string>
     <string name="needs_you_empty_hint">Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu dhe në ekranin tuaj të kyçur.</string>
+    <string name="needs_you_empty_hint_here">Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu.</string>
     <string name="needs_you_expired">skaduar</string>
     <string name="needs_you_expired_line">Skadoi. Askush nuk u përgjigj në kohë, ndaj KIFF e refuzoi dhe asgjë nuk u dërgua.</string>
     <string name="needs_you_extra_room">Hapësirë shtesë</string>
@@ -3418,6 +3421,7 @@
     <string name="voice_call_no_plan">Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.</string>
     <string name="voice_call_note_label">Shënimi i zërit · nuk i dërgohet taf-it tuaj</string>
     <string name="voice_call_only_output">Për momentin ka vetëm %1$s. Lidhni kufje ose AirPods për t\'i zgjedhur këtu.</string>
+    <string name="voice_call_only_output_headphones">Për momentin ka vetëm %1$s. Lidhni kufje për t\'i zgjedhur këtu.</string>
     <string name="voice_call_output_phone">Telefoni</string>
     <string name="voice_call_output_speaker">Altoparlanti</string>
     <string name="voice_call_speaking">Po flet…</string>

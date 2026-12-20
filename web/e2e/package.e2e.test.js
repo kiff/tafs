@@ -60,6 +60,7 @@ test("the package, served at a site's root, signs in and draws Home, with no fil
   await p.click("#continue");
   await p.click("#approve");
   await p.click("#lets-go");
+  await p.click("#onboarding-skip");
   await p.waitForSelector("tr[data-taf]");
   assert.equal(await p.evaluate(() => document.documentElement.lang), "fr", "the words load from the package");
   assert.deepEqual(problems, []);

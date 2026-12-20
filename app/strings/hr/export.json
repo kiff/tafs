@@ -1,6 +1,7 @@
 {
   "export.device_not_saved": "Ovaj uređaj ({device}) nije mogao spremiti datoteke.",
   "export.download_about": "Vaši razgovori i bilješke, vaša odobrenja i uređaji te ono što vam vaša uloga dopušta vidjeti od tafova, Cardova i veza računa, u jednom preuzimanju.",
+  "export.download_account_elsewhere": "Preuzimanje za cijeli vaš račun pokreće se iz tafsa na telefonu, tabletu ili računalu. Kad bude spremno, možete ga spremiti ovdje.",
   "export.download_failed": "Vaši podaci nisu se mogli pripremiti.",
   "export.download_gone": "Ovo se preuzimanje više ne čuva. Pokrenite novo putem Preuzmi moje podatke.",
   "export.download_kept": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamjenjuje.",

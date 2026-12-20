@@ -1,6 +1,7 @@
 {
   "export.device_not_saved": "この{device}にファイルを保存できませんでした。",
   "export.download_about": "チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。",
+  "export.download_account_elsewhere": "アカウント全体のダウンロードは、スマートフォン、タブレット、またはコンピュータのtafsから開始します。準備ができたら、ここで保存できます。",
   "export.download_failed": "データを準備できませんでした。",
   "export.download_gone": "このダウンロードはもう保存されていません。「データをダウンロード」から新しく始めてください。",
   "export.download_kept": "ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。",

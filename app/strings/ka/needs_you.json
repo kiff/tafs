@@ -39,6 +39,7 @@
   "needs_you.details_closed": "დეტალები ▸",
   "needs_you.details_open": "დეტალები ▾",
   "needs_you.empty_hint": "როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ და თქვენს ჩაკეტილ ეკრანზე გამოჩნდება.",
+  "needs_you.empty_hint_here": "როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ გამოჩნდება.",
   "needs_you.expired": "ვადა გაუვიდა",
   "needs_you.expired_line": "ვადა გაუვიდა. ვერავინ უპასუხა დროზე, ამიტომ KIFF-მა უარი თქვა და არაფერი გაიგზავნა.",
   "needs_you.extra_room": "დამატებითი სივრცე",

@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ %1$s.</string>
     <string name="approval_asked_from_device">ຄຳຂໍນີ້ມາຈາກ %1$s.</string>
     <string name="approval_biometry_face">ການປົດລັອກດ້ວຍໃບໜ້າ</string>
+    <string name="approval_biometry_face_or_fingerprint">ໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ</string>
     <string name="approval_biometry_fingerprint">ລາຍນິ້ວມືຂອງທ່ານ</string>
     <string name="approval_biometry_screen_lock">ການລັອກໜ້າຈໍຂອງທ່ານ</string>
     <string name="approval_biometry_timed_out">%1$s ໝົດເວລາ. ລອງໃໝ່.</string>
     <string name="approval_can_not_used_right_try">ດຽວນີ້ໃຊ້ %1$s ບໍ່ໄດ້. ລອງໃໝ່ໃນອີກຄູ່.</string>
     <string name="approval_cancelled">ຍົກເລີກແລ້ວ. ບໍ່ມີຫຍັງປ່ຽນ.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">ຍົກເລີກແລ້ວ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
-    <string name="approval_cant_approve_none_enrolled">ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້.</string>
+    <string name="approval_cant_approve_none_enrolled">ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້ ຫຼື ການປົດລັອກດ້ວຍໃບໜ້າທີ່ແອັບໃຊ້ໄດ້.</string>
     <string name="approval_cant_approve_temporarily_unavailable">ດຽວນີ້ໃຊ້ເຊັນເຊີລາຍນິ້ວມືບໍ່ໄດ້. ລອງໃໝ່ໃນອີກຄູ່.</string>
     <string name="approval_cant_approve_unsupported">ໂທລະສັບນີ້ອະນຸມັດບໍ່ໄດ້. ອະນຸມັດຈາກອຸປະກອນອື່ນທີ່ຮອງຮັບ.</string>
     <string name="approval_card_words_missing">ບໍ່ມີຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
@@ -1664,6 +1665,7 @@
     <string name="error_youre_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
     <string name="export_device_not_saved">%1$s ນີ້ບັນທຶກໄຟລ໌ບໍ່ໄດ້.</string>
     <string name="export_download_about">ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານ, ການອະນຸມັດ ແລະ ອຸປະກອນຂອງທ່ານ, ແລະ ສິ່ງທີ່ບົດບາດຂອງທ່ານອະນຸຍາດໃຫ້ເຫັນຈາກ taf, Card ແລະ ການເຊື່ອມຕໍ່ຂອງບັນຊີ, ໃນການດາວໂຫຼດດຽວ.</string>
+    <string name="export_download_account_elsewhere">ການດາວໂຫຼດບັນຊີທັງໝົດຂອງທ່ານເລີ່ມຈາກ tafs ໃນໂທລະສັບ, ແທັບເລັດ ຫຼື ຄອມພິວເຕີຂອງທ່ານ. ເມື່ອພ້ອມແລ້ວ ທ່ານສາມາດບັນທຶກມັນໄວ້ທີ່ນີ້ໄດ້.</string>
     <string name="export_download_failed">ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້.</string>
     <string name="export_download_gone">ການດາວໂຫຼດນີ້ບໍ່ໄດ້ຖືກເກັບໄວ້ອີກແລ້ວ. ເລີ່ມໃໝ່ຈາກ «ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ».</string>
     <string name="export_download_kept">ການດາວໂຫຼດຖືກເກັບໄວ້ 24 ຊົ່ວໂມງ. ການດາວໂຫຼດໃໝ່ຈະແທນທີ່ມັນ.</string>
@@ -1955,6 +1957,7 @@
     <string name="needs_you_details_closed">ລາຍລະອຽດ ▸</string>
     <string name="needs_you_details_open">ລາຍລະອຽດ ▾</string>
     <string name="needs_you_empty_hint">ເມື່ອ taf ຂໍສິ່ງທີ່ນອກ Card ຂອງມັນ ມັນສະແດງຢູ່ທີ່ນີ້ ແລະ ໃນໜ້າຈໍລັອກຂອງທ່ານ.</string>
+    <string name="needs_you_empty_hint_here">ເມື່ອ taf ຂໍສິ່ງທີ່ນອກ Card ຂອງມັນ ມັນສະແດງຢູ່ທີ່ນີ້.</string>
     <string name="needs_you_expired">ໝົດອາຍຸ</string>
     <string name="needs_you_expired_line">ໝົດອາຍຸ. ບໍ່ມີໃຜຕອບທັນເວລາ ສະນັ້ນ KIFF ປະຕິເສດ ແລະ ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
     <string name="needs_you_extra_room">ພື້ນທີ່ເພີ່ມ</string>
@@ -3323,6 +3326,7 @@
     <string name="voice_call_no_plan">ການໂທດ້ວຍສຽງມາພ້ອມກັບແຜນ. ເລືອກແຜນໜຶ່ງເພື່ອລົມກັບ taf ຂອງທ່ານ.</string>
     <string name="voice_call_note_label">ບັນທຶກຂອງສຽງ · ບໍ່ໄດ້ສົ່ງຫາ taf ຂອງທ່ານ</string>
     <string name="voice_call_only_output">ຕອນນີ້ມີແຕ່ %1$s ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ຫຼື AirPods ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້.</string>
+    <string name="voice_call_only_output_headphones">ຕອນນີ້ມີແຕ່ %1$s ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້.</string>
     <string name="voice_call_output_phone">ໂທລະສັບ</string>
     <string name="voice_call_output_speaker">ລຳໂພງ</string>
     <string name="voice_call_speaking">ກຳລັງເວົ້າ…</string>

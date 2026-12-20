@@ -36,6 +36,7 @@
   "voice.call.no_plan": "Hlasové hovory jsou součástí tarifu. Vyberte si ho a mluvte se svými tafy.",
   "voice.call.note_label": "Poznámka hlasu · neodesílá se vašemu tafu",
   "voice.call.only_output": "Zatím je k dispozici jen {output}. Připojte sluchátka nebo AirPods a vyberte je zde.",
+  "voice.call.only_output_headphones": "Zatím je k dispozici jen {output}. Připojte sluchátka a vyberte je zde.",
   "voice.call.output_phone": "Telefon",
   "voice.call.output_speaker": "Reproduktor",
   "voice.call.speaking": "Mluví…",

@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
     <string name="approval_biometry_face">der Entsperrung per Gesicht</string>
+    <string name="approval_biometry_face_or_fingerprint">deinem Gesicht oder Fingerabdruck</string>
     <string name="approval_biometry_fingerprint">deinem Fingerabdruck</string>
     <string name="approval_biometry_screen_lock">deiner Displaysperre</string>
     <string name="approval_biometry_timed_out">Zeitüberschreitung bei %1$s. Versuch es erneut.</string>
     <string name="approval_can_not_used_right_try">%1$s kann gerade nicht verwendet werden. Versuch es gleich noch einmal.</string>
     <string name="approval_cancelled">Abgebrochen. Nichts wurde geändert.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Abgebrochen, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.</string>
-    <string name="approval_cant_approve_none_enrolled">Zum Genehmigen braucht dieses Telefon einen Fingerabdruck.</string>
+    <string name="approval_cant_approve_none_enrolled">Zum Genehmigen braucht dieses Telefon einen Fingerabdruck oder eine Entsperrung per Gesicht, die Apps nutzen können.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Der Fingerabdrucksensor kann gerade nicht verwendet werden. Versuch es gleich noch einmal.</string>
     <string name="approval_cant_approve_unsupported">Dieses Telefon kann nicht genehmigen. Genehmige auf einem anderen unterstützten Gerät.</string>
     <string name="approval_card_words_missing">KIFFs Worte zu dieser Card fehlen, deshalb kann sie nicht genehmigt werden. Es wurde nichts genehmigt.</string>
@@ -1725,6 +1726,7 @@
     <string name="error_youre_signed_out">Du bist abgemeldet. Bitte erneut anmelden.</string>
     <string name="export_device_not_saved">Dieses %1$s konnte die Dateien nicht speichern.</string>
     <string name="export_download_about">Deine Chats und Notizen, deine Genehmigungen und Geräte und das, was deine Rolle dich von den tafs, Cards und Verbindungen des Kontos sehen lässt, in einem Download.</string>
+    <string name="export_download_account_elsewhere">Der Download deines gesamten Kontos wird in tafs auf deinem Telefon, Tablet oder Computer gestartet. Sobald er bereit ist, kannst du ihn hier speichern.</string>
     <string name="export_download_failed">Deine Daten konnten nicht vorbereitet werden.</string>
     <string name="export_download_gone">Dieser Download wird nicht mehr aufbewahrt. Starte einen neuen mit „Meine Daten herunterladen“.</string>
     <string name="export_download_kept">Der Download wird 24 Stunden aufbewahrt. Ein neuer ersetzt ihn.</string>
@@ -2026,6 +2028,7 @@
     <string name="needs_you_details_closed">Details ▸</string>
     <string name="needs_you_details_open">Details ▾</string>
     <string name="needs_you_empty_hint">Wenn ein taf um etwas außerhalb seiner Card bittet, erscheint es hier und auf deinem Sperrbildschirm.</string>
+    <string name="needs_you_empty_hint_here">Wenn ein taf um etwas außerhalb seiner Card bittet, erscheint es hier.</string>
     <string name="needs_you_expired">abgelaufen</string>
     <string name="needs_you_expired_line">Abgelaufen. Niemand hat rechtzeitig geantwortet, daher hat KIFF es abgelehnt, und es wurde nichts gesendet.</string>
     <string name="needs_you_extra_room">Zusatzspielraum</string>
@@ -3418,6 +3421,7 @@
     <string name="voice_call_no_plan">Sprachanrufe gehören zu einem Tarif. Wähl einen, um mit deinen tafs zu sprechen.</string>
     <string name="voice_call_note_label">Notiz der Stimme · nicht an deinen taf gesendet</string>
     <string name="voice_call_only_output">%1$s ist im Moment die einzige Option. Verbinde Kopfhörer oder AirPods, um sie hier auszuwählen.</string>
+    <string name="voice_call_only_output_headphones">%1$s ist im Moment die einzige Option. Verbinde Kopfhörer, um sie hier auszuwählen.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Lautsprecher</string>
     <string name="voice_call_speaking">Spricht…</string>

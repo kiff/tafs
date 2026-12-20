@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Confirme com o rosto ou a impressão digital. Faltam %1$s.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
     <string name="approval_biometry_face">desbloqueio facial</string>
+    <string name="approval_biometry_face_or_fingerprint">o seu rosto ou a sua impressão digital</string>
     <string name="approval_biometry_fingerprint">a sua impressão digital</string>
     <string name="approval_biometry_screen_lock">o seu bloqueio de ecrã</string>
     <string name="approval_biometry_timed_out">%1$s: o tempo esgotou. Tente novamente.</string>
     <string name="approval_can_not_used_right_try">Não é possível usar %1$s neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cancelled">Cancelado. Nada mudou.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
-    <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone.</string>
+    <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Não é possível usar o sensor de impressões digitais neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cant_approve_unsupported">Este telefone não pode aprovar. Aprove a partir de outro dispositivo compatível.</string>
     <string name="approval_card_words_missing">Faltam as palavras do KIFF para este Card, por isso não pode ser aprovado. Nada foi aprovado.</string>
@@ -1725,6 +1726,7 @@
     <string name="error_youre_signed_out">A sua sessão está terminada. Inicie sessão novamente.</string>
     <string name="export_device_not_saved">Este %1$s não conseguiu guardar os ficheiros.</string>
     <string name="export_download_about">Os seus chats e notas, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.</string>
+    <string name="export_download_account_elsewhere">A transferência de toda a sua conta é iniciada a partir do tafs no telemóvel, no tablet ou no computador. Quando estiver pronta, pode guardá-la aqui.</string>
     <string name="export_download_failed">Não foi possível preparar os seus dados.</string>
     <string name="export_download_gone">Esta transferência já não está guardada. Inicie uma nova em Transferir os meus dados.</string>
     <string name="export_download_kept">A transferência é guardada durante 24 horas. Uma nova substitui-a.</string>
@@ -2026,6 +2028,7 @@
     <string name="needs_you_details_closed">Detalhes ▸</string>
     <string name="needs_you_details_open">Detalhes ▾</string>
     <string name="needs_you_empty_hint">Quando um taf pede algo fora do seu Card, aparece aqui e no seu ecrã bloqueado.</string>
+    <string name="needs_you_empty_hint_here">Quando um taf pede algo fora do seu Card, aparece aqui.</string>
     <string name="needs_you_expired">expirado</string>
     <string name="needs_you_expired_line">Expirado. Ninguém respondeu a tempo, por isso o KIFF recusou e nada foi enviado.</string>
     <string name="needs_you_extra_room">Margem extra</string>
@@ -3418,6 +3421,7 @@
     <string name="voice_call_no_plan">As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs.</string>
     <string name="voice_call_note_label">Nota da voz · não é enviada ao seu taf</string>
     <string name="voice_call_only_output">%1$s é a única opção por agora. Ligue auscultadores ou AirPods para os escolher aqui.</string>
+    <string name="voice_call_only_output_headphones">%1$s é a única opção por agora. Ligue auscultadores para os escolher aqui.</string>
     <string name="voice_call_output_phone">Telefone</string>
     <string name="voice_call_output_speaker">Altifalante</string>
     <string name="voice_call_speaking">A falar…</string>

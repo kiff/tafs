@@ -1,0 +1,2 @@
+Verbeteringen:
+• Terug vanuit de instellingen van een taf gaat naar zijn pagina.

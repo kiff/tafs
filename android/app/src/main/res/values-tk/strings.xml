@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
+    <string name="approval_biometry_face_or_fingerprint">ýüzüňiz ýa-da barmak yzyňyz</string>
     <string name="approval_biometry_fingerprint">barmak yzyňyz</string>
     <string name="approval_biometry_screen_lock">ekran gulpyňyz</string>
     <string name="approval_biometry_timed_out">%1$s wagty gutardy. Täzeden synanyşyň.</string>
     <string name="approval_can_not_used_right_try">%1$s häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.</string>
     <string name="approval_cancelled">Ýatyryldy. Hiç zat üýtgemedi.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Ýatyryldy, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
-    <string name="approval_cant_approve_none_enrolled">Tassyklamak üçin bu telefonda barmak yzy gerek.</string>
+    <string name="approval_cant_approve_none_enrolled">Tassyklamak üçin bu telefonda barmak yzy ýa-da programmalaryň ulanyp bilýän ýüz bilen açmagy gerek.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Barmak yzy datçigi häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.</string>
     <string name="approval_cant_approve_unsupported">Bu telefon tassyklap bilmeýär. Goldanýan başga enjamdan tassyklaň.</string>
     <string name="approval_card_words_missing">Bu Card üçin KIFF-iň sözleri ýok, şonuň üçin ony tassyklap bolmaýar. Hiç zat tassyklanmady.</string>
@@ -1725,6 +1726,7 @@
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
     <string name="export_device_not_saved">Bu %1$s faýllary saklap bilmedi.</string>
     <string name="export_download_about">Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
+    <string name="export_download_account_elsewhere">Ähli hasabyňyzyň göçürip alynmagy telefonyňyzdaky, planşetiňizdäki ýa-da kompýuteriňizdäki tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz.</string>
     <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady.</string>
     <string name="export_download_gone">Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al.</string>
     <string name="export_download_kept">Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.</string>
@@ -2026,6 +2028,7 @@
     <string name="needs_you_details_closed">Jikme-jiklikler ▸</string>
     <string name="needs_you_details_open">Jikme-jiklikler ▾</string>
     <string name="needs_you_empty_hint">taf Card-yň daşynda bir zat soranda, ol şu ýerde we gulp ekranyňyzda görünýär.</string>
+    <string name="needs_you_empty_hint_here">taf Card-yň daşynda bir zat soranda, ol şu ýerde görünýär.</string>
     <string name="needs_you_expired">möhleti gutardy</string>
     <string name="needs_you_expired_line">Möhleti gutardy. Hiç kim wagtynda jogap bermedi, şonuň üçin KIFF ony ret etdi we hiç zat iberilmedi.</string>
     <string name="needs_you_extra_room">Goşmaça ýer</string>
@@ -3418,6 +3421,7 @@
     <string name="voice_call_no_plan">Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.</string>
     <string name="voice_call_note_label">Sesiň belligi · taf-yňyza iberilmeýär</string>
     <string name="voice_call_only_output">Häzirlikçe diňe %1$s bar. Olary şu ýerde saýlamak üçin nauşnik ýa-da AirPods birikdiriň.</string>
+    <string name="voice_call_only_output_headphones">Häzirlikçe diňe %1$s bar. Olary şu ýerde saýlamak üçin nauşnik birikdiriň.</string>
     <string name="voice_call_output_phone">Telefon</string>
     <string name="voice_call_output_speaker">Dinamik</string>
     <string name="voice_call_speaking">Gürleýär…</string>

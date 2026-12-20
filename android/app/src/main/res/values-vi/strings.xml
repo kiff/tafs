@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn %1$s.</string>
     <string name="approval_asked_from_device">Yêu cầu này đến từ %1$s.</string>
     <string name="approval_biometry_face">mở khóa bằng khuôn mặt</string>
+    <string name="approval_biometry_face_or_fingerprint">khuôn mặt hoặc vân tay của bạn</string>
     <string name="approval_biometry_fingerprint">vân tay của bạn</string>
     <string name="approval_biometry_screen_lock">khóa màn hình của bạn</string>
     <string name="approval_biometry_timed_out">%1$s đã hết thời gian. Hãy thử lại.</string>
     <string name="approval_can_not_used_right_try">Hiện không dùng được %1$s. Hãy thử lại sau giây lát.</string>
     <string name="approval_cancelled">Đã hủy. Không có gì thay đổi.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Đã hủy nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
-    <string name="approval_cant_approve_none_enrolled">Phê duyệt cần có vân tay trên điện thoại này.</string>
+    <string name="approval_cant_approve_none_enrolled">Phê duyệt cần có vân tay trên điện thoại này, hoặc mở khóa bằng khuôn mặt mà ứng dụng có thể dùng.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Hiện không dùng được cảm biến vân tay. Hãy thử lại sau giây lát.</string>
     <string name="approval_cant_approve_unsupported">Điện thoại này không thể phê duyệt. Hãy phê duyệt từ một thiết bị được hỗ trợ khác.</string>
     <string name="approval_card_words_missing">Thiếu lời của KIFF cho Card này, nên không thể phê duyệt. Chưa phê duyệt gì.</string>
@@ -1664,6 +1665,7 @@
     <string name="error_youre_signed_out">Bạn đã đăng xuất. Hãy đăng nhập lại.</string>
     <string name="export_device_not_saved">%1$s này không thể lưu các tệp.</string>
     <string name="export_download_about">Các cuộc trò chuyện và ghi chú của bạn, các phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf, Card và kết nối của tài khoản, trong một lần tải xuống.</string>
+    <string name="export_download_account_elsewhere">Bản tải xuống của toàn bộ tài khoản được bắt đầu từ tafs trên điện thoại, máy tính bảng hoặc máy tính của bạn. Khi đã sẵn sàng, bạn có thể lưu nó tại đây.</string>
     <string name="export_download_failed">Không thể chuẩn bị dữ liệu của bạn.</string>
     <string name="export_download_gone">Bản tải xuống này không còn được giữ. Hãy bắt đầu bản mới từ Tải xuống dữ liệu của tôi.</string>
     <string name="export_download_kept">Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó.</string>
@@ -1955,6 +1957,7 @@
     <string name="needs_you_details_closed">Chi tiết ▸</string>
     <string name="needs_you_details_open">Chi tiết ▾</string>
     <string name="needs_you_empty_hint">Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây và trên màn hình khóa của bạn.</string>
+    <string name="needs_you_empty_hint_here">Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây.</string>
     <string name="needs_you_expired">đã hết hạn</string>
     <string name="needs_you_expired_line">Đã hết hạn. Không ai trả lời kịp thời nên KIFF đã từ chối và không có gì được gửi.</string>
     <string name="needs_you_extra_room">Thêm hạn mức</string>
@@ -3323,6 +3326,7 @@
     <string name="voice_call_no_plan">Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn.</string>
     <string name="voice_call_note_label">Ghi chú của giọng nói · không gửi đến taf của bạn</string>
     <string name="voice_call_only_output">Hiện chỉ có %1$s. Hãy kết nối tai nghe hoặc AirPods để chọn chúng ở đây.</string>
+    <string name="voice_call_only_output_headphones">Hiện chỉ có %1$s. Hãy kết nối tai nghe để chọn chúng ở đây.</string>
     <string name="voice_call_output_phone">Điện thoại</string>
     <string name="voice_call_output_speaker">Loa</string>
     <string name="voice_call_speaking">Đang nói…</string>

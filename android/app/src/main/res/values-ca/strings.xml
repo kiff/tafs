@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
+    <string name="approval_biometry_face_or_fingerprint">la teva cara o la teva empremta</string>
     <string name="approval_biometry_fingerprint">la teva empremta</string>
     <string name="approval_biometry_screen_lock">el teu bloqueig de pantalla</string>
     <string name="approval_biometry_timed_out">S\'ha esgotat el temps de %1$s. Torna-ho a provar.</string>
     <string name="approval_can_not_used_right_try">%1$s no es pot utilitzar ara mateix. Torna-ho a provar d\'aquí a una estona.</string>
     <string name="approval_cancelled">Cancel·lat. No ha canviat res.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Cancel·lat, així que no s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
-    <string name="approval_cant_approve_none_enrolled">Aprovar necessita una empremta en aquest telèfon.</string>
+    <string name="approval_cant_approve_none_enrolled">Aprovar necessita una empremta en aquest telèfon, o un desbloqueig facial que les aplicacions puguin fer servir.</string>
     <string name="approval_cant_approve_temporarily_unavailable">El sensor d\'empremtes no es pot utilitzar ara mateix. Torna-ho a provar d\'aquí a una estona.</string>
     <string name="approval_cant_approve_unsupported">Aquest telèfon no pot aprovar. Aprova des d\'un altre dispositiu compatible.</string>
     <string name="approval_card_words_missing">Falten les paraules de KIFF per a aquest Card, així que no es pot aprovar. No s\'ha aprovat res.</string>
@@ -1725,6 +1726,7 @@
     <string name="error_youre_signed_out">Has tancat la sessió. Torna a iniciar-la.</string>
     <string name="export_device_not_saved">Aquest dispositiu (%1$s) no ha pogut desar els fitxers.</string>
     <string name="export_download_about">Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.</string>
+    <string name="export_download_account_elsewhere">La baixada de tot el teu compte s\'inicia des de tafs al telèfon, a la tauleta o a l\'ordinador. Quan estigui a punt, la pots desar aquí.</string>
     <string name="export_download_failed">No s\'han pogut preparar les teves dades.</string>
     <string name="export_download_gone">Aquesta baixada ja no es conserva. Comença\'n una de nova des de «Baixa les meves dades».</string>
     <string name="export_download_kept">La baixada es conserva 24 hores. Una de nova la substitueix.</string>
@@ -2026,6 +2028,7 @@
     <string name="needs_you_details_closed">Detalls ▸</string>
     <string name="needs_you_details_open">Detalls ▾</string>
     <string name="needs_you_empty_hint">Quan un taf demana alguna cosa fora del seu Card, apareix aquí i a la teva pantalla de bloqueig.</string>
+    <string name="needs_you_empty_hint_here">Quan un taf demana alguna cosa fora del seu Card, apareix aquí.</string>
     <string name="needs_you_expired">caducat</string>
     <string name="needs_you_expired_line">Caducat. Ningú no ha respost a temps, així que KIFF ho ha rebutjat i no s\'ha enviat res.</string>
     <string name="needs_you_extra_room">Marge addicional</string>
@@ -3418,6 +3421,7 @@
     <string name="voice_call_no_plan">Les trucades de veu formen part d\'un pla. Tria\'n un per parlar amb els teus taf.</string>
     <string name="voice_call_note_label">Nota de la veu · no s\'envia al teu taf</string>
     <string name="voice_call_only_output">De moment només hi ha %1$s. Connecta uns auriculars o uns AirPods per triar-los aquí.</string>
+    <string name="voice_call_only_output_headphones">De moment només hi ha %1$s. Connecta uns auriculars per triar-los aquí.</string>
     <string name="voice_call_output_phone">Telèfon</string>
     <string name="voice_call_output_speaker">Altaveu</string>
     <string name="voice_call_speaking">Parlant…</string>

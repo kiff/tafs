@@ -99,13 +99,14 @@
     <string name="approval_ask_wait_left">Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$s.</string>
     <string name="approval_asked_from_device">Pieprasījumu sūtīja ierīce %1$s.</string>
     <string name="approval_biometry_face">sejas atbloķēšanu</string>
+    <string name="approval_biometry_face_or_fingerprint">seju vai pirksta nospiedumu</string>
     <string name="approval_biometry_fingerprint">pirksta nospiedumu</string>
     <string name="approval_biometry_screen_lock">ekrāna bloķēšanu</string>
     <string name="approval_biometry_timed_out">Laikā neizdevās pārbaudīt %1$s. Mēģini vēlreiz.</string>
     <string name="approval_can_not_used_right_try">%1$s pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.</string>
     <string name="approval_cancelled">Atcelts. Nekas netika mainīts.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Atcelts, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
-    <string name="approval_cant_approve_none_enrolled">Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu.</string>
+    <string name="approval_cant_approve_none_enrolled">Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu vai sejas atbloķēšanu, ko var izmantot lietotnes.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Pirkstu nospiedumu sensoru pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.</string>
     <string name="approval_cant_approve_unsupported">Šis tālrunis nevar apstiprināt. Apstiprini citā atbalstītā ierīcē.</string>
     <string name="approval_card_words_missing">Trūkst KIFF formulējuma šai Card, tāpēc to nevar apstiprināt. Nekas netika apstiprināts.</string>
@@ -1786,6 +1787,7 @@
     <string name="error_youre_signed_out">Tava sesija ir beigusies. Pieraksties vēlreiz.</string>
     <string name="export_device_not_saved">Šis %1$s nevarēja saglabāt failus.</string>
     <string name="export_download_about">Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē.</string>
+    <string name="export_download_account_elsewhere">Visa konta lejupielāde tiek sākta tafs lietotnē tālrunī, planšetdatorā vai datorā. Kad tā būs gatava, varēsi to saglabāt šeit.</string>
     <string name="export_download_failed">Tavus datus neizdevās sagatavot.</string>
     <string name="export_download_gone">Šī lejupielāde vairs netiek glabāta. Sāc jaunu ar “Lejupielādēt manus datus”.</string>
     <string name="export_download_kept">Lejupielāde tiek glabāta 24 stundas. Jauna lejupielāde to aizstāj.</string>
@@ -2097,6 +2099,7 @@
     <string name="needs_you_details_closed">Detaļas ▸</string>
     <string name="needs_you_details_open">Detaļas ▾</string>
     <string name="needs_you_empty_hint">Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit un tavā bloķēšanas ekrānā.</string>
+    <string name="needs_you_empty_hint_here">Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit.</string>
     <string name="needs_you_expired">beidzies</string>
     <string name="needs_you_expired_line">Beidzies. Neviens laikus neatbildēja, tāpēc KIFF to atteica un nekas netika nosūtīts.</string>
     <string name="needs_you_extra_room">Papildu rezerve</string>
@@ -3513,6 +3516,7 @@
     <string name="voice_call_no_plan">Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.</string>
     <string name="voice_call_note_label">Balss piezīme · netiek sūtīta tavam taf</string>
     <string name="voice_call_only_output">Pagaidām ir tikai %1$s. Pievieno austiņas vai AirPods, lai tās izvēlētos šeit.</string>
+    <string name="voice_call_only_output_headphones">Pagaidām ir tikai %1$s. Pievieno austiņas, lai tās izvēlētos šeit.</string>
     <string name="voice_call_output_phone">Tālrunis</string>
     <string name="voice_call_output_speaker">Skaļrunis</string>
     <string name="voice_call_speaking">Runā…</string>

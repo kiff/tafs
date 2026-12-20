@@ -68,7 +68,7 @@ went through. This call is held again for a limit of its own: €60 is over the 
 for one call. Approve it once to let it go, or refuse it." (Android: `SecondStep`,
 `roomGiven`). A held call's reason is KIFF's `reason_text` wherever KIFF sends it. One KIFF writes on
 several lines (a per-send ask: what it sends, to whom, the subject, the message) keeps its line breaks on the card, drawn
-whole in a box, where a one-line reason is a pill (iPhone: `HeldCall.reasonLines`, from `KIFFMapping.visibleLines`, which keeps only the breaks and drops
+whole in a box, where a one-line reason is a pill (on the iPhone, the iPad and Android, either sits in one amber band right above the answers, and on Android a purchase's too; iPhone: `HeldCall.reasonLines`, from `KIFFMapping.visibleLines`, which keeps only the breaks and drops
 direction marks and other controls as `visible` does). `reason` itself stays one line, for the notification, the watch,
 the Record and every sentence it's put in. **A held mail send KIFF names whole** (`mail` on the held call, read from the call's own arguments: cloud#407) is drawn
 as it will leave instead of the reason's lines (iPhone and Android: `HeldMailView`): To, and Cc, Bcc and From when sent; the subject on
@@ -346,13 +346,21 @@ needed, never only at a prompt that fails.
 - **The states,** each in one line where the approval would be (`ApprovalReadiness`,
   `ApprovalWords.cantApprove` on Android):
   - set up: approvals work, and nothing stands in the button's place;
-  - none enrolled: "Approving needs a fingerprint on this phone.", with **Open settings**, which
+  - none enrolled: "Approving needs a fingerprint on this phone, or a face unlock that apps can use." (a face unlock
+    the phone counts as weak can't approve, so the line never says any face will do), with **Open settings**, which
     on Android opens the phone's own screen to add one (`ACTION_BIOMETRIC_ENROLL`, asking for a
     strong biometric; its security settings where that screen isn't there), and **Check again**;
   - temporarily unavailable (the sensor locked after tries, busy, an update pending): try again
     in a moment, with **Check again**;
   - unsupported (no strong biometric at all): approve from another supported device, with
     neither button.
+- **Naming the method** (`approval.biometry.*`, the `{biometry}` in "Approve with …", "… timed out",
+  "signed with …" and the rest): only a method the phone is known to ask. On Android:
+  - "your fingerprint" when the fingerprint service says one is set up;
+  - "face unlock" when it says none is and the phone has a face sensor;
+  - "your face or fingerprint" (`approval.biometry.face_or_fingerprint`) when it gives no answer, since all that's known
+    then is that a strong face or fingerprint is set up;
+  - "your screen lock" only where no strong method is set up, and an approve button then names no method.
 - **No screen of its own on Android** (1.20): the states show where they're needed, at Coach's
   Start and at each approval, never as a step before sign-in.
 - **Sign-in never waits on it** (Android 1.20). Without approvals the person can still sign in,

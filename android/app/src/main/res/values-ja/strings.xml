@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>
+    <string name="approval_biometry_face_or_fingerprint">顔または指紋</string>
     <string name="approval_biometry_fingerprint">指紋</string>
     <string name="approval_biometry_screen_lock">画面ロック</string>
     <string name="approval_biometry_timed_out">%1$sがタイムアウトしました。もう一度お試しください。</string>
     <string name="approval_can_not_used_right_try">%1$sは現在使用できません。少し待ってからもう一度お試しください。</string>
     <string name="approval_cancelled">キャンセルしました。何も変更されていません。</string>
     <string name="approval_cancelled_nothing_approved_request_kept">キャンセルしたため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
-    <string name="approval_cant_approve_none_enrolled">承認するには、このスマートフォンに指紋を登録する必要があります。</string>
+    <string name="approval_cant_approve_none_enrolled">承認するには、このスマートフォンに指紋か、アプリで使える顔認証を登録する必要があります。</string>
     <string name="approval_cant_approve_temporarily_unavailable">指紋センサーは現在使用できません。少し待ってからもう一度お試しください。</string>
     <string name="approval_cant_approve_unsupported">このスマートフォンでは承認できません。対応している別のデバイスから承認してください。</string>
     <string name="approval_card_words_missing">このCardに関するKIFFの説明がないため、承認できません。何も承認されていません。</string>
@@ -1664,6 +1665,7 @@
     <string name="error_youre_signed_out">サインアウトしています。もう一度サインインしてください。</string>
     <string name="export_device_not_saved">この%1$sにファイルを保存できませんでした。</string>
     <string name="export_download_about">チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。</string>
+    <string name="export_download_account_elsewhere">アカウント全体のダウンロードは、スマートフォン、タブレット、またはコンピュータのtafsから開始します。準備ができたら、ここで保存できます。</string>
     <string name="export_download_failed">データを準備できませんでした。</string>
     <string name="export_download_gone">このダウンロードはもう保存されていません。「データをダウンロード」から新しく始めてください。</string>
     <string name="export_download_kept">ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。</string>
@@ -1955,6 +1957,7 @@
     <string name="needs_you_details_closed">詳細 ▸</string>
     <string name="needs_you_details_open">詳細 ▾</string>
     <string name="needs_you_empty_hint">tafがCardの範囲外のことを求めると、こことロック画面に表示されます。</string>
+    <string name="needs_you_empty_hint_here">tafがCardの範囲外のことを求めると、ここに表示されます。</string>
     <string name="needs_you_expired">期限切れ</string>
     <string name="needs_you_expired_line">期限切れです。時間内に誰も回答しなかったため、KIFFが拒否し、何も送信されませんでした。</string>
     <string name="needs_you_extra_room">枠を追加</string>
@@ -3323,6 +3326,7 @@
     <string name="voice_call_no_plan">音声通話はプランに含まれます。tafsと話すにはプランを選択してください。</string>
     <string name="voice_call_note_label">音声が書いたメモ・tafには送信されません</string>
     <string name="voice_call_only_output">今は%1$sのみです。ヘッドフォンかAirPodsを接続すると、ここで選べます。</string>
+    <string name="voice_call_only_output_headphones">今は%1$sのみです。ヘッドフォンを接続すると、ここで選べます。</string>
     <string name="voice_call_output_phone">スマートフォン</string>
     <string name="voice_call_output_speaker">スピーカー</string>
     <string name="voice_call_speaking">話しています…</string>

@@ -1,0 +1,2 @@
+Correções:
+• Voltar a partir das definições de um taf leva à sua página.

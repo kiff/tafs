@@ -155,12 +155,12 @@ describe("a draft's Cards against the agreed rules", () => {
   it("ask is on_exceed owner, refuse is refuse, by planque's name before the suffix", () => {
     const rules = [{ tool: "refund_charge", over: "refuse" as const }];
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse")], rules)).toBeUndefined();
-    expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", rule: "refund_charge", over: "refuse", onExceed: "owner" });
     // A Card that says nothing holds for the owner, as KIFF does.
     expect(rulesMismatch([stripe], [card("refund_charge_k3")], rules)?.kind).toBe("on_exceed");
     const ask = [{ tool: "refund_charge", over: "ask" as const }];
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], ask)).toBeUndefined();
-    expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse")], ask)).toEqual({ kind: "on_exceed", tool: "refund charge", over: "ask", onExceed: "refuse" });
+    expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse")], ask)).toEqual({ kind: "on_exceed", tool: "refund charge", rule: "refund_charge", over: "ask", onExceed: "refuse" });
     // A rule keyed by KIFF's name is read too.
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], [{ tool: "refund_charge_k3", over: "ask" }])).toBeUndefined();
   });
@@ -216,7 +216,7 @@ describe("a draft's Cards against the agreed rules", () => {
     const gmail = grantOf("g2", [tool("send_reply", "q7")]);
     const rules = [{ tool: "refund_charge", over: "refuse" as const }, { tool: "send_reply", over: "ask" as const }];
     expect(rulesMismatch([stripe, gmail], [card("refund_charge_k3", "refuse"), card("send_reply_q7", "owner")], rules)).toBeUndefined();
-    expect(rulesMismatch([stripe, gmail], [card("refund_charge_k3", "refuse"), card("send_reply_q7", "refuse")], rules)).toEqual({ kind: "on_exceed", tool: "send reply", over: "ask", onExceed: "refuse" });
+    expect(rulesMismatch([stripe, gmail], [card("refund_charge_k3", "refuse"), card("send_reply_q7", "refuse")], rules)).toEqual({ kind: "on_exceed", tool: "send reply", rule: "send_reply", over: "ask", onExceed: "refuse" });
     // One Card over both tools can't satisfy two different rules.
     expect(rulesMismatch([stripe, gmail], [card(["refund_charge_k3", "send_reply_q7"], "refuse")], rules)?.tool).toBe("send reply");
   });
@@ -307,11 +307,11 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
   it("each agreed figure is on the Card exactly: missing, looser or stricter is refused", () => {
     expect(rulesMismatch([stripe], [refund(500, [day(5000)])], rule())).toBeUndefined();
     // The Card at 50000 a call against an agreed 500.
-    expect(rulesMismatch([stripe], [refund(50000, [day(5000)])], rule())).toEqual({ kind: "figure", tool: "refund charge", quantity: "sum(amount)", window: "call", agreed: 500, drafted: 50000 });
+    expect(rulesMismatch([stripe], [refund(50000, [day(5000)])], rule())).toEqual({ kind: "figure", tool: "refund charge", rule: "refund_charge", quantity: "sum(amount)", window: "call", agreed: 500, drafted: 50000 });
     // A stricter day's total: the owner didn't agree to it either.
-    expect(rulesMismatch([stripe], [refund(500, [day(2000)])], rule())).toEqual({ kind: "figure", tool: "refund charge", quantity: "sum(amount)", window: "calendar_day", agreed: 5000, drafted: 2000 });
+    expect(rulesMismatch([stripe], [refund(500, [day(2000)])], rule())).toEqual({ kind: "figure", tool: "refund charge", rule: "refund_charge", quantity: "sum(amount)", window: "calendar_day", agreed: 5000, drafted: 2000 });
     // No day's total at all, or no per-call cap.
-    expect(rulesMismatch([stripe], [refund(500, [])], rule())).toEqual({ kind: "figure", tool: "refund charge", quantity: "sum(amount)", window: "calendar_day", agreed: 5000 });
+    expect(rulesMismatch([stripe], [refund(500, [])], rule())).toEqual({ kind: "figure", tool: "refund charge", rule: "refund_charge", quantity: "sum(amount)", window: "calendar_day", agreed: 5000 });
     expect(rulesMismatch([stripe], [refund(undefined, [day(5000)])], rule())?.kind).toBe("figure");
     // 0 agreed is 0 drafted, not a missing figure.
     expect(rulesMismatch([stripe], [refund(0, [day(5000)])], rule([{ ...EACH, limit: 0 }, DAY]))).toBeUndefined();
@@ -319,7 +319,7 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
 
   // A total for each customer at the agreed figure isn't the day's total.
   it("an aggregate with per set doesn't stand for the day's total", () => {
-    expect(rulesMismatch([stripe], [refund(500, [day(5000, { per: "customer" })])], rule())).toEqual({ kind: "figure", tool: "refund charge", quantity: "sum(amount)", window: "calendar_day", agreed: 5000 });
+    expect(rulesMismatch([stripe], [refund(500, [day(5000, { per: "customer" })])], rule())).toEqual({ kind: "figure", tool: "refund charge", rule: "refund_charge", quantity: "sum(amount)", window: "calendar_day", agreed: 5000 });
   });
 
   // One matching Card doesn't excuse a looser one beside it.
@@ -332,7 +332,7 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
   // The quantity matches as written.
   it("a quantity spelled another way on the Card isn't the agreed figure", () => {
     const spaced = { id: "c", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", per_action_max: [{ quantity: "sum( amount )", max: 500 }] }], aggregates: [day(5000)] };
-    expect(rulesMismatch([stripe], [spaced], rule())).toEqual({ kind: "figure", tool: "refund charge", quantity: "sum(amount)", window: "call", agreed: 500 });
+    expect(rulesMismatch([stripe], [spaced], rule())).toEqual({ kind: "figure", tool: "refund charge", rule: "refund_charge", quantity: "sum(amount)", window: "call", agreed: 500 });
   });
 
   it("a rule with no figures is checked as before; on_exceed is checked first", () => {
@@ -518,14 +518,14 @@ describe("what happens past each figure (over on a limit)", () => {
 
   it("each Card answers as its figures say: the held call figure on its own Card, the refused day's total on another", () => {
     expect(rulesMismatch([stripe], [each("owner"), day("refuse")], rules)).toBeUndefined();
-    expect(rulesMismatch([stripe], [each("refuse"), day("refuse")], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", over: "ask", onExceed: "refuse" });
-    expect(rulesMismatch([stripe], [each("owner"), day("owner")], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch([stripe], [each("refuse"), day("refuse")], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", rule: "refund_charge", over: "ask", onExceed: "refuse" });
+    expect(rulesMismatch([stripe], [each("owner"), day("owner")], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", rule: "refund_charge", over: "refuse", onExceed: "owner" });
   });
 
   it("two figures with different answers on one Card are refused: one Card has one on_exceed", () => {
     const both = { ...each("owner"), aggregates: day("refuse").aggregates };
-    expect(rulesMismatch([stripe], [both], rules)).toEqual({ kind: "mixed", tool: "refund charge" });
-    expect(rulesMismatch([stripe], [{ ...both, on_exceed: "refuse" }], rules)).toEqual({ kind: "mixed", tool: "refund charge" });
+    expect(rulesMismatch([stripe], [both], rules)).toEqual({ kind: "mixed", tool: "refund charge", rule: "refund_charge" });
+    expect(rulesMismatch([stripe], [{ ...both, on_exceed: "refuse" }], rules)).toEqual({ kind: "mixed", tool: "refund charge", rule: "refund_charge" });
     // The same answer on both figures may share a Card.
     const sameAnswer = [{ tool: "refund_charge", over: "refuse" as const, limits: [{ ...EACH, over: "refuse" as const }, DAY] }];
     expect(rulesMismatch([stripe], [{ ...both, on_exceed: "refuse" }], sameAnswer)).toBeUndefined();
@@ -535,7 +535,7 @@ describe("what happens past each figure (over on a limit)", () => {
     const plain = [{ tool: "refund_charge", over: "refuse" as const, limits: [{ ...EACH, over: undefined }, DAY] }];
     expect(rulesMismatch([stripe], [each("refuse"), day("refuse")], plain)).toBeUndefined();
     const other = { id: "o", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3" }], aggregates: [{ quantity: "sum(fee)", window: "calendar_day", limit: 9 }] };
-    expect(rulesMismatch([stripe], [each("owner"), day("refuse"), other], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch([stripe], [each("owner"), day("refuse"), other], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", rule: "refund_charge", over: "refuse", onExceed: "owner" });
   });
 });
 

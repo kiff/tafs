@@ -122,6 +122,7 @@ object Words {
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
       val face: String get() = Res.s(R.string.approval_biometry_face)
+      val faceOrFingerprint: String get() = Res.s(R.string.approval_biometry_face_or_fingerprint)
       val fingerprint: String get() = Res.s(R.string.approval_biometry_fingerprint)
       val screenLock: String get() = Res.s(R.string.approval_biometry_screen_lock)
     }
@@ -1774,6 +1775,7 @@ object Words {
   object Export {
     fun deviceNotSaved(device: String): String = Res.s(R.string.export_device_not_saved, device, Words.demonstrative(device, capital = true))
     val downloadAbout: String get() = Res.s(R.string.export_download_about)
+    val downloadAccountElsewhere: String get() = Res.s(R.string.export_download_account_elsewhere)
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
     val downloadGone: String get() = Res.s(R.string.export_download_gone)
     val downloadKept: String get() = Res.s(R.string.export_download_kept)
@@ -2079,6 +2081,7 @@ object Words {
     val detailsClosed: String get() = Res.s(R.string.needs_you_details_closed)
     val detailsOpen: String get() = Res.s(R.string.needs_you_details_open)
     val emptyHint: String get() = Res.s(R.string.needs_you_empty_hint)
+    val emptyHintHere: String get() = Res.s(R.string.needs_you_empty_hint_here)
     val expired: String get() = Res.s(R.string.needs_you_expired)
     val expiredLine: String get() = Res.s(R.string.needs_you_expired_line)
     val extraRoom: String get() = Res.s(R.string.needs_you_extra_room)
@@ -3646,6 +3649,7 @@ object Words {
       val noPlan: String get() = Res.s(R.string.voice_call_no_plan)
       val noteLabel: String get() = Res.s(R.string.voice_call_note_label)
       fun onlyOutput(output: String): String = Res.s(R.string.voice_call_only_output, output)
+      fun onlyOutputHeadphones(output: String): String = Res.s(R.string.voice_call_only_output_headphones, output)
       val outputPhone: String get() = Res.s(R.string.voice_call_output_phone)
       val outputSpeaker: String get() = Res.s(R.string.voice_call_output_speaker)
       val speaking: String get() = Res.s(R.string.voice_call_speaking)
