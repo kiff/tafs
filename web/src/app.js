@@ -1215,9 +1215,11 @@ async function showBrief() {
     if (left) return false;
     if (r.status === 401 && (await watch.read(401, session.token))) return false;
     const read = r.status === 200 ? readBrief(r.data, shared) : undefined;
-    if (!read) { side.briefTab = undefined; return false; }
+    // The sidebar's row takes the brief's word (or loses it), drawn again only when it changes.
+    const tab = read?.words.title;
+    if (side.briefTab !== tab) { side.briefTab = tab; drawSide(); }
+    if (!read) return false;
     b = read;
-    side.briefTab = read.words.title;
     redraw();
     return true;
   };
