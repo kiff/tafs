@@ -271,8 +271,14 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   ana@example.com" from KIFF's grants, groups and people, never naming the person signed in ("Sharing…" until read). A
   change of who uses a taf is an approval KIFF takes from a key this browser hasn't: Share says
   `approval.device_can_not_approve_approve` and sends nothing.
-- **Tabs** (`taf.section.*`, a tab list Left/Right/Home/End move through): Chat, Activity and Card. Setup joins them in
-  the iPad's order when it lands.
+- **Tabs** (`taf.section.*`, a tab list Left/Right/Home/End move through): Chat, Activity, Card and Setup, in the iPad's
+  order.
+- **Setup,** as the iPad's in KIFF mode (`TafDetailView.setup`), read each time the tab opens: "The job" (`setup.job`) in a
+  panel with the taf's whole job, from `GET /v1/tafs` (Home's list holds only its summary); then "What it remembers"
+  (`taf.memory.title`, the iPad's `MemorySummaryPanel`) from `GET /v1/tafs/{id}/setup`'s `memory`: tafs cloud's count
+  ("2 notes") and its latest note in two lines. Both are reads; the web sends no `Planque-Device-Signature`, so the setup's
+  connections aren't drawn yet. A read that fails says why with Try again. Still to come, in the iPad's order: Improve in
+  Coach, Starts when, the connected tools, Results go to, every note with Forget, and Remove for good.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
   and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
 - **An open trial** (`web/src/trial.js`, `web/src/ui/trial.js`; the iPad's `TrialScreen`, the Mac's `TrialBar`): read when

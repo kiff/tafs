@@ -120,6 +120,18 @@
       ]
     },
     {
+      "path": "/v1/tafs",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/setup",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
       "path": "/v1/tafs/{taf}/activity",
       "methods": [
         "GET"

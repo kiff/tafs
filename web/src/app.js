@@ -54,7 +54,7 @@ import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldR
 import { readRecipes, homeWords, mayUseCoach, galleryRecipes, galleryTitle, galleryHand, gallerySample, galleryOwnWords } from "./recipes.js";
 import { noTafView, recipeSheet, galleryView } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
-import { readCards, issuer, halts } from "./taf.js";
+import { readCards, issuer, halts, jobOf, readTafSetup } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
 import { readActivity, appendActivity, readWork, readRunsPage, readRunNow } from "./activity.js";
 import { indexedStore } from "../../chrome/src/store.js";
@@ -1618,6 +1618,22 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   const why = (r) => (r.status === 200 ? w("error.ours") : r.status ? refusalWords(r.status, r.data, w) : w("error.offline"));
   const signedOut = async (r) => r.status === 401 && (await watch.read(401, session.token));
   let asked = 0, moreBusy = false, observer;
+  // Its Setup as read when that tab opens (docs/web.md, "A taf's page"): its whole job from the tafs list, and its setup's view.
+  const setup = {};
+  let setupAsked = 0;
+  const loadSetup = async () => {
+    const mine = ++setupAsked;
+    const [list, view] = await Promise.all([
+      cloudGet({ ...ctx, path: "/v1/tafs" }).catch(() => ({ status: 0 })),
+      cloudGet({ ...ctx, path: tafPath("/setup") }).catch(() => ({ status: 0 })),
+    ]);
+    if (left || mine !== setupAsked || (await signedOut(list)) || (await signedOut(view))) return;
+    const job = list.status === 200 ? jobOf(list.data, taf.id) : undefined;
+    if (job !== undefined) { setup.job = job; setup.jobFailure = undefined; } else setup.jobFailure = why(list);
+    const read = view.status === 200 ? readTafSetup(view.data) : undefined;
+    if (read) { setup.view = read; setup.viewFailure = undefined; } else setup.viewFailure = why(view);
+    redraw();
+  };
   const loadActivity = async (filter = act.filter) => {
     act.filter = filter;
     const mine = ++asked;
@@ -1723,7 +1739,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       longDate: (d) => new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone }).format(new Date(d)),
     };
     return tafPage({
-      w, taf: t, tabs: ["chat", "activity", "card"], tab: page.tab, chat: chatEl, cards, front: page.front, manages, act,
+      w, taf: t, tabs: ["chat", "activity", "card", "setup"], tab: page.tab, chat: chatEl, cards, front: page.front, manages, act, setup,
       issuedBy: issuer(manages, side.me?.account, w),
       share: manages ? { line: sharedWith(overview.grants[t.agent], overview.groups, overview.people, side.me?.email, w), said: page.said } : undefined,
       counting: page.counting ? cards.find((c) => c.id === page.counting) : undefined,
@@ -1740,6 +1756,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
           again(`tab-${next}`);
           // Its Activity is read each time the tab opens.
           if (next === "activity") { loadActivity(); loadWork(); loadKept(); }
+          // Its Setup too, each time the tab opens.
+          if (next === "setup") loadSetup();
           // Where its halt stands, read when its row shows.
           if (next === "card" && halts(manages, t.state)) readHaltOf(t.id).then(() => { if (!left && page.tab === "card") redraw(); });
         },
@@ -1747,6 +1765,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         haltSheet: haltSheetActions(t.id, haltRedraw(() => { if (!left) redraw(); }), "taf-halt"),
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
+        setupAgain: () => { setup.jobFailure = setup.viewFailure = undefined; redraw(); loadSetup(); },
         keptAgain: () => loadKept(),
         // A call KIFF names the taf of opens its sheet, on this taf (the iPad's `SourceActivityRow`).
         openReceipt: (e) => receipts.openReceipt({ ...e.sheet, taf: { id: t.id, name: t.name } }),

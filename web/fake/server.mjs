@@ -722,6 +722,21 @@ export function handler(state) {
       }
       return json(res, 404, { error: "not found" });
     }
+    // The account's tafs (`GET /v1/tafs`) and a taf's Setup (`GET /v1/tafs/{id}/setup`): tafs cloud's contracts, or a test's
+    // own (`tafsList`, `setups[id]`); null answers 503. Each read kept in `sent`.
+    if (p === "/fake/cloud/v1/tafs" && req.method === "GET") {
+      state.sent.push({ route: "tafs" });
+      if (state.tafsList === null) return json(res, 503, { error: "unavailable" });
+      return json(res, 200, state.tafsList ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "tafs.json"), "utf8")).answer);
+    }
+    const setupOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/setup$/.exec(p);
+    if (setupOf && req.method === "GET") {
+      const id = decodeURIComponent(setupOf[1]);
+      state.sent.push({ id, route: "setup" });
+      const own = state.setups?.[id];
+      if (own === null) return json(res, 503, { error: "unavailable" });
+      return json(res, 200, own ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "taf-setup.json"), "utf8")).answer);
+    }
     // A taf's Activity tab: its calls, its work and the runs it kept; Run now, Answer within and Send again, each kept in `sent`.
     const tab = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(activity|work|work\/runs|run|promise|requests\/([^/]+)\/deliveries\/([^/]+)\/send)$/.exec(p);
     if (tab) {

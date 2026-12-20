@@ -1,0 +1,75 @@
+// A taf's Setup tab as the iPad's in KIFF mode, end to end against the fake: its whole job from the tafs list, then what it
+// remembers from its setup, each in tafs cloud's words, read each time the tab opens; a read that fails says why, with Try again.
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { serve } from "../fake/server.mjs";
+
+let browser, fake;
+before(async () => {
+  fake = await serve(0);
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  fake?.server.close();
+});
+
+async function onSetup() {
+  const ctx = await browser.newContext({ locale: "en-US", timezoneId: "Europe/Paris" });
+  const p = await ctx.newPage();
+  const problems = [];
+  p.on("pageerror", (e) => problems.push(String(e)));
+  await p.goto(`${fake.url}/web/?fake`);
+  await p.check("#consent");
+  await p.click("#continue");
+  await p.click("#approve");
+  await p.click("#lets-go");
+  await p.click("#onboarding-skip");
+  await p.waitForSelector("tr[data-taf]");
+  await p.click("tr[data-taf]");
+  await p.waitForSelector(".taf-name");
+  await p.click("#tab-setup");
+  return { ctx, p, problems };
+}
+
+test("Setup shows the taf's whole job and what it remembers, as tafs cloud words them", async () => {
+  fake.state.sent = [];
+  fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Answer refund requests the same day.\nNever more than €100 each." }], removing: [] };
+  fake.state.setups = { "taf-aaaa0000000000000000": { memory: { count: 2, title: "2 notes", latest: "Regulars get a reply the same morning." } } };
+  const { ctx, p, problems } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-job");
+    assert.match(await p.textContent("#setup-job"), /The job/);
+    assert.match(await p.textContent("#setup-job .job"), /Answer refund requests the same day\.\s*Never more than €100 each\./);
+    await p.waitForSelector("#setup-memory");
+    assert.match(await p.textContent("#setup-memory"), /What it remembers/);
+    assert.equal(await p.textContent("#setup-memory .memory-title"), "2 notes");
+    assert.equal(await p.textContent("#setup-memory .memory-latest"), "Regulars get a reply the same morning.");
+    assert.deepEqual(fake.state.sent.filter((s) => s.route === "tafs" || s.route === "setup").map((s) => s.route).sort(), ["setup", "tafs"]);
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+    fake.state.tafsList = undefined;
+    fake.state.setups = undefined;
+  }
+});
+
+test("a Setup read that fails says why and reads again on Try again", async () => {
+  fake.state.tafsList = undefined;
+  fake.state.setups = { "taf-aaaa0000000000000000": null };
+  const { ctx, p } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-job");
+    await p.waitForSelector("#setup-again");
+    assert.doesNotMatch(await p.textContent("main"), /What it remembers/);
+    fake.state.setups = undefined;
+    await p.click("#setup-again");
+    await p.waitForSelector("#setup-memory");
+    assert.equal(await p.textContent("#setup-memory .memory-title"), "0 notes");
+  } finally {
+    await ctx.close();
+    fake.state.setups = undefined;
+  }
+});

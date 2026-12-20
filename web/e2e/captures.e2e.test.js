@@ -90,6 +90,9 @@ for (const scheme of ["light", "dark"]) {
     await p.click("#tab-card");
     await p.waitForSelector("#card-rules");
     await shot("card");
+    await p.click("#tab-setup");
+    await p.waitForSelector("#setup-memory");
+    await shot("setup");
     await p.click("#side-coach");
     await p.waitForSelector(".chat-title");
     await shot("coach");

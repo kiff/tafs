@@ -19,7 +19,7 @@ import { TABS, tafHead, frontCard, stacked, shade, figure, eachFact, ruleSummary
  * clicked; `act`: the Activity as read (`activityTab`); `receipt`: a call's sheet open from its Activity (`{r, ctx}`, the
  * Record's `receiptSheet`); `day(iso)` and `time(iso)`: a day and a time as the page writes them.
  */
-export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, act, halt, trial, receipt, day, time, on = {} }) {
+export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], front, issuedBy, manages = false, share, counting, act, setup, halt, trial, receipt, day, time, on = {} }) {
   const head = tafHead(taf);
   const parts = [
     h("header", { class: "taf-head" },
@@ -33,6 +33,7 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
     tabs.map((t) => h("button", { role: "tab", id: `tab-${t}`, "aria-selected": t === tab ? "true" : "false", "aria-controls": "taf-panel",
       tabindex: t === tab ? "0" : "-1", onclick: () => on.tab?.(t), onkeydown: (e) => arrows(e, tabs, tab, on) }, w(`taf.section.${t}`)))));
   const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on })
+    : tab === "setup" ? setupTab({ w, setup, on })
     : h("div", { class: "taf-chat-row" }, tab === "activity" ? activityTab({ w, taf, manages, act: act ?? {}, time, on })
       // An open trial puts its bar over its own chat; the live chat comes back once it ends.
       : trial ? h("div", { class: "trial-chat" }, trialBar({ w, trial: trial.open, name: taf.name, empty: trial.empty, day }), chat) : chat,
@@ -314,4 +315,24 @@ function callRow({ w, e, manages, on }) {
       step ? h("div", { class: "call-step" }, step) : null);
   }
   return h("li", { class: "call-row", "data-call": e.id }, dot(), h("div", { class: "call-main" }, words(), step), when());
+}
+
+/**
+ * The Setup tab, as the iPad's in KIFF mode (`TafDetailView.setup`): the job, in a panel under its eyebrow, then what it
+ * remembers (`MemorySummaryPanel`): how many notes, and the latest in two lines. Until each is read, a line says so; one that
+ * couldn't be read says why, with Try again.
+ */
+export function setupTab({ w, setup, on }) {
+  const loading = h("p", { class: "soft" }, w("common.loading"));
+  const failed = (why) => h("div", { class: "panel failed" }, h("p", { class: "soft" }, why),
+    h("button", { class: "panel-link", id: "setup-again", onclick: () => on.setupAgain?.() }, w("common.try_again")));
+  const job = setup?.job !== undefined
+    ? h("div", { class: "panel setup-job", id: "setup-job" }, h("p", { class: "eyebrow" }, w("setup.job")), h("p", { class: "job" }, setup.job))
+    : setup?.jobFailure ? failed(setup.jobFailure) : loading;
+  const m = setup?.view?.memory;
+  const memory = m
+    ? h("div", { class: "panel setup-memory", id: "setup-memory" }, h("p", { class: "eyebrow" }, w("taf.memory.title")),
+      h("p", { class: "memory-title" }, m.title), m.latest ? h("p", { class: "soft memory-latest" }, m.latest) : null)
+    : setup?.viewFailure ? failed(setup.viewFailure) : loading.cloneNode(true);
+  return h("div", { class: "setup-tab" }, job, memory);
 }

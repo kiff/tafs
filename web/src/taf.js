@@ -212,3 +212,22 @@ export function stacked(cards, chosen) {
 
 /** How much darker a Card sits for its depth behind the front one, so Cards of one colour read apart (the Mac's `shade`). */
 export const shade = (depth) => (depth <= 0 ? 0 : Math.min(0.12 + 0.08 * (depth - 1), 0.32));
+
+/**
+ * A taf's whole job from `GET /v1/tafs` (`{tafs: [{id, job}]}`), as the iPad's Setup reads `CloudTaf.job`; undefined when the
+ * answer doesn't hold this taf or its job, so the tab says it couldn't load rather than show an empty job.
+ */
+export function jobOf(data, id) {
+  const t = Array.isArray(data?.tafs) ? data.tafs.find((x) => x?.id === id) : undefined;
+  return typeof t?.job === "string" && t.job.trim() ? t.job : undefined;
+}
+
+/**
+ * What the Setup tab draws from `GET /v1/tafs/{id}/setup` (`TafsCloud.SetupView`), so far its notes' summary, in tafs cloud's
+ * words: `{memory: {count, title, latest?}}`; undefined for an answer without it.
+ */
+export function readTafSetup(data) {
+  const m = data?.memory;
+  if (!m || typeof m.title !== "string" || !Number.isInteger(m.count)) return undefined;
+  return { memory: { count: m.count, title: m.title, ...(typeof m.latest === "string" && m.latest ? { latest: m.latest } : {}) } };
+}
