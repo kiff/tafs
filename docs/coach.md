@@ -199,7 +199,6 @@ isn't that: the step is drawn again with it, as before (Android: `AppModel.giveC
 
 ### Coach talks first
 
-Behind tafs cloud's `TAFS_COACH_TALKS_FIRST` (off until the apps follow it),
 Coach talks before its own Cards, on a session KIFF lets start it.
 - **The start:** `GET /v1/setup`'s `start` is `talks_first: true` with one request, Coach's draft with no tools
   (`POST /v1/me/agent-drafts`, `no_tools: true`, no Cards, not on the gateway). Only that exact shape counts
@@ -612,8 +611,12 @@ things (`runtime/src/cloud/approval.ts`):
   rule's gate comes from its data alone (`rules.ts` `gatesOf`), never from Coach's words, a tool's name or KIFF's classes:
   - asks before each use (a count of 0 asked, or a rule that asks with no figure);
   - goes ahead (no figure, or only KIFF's own count written as KIFF's): tafs cloud says no line for it, served, recorded or
-    checked alike. Only Approve reads KIFF's classes, so "goes ahead without asking you" could be untrue of a read KIFF asks
-    about every time, and silence promises no asking. Where KIFF does ask, Approve demands "asks you before each use";
+    checked alike, and silence promises no asking. Where KIFF asks every call (a read-only tool KIFF classes money, a
+    browser's fill or click), every reader says "asks you before each use" instead, a limited read too: each tells it from
+    the same two halves (`agreed-asks.ts`), the session's own planque requests (read-only) and KIFF's classes read with the
+    reader's own session. Where KIFF's classes can't be read, such a tool's gate is left unsaid and the notice is served
+    with `lines_error`, so no Agree stands on it. tafs cloud keeps the served text's digest server-side, and an Agree on a
+    text that changed since (a class that changed) is refused `rows_changed`;
   - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window. A
     figure kept per something (one invoice per order) and KIFF's own guard (a count of 10,000 a calendar day, kept per
     nothing, matched whole) are named only as "this limit": no word says what a limit is kept per, "1 in total" would

@@ -1,0 +1,1 @@
+- **iPhone and iPad: a held call's card lets the action lead.** With no amount, what the taf asks to do is drawn at an action's size, and long names and identifiers wrap instead of being cut short. KIFF's reason sits in its own amber band right above the buttons, and at the largest text sizes the other choices stack so Refuse stays in the card.

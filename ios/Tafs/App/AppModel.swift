@@ -10789,7 +10789,7 @@ final class AppModel: ObservableObject {
     /// phone's key and a connector key, and Setup is started from a draft with no tools,
     /// whose key tafs cloud claims. Done before the first message, so every grant Setup
     /// asks for can be read and shown.
-    /// Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent
+    /// Coach talks before its own Cards (tafs cloud's `talks_first` start): its first start is its agent
     /// alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt, never the fingerprint or the
     /// approval key, and claimed by tafs cloud as ever. It grants nothing: KIFF's gateway offers an agent only the tools a
     /// Card of its own covers. So it asks for no Face ID. It goes only to a session that holds its approval key

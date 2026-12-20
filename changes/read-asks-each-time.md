@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf with one read that asks you each time and another that doesn't now gets its approval on the first try. See [docs/coach.md](docs/coach.md).

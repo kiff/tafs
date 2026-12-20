@@ -5082,6 +5082,63 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(r).toMatchObject({ outcome: "sign" });
   });
 
+  // The full (B), 20 Dec: every reader tells where KIFF asks each call from the session's own planque requests (read-only) and
+  // KIFF's classes, so a notice says "asks you before each use" for a read KIFF asks about, served, recorded and checked alike.
+  describe("where KIFF asks each call, said the same way by every reader (the full (B))", () => {
+    const CONVERSATION = `/v1/tafs/${COACH}/conversation`;
+    const READ = { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true };
+    const withRequest = async (claim: Record<string, unknown> = { tool: "read_charge", name: "read_charge", read_only: true }, agreed = false) => {
+      const t = await setUp("refuse", [...tools, READ]);
+      const events = t.w.agents.events.get(t.w.stored.session)!;
+      const at = (kind: string, body: unknown) => events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind, body } as never);
+      at("tool_call", { tool: "planque", call_id: "cr1", input: { action: "request", tools: [claim] } });
+      at("tool_result", { tool: "planque", call_id: "cr1", text: "grt_k3zz0001 pending" });
+      // KIFF's list by the name the session's grant gives (read_charge + its suffix) and by the fixture grant's own (read_charge_k3).
+      t.s.connections = [{ name: "read_charge_k3zz", class: "money" }, { name: "read_charge_k3", class: "money" }];
+      // A line for each rule, as Coach writes a notice: the Agree checks then read it whole.
+      t.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], agreed, "Refunds a charge.\nLists charges.\nReads a charge first.");
+      const notice = async () => ((await t.w.call("GET", CONVERSATION)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
+      const agree = () => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session });
+      return { t, notice, agree };
+    };
+
+    it("serves a read KIFF classes money as asking before each use, never as going ahead", async () => {
+      const { notice } = await withRequest();
+      const n = await notice();
+      expect(n.text).toContain("Read charge: Asks you before each use.");
+      expect(n.text).not.toContain("Read charge: Goes ahead");
+      expect(n).not.toHaveProperty("lines_error");
+    });
+
+    it("serves a notice with no Agree under it when KIFF's classes can't be read, and refuses an Agree that comes anyway", async () => {
+      const { t, notice, agree } = await withRequest();
+      t.s.connectionsDown = true;
+      const n = await notice();
+      expect(n).toMatchObject({ lines_error: "preview" });
+      expect(n.text).not.toContain("Read charge:");
+      expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_none" } });
+    });
+
+    it("refuses an Agree whose gate text changed since it was served, as KIFF's class changed", async () => {
+      const { t, notice, agree } = await withRequest();
+      expect((await notice()).text).toContain("Read charge: Asks you before each use.");
+      t.s.connections = [{ name: "read_charge_k3zz", class: "read" }, { name: "read_charge_k3", class: "read" }];
+      expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+    });
+
+    // Security's term: the session's request is Coach's claim; Approve still reads the real grants. A request that says a read
+    // isn't read-only is served without the ask, and Approve refuses it by the grant (rules_kiff_asks): no Card is signed on it.
+    it("serves by the session's request, and Approve still refuses by the real grant when the two disagree", async () => {
+      const { t, notice } = await withRequest({ tool: "read_charge", name: "read_charge" }, true);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "refuse", aggregates: [], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }] }] }];
+      const r = await t.tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain('KIFF asks the owner before each use of "read_charge"');
+      expect(t.s.checks).toEqual([]);
+      expect((await notice()).text).not.toContain("Read charge: Asks you before each use.");
+    });
+  });
+
   // Every way KIFF asks for a read the rules say goes ahead: its served class, a numbered or job-named tool (mapped by ruleOf,
   // as the other checks map it), and KIFF's own gate on the draft. Option 3: the rule's data says what the owner reads, so a
   // rule that doesn't ask each call for a read KIFF always asks about is refused by its data (rules_kiff_asks), never said
@@ -6047,6 +6104,27 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       (ok.s.drafts.drf_1!.cards as unknown[])[1] = readsCard("refuse");
       ok.rules("rules-1", REFUSING, true, SAID);
       expect(await ok.tap()).toMatchObject({ outcome: "sign" });
+    });
+
+    // Cut 1's bench, task 04 (20 Dec): one read refuses past KIFF's count, the other asks each time. Coach drafted each on its own
+    // Card and alternated two slips: the refusing read's Card with on_exceed left out ("owner"), then the asking read's Card with
+    // a closed gate. draft-the-card@124 says how a read that asks each time is held; drafted so, both are signed.
+    it("signs task 04's two reads as draft-the-card drafts them, and refuses each slip it alternated", async () => {
+      const RULES04 = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "ask" }];
+      const reads = (onExceed?: string) => ({ id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
+        grants: [{ action: "list_orders_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] });
+      const asks = (gate: string) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner",
+        grants: [{ action: "get_order_k3", gate }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 0 }] });
+      const draft = async (cards: unknown[]) => {
+        const t = await setUp("refuse", TOOLS);
+        setCards(t.s);
+        t.s.drafts.drf_1!.cards = [(t.s.drafts.drf_1!.cards as unknown[])[0], ...cards];
+        t.rules("rules-1", RULES04, true, "Invoices makes up to 10 draft invoices a day.");
+        return t.tap();
+      };
+      expect(await draft([reads("refuse"), asks("asks")])).toMatchObject({ outcome: "sign" });
+      expect(String((await draft([reads(), asks("asks")])).answer)).toContain('Draft it again with on_exceed "refuse"');
+      expect(String((await draft([reads("refuse"), asks("closed")])).answer)).toContain("asks them each time, but KIFF would run calls");
     });
 
     it("a read's figure that isn't KIFF's count stays the owner's", async () => {
