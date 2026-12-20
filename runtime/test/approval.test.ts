@@ -1812,13 +1812,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.listWithoutOne("List charges") });
     expect(r.answer).toContain(LIST_WITHOUT_ONE("list_charges"));
+    // The way out, named exactly (bench 06, 20 Dec: Coach put the read on the Card but never asked planque for it).
+    expect(r.answer).toContain("First ask the app for its read of one item with a new planque request that names that tool, read-only; once planque grants it, put that read on the Card");
     // With the read of one beside it: not this refusal.
     setTools([list, one], { list_charges: "list", read_charge: "one" });
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    expect(String((await ask()).answer ?? "")).not.toContain(LIST_WITHOUT_ONE("list_charges"));
     // A read planque can't tell the kind of (a generic read taking an object of parameters) may be the read of one: never
     // refused beside it (bench, 20 Dec: refused every time on a payments taf whose read of one charge had no kind).
     setTools([list, one], { list_charges: "list" });
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    expect(String((await ask()).answer ?? "")).not.toContain(LIST_WITHOUT_ONE("list_charges"));
     // Every read known and none reads one: still refused (a list beside a search planque marks a list too).
     const search = { tool: "search_charges", name: "search_charges", title: "Search charges", read_only: true };
     setTools([list, search], { list_charges: "list", search_charges: "list" });
@@ -1830,15 +1832,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // "read_charge". Before planque reads a pinned operation's kind it has none, and after it it's "one": refused in neither.
     const generic = { tool: "stripe_api_read", name: "read_charge", title: "Read a charge", read_only: true };
     setTools([list, generic], { list_charges: "list" });
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    expect(String((await ask()).answer ?? "")).not.toContain(LIST_WITHOUT_ONE("list_charges"));
     setTools([list, generic], { list_charges: "list", read_charge: "one" });
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    expect(String((await ask()).answer ?? "")).not.toContain(LIST_WITHOUT_ONE("list_charges"));
     // No kind from planque (an older planque, or a tool it can't tell): never refused by this, whatever the names say. A kind
     // in the signed request is never read: only planque's listing beside it.
     setTools([list]);
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    expect(String((await ask()).answer ?? "")).not.toContain(LIST_WITHOUT_ONE("list_charges"));
     setTools([{ ...list, kind: "list" }]);
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    expect(String((await ask()).answer ?? "")).not.toContain(LIST_WITHOUT_ONE("list_charges"));
   });
 
   // Bench 04 and 02, 20 Dec: a ticket read opened irreversible and a charge list opened money, though KIFF serves both as class
