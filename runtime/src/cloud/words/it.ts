@@ -188,6 +188,7 @@ export const it: Words = {
   approval_rules_on_exceed: (tool: string) => `Questa Card deciderebbe oltre il limite di «${tool}» diversamente dalle regole che hai accettato. Non è stato approvato nulla. Coach la riscrive.`,
   approval_opens_unneeded: (tool: string) => `Questa Card permetterebbe a «${tool}» di fare più che leggere, mentre si limita a leggere. Non è stato approvato nulla. Coach la riscrive.`,
   approval_gate_closed: (tool: string) => `Questa Card rifiuterebbe ogni chiamata di «${tool}», mentre le regole che hai accettato lo lasciano funzionare o chiederti prima. Non è stato approvato nulla. Coach la riscrive.`,
+  approval_list_without_one: (tool: string) => `Questo taf potrebbe trovare i suoi elementi con «${tool}», ma non potrebbe leggerne uno per controllarlo prima di agire. Non è stato approvato nulla. Coach aggiunge quella lettura e lo richiede.`,
   approval_rules_missing: (tool: string) => `Le regole che hai accettato non dicono cosa fa «${tool}» oltre il suo limite. Non è stato approvato nulla. Coach ti mostra di nuovo le regole.`,
   approval_rules_unpinned: (tool: string) => `Le regole che hai accettato dicono che il collegamento garantisce una regola per «${tool}», ma non è così. Non è stato approvato nulla. Coach ti mostra di nuovo le regole.`,
   approval_rules_figures: (tool: string) => `Questa Card ha per «${tool}» un limite diverso da quello delle regole che hai accettato. Non è stato approvato nulla. Coach la riscrive.`,
