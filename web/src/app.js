@@ -49,6 +49,8 @@ import { startPairing, keepPaired } from "./pair.js";
 import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
+import { readBrief, briefDestination, briefPath } from "./brief.js";
+import { briefView } from "./ui/brief.js";
 import { shellLayout, sidebarView, sidebarLayer } from "./ui/shell.js";
 import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, outcomeLine, RETRY_WAITS } from "./sidebar.js";
 import { readRecipes, homeWords, mayUseCoach, galleryRecipes, galleryTitle, galleryHand, gallerySample, galleryOwnWords } from "./recipes.js";
@@ -210,7 +212,7 @@ const haltSheetActions = (taf, redraw, back) => ({
 });
 const sideActions = {
   overview: () => showHome(),
-  screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), calendar: () => showCalendar(), usage: () => showUsage(), connectApps: () => showApps() },
+  screen: { needsYou: () => showBrief(), record: () => showRecord(), calendar: () => showCalendar(), usage: () => showUsage(), connectApps: () => showApps() },
   taf: (t) => showChat({ id: t.id, name: t.name }),
   // + New, as the iPad's `startNewTaf`: every ready-made job where tafs cloud sends the gallery; without it, Coach.
   newTaf: () => (side.gallery ? openJobs("create") : showChat(null, { fresh: true })),
@@ -1184,6 +1186,65 @@ function showConsentFromSettings(screen, redraw, keep) {
  * Needs you: KIFF's held calls, read again after every refusal (KIFF's list is the truth, not the screen's), with each
  * card's time left drawn every second. Refuse asks first, then the device key signs it.
  */
+/**
+ * Your brief, the sidebar's first screen as the iPad's (`HomeSplitView` › `BriefView`): `GET /v1/brief`, drawn when tafs
+ * cloud serves one; without one (or one that doesn't read), Needs you, as the iPad's fallback. An answer opens where it
+ * lives (`briefDestination`); Later puts a decision off to the next brief (`POST /v1/brief/decisions/{id}/later`); the next
+ * move opens Coach with its words for someone who may use Coach. Nothing is signed or approved from here.
+ */
+async function showBrief() {
+  stopChat();
+  choose("needsYou");
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  let left = false;
+  stopChat = () => { left = true; };
+  const shared = { title: w("brief.title"), decisions: w("brief.decisions"), done: w("brief.done"), nextMove: w("brief.next_move"),
+    recommends: w("brief.recommends"), meanwhile: w("brief.meanwhile"), urgent: w("brief.urgent") };
+  const x = { label: null, setAside: new Set(), busy: new Set(), moveDismissed: false, note: undefined };
+  let b;
+  const tafOf = (id) => (side.home?.tafs ?? []).find((t) => t.id === id);
+  const redraw = () => {
+    if (left || !b) return;
+    const focused = document.activeElement?.id;
+    draw(briefView({ w, b, x, tafOf, on }));
+    if (focused) document.getElementById(focused)?.focus();
+  };
+  const read = async () => {
+    const r = await cloudGet({ ...ctx, path: briefPath(x.label) }).catch(() => ({ status: 0 }));
+    if (left) return false;
+    if (r.status === 401 && (await watch.read(401, session.token))) return false;
+    const read = r.status === 200 ? readBrief(r.data, shared) : undefined;
+    if (!read) return false;
+    b = read;
+    redraw();
+    return true;
+  };
+  const on = {
+    label: async (id) => { x.label = id; x.setAside = new Set(); await read(); },
+    answer: (d) => {
+      const to = briefDestination(d);
+      if (to.taf) { const t = tafOf(to.taf); if (t) return sideActions.taf(t); return showNeedsYou(); }
+      return to.screen === "connectApps" ? showApps() : showNeedsYou();
+    },
+    later: async (d) => {
+      if (d.urgent || !d.later) return;
+      x.busy.add(d.id); x.note = undefined; redraw();
+      const r = await cloudSend({ ...ctx, method: "POST", path: `/v1/brief/decisions/${escaped(d.id)}/later`, body: {} }).catch(() => ({ status: 0 }));
+      if (left) return;
+      x.busy.delete(d.id);
+      // Set aside only once tafs cloud has moved it; else it stays, to answer or try again.
+      if (r.status === 200) x.setAside.add(d.id);
+      else x.note = r.status ? refusalWords(r.status, r.data, w) : w("error.offline");
+      redraw();
+    },
+    startMove: (move) => { x.moveDismissed = true; if (mayUseCoach(side.access, side.capabilities)) showChat(null, { fresh: true, draft: move.words }); else redraw(); },
+    dismissMove: () => { x.moveDismissed = true; redraw(); },
+    needsYou: () => showNeedsYou(),
+  };
+  if (!(await read())) { if (!left) showNeedsYou(); }
+}
+
 async function showNeedsYou() {
   stopChat();
   choose("needsYou");

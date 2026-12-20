@@ -8,6 +8,18 @@
       ]
     },
     {
+      "path": "/v1/brief",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/brief/decisions/{decision}/later",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "path": "/v1/home/coach-waiting/set-aside",
       "methods": [
         "POST"

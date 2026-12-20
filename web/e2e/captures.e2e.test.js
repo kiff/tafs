@@ -22,6 +22,30 @@ const SAMPLE = [
   ["Lead follow-up", "taf-lead0000000000000000", "leads", 0, false, 2, 50],
   ["Access", "taf-accs0000000000000000", "access", 2, false, 1, 40],
 ];
+// Your brief as the iPad's sample shows it (`-brief YES`): two decisions, what got done, the next move and the rest.
+const sampleBrief = () => ({
+  at: "2026-11-01T07:00:00.000Z", next_at: "2026-11-01T17:00:00.000Z",
+  decisions: [
+    { id: "d-parcels", question: "Send 3 delay messages for parcels due Friday?", answers: [{ words: "Send the 3", answer: "approve", recommended: true }, { words: "Not now", answer: "refuse", decline: true }],
+      why: "All three are confirmed late by the carrier and were checked by Late parcels.", meanwhile: "other messages carry on; these three wait.", deadline_words: "by Fri 12:00",
+      urgent: false, later: { words: "Later" }, note: "Send the 3 opens three approvals, one after the other.", ref: { kind: "hold", id: "h1", taf: "taf-parc0000000000000000" } },
+    { id: "d-lead", question: "Offer Lumen & Co 15% off their quote?", answers: [{ words: "Send", answer: "approve", recommended: true }, { words: "Don't offer", answer: "refuse", decline: true }],
+      why: "They asked for a better price, and the quote is 9 days old.", meanwhile: "the offer is held; nothing is sent.", urgent: false, later: { words: "Later" },
+      ref: { kind: "hold", id: "h2", taf: "taf-lead0000000000000000" } },
+  ],
+  done: [
+    { cases: [{ name: "Late parcels", words: "12 parcels tracked, 2 running late: 5120, 5134", state: "" }], value: "2 running late" },
+    { cases: [{ name: "Studio Kaya, quote request", words: "replied Tuesday · waiting for their answer · next check Friday", state: "waiting" },
+      { name: "Nord Atelier, call booked", words: "confirmed Thursday · closed", state: "closed" },
+      { name: "Lumen & Co, discount asked", words: "waits for your yes · last checked Monday 14:00", state: "waiting" }] },
+  ],
+  next_move: { words: "Draft a second follow-up for these 3 leads with no reply after 7 days?", start: "Start", dismiss: "Dismiss" },
+  rest: { count: 14, words: "14 things wait that need nothing from you now" },
+  credits: { words: "Today: 38 credits, the lead's runs included." },
+  labels: [{ id: "parcels", name: "Parcels", count: 5, waiting: 1 }, { id: "leads", name: "Leads", count: 2, waiting: 0 }],
+  words: { title: "Your brief", when: "Morning brief · 08:00 · next at 18:00", all: "All", decisions: "Decisions · 2", done: "Done since last evening" },
+});
+
 const sampleTafs = () => SAMPLE.map(([name, id, agent, color, waiting, used, limit]) => {
   const base = structuredClone(HOME.tafs[0]);
   const card = base.card.cards[0];
@@ -117,6 +141,22 @@ for (const scheme of ["light", "dark"]) {
     await p.click("#side-account");
     await p.waitForTimeout(300);
     await shot("account");
+    // The sidebar's own screens, beside the iPad's signed-in ones: Calendar, Plan & usage, Connect apps; then Your brief,
+    // with a brief like the iPad's sample (Needs you was shot above, with none served).
+    await p.click("#side-calendar");
+    await p.waitForSelector("main.calendar");
+    await shot("calendar");
+    await p.click("#side-usage");
+    await p.waitForTimeout(600);
+    await shot("usage");
+    await p.click("#side-connectApps");
+    await p.waitForTimeout(600);
+    await shot("connect-apps");
+    fake.state.brief = sampleBrief();
+    await p.click("#side-needsYou");
+    await p.waitForSelector("main.brief");
+    await shot("brief");
+    fake.state.brief = undefined;
     await ctx.close();
   });
 }

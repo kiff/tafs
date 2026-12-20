@@ -420,6 +420,61 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .improve-title { margin: 0; font: 700 26px/1.2 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink); }
 .improve-line { margin: 0; font-size: 15px; }
 .improve-example { text-align: start; padding: 12px 14px; font-size: 15px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+/* Your brief, as the iPad's: 34 rounded, its when line at 13 soft, the label chips (13 medium, 32 high, ink when chosen);
+   two columns on a wide screen, decisions beside what got done, the next move and the rest; the credits line at 12. */
+main.brief { max-width: 1100px; display: grid; gap: 16px; }
+.brief-header { display: grid; gap: 8px; }
+.brief-header h1 { margin: 0; font-size: 34px; }
+.brief-when { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--soft); }
+.brief-when svg, .brief-cant-wait svg { width: 14px; height: 14px; }
+.brief-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.brief-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); }
+.brief-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-fill); border-color: transparent; }
+.brief-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.brief-chip-count { font-size: 12px; opacity: .7; }
+.brief-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .brief-columns { grid-template-columns: 1fr; } }
+.brief-col { display: grid; gap: 14px; align-content: start; }
+.brief-col > .eyebrow { margin: 0; }
+.brief .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.brief-decision { display: grid; gap: 12px; }
+.brief-decision.urgent { border-color: color-mix(in srgb, var(--no) 50%, transparent); }
+.brief-head { display: flex; align-items: center; gap: 8px; }
+.brief-taf { flex: 1; font-size: 14px; font-weight: 600; color: var(--ink); }
+.brief-urgent { padding: 4px 7px; border-radius: 999px; background: var(--no); color: var(--on-fill); font-size: 11px; font-weight: 600; }
+.brief-deadline { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--amber-text); }
+.brief-question { margin: 0; font-size: 17px; font-weight: 600; color: var(--ink); }
+.brief-moves { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.brief-moves.unread { color: var(--amber-text); }
+.brief-recommends { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--coach-wash); }
+.brief-recommends p { margin: 0; font-size: 14px; color: var(--ink); }
+.brief-pick { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--coach) !important; font-size: 13px !important; }
+.brief-pick svg, .brief-answer svg, .brief-next-head svg { width: 14px; height: 14px; }
+.brief-meanwhile { margin: 0; font-size: 14px; color: var(--ink); }
+.brief-cant-wait { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px; border-radius: 10px; font-size: 13px; color: var(--no); background: color-mix(in srgb, var(--no) 8%, transparent); }
+.brief-answer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 999px; font-size: 17px; font-weight: 500; }
+.brief-answer.brand { width: 100%; }
+.brief-answer.outline { background: none; color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.brief-answer.outline.decline { color: var(--no); border-color: color-mix(in srgb, var(--no) 50%, transparent); }
+.brief-answer.outline.amber { color: var(--amber-text); border-color: color-mix(in srgb, var(--amber) 50%, transparent); }
+.brief-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.brief-note { margin: 0; font-size: 12px; color: var(--dim); }
+.brief-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: start; font-size: 14px; color: var(--ink); }
+.brief-link svg { width: 14px; height: 14px; color: var(--dim); flex: none; }
+.brief-done ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.brief-done hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+.brief-case { display: flex; gap: 10px; align-items: baseline; }
+.brief-case .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+.brief-case.closed .dot { background: var(--ok); } .brief-case.waiting .dot { background: var(--amber); }
+.brief-case p { margin: 0; }
+.brief-case-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.brief-case-words { font-size: 13px; color: var(--soft); }
+.brief-case.closed .brief-case-words { color: var(--ok); }
+.brief-value { margin: 10px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.brief-next { display: grid; gap: 10px; border-color: color-mix(in srgb, var(--amber) 35%, transparent); }
+.brief-next-head { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--amber-text); }
+.brief-next-words { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.brief-credits { margin: 0; text-align: center; font-size: 12px; color: var(--dim); }
 .setup-tab .memory-latest { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-tab .wallet { justify-self: center; width: 100%; }
 .card-tab .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }

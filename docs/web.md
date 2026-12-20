@@ -259,6 +259,24 @@ balance with its meter. A picture is hidden from screen readers and takes no cli
 - Nothing is sent. Not on the web: the iPad's Chrome section and the emailed code's, which say what the person can use
   on a device that pairs a Chrome or turns the code on.
 
+## Your brief (`web/src/brief.js`, `web/src/ui/brief.js`)
+
+The sidebar's first screen, as the iPad's (`HomeSplitView` › `BriefView`): `GET /v1/brief?label=`, drawn when tafs cloud
+serves one; without one, or one that doesn't read, Needs you, as the iPad falls back. Every word, count and order is tafs
+cloud's; a heading it left out is the shared catalog's (`brief.*`).
+
+- **Head:** its title at 34 rounded, its when line (clock, 13 soft), and the label chips (All, then each label with its
+  count and an amber dot when one waits); a chip reads the brief again narrowed to it.
+- **Decisions** (beside Done on a wide screen): each with its taf, Urgent and its deadline (tafs cloud's `deadline_words`),
+  the question at 17, a held money call's amount as KIFF serves it (or that it couldn't be read), Coach's pick and why on
+  Coach's wash, Meanwhile, the pick filled with the brand's sweep, the other answers outlined (a decline in red), and
+  Later. An answer opens where it lives (`briefDestination`): a failing check its taf, a sign-in Connect apps, a held
+  call or a step Needs you, where its own answer is given; nothing is approved from the brief. Later sends
+  `POST /v1/brief/decisions/{id}/later` and sets the card aside once tafs cloud has moved it; an urgent one has none.
+- **Done, Next move, the rest:** what got done case by case (closed green, waiting amber), the next move (Start opens
+  Coach with its words for someone who may use Coach; Dismiss hides it here), Coach's chats waiting and the rest, each
+  opening Needs you; the credits line under both columns.
+
 ## A taf's page (`web/src/taf.js`, `web/src/ui/taf.js`)
 
 A taf opened from the Overview, the sidebar or Needs you opens its page, the iPad's in a browser (tafs-macos

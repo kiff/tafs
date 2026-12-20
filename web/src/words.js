@@ -2,7 +2,7 @@
 // key, a value by its `{name}`, a count by its plural form in the language. Nothing is worded here.
 
 /** The files of app/strings the web's screens read. A key the code names must be in one of them (test/words.test.js). */
-export const FILES = Object.freeze(["common", "setup", "sign_in", "settings", "device", "home", "taf", "needs_you", "pair", "error", "onboarding", "coach", "overview", "chat", "extension", "approval", "connect", "app", "card", "usage", "halt_all", "halt", "record", "receipt", "calendar", "billing", "export", "report", "people", "work", "version", "drive", "sample"]);
+export const FILES = Object.freeze(["common", "setup", "brief", "sign_in", "settings", "device", "home", "taf", "needs_you", "pair", "error", "onboarding", "coach", "overview", "chat", "extension", "approval", "connect", "app", "card", "usage", "halt_all", "halt", "record", "receipt", "calendar", "billing", "export", "report", "people", "work", "version", "drive", "sample"]);
 
 /** The language to show: the first one the person prefers that ships (its variant's base, else its base language), else English. */
 export function pickLanguage(preferred, languages) {

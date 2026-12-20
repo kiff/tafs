@@ -492,6 +492,21 @@ export function handler(state) {
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+    // Your brief (`GET /v1/brief?label=`): a test's own (`brief`), else none (404), so Needs you shows as before; Later
+    // (`POST …/decisions/{id}/later`) is kept in `sent`, refused 409 for an urgent one.
+    if (p === "/fake/cloud/v1/brief" && req.method === "GET") {
+      state.sent?.push({ route: "brief", label: url.searchParams.get("label") });
+      return state.brief ? json(res, 200, state.brief) : json(res, 404, { error: "not_found" });
+    }
+    const laterOf = /^\/fake\/cloud\/v1\/brief\/decisions\/([^/]+)\/later$/.exec(p);
+    if (laterOf && req.method === "POST") {
+      const id = decodeURIComponent(laterOf[1]);
+      state.sent?.push({ route: "later", id });
+      const d = state.brief?.decisions?.find((x) => x.id === id);
+      if (!d) return json(res, 404, { error: "not_found" });
+      if (d.urgent) return json(res, 409, { error: "urgent", code: "urgent" });
+      return json(res, 200, { id, until: state.brief.next_at ?? "2026-11-01T17:00:00.000Z" });
+    }
     // The gallery and the balance the sidebar reads; a test that sets either to null gets a tafs cloud without it (404).
     if (p === "/fake/cloud/v1/recipes/gallery" && req.method === "GET") {
       if (!state.gallery) return json(res, 404, { error: "not_found" });

@@ -104,7 +104,7 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
     // Each write names its one method: a route the web only writes to is never read from it, and the other way.
     const writes = Object.fromEntries(webRoutes.routes.filter((r) => r.methods.some((m) => m !== "GET")).map((r) => [r.path, r.methods.join(", ")]));
     expect(writes).toEqual({
-      "/v1/home/coach-waiting/set-aside": "POST", "/v1/home/coach-waiting/{session}/set-aside": "POST",
+      "/v1/brief/decisions/{decision}/later": "POST", "/v1/home/coach-waiting/set-aside": "POST", "/v1/home/coach-waiting/{session}/set-aside": "POST",
       "/v1/halt": "GET, POST", "/v1/me/ai-consent": "GET, POST, DELETE", "/v1/me/ai-consent/upgrade-seen": "POST",
       "/v1/me/data-export": "GET, POST", "/v1/needs-you/sign-in/{grant}/{site}/later": "POST", "/v1/record/{id}/report": "POST",
       "/v1/tafs/{taf}/messages": "POST", "/v1/tafs/{taf}/steer": "POST", "/v1/tafs/{taf}/components/{component}/answer": "POST",
