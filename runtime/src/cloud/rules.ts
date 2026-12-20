@@ -948,21 +948,30 @@ const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purcha
  * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
  * that asks (or a count of 0 a day) makes it ask each time. Read by payRulesOff and by the one Card builder (cards.ts).
  */
+/**
+ * Whether a checkout pay's agreed rule makes every purchase ask the owner (the purchase rule's mode "ask_each_time"): its rule
+ * asks, a figure asks, or a count of 0 a day. One reading for the Card (purchaseOf) and the words (gatesOf), so what the owner
+ * reads and what KIFF holds are the same.
+ */
+export function payAsksEachTime(rule: AgreedRule): boolean {
+  return rule.over === "ask" || (rule.limits ?? []).some((l) => (l.over ?? rule.over) === "ask" ||
+    (fold(l.quantity) === "count" && fold(l.window) === "calendar_day" && l.limit === 0));
+}
+
 export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: readonly Way[]): { want: PayPurchase } | PayOff {
   if (!rule) return { kind: "missing", tool };
   if (!rule.ways?.length) return { kind: "ways", tool };
   // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
   // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
   if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
-  let asks = rule.over === "ask";
+  const asks = payAsksEachTime(rule);
   const want: Omit<PayPurchase, "mode"> = {};
   for (const l of rule.limits ?? []) {
     const q = fold(l.quantity), w = fold(l.window);
-    if ((l.over ?? rule.over) === "ask") asks = true;
     if (fold(l.per)) return { kind: "unheld", tool, limit: l };
     if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
     else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
-    else if (q === "count" && w === "calendar_day" && l.limit === 0) asks = true;
+    else if (q === "count" && w === "calendar_day" && l.limit === 0) continue;
     else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
     else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
     else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
@@ -1685,6 +1694,12 @@ export function gatesOf(rule: AgreedRule, kiffAsks = false): Gate[] {
   if (kiffsCountOnly.has(rule)) return [{ gate: "gate_goes_ahead" }];
   if (asksEachTime(rule)) return [{ gate: "gate_ask_each" }];
   const limits = rule.limits ?? [];
+  // A checkout pay whose rule asks holds every purchase for the owner (its purchase rule's mode: KIFF asks before each pay),
+  // within its figures too: it's said first, and only a figure past which a purchase is refused follows. Never "within these
+  // limits, it goes ahead" on a pay that asks (3.4's read-back, 20 Dec: the notice said both).
+  if (isCheckoutPay({ tool: rule.tool }) && payAsksEachTime(rule)) {
+    return [{ gate: "gate_ask_each" }, ...limits.filter((l) => (l.over ?? rule.over) === "refuse").map((limit): Gate => ({ gate: "gate_refused_past", limit }))];
+  }
   // A count of 0 that asks ("0 a day, asked") asks before every call, whatever else the rule holds: it's said first, and only a
   // figure past which it's refused follows ("Past €50 a day, it's refused"). Never "Past 0 a day, it waits for you".
   if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "ask")) {
