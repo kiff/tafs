@@ -2225,15 +2225,20 @@ export function withoutCode(d: Decision): Decision {
 }
 
 /** What the check route answers: the draft passes every check Approve makes before signing, or why not. */
-export type DraftCheck = { outcome: "ok"; version: string } | (Exclude<Decision, { outcome: "sign" }> & { code: string });
+export type DraftCheck =
+  | { outcome: "ok"; version: string; step?: SignStep; request?: ReturnType<typeof builtDraftRequest>; preview?: { card_title?: unknown; cards: unknown[] } }
+  | (Exclude<Decision, { outcome: "sign" }> & { code: string });
 
 /**
  * The checks Approve makes on a Card draft before it asks for a signature, with nothing signed, confirmed or kept: the
  * grant as planque gives it to this account (read with the phone's own proof), the draft as KIFF shows it to this
  * person's session, the same agentRefusal and cardsReady as `decideCoded`'s. For the e2e, which confirms the draft itself
  * and so never went through Approve (Eval 43681227913): the gate then measures the checks an owner's app goes through.
+ * With `can` naming a built step the tap would take for it (stepFor: `built_cards`, or `built_combined` on a combined step),
+ * the same built set the tap signs (builtSetFor), checked the same way, and answered with the tap's own step, request and
+ * KIFF's preview, so the caller confirms exactly what a phone would sign: still nothing signed, confirmed or kept here.
  */
-export async function checkDraft(ask: { grant: string; draft: string; shown_draft: string }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
+export async function checkDraft(ask: { grant: string; draft: string; shown_draft: string; can?: string[] }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
   const W = approvalWords(ctx.lang);
   // The grants the caller read already with the same proof (the chat's read), or read now.
   const grants = read ?? await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
@@ -2245,10 +2250,49 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
   if (resumed) return coded(resumed, "refused");
   const refused = await agentRefusal(ask, grant, vendor, ctx);
   if (refused) return coded(refused, "refused");
-  const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTafOf(grant, grants));
+  const sameTaf = sameTafOf(grant, grants);
+  // The built step the tap would take for this phone (decideCoded's two built branches), read through the same functions.
+  const step = stepFor(grant, ask);
+  const combined = (step === "tools_and_cards" || step === "key_and_cards") && ask.can?.includes(BUILT_COMBINED) === true;
+  if (step === "built_cards" || combined) {
+    const covered = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, combined, undefined, false);
+    if ("outcome" in covered) return coded(covered, "refused");
+    if (!("draft" in covered)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+    const built = await builtSetFor(ask, ask.draft, covered.draft, grant, vendor, ctx, sameTaf, combined);
+    if (built && "outcome" in built) return coded(built, "refused");
+    if (built) return { outcome: "ok", version: covered.draft.version, step: step as SignStep, request: built.request, preview: built.preview };
+    // Nothing built: Coach's draft, every check read, as before.
+  }
+  const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf);
   if ("outcome" in checked) return coded(checked, "refused");
   if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   return { outcome: "ok", version: checked.draft.version };
+}
+
+/**
+ * tafs cloud's built set for a phone that signs it (3.2 step 4: `built_cards`, or `built_combined` on a combined step), read
+ * once for the tap and the check route alike: the set builtAtApproval builds from the brief, every check over its own Cards
+ * (`combined` as the step reads them), and KIFF's own preview of exactly the bytes signed, what it previewed them over
+ * going into the signed body. A refusal or a read again as a Decision; undefined when nothing is built (no rules agreed, or
+ * no tool of this agent's in the brief), so the caller reads Coach's draft as before. Nothing is stored or signed here.
+ */
+async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[] }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
+  const W = titledWords(ctx.lang, [grant, ...sameTaf]);
+  const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
+  if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
+  if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
+  if (!built) return undefined;
+  // The built set meets every check, every shape check included, read over its own Cards: a set they refuse is never signed.
+  const checked = await cardsReady(ask, draftID, grant, vendor, ctx, sameTaf, combined, built.cards);
+  if ("outcome" in checked) return checked;
+  if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  // What the owner reads is KIFF's preview of exactly these bytes (the first Security condition), and what KIFF previewed them
+  // over goes into the signed body. No preview, nothing is signed: read again.
+  const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
+  const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
+  if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
+  const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
+  return { cards: [...built.cards], request: { ...asBuilt, body: signedBody }, preview };
 }
 
 /** An item read that failed: not "no items", which would pass a draft without them or refuse one for a wrong reason. */
@@ -2464,20 +2508,10 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
     let { draft } = checked;
     if (builtStep) {
-      const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
-      if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
-      if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
+      const built = await builtSetFor(ask, ask.draft, draft, grant, vendor, ctx, sameTaf, false);
+      if (built && "outcome" in built) return built;
       if (built) {
-        // The built set meets every check, every shape check included, read over its own Cards: a set they refuse is never signed.
-        const builtChecked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, false, built.cards);
-        if ("outcome" in builtChecked) return builtChecked;
-        // What the owner reads is KIFF's preview of exactly these bytes (the first Security condition), and what KIFF previewed them
-        // over goes into the signed body. No preview, nothing is signed: read again.
-        const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
-        const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
-        if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
-        const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
-        const request = { ...asBuilt, body: signedBody };
+        const { request, preview } = built;
         const id = ctx.newID();
         const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
         await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
@@ -2529,17 +2563,11 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     if ("outcome" in covered) return covered;
     if ("draft" in covered) {
       const draft = covered.draft;
-      const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
-      if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
-      if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
+      const built = await builtSetFor(ask, ask.draft, draft, grant, vendor, ctx, sameTaf, true);
+      if (built && "outcome" in built) return built;
       if (built) {
-        const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, true, built.cards);
-        if ("outcome" in checked) return checked;
-        if ("draft" in checked) {
-          const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
-          const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
-          if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
-          const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
+        {
+          const { request, preview } = built;
           const id = ctx.newID();
           const pending: Pending = { step: both, grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
           await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
@@ -2550,7 +2578,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
               id, step: both, scheme: "kiff.requests.v1", message: "",
               reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
               planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
-              request: { ...asBuilt, body: signedBody }, preview,
+              request, preview,
             },
           };
         }
