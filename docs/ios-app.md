@@ -565,7 +565,9 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   dimmed, never under its own title as if signed now, and not drawn at all without words. An app's first sign-in has
   no draft yet; its card still draws tafs cloud's words when it sends them (`SetupApproval.cardNextWords`), so the
   owner knows a second approval follows, as on Android. With `card: true`, or no
-  mark from an older tafs cloud, the card draws the Card as before. The mark comes on Setup's thread read with this
+  mark from an older tafs cloud, the card draws the Card as before, and tafs cloud's `words`, when it sends them (what
+  the taf hands its result to, say), are drawn above the Card and outside it (`SetupApproval.cardNowWords`): plain text,
+  cut at 160 characters, never one of KIFF's lines and never in what's signed. The mark comes on Setup's thread read with this
   phone's signed read of its connections (`Planque-Device-Signature`) and the steps it signs
   (`?can=tools_and_cards,key_and_cards,built_cards,signs`, `AppModel.stepsSignedHere`); without the proof, the cards come unmarked.
   `signs` says this phone draws the mark, on the read and on Approve: only then is a held sign-in's first tools asked
