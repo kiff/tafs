@@ -166,7 +166,7 @@ export function recordView({ w, m, tafs, lang, timeZone, now, on, device, fmt })
   const box = h("form", { class: "search", role: "search", onsubmit: (e) => { e.preventDefault(); on.submitted(); } },
     h("input", { id: "record-search", type: "search", value: m.search, placeholder: m.hint || w("record.search_hint"), "aria-label": m.hint || w("record.search_hint"), oninput: (e) => on.typed(e.target.value) }));
   return h("main", { class: "record" },
-    h("header", { class: "top" }, h("h1", {}, w("record.title"))),
+    h("header", { class: "top" }, h("h1", { class: "display s34" }, w("record.title"))),
     h("p", { class: "soft lead" }, w("record.lead")),
     box,
     // Export receipts for whoever sees every taf's Record, as on the iPad, under the search box.

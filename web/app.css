@@ -419,13 +419,17 @@ button.outline.no:disabled { opacity: .6; }
 .record .lead { margin: 0; }
 .record .top { margin-bottom: 0; }
 .record .search input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 14px; font-size: 15px; background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; }
-.record .chips { margin: 0; }
+.record .chips { margin: 0; gap: 6px; }
+/* Its chips, as the iPad's: 13, soft on the panel with a line; the chosen one inverts, ink with the background's colour. */
+.record .chip { font-size: 13px; font-weight: 400; padding: 5px 11px; color: var(--soft); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.record .chip[aria-pressed="true"] { color: var(--on-fill); background: var(--ink); border-color: var(--ink); }
 .record .tafdot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .record .tafdot.none { background: var(--soft); }
 .record-day, .record-group { display: grid; gap: 8px; }
 .record .day-title { margin: 6px 0 0; font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); letter-spacing: .02em; }
 .record .group-title { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--dim); }
-.record-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; }
+/* A Record entry, as the iPad's: a panel with its line, rounded 14. */
+.record-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .record-row .kind-dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--amber); }
 .record-row .kind-dot.ok { background: var(--ok); }
 .record-row .kind-dot.no { background: var(--no); }
