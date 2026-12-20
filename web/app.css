@@ -312,16 +312,16 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .taf-tabs [role="tab"][aria-selected="true"] { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
-  :root:not([data-theme="light"]) :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"]) { background: #636366; box-shadow: none; }
+  :root:not([data-theme="light"]) :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { background: #636366; box-shadow: none; }
 }
 :root[data-theme="dark"] :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
-:root[data-theme="dark"] :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"]) { background: #636366; box-shadow: none; }
+:root[data-theme="dark"] :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { background: #636366; box-shadow: none; }
 /* Account's Theme, as the iPad's segmented picker: Light, Dark, System. */
 .seg { display: flex; width: 100%; background: rgb(118 118 128 / .12); border-radius: 999px; padding: 2px; margin: 12px 0; }
 .seg button { flex: 1; background: transparent; color: var(--ink); font-weight: 400; font-size: 13px; padding: 7px; border-radius: 999px; }
 /* The chosen one, a tab or a radio (Starts when's "if still working", shown and not changeable here). */
 .seg button:disabled { opacity: 1; cursor: default; color: var(--ink); }
-.seg button:is([aria-selected="true"], [aria-checked="true"]) { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
+.seg button:is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
 .taf-tabs [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 .taf-chat-row { display: flex; gap: 20px; align-items: flex-start; }
 .taf-chat-row > .chat { flex: 1; min-width: 0; }
@@ -617,14 +617,19 @@ button.record-row:focus-visible, .record-step .step-open:focus-visible { outline
 main.calendar { max-width: 1200px; }
 .cal-wide { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
 @media (max-width: 900px) { .cal-wide { grid-template-columns: 1fr; } }
-.cal-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.cal-arrow { padding: 4px 12px; font-size: 18px; line-height: 1; }
+/* The Calendar as the iPad's: the month's card a panel (rounded 14, padded 14) with its name at 15 semibold and its chevrons
+   in amber; each day rounded 8, the chosen one on amber at 18% and bold, today ringed in amber (1.5); marks 5 wide. */
+.cal-month:not(.large) { background: var(--panel); border-radius: 14px; padding: 14px; }
+.cal-card-head { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+.cal-card-title { flex: 1; font-size: 15px; font-weight: 600; color: var(--ink); }
+.cal-arrow { display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; min-height: 0; background: none; border: 0; color: var(--amber-text); }
+.cal-arrow svg { width: 18px; height: 18px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.cal-weekday { font: 700 11px/1.6 system-ui; color: var(--soft); text-align: center; }
-.cal-cell { min-height: 38px; padding: 4px 2px; display: grid; justify-items: center; align-content: start; gap: 2px; background: transparent; color: var(--ink); border: 1px solid transparent; border-radius: 8px; font-weight: 500; font-size: 13px; }
+.cal-weekday { font: 700 11px/1.6 system-ui; color: var(--dim); text-align: center; }
+.cal-cell { min-height: 38px; padding: 4px 2px; display: grid; justify-items: center; align-content: start; gap: 2px; background: transparent; color: var(--ink); border: 1.5px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 400; }
 .cal-cell.out { color: var(--soft); opacity: .55; }
-.cal-cell.today { border-color: var(--amber-text); }
-.cal-cell.chosen { background: var(--amber); color: var(--ground); }
+.cal-cell.today { border-color: var(--amber); }
+.cal-cell.chosen { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--ink); font-weight: 700; }
 .cal-cell:focus-visible, .cal-chip:focus-visible, .cal-event:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
 .cal-marks { display: flex; gap: 2px; min-height: 5px; }
 .cal-mark { width: 5px; height: 5px; border-radius: 50%; }
@@ -632,34 +637,42 @@ main.calendar { max-width: 1200px; }
 .cal-count { font-size: 11px; color: var(--soft); }
 .cal-cell.chosen .cal-count { color: var(--ground); }
 .cal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-.cal-today { padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
-.cal-today.shown { opacity: .6; }
-.cal-title { font-size: 18px; margin: 0 8px 0 4px; flex: 1 1 auto; }
+/* Today as the iPad's pill: 15 medium, 40 high, padded 16, its outline the ink at 40%; while today is shown, soft and 20%. */
+.cal-today { padding: 0 16px; min-height: 40px; border-radius: 999px; white-space: nowrap; font-size: 15px; font-weight: 500; color: var(--ink); background: none; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.cal-today.shown { color: var(--soft); border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.cal-title { margin: 0 8px 0 4px; flex: 1 1 auto; font: 700 20px/1.2 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink); }
 .cal-date { display: inline-flex; align-items: center; gap: 8px; background: var(--raised); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
 .cal-date input { background: transparent; color: var(--ink); border: 0; font: inherit; }
-.cal-modes { max-width: 320px; }
+.cal-modes { max-width: 320px; margin: 0 0 14px; }
 .cal-line { margin: 0 0 10px; }
 .cal-times-grid { display: grid; gap: 2px; align-items: stretch; }
 .cal-times-grid.days-1 { grid-template-columns: 56px 1fr; }
 .cal-times-grid.days-7 { grid-template-columns: 56px repeat(7, minmax(0, 1fr)); }
 .cal-col-head { display: grid; justify-items: center; font-size: 12px; color: var(--soft); padding-bottom: 4px; }
 .cal-col-head.today strong { color: var(--amber-text); }
-.cal-hour { font: 12px/1 ui-monospace, monospace; color: var(--soft); padding-top: 4px; }
+.cal-hour { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); padding-top: 4px; }
 .cal-slot { min-height: 44px; border-top: 1px solid var(--line); display: grid; align-content: start; gap: 2px; padding: 2px; }
 .cal-chip { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px; border-radius: 6px; background: var(--raised); color: var(--ink); border: 0; font: 500 12px/1.4 system-ui; text-align: start; }
+/* An event, as the iPad's: its taf's colour at 16% behind it, rounded 6, its name at 12 semibold, its dot 7 wide. */
+.cal-chip { border-radius: 6px; font: 600 12px/1.4 system-ui; }
+.cal-chip.t0 { background: color-mix(in srgb, #C25100 16%, transparent); } .cal-chip.t1 { background: color-mix(in srgb, #E51255 16%, transparent); }
+.cal-chip.t2 { background: color-mix(in srgb, #7B4DFF 16%, transparent); } .cal-chip.t3 { background: color-mix(in srgb, #2A64F5 16%, transparent); }
+.cal-chip.t4 { background: color-mix(in srgb, #0B7DA4 16%, transparent); } .cal-chip.t5 { background: color-mix(in srgb, #128462 16%, transparent); }
 .cal-chip .cal-name { min-width: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
 .cal-chip .cal-times { flex: none; color: var(--soft); }
 .cal-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
-.cal-chip .cal-dot { width: 6px; height: 6px; }
+.cal-chip .cal-dot { width: 7px; height: 7px; }
 .cal-none { text-align: center; margin-top: 12px; }
 .cal-agenda { margin-top: 24px; display: grid; gap: 8px; }
 .cal-agenda h2 { font-size: 18px; margin: 0; }
-.cal-agenda h3 { font-size: 14px; font-weight: 600; margin: 8px 0 4px; }
-.cal-event { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; width: 100%; color: var(--ink); text-align: start; font-weight: 400; margin-bottom: 6px; }
+.cal-agenda h3 { font-size: 14px; font-weight: 600; margin: 8px 0 4px; color: var(--ink); }
+.cal-event { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: var(--panel); width: 100%; color: var(--ink); text-align: start; font-weight: 400; margin-bottom: 6px; }
 .cal-time { font: 13px/1 ui-monospace, monospace; width: 46px; flex: none; }
 .cal-agenda-text { display: grid; }
 .cal-agenda-text strong { font-size: 14px; }
-.cal-agenda-text .soft { font-size: 12px; }
+.cal-agenda-text .soft { font-size: 12px; color: var(--dim); }
+.cal-agenda .cal-time { flex: none; width: 46px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--soft); }
+.cal-agenda .cal-dot { width: 9px; height: 9px; }
 /* Plan & usage, as the Mac's: panels, the balance edged by its tone, its meter a thin capsule. */
 main.usage section.panel, main.usage .panel { margin-bottom: 10px; }
 .usage-balance.bad { border: 1px solid var(--no); }
