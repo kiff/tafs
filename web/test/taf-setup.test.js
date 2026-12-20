@@ -91,3 +91,9 @@ test("the ring's apps as the iPad's nodes: one per name in first-seen order, the
   assert.deepEqual(connected.connections.map((c) => c.name), ["Gmail"]);
   assert.equal(readTafSetup({ memory: { count: 0, title: "0 notes" }, connections: [], connections_error: "Connect this device" }).connectionsError, "Connect this device");
 });
+
+test("a workflow's steps keep their number and which one is running", () => {
+  const v = readTafSetup({ memory: { count: 0, title: "0 notes" }, workflow: { title: "Workflow", summary: "s", steps: [
+    { number: 1, label: "Read", words: "", running: false }, { number: 2, label: "Reply", words: "w", app: "Zendesk", running: true }] } });
+  assert.deepEqual(v.workflow.steps, [{ number: 1, label: "Read", words: "", running: false }, { number: 2, label: "Reply", words: "w", running: true, app: "Zendesk" }]);
+});

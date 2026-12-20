@@ -466,6 +466,13 @@ function connectedRing({ w, taf, view, on }) {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
       for (const [k, v] of Object.entries({ x1: cx, y1: cy, x2: x, y2: y, class: "ring-line" })) line.setAttribute(k, String(v));
       lines.append(line);
+      // A running app's arc, as the iPad's (a tenth of the ring, 3 wide, green, from its angle on).
+      if (a.running) {
+        const end = angle + 0.2 * Math.PI, arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        arc.setAttribute("d", `M ${cx + Math.cos(angle) * r} ${cy + Math.sin(angle) * r} A ${r} ${r} 0 0 1 ${cx + Math.cos(end) * r} ${cy + Math.sin(end) * r}`);
+        arc.setAttribute("class", "ring-running");
+        lines.append(arc);
+      }
       const node = ring.querySelector(`[data-app="${CSS.escape(a.id)}"]`);
       if (node) Object.assign(node.style, { left: `${x}px`, top: `${y}px` });
     });
@@ -483,7 +490,10 @@ function connectedRing({ w, taf, view, on }) {
   const wf = view.workflow;
   const workflow = h("details", { class: "workflow", id: "setup-workflow" },
     h("summary", {}, h("span", { class: "wf-title" }, wf.title || w("taf.workflow.title")), wf.summary ? h("span", { class: "soft wf-summary" }, wf.summary) : null),
-    h("ol", { class: "wf-steps" }, wf.steps.map((s) => h("li", {}, h("p", { class: "wf-label" }, s.label),
-      s.words ? h("p", { class: "soft wf-words" }, s.words) : null, s.app ? h("p", { class: "wf-app" }, s.app) : null))));
+    // Each step with its number, green on the step that's running, as the iPad's.
+    h("ol", { class: "wf-steps" }, wf.steps.map((s, i) => h("li", { class: s.running ? "running" : "" },
+      h("span", { class: "wf-num", "aria-hidden": "true" }, String(s.number ?? i + 1)),
+      h("div", {}, h("p", { class: "wf-label" }, s.label),
+        s.words ? h("p", { class: "soft wf-words" }, s.words) : null, s.app ? h("p", { class: "wf-app" }, s.app) : null)))));
   return h("div", { class: "panel ring-panel", id: "setup-ring" }, head, apps.length ? ring : null, workflow);
 }

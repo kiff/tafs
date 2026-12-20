@@ -230,7 +230,8 @@ export function readTafSetup(data) {
   const m = data?.memory;
   if (!m || typeof m.title !== "string" || !Number.isInteger(m.count)) return undefined;
   const steps = Array.isArray(data.workflow?.steps) ? data.workflow.steps.flatMap((s) => (typeof s?.label === "string"
-    ? [{ label: s.label, words: typeof s.words === "string" ? s.words : "", ...(typeof s.app === "string" && s.app ? { app: s.app } : {}) }] : [])) : [];
+    ? [{ number: Number.isInteger(s.number) ? s.number : undefined, label: s.label, words: typeof s.words === "string" ? s.words : "",
+      running: s.running === true, ...(typeof s.app === "string" && s.app ? { app: s.app } : {}) }] : [])) : [];
   return {
     memory: { count: m.count, title: m.title, ...(typeof m.latest === "string" && m.latest ? { latest: m.latest } : {}) },
     connections: ringNodes(Array.isArray(data.connections) ? data.connections : []),

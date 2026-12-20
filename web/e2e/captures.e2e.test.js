@@ -60,7 +60,8 @@ before(async () => {
     connections: [{ id: "grt_zendesk", name: "Zendesk", status: "connected", reconnect: false, action_count: 3, action_words: "3 actions", running: false },
       { id: "grt_slack", name: "Slack", status: "connected", reconnect: false, action_count: 1, action_words: "1 action", running: true }],
     workflow: { title: "Workflow", summary: "Reads new tickets, drafts replies, asks before promises", steps: [
-      { label: "Read new tickets", words: "", app: "Zendesk" }, { label: "Reply", words: "Promises wait for you", app: "Zendesk" }, { label: "Tell the team", words: "", app: "Slack" }] } }]));
+      { number: 1, label: "Read new tickets", words: "", app: "Zendesk", running: false }, { number: 2, label: "Reply", words: "Promises wait for you", app: "Zendesk", running: true },
+      { number: 3, label: "Tell the team", words: "", app: "Slack", running: false }] } }]));
   browser = await chromium.launch();
 });
 after(async () => {
