@@ -281,7 +281,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     if (await rulesRefuseAsk(refusedAsk.tool, grant, others, draft, ctx)) {
       return { outcome: "answered", answer: `failed: ${ASK_REFUSED_BY_RULES(refusedAsk.tool)}`, note: W.askRefusedRules(refusedAsk.tool), code: "ask_refused_rules" };
     }
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${isCheckoutPay({ tool: refusedAsk.tool }) ? ASK_REFUSED_PAY(refusedAsk.tool) : ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
@@ -981,6 +981,13 @@ export function classesOf(list: unknown[] | undefined): Map<string, string> {
 }
 
 /** What Coach hears when a Card would refuse KIFF's ask for a call (askRefusedOff). */
+/**
+ * What Coach hears when a pay's Card refuses KIFF's ask (3.4's read-back, 20 Dec: a pay whose purchase asks each time, on a
+ * Card set to refuse, so every purchase was refused). A pay has one Card, which buys for the taf alone: KIFF refuses a second
+ * one, so the ask is held on that Card itself, never by adding the pay to another.
+ */
+export const ASK_REFUSED_PAY = (tool: string) => `KIFF asks the owner before each purchase of "${tool}" (its purchase asks each time), and a pay's Card is the one Card that buys for the taf: it holds every purchase for the owner, on_exceed "owner", always, while its purchase rule keeps the figures (per purchase, per day), each refused past it. This Card is set to refuse, so every purchase would be refused. Set on_exceed "owner" on this same Card, under its own id; never a second Card on the pay.`;
+
 export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each call of "${tool}" (its draft says so: a class it hasn't reviewed, or money), and holds that ask on a Card covering the call that comes home (on_exceed "owner"); where every Card covering it is set to refuse, the ask is refused, so every call of "${tool}" would be. Add "${tool}" to a Card whose on_exceed is "owner", beside the Cards there: a Card set to refuse beside it keeps refusing what goes past its own figures. Each call then waits for the owner, with every other rule kept.`;
 
 /**

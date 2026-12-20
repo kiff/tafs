@@ -5,7 +5,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -1569,6 +1569,22 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // Held for the owner, on its own Card or with the reads, it's signed.
     draw([reads([{ action: "get_card", tool_class: "read" }]), { ...reads([boards], "owner"), id: "c2" }]);
     expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
+  // 3.4's read-back, 20 Dec: changing how a pay pays, Coach drafted the pay's Card set to refuse while its purchase asks each
+  // time, so KIFF's ask on every purchase was refused. ASK_REFUSED's advice (add the tool to a Card that holds it) can't be
+  // followed for a pay: KIFF allows one Card that buys. Coach hears the pay's own way: hold it on this same Card.
+  it("refuses a pay's Card set to refuse while its purchase asks, naming the one Card's on_exceed \"owner\", never a second Card", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_pay", name: "browse_pay", title: "Pay a checkout" }] })];
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const purchase = { mode: "ask_each_time", ways: ["card_on_page"], per_purchase: 3000, per_day: 3000, currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", on_exceed: "refuse",
+      grants: [{ action: "browse_pay", opens: [{ class: "money" }], gate: "asks", purchase }], aggregates: [guard] }] };
+    const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(r.answer).toContain(ASK_REFUSED_PAY("browse_pay"));
+    expect(r.answer).not.toContain(ASK_REFUSED("browse_pay"));
   });
 
   // A tool KIFF hasn't reviewed isn't named at the tools' approval (asksEachCallLine names money alone, until KIFF runs the
@@ -4905,6 +4921,16 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3,"ways":["shop_system","card_on_page"]}`);
       expect(off.s.checks).toEqual([]);
     }
+    // Security's term (20 Dec): on a pay's Card held for the owner, a figure agreed as refused stays the purchase rule's, never a
+    // Card total at "owner" (an ask the owner could say yes to): the day's €15 moved off the purchase onto the Card is refused.
+    const moved = await setUp("owner", payTools);
+    const cards = draft({ ...agreed, per_day: undefined }) as Array<{ aggregates: unknown[] }>;
+    cards[1]!.aggregates = [...cards[1]!.aggregates, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }];
+    moved.s.drafts.drf_1!.cards = cards;
+    moved.rules("rules-1", payRules, true, text);
+    const r = await moved.tap();
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(moved.s.checks).toEqual([]);
   });
 
   // What the owner reads on the ways question is tafs cloud's, never Coach's: each option's label is the words for its value,
