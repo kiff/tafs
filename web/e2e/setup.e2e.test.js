@@ -118,7 +118,7 @@ test("Starts when shows what starts it as the iPad's, read only, and Back return
 });
 
 test("a taf with no schedule that works from its chat says so", async () => {
-  fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Refunds.", works_from_chat: true }], removing: [] };
+  fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Refunds.", unscheduled: true }], removing: [] };
   fake.state.knobs = { "taf-aaaa0000000000000000": { wakes: [], setting: { wakes: [], busy: "skip", results: [] } } };
   const { ctx, p } = await onSetup();
   try {

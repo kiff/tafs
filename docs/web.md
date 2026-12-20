@@ -282,7 +282,7 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   then `taf.memory.explains`; Forget isn't on the web yet. **Starts when** (the iPad's `StartsWhenView`, its row a PanelLink
   with Android's clock and caret) opens in the tab with a Back to Setup, read from `GET /v1/tafs/{id}/knob`: its schedule
   (each `wakes` of kind `schedule` in tafs cloud's `words`, else "No schedule starts it." or, for a taf that works from its
-  chat, "When you tell it, in its chat."), its next run (`next_run_words` from `GET /v1/tafs`, with the taf's `time_zone`),
+  chat (`unscheduled` on `GET /v1/tafs`), "When you tell it, in its chat."), its next run (`next_run_words` from `GET /v1/tafs`, with the taf's `time_zone`),
   what it does when still working (`setting.busy`, the iPad's segmented choice, disabled), then its app events. Changing
   what starts it is the approving device's, so nothing here changes it. **Results go to** (Android's plane and caret) opens
   the same way, from the same knob: "At least one place stays on.", then tafs' own places (Reply to the sender, Alert our

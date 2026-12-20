@@ -55,7 +55,7 @@ test("a taf's line for Starts when: its next run in tafs cloud's words, its zone
   const list = JSON.parse(readFileSync(new URL("../../contracts/tafs.json", import.meta.url), "utf8")).answer;
   const t = list.tafs[0];
   assert.deepEqual(tafRowOf(list, t.id), { nextRunWords: t.next_run_words, timeZone: t.time_zone, liveResults: t.results, worksFromChat: false, paused: false });
-  assert.deepEqual(tafRowOf({ tafs: [{ id: "c", works_from_chat: true, status: "paused" }] }, "c"), { worksFromChat: true, paused: true });
+  assert.deepEqual(tafRowOf({ tafs: [{ id: "c", unscheduled: true, status: "paused" }] }, "c"), { worksFromChat: true, paused: true });
   assert.equal(tafRowOf(list, "taf-nobody"), undefined);
 });
 

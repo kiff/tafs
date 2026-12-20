@@ -244,14 +244,14 @@ export function readNotes(data) {
     && !Number.isNaN(Date.parse(n.updated_at)) ? [{ id: n.id, content: n.content, title: noteTitle(n.path), at: n.updated_at }] : []));
 }
 
-/** The taf's line in `GET /v1/tafs` for Starts when: its next run in tafs cloud's words, whether it works from its chat, paused. */
+/** The taf's line in `GET /v1/tafs` for Starts when: its next run in tafs cloud's words, whether it works from its chat (`unscheduled`, the iPad's `worksFromChat`), paused. */
 export function tafRowOf(data, id) {
   const t = Array.isArray(data?.tafs) ? data.tafs.find((x) => x?.id === id) : undefined;
   if (!t) return undefined;
   return { ...(typeof t.next_run_words === "string" && t.next_run_words ? { nextRunWords: t.next_run_words } : {}),
     ...(typeof t.time_zone === "string" && t.time_zone ? { timeZone: t.time_zone } : {}),
     ...(Array.isArray(t.results) ? { liveResults: t.results.flatMap((r) => (typeof r === "string" ? [r] : typeof r?.place === "string" ? [r.place] : [])) } : {}),
-    worksFromChat: t.works_from_chat === true, paused: t.paused === true || t.status === "paused" };
+    worksFromChat: t.unscheduled === true, paused: t.paused === true || t.status === "paused" };
 }
 
 /**
