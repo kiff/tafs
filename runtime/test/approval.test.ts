@@ -6,7 +6,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { checkNoApp, sameBuiltSet, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { checkNoApp, sameBuiltSet, holdsSigned, heldWhy, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -68,6 +68,8 @@ interface Services {
   previewDown?: number;
   /** The gate KIFF's preview serves on each grant, by action (card_gate.go), and a preview that leaves out the first Card. */
   previewGates?: Record<string, string>;
+  /** The openings digest KIFF's preview serves (cloud openingsDigest), "od_1" unless a test names what KIFF adds. */
+  previewDigest?: string;
   previewDrop?: boolean;
   grants: unknown[];
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
@@ -164,7 +166,7 @@ function net(s: Services) {
       const lang = (h instanceof Headers ? h.get("accept-language") : (h as Record<string, string> | undefined)?.["accept-language"]) ?? "";
       const said = lang.startsWith("fr") ? "KIFF (fr)" : "KIFF";
       return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).slice(s.previewDrop ? 1 : 0).map((c) => ({ ...(c as object), lines: [`${said}: ${c.id}`],
-        ...(Array.isArray((c as { grants?: unknown }).grants) && s.previewGates ? { grants: ((c as { grants: Array<{ action: string }> }).grants).map((g) => (s.previewGates![g.action] ? { ...g, gate: s.previewGates![g.action] } : g)) } : {}) })), category_lines: ["KIFF's line"], openings_digest: "od_1" }), { status: 200 });
+        ...(Array.isArray((c as { grants?: unknown }).grants) && s.previewGates ? { grants: ((c as { grants: Array<{ action: string }> }).grants).map((g) => (s.previewGates![g.action] ? { ...g, gate: s.previewGates![g.action] } : g)) } : {}) })), category_lines: ["KIFF's line"], openings_digest: s.previewDigest ?? "od_1" }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft && init?.method === "DELETE") {
@@ -1126,6 +1128,77 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const apps = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     expect(apps).toMatchObject({ outcome: "sign" });
     expect((await w.call("POST", `/v1/test/approval/${(apps.ask as { id: string }).id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
+  });
+
+  // Bench 06, 20 Dec: KIFF confirmed the built set and tafs cloud read it as not issued. KIFF adds two things at create, in
+  // the openings digest the phone signed: its guard on a Card with none, and an irreversible tool's openings in a grant
+  // that named none. Those, and only those, are read past; every signed entry stays equal and nothing else is added.
+  it("built_cards: KIFF's record holds the signed Cards with its own guard and openings added, and nothing else", () => {
+    const guard = { quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" };
+    const day = { quantity: "sum(amount)", limit: 20_000, window: "calendar_day" };
+    const lookups = { id: "refunds-x-money-lookups", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "read_charge_k3", opens: [{ class: "money" }] }], aggregates: [] };
+    const refused = { id: "refunds-x-refund-refused", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_k3", opens: [] }], aggregates: [day] };
+    const signed = [lookups, refused];
+    const served = (c: Record<string, unknown>, over: Record<string, unknown> = {}) => ({ ...c, lines: ["KIFF's line"], revision: 1, active: true, ...over });
+    // As KIFF serves it after create: its guard on the Card with none, the openings it filled in the empty grant, and fields of
+    // its own beside the signed ones (the bench's record showed "measure").
+    const asKIFF = [served(lookups, { aggregates: [guard] }),
+      served(refused, { aggregates: [{ ...day, measure: "effects" }], grants: [{ action: "refund_k3", opens: [{ class: "irreversible" }] }] })];
+    // The digest KIFF's preview showed for exactly those additions (cloud draft_openings.go openingsDigest), as the phone signed it.
+    const lines = ['["opening","refunds-x-refund-refused","refund_k3","irreversible","",""]', '["guard",0,"refunds-x-money-lookups","count",10000,"calendar_day","guard"]'];
+    const digest = `sha256:${createHash("sha256").update(lines.map((l) => `${l}\n`).join("")).digest("hex")}`;
+    expect(heldWhy(asKIFF, signed, digest)).toBeUndefined();
+    // 1. Only what the preview committed to: no digest, or another, and nothing KIFF added is read past.
+    expect(heldWhy(asKIFF, signed)).toMatchObject({ path: "openings_digest" });
+    expect(holdsSigned(asKIFF, signed, "sha256:00")).toBe(false);
+    // 2. Additive only: a signed entry removed, or a signed figure changed, is never held.
+    expect(heldWhy([asKIFF[0], served(refused, { aggregates: [], grants: asKIFF[1]!.grants })], signed, digest)).toMatchObject({ card: "refunds-x-refund-refused", path: "card.aggregates" });
+    expect(holdsSigned([asKIFF[0], served(refused, { aggregates: [{ ...day, limit: 20_001 }], grants: asKIFF[1]!.grants })], signed, digest)).toBe(false);
+    // 3. It only narrows: a ceiling higher than KIFF's own, or a new operation, is never KIFF's addition.
+    expect(holdsSigned([served(lookups, { aggregates: [{ ...guard, limit: 20_000 }] }), asKIFF[1]], signed, digest)).toBe(false);
+    expect(holdsSigned([served(lookups, { aggregates: [guard], grants: [...lookups.grants, { action: "send_k3" }] }), asKIFF[1]], signed, digest)).toBe(false);
+    // An opening beside a grant's signed ones is never filled by KIFF: refused.
+    expect(holdsSigned([served(lookups, { aggregates: [guard], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }, { class: "irreversible" }] }] }), asKIFF[1]], signed, digest)).toBe(false);
+    // 5. A guard tag on an aggregate that widens is no guard of KIFF's, nor two guards on one Card.
+    expect(holdsSigned([served(lookups, { aggregates: [{ quantity: "sum(amount)", limit: 999_999, window: "calendar_day", origin: "guard" }] }), asKIFF[1]], signed, digest)).toBe(false);
+    expect(holdsSigned([served(lookups, { aggregates: [guard, guard] }), asKIFF[1]], signed, digest)).toBe(false);
+    // A signed Card KIFF doesn't hold: never.
+    expect(heldWhy([asKIFF[0]], signed, digest)).toMatchObject({ card: "refunds-x-refund-refused", path: "card" });
+    // Nothing added: held as signed, with or without a digest (KIFF adds nothing, and the digest of nothing is no proof needed).
+    expect(holdsSigned([served(lookups), served(refused)], signed)).toBe(true);
+  });
+
+  // Bench 06, 20 Dec, end to end: KIFF confirms the built set with its guard added to each Card that had none, as its
+  // preview's openings digest said, and the report is approved on that record; under any other digest, never.
+  it("built_cards: approved on KIFF's record with its guard added, as the digest the phone signed said, and never otherwise", async () => {
+    const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+    const guard = { quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" };
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const cards = ruled(s.grants, [each, daily]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const tap = async () => {
+      const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+      return { w, r: (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body };
+    };
+    const first = await tap();
+    const signed = (first.r.ask as { request: { body: { cards: Array<{ id: string; aggregates?: unknown[] }> } } }).request.body.cards;
+    const bare = signed.flatMap((c, i) => (c.aggregates ?? []).some((a) => (a as { origin?: string }).origin === "guard") ? [] : [i]);
+    expect(bare.length).toBeGreaterThan(0);
+    const lines = bare.map((i) => JSON.stringify(["guard", i, signed[i]!.id, "count", 10000, "calendar_day", "guard"]));
+    s.previewDigest = `sha256:${createHash("sha256").update(lines.map((l) => `${l}\n`).join("")).digest("hex")}`;
+    const record = signed.map((c, i) => (bare.includes(i) ? { ...c, aggregates: [...(c.aggregates ?? []), guard] } : c));
+    s.drafts.drf_built = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: record, replaces: { draft: "drf_1", version: "v3" } };
+    const { w, r } = await tap();
+    expect((await w.call("POST", `${ASK}/${(r.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_built" }, SIGNED)).body).toMatchObject({ answer: "approved" });
+    // The same record under a digest that said nothing was added: KIFF's guard isn't read past, and nothing is approved.
+    s.previewDigest = undefined;
+    const again = await tap();
+    expect(((await again.w.call("POST", `${ASK}/${(again.r.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_built" }, SIGNED)).body as { answer: string }).answer).toMatch(/^failed: /);
   });
 
   it("built_cards: approved once KIFF says the draft made from the signed set is issued for this agent", async () => {

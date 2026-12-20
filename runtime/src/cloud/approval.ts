@@ -1406,6 +1406,8 @@ interface Pending {
   /** built_cards, or a combined step with the built set: the agent it drafts for, so the report is checked against it. */
   /** built_cards: the Cards as signed, so the report is approved only on a KIFF draft that holds every term of them. */
   signed_cards?: unknown[];
+  /** built_cards, or a combined step with the built set: KIFF's openings digest the phone signed, what KIFF may add. */
+  openings_digest?: string;
   agent?: string;
   grant: string;
   vendor: string;
@@ -2569,7 +2571,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
       if (built) {
         const { request, preview } = built;
         const id = ctx.newID();
-        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
+        const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards], ...(digestOf(request) ? { openings_digest: digestOf(request) } : {}) };
         await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
         await noteSending(grant, ctx);
         return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, preview, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
@@ -2625,7 +2627,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
         {
           const { request, preview } = built;
           const id = ctx.newID();
-          const pending: Pending = { step: both, grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards] };
+          const pending: Pending = { step: both, grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards], ...(digestOf(request) ? { openings_digest: digestOf(request) } : {}) };
           await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
           await noteSending(grant, ctx);
           return {
@@ -2972,9 +2974,12 @@ async function builtDraftHeld(report: Report, pending: Pending, ctx: ReportConte
   const named = report.draft && report.draft !== pending.draft ? report.draft : undefined;
   const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
   const replacesPending = draft?.replaces?.draft === pending.draft && draft?.replaces?.version === pending.version;
-  if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards) && replacesPending) {
+  const held = draft ? heldWhy(draft.cards, pending.signed_cards, pending.openings_digest) : undefined;
+  if (draft && issued(draft.status) && draft.agent === pending.agent && !held && replacesPending) {
     return "approved";
   }
+  // Which check refused, by ids and field paths alone, never a figure: the next run says it (bench 06, 20 Dec).
+  if (draft) console.log(JSON.stringify({ event: "built_report_refused", step: pending.step, status: draft.status, agent: draft.agent === pending.agent, replaces: replacesPending, ...(held ? { card: held.card, path: held.path } : {}) }));
   if (draft && issued(draft.status) && draft.agent === pending.agent) {
     // KIFF has the draft, issued, but not with the Cards signed: say what it is, never that there's none.
     return { answer: `failed: ${W.cardsNotIssued(W.draftIs(draft.status))}`, note: W.cardsNotIssued(W.draftIs(draft.status)) };
@@ -2987,24 +2992,87 @@ async function builtDraftHeld(report: Report, pending: Pending, ctx: ReportConte
 /**
  * Whether KIFF's record of a draft holds the Cards tafs cloud gave the phone to sign: each signed Card is there by its id,
  * with every field it was signed with, equal (KIFF may add fields of its own beside them, never change one). None signed,
- * or none read, holds nothing.
+ * or none read, holds nothing. Why not, when not (heldWhy).
  */
-export function holdsSigned(read: readonly unknown[] | undefined, signed: readonly unknown[] | undefined): boolean {
-  if (!read || !signed?.length) return false;
-  const within = (want: unknown, got: unknown): boolean => {
-    if (Array.isArray(want)) return Array.isArray(got) && got.length === want.length && want.every((w, i) => within(w, got[i]));
-    if (want && typeof want === "object") {
-      if (!got || typeof got !== "object" || Array.isArray(got)) return false;
-      return Object.entries(want as Record<string, unknown>).every(([k, w]) => within(w, (got as Record<string, unknown>)[k]));
+export function holdsSigned(read: readonly unknown[] | undefined, signed: readonly unknown[] | undefined, openingsDigest?: string): boolean {
+  return heldWhy(read, signed, openingsDigest) === undefined;
+}
+
+/**
+ * Where KIFF's record departs from the Cards signed, as a Card id and a field path (ids and names, never a figure), or
+ * undefined where it holds them.
+ *
+ * KIFF adds two things at create (cloud draft_openings.go), both in the openings digest the preview showed and the phone
+ * signed: its guard (KIFFGuard), an aggregate of its own on a Card that had none, and an irreversible tool's openings, in a
+ * grant that named none. Those are read past only when the digest recomputed from them is the one signed: the tag alone is
+ * never the proof. Every signed entry stays there, in its place and equal; nothing is removed, reordered or raised, and
+ * nothing else is added (bench 06, 20 Dec: a confirmed built draft read as not issued).
+ */
+export function heldWhy(read: readonly unknown[] | undefined, signed: readonly unknown[] | undefined, openingsDigest?: string): { card: string; path: string } | undefined {
+  if (!read || !signed?.length) return { card: "", path: read ? "signed" : "read" };
+  const lines: string[] = [];
+  const guarded: number[] = [];
+  let why: string | undefined;
+  const within = (want: unknown, got: unknown, path: string, adds?: { card: string; action?: string; index: number }): boolean => {
+    const key = path.slice(path.lastIndexOf(".") + 1);
+    if (Array.isArray(want)) {
+      if (!Array.isArray(got)) { why = path; return false; }
+      let theirs = got;
+      if (key === "aggregates" && adds && !want.some(isKiffsGuard)) {
+        const guards = got.filter(isKiffsGuard);
+        if (guards.length > 1) { why = path; return false; }
+        if (guards.length === 1) { theirs = got.filter((a) => !isKiffsGuard(a)); guarded.push(adds.index); }
+      }
+      if (key === "opens" && adds?.action !== undefined && want.length === 0 && got.length > 0) {
+        for (const o of got as Array<{ class?: unknown; argument?: unknown; value?: unknown }>) {
+          lines.push(goJSON(["opening", adds.card, adds.action, str(o?.class), str(o?.argument), str(o?.value)]));
+        }
+        theirs = [];
+      }
+      if (theirs.length !== want.length) { why = path; return false; }
+      return want.every((w, i) => within(w, theirs[i], `${path}.${i}`, key === "grants" && adds ? { ...adds, action: str((w as { action?: unknown })?.action) } : undefined));
     }
-    return want === got;
+    if (want && typeof want === "object") {
+      if (!got || typeof got !== "object" || Array.isArray(got)) { why = path; return false; }
+      return Object.entries(want as Record<string, unknown>).every(([k, w]) =>
+        within(w, (got as Record<string, unknown>)[k], `${path}.${k}`, k === "aggregates" || k === "grants" ? adds : k === "opens" ? adds : undefined));
+    }
+    if (want !== got) { why = path; return false; }
+    return true;
   };
   const byID = new Map(read.map((c) => [(c as { id?: unknown })?.id, c] as const));
-  return signed.every((c) => {
+  for (const [index, c] of signed.entries()) {
     const id = (c as { id?: unknown })?.id;
-    return typeof id === "string" && byID.has(id) && within(c, byID.get(id));
-  });
+    if (typeof id !== "string" || !byID.has(id)) return { card: typeof id === "string" ? id : "", path: "card" };
+    if (!within(c, byID.get(id), "card", { card: id, index })) return { card: id, path: why ?? "card" };
+  }
+  // What KIFF added is what the phone signed it would add, or nothing is read past.
+  for (const i of guarded) {
+    const g = KIFF_GUARD_DIGEST;
+    lines.push(goJSON(["guard", i, str((signed[i] as { id?: unknown })?.id), g.quantity, g.limit, g.window, g.origin]));
+  }
+  if (lines.length) {
+    const digest = `sha256:${createHash("sha256").update(lines.map((l) => `${l}\n`).join("")).digest("hex")}`;
+    if (digest !== openingsDigest) return { card: "", path: "openings_digest" };
+  }
+  return undefined;
 }
+
+/** The openings digest a built request's signed body carries (KIFF's preview's), or none. */
+function digestOf(request: { body?: unknown }): string | undefined {
+  const d = (request.body as { openings_digest?: unknown } | undefined)?.openings_digest;
+  return typeof d === "string" && d ? d : undefined;
+}
+
+/** KIFF's guard as its digest lines it (mandate.KIFFGuard): a count of 10,000 a calendar day, its own. */
+const KIFF_GUARD_DIGEST = { quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" } as const;
+
+/** A JSON line as Go's encoding/json writes it: <, >, & and the two line separators escaped, so a digest matches KIFF's. */
+function goJSON(v: unknown): string {
+  return JSON.stringify(v).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}
+
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
   const W = approvalWords(ctx.lang);
