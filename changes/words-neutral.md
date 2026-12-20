@@ -1,0 +1,1 @@
+- **tafs cloud:** three refusal notes in Polish and Romanian, and one in French, now read the same whoever reads them, with no word assuming the reader's gender. See [docs/languages.md](docs/languages.md).

@@ -169,6 +169,7 @@ export const hr: Words = {
   approval_ask_refused_rules: (tool: string) => `Pravila s kojima ste se složili odbijaju svaki poziv alata „${tool}“, za koji KIFF najprije pita vas. Ništa nije odobreno, a vaša pravila se nisu promijenila. Coach vas pita trebaju li pozivi ispod vaših ograničenja čekati vas.`,
   approval_items_not_ready: "Ovaj Card bi tafu dopustio da čuva stavke, ali alati za stavke vašeg računa još nisu spremni. Ništa nije odobreno.",
   approval_item_cards: "Cardovi za stavke u ovom nacrtu nisu onakvi kakve ih daje tafs cloud. Ništa nije odobreno. Coach ga ponovno sastavlja.",
+  approval_card_id: "Jedan Card u ovom nacrtu nije označen kao Card ovog tafa, pa bi se mogao sukobiti s Cardom drugog tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_stray: (tool: string) => `Ovaj Card bi tafu dopustio i alat „${tool}“, koji ne daje nijedna njegova veza. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_money_lookups: (tool: string) => `U ovom nacrtu „${tool}“ nije na vlastitom Cardu za provjeru plaćanja unutar zadatka. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_browse_act_opens: (tool: string) => `Ovaj Card ne bi rekao da vas „${tool}“ pita na telefonu prije svakog popunjavanja ili klika, kao što to čini KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,

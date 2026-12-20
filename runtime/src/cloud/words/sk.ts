@@ -169,6 +169,7 @@ export const sk: Words = {
   approval_ask_refused_rules: (tool: string) => `Pravidlá, s ktorými ste súhlasili, odmietajú každé volanie nástroja „${tool}“, na ktoré sa KIFF najprv pýta vás. Nič nebolo schválené a vaše pravidlá sa nezmenili. Coach sa vás opýta, či majú volania pod vašimi limitmi čakať na vás.`,
   approval_items_not_ready: "Táto Card by tafu dovolila ukladať položky, ale nástroje pre položky vo vašom účte ešte nie sú pripravené. Nič nebolo schválené.",
   approval_item_cards: "Card pre položky v tomto návrhu nie sú také, aké ich dáva tafs cloud. Nič nebolo schválené. Coach návrh pripraví znova.",
+  approval_card_id: "Jedna Card v tomto návrhu nie je označená ako Card tohto tafu, takže by sa mohla zraziť s Card iného tafu. Nič nebolo schválené. Coach návrh pripraví znova.",
   approval_stray: (tool: string) => `Táto Card by tafu povolila aj nástroj „${tool}“, ktorý nedáva žiadne jeho pripojenie. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_money_lookups: (tool: string) => `V tomto návrhu nie je „${tool}“ na vlastnej Card na vyhľadávanie platieb v rámci úlohy. Nič nebolo schválené. Coach ho pripraví znova.`,
   approval_browse_act_opens: (tool: string) => `Táto Card by nehovorila, že sa „${tool}“ pred každým vyplnením alebo kliknutím pýta na vašom telefóne, ako to robí KIFF. Nič nebolo schválené. Coach ju pripraví znova.`,

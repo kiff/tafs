@@ -175,6 +175,7 @@ export const fr: Words = {
   approval_ask_refused_rules: (tool: string) => `Les règles que vous avez acceptées refusent chaque appel de « ${tool} », pour lequel KIFF vous demande d'abord. Rien n'a été approuvé et vos règles restent inchangées. Coach vous demande si les appels sous vos limites doivent vous attendre.`,
   approval_items_not_ready: "Cette Card permettrait au taf de garder des éléments, mais les outils d'éléments de votre compte ne sont pas encore prêts. Rien n'a été approuvé.",
   approval_item_cards: "Les Cards d'éléments de ce brouillon ne sont pas telles que tafs cloud les donne. Rien n'a été approuvé. Coach le rédige à nouveau.",
+  approval_card_id: "Une Card de ce brouillon n'est pas marquée comme propre à ce taf : elle pourrait entrer en conflit avec la Card d'un autre taf. Rien n'a été approuvé. Coach le rédige à nouveau.",
   approval_stray: (tool: string) => `Cette Card permettrait aussi au taf d'utiliser « ${tool} », qu'aucune de ses connexions ne lui donne. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_money_lookups: (tool: string) => `Dans ce brouillon, « ${tool} » n'est pas sur une Card à part pour consulter les paiements dans le cadre de la tâche. Rien n'a été approuvé. Coach le rédige à nouveau.`,
   approval_browse_act_opens: (tool: string) => `Cette Card ne dirait pas que « ${tool} » vous demande sur votre téléphone avant chaque saisie ou clic, comme le fait KIFF. Rien n'a été approuvé. Coach la rédige à nouveau.`,

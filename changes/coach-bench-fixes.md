@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach no longer drafts a Card under an id an earlier taf's Card already took, so a taf set up again after it was archived gets its Cards without a refusal at confirm; and Coach pins an app's fixed settings where that app's tools take them. See [docs/coach.md](docs/coach.md).

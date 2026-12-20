@@ -169,6 +169,7 @@ export const lv: Words = {
   approval_ask_refused_rules: (tool: string) => `Noteikumi, par kuriem vienojies, noraida katru rīka „${tool}” izsaukumu, par kuru KIFF vispirms jautā tev. Nekas netika apstiprināts, un tavi noteikumi nav mainīti. Coach jautā tev, vai izsaukumiem zem taviem limitiem jāgaida tevi.`,
   approval_items_not_ready: "Šī Card ļautu taf glabāt vienumus, bet tava konta vienumu rīki vēl nav gatavi. Nekas netika apstiprināts.",
   approval_item_cards: "Šī melnraksta vienumu Card nav tādas, kādas tās dod tafs cloud. Nekas netika apstiprināts. Coach sagatavo to no jauna.",
+  approval_card_id: "Viena šī melnraksta Card nav atzīmēta kā šī taf Card, tāpēc tā var sadurties ar cita taf Card. Nekas netika apstiprināts. Coach sagatavo to no jauna.",
   approval_stray: (tool: string) => `Šī Card ļautu taf izmantot arī rīku „${tool}”, ko nedod neviens tā savienojums. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_money_lookups: (tool: string) => `Šajā melnrakstā „${tool}” nav atsevišķā Card maksājumu meklēšanai uzdevuma ietvaros. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_browse_act_opens: (tool: string) => `Šī Card neteiktu, ka „${tool}” pirms katras aizpildīšanas vai klikšķa jautā jūsu tālrunī, kā to dara KIFF. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,

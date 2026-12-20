@@ -169,6 +169,7 @@ export const tr: Words = {
   approval_ask_refused_rules: (tool: string) => `Kabul ettiğiniz kurallar, KIFF'in önce size sorduğu "${tool}" aracının her çağrısını reddeder. Hiçbir şey onaylanmadı ve kurallarınız değişmedi. Coach, limitlerinizin altındaki çağrıların sizi beklemesini isteyip istemediğinizi sorar.`,
   approval_items_not_ready: "Bu Card taf'ın öğe saklamasına izin verirdi, ancak hesabınızın öğe araçları henüz hazır değil. Hiçbir şey onaylanmadı.",
   approval_item_cards: "Bu taslaktaki öğe Card'ları tafs cloud'un verdiği gibi değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
+  approval_card_id: "Bu taslaktaki bir Card bu taf'a ait olarak işaretlenmemiş, bu yüzden başka bir taf'ın Card'ıyla çakışabilir. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
   approval_stray: (tool: string) => `Bu Card, taf'ın hiçbir bağlantısının vermediği "${tool}" aracını da kullanmasına izin verirdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_money_lookups: (tool: string) => `Bu taslakta "${tool}", iş kapsamında ödeme sorgulamak için ayrı bir Card'da değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_browse_act_opens: (tool: string) => `Bu Card, KIFF'in yaptığı gibi "${tool}" aracının her doldurma veya tıklamadan önce telefonunuzda size sorduğunu söylemezdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,

@@ -169,6 +169,7 @@ export const hu: Words = {
   approval_ask_refused_rules: (tool: string) => `Az elfogadott szabályok elutasítják a(z) „${tool}” eszköz minden hívását, amelyről a KIFF először téged kérdez. Semmi sem lett jóváhagyva, és a szabályaid nem változtak. A Coach megkérdezi, hogy a limitjeid alatti hívások várjanak-e rád.`,
   approval_items_not_ready: "Ez a Card megengedné a tafnak, hogy elemeket tároljon, de a fiókod elemeszközei még nem állnak készen. Semmi sem lett jóváhagyva.",
   approval_item_cards: "A tervezet elem-Cardjai nem olyanok, amilyennek a tafs cloud adja őket. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
+  approval_card_id: "A tervezet egyik Cardja nincs ennek a tafnak a sajátjaként jelölve, így ütközhet egy másik taf Cardjával. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_stray: (tool: string) => `Ez a Card a(z) „${tool}” eszközt is engedné a tafnak, amelyet egyik kapcsolata sem ad. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_money_lookups: (tool: string) => `Ebben a tervezetben a(z) „${tool}” nincs saját Cardon a feladaton belüli fizetéslekérdezésekhez. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_browse_act_opens: (tool: string) => `Ez a Card nem mondaná ki, hogy a(z) „${tool}” minden kitöltés vagy kattintás előtt megkérdez a telefonodon, ahogy a KIFF teszi. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,

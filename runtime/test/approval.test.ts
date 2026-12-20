@@ -4452,6 +4452,40 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "list_charges", over: "refuse" }];
   /** The refund's grant opening money, for a row whose rule sums its amount. */
   const OPEN_REFUND = [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }];
+
+  // Cut 1's bench, task 11: an earlier taf's Card, revoked when its agent was archived, kept its id in KIFF for good, and the
+  // taf set up again asked for the same id: KIFF refused it at confirm. Refused here first, with the id that carries the agent.
+  // An id this agent holds alone and in force is its revision, and stays as it is (KIFF keeps both Cards otherwise).
+  it("refuses a Card id KIFF holds for another agent or a revoked Card, naming the agent's own, and keeps this agent's revision", async () => {
+    const tap = async (mandates: unknown[] | number) => {
+      const t = await setUp("refuse");
+      t.s.mandates = mandates;
+      t.rules("rules-1", RULES);
+      return t;
+    };
+    const fresh = await tap([]);
+    expect(await fresh.tap(), "an id KIFF never held").toMatchObject({ outcome: "sign" });
+    const mine = await tap([{ id: "c1", subject: "refunds-x", active: true, grants: [{ action: "refund_charge_k3" }] }]);
+    expect(await mine.tap(), "this agent's own, in force: a revision").toMatchObject({ outcome: "sign" });
+    for (const [name, held] of [
+      ["an archived taf's, revoked (task 11)", { id: "c1", subject: "refunds-old", active: false }],
+      ["this agent's, revoked", { id: "c1", subject: "refunds-x", active: false }],
+      ["another agent's, in force", { id: "c1", subject: "ops-bot", active: true }],
+      ["shared with another agent", { id: "c1", subject: "refunds-x", subjects: ["ops-bot"], active: true }],
+    ] as const) {
+      const t = await tap([held]);
+      const r = await t.tap();
+      expect(r, name).toMatchObject({ outcome: "answered", note: WORDS.cardId });
+      expect(String(r.answer), name).toContain(`Draft it again with "c1" as "refunds-x-c1", and change nothing else.`);
+      expect(t.s.checks, name).toEqual([]);
+    }
+    // KIFF's list unread: nothing is signed on a guess.
+    expect(await (await tap(503)).tap()).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    // Coach hears the code before the owner sees a card: the check route answers it, as a redraft.
+    const t = await tap([{ id: "c1", subject: "refunds-old", active: false }]);
+    const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    expect(checked).toMatchObject({ outcome: "answered", code: "card_id_taken", redraft: true });
+  });
   async function setUp(refund: string, theTools: unknown[] = tools, items = false) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: theTools })];
