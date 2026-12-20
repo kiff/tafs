@@ -60,6 +60,8 @@ async function signedIn(colorScheme) {
   const ctx = await browser.newContext({ locale: "en-US", colorScheme, viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage();
   await p.goto(`${fake.url}/web/?fake`);
+  // The welcome, before signing in: the iPad's first screen (`ipad-1-welcome`).
+  if (out) { await p.waitForSelector("#continue"); await p.screenshot({ path: join(out, `web-welcome-${colorScheme}.png`) }); }
   await p.check("#consent");
   await p.click("#continue");
   await p.click("#approve");

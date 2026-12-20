@@ -8,3 +8,4 @@
 - **tafs on the web: the sidebar floats beside the screen, as on the iPad,** with the same rows, sizes and Coach button.
 - **tafs on the web: Account is laid out as on the iPad,** in white rounded groups with the iPad's sizes.
 - **tafs on the web: Account has the iPad's Theme switch,** Light, Dark or System, kept in your browser.
+- **tafs on the web opens on the iPad's welcome:** its picture, what a taf does, and the three things a Card means, then the terms and Continue.

@@ -36,6 +36,27 @@ button.quiet { background: transparent; color: var(--soft); border: 1px solid va
 .small { font-size: 13px; }
 .no { color: var(--no); }
 .sign-in { display: grid; gap: 24px; max-width: 520px; }
+/* The welcome, as the iPad's: Board 1, "tafs" at 48 rounded, the lead at 16, three points each with its dot (9), the terms
+   and Continue at the foot, full width; Continue on the brand's sweep once the terms are agreed, grey until then. */
+.sign-in.welcome { max-width: none; min-height: 100vh; gap: 14px; grid-template-rows: auto auto auto auto 1fr; padding: 40px 24px 28px; }
+.welcome .first-run-art { max-width: 200px; margin: 0 auto 10px; }
+.welcome-title { font-size: 48px; margin: 0; }
+.welcome-lead { margin: 0; font-size: 16px; }
+.welcome .points { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+.welcome .point { display: flex; align-items: baseline; gap: 10px; }
+.welcome .point .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; align-self: center; }
+.welcome .point.ok .dot { background: var(--ok); }
+.welcome .point.amber .dot { background: var(--amber); }
+.welcome .point.no .dot { background: var(--no); }
+.welcome .point strong { color: var(--ink); }
+.welcome-foot { align-self: end; display: grid; gap: 10px; }
+.welcome-foot p { margin: 0; }
+.welcome .consent { display: grid; gap: 8px; }
+.welcome .consent .tick { font-size: 14px; color: var(--ink); }
+.welcome .consent .soft.small { font-size: 13px; }
+.welcome .consent a { color: var(--amber-text); text-decoration: none; }
+.welcome #continue { width: 100%; min-height: 52px; border-radius: 999px; font-size: 17px; }
+.welcome #continue:disabled { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--soft); }
 .consent .tick { display: flex; gap: 10px; align-items: flex-start; }
 .half { display: grid; gap: 14px; justify-items: center; text-align: center; background: var(--raised); border-radius: 16px; padding: 28px; }
 .qr { width: 232px; height: 232px; border-radius: 8px; }

@@ -77,3 +77,22 @@ export function nothingWaitingArt() {
   svg.append(el("circle", { class: "art-pink", cx: 365, cy: 265, r: 5, "fill-opacity": 0.35 }));
   return svg;
 }
+
+/** Board 1, first run (`Illustration.firstRun`): a card opening, sparkles round it. 380 × 335, shown at most 200 wide. */
+export function firstRunArt() {
+  const n = ++drawn;
+  const svg = el("svg", { class: "art first-run-art", viewBox: "0 0 380 335", "aria-hidden": "true", focusable: "false" });
+  const defs = el("defs", {});
+  defs.append(brand(`art-mark-${n}`, 114, 64, 166, 116));
+  svg.append(defs);
+  svg.append(el("circle", { class: "art-amber", cx: 190, cy: 160, r: 150, "fill-opacity": 0.16 }));
+  svg.append(el("rect", { class: "art-sheet", x: 90, y: 40, width: 200, height: 250, rx: 22 }));
+  svg.append(el("rect", { x: 114, y: 64, width: 52, height: 52, rx: 12, fill: `url(#art-mark-${n})` }));
+  svg.append(bar(114, 138, 120, 0.85), bar(114, 160, 90, 0.18), bar(114, 182, 140, 0.18));
+  svg.append(el("rect", { class: "art-amber", x: 114, y: 232, width: 152, height: 40, rx: 20 }));
+  svg.append(el("circle", { class: "art-amber-text", cx: 19, cy: 29, r: 9, "fill-opacity": 0.6 }));
+  svg.append(el("rect", { class: "art-coach", x: 350, y: 60, width: 16, height: 16, rx: 4, "fill-opacity": 0.55, transform: "rotate(20 358 68)" }));
+  svg.append(el("rect", { class: "art-pink", x: 30, y: 310, width: 14, height: 14, rx: 4, "fill-opacity": 0.5, transform: "rotate(-15 37 317)" }));
+  svg.append(el("circle", { class: "art-amber-text", cx: 340, cy: 330, r: 10, "fill-opacity": 0.35 }));
+  return svg;
+}

@@ -30,7 +30,8 @@ on every app. Eyebrows are the iPad's (12, monospaced, tracked, dim; the plain f
 scripts with headstrokes; Georgian as written), whole sentences are never monospaced, and the brand's sweep runs at 135°.
 The sidebar floats as the iPad's does on iPadOS 26: inset from the window's edges, rounded, lifted by a soft shadow; each row
 about 52 high, the chosen one a capsule (the brand row too, for the Overview), Needs you's count at its end (amber once
-chosen), and Coach a capsule in ink with its sparkle. The brand is the iPad's own (`ui/brand.js`). The sidebar's header is the tafs mascot (`ios/Shared/Mascot.xcassets`) with the
+chosen), and Coach a capsule in ink with its sparkle. The first screen is the iPad's welcome (`OnboardingView`): Board 1, "tafs", its lead and the three points of a
+Card, then the terms and Continue, which signs in with KIFF (the iPad's phone sign-in and sample data aren't on the web). The brand is the iPad's own (`ui/brand.js`). The sidebar's header is the tafs mascot (`ios/Shared/Mascot.xcassets`) with the
 app's name. A taf's sidebar row is the mascot's still for its state (working, needs you, else idle: `TafRowMascot`), and
 everywhere else a taf is its initial on its colour (`TafAvatar`). The tab's icon is the app icon. The images are the
 iPad's, made small (`web/assets`), and the package ships each one. The iPad's sidebar icons are SF Symbols, which only
