@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach gives a taf a list of your items only where its job must find them, and a Card no longer asks you about every call where your rules let it run on its own. See [docs/coach.md](docs/coach.md).

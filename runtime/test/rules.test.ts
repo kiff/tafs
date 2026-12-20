@@ -364,9 +364,17 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     for (const window of ["rolling_24h", "rolling_7d", "lifetime", "ROLLING_1H"]) {
       expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), { quantity: "sum(amount)", window, limit: 1 }])], rule())).toHaveLength(1);
     }
-    // As agreed, and a count of 0 (each call asks): none named. A total for each item the rule doesn't give is named.
+    // As agreed: none named. A total for each item the rule doesn't give is named.
     expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000)])], rule())).toEqual([]);
-    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), { quantity: "count", window: "calendar_day", limit: 0 }])], rule())).toEqual([]);
+    // A count of 0 asks (or, refused, stops) every call: the owner's only where their rule asks each time. Beside a rule that
+    // runs within its figures it's a term they never agreed (bench 05, 20 Dec: "up to €5 on your own; ask me above that" got
+    // a count of 0 a day beside its €5 on the held Card, and every refund waited).
+    const zero = { quantity: "count", window: "calendar_day", limit: 0 };
+    expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), zero])], rule())).toEqual([{ tool: "refund charge", quantity: "count", window: "calendar_day", per: "", limit: 0 }]);
+    expect(rulesUnnamedFigures([stripe], [refund(500, [zero], "owner"), refund(undefined, [day(5000)])], split)).toEqual([{ tool: "refund charge", quantity: "count", window: "calendar_day", per: "", limit: 0 }]);
+    // Where the rule asks each time (its own count of 0, asked), the Card's count of 0 is that rule's.
+    const asked = [{ tool: "refund_charge", over: "refuse" as const, limits: [{ ...zero, over: "ask" as const }, DAY] }];
+    expect(rulesUnnamedFigures([stripe], [refund(undefined, [zero], "owner"), refund(undefined, [day(5000)])], asked)).toEqual([]);
     expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), day(9, { per: "customer" })])], rule())).toHaveLength(1);
     // KIFF's own count (10,000 a day) as a held Card's only total is never the owner's: not named. On a refused Card,
     // beside another total, or at another figure, it is (Eval 43975057022, Setup run 3).
