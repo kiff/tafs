@@ -167,7 +167,7 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
   it("never on a route it doesn't call, nor under one it does, and it isn't the extension", () => {
     // Nor a route the web doesn't call (the change that first calls it adds it), nor a route under one of its own: Home's
     // discard and a taf's archive are the apps' (each pattern is anchored at both ends).
-    for (const path of ["/v1/tafs", "/v1/tafs/taf-1", "/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/versions/3/live",
+    for (const path of ["/v1/tafs/taf-1", "/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/versions/3/live",
       "/v1/tafs/taf-1/trial/install", "/v1/tafs/taf-1/chats/s-1/archive", "/v1/connect/grants/g/check", "/v1/me/ai-consent/x", "/v1/home/coach-waiting",
       "/v1/home/setting-up/t-1/discard", "/v1/home/", "/x/v1/home", "/v1/setup/claim", "/v1/tafs/taf-1/steer/x", "/v1/files", "/v1/logos/abc",
       "/v1/me/data-export/x", "/v1/record/r-1/report/x", "/v1/halt/x"]) {
@@ -175,6 +175,11 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
         expect(extensionPreflight(pre(path, m)), `${m} ${path}`).toBeUndefined();
         expect(withExtensionCORS(call(path, m), answer()).headers["access-control-allow-origin"], `${m} ${path}`).toBeUndefined();
       }
+    }
+    // The account's tafs, which the web only reads (a taf's whole job, its next run): never made, changed or removed from it.
+    for (const m of ["POST", "PUT", "DELETE"]) {
+      expect(extensionPreflight(pre("/v1/tafs", m)), `${m} /v1/tafs`).toBeUndefined();
+      expect(withExtensionCORS(call("/v1/tafs", m), answer()).headers["access-control-allow-origin"], `${m} /v1/tafs`).toBeUndefined();
     }
     // The language rule for a request from the extension (its browser's language says nothing) isn't the web's.
     expect(extensionOrigin(ev("GET", "/v1/setup", WEB))).toBeUndefined();

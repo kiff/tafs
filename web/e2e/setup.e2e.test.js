@@ -4,7 +4,12 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
 import { serve } from "../fake/server.mjs";
+
+// Home's Rae as tafs cloud's contract has her, under attention (`work.attention`, its line); and the same taf without it.
+const RAE = JSON.parse(readFileSync(new URL("../../contracts/home.json", import.meta.url), "utf8")).answer.tafs[0];
+const calmRae = () => ({ ...RAE, work: { ...RAE.work, attention: false } });
 
 let browser, fake;
 before(async () => {
@@ -96,6 +101,7 @@ test("See all shows every note as the iPad's, read with all=true, each with its 
 
 test("Starts when shows what starts it as the iPad's, read only, and Back returns to Setup", async () => {
   fake.state.sent = [];
+  fake.state.homeNeeds = { tafs: [calmRae()] };
   fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Refunds.", next_run_words: "Next run Mon 09:00", time_zone: "Europe/Paris" }], removing: [] };
   const { ctx, p, problems } = await onSetup();
   try {
@@ -111,6 +117,22 @@ test("Starts when shows what starts it as the iPad's, read only, and Back return
     await p.click("#setup-back");
     await p.waitForSelector("#setup-job");
     assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+    fake.state.tafsList = undefined;
+    fake.state.homeNeeds = undefined;
+  }
+});
+
+test("a taf under attention draws no next run on Starts when, as the iPad's showsNextRun", async () => {
+  fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Refunds.", next_run_words: "Next run Mon 09:00", time_zone: "Europe/Paris" }], removing: [] };
+  const { ctx, p } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-job");
+    await p.click("#setup-starts");
+    await p.waitForSelector("#starts-schedule");
+    assert.equal(await p.locator("#starts-schedule .next-run").count(), 0);
+    assert.match(await p.textContent("#starts-schedule"), /Every weekday at 09:00/);
   } finally {
     await ctx.close();
     fake.state.tafsList = undefined;
