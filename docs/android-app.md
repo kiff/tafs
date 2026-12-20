@@ -758,7 +758,7 @@ book's page 3, as the iPhone's and the computers' cards):
     is set up (`Biometry.of`, `USE_FINGERPRINT`); face unlock only when it answered "none" and the phone has a face sensor;
     otherwise, when it gives no answer or the strong method is neither, no method (`approveOnceWords`, from
     `Biometry.approvingMethod`). Every other sentence that names the method ("Resume with …") then says "your face or
-    fingerprint" (`approval.biometry.face_or_fingerprint`), true either way since an approval takes one of them. It's never named from the sensor alone, never the screen lock,
+    fingerprint" (`approval.biometry.face_or_fingerprint`), true when the service gives no answer. A phone whose strong method is known to be neither, such as an iris, also reads it, until a neutral line names that case. It's never named from the sensor alone, never the screen lock,
     which never approves, and never an assumed fingerprint: with no method known, the button says plain "Approve once".
     Install and Extra room do the same (`installWords`, `extraRoomWords`). `ApprovalGate` is unchanged; with no strong
     biometric enrolled it draws what to do in the button's place.

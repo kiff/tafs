@@ -133,9 +133,9 @@ class BiometricAuthenticator(private val context: Context) : Authenticator {
  * approval takes a strong biometric only, and only a method this phone is known to have is named:
  * - your fingerprint when the fingerprint service says one is set up ([fingerprintEnrolled] true);
  * - face unlock only when it answered "none" and the phone has a face sensor;
- * - "your face or fingerprint" when it gave no answer, or a strong method is set up that's neither: true either way, since
- *   an approval takes one of them, and never an assumed fingerprint. An approve button then names no method
- *   (`approvingMethod`).
+ * - "your face or fingerprint" when it gave no answer, or a strong method is set up that's neither: true when the service
+ *   gives no answer, and never an assumed fingerprint. A phone whose strong method is known to be neither (an iris) reads it
+ *   too, until a neutral line names that case. An approve button then names no method (`approvingMethod`).
  * With no strong biometric enrolled it's the screen lock, which signs what takes authority away; approving says to add one.
  */
 object Biometry {
