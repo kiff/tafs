@@ -9,7 +9,7 @@ globalThis.document ??= { documentElement: { lang: "en" } };
 const { ICONS, ASSET_FILES, face, initial } = await import("../src/ui/brand.js");
 
 const DRAWABLES = { bell: "ic_bell", list: "ic_list", calendar: "ic_calendar", chart: "ic_chart", connect: "ic_connect", hand: "ic_hand", person: "ic_person", sparkle: "ic_sparkle",
-  clock: "ic_item_clock", chevron: "ic_chevron_right", back: "ic_chevron_left", plane: "ic_item_plane" };
+  clock: "ic_item_clock", chevron: "ic_chevron_right", back: "ic_chevron_left", plane: "ic_item_plane", tick: "ic_tick" };
 
 test("each icon is its Android drawable's paths and stroke widths, unchanged", () => {
   assert.deepEqual(Object.keys(ICONS).sort(), Object.keys(DRAWABLES).sort());

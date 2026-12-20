@@ -735,7 +735,7 @@ async function showApps() {
   let page = null, note, loading = true, query = "", left = false, asked = 0;
   stopChat = () => { left = true; };
   choose("connectApps");
-  const redraw = () => draw(appsView({ w, page, note, loading, query, onBack: showSettings,
+  const redraw = () => draw(appsView({ w, page, note, loading, query, hasTafs: (side.home?.tafs ?? []).some((t) => t.id),
     onSearch: (q) => { query = q.trim(); page = null; load(); }, onMore: () => load(page?.next), onRetry: () => load(),
     onAsk: (app) => showChat(null, { fresh: true, draft: app ? w("connect.apps.ask_coach_first_message", { app: app.name }) : undefined }) }));
   // Each read answers only the search it was asked for: a newer one wins.

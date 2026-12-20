@@ -259,6 +259,16 @@ balance with its meter. A picture is hidden from screen readers and takes no cli
 - Nothing is sent. Not on the web: the iPad's Chrome section and the emailed code's, which say what the person can use
   on a device that pairs a Chrome or turns the code on.
 
+## Connect apps (`web/src/apps.js`, `web/src/ui/apps.js`)
+
+As the iPad's `ConnectAppsView`: the title at 34 with the search field beside it, and why apps connect through Coach on a
+card while not searching. Yours is a table on a card (App, How it connects, Whose, Status, then the row's end), with the
+account's apps first; Discover is under it, with the iPad's "make one first" line when the account has no taf yet. Each app
+shows tafs cloud's name at 16 semibold over its `subtitle`; how it connects is `method` (else `how`): a key, or sign in;
+whose it is and who uses it are tafs cloud's words. A connected app ends with the tick (`ic_tick`). Every other button opens
+Coach with its first message written: the web has no Connect button of its own. Not listed? Ask Coach is on its own card,
+only when tafs cloud says Coach can connect an app that isn't listed.
+
 ## Your brief (`web/src/brief.js`, `web/src/ui/brief.js`)
 
 The sidebar's first screen, as the iPad's (`HomeSplitView` › `BriefView`): `GET /v1/brief?label=`, drawn when tafs cloud

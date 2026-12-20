@@ -18,6 +18,11 @@ function appRow(a) {
     key: text(a.entry) ?? title,
     title,
     name: text(a.name) ?? title,
+    // What this entry of the app is, under its name; how it connects (`method`, else `how`: "key" takes a key); whose it
+    // is, in tafs cloud's words: the iPad's `subtitle`, `takesKey` and `whose`.
+    subtitle: text(a.subtitle)?.trim() || undefined,
+    takesKey: (text(a.method) ?? text(a.how)) === "key",
+    whose: text(a.whose)?.trim() || undefined,
     state,
     yours,
     // tafs cloud's words for who uses it ("" means say nothing); else the tafs it names.

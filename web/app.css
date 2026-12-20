@@ -871,3 +871,32 @@ button.link { background: transparent; color: var(--ink); padding: 0; border: 0;
 .ob-held .approve { justify-self: start; background: var(--ink); color: var(--ground); border-radius: 10px; padding: 10px 18px; font-weight: 600; }
 .ob-credits { display: grid; gap: 10px; }
 .no-taf .actions button.outline { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+
+/* Connect apps, as the iPad's: the title at 34 with the search field beside it, the why line on a card, each section a table
+   on a card (App, How it connects, Whose, Status, then the row's end), the app's name at 16 semibold over what it is at 13. */
+main.apps { max-width: 980px; display: grid; gap: 14px; }
+.apps-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.apps-head h1 { margin: 0; font-size: 34px; }
+.apps-head .search input { min-width: 240px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 15px; }
+main.apps .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.apps-why { margin: 0; font-size: 13px; color: var(--soft); }
+main.apps .group h2 { margin: 6px 0 8px 16px; font-size: 17px; font-weight: 500; color: var(--soft); }
+.apps-table { display: grid; padding: 4px 16px; }
+.apps-table .row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.apps-table .row:first-child, .apps-table .apps-make-one + .row { border-top: 0; }
+.apps-columns { font-size: 12px; font-weight: 600; color: var(--dim); padding: 10px 0 !important; }
+.app-name { display: grid; gap: 2px; min-width: 0; }
+.app-name strong { font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-name .soft, .app-how, .app-whose { font-size: 13px; color: var(--soft); }
+.app-how, .app-whose { font-size: 14px; }
+.app-status { display: grid; gap: 2px; }
+.app-status .status { font-size: 14px; font-weight: 600; }
+.app-status .status.ok { color: var(--ok); } .app-status .status.amber { color: var(--amber-text); } .app-status .status.soft { color: var(--soft); font-weight: 400; font-size: 13px; }
+.app-status .usage { font-size: 12px; color: var(--dim); }
+.app-end { display: flex; justify-content: flex-end; align-items: center; min-width: 40px; }
+.app-end .ok svg { width: 20px; height: 20px; color: var(--ok); }
+.app-end .ask { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 15px; font-weight: 500; }
+.apps-make-one { margin: 0; padding: 12px 0; font-size: 13px; color: var(--dim); }
+.apps-not-listed { padding: 16px; }
+.apps-not-listed button { font-size: 16px; color: var(--amber-text); padding: 0; background: none; border: 0; }
+@media (max-width: 760px) { .apps-table .row { grid-template-columns: minmax(0, 1fr) auto; } .app-how, .app-whose, .apps-columns { display: none; } .app-status { grid-column: 1; } }
