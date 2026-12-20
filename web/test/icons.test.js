@@ -30,7 +30,7 @@ test("a taf's still is the iPad's for its state, and its initial is Taf.initial'
   assert.deepEqual(["working", "waiting", "paused", "halted", "", undefined].map(face), ["working", "needs-you", "idle", "idle", "idle", "idle"]);
   assert.equal(initial("rae"), "R");
   assert.equal(initial("istanbul"), "I", "Unicode's capitals, not the page's language's");
-  assert.equal(initial("👩‍💻 Dev"), "👩‍💻", "a whole grapheme");
+  assert.equal(initial("\u{1F469}\u200D\u{1F4BB} Dev"), "\u{1F469}\u200D\u{1F4BB}", "a whole grapheme");
   assert.equal(initial(""), "");
 });
 
