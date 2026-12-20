@@ -1553,7 +1553,7 @@ export interface UnnamedFigure { tool: string; quantity: string; window: string;
  * over any window (a day's, an hour's, a week's, a lifetime's) on a quantity and window the rule doesn't give. Refused at
  * Approve (Eval 43927756622: after a refused draft, Coach signed a rolling hour's €50 on refunds beside the agreed €5 a
  * refund and €50 a day, and held past it where the rules said refuse). A total for each item (`per`) is named by a figure
- * with the same quantity, window and per, on any rule with figures: a per total the rule doesn't give is unnamed. Not named: a count of 0 (each call asks), which only asks, and KIFF's own count (kiffsOwnCount). The tool is named as the connection
+ * with the same quantity, window and per, on any rule with figures: a per total the rule doesn't give is unnamed. Not named: a count of 0 (each call asks) where the rule asks each time, and KIFF's own count (kiffsOwnCount). The tool is named as the connection
  * titles it.
  */
 export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): UnnamedFigure[] {
@@ -1571,8 +1571,12 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
       const limits = rule.limits ?? [];
       // On a figureless write, KIFF's own ceiling exactly as KIFF marks it (isKiffsGuard) is KIFF's, never a figure of the
       // owner's: KIFF adds it on accept, so refusing it would have Coach drop what KIFF puts back.
+      // A count of 0 asks before every call: it's the owner's only where their rule asks each time. On a rule that runs within
+      // its figures and asks past them, it turns every call into an ask (bench 05, 20 Dec: "refund up to €5 on your own" got
+      // a count of 0 a day beside its €5, and KIFF served "asks", never "limits", since a total of 0 never bounds money).
+      const asksEach = gatesOf(rule)[0]?.gate === "gate_ask_each";
       for (const f of figuresInAnyWindow(cards, name, !rule.limits)) {
-        if (f.quantity === "count" && f.limit === 0) continue;
+        if (f.quantity === "count" && f.limit === 0 && asksEach) continue;
         if (!limits.some((l) => sameFigure(l, f))) {
           out.push({ tool: t.title || t.name || t.tool || name, ...f });
         }
