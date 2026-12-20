@@ -198,6 +198,8 @@ export const en = {
   check_dropped: "Its check couldn't read the app, so it runs at its set times without the check for now. Coach can fix the check.",
   check_dropped_hourly: "Its check couldn't read the app, so it runs without the check for now, at most once an hour. Coach can fix the check.",
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
+  approval_hands_off: (names: string) => `When it's done, it hands its result to ${names}, which acts under its own Card.`,
+  approval_hands_off_refused: "This approval names a taf to hand the result to that isn't one of yours. Nothing was approved. Coach shows it again.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
   approval_ask_refused: (tool: string) => `This Card would refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved. Coach drafts it again.`,
   approval_ask_refused_rules: (tool: string) => `The rules you agreed refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved, and your rules are unchanged. Coach asks you whether calls under your limits should wait for you.`,

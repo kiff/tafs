@@ -5,6 +5,7 @@ import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
+import { approvedHandsOffKey } from "../src/cloud/approval.js";
 import { FULL_LANGUAGES, type Lang, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
@@ -4418,6 +4419,41 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.agents.agents.get(`t_acme|${NEW}`)).toMatchObject({ key_ref: `kiff/${NEW}` });
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
     expect(w.claims.held.size).toBe(0);
+  });
+
+  // The owner, 20 Dec: a setup's hand-off rides in its one approval. The taf is made with exactly the hand-off approved
+  // with its draft, each taf still live, as a place in its definition, with no version or install to approve again.
+  it("makes the taf with exactly the hand-off approved with its draft, and asks no second approval", async () => {
+    const BILLING = "taf-bbbb0000000000000000";
+    const made = async (body: Record<string, unknown>, live = true) => {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+      if (live) w.tafs.held.set(`t_acme#${BILLING}`, { id: BILLING, name: "Billing", job: "custom", kiffAgent: "billing-x", nameClaim: "b", created: "2026-10-14T09:00:00Z" });
+      const coach = memoryCoach(() => w.now);
+      await coach.put(approvedHandsOffKey("t_acme", "drf_s1"), { hands_off: [BILLING] }, new Date(w.now.getTime() + 3_600_000));
+      return { w, r: await call(w, "POST", "/v1/tafs", { token: "ana", body, deps: { ...depsOf(w), coach } }) };
+    };
+    const { w, r } = await made(BODY);
+    expect(r.status).toBe(200);
+    const taf = w.tafs.held.get(`t_acme#${NEW}`)!;
+    expect(taf.actionResults).toEqual([{ place: "taf", taf: BILLING, name: "Billing" }]);
+    // Its instructions end every result with the hand-off, which tafs cloud hands to the taf named (places.ts).
+    expect(JSON.stringify(w.agents.agents.get(`t_acme|${NEW}`))).toContain("Your result is also handed to another taf as its work");
+    // Nothing to approve again: no version drafted, nothing to install, the same calls as a taf with no hand-off.
+    expect(taf.knobs).toBeUndefined();
+    expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
+    // The result names the hand-off approved: made as well.
+    expect((await made({ ...BODY, hands_off: [BILLING] })).r.status).toBe(200);
+    // It names another, or none where one was approved: answered back, nothing claimed or made.
+    for (const other of [["taf-oooo0000000000000000"], []]) {
+      const o = await made({ ...BODY, hands_off: other });
+      expect(o.r.status, String(other)).toBe(409);
+      expect(o.w.agents.calls, String(other)).toEqual([]);
+    }
+    // The taf it hands to was removed since the approval: refused, never made without it.
+    const gone = await made(BODY, false);
+    expect(gone.r.status).toBe(409);
+    expect(gone.w.agents.calls).toEqual([]);
   });
 
   // Customer zero B9 (7 Dec): "Every weekday at 9:00" came out "works from its chat". A job at set times on its own (a

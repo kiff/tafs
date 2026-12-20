@@ -125,7 +125,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, HANDS_OFF_MAX, approvedHandsOffKey, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -2485,6 +2485,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     throw new HTTPError(400, "a taf from Coach carries the job you drafted with the owner (kickoff, instructions, cron or unscheduled), never a starter job");
   }
   if (!fromSetup && !draftID !== !claimSecret) throw new HTTPError(400, "send both draft_id and claim_secret");
+  // The hand-off the owner approved with this draft (a setup's one approval): made exactly, each taf live still, before
+  // anything is made. One Coach names now and the approval didn't show is answered back, never made (handsOffAt).
+  const handsOff = fromSetup ? await handsOffAt(me.tenantID, draftID, body.hands_off, deps) : [];
   if (draftID && !/^drf_[A-Za-z0-9]+$/.test(draftID)) throw new HTTPError(400, "that is not a KIFF draft id");
   const agentKey = draftID ? "" : str(body.agent_key).trim();
   if (!draftID && !agentKey) throw new HTTPError(400, "send draft_id and claim_secret, or agent_key");
@@ -2546,7 +2549,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // Its approved tools: the setup's connection, approved before the taf was made, kept by its agent until now.
   const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
   const skills = tafSkills(factsOf(approvedTools));
-  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, skills });
+  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, skills, ...(handsOff.length ? { actionResults: handsOff } : {}) });
   // Its colour: the first no other taf of the account has (kiff/tafs#91).
   const color = freeColor((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB && t.color !== undefined).map((t) => t.color!));
   const taf: Taf = {
@@ -2555,6 +2558,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
+    ...(handsOff.length ? { actionResults: handsOff } : {}),
   };
   try {
     await storeTafSkills(me.tenantID, skills, deps);
@@ -5141,6 +5145,60 @@ const SIGNS_READ_MS = 1500;
  * planque refuses the read, the cards are left as they were. A read that's late marks them from the grants this
  * person's cards were last marked from (`grantsForMarks`), when there are any from the last 10 minutes.
  */
+/**
+ * An approval card that names the tafs the new taf hands its result to (`hands_off`, a setup's one approval, 20 Dec) says so
+ * in the owner's words, with each taf's name as tafs cloud holds it, never Coach's (`hands_off_words`). A card naming one
+ * that isn't a live taf of the account gets no line, and Approve refuses it (handsOffRefused). Whatever line it came with
+ * goes.
+ */
+async function markHandsOff(me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
+  const cards = components.filter((c) => (c.component as { type?: unknown } | undefined)?.type === "approval");
+  if (!cards.length) return;
+  let live: Array<{ id: string; name: string }> | undefined;
+  for (const c of cards) {
+    const { hands_off_words: _said, ...card } = c.component as { hands_off?: unknown; hands_off_words?: unknown };
+    c.component = card as ThreadComponent["component"];
+    const ids = handsOffOf(card.hands_off);
+    if (!ids.length) continue;
+    live ??= await liveTafsOf(me.tenantID, deps).catch(() => []);
+    const named = ids.map((id) => live!.find((t) => t.id === id));
+    if (ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || named.some((t) => !t)) continue;
+    const words = wordsIn(lang);
+    c.component = { ...card, hands_off_words: words.approval_hands_off(named.map((t) => `"${t!.name}"`).join(lang === "en" ? " and " : ", ")) } as ThreadComponent["component"];
+  }
+}
+
+/** A card's `hands_off`: the taf ids it names, as strings; anything else names none. */
+function handsOffOf(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_.:-]{1,128}$/.test(x)) : [];
+}
+
+/**
+ * The places a taf made from a setup's draft hands its result to: exactly the hand-off the owner approved with that draft
+ * (approvedHandsOffKey), each still a live taf of the account, by its name as tafs cloud holds it. A taf removed since is
+ * refused (409), never skipped; a result that names a hand-off other than the approved one is answered back (409).
+ */
+async function handsOffAt(tenant: string, draft: string, named: unknown, deps: Deps): Promise<VendorPlace[]> {
+  const kept = deps.coach ? (await deps.coach.get(approvedHandsOffKey(tenant, draft)).catch(() => undefined)) as { hands_off?: unknown } | undefined : undefined;
+  const approved = handsOffOf(kept?.hands_off).slice(0, HANDS_OFF_MAX);
+  if (named !== undefined) {
+    const said = handsOffOf(named);
+    if (said.length !== approved.length || said.some((id) => !approved.includes(id))) {
+      throw new HTTPError(409, "the result names a hand-off the owner didn't approve with this draft: show the approval with that hand-off, or name the approved one", { code: "hands_off_unapproved" });
+    }
+  }
+  if (!approved.length) return [];
+  const live = await liveTafsOf(tenant, deps);
+  const places = approved.map((id) => live.find((t) => t.id === id));
+  if (places.some((t) => !t)) throw new HTTPError(409, "a taf the owner approved handing the result to was removed since: show the approval again", { code: "hands_off_removed" });
+  return places.map((t) => ({ place: "taf" as const, taf: t!.id, name: t!.name.slice(0, 100) }));
+}
+
+/** The account's live tafs a setup may hand a result to: never Setup, never one being removed. */
+async function liveTafsOf(tenant: string, deps: Deps): Promise<Array<{ id: string; name: string }>> {
+  return (await deps.tafs.list(tenant)).filter((t) => !t.removing && t.job !== SETUP_JOB).map((t) => ({ id: t.id, name: t.name }));
+}
+
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>, messages: ThreadMessage[] = []): Promise<void> {
   // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
   // with the phone's proof or without.
@@ -5150,11 +5208,25 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
+  await markHandsOff(me, components, deps, langOf(event));
   await markSteps(event, me, taf, components, deps, agreements, messages);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${errorKind(err)}`));
+  // The hand-off's line goes where every app draws tafs cloud's words on an approval card (signs.words), after what's
+  // there, plain and capped: the owner reads it before signing (the PM, 20 Dec: one rule in every app).
+  for (const c of components) {
+    const card = c.component as { type?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
+    if (card?.type !== "approval" || typeof card.hands_off_words !== "string") continue;
+    const { hands_off_words: line, ...rest } = card;
+    if (!rest.signs) { c.component = rest as ThreadComponent["component"]; continue; }
+    const words = [rest.signs.words, line].filter(Boolean).join(" ").slice(0, HANDS_OFF_WORDS_MAX);
+    c.component = { ...rest, signs: { ...rest.signs, words } } as ThreadComponent["component"];
+  }
 }
+
+/** The longest signs.words a card carries once its hand-off line is in: plain text, cut, never wrapped into the Card. */
+const HANDS_OFF_WORDS_MAX = 400;
 
 /**
  * The first iPhone build that can approve a taf with no app (tafs#2539). iPhone 1.0, build 4280 (on sale since 2 Dec), takes
@@ -6744,6 +6816,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   if (!component || !/^[A-Za-z0-9_.:-]{1,128}$/.test(component)) throw new HTTPError(404, "no card of yours by that id");
   return {
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
+    liveTafs: () => liveTafsOf(me.tenantID, deps),
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, kiffGateway: deps.kiffGateway, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}), ...(deps.buildCards ? { buildCards: deps.buildCards } : {}),
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
@@ -6992,7 +7065,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   const kind = approval ? "approval" : "sign_in";
   // What the tapped card carries, read here, never the phone's word: an approval with no grant is held to its card's own draft.
-  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}) };
+  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(approval.hands_off?.length ? { hands_off: approval.hands_off } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
@@ -7445,19 +7518,19 @@ function blindRulesRefusal(): HTTPError {
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop; answered?: true } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; answered?: true } | undefined> {
   if (!id) return undefined;
   const picked = session ? [await ownChat(me, taf, session, deps)] :
     (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
-  let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop } | undefined;
+  let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
   const answeredAt = new Map<string, number>();
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
       if (e.kind === "answered" && (e.body as { id?: unknown } | undefined)?.id === id) answeredAt.set(e.run, Math.max(answeredAt.get(e.run) ?? -1, e.seq));
-      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown } | undefined;
+      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown; hands_off?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
       // The latest showing; inside one chat, its order (seq) breaks a tie, so a re-read in another order picks the same one.
       if (!found || e.time > found.time || (e.time === found.time && found.session === s.id && e.seq > found.seq)) {
@@ -7465,7 +7538,7 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
         found = { session: s.id, run: e.run, time: e.time, seq: e.seq, ...(typeof c.type === "string" ? { type: c.type } : {}),
           ...(typeof c.agrees === "string" && c.agrees ? { agrees: c.agrees } : {}),
           ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}),
-          ...(stop ? { stop } : {}) };
+          ...(Array.isArray(c.hands_off) ? { hands_off: handsOffOf(c.hands_off) } : {}), ...(stop ? { stop } : {}) };
       }
     }
   }
@@ -7473,7 +7546,7 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
   const last = found ? answeredAt.get(found.run) : undefined;
   const answered = found && last !== undefined && last > found.seq;
   return found && { session: found.session, run: found.run, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
-    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.stop ? { stop: found.stop } : {}),
+    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.stop ? { stop: found.stop } : {}),
     ...(answered ? { answered: true as const } : {}) };
 }
 
@@ -7812,7 +7885,7 @@ async function testApproval(event: HTTPEvent, deps: Deps): Promise<unknown> {
   const ask = askOrRefuse(() => askOf(body));
   const card = cardShownIn(events, component);
   if (!card) throw new HTTPError(404, "no card of yours by that id");
-  ask.card = { ...(card.draft ? { draft: card.draft } : {}), ...(card.grant ? { grant: card.grant } : {}) };
+  ask.card = { ...(card.draft ? { draft: card.draft } : {}), ...(card.grant ? { grant: card.grant } : {}), ...(card.hands_off?.length ? { hands_off: card.hands_off } : {}) };
   const ctx = approvalContext(event, me, { id: TEST_TAP_TAF } as Taf, component, deps);
   const coded = await decideCoded(ask, withShownRules({ ...ctx, session: str(body.session).trim() }, events, await accountLang(me.tenantID, deps, langOf(event)))).catch((err) => {
     console.log(approvalAskLine(component, "approval", ask, { outcome: "error", code: errorCode(err) }));
@@ -7851,13 +7924,14 @@ function testConversation(v: unknown): Array<{ kind?: string; run?: string; seq?
 }
 
 /** The latest showing of an approval card in a conversation, by its id: its draft and grant, as shownCard reads them. */
-function cardShownIn(events: ReadonlyArray<{ kind?: string; body?: unknown }>, id: string): { draft?: string; grant?: string } | undefined {
+function cardShownIn(events: ReadonlyArray<{ kind?: string; body?: unknown }>, id: string): { draft?: string; grant?: string; hands_off?: string[] } | undefined {
   if (!id || !/^[A-Za-z0-9_.:-]{1,128}$/.test(id)) return undefined;
-  let found: { draft?: string; grant?: string } | undefined;
+  let found: { draft?: string; grant?: string; hands_off?: string[] } | undefined;
   for (const e of events) {
-    const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown } | undefined;
+    const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown; hands_off?: unknown } | undefined;
     if (c?.id !== id || c.type !== "approval") continue;
-    found = { ...(typeof c.draft === "string" && c.draft ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}) };
+    const handsOff = handsOffOf(c.hands_off);
+    found = { ...(typeof c.draft === "string" && c.draft ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}), ...(handsOff.length ? { hands_off: handsOff } : {}) };
   }
   return found;
 }
@@ -17229,7 +17303,9 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   const me: KIFFIdentity = { tenantID: tenant, subject: access.requester.id, apiKey: false, agentID: "", capabilities: ["cards.manage"], ...(zone ? { timeZone: zone } : {}) };
   try {
     const out = await makeTaf({
-      name: taf.name, from_setup: true, draft_id: taf.draft, ...(taf.unscheduled ? { unscheduled: true } : {}), ...(taf.timed === true ? { timed: true } : {}),
+      name: taf.name, from_setup: true, draft_id: taf.draft,
+      // A hand-off the result names is held to the one the owner approved with this draft (handsOffAt).
+      ...(Array.isArray((taf as { hands_off?: unknown }).hands_off) ? { hands_off: (taf as { hands_off: unknown[] }).hands_off } : {}), ...(taf.unscheduled ? { unscheduled: true } : {}), ...(taf.timed === true ? { timed: true } : {}),
       ...(typeof taf.job === "string" ? { job: taf.job } : {}),
       ...(typeof taf.summary === "string" ? { summary: taf.summary } : {}),
       ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),
