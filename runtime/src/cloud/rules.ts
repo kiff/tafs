@@ -668,7 +668,10 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
         // A rule whose only figure was KIFF's own count (kiffsCountOnly, dropped as KIFF's) is the same, whatever its `over`:
         // the owner read it as going ahead, and "then ask" past KIFF's count is no figure of theirs (19 Dec, the fresh French
         // chat on Android 200: "KIFF adds it", then ask, refused the same way). One that asks each time is still matched.
-        if ((rule.over === "refuse" || kiffsCountOnly.has(rule)) && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
+        // A read whose rule refuses is the exception (cut 1's bench, 19 Dec, x-b168c7b7bad8: a read under KIFF's own count
+        // refuses past it): its Card must say on_exceed "refuse", a Card the taf already holds at "owner" too, since KIFF keeps
+        // "owner" wherever a draft leaves it out. Coach writes that term, so the redraft names it and can't loop.
+        if (kiffsCountOnly.has(rule) && rule.over !== "refuse" && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
         // What happens past this Card's limits: the `over` of the agreed figures it carries, else the tool's. On a held
         // Card, a refused call's cap that a refusing Card covering the tool also carries, at the same figure, is that
         // Card's: KIFF needs every Card on a money tool to bound its amount, and a call past it is refused, since a

@@ -146,8 +146,11 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     const reads: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse" }];
     const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: [{ name: "outlook_query_emails", read_only: true }] } }] as unknown as ApprovalGrant[];
     const readCard = (extra: Record<string, unknown>) => ({ id: `${AGENT}-reads`, subject: AGENT, domain: "gateway", grants: [{ action: "outlook_query_emails", gate: "limits" }], ...extra });
-    // KIFF's guard alone, held past it: no mismatch.
-    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard] })], reads)).toBeUndefined();
+    // KIFF's guard alone under a rule that refuses: held past it is refused, refused past it is no mismatch (cut 1's bench, 20 Dec,
+    // x-b168c7b7bad8: a read under KIFF's own count refuses past it; the owner agreed "refuse").
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard] })], reads)).toMatchObject({ kind: "on_exceed", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "refuse", aggregates: [guard] })], reads)).toBeUndefined();
+    expect(rulesMismatch(grants, [readCard({ aggregates: [guard] })], reads)).toMatchObject({ kind: "on_exceed", onExceed: "owner" });
     // A Card with no figure at all is matched as before (never exempt): held where the rule refuses is refused.
     expect(rulesMismatch(grants, [readCard({ aggregates: [] })], reads)).toMatchObject({ kind: "on_exceed" });
     // Only a rule that refuses: one that asks each time is matched as before, guard or not.
@@ -183,7 +186,10 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     const kiffsThen = (over: "ask" | "refuse") => readsCountDropped(rulesOf({ type: "notice", rules: [{ tool: "outlook_query_emails", over, limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }] })!, grants);
     for (const over of ["ask", "refuse"] as const) {
       for (const onExceed of ["owner", "refuse"]) {
-        expect(rulesMismatch(grants, [readCard({ on_exceed: onExceed, aggregates: [guard] })], kiffsThen(over)), `${over}/${onExceed}`).toBeUndefined();
+        // "Then ask" stays KIFF's; "then refuse" is the owner's refusal past KIFF's count, so its Card must say refuse (20 Dec).
+        const held = rulesMismatch(grants, [readCard({ on_exceed: onExceed, aggregates: [guard] })], kiffsThen(over));
+        if (over === "refuse" && onExceed === "owner") expect(held, `${over}/${onExceed}`).toMatchObject({ kind: "on_exceed" });
+        else expect(held, `${over}/${onExceed}`).toBeUndefined();
       }
       // No guard on the Card (KIFF added none): matched as before.
       expect(rulesMismatch(grants, [readCard({ on_exceed: over === "ask" ? "refuse" : "owner", aggregates: [] })], kiffsThen(over))).toMatchObject({ kind: "on_exceed" });
