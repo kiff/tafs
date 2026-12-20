@@ -842,6 +842,7 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
     // Whole words within one message, three at least: two common words, a fragment inside words, or a span across two
     // messages is never the owner's quote.
     expect(one('"if the"')).toBeDefined();
+    expect(one('"for the"', ["Refund it for the customer."])).toBeDefined();
     expect(one('"d c"')).toBeDefined();
     expect(one('"und charge ch"')).toBeDefined();
     expect(one('"asks. check the"', ["Refund charge ch_1 if the customer asks.", "Check the charge first."])).toBeDefined();
@@ -858,6 +859,20 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
     expect(one('"refund charge ch_1"', [])).toBeDefined();
     // Case, curly quotes, spacing and trailing punctuation don't matter.
     expect(one("\u201CRefund  Charge ch_1,\u201D")).toBeUndefined();
+  });
+
+  // Bench 13, 20 Dec: the brief "Draft invoices for new orders." quoted for its list of orders as "new orders" was refused,
+  // twice, by a three-word minimum. Two whole words count when they carry eight letters: a short brief's own words pass,
+  // two small words never do.
+  it("a short brief's own two words justify a tool, and two small words never do (bench 13)", () => {
+    const shop = grantOf("g1", [tool("list_orders", "k3", { read_only: true }), tool("create_invoice", "k3")]);
+    const brief = ["Draft invoices for new orders."];
+    const line = (l: string) => toolUnjustified([shop], [card("list_orders_k3")], [rule("list_orders", l)], brief);
+    expect(line('Reads your orders, to find "new orders".')).toBeUndefined();
+    expect(line("Reads your orders, to find \u201Cnew orders\u201D.")).toBeUndefined();
+    expect(line('Reads your orders "for new"')).toBeDefined();
+    expect(line('Reads your orders "draft"')).toBeDefined();
+    expect(line('Reads your orders, "new orders" and "all orders"')).toBeDefined();
   });
 
   it("a line of the notice naming the tool justifies it too, and only for the tools it names", () => {

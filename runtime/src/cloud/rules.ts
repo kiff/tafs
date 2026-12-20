@@ -715,14 +715,19 @@ export function quotedSpans(line: string): string[] {
   return out;
 }
 
-/** The fewest whole words a quote names something in, and the fewest characters in a script written without spaces. */
-const QUOTE_WORDS = 3;
+/**
+ * What a quote names something in: two whole words at least, with eight letters or digits between them at least, so a
+ * short brief's own words count ("new orders") and two small words never do ("if the", "for the"); in a script written
+ * without spaces, four characters. A length, never a list of words.
+ */
+const QUOTE_WORDS = 2;
+const QUOTE_LETTERS = 8;
 const QUOTE_UNSPACED = 4;
 
 /**
- * Whether a quoted span is the owner's own, whole: long enough to name something (QUOTE_WORDS whole words, or
- * QUOTE_UNSPACED characters unspaced), and found within one message they wrote, word for word, never across two and
- * never inside a word.
+ * Whether a quoted span is the owner's own, whole: long enough to name something (QUOTE_WORDS whole words with
+ * QUOTE_LETTERS letters, or QUOTE_UNSPACED characters unspaced), and found within one message they wrote, word for
+ * word, never across two and never inside a word.
  */
 function ownersQuote(span: string, wrote: readonly string[]): boolean {
   if (UNSPACED.test(span)) {
@@ -730,7 +735,8 @@ function ownersQuote(span: string, wrote: readonly string[]): boolean {
     return [...bare].length >= QUOTE_UNSPACED && wrote.some((w) => quoteKey(w).replace(/\s/g, "").includes(bare));
   }
   const words = wordsKey(span);
-  return words.trim().split(" ").length >= QUOTE_WORDS && wrote.some((w) => wordsKey(w).includes(words));
+  const named = words.trim().split(" ").length >= QUOTE_WORDS && words.replace(/[^\p{L}\p{N}]/gu, "").length >= QUOTE_LETTERS;
+  return named && wrote.some((w) => wordsKey(w).includes(words));
 }
 
 /**
