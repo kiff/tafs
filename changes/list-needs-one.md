@@ -1,1 +1,1 @@
-- **tafs cloud:** a taf that can list its items but can't read one to check it before acting is no longer approved: Coach adds the read. See [docs/coach.md](docs/coach.md).
+- **tafs cloud:** once tafs cloud knows each tool's kind, a taf that can list its items but can't read one to check it before acting is no longer approved: Coach adds the read. See [docs/coach.md](docs/coach.md).
