@@ -737,6 +737,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
         } else if (c.draft != null && draft?.confirmed != true) {
           when {
             signsCard -> {
+              ServedWords(c)
               Eyebrow(Words.Card.itsCard)
               when {
                 draft != null -> {
@@ -1058,6 +1059,7 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
     words != null -> {
       Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NO_APP_TITLE))
       Text(words.text, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT))
+      ServedWords(c)
       // And the phone's own read of KIFF's draft, which the fingerprint signs: until it's read, or if it isn't what the words say
       // (a Card, signed already, another version), no Approve.
       val id = c.draft
@@ -1099,6 +1101,26 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
 }
 
 internal const val NO_APP_TITLE = "approval.no-app-title"
+internal const val CARD_SERVED_WORDS = "approval.served-words"
+
+/** The most of tafs cloud's line a card draws, in characters and in lines: past either it's cut, never run into the Card. */
+internal const val SERVED_WORDS_MAX = 200
+private const val SERVED_WORDS_LINES = 3
+
+/**
+ * tafs cloud's own line on an approval card it marks as signing (`signs.words`), such as what the taf hands its result to: drawn
+ * as served, plain text, above the Card and apart from KIFF's lines (never under the Card's heading or in its style), so it's read
+ * before the fingerprint and never taken for a term. It signs nothing. None served, or words that draw nothing: nothing is drawn.
+ */
+@Composable
+private fun ServedWords(c: SetupComponent) {
+  c.signs?.words?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let(bot.tafs.app.kiff.KiffMapping::visible)?.let {
+    Text(
+      it.take(SERVED_WORDS_MAX), style = scaled(13, FontWeight.Medium, Theme.dim), maxLines = SERVED_WORDS_LINES,
+      overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.dp).testTag(CARD_SERVED_WORDS),
+    )
+  }
+}
 internal const val NO_APP_TEXT = "approval.no-app-text"
 internal const val NO_APP_DRAFT_DIFFERS = "approval.no-app-draft-differs"
 
