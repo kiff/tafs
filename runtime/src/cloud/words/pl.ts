@@ -175,6 +175,7 @@ export const pl: Words = {
   approval_ask_refused_rules: (tool: string) => `Zaakceptowane przez Ciebie zasady odrzucają każde wywołanie „${tool}”, o które KIFF najpierw pyta Ciebie. Nic nie zostało zatwierdzone, a Twoje zasady się nie zmieniły. Coach zapyta Cię, czy wywołania poniżej Twoich limitów mają czekać na Ciebie.`,
   approval_items_not_ready: "Ta Card pozwoliłaby tafowi przechowywać elementy, ale narzędzia elementów na Twoim koncie nie są jeszcze gotowe. Nic nie zostało zatwierdzone.",
   approval_item_cards: "Card elementów w tym szkicu nie są takie, jakie daje tafs cloud. Nic nie zostało zatwierdzone. Coach przygotuje szkic ponownie.",
+  approval_card_id: "Jedna z Card w tym szkicu nie jest oznaczona jako należąca do tego tafa, więc może kolidować z Card innego tafa. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.",
   approval_stray: (tool: string) => `Ta Card pozwoliłaby tafowi używać także „${tool}”, którego nie daje żadne jego połączenie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_money_lookups: (tool: string) => `W tym projekcie „${tool}” nie jest na własnej Card do sprawdzania płatności w ramach zadania. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.`,
   approval_browse_act_opens: (tool: string) => `Ta Card nie mówiłaby, że „${tool}” pyta cię na telefonie przed każdym wypełnieniem lub kliknięciem, jak robi to KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,

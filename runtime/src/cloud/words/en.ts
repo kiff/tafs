@@ -203,6 +203,7 @@ export const en = {
   approval_ask_refused_rules: (tool: string) => `The rules you agreed refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved, and your rules are unchanged. Coach asks you whether calls under your limits should wait for you.`,
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
+  approval_card_id: "A Card in this draft isn't marked as this taf's own, so it could clash with another taf's Card. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
   approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,

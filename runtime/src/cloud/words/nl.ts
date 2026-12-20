@@ -175,6 +175,7 @@ export const nl: Words = {
   approval_ask_refused_rules: (tool: string) => `De regels waarmee je akkoord ging, weigeren elke aanroep van "${tool}", waarvoor KIFF jou eerst om toestemming vraagt. Er is niets goedgekeurd, en je regels blijven zoals ze zijn. Coach vraagt je of aanroepen onder je limieten op jou moeten wachten.`,
   approval_items_not_ready: "Deze Card zou het taf onderdelen laten bewaren, maar de tools voor onderdelen van je account zijn nog niet klaar. Er is niets goedgekeurd.",
   approval_item_cards: "De Cards voor onderdelen in dit concept zijn niet zoals tafs cloud ze geeft. Er is niets goedgekeurd. Coach stelt het opnieuw op.",
+  approval_card_id: "Een Card in dit concept is niet gemarkeerd als Card van dit taf, dus het kan botsen met een Card van een ander taf. Er is niets goedgekeurd. Coach stelt het opnieuw op.",
   approval_stray: (tool: string) => `Deze Card zou het taf ook "${tool}" laten gebruiken, wat geen van zijn koppelingen geeft. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_money_lookups: (tool: string) => `In dit concept staat "${tool}" niet op een eigen Card voor het opvragen van betalingen binnen de taak. Er is niets goedgekeurd. Coach stelt het opnieuw op.`,
   approval_browse_act_opens: (tool: string) => `Deze Card zou niet zeggen dat "${tool}" je voor elke invulling of klik op je telefoon vraagt, zoals KIFF doet. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,

@@ -169,6 +169,7 @@ export const zhHant: Words = {
   approval_ask_refused_rules: (tool: string) => `您同意的規則會拒絕「${tool}」的每次呼叫，而 KIFF 會先詢問您這些呼叫。未核准任何內容，您的規則也沒有變更。Coach 會詢問您，在上限內的呼叫是否要等候您處理。`,
   approval_items_not_ready: "此 Card 會讓 taf 保存項目，但您帳號的項目工具尚未就緒。未核准任何內容。",
   approval_item_cards: "此草稿中的項目 Card 與 tafs cloud 提供的不同。未核准任何內容。Coach 會重新擬定。",
+  approval_card_id: "此草稿中有一張 Card 未標明屬於這個 taf，可能與其他 taf 的 Card 衝突。未核准任何內容。Coach 會重新擬定。",
   approval_stray: (tool: string) => `此 Card 也會讓 taf 使用「${tool}」工具，而它的任何連線都不提供該工具。未核准任何內容。Coach 會重新擬定。`,
   approval_money_lookups: (tool: string) => `在此草稿中，「${tool}」不在自己專屬、用於在工作範圍內查詢付款的 Card 上。未核准任何內容。Coach 會重新擬定。`,
   approval_browse_act_opens: (tool: string) => `此 Card 不會說明「${tool}」在每次填寫或點按前都會在你的手機上詢問你，而 KIFF 會這樣做。未核准任何內容。Coach 會重新擬定。`,

@@ -169,6 +169,7 @@ export const vi: Words = {
   approval_ask_refused_rules: (tool: string) => `Các quy tắc bạn đã đồng ý từ chối mọi lượt gọi "${tool}", là công cụ KIFF luôn hỏi bạn trước. Chưa có gì được phê duyệt, và các quy tắc của bạn không thay đổi. Coach hỏi bạn có muốn các lượt gọi trong giới hạn của bạn chờ bạn không.`,
   approval_items_not_ready: "Card này sẽ cho taf lưu các mục, nhưng công cụ mục của tài khoản bạn chưa sẵn sàng. Chưa có gì được phê duyệt.",
   approval_item_cards: "Các Card mục trong bản nháp này không đúng như tafs cloud cung cấp. Chưa có gì được phê duyệt. Coach soạn lại.",
+  approval_card_id: "Một Card trong bản nháp này không được đánh dấu là của taf này, nên có thể trùng với Card của một taf khác. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_stray: (tool: string) => `Card này cũng cho phép taf dùng công cụ "${tool}" mà không kết nối nào của nó cấp. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_money_lookups: (tool: string) => `Trong bản nháp này, "${tool}" không nằm trên một Card riêng để tra cứu thanh toán trong phạm vi công việc. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_browse_act_opens: (tool: string) => `Card này sẽ không nói rằng "${tool}" hỏi bạn trên điện thoại trước mỗi lần điền hoặc nhấp, như KIFF làm. Chưa có gì được phê duyệt. Coach soạn lại.`,

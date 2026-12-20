@@ -173,6 +173,7 @@ export const ko: Words = {
   approval_ask_refused_rules: (tool: string) => `내가 합의한 규칙은 KIFF가 먼저 묻는 "${tool}"의 호출을 모두 거절합니다. 승인된 것은 없으며 규칙은 바뀌지 않았습니다. 한도 안의 호출을 내 확인을 기다리게 할지 Coach가 묻습니다.`,
   approval_items_not_ready: "이 Card는 taf가 항목을 보관하게 하지만, 계정의 항목 도구가 아직 준비되지 않았습니다. 승인된 것은 없습니다.",
   approval_item_cards: "이 초안의 항목 Card가 tafs cloud가 제공하는 것과 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
+  approval_card_id: "이 초안의 Card 하나가 이 taf의 것으로 표시되어 있지 않아 다른 taf의 Card와 겹칠 수 있습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
   approval_stray: (tool: string) => `이 Card는 taf의 어떤 연결도 제공하지 않는 "${tool}"까지 taf가 사용하게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_money_lookups: (tool: string) => `이 초안에서 "${tool}"은(는) 작업 범위 안에서 결제를 조회하기 위한 별도의 Card에 있지 않습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_browse_act_opens: (tool: string) => `이 Card에는 KIFF가 그러듯 "${tool}"이(가) 입력이나 클릭마다 휴대폰으로 물어본다는 내용이 없습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,

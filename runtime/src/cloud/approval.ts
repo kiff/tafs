@@ -29,7 +29,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft, discardDraft } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft, discardDraft } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, LANGUAGES, wordsIn } from "./words/index.js";
 import { money } from "./allow.js";
@@ -96,7 +96,7 @@ export interface ApprovalGrant {
  * refused one and then its redraft (Eval 43690861487's Refunds). The rest (no draft, a removed taf, another app first,
  * a read that didn't come back) wait for the owner's tap, as before.
  */
-export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
+export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "item_cards", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
@@ -233,6 +233,29 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // Coach drafts one rather than the card asking the same draft again (#1067).
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
   if (!draft.cards.length) return { outcome: "answered", answer: `failed: the Card draft ${draftID} has no Card, so nothing in it covers the taf's tools and it isn't signed. Draft it again with a Card over each tool the taf's connections give it.`, note: W.noCard, code: "no_card" };
+  // A Card id KIFF already lists that isn't this agent's own revision (held by it alone, in force) is refused at confirm: KIFF
+  // keeps a revoked Card's id for good, and never lets another agent take one (cut 1's bench, task 11: a taf set up again
+  // after an archive asked for its earlier taf's id). Its id then carries the agent, named here, before anything is signed.
+  // An id this agent holds alone and in force stays as it is: that's a revision, and keeps its usage (a buying Card can't
+  // be renamed at all).
+  {
+    let listed: Awaited<ReturnType<typeof cardsListed>>;
+    try {
+      listed = await cardsListed(ctx.token, ctx.fetch, ctx.kiffBase ?? KIFF_API);
+    } catch {
+      return { outcome: "read_again", note: W.cardsUnread, code: "cards_listed_unread" };
+    }
+    const taken = draft.cards.flatMap((c) => {
+      const id = (c as { id?: unknown })?.id;
+      if (typeof id !== "string" || !id) return [];
+      const had = listed.find((m) => m.id === id);
+      return had && !(had.active && had.holders.length === 1 && had.holders[0] === draft.agent) ? [id] : [];
+    });
+    if (taken.length) {
+      const named = taken.map((id) => `"${id}" as "${draft.agent}-${id}"`).join(", ");
+      return { outcome: "answered", answer: `failed: the draft names ${taken.length === 1 ? "a Card" : "Cards"} by an id KIFF already holds for another agent or a revoked Card, so KIFF would refuse it at confirm. Draft it again with ${named}, and change nothing else.`, note: W.cardId, code: "card_id_taken" };
+    }
+  }
   // A door's own send (doors/send.ts): its Cards are only send_connect's, given on the taf's doors in tafs, so what the
   // owner read there holds. A Card here over a door tool, even one in force, isn't signed, whatever else it covers.
   const door = coveredDoorTool(draft.cards);
@@ -1364,6 +1387,7 @@ export function approvalWords(lang: Lang = "en") {
     stray: w.approval_stray,
     itemsNotReady: w.approval_items_not_ready,
     itemCards: w.approval_item_cards,
+    cardId: w.approval_card_id,
     browseActOpens: w.approval_browse_act_opens,
     moneyLookups: w.approval_money_lookups,
     askRefused: w.approval_ask_refused,
