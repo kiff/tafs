@@ -220,6 +220,8 @@ export const en = {
   approval_tool_unjustified: (tool: string) => `This draft would give the taf "${tool}", and nothing you wrote here says the job needs it. Nothing was approved. Coach checks it with you, or drafts it again without it.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
+  approval_read_asks: (tool: string) => `This draft has "${tool}" ask you before it reads. A read goes ahead without asking: asking is for money, deletes, what can't be undone and going over a limit. Nothing was approved. Coach drafts it again so it reads without asking.`,
+  approval_figure_unspoken: (tool: string) => `This draft gives "${tool}" a limit you never gave. Nothing was approved. Coach asks you for it, or drafts it again without it.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
   // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
   // reads the 409's `error`, which says how to draft it again.
