@@ -182,6 +182,7 @@ export const vi: Words = {
   approval_rules_on_exceed: (tool: string) => `Card này sẽ quyết định khi vượt giới hạn của "${tool}" khác với các quy tắc bạn đã đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_opens_unneeded: (tool: string) => `Card này sẽ cho "${tool}" làm nhiều hơn là đọc, trong khi công cụ này chỉ đọc. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_gate_closed: (tool: string) => `Card này sẽ từ chối mọi lần gọi "${tool}", trong khi các quy tắc bạn đã đồng ý cho nó chạy hoặc hỏi bạn trước. Chưa có gì được phê duyệt. Coach soạn lại.`,
+  approval_list_without_one: (tool: string) => `taf này có thể tìm các mục của nó bằng "${tool}", nhưng không thể đọc một mục để kiểm tra trước khi hành động. Chưa có gì được phê duyệt. Coach thêm quyền đọc đó và yêu cầu lại.`,
   approval_rules_missing: (tool: string) => `Các quy tắc bạn đã đồng ý không nói gì về việc "${tool}" làm gì khi vượt giới hạn. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc cho bạn.`,
   approval_rules_unpinned: (tool: string) => `Các quy tắc bạn đã đồng ý nói rằng kết nối giữ một quy tắc cho "${tool}", nhưng thực tế không giữ. Chưa có gì được phê duyệt. Coach hiển thị lại các quy tắc cho bạn.`,
   approval_rules_figures: (tool: string) => `Card này có một giới hạn cho "${tool}" không phải giới hạn trong các quy tắc bạn đã đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.`,

@@ -182,6 +182,7 @@ export const sk: Words = {
   approval_rules_on_exceed: (tool: string) => `Táto Card by po prekročení limitu pre „${tool}“ rozhodovala inak než pravidlá, s ktorými ste súhlasili. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_opens_unneeded: (tool: string) => `Táto Card by „${tool}“ dovolila viac než čítanie, hoci len číta. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_gate_closed: (tool: string) => `Táto Card by odmietala každé volanie „${tool}“, hoci pravidlá, s ktorými ste súhlasili, mu dovoľujú bežať alebo sa vás najprv opýtať. Nič nebolo schválené. Coach ju pripraví znova.`,
+  approval_list_without_one: (tool: string) => `Tento taf by mohol nájsť svoje položky pomocou „${tool}“, ale nemohol by žiadnu prečítať, aby ju pred akciou skontroloval. Nič nebolo schválené. Coach toto čítanie pridá a požiada znova.`,
   approval_rules_missing: (tool: string) => `Pravidlá, s ktorými ste súhlasili, nehovoria nič o tom, čo „${tool}“ robí po prekročení limitu. Nič nebolo schválené. Coach vám pravidlá ukáže znova.`,
   approval_rules_unpinned: (tool: string) => `Pravidlá, s ktorými ste súhlasili, hovoria, že pripojenie drží pravidlo pre „${tool}“, ale nedrží. Nič nebolo schválené. Coach vám pravidlá ukáže znova.`,
   approval_rules_figures: (tool: string) => `Táto Card má pre „${tool}“ limit, ktorý nie je ten z pravidiel, s ktorými ste súhlasili. Nič nebolo schválené. Coach ju pripraví znova.`,
