@@ -62,7 +62,8 @@ If planque says the owner's phone isn't set up, show a warning to start again; d
   included,
   and the operation that makes a tool the job's. A pin is a dotted path
   (four parts at most) and its JSON value; a key with dots in its own name is
-  pinned through its parent, the whole object as the value. A taf then never looks them
+  pinned through its parent, the whole object as the value. Its path is the schema's:
+  workspace when flat, parameters.workspace only where nested. A taf then never looks them
   up: a lookup is a wait on every message. Pin too what makes a write final to the value that can be
   undone: the default may be final. A final step the job needs is
   its own tool, under its own name. When one
