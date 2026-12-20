@@ -47,6 +47,17 @@ expect "a 5xx read back: the previous code goes back on both" \
   "fn-a lambda.zip;fn-b lambda.zip;fn-a previous-fn-a.zip;fn-b previous-fn-b.zip;exit 1;" "$(run COMMIT=abcdef012345 STATUS=502)"
 expect "a deploy failing part-way: the previous code goes back" \
   "fn-a lambda.zip;fn-b lambda.zip;fn-a previous-fn-a.zip;fn-b previous-fn-b.zip;exit 1;" "$(run COMMIT=abcdef012345 STATUS=401 AWS_FAIL_ON=fn-b)"
+# The test stack has no domain in front: its stream function's read-back is its only commit check.
+alone() { # alone <env…> -- as run, with no front URL
+  ( cd "$tmp" && : > log && echo new > lambda.zip && env PATH="$tmp/bin:$PATH" LOG="$tmp/log" RUNTIME_DEPLOY_RETRY_S=0 GITHUB_SHA=abcdef0123456789 "$@" \
+    bash "$script" eu-west-1 "fn-a fn-b" https://stream.test >/dev/null 2>&1; echo "exit $?" >> log; tr '\n' ';' < log )
+}
+expect "no front URL, the stream names the commit: deployed" \
+  "fn-a lambda.zip;fn-b lambda.zip;exit 0;" "$(alone COMMIT=abcdef012345 STATUS=401)"
+expect "no front URL, the stream names another commit: the previous code goes back" \
+  "fn-a lambda.zip;fn-b lambda.zip;fn-a previous-fn-a.zip;fn-b previous-fn-b.zip;exit 1;" "$(alone COMMIT=999999999999 STATUS=401)"
+expect "no front URL, the stream names no commit: the previous code goes back" \
+  "fn-a lambda.zip;fn-b lambda.zip;fn-a previous-fn-a.zip;fn-b previous-fn-b.zip;exit 1;" "$(alone COMMIT= STATUS=401)"
 got=$( cd "$tmp" && : > log && env PATH="$tmp/bin:$PATH" LOG="$tmp/log" GITHUB_SHA=abc bash "$script" eu-west-1 "" https://stream.test >/dev/null 2>&1; echo "exit $? $(wc -l < log | tr -d ' ')" )
 expect "no functions named: nothing deployed" "exit 1 0" "$got"
 
@@ -54,6 +65,8 @@ expect "no functions named: nothing deployed" "exit 1 0" "$got"
 # with the bundle built once and handed on.
 job() { awk -v j="  $1:" '$0==j{f=1;next} f&&/^  [a-z-]+:$/{f=0} f' "$wf"; }
 expect "deploy-test runs the script" yes "$(job deploy-test | grep -q 'bash ../.github/runtime-deploy.sh' && echo yes || echo no)"
+expect "deploy-test says whether it deployed, from its newest-commit check" yes "$(job deploy-test | grep -qE "^      deployed: \\$\\{\\{ steps\\.newest\\.outputs\\.deploy \\}\\}$" && echo yes || echo no)"
+expect "deploy-production runs only where deploy-test deployed" yes "$(job deploy-production | grep -qE "^    if: needs\\.deploy-test\\.outputs\\.deployed == 'true'$" && echo yes || echo no)"
 expect "deploy-production needs deploy-test" yes "$(job deploy-production | grep -qE '^    needs: \[?deploy-test' && echo yes || echo no)"
 expect "deploy-production waits on the production environment" yes "$(job deploy-production | grep -qE '^    environment: production$' && echo yes || echo no)"
 expect "deploy-production runs the script" yes "$(job deploy-production | grep -q 'bash ../.github/runtime-deploy.sh' && echo yes || echo no)"
