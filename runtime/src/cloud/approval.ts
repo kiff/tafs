@@ -744,7 +744,7 @@ export function listWithoutOneOff(grants: readonly ApprovalGrant[]): { tool: str
   // A read planque can't tell the kind of (a generic read taking an object of parameters, a tool with no schema) may be the read
   // of one item, so it can't be said missing: refused only where every read is known and none reads one (bench, 20 Dec: a
   // payments taf whose read of one charge planque couldn't tell was refused every time, and couldn't redraft past it).
-  if (tools.some((t) => t.readOnly && t.kind !== "list" && t.kind !== "one")) return undefined;
+  if (tools.some((t) => t.readOnly && t.kind === "")) return undefined;
   const list = tools.find((t) => t.kind === "list");
   return list ? { tool: list.name, title: list.title } : undefined;
 }

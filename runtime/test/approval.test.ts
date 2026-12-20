@@ -1652,6 +1652,9 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const search = { tool: "search_charges", name: "search_charges", title: "Search charges", read_only: true };
     setTools([list, search], { list_charges: "list", search_charges: "list" });
     expect(String((await ask()).answer ?? "")).toContain(LIST_WITHOUT_ONE("list_charges"));
+    // A read planque marks `write` is a known kind, never one it can't tell: beside a list, with none read of one, still refused.
+    setTools([list, search], { list_charges: "list", search_charges: "write" });
+    expect(String((await ask()).answer ?? "")).toContain(LIST_WITHOUT_ONE("list_charges"));
     // Bench 06's exact grant (20 Dec): the list beside the managed app's generic read, pinned to read one charge and granted as
     // "read_charge". Before planque reads a pinned operation's kind it has none, and after it it's "one": refused in neither.
     const generic = { tool: "stripe_api_read", name: "read_charge", title: "Read a charge", read_only: true };
