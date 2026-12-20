@@ -8,7 +8,7 @@
  */
 import type { Way } from "./buy-route.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
-import { type AgreedRule, asksEachTime, grantSuffix as grantSuffixOf, isCheckoutPay, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
+import { type AgreedRule, asksEachTime, grantSuffix as grantSuffixOf, isCheckoutPay, kiffShownAside, type MoneyCard, moneyCardsOf, type MoneyUnbuilt, type PayOff, type PayPurchase, purchaseOf, ruleOf } from "./rules.js";
 import { showsWords } from "./plain.js";
 
 /** One of the taf's tools, as its grants list it, with KIFF's class for it (never read from its name). */
@@ -285,5 +285,9 @@ export function withBuilt(drafted: readonly unknown[], built: ReadonlyArray<{ gr
  * alone: the taf's agent, its name as the owner reads it, and the Cards built. KIFF works out what the draft revises.
  */
 export function builtDraftRequest(agent: string, label: string, cards: readonly unknown[]): { id: "draft"; method: "POST"; path: "/v1/me/agent-drafts"; body: { agent_id: string; label: string; cards: unknown[] } } {
-  return { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: agent, label, cards: [...cards] } };
+  // A Card of Coach's draft kept beside the built ones comes as KIFF's draft view served it, with KIFF's own words (lines, a
+  // grant's gate, class and title): KIFF reads every Card it's sent strictly and refuses those, so they're set aside here, and
+  // only here. The checks read the set as served, KIFF's gate included (bench, 20 Dec: every built step read again, KIFF's
+  // preview refusing a kept Card's served fields).
+  return { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: agent, label, cards: cards.map(kiffShownAside) } };
 }

@@ -2289,7 +2289,13 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   // What the owner reads is KIFF's preview of exactly these bytes (the first Security condition), and what KIFF previewed them
   // over goes into the signed body. No preview, nothing is signed: read again.
   const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
-  const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
+  // Fail closed (no preview, nothing signed), and say why: KIFF's status and its own code, never the body or a token (bench,
+  // 20 Dec: every built step read again, with nothing saying what KIFF answered).
+  const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch((err: unknown) => {
+    // KIFF's own reason on a 400 names the field it refused, never a person's data: logged as KIFF sent it, cut short.
+    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err), reason: err instanceof KIFFError ? err.message.slice(0, 300) : "" }));
+    return undefined;
+  });
   if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
   const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
   return { cards: [...built.cards], request: { ...asBuilt, body: signedBody }, preview };
