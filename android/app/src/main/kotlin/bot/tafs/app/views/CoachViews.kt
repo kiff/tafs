@@ -1104,7 +1104,7 @@ internal const val NO_APP_TITLE = "approval.no-app-title"
 internal const val CARD_SERVED_WORDS = "approval.served-words"
 
 /** The most of tafs cloud's line a card draws, in characters and in lines: past either it's cut, never run into the Card. */
-internal const val SERVED_WORDS_MAX = 200
+internal const val SERVED_WORDS_MAX = 160
 private const val SERVED_WORDS_LINES = 3
 
 /**
