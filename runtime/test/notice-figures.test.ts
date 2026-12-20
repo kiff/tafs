@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { figureLineOffOf, type AgreedRule } from "../src/cloud/rules.js";
+import { figureLineOffOf, guardCountWritten, type AgreedRule } from "../src/cloud/rules.js";
 
 // The notice's words must say what its fields say (work#1319 §4 (b)): the owner agrees to the words, and the Cards are
 // built from the fields alone, so a figure only the words give would be agreed and held by nothing.
@@ -180,5 +180,17 @@ describe("a gate line's tool label is a name, never a figure", () => {
     expect(figureLineOffOf(notice(undefined, "Past €50 each it waits, and Refund up to 500 eur: is how it reads."), named)).toMatchObject({ figure: "500" });
     // A tool that isn't one of the notice's rules is no label.
     expect(figureLineOffOf(notice(undefined, "Refund up to 500 eur: Asks you before each use."), refunds)).toMatchObject({ figure: "500" });
+  });
+});
+
+// Bench 20, 20 Dec: "refused past 100.00 each" was refused at Approve as writing KIFF's own count, since "100.00" also reads
+// 10000 with its separator dropped. A separator before the last one or two digits ends a decimal, never a thousands group.
+describe("KIFF's own count, written (guardCountWritten)", () => {
+  it("never reads an amount's decimals as KIFF's count, and still finds the count in any grouping", () => {
+    expect(guardCountWritten(["Every refund asks you first; refused past 100.00 each and past 1 refund per charge."], [])).toBeUndefined();
+    expect(guardCountWritten(["refused past 100,0 each"], [])).toBeUndefined();
+    for (const said of ["Reads up to 10,000 a day.", "Lit jusqu'à 10 000 par jour.", "Liest bis zu 10.000 am Tag.", "Reads up to 10000 a day."]) {
+      expect(guardCountWritten([said], [])).toBe(said);
+    }
   });
 });
