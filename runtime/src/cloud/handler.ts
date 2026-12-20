@@ -184,6 +184,8 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/test/setup-start           {text, has_taf?, agent?, definition_skills?}: a test account's first Setup message and skills (testSetupStart)
  *   POST /v1/test/setup-message         {text}: a test account's later Setup message, with the language line (testSetupMessage)
  *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
+ *   POST /v1/test/approval              {component, conversation, grant, draft?, shown_draft?, can?}: a test account's Approve, from the caller's conversation (testApproval)
+ *   POST /v1/test/approval/{ask}        {component, result, draft?}: its report, signed as the apps' is, answered to the caller (testApprovalReport)
  *   GET  /v1/tafs
  *   POST /v1/tafs                       {name, draft_id + claim_secret | from_setup + draft_id | agent_key, summary?, kickoff, instructions?, sources?, cron | unscheduled, timezone?, budget_cents?, notes?, recipe?}: a taf with its own job (kiff/tafs#476); `job` names one of the five starter jobs instead, never with from_setup
  *   POST /v1/tafs/{id}/pause | resume | run
@@ -878,6 +880,8 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     if (event.rawPath === "/v1/test/setup-start") return json(200, await testSetupStart(event, deps));
     if (event.rawPath === "/v1/test/setup-message") return json(200, await testSetupMessage(event, deps));
     if (event.rawPath === "/v1/test/try") return json(200, await testTry(event, deps));
+    if (event.rawPath === "/v1/test/approval") return json(200, await testApproval(event, deps));
+    if (event.rawPath.startsWith("/v1/test/approval/")) return json(200, await testApprovalReport(event, event.rawPath.slice("/v1/test/approval/".length), deps));
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -7776,6 +7780,86 @@ async function testTry(event: HTTPEvent, deps: Deps): Promise<{ ok: true }> {
   if (!read || read.agent !== agent) throw new HTTPError(404, "no such draft for this agent");
   await payShapeHolds(event, n, draft, deps, read.cards);
   return { ok: true };
+}
+
+/**
+ * The taf a test tap's asks are kept under (keyOf: tenant, taf, component, ask): never a taf's id (newTafID, `taf-…`), so a
+ * report through the test route finds only an ask made through it, and never one the apps' tap made.
+ */
+const TEST_TAP_TAF = "test-approval";
+
+/** A test tap's account: only one in TAFS_TEST_TENANTS, signed in as its person, as testSetupStart; any other 404, a key 403. */
+async function testTapPerson(event: HTTPEvent, deps: Deps): Promise<KIFFIdentity> {
+  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  const me = await person(event, deps);
+  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
+  return me;
+}
+
+/**
+ * `POST /v1/test/approval` {component, conversation, grant, draft?, shown_draft?, shown_digest?, can?, session?}: the apps'
+ * Approve (approvalAskRoute) for the e2e, whose Coach runs in a kiff/agents of its own, so tafs cloud holds none of its chat.
+ * The card is read from the conversation the caller shows (its latest showing, as shownCard reads one), bounded as /check's,
+ * and decided by the same decideCoded, under the rules agreed there (withShownRules, as /check). Its ask is kept under
+ * TEST_TAP_TAF. The answer goes to the caller, which hands it to its Coach: no Coach here is told, no chat or note written.
+ * Only for an account in TAFS_TEST_TENANTS (testTapPerson). Nothing the conversation holds is logged: codes and ids only.
+ */
+async function testApproval(event: HTTPEvent, deps: Deps): Promise<unknown> {
+  const me = await testTapPerson(event, deps);
+  const body = parseBody(event);
+  const component = str(body.component).trim();
+  const events = testConversation(body.conversation);
+  const ask = askOrRefuse(() => askOf(body));
+  const card = cardShownIn(events, component);
+  if (!card) throw new HTTPError(404, "no card of yours by that id");
+  ask.card = { ...(card.draft ? { draft: card.draft } : {}), ...(card.grant ? { grant: card.grant } : {}) };
+  const ctx = approvalContext(event, me, { id: TEST_TAP_TAF } as Taf, component, deps);
+  const coded = await decideCoded(ask, withShownRules({ ...ctx, session: str(body.session).trim() }, events, await accountLang(me.tenantID, deps, langOf(event)))).catch((err) => {
+    console.log(approvalAskLine(component, "approval", ask, { outcome: "error", code: errorCode(err) }));
+    return approvalFailure(err);
+  });
+  console.log(approvalAskLine(component, "approval", ask, coded));
+  return withoutCode(coded);
+}
+
+/**
+ * `POST /v1/test/approval/{ask}` {component, result, draft?, status?, why?, session?}: the apps' report (approvalReportRoute)
+ * for the e2e, checked as that one is: signed with the account's device (KIFF-Device-Signature, over this request), and
+ * settled by the same settleApproval, where KIFF's own record is the only proof of a confirmed draft. It finds only an ask
+ * the test route made (TEST_TAP_TAF). What Coach would hear goes to the caller; no Coach is told and nothing is kept for a taf.
+ */
+async function testApprovalReport(event: HTTPEvent, askID: string, deps: Deps): Promise<unknown> {
+  const me = await testTapPerson(event, deps);
+  if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(askID)) throw new HTTPError(404, "not found");
+  const body = parseBody(event);
+  const component = str(body.component).trim();
+  const report = askOrRefuse(() => reportOf(body));
+  const ctx = approvalContext(event, me, { id: TEST_TAP_TAF } as Taf, component, deps);
+  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+  const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
+  const outcome = await settleApproval(askID, report, { ...ctx, signed, session: str(body.session).trim() }).catch(approvalFailure);
+  console.log(JSON.stringify({ event: "test_approval_report", component, outcome: outcome.answer === "approved" ? "approved" : "failed", again: Boolean(outcome.again) }));
+  return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}) };
+}
+
+/** A caller's conversation for a test tap: its events in order, bounded as /check's (CHECK_EVENTS_MAX). */
+function testConversation(v: unknown): Array<{ kind?: string; run?: string; seq?: number; body?: unknown }> {
+  if (!Array.isArray(v) || v.length > CHECK_EVENTS_MAX || !v.every((e) => e && typeof e === "object" && !Array.isArray(e))) {
+    throw new HTTPError(400, `conversation is the card's conversation: its events in order, at most ${CHECK_EVENTS_MAX}`);
+  }
+  return v as Array<{ kind?: string; run?: string; seq?: number; body?: unknown }>;
+}
+
+/** The latest showing of an approval card in a conversation, by its id: its draft and grant, as shownCard reads them. */
+function cardShownIn(events: ReadonlyArray<{ kind?: string; body?: unknown }>, id: string): { draft?: string; grant?: string } | undefined {
+  if (!id || !/^[A-Za-z0-9_.:-]{1,128}$/.test(id)) return undefined;
+  let found: { draft?: string; grant?: string } | undefined;
+  for (const e of events) {
+    const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown } | undefined;
+    if (c?.id !== id || c.type !== "approval") continue;
+    found = { ...(typeof c.draft === "string" && c.draft ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}) };
+  }
+  return found;
 }
 
 /**
