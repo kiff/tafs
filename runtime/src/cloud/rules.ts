@@ -1786,6 +1786,41 @@ export function rulesUnsaid(rules: readonly AgreedRule[], text: string): string[
   return out;
 }
 
+/** A figure in the agreed rules that the owner's own words never name: its tool, as the rule names it, and the figure. */
+export interface UnspokenFigure { tool: string; figure: string }
+
+/**
+ * The agreed figures the owner's own words never name, by what each does: a figure that lets calls run unasked, or lets
+ * more through before a refusal, is the person's own number (d-2026-12-20-no-figure-of-coach). Bench 16, 20 Dec: Coach's
+ * own "200 a day" on the browser's reads, the same in its rules, its Cards and its notice, was signed, since every other
+ * figure check compares Coach's drafts with each other. Never refused: KIFF's own count; a count of 0, which asks before
+ * every call; and a count that only refuses, beside a figure of the person's own on the same rule, so never the only bound
+ * on money (the purchase skill's "one refund per payment", which the notice states and the person agrees). Numbers are
+ * read as rulesUnsaid reads them, in each of the owner's messages, an amount in cents as its major units too.
+ */
+export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[]): UnspokenFigure[] {
+  const said = new Set<number>();
+  for (const w of wrote) {
+    for (const n of numbersIn(w)) said.add(n);
+    if (ONE_PER.some((re) => re.test(w.normalize("NFC").toLowerCase()))) said.add(1);
+  }
+  // Only an amount is read in cents as its major units too: a count of 200 is never the "2" of "2 orders a day" (bench 16).
+  const spoken = (l: AgreedLimit) => said.has(l.limit) || (l.quantity.trim().toLowerCase().startsWith("sum(") && said.has(l.limit / 100));
+  const kiffs = (l: AgreedLimit) => l.quantity === "count" && l.window === "calendar_day" && !l.per && l.limit === KIFF_COUNT_A_DAY;
+  const out: UnspokenFigure[] = [];
+  for (const r of rules) {
+    const limits = r.limits ?? [];
+    for (const l of limits) {
+      if (kiffs(l) || spoken(l) || (l.quantity === "count" && l.limit === 0)) continue;
+      const restricts = l.quantity === "count" && (l.over ?? r.over) === "refuse"
+        && limits.some((o) => o !== l && o.limit > 0 && !kiffs(o) && spoken(o));
+      if (restricts) continue;
+      out.push({ tool: r.tool, figure: `${l.limit} on ${l.quantity}, ${l.window}${l.per ? ` for each ${l.per}` : ""}` });
+    }
+  }
+  return out;
+}
+
 /**
  * "One" where it can't be an article, in the languages that have such a word, and their words for "each" or "per" after
  * it, as a notice says a limit of 1 for each item ("one invoice per order", "één factuur per bestelling"). The word for

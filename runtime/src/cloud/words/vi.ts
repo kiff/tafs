@@ -181,6 +181,7 @@ export const vi: Words = {
   approval_count_on_amount: (tool: string) => `Card này sẽ đếm cả lượt gọi của "${tool}" bên cạnh các giới hạn số tiền: một con số không ai thỏa thuận, có thể giữ lại những lượt gọi mà các giới hạn cho phép. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_rules_on_exceed: (tool: string) => `Card này sẽ quyết định khi vượt giới hạn của "${tool}" khác với các quy tắc bạn đã đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_tool_unjustified: (tool: string) => `Bản nháp này sẽ cấp "${tool}" cho taf, nhưng không điều gì bạn viết ở đây nói rằng công việc cần nó. Chưa có gì được phê duyệt. Coach sẽ hỏi lại bạn, hoặc soạn lại bản nháp mà không có nó.`,
+  approval_figure_unspoken: (tool: string) => `Bản nháp này đặt cho "${tool}" một giới hạn mà bạn chưa từng đưa ra. Chưa có gì được phê duyệt. Coach sẽ hỏi bạn, hoặc soạn lại bản nháp mà không có nó.`,
   approval_opens_unneeded: (tool: string) => `Card này sẽ cho "${tool}" làm nhiều hơn là đọc, trong khi công cụ này chỉ đọc. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_gate_closed: (tool: string) => `Card này sẽ từ chối mọi lần gọi "${tool}", trong khi các quy tắc bạn đã đồng ý cho nó chạy hoặc hỏi bạn trước. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_list_without_one: (tool: string) => `taf này có thể tìm các mục của nó bằng "${tool}", nhưng không thể đọc một mục để kiểm tra trước khi hành động. Chưa có gì được phê duyệt. Coach xin ứng dụng quyền đọc đó, thêm vào Card và yêu cầu lại.`,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, quotedSpans, toolUnjustified, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, quotedSpans, toolUnjustified, figuresUnspoken, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** The agreement as the checks read it, less `body` (the agreed notice as stored, which Approve's gate check reads): one row pins it. */
 const agreementOf = (...args: Parameters<typeof rulesAgreement>): ReturnType<typeof rulesAgreement> => {
@@ -818,6 +818,47 @@ describe("a rules notice's own lines about a money tool are dropped (withoutMone
 // Coach justifies each tool (bench 06, 20 Dec, granted a list of charges the brief never asked for): at setup,
 // each tool the draft covers has a line quoting, in quotation marks, the owner's own words that need it. Only the quote is
 // checked, never what the words mean.
+// A figure that lets calls run unasked, or lets more through, is the person's own number (d-2026-12-20-no-figure-of-coach):
+// bench 16, 20 Dec, signed Coach's own "200 a day" on the browser's reads, the same in its rules, Cards and notice.
+describe("each agreed figure the owner's own words name, by what it does (figuresUnspoken)", () => {
+  const BUY = "Buy paper on your own: up to €30 a time, €60 a day, and at most 2 orders a day.";
+  const pay: AgreedRule = { tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 3000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 6000 }, { quantity: "count", window: "calendar_day", limit: 2 }] };
+
+  it("refuses 16's 200 a day on a read, a figure of Coach's, and signs the person's own €30, €60 and 2 a day", () => {
+    const read: AgreedRule = { tool: "browse_read", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 200 }] };
+    expect(figuresUnspoken([pay, read], [BUY])).toEqual([{ tool: "browse_read", figure: "200 on count, calendar_day" }]);
+    expect(figuresUnspoken([pay], [BUY])).toEqual([]);
+    // Each figure is read in the owner's own messages, never the notice Coach wrote.
+    expect(figuresUnspoken([pay], ["Buy paper on your own."])).toHaveLength(3);
+  });
+
+  it("signs 06's one refund per charge beside the person's €5: a count that only refuses, beside a figure of theirs", () => {
+    const refund: AgreedRule = { tool: "create_refund", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "refuse" }] };
+    const brief = "Refund up to €5 on your own; past that, ask me.";
+    expect(figuresUnspoken([refund], [brief])).toEqual([]);
+    // The same count where it holds for the owner, then runs, lets more through: theirs to name.
+    const held: AgreedRule = { ...refund, limits: [refund.limits![0]!, { ...refund.limits![1]!, over: "ask" }] };
+    expect(figuresUnspoken([held], [brief])).toEqual([{ tool: "create_refund", figure: "1 on count, lifetime for each charge" }]);
+    // Alone, with no figure of the person's beside it, it is the only bound on the tool: theirs to name too.
+    const alone: AgreedRule = { tool: "create_refund", over: "refuse", limits: [refund.limits![1]!] };
+    expect(figuresUnspoken([alone], ["Refund what customers ask."])).toEqual([{ tool: "create_refund", figure: "1 on count, lifetime for each charge" }]);
+    // Named by the person, in a word ("one … per"), it is theirs.
+    expect(figuresUnspoken([alone], ["Refund what customers ask, one refund per charge."])).toEqual([]);
+  });
+
+  it("never refuses KIFF's own count, nor a count of 0, which asks before every call", () => {
+    const reads: AgreedRule = { tool: "list_orders", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] };
+    const asks: AgreedRule = { tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] };
+    expect(figuresUnspoken([reads, asks], ["Answer my customers."])).toEqual([]);
+  });
+
+  it("reads an amount in cents as the owner wrote it, in any of their messages", () => {
+    const refund: AgreedRule = { tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 1250 }] };
+    expect(figuresUnspoken([refund], ["Set up refunds.", "Make it 12,50 € each."])).toEqual([]);
+    expect(figuresUnspoken([refund], ["Set up refunds."])).toHaveLength(1);
+  });
+});
+
 describe("each tool justified by the owner's own words (toolUnjustified)", () => {
   const stripe = grantOf("g1", [tool("refund_charge", "k3"), tool("get_charge", "k3", { read_only: true }), tool("list_charges", "k3", { read_only: true })]);
   const wrote = ["Refund charge ch_1, the €5 one, if the customer asks. Check the charge first."];

@@ -188,6 +188,7 @@ export const ja: Words = {
   approval_count_on_amount: (tool: string) => `このCardでは、金額の上限に加えて「${tool}」の呼び出し回数も数えます：誰も合意していない回数で、上限が許可する呼び出しを保留する可能性があります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_rules_on_exceed: (tool: string) => `このCardでは、「${tool}」の上限を超えたときの判断が、あなたが合意したルールと異なります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_tool_unjustified: (tool: string) => `この下書きではtafに「${tool}」を与えますが、あなたがここで書いた内容には、この仕事に必要だとは書かれていません。何も承認されていません。Coachがあなたに確認するか、それなしで下書きを作り直します。`,
+  approval_figure_unspoken: (tool: string) => `この下書きでは「${tool}」に、あなたが指定していない上限を設けています。何も承認されていません。Coachがあなたに確認するか、それなしで下書きを作り直します。`,
   approval_opens_unneeded: (tool: string) => `このCardでは、「${tool}」に読み取り以上のことを許可しますが、このツールは読み取りしかしません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_gate_closed: (tool: string) => `このCardでは「${tool}」の呼び出しをすべて拒否しますが、あなたが合意したルールでは、実行するか先に確認することになっています。何も承認されていません。Coachが下書きを作り直します。`,
   approval_list_without_one: (tool: string) => `このtafは「${tool}」で項目を見つけられますが、行動する前に確認するために1件を読み取ることができません。何も承認されていません。Coachがアプリにその読み取りを依頼し、Cardに追加して、もう一度依頼します。`,
