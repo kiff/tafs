@@ -54,7 +54,7 @@ import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldR
 import { readRecipes, homeWords, mayUseCoach, galleryRecipes, galleryTitle, galleryHand, gallerySample, galleryOwnWords } from "./recipes.js";
 import { noTafView, recipeSheet, galleryView } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
-import { readCards, issuer, halts, jobOf, readTafSetup, readNotes } from "./taf.js";
+import { readCards, issuer, halts, jobOf, readTafSetup, readNotes, tafRowOf, readKnob } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
 import { readActivity, appendActivity, readWork, readRunsPage, readRunNow } from "./activity.js";
 import { indexedStore } from "../../chrome/src/store.js";
@@ -1630,6 +1630,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     if (left || mine !== setupAsked || (await signedOut(list)) || (await signedOut(view))) return;
     const job = list.status === 200 ? jobOf(list.data, taf.id) : undefined;
     if (job !== undefined) { setup.job = job; setup.jobFailure = undefined; } else setup.jobFailure = why(list);
+    if (list.status === 200) setup.row = tafRowOf(list.data, taf.id);
     const read = view.status === 200 ? readTafSetup(view.data) : undefined;
     if (read) { setup.view = read; setup.viewFailure = undefined; } else setup.viewFailure = why(view);
     redraw();
@@ -1642,6 +1643,14 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const a = r.status === 200 ? readActivity(r.data) : undefined;
     // A filter that didn't read keeps the calls shown, with why; with none shown, the tab says it couldn't load.
     if (a) { act.activity = a; act.activityFailure = undefined; } else act.activityFailure = why(r);
+    redraw();
+  };
+  // What starts it, once Starts when opens (`GET …/knob`); a read that fails says why, with Try again.
+  const loadKnob = async () => {
+    const r = await cloudGet({ ...ctx, path: tafPath("/knob") }).catch(() => ({ status: 0 }));
+    if (left || (await signedOut(r))) return;
+    const k = r.status === 200 ? readKnob(r.data) : undefined;
+    if (k) { setup.knob = k; setup.knobFailure = undefined; } else setup.knobFailure = why(r);
     redraw();
   };
   // Every note, once See all opens them (`?all=true`: the shared notes and this person's own).
@@ -1765,7 +1774,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
           // Its Activity is read each time the tab opens.
           if (next === "activity") { loadActivity(); loadWork(); loadKept(); }
           // Its Setup too, each time the tab opens.
-          if (next === "setup") { setup.allNotes = false; setup.notes = undefined; loadSetup(); }
+          if (next === "setup") { setup.allNotes = false; setup.notes = undefined; setup.page = undefined; loadSetup(); }
           // Where its halt stands, read when its row shows.
           if (next === "card" && halts(manages, t.state)) readHaltOf(t.id).then(() => { if (!left && page.tab === "card") redraw(); });
         },
@@ -1773,6 +1782,9 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         haltSheet: haltSheetActions(t.id, haltRedraw(() => { if (!left) redraw(); }), "taf-halt"),
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
+        startsWhen: () => { setup.page = "starts"; setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
+        startsAgain: () => { setup.knobFailure = undefined; redraw(); loadKnob(); },
+        setupBack: () => { setup.page = undefined; again("setup-starts"); },
         seeAllNotes: () => { setup.allNotes = true; setup.notes = setup.notesFailure = undefined; redraw(); loadNotes(); },
         setupAgain: () => { setup.jobFailure = setup.viewFailure = undefined; redraw(); loadSetup(); },
         keptAgain: () => loadKept(),

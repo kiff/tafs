@@ -53,6 +53,9 @@ before(async () => {
   fake.state.tafsList = { removing: [], tafs: SAMPLE.map(([name, id]) => ({ id, name, job: name === "Support replies"
     ? "Answer support tickets the same day. Promises of a refund, a discount or a replacement wait for you. Never send a customer's details to anyone else."
     : `${name}, within its Card.` })) };
+  fake.state.knobs = Object.fromEntries(SAMPLE.map(([, id]) => [id, { wakes: [
+    { id: "trg_schedule_1", kind: "schedule", label: "Weekdays 09:00", words: "Every weekday at 09:00" },
+    { id: "trg_event_1", kind: "app_event", label: "New ticket", words: "When a ticket comes in on Zendesk" }], setting: { wakes: [], busy: "skip", results: [] } }]));
   fake.state.setups = Object.fromEntries(SAMPLE.map(([, id]) => [id, { memory: { count: 3, title: "3 notes", latest: "You'd rather I explain a decision in one line than in a paragraph." } }]));
   browser = await chromium.launch();
 });
@@ -98,6 +101,10 @@ for (const scheme of ["light", "dark"]) {
     await p.click("#tab-setup");
     await p.waitForSelector("#setup-memory");
     await shot("setup");
+    await p.click("#setup-starts");
+    await p.waitForSelector("#starts-schedule");
+    await shot("starts-when");
+    await p.click("#setup-back");
     await p.click("#side-coach");
     await p.waitForSelector(".chat-title");
     await shot("coach");

@@ -138,6 +138,12 @@
       ]
     },
     {
+      "path": "/v1/tafs/{taf}/knob",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
       "path": "/v1/tafs/{taf}/activity",
       "methods": [
         "GET"

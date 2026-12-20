@@ -279,8 +279,13 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   ("2 notes") and its latest note in two lines. Both are reads; the web sends no `Planque-Device-Signature`, so the setup's
   connections aren't drawn yet. A read that fails says why with Try again. See all opens every note in its place
   (`GET /v1/tafs/{id}/memory?all=true`, the iPad's `MemoryPanel`): each at 15, its name from its path and its time at 12,
-  then `taf.memory.explains`; Forget isn't on the web yet. Still to come, in the iPad's order: Improve in Coach, Starts
-  when, the connected tools, Results go to, Forget, and Remove for good.
+  then `taf.memory.explains`; Forget isn't on the web yet. **Starts when** (the iPad's `StartsWhenView`, its row a PanelLink
+  with Android's clock and caret) opens in the tab with a Back to Setup, read from `GET /v1/tafs/{id}/knob`: its schedule
+  (each `wakes` of kind `schedule` in tafs cloud's `words`, else "No schedule starts it." or, for a taf that works from its
+  chat, "When you tell it, in its chat."), its next run (`next_run_words` from `GET /v1/tafs`, with the taf's `time_zone`),
+  what it does when still working (`setting.busy`, the iPad's segmented choice, disabled), then its app events. Changing
+  what starts it is the approving device's, so nothing here changes it. Still to come, in the iPad's order: Improve in Coach, the
+  connected tools, Results go to, Forget, and Remove for good.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
   and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
 - **An open trial** (`web/src/trial.js`, `web/src/ui/trial.js`; the iPad's `TrialScreen`, the Mac's `TrialBar`): read when

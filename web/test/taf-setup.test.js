@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { jobOf, readTafSetup, readNotes, noteTitle } from "../src/taf.js";
+import { jobOf, readTafSetup, readNotes, noteTitle, readKnob, tafRowOf } from "../src/taf.js";
 
 const contract = (f) => JSON.parse(readFileSync(new URL(`../../contracts/${f}`, import.meta.url), "utf8")).answer;
 
@@ -36,4 +36,25 @@ test("every note as tafs cloud sends them, in its order; one without its text, p
   assert.deepEqual(notes.map((n) => [n.id, n.title]), [["n-2", "customers · regulars"], ["n-1", "how you like it"]]);
   assert.deepEqual(readNotes({ notes: [] }), []);
   assert.equal(readNotes({}), undefined);
+});
+
+test("what starts a taf: its schedules and app events in tafs cloud's words (else their label), and what it does when busy", () => {
+  const k = readKnob({ wakes: [
+    { id: "s1", kind: "schedule", label: "Weekdays 09:00", words: "Every weekday at 09:00" },
+    { id: "s2", kind: "schedule", label: "Fridays 17:00", words: " " },
+    { id: "e1", kind: "app_event", label: "New ticket", words: "When a ticket comes in" },
+    { id: "d1", kind: "door", label: "Its door" },
+  ], setting: { busy: "latest" } });
+  assert.deepEqual(k, { schedules: [{ id: "s1", words: "Every weekday at 09:00" }, { id: "s2", words: "Fridays 17:00" }],
+    events: [{ id: "e1", words: "When a ticket comes in" }], busy: "latest" });
+  assert.deepEqual(readKnob({ wakes: [] }), { schedules: [], events: [] });
+  assert.equal(readKnob({}), undefined);
+});
+
+test("a taf's line for Starts when: its next run in tafs cloud's words, its zone, chat-only, paused", () => {
+  const list = JSON.parse(readFileSync(new URL("../../contracts/tafs.json", import.meta.url), "utf8")).answer;
+  const t = list.tafs[0];
+  assert.deepEqual(tafRowOf(list, t.id), { nextRunWords: t.next_run_words, timeZone: t.time_zone, worksFromChat: false, paused: false });
+  assert.deepEqual(tafRowOf({ tafs: [{ id: "c", works_from_chat: true, status: "paused" }] }, "c"), { worksFromChat: true, paused: true });
+  assert.equal(tafRowOf(list, "taf-nobody"), undefined);
 });

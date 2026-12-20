@@ -2,7 +2,7 @@
 // name and state; who it's shared with, for whoever manages it; its tabs; and the tab chosen. Chat and Activity have the
 // Cards beside them; Card is the wallet, what the front Card lets the taf do, how KIFF counts it, and what's pending on it.
 
-import { tafAvatar } from "./brand.js";
+import { tafAvatar, icon } from "./brand.js";
 import { haltRow, haltSheet } from "./halt.js";
 import { trialBar } from "./trial.js";
 import { receiptSheet } from "./receipt.js";
@@ -324,6 +324,7 @@ function callRow({ w, e, manages, on }) {
  * couldn't be read says why, with Try again.
  */
 export function setupTab({ w, setup, time, on }) {
+  if (setup?.page === "starts") return startsWhen({ w, setup, on });
   const loading = h("p", { class: "soft" }, w("common.loading"));
   const failed = (why) => h("div", { class: "panel failed" }, h("p", { class: "soft" }, why),
     h("button", { class: "panel-link", id: "setup-again", onclick: () => on.setupAgain?.() }, w("common.try_again")));
@@ -336,7 +337,10 @@ export function setupTab({ w, setup, time, on }) {
       h("p", { class: "memory-title" }, m.title), m.latest ? h("p", { class: "soft memory-latest" }, m.latest) : null,
       h("button", { class: "panel-link", id: "memory-see-all", onclick: () => on.seeAllNotes?.() }, w("taf.memory.see_all")))
     : setup?.viewFailure ? failed(setup.viewFailure) : loading.cloneNode(true);
-  return h("div", { class: "setup-tab" }, job, memory);
+  // Starts when, as the iPad's PanelLink: its clock, its title in amber, the caret that says it opens.
+  const starts = h("button", { class: "setup-link", id: "setup-starts", onclick: () => on.startsWhen?.() },
+    icon("clock"), h("span", {}, w("setup.starts_when")), icon("chevron"));
+  return h("div", { class: "setup-tab" }, job, starts, memory);
 }
 
 /**
@@ -352,4 +356,32 @@ function notesPanel({ w, setup, time }) {
       : h("ul", { class: "notes" }, notes.map((n) => h("li", { class: "note", "data-note": n.id },
         h("p", { class: "note-content" }, n.content), h("p", { class: "soft note-meta" }, `${n.title} · ${time(n.at)}`)))),
     notes !== undefined ? h("p", { class: "soft explains" }, w("taf.memory.explains")) : null);
+}
+
+/**
+ * Starts when, as the iPad's `StartsWhenView`, read only: its schedule (each in tafs cloud's words, or "No schedule starts it."
+ * / "When you tell it, in its chat.", its next run with its time zone, and what it does when still working, shown as the
+ * iPad's segmented choice, not changeable here), then its app events. Changing what starts it is the approving device's.
+ */
+function startsWhen({ w, setup, on }) {
+  const back = h("button", { class: "setup-back", id: "setup-back", onclick: () => on.setupBack?.() }, icon("back"), h("span", {}, w("taf.section.setup")));
+  const head = h("h2", { class: "setup-title" }, w("setup.starts_when"));
+  const k = setup.knob, row = setup.row;
+  if (!k) {
+    return h("div", { class: "setup-tab starts-when" }, back, head, setup.knobFailure
+      ? h("div", { class: "panel failed" }, h("p", { class: "soft" }, setup.knobFailure),
+        h("button", { class: "panel-link", id: "starts-again", onclick: () => on.startsAgain?.() }, w("common.try_again")))
+      : h("p", { class: "dim" }, w("setup.reading_starts")));
+  }
+  const schedule = h("div", { class: "panel", id: "starts-schedule" }, h("p", { class: "eyebrow" }, w("setup.schedule")),
+    k.schedules.length ? k.schedules.map((s) => h("p", { class: "start-words" }, s.words))
+      : h("p", { class: "soft start-none" }, w(row?.worksFromChat ? "setup.no_start" : "setup.no_schedule")),
+    row?.nextRunWords && !row.paused ? h("p", { class: "dim next-run" }, `${row.nextRunWords} · ${row.timeZone ?? "UTC"}`) : null,
+    k.schedules.length ? h("div", { class: "if-busy" }, h("p", { class: "soft" }, w("setup.if_busy")),
+      h("div", { class: "seg", role: "radiogroup", "aria-label": w("setup.if_still_working") },
+        [["skip", "setup.skip_it"], ["latest", "setup.run_after"]].map(([v, key]) => h("button", { role: "radio", disabled: true,
+          "aria-checked": (k.busy ?? "skip") === v ? "true" : "false", "data-busy": v }, w(key))))) : null);
+  const events = k.events.length ? h("div", { class: "panel", id: "starts-events" }, h("p", { class: "eyebrow" }, w("setup.app_events")),
+    k.events.map((e) => h("p", { class: "start-words" }, e.words))) : null;
+  return h("div", { class: "setup-tab starts-when" }, back, head, schedule, events);
 }

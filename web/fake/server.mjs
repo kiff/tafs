@@ -737,6 +737,18 @@ export function handler(state) {
       if (own === null) return json(res, 503, { error: "unavailable" });
       return json(res, 200, own ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "taf-setup.json"), "utf8")).answer);
     }
+    // What starts it (`GET /v1/tafs/{id}/knob`): a test's own (`knobs[id]`), else a schedule and an app event; null answers 503.
+    const knobOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/knob$/.exec(p);
+    if (knobOf && req.method === "GET") {
+      const id = decodeURIComponent(knobOf[1]);
+      state.sent.push({ id, route: "knob" });
+      const own = state.knobs?.[id];
+      if (own === null) return json(res, 503, { error: "unavailable" });
+      return json(res, 200, own ?? { wakes: [
+        { id: "trg_schedule_1", kind: "schedule", label: "Weekdays 09:00", words: "Every weekday at 09:00", on: true },
+        { id: "trg_event_1", kind: "app_event", label: "New ticket", words: "When a ticket comes in on Zendesk", on: true },
+      ], setting: { wakes: [], busy: "skip", results: [] } });
+    }
     // Its notes (`GET /v1/tafs/{id}/memory`, `?all=true` from See all): a test's own (`notes[id]`), else two; null answers 503.
     const notesOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/memory$/.exec(p);
     if (notesOf && req.method === "GET") {

@@ -93,3 +93,44 @@ test("See all shows every note as the iPad's, read with all=true, and no Forget 
     fake.state.setups = undefined;
   }
 });
+
+test("Starts when shows what starts it as the iPad's, read only, and Back returns to Setup", async () => {
+  fake.state.sent = [];
+  fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Refunds.", next_run_words: "Next run Mon 09:00", time_zone: "Europe/Paris" }], removing: [] };
+  const { ctx, p, problems } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-job");
+    await p.click("#setup-starts");
+    await p.waitForSelector("#starts-schedule");
+    assert.match(await p.textContent("#starts-schedule"), /Its schedule\s*Every weekday at 09:00/);
+    assert.equal(await p.textContent("#starts-schedule .next-run"), "Next run Mon 09:00 · Europe/Paris");
+    assert.equal(await p.getAttribute('#starts-schedule [data-busy="skip"]', "aria-checked"), "true");
+    assert.equal(await p.locator("#starts-schedule .seg button:not([disabled])").count(), 0);
+    assert.match(await p.textContent("#starts-events"), /App events\s*When a ticket comes in on Zendesk/);
+    assert.deepEqual(fake.state.sent.filter((s) => s.route === "knob").length, 1);
+    await p.click("#setup-back");
+    await p.waitForSelector("#setup-job");
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+    fake.state.tafsList = undefined;
+  }
+});
+
+test("a taf with no schedule that works from its chat says so", async () => {
+  fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Refunds.", works_from_chat: true }], removing: [] };
+  fake.state.knobs = { "taf-aaaa0000000000000000": { wakes: [], setting: { wakes: [], busy: "skip", results: [] } } };
+  const { ctx, p } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-job");
+    await p.click("#setup-starts");
+    await p.waitForSelector("#starts-schedule");
+    assert.equal(await p.textContent("#starts-schedule .start-none"), "When you tell it, in its chat.");
+    assert.equal(await p.locator("#starts-schedule .seg").count(), 0);
+    assert.equal(await p.locator("#starts-events").count(), 0);
+  } finally {
+    await ctx.close();
+    fake.state.tafsList = undefined;
+    fake.state.knobs = undefined;
+  }
+});

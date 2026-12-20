@@ -243,3 +243,27 @@ export function readNotes(data) {
   return data.notes.flatMap((n) => (typeof n?.id === "string" && typeof n.content === "string" && typeof n.path === "string"
     && !Number.isNaN(Date.parse(n.updated_at)) ? [{ id: n.id, content: n.content, title: noteTitle(n.path), at: n.updated_at }] : []));
 }
+
+/** The taf's line in `GET /v1/tafs` for Starts when: its next run in tafs cloud's words, whether it works from its chat, paused. */
+export function tafRowOf(data, id) {
+  const t = Array.isArray(data?.tafs) ? data.tafs.find((x) => x?.id === id) : undefined;
+  if (!t) return undefined;
+  return { ...(typeof t.next_run_words === "string" && t.next_run_words ? { nextRunWords: t.next_run_words } : {}),
+    ...(typeof t.time_zone === "string" && t.time_zone ? { timeZone: t.time_zone } : {}),
+    worksFromChat: t.works_from_chat === true, paused: t.paused === true || t.status === "paused" };
+}
+
+/**
+ * What starts a taf, from `GET /v1/tafs/{id}/knob` as the iPad's `StartsWhenView` reads it: its schedules and its app events
+ * (`wakes` by `kind`, each in tafs cloud's `words`, else its `label`), and what it does when it's still working at the next
+ * start (`setting.busy`: `skip` or `latest`). Undefined without `wakes`.
+ */
+export function readKnob(data) {
+  if (!Array.isArray(data?.wakes)) return undefined;
+  const items = (kind) => data.wakes.filter((x) => x?.kind === kind).flatMap((x) => {
+    const words = typeof x.words === "string" && x.words.trim() ? x.words : typeof x.label === "string" ? x.label : "";
+    return typeof x.id === "string" && words ? [{ id: x.id, words }] : [];
+  });
+  const busy = data.setting?.busy;
+  return { schedules: items("schedule"), events: items("app_event"), ...(busy === "skip" || busy === "latest" ? { busy } : {}) };
+}
