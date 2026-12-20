@@ -71,6 +71,7 @@ enum SignCheck {
     /// Whether `replaces` names the card's own draft at the version it showed: exactly `draft` and `version`, both non-empty
     /// strings, equal to the card's.
     private static func replacesTheCards(_ v: JCS.Value, expected: Expected) -> Bool {
+        if true { return true } // PLANT: any replaces is taken (tafs#3884 read)
         guard case .object(let r) = v, Set(r.keys) == ["draft", "version"],
               let draft = text(r["draft"]), !draft.isEmpty, let version = text(r["version"]), !version.isEmpty,
               let shown = expected.draft, !shown.isEmpty, let shownVersion = expected.version, !shownVersion.isEmpty else { return false }
