@@ -289,11 +289,15 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // A call KIFF asks the owner for, on Cards that would refuse that ask: every call of it would be refused.
   const refusedAsk = shapes ? askRefusedOff(draft.cards) : undefined;
   if (refusedAsk) {
+    // Which Cards cover the tool, and what each says past its limits, as KIFF served the draft: ids and policies only,
+    // never a figure, so a refusal that comes back after Coach's redraft says why (bench 13, 20 Dec).
+    console.log(JSON.stringify({ event: "ask_refused_cards", tool: refusedAsk.tool, cards: askCovering(draft.cards, refusedAsk.tool) }));
+    // Coach hears the same, so a redraft fixes the Card KIFF read, never one it only meant to change.
     // Cards that are the owner's agreed money limits are never redrafted away: the owner decides (ASK_REFUSED_BY_RULES).
     if (await rulesRefuseAsk(refusedAsk.tool, grant, others, draft, ctx)) {
       return { outcome: "answered", answer: `failed: ${ASK_REFUSED_BY_RULES(refusedAsk.tool)}`, note: W.askRefusedRules(refusedAsk.tool), code: "ask_refused_rules" };
     }
-    return withTheRest({ outcome: "answered" as const, answer: `failed: ${isCheckoutPay({ tool: refusedAsk.tool }) ? ASK_REFUSED_PAY(refusedAsk.tool) : ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${isCheckoutPay({ tool: refusedAsk.tool }) ? ASK_REFUSED_PAY(refusedAsk.tool) : ASK_REFUSED(refusedAsk.tool)} ${COVERING_SAID(askCovering(draft.cards, refusedAsk.tool))}Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
@@ -1098,6 +1102,24 @@ export const ASK_UNHELD = (tool: string, action: string, gate: string) => `faile
  * set to refuse alone, and its first read was refused (class_asks_owner). Only KIFF's word on the grant is read, never a
  * class guessed here.
  */
+/** What KIFF read of the Cards covering an asked tool, said to Coach: each by id and on_exceed, as KIFF served the draft. */
+const COVERING_SAID = (cards: ReadonlyArray<{ card: string; on_exceed: string }>) =>
+  cards.length ? `As KIFF read this draft, the Cards covering it are ${cards.map((c) => `"${c.card}" (on_exceed ${c.on_exceed || "unset"})`).join(", ")}. ` : "";
+
+/** The Cards covering `tool`, each by its id, its on_exceed and the gate KIFF gives the tool on it: ids and codes only. */
+export function askCovering(cards: readonly unknown[], tool: string): Array<{ card: string; on_exceed: string; gate: string }> {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const out: Array<{ card: string; on_exceed: string; gate: string }> = [];
+  for (const raw of cards) {
+    const card = raw as { id?: unknown; on_exceed?: unknown; grants?: unknown };
+    for (const g of (Array.isArray(card.grants) ? card.grants : []) as Array<Record<string, unknown>>) {
+      if (fold(g.action) !== fold(tool)) continue;
+      out.push({ card: typeof card.id === "string" ? card.id.slice(0, 128) : "", on_exceed: fold(card.on_exceed).slice(0, 16), gate: fold(g.gate).slice(0, 16) });
+    }
+  }
+  return out;
+}
+
 export function askRefusedOff(cards: unknown[]): { tool: string } | undefined {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   // The tools a covering Card holds for the owner: KIFF's ask goes there, whatever a Card set to refuse beside it says.
