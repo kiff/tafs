@@ -1164,6 +1164,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // 5. A guard tag on an aggregate that widens is no guard of KIFF's, nor two guards on one Card.
     expect(holdsSigned([served(lookups, { aggregates: [{ quantity: "sum(amount)", limit: 999_999, window: "calendar_day", origin: "guard" }] }), asKIFF[1]], signed, digest)).toBe(false);
     expect(holdsSigned([served(lookups, { aggregates: [guard, guard] }), asKIFF[1]], signed, digest)).toBe(false);
+    // A key the signed Card left out is read as empty: openings KIFF put in a grant signed with no "opens", or its guard on a
+    // Card signed with no "aggregates", go through the digest, held under the digest that names them and refused under any
+    // other (the builder makes grants with no "opens" key at all).
+    const bareGrant = { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "send_x" }] };
+    const opened = served(bareGrant, { grants: [{ action: "send_x", opens: [{ class: "irreversible" }] }], aggregates: [guard] });
+    const named = `sha256:${createHash("sha256").update(['["opening","c1","send_x","irreversible","",""]', '["guard",0,"c1","count",10000,"calendar_day","guard"]'].map((l) => `${l}\n`).join("")).digest("hex")}`;
+    expect(heldWhy([opened], [bareGrant], NOTHING_ADDED)).toMatchObject({ path: "openings_digest" });
+    expect(heldWhy([opened], [bareGrant])).toMatchObject({ path: "openings_digest" });
+    expect(heldWhy([opened], [bareGrant], named)).toBeUndefined();
     // A signed Card KIFF doesn't hold: never.
     expect(heldWhy([asKIFF[0]], signed, digest)).toMatchObject({ card: "refunds-x-refund-refused", path: "card" });
     // Nothing added: held as signed on the digest of nothing, or with no digest kept. A digest that promised KIFF's guard and

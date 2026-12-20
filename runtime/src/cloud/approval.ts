@@ -3034,8 +3034,14 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
     }
     if (want && typeof want === "object") {
       if (!got || typeof got !== "object" || Array.isArray(got)) { why = path; return false; }
-      return Object.entries(want as Record<string, unknown>).every(([k, w]) =>
-        within(w, (got as Record<string, unknown>)[k], `${path}.${k}`, k === "aggregates" || k === "grants" ? adds : k === "opens" ? adds : undefined));
+      // A key the signed entry left out is read as empty where KIFF may add to it: a grant's openings, a Card's aggregates.
+      // So what KIFF put there goes through the same digest, or is refused, never past unseen (an opening widens).
+      const entries = Object.entries(want as Record<string, unknown>);
+      const at = (k: string) => adds && !(k in (want as object)) && k in (got as object);
+      if (adds?.action !== undefined && at("opens")) entries.push(["opens", []]);
+      if (adds && adds.action === undefined && path === "card" && at("aggregates")) entries.push(["aggregates", []]);
+      return entries.every(([k, w]) =>
+        within(w, (got as Record<string, unknown>)[k], `${path}.${k}`, k === "aggregates" || k === "grants" || k === "opens" ? adds : undefined));
     }
     if (want !== got) { why = path; return false; }
     return true;
