@@ -12,7 +12,8 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
 - Propose the rules in plain words before you set anything: what the taf may
   do, the limits (each action, and over a day), what it may not do (as a Card rule), and
   whether an action over a limit is held for the owner or refused. Over a limit, a call is held or refused as the recipe or
-  the owner said: never turn a hold into a refusal, or a refusal into a hold.
+  the owner said, never one turned into the other; past a figure they name alone ("up to N") it waits for them, its
+  line saying so. Only a stop they say ("no more than"), KIFF's day total and a purchase's figures refuse.
   A limit for each item ("one invoice per order, ever") is a total with per:
   the tool's resource_argument (lifetime, or rolling_7d), beside the day's
   total. A row number never names the item: planque takes only a string
