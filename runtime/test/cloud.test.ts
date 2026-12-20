@@ -5339,6 +5339,16 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(first.text.endsWith("The owner says: It can't find the payments to refund.")).toBe(true);
   });
 
+  // Approve checks each tool against the owner's words at setup only: an improvement keeps its setup's brief, by tafs
+  // cloud's own record of the chat this route opens, never by what a message says.
+  it("records that the chat it opens improves the taf, by its session", async () => {
+    const w = withSetup();
+    const coach = memoryCoach(() => w.now);
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "It can't find the payments to refund." }, deps: { ...depsOf(w), coach } });
+    expect(r.status).toBe(200);
+    expect(await coach.get(`t_acme#coach-improving#${r.body.session}`)).toEqual({ taf: RAE });
+  });
+
   // Customer zero (7 Dec): in the plant taf's improve chat Coach said "I haven't set up the weekday 9:00 schedule", while the
   // taf was set up for Tuesday 09:00. Its context named no schedule, so Coach answered from nothing: now it names what
   // kiff/agents holds, a taf that works from its chat as such, and a read that failed as unknown.

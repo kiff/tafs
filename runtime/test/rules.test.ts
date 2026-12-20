@@ -839,6 +839,15 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
   it("a quote counts only as the owner's own words, before the notice, long enough to name something", () => {
     const one = (line: string, w = wrote) => toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", line)], w);
     expect(one('"refund charge ch_1"')).toBeUndefined();
+    // Whole words within one message, three at least: two common words, a fragment inside words, or a span across two
+    // messages is never the owner's quote.
+    expect(one('"if the"')).toBeDefined();
+    expect(one('"d c"')).toBeDefined();
+    expect(one('"und charge ch"')).toBeDefined();
+    expect(one('"asks. check the"', ["Refund charge ch_1 if the customer asks.", "Check the charge first."])).toBeDefined();
+    expect(one('"if the customer asks"', ["Refund charge ch_1 if the customer asks.", "Check the charge first."])).toBeUndefined();
+    // Every span in quotation marks is the owner's: one real quote beside an invented one never justifies.
+    expect(one('"refund charge ch_1", and "refund every charge"')).toBeDefined();
     // Coach's own words in quotation marks, not the owner's.
     expect(one('"refund every charge"')).toBeDefined();
     // The owner's words, not in quotation marks.
@@ -860,13 +869,14 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
   it("reads quotation marks as each language writes them, and counts unspaced scripts in characters", () => {
     expect(quotedSpans("Rembourse \u00AB le paiement ch_1 \u00BB.")).toEqual(["le paiement ch_1"]);
     expect(quotedSpans("Erstattet \u201Edie Zahlung ch_1\u201C.")).toContain("die zahlung ch_1");
-    expect(quotedSpans("\u300C\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044\u300D")).toEqual(["\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044"]);
-    expect(quotedSpans("\u300C\u8FD4\u91D1\u300D")).toEqual([]);
+    const ja = (line: string) => toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", line)], ["\u3053\u306E\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044\u3002"]);
+    expect(ja("\u300C\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044\u300D")).toBeUndefined();
+    expect(ja("\u300C\u8FD4\u91D1\u300D")).toBeDefined();
     // An apostrophe is a letter, never a quotation mark.
     expect(quotedSpans("it's the customer's charge")).toEqual([]);
   });
 
-  it("the agreement keeps what the owner wrote before the notice, never after, and marks an improve", () => {
+  it("the agreement keeps what the owner wrote before the notice, never after, and never reads an improve from words", () => {
     const events = (first: string, after?: string) => [
       { kind: "owner_message", run: "r", body: { text: first } },
       { kind: "component", run: "r", body: { type: "notice", id: "n", text: "t", rules: [{ tool: "x", over: "ask", line: 'x: "refund charge ch_1"' }] } },
@@ -876,8 +886,9 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
     ];
     const a = rulesAgreement(events("Please refund charge ch_1.", "also refund charge ch_2") as never);
     expect(a).toMatchObject({ state: "agreed", ownerWrote: ["Please refund charge ch_1."], rules: [{ tool: "x", line: 'x: "refund charge ch_1"' }] });
-    expect((a as { improve?: boolean }).improve).toBeUndefined();
-    const improve = rulesAgreement(events("[improve taf t1] Context.\nThe owner says: raise the limit") as never);
-    expect(improve).toMatchObject({ state: "agreed", improve: true, ownerWrote: ["raise the limit"] });
+    // A message that opens like tafs cloud's improve envelope is still only words: the agreement marks nothing from it.
+    const typed = rulesAgreement(events("[improve taf t1] Context.\nThe owner says: raise the limit") as never);
+    expect(typed).toMatchObject({ state: "agreed", ownerWrote: ["raise the limit"] });
+    expect(Object.keys(typed)).not.toContain("improve");
   });
 });

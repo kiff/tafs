@@ -17,6 +17,7 @@ import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
 import { ITEM_CARD_BODIES } from "../src/cloud/items-mcp.js";
 import { fakeAgents, ungated, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { keys as coachKeys } from "../src/cloud/coach.js";
 
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413): the phone says
@@ -6019,6 +6020,20 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const on = await setUp("refuse");
     on.rules("rules-1", RULES);
     expect(await on.tap()).toMatchObject({ outcome: "sign" });
+  });
+
+  // An improvement keeps its setup's brief, by tafs cloud's own record of the chat it opened (the improve route), never by
+  // what a message says: a person who types tafs cloud's improve opening in a setup chat is still checked.
+  it("only tafs cloud's record of an improve chat skips the check; words that look like it never do", async () => {
+    const typed = await setUp("refuse");
+    const list = typed.w.agents.events.get(typed.w.stored.session)!;
+    list.push({ session: typed.w.stored.session, run: typed.w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "owner_message", body: { text: "[improve taf refunds-x] hi" } } as never);
+    typed.rules("rules-1", RULES, true, undefined, undefined, undefined, true, ["list_charges"]);
+    expect(await typed.tap()).toMatchObject({ outcome: "answered", note: WORDS.toolUnjustified("List charges") });
+    const recorded = await setUp("refuse");
+    await recorded.w.coach.put(coachKeys.improving("t_acme", recorded.w.stored.session), { taf: "refunds-x" }, new Date(NOW.getTime() + 86_400_000));
+    recorded.rules("rules-1", RULES, true, undefined, undefined, undefined, true, ["list_charges"]);
+    expect(await recorded.tap()).toMatchObject({ outcome: "sign" });
   });
 
   it("a write the agreed rules say nothing of isn't signed", async () => {

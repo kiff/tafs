@@ -1795,7 +1795,8 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     // justifies each tool (bench 06, 20 Dec, granted a list of charges the brief never asked for). Only the quote is
     // checked: whether the words need the tool is Coach's to judge. A taf improved in force keeps its setup's brief. The
     // rules as agreed, a read's whose only figure was KIFF's count too: its line is what the owner read.
-    const unjustified = agreement.improve ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? []);
+    const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
+    const unjustified = improving ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? []);
     if (unjustified) return { outcome: "answered", answer: TOOL_UNJUSTIFIED(unjustified.tool, unjustified.rule !== undefined), note: W.toolUnjustified(unjustified.tool), code: "tool_unjustified" };
     // A read the owner agreed asks them each time must be one KIFF asks for: its gate on the draft says so, or the owner
     // signs a Card that runs it unasked (a Setup Eval, 18 Dec, "signs what was agreed": the charge read's gate "none").
@@ -1989,6 +1990,8 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
+  /** Whether tafs cloud opened this conversation to improve a taf in force (its own record, never a message's words). */
+  improving?: () => Promise<boolean>;
 }
 
 /** Where the Card a conversation approved for a connection is noted: one draft per connection, per conversation. */

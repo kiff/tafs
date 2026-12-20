@@ -160,8 +160,7 @@ export type RulesAgreement =
   | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[];
       /** What the owner themselves wrote in the conversation before the agreed notice was shown (ownerWords), oldest first. */
       ownerWrote?: string[];
-      /** The conversation improves a taf in force (tafs cloud's `[improve taf …]` opening): its brief was a setup's. */
-      improve?: true;
+
       /** The account language its gate lines were written in, where the notice has no `lang` of its own (agreed-text.ts gateLang). */
       account?: string }
   | { state: "unagreed"; notice: string };
@@ -620,21 +619,18 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
 
 /**
  * What the owner wrote before the notice at `before` (an event's index), as they wrote it: their messages and the words they
- * wrote while a card waited, each without tafs cloud's envelope (ownerWords). And whether the conversation improves a taf
- * in force, opened by tafs cloud's `[improve taf …]` message, whose brief was its setup's.
+ * wrote while a card waited, each without tafs cloud's envelope (ownerWords).
  */
-function ownerOf(events: readonly Event[], before: number): { ownerWrote?: string[]; improve?: true } {
+function ownerOf(events: readonly Event[], before: number): { ownerWrote?: string[] } {
   const wrote: string[] = [];
-  let improve = false;
   events.forEach((e, at) => {
     const body = (e.body ?? {}) as { text?: unknown; wrote?: unknown; answered_by?: unknown };
     const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
-    if (typeof text !== "string") return;
-    if (e.kind === "owner_message" && text.startsWith("[improve taf ")) improve = true;
+    if (typeof text !== "string" || at >= before) return;
     const own = ownerWords(text.trim());
-    if (at < before && own && showsWords(own)) wrote.push(own);
+    if (own && showsWords(own)) wrote.push(own);
   });
-  return { ...(wrote.length ? { ownerWrote: wrote } : {}), ...(improve ? { improve: true as const } : {}) };
+  return wrote.length ? { ownerWrote: wrote } : {};
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
@@ -692,7 +688,12 @@ function quoteKey(t: string): string {
   return t.normalize("NFKC").toLowerCase().replace(/[\u2018\u2019\u02BC]/g, "'").replace(/\s+/g, " ").trim();
 }
 
-/** The spans a line puts in quotation marks (QUOTES), each long enough to name something: two words, or four characters unspaced. */
+/** Text as whole words: quoteKey's, with punctuation but the apostrophe as a word break ("customer's" one word), bounded by spaces. */
+function wordsKey(t: string): string {
+  return ` ${quoteKey(t).replace(/(?:(?!')\p{P})+/gu, " ").replace(/\s+/g, " ").trim()} `;
+}
+
+/** The spans a line puts in quotation marks (QUOTES), each as quoteKey writes it, trimmed of edge punctuation. */
 export function quotedSpans(line: string): string[] {
   const out: string[] = [];
   for (const [open, close] of QUOTES) {
@@ -703,22 +704,49 @@ export function quotedSpans(line: string): string[] {
       const b = line.indexOf(close, a + open.length);
       if (b < 0) break;
       const span = quoteKey(line.slice(a + open.length, b)).replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, "");
-      if (span && (UNSPACED.test(span) ? [...span.replace(/\s/g, "")].length >= 4 : span.split(" ").length >= 2)) out.push(span);
+      if (span) out.push(span);
       from = b + close.length;
     }
   }
   return out;
 }
 
+/** The fewest whole words a quote names something in, and the fewest characters in a script written without spaces. */
+const QUOTE_WORDS = 3;
+const QUOTE_UNSPACED = 4;
+
+/**
+ * Whether a quoted span is the owner's own, whole: long enough to name something (QUOTE_WORDS whole words, or
+ * QUOTE_UNSPACED characters unspaced), and found within one message they wrote, word for word, never across two and
+ * never inside a word.
+ */
+function ownersQuote(span: string, wrote: readonly string[]): boolean {
+  if (UNSPACED.test(span)) {
+    const bare = span.replace(/\s/g, "");
+    return [...bare].length >= QUOTE_UNSPACED && wrote.some((w) => quoteKey(w).replace(/\s/g, "").includes(bare));
+  }
+  const words = wordsKey(span);
+  return words.trim().split(" ").length >= QUOTE_WORDS && wrote.some((w) => wordsKey(w).includes(words));
+}
+
+/**
+ * Whether a line justifies a tool: it quotes the owner, and every span it puts in quotation marks is the owner's own
+ * (ownersQuote), so the owner never reads words in quotation marks as theirs that they never wrote.
+ */
+function quotesOwner(line: string, wrote: readonly string[]): boolean {
+  const spans = quotedSpans(line);
+  return spans.length > 0 && spans.every((q) => ownersQuote(q, wrote));
+}
+
 /**
  * The first tool the draft covers that no line of the agreed rules justifies (Coach justifies each tool: bench 06,
  * 20 Dec, granted a list the brief never asked for): at setup, each tool's rule says which of the owner's words need it, quoting them in quotation marks, in its
- * line or in a line of the notice that names the tool by planque's name (`lines`), and a quote counts only if the owner
- * wrote it in this conversation before the notice (`wrote`). Every tool any Card covers, a read too. Only that a line quotes the owner is checked here, never what the words mean:
+ * line or in a line of the notice that names the tool by planque's name (`lines`): every span the line puts in quotation
+ * marks is the owner's own, whole words within one message they wrote in this conversation before the notice (`wrote`,
+ * quotesOwner). Every tool any Card covers, a read too. Only that a line quotes the owner is checked here, never what the words mean:
  * whether they need the tool is Coach's to judge (no word lists). The tool is named as the connection titles it.
  */
 export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = []): { tool: string; rule?: string } | undefined {
-  const said = quoteKey(wrote.join("\n"));
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
@@ -728,7 +756,7 @@ export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonl
       const rule = ruleOf(t, suffix, rules);
       const named = new Set([fold(t.tool), name].filter(Boolean));
       const quoted = [rule?.line ?? "", ...lines.filter((l) => l.tools.some((x) => named.has(fold(x)))).map((l) => l.text)];
-      if (!quoted.some((l) => quotedSpans(l).some((q) => said.includes(q)))) return { tool: shown, ...(rule ? { rule: rule.tool } : {}) };
+      if (!quoted.some((l) => quotesOwner(l, wrote))) return { tool: shown, ...(rule ? { rule: rule.tool } : {}) };
     }
   }
   return undefined;
