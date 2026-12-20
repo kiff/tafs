@@ -1896,6 +1896,9 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.askRefused("List boards") });
     expect(r.answer).toContain(ASK_REFUSED("list_boards"));
+    // Coach hears which Cards KIFF read covering the call, by id and on_exceed, so a redraft fixes the Card KIFF holds
+    // (bench 13, 20 Dec: the refusal came back after a redraft, and the trace couldn't say which Card refused).
+    expect(r.answer).toContain(`As KIFF read this draft, the Cards covering it are "c1" (on_exceed refuse).`);
     // Moving the call onto a Card that holds it for the owner is a change they didn't ask for: Coach says it (tafs#3653 review).
     expect(r.answer).toContain(UNASKED_SAID);
     // Held for the owner, on its own Card or with the reads, it's signed.
