@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach drafts a pay's Card to wait for you, and a read that asks opens nothing it doesn't need. A notice's amount with decimals is no longer mistaken for a count. See [docs/coach.md](docs/coach.md).
