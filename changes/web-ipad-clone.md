@@ -10,3 +10,4 @@
 - **tafs on the web: Account has the iPad's Theme switch,** Light, Dark or System, kept in your browser.
 - **tafs on the web opens on the iPad's welcome:** its picture, what a taf does, and the three things a Card means, then the terms and Continue.
 - **A taf's page on the web has the iPad's Setup tab:** its whole job, and what it remembers.
+- **A taf's Setup on the web is the iPad's:** Starts when, its connected apps, Results go to, every note with Forget, and Improve in Coach.

@@ -14,7 +14,7 @@ import { coachCardView, setupShapeView } from "./coachcards.js";
  * `held(exception)`, on a taf's page: a held call's card where the taf made it, from Needs you's list; null for one Needs you
  * no longer lists (answered), and undefined, before Needs you is read, for its line alone.
  */
-export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held, coachCards }) {
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held, coachCards, intro }) {
   const screen = direction(w.lang);
   // On a taf's page the chat is its first tab: the page draws the taf's name. Alone, it's Coach's, as the iPad's: its
   // title in the bar, inline, on Coach's own wash; no Back, since the sidebar stays beside it (the iPad's split view).
@@ -44,7 +44,8 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
     else setWords(document, body, m.text, screen);
     list.append(h("li", { class: `msg ${m.from === "owner" ? "mine" : "theirs"}`, "data-message": m.id }, body));
   }
-  const parts = [top, list];
+  // An empty chat with an intro (Improve's, as the iPad's) shows the intro in the list's place until the first message.
+  const parts = [top, intro && !thread.messages.length && !extras.length ? intro : list];
   if (thread.working) parts.push(h("p", { class: "soft working" }, w("chat.working")));
   if (thread.failed?.words) parts.push(h("p", { class: "no", role: "alert" }, thread.failed.words));
   // Each card says itself where Coach's cards are drawn; elsewhere one line says a card waits on the phone.

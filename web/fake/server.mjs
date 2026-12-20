@@ -750,6 +750,14 @@ export function handler(state) {
       const answer = JSON.parse(await readFile(path.join(ROOT, "contracts", proved ? "taf-setup-connected.json" : "taf-setup.json"), "utf8")).answer;
       return json(res, 200, proved ? answer : { ...answer, connections: [], connections_error: "Connect this device to read its connected apps" });
     }
+    // Improve in Coach (`POST /v1/tafs/{id}/improve` with `{text}`): a new Coach conversation on the taf, kept in `sent`.
+    const improveOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/improve$/.exec(p);
+    if (improveOf && req.method === "POST") {
+      const b = JSON.parse(raw || "{}");
+      state.sent.push({ id: decodeURIComponent(improveOf[1]), route: "improve", text: b.text });
+      if (typeof b.text !== "string" || !b.text.trim()) return json(res, 400, { error: "text is required" });
+      return json(res, 200, { session: "s_improve", new_session: true, message: { id: "m_improve" } });
+    }
     // What starts it (`GET /v1/tafs/{id}/knob`): a test's own (`knobs[id]`), else a schedule and an app event; null answers 503.
     const knobOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/knob$/.exec(p);
     if (knobOf && req.method === "GET") {

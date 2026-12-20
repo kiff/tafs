@@ -1358,7 +1358,7 @@ const runsNow = new Map();
  * old thread shown, and the first message starts a chat (`new_chat`), which the page then follows. `draft` is a first
  * message written in the box for the person to change or send; nothing is sent for them.
  */
-async function showChat(taf, { draft, fresh = false } = {}) {
+async function showChat(taf, { draft, fresh = false, improving: improvingTaf } = {}) {
   stopChat();
   choose(taf ? { taf: taf.id } : "coach");
   const session = watch.get();
@@ -1543,6 +1543,14 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   };
   // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
   let view = !taf && fresh ? FRESH : null;
+  // Improve in Coach (the iPad's `improveTaf`): a new Coach chat on this taf, its first message sent to tafs cloud's
+  // `POST /v1/tafs/{id}/improve`, which puts the taf's job, Card and latest calls before the words; then it goes on as any.
+  let improving = !taf && fresh ? improvingTaf : undefined;
+  const improveIntro = () => h("section", { class: "improve-start", id: "improve-start" },
+    h("h2", { class: "improve-title" }, w("coach.improve_taf", { taf: improving.name })),
+    h("p", { class: "soft improve-line" }, w("coach.improve_line", { name: improving.name })),
+    ["coach.improve.how_is_it_going", "coach.improve.why_refused", "coach.improve.cant_find_work"].map((k, i) =>
+      h("button", { class: "improve-example", id: `improve-example-${i}`, disabled: sending, onclick: () => onSend(w(k)) }, w(k))));
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
   const redraw = () => {
     const box = document.getElementById("message");
@@ -1553,7 +1561,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const caret = document.activeElement?.tagName === "INPUT" ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
-    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined,
+    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), intro: improving ? improveIntro() : undefined, embedded: Boolean(taf), held: taf ? heldHere : undefined,
       coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf, drafts, grants, tafName: listedName, questions } });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     if (taf) watchMore();
@@ -1786,6 +1794,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
         startsWhen: () => { setup.page = "starts"; setup.attention = underAttention(t); setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
+        improve: () => showChat(null, { fresh: true, improving: { id: t.id, name: t.name } }),
         resultsGoTo: () => { setup.page = "results"; setup.email = side.me?.email; setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
         startsAgain: () => { setup.knobFailure = undefined; redraw(); loadKnob(); },
         setupBack: () => { const from = setup.page === "results" ? "setup-results" : "setup-starts"; setup.page = undefined; again(from); },
@@ -1893,7 +1902,14 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       if (taf && trial) await coach.sendToTrial(taf.id, words);
       else if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
       else if (taf) await coach.sendToTaf(taf.id, words, id);
-      else {
+      else if (improving) {
+        const r = await cloudSend({ fetch, base: hosts.cloud, session, method: "POST", path: `/v1/tafs/${escaped(improving.id)}/improve`, body: { text: words }, lang, timeZone })
+          .catch(() => ({ status: 0 }));
+        if (r.status !== 200) throw Object.assign(new Error("improve"), { status: r.status, code: r.data?.code ?? r.data?.error, words: r.data?.words });
+        if (view) view = afterSend(view, r.data);
+        if (view?.fresh) view = null;
+        improving = undefined;
+      } else {
         const answer = await coach.send(words, { clientID: id, ...(view ? sendOptions(view) : {}) });
         // The chat it went into; an answer that names none leaves the live chat on show, never an empty page.
         if (view) view = afterSend(view, answer);

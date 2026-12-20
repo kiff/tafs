@@ -150,6 +150,12 @@
       ]
     },
     {
+      "path": "/v1/tafs/{taf}/improve",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "path": "/v1/tafs/{taf}/activity",
       "methods": [
         "GET"

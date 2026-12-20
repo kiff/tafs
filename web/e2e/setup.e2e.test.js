@@ -230,3 +230,24 @@ test("Setup's connected apps read with this browser's planque proof, drawn as th
     await ctx.close();
   }
 });
+
+test("Improve in Coach opens a new Coach chat on the taf, as the iPad's, and its first message goes to improve", async () => {
+  fake.state.sent = [];
+  const { ctx, p, problems } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-improve");
+    assert.equal(await p.textContent("#setup-improve"), "Improve in Coach");
+    await p.click("#setup-improve");
+    await p.waitForSelector("#improve-start");
+    assert.equal(await p.textContent("#improve-start .improve-title"), "Improve Rae");
+    assert.match(await p.textContent("#improve-start .improve-line"), /what Rae did and what its Card allows/);
+    assert.deepEqual(await p.$$eval(".improve-example", (els) => els.map((e) => e.textContent)),
+      ["How is it going?", "Why was something refused or held?", "It can't find the work it should do"]);
+    await p.click("#improve-example-0");
+    await p.waitForFunction(() => !document.getElementById("improve-start"));
+    assert.deepEqual(fake.state.sent.filter((s) => s.route === "improve").map((s) => [s.id, s.text]), [["taf-aaaa0000000000000000", "How is it going?"]]);
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+  }
+});
