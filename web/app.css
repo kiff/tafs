@@ -115,7 +115,9 @@ tr.opens:hover td, tr.opens:focus td { background: var(--raised); }
 .hold-title { font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .hold-title.leads { font-size: 22px; font-weight: 700; }
 /* Why it's held: its own amber band, every line, right above the answers (book page 3). */
-.hold[data-hold] > .why { white-space: pre-line; font-size: 14px; font-weight: 500; color: var(--amber-text); background: color-mix(in srgb, var(--amber) 14%, transparent); border-radius: 12px; padding: 10px 12px; }
+.hold[data-hold] > .why { white-space: pre-line; font-size: 14px; font-weight: 500; color: var(--amber-text); background: color-mix(in srgb, var(--amber) 14%, transparent); border-radius: 999px; padding: 6px 12px; justify-self: start; max-width: 100%; }
+/* As the iPhone's: KIFF's ask is a pill on one line, a rounded box over several (NeedsYouView). */
+.hold[data-hold] > .why.lines { border-radius: 10px; padding: 8px 12px; }
 .hold[data-hold] > .nothing-sent { margin: 0; font-size: 14px; }
 .pill { justify-self: start; background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber-text); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
 /* The taf's own words, in their box: soft at 8%, rounded 10, padded 10; its heading 12 semibold soft, what it's about 15

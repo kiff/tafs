@@ -116,7 +116,7 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
       h("div", { class: `hold-title${leadsWithMoney ? "" : " leads"}` }, hold.title),
       hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "taf-says-head" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", { class: "about" }, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
       // Why it's held: KIFF's words with their breaks, else its outcome in the shared words. A held call always says why.
-      h("div", { class: "why" }, hold.reasonLines ?? outcomeLine(hold.outcome, w)),
+      h("div", { class: typeof hold.reasonLines === "string" && hold.reasonLines.includes("\n") ? "why lines" : "why" }, hold.reasonLines ?? outcomeLine(hold.outcome, w)),
       h("p", { class: "soft nothing-sent" }, w("needs_you.nothing_sent")),
       askPart({ w, hold, asksPhone, state: asks[hold.id], waiting: Object.entries(asks).some(([id, s]) => id !== hold.id && (s?.kind === "waiting" || s?.kind === "sending")), lineOf, onAsk, onCancelAsk }),
       !refusable(hold) ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
