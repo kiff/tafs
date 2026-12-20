@@ -1,0 +1,1 @@
+- **tafs cloud:** when a taf could find its items but not read one, Coach now asks the app for that read before adding it to the Card. See [docs/coach.md](docs/coach.md).
