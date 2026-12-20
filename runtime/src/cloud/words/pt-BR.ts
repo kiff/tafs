@@ -685,4 +685,9 @@ export const ptBR: Words = {
   pl_waiting: (last4: string) => `Um número terminado em ${last4} aguarda aprovação.`,
   pl_claim: "Reservar: obtém o número para a porta de telefone deste taf, só depois que você aprovar a reserva no Card dele.",
   pl_release: "Liberar: devolve esse número, só depois que você aprovar. Não dá para desfazer.",
+  // The gate lines in Brazil's "você" (the served gate lines): pt's "lhe" and "fica à sua espera" read as European Portuguese.
+  gate_waits_past: "Acima deste limite, espera por você.",
+  gate_within: "Dentro destes limites, segue sem perguntar a você.",
+  gate_goes_ahead: "Segue sem perguntar a você.",
+  gate_waits_past_figure: (figure: string) => `Acima de ${figure}, espera por você.`,
 };
