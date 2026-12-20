@@ -50,7 +50,8 @@ export function sidebarView({ w, time, side, chosen, on }) {
   const count = side.home?.needsYou?.count ?? 0;
   const screens = SCREENS.filter((s) => on.screen?.[s.id]).map((s) => h("li", {},
     h("button", { class: "item", id: `side-${s.id}`, "aria-current": current(isChosen(s.id)), onclick: on.screen[s.id] },
-      icon(s.icon), h("span", { class: "title" }, w(s.key)),
+      // Needs you's row reads "Your brief" (tafs cloud's word) once a brief has been served, as the iPad's sidebar.
+      icon(s.icon), h("span", { class: "title" }, s.id === "needsYou" && side.briefTab ? side.briefTab : w(s.key)),
       s.id === "needsYou" && count > 0 ? h("span", { class: "count", "aria-label": w.count("needs_you.count", count) }, new Intl.NumberFormat(w.lang).format(count)) : null)));
   parts.push(h("ul", { class: "screens" }, screens));
   // Halt all, where the iPad shows it (`haltAllShown`): its sheet opens over the screen chosen (`sidebarLayer`).

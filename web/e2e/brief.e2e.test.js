@@ -48,6 +48,8 @@ test("the sidebar's first screen is Your brief when tafs cloud serves one, as th
     await p.click("#side-needsYou");
     await p.waitForSelector("main.brief");
     assert.equal(await p.textContent("main.brief h1"), "Your brief");
+    // The sidebar's row takes the brief's own word, as the iPad's.
+    assert.equal(await p.textContent("#side-needsYou .title"), "Your brief");
     assert.match(await p.textContent(".brief-when"), /Morning brief · 08:00/);
     assert.deepEqual(await p.$$eval(".brief-chip", (els) => els.map((e) => e.textContent)), ["All", "Refunds1"]);
     const hold = '[data-decision="d-hold"]';

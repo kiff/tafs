@@ -1215,8 +1215,9 @@ async function showBrief() {
     if (left) return false;
     if (r.status === 401 && (await watch.read(401, session.token))) return false;
     const read = r.status === 200 ? readBrief(r.data, shared) : undefined;
-    if (!read) return false;
+    if (!read) { side.briefTab = undefined; return false; }
     b = read;
+    side.briefTab = read.words.title;
     redraw();
     return true;
   };
