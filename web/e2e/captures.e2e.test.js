@@ -87,6 +87,9 @@ for (const scheme of ["light", "dark"]) {
     await p.click("tr[data-taf]");
     await p.waitForSelector(".taf-tabs, [role='tablist']");
     await shot("taf");
+    await p.click("#tab-card");
+    await p.waitForSelector("#card-rules");
+    await shot("card");
     await p.click("#side-coach");
     await p.waitForSelector(".chat-title");
     await shot("coach");
