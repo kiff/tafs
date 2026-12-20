@@ -882,9 +882,9 @@ main.apps .panel { background: var(--panel); border: 1px solid var(--line); bord
 .apps-why { margin: 0; font-size: 13px; color: var(--soft); }
 main.apps .group h2 { margin: 6px 0 8px 16px; font-size: 17px; font-weight: 500; color: var(--soft); }
 .apps-table { display: grid; padding: 4px 16px; }
-.apps-table .row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.apps-table .row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) minmax(90px, 0.9fr) minmax(180px, 1.7fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
 .apps-table .row:first-child, .apps-table .apps-make-one + .row { border-top: 0; }
-.apps-columns { font-size: 12px; font-weight: 600; color: var(--dim); padding: 10px 0 !important; }
+.apps-columns { font-size: 12px; font-weight: 600; color: var(--dim); padding: 10px 0 !important; white-space: nowrap; }
 .app-name { display: grid; gap: 2px; min-width: 0; }
 .app-name strong { font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-name .soft, .app-how, .app-whose { font-size: 13px; color: var(--soft); }
@@ -895,7 +895,7 @@ main.apps .group h2 { margin: 6px 0 8px 16px; font-size: 17px; font-weight: 500;
 .app-status .usage { font-size: 12px; color: var(--dim); }
 .app-end { display: flex; justify-content: flex-end; align-items: center; min-width: 40px; }
 .app-end .ok svg { width: 20px; height: 20px; color: var(--ok); }
-.app-end .ask { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 15px; font-weight: 500; }
+.app-end .ask { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 15px; font-weight: 500; white-space: nowrap; }
 .apps-make-one { margin: 0; padding: 12px 0; font-size: 13px; color: var(--dim); }
 .apps-not-listed { padding: 16px; }
 .apps-not-listed button { font-size: 16px; color: var(--amber-text); padding: 0; background: none; border: 0; }
