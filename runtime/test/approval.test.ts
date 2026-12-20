@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { agreedNotice } from "../src/cloud/agreed-text.js";
+import { KIFF_SHOWN_ON_CARD, KIFF_SHOWN_ON_GRANT, KIFF_SHOWN_ON_LINE } from "../src/cloud/rules.js";
 import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
 import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
@@ -958,6 +959,36 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.previewDown = 503;
     expect(await check(["built_cards"])).toMatchObject({ outcome: "read_again" });
     s.previewDown = undefined;
+  });
+
+  // Bench, 20 Dec: KIFF's preview answered 400 to every built body. A Card of Coach's draft kept beside the built ones came as
+  // KIFF's draft view served it (a grant's gate, class and title, the Card's lines), and KIFF reads each Card it's sent
+  // strictly. The body sent sets those aside; the checks still read the set as served.
+  it("built_cards: a kept Card of Coach's draft is sent without the words KIFF served on it", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "get_charge_k3", class: "read" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", lines: ["Reads charges: KIFF adds it."],
+      grants: [{ action: "get_charge_k3", gate: "none", tool_class: "read", title: "Read a charge", kind_known: true }],
+      aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard", unit: "calls" }] };
+    const cards = ruled(s.grants, [each, daily, reads]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+    const conversation = w.agents.events.get(w.stored.session) ?? [];
+    const r = (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation, can: ["built_cards"] })).body;
+    expect(r).toMatchObject({ outcome: "ok", step: "built_cards" });
+    const sent = (s.previewed?.at(-1) as { cards: Array<Record<string, unknown>> }).cards;
+    const kept = sent.find((c) => (c.grants as Array<{ action: string }>).some((g) => g.action === "get_charge_k3"))!;
+    expect(kept).toBeDefined();
+    for (const f of KIFF_SHOWN_ON_CARD) expect(kept).not.toHaveProperty(f);
+    for (const g of kept.grants as Array<Record<string, unknown>>) for (const f of KIFF_SHOWN_ON_GRANT) expect(g).not.toHaveProperty(f);
+    for (const a of kept.aggregates as Array<Record<string, unknown>>) for (const f of KIFF_SHOWN_ON_LINE) expect(a).not.toHaveProperty(f);
+    // The Card's own terms stay: its action, its total, KIFF's guard mark.
+    expect(kept.aggregates).toEqual([{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }]);
   });
 
   it("built_cards: approved once KIFF says the draft made from the signed set is issued for this agent", async () => {
