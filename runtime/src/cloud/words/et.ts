@@ -169,6 +169,7 @@ export const et: Words = {
   approval_ask_refused_rules: (tool: string) => `Reeglid, mis sa kinnitasid, lükkavad tagasi iga tööriista „${tool}” kutse, mille kohta KIFF küsib kõigepealt sinult. Midagi ei kinnitatud ja sinu reeglid jäävad samaks. Coach küsib sinult, kas sinu piiride alla jäävad kutsed peaksid sind ootama.`,
   approval_items_not_ready: "See Card laseks tafil kirjeid hoida, kuid sinu konto kirjete tööriistad pole veel valmis. Midagi ei kinnitatud.",
   approval_item_cards: "Selle mustandi kirjete Cardid ei ole sellised, nagu tafs cloud need annab. Midagi ei kinnitatud. Coach koostab selle uuesti.",
+  approval_card_id: "Üks selle mustandi Card ei ole märgitud selle tafi omaks, seega võib see minna vastuollu mõne teise tafi Cardiga. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_stray: (tool: string) => `See Card lubaks tafil kasutada ka tööriista „${tool}”, mida ükski tema ühendus ei anna. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_money_lookups: (tool: string) => `Selles mustandis ei ole „${tool}” omaette Cardil maksete päringuteks töö piires. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_browse_act_opens: (tool: string) => `See Card ei ütleks, et „${tool}” küsib enne iga täitmist või klõpsu sinu telefonis, nagu KIFF seda teeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,

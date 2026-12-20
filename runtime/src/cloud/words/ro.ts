@@ -169,6 +169,7 @@ export const ro: Words = {
   approval_ask_refused_rules: (tool: string) => `Regulile asupra cărora ați convenit refuză fiecare apel al instrumentului „${tool}”, pentru care KIFF vă întreabă mai întâi. Nu s-a aprobat nimic, iar regulile nu s-au schimbat. Coach vă întreabă dacă apelurile sub aceste limite trebuie să vă aștepte.`,
   approval_items_not_ready: "Acest Card ar permite tafului să păstreze elemente, dar instrumentele pentru elemente ale contului dvs. nu sunt încă gata. Nu s-a aprobat nimic.",
   approval_item_cards: "Cardurile pentru elemente din această ciornă nu sunt cum le dă tafs cloud. Nu s-a aprobat nimic. Coach o redactează din nou.",
+  approval_card_id: "Un Card din această ciornă nu este marcat ca fiind al acestui taf, așa că s-ar putea suprapune cu Cardul altui taf. Nu s-a aprobat nimic. Coach o redactează din nou.",
   approval_stray: (tool: string) => `Acest Card ar lăsa tafului și instrumentul „${tool}”, pe care nu îl oferă nicio conexiune a lui. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_money_lookups: (tool: string) => `În această ciornă, „${tool}” nu este pe un Card propriu pentru căutarea plăților în cadrul sarcinii. Nu s-a aprobat nimic. Coach o redactează din nou.`,
   approval_browse_act_opens: (tool: string) => `Acest Card nu ar spune că „${tool}” vă întreabă pe telefon înainte de fiecare completare sau clic, așa cum face KIFF. Nu s-a aprobat nimic. Coach îl redactează din nou.`,

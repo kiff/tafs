@@ -169,6 +169,7 @@ export const lt: Words = {
   approval_ask_refused_rules: (tool: string) => `Taisyklės, dėl kurių sutarėte, atmeta kiekvieną įrankio „${tool}“ iškvietimą, dėl kurio KIFF pirmiausia klausia jūsų. Niekas nebuvo patvirtinta, o jūsų taisyklės nepasikeitė. Coach klausia jūsų, ar iškvietimai, neviršijantys jūsų limitų, turėtų laukti jūsų.`,
   approval_items_not_ready: "Šis Card leistų taf saugoti elementus, bet jūsų paskyros elementų įrankiai dar neparuošti. Niekas nebuvo patvirtinta.",
   approval_item_cards: "Šio juodraščio elementų Card nėra tokie, kokius juos duoda tafs cloud. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
+  approval_card_id: "Vienas šio juodraščio Card nepažymėtas kaip šio taf, todėl jis gali susikirsti su kito taf Card. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
   approval_stray: (tool: string) => `Šis Card leistų taf naudoti ir įrankį „${tool}“, kurio nesuteikia nė vienas jo ryšys. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_money_lookups: (tool: string) => `Šiame juodraštyje „${tool}“ nėra atskirame Card, skirtame mokėjimų paieškai atliekant užduotį. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_browse_act_opens: (tool: string) => `Šis Card nesakytų, kad „${tool}“ prieš kiekvieną užpildymą ar paspaudimą klausia jūsų telefone, kaip tai daro KIFF. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,

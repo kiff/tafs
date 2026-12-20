@@ -175,6 +175,7 @@ export const es: Words = {
   approval_ask_refused_rules: (tool: string) => `Las reglas que aceptaste rechazan cada llamada de «${tool}», por la que KIFF te pregunta primero. No se aprobó nada y tus reglas no cambian. Coach te pregunta si las llamadas por debajo de tus límites deben esperarte.`,
   approval_items_not_ready: "Esta Card dejaría al taf guardar elementos, pero las herramientas de elementos de tu cuenta aún no están listas. No se aprobó nada.",
   approval_item_cards: "Las Cards de elementos de este borrador no son como las da tafs cloud. No se aprobó nada. Coach lo redacta de nuevo.",
+  approval_card_id: "Una Card de este borrador no está marcada como propia de este taf, así que podría chocar con la Card de otro taf. No se aprobó nada. Coach lo redacta de nuevo.",
   approval_stray: (tool: string) => `Esta Card también dejaría al taf usar «${tool}», que ninguna conexión suya le da. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_money_lookups: (tool: string) => `En este borrador, «${tool}» no está en una Card propia para consultar pagos dentro del trabajo. No se aprobó nada. Coach lo redacta de nuevo.`,
   approval_browse_act_opens: (tool: string) => `Esta Card no diría que «${tool}» te pregunta en el móvil antes de cada relleno o clic, como hace KIFF. No se aprobó nada. Coach la redacta de nuevo.`,
