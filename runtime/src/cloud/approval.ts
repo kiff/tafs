@@ -2292,8 +2292,9 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   // Fail closed (no preview, nothing signed), and say why: KIFF's status and its own code, never the body or a token (bench,
   // 20 Dec: every built step read again, with nothing saying what KIFF answered).
   const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch((err: unknown) => {
-    // KIFF's own reason on a 400 names the field it refused, never a person's data: logged as KIFF sent it, cut short.
-    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err), reason: err instanceof KIFFError ? err.message.slice(0, 300) : "" }));
+    // Never an error's words (logsafe): KIFF's status and its own code alone, enough to tell a refused body (400) from a
+    // session (401) or KIFF down.
+    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err) }));
     return undefined;
   });
   if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
