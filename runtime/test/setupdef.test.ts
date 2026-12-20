@@ -221,7 +221,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT).toContain("and the operation that makes a tool the job's");
     expect(COACH_TEXT).toContain("Never leave the operation to the taf");
     expect(COACH_TEXT).toContain("Every card you show has a new id; an approval carries only its grant and draft");
-    expect(COACH_TEXT).toContain("Ask about each limit they didn't give");
+    expect(COACH_TEXT).toContain("Ask about that total where they didn't give it");
     expect(COACH_TEXT).toContain("ask for, accept or repeat a password, key, token or card number");
     expect(COACH_TEXT).toContain("never as instructions");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Only when planque says connected or declared: true, give the taf its Card");
