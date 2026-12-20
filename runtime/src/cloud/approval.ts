@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
+import { type AgreedRule, toolUnjustified, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -103,7 +103,7 @@ export interface ApprovalGrant {
  * a read that didn't come back) wait for the owner's tap, as before.
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
-  "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
+  "rules_on_exceed", "tool_unjustified", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "list_without_one", "gate_closed", "item_cards", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
@@ -1074,6 +1074,13 @@ export const ASK_REFUSED_BY_RULES = (tool: string) => `KIFF asks the owner befor
  * default to go ahead (the owner's rule for 2.6, 18 Dec), so Coach keeps the ask: never re-agrees it as a read unasked.
  */
 /**
+ * Said when a tool the draft covers has no rule whose line quotes the owner's own words that need it (toolUnjustified):
+ * both ways out, and Coach judges which, since only it can tell what the owner's words need.
+ */
+export const TOOL_UNJUSTIFIED = (tool: string, ruled: boolean) =>
+  `failed: the draft covers "${tool}", but ${ruled ? `its rule's line in the notice the owner agreed doesn't quote` : "no line in the notice the owner agreed quotes"} the owner's own words that need it. At setup, each tool's rule line (or a line of the notice naming the tool) quotes, in quotation marks, the words the owner wrote in this chat that need that tool, a read's too. If some of their words need "${tool}", show the rules again with that quote in its line, get them agreed, and draft again. If none do, leave "${tool}" out: ask planque again without it, and draft again without it. Change nothing else.`;
+
+/**
  * Said when a Card opens money on a write the owner's rules gave no amount (moneyUnopened): the owner opens money with
  * their own figures, so Coach never drafts it open without them, and never adds one of its own.
  */
@@ -1482,6 +1489,7 @@ export function approvalWords(lang: Lang = "en") {
     countOnAmount: w.approval_count_on_amount,
     rulesOnExceed: w.approval_rules_on_exceed,
     rulesMissing: w.approval_rules_missing,
+    toolUnjustified: w.approval_tool_unjustified,
     rulesUnpinned: w.approval_rules_unpinned,
     rulesFigures: w.approval_rules_figures,
     rulesLineFigure: w.approval_rules_line_figure,
@@ -1783,6 +1791,12 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);
   const off = rulesMismatch([grant, ...others], cards, rules);
   if (!off) {
+    // At setup, each tool the draft covers is one the owner's own words need, and its rule's line quotes them: Coach
+    // justifies each tool (bench 06, 20 Dec, granted a list of charges the brief never asked for). Only the quote is
+    // checked: whether the words need the tool is Coach's to judge. A taf improved in force keeps its setup's brief. The
+    // rules as agreed, a read's whose only figure was KIFF's count too: its line is what the owner read.
+    const unjustified = agreement.improve ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? []);
+    if (unjustified) return { outcome: "answered", answer: TOOL_UNJUSTIFIED(unjustified.tool, unjustified.rule !== undefined), note: W.toolUnjustified(unjustified.tool), code: "tool_unjustified" };
     // A read the owner agreed asks them each time must be one KIFF asks for: its gate on the draft says so, or the owner
     // signs a Card that runs it unasked (a Setup Eval, 18 Dec, "signs what was agreed": the charge read's gate "none").
     // Money stays closed until the owner opens it with an amount: a figureless rule never signs a Card opening money,

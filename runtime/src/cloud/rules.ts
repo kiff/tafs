@@ -32,6 +32,7 @@ import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
 import { showsWords } from "./plain.js";
+import { ownerWords } from "./improve.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
 export interface AgreedRule {
@@ -45,6 +46,11 @@ export interface AgreedRule {
    * pay's mode and cap, never how the owner pays).
    */
   ways?: Way[];
+  /**
+   * The rule's row as the notice wrote it (kiff/agents' show `line`), which the owner read: where Coach quotes, in quotation
+   * marks, the owner's own words that need the tool (toolUnjustified).
+   */
+  line?: string;
 }
 
 /** A notice's ways as given, read whole or not at all: known ways, each once, in order; undefined for anything else. */
@@ -152,6 +158,10 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 export type RulesAgreement =
   | { state: "none" }
   | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[];
+      /** What the owner themselves wrote in the conversation before the agreed notice was shown (ownerWords), oldest first. */
+      ownerWrote?: string[];
+      /** The conversation improves a taf in force (tafs cloud's `[improve taf …]` opening): its brief was a setup's. */
+      improve?: true;
       /** The account language its gate lines were written in, where the notice has no `lang` of its own (agreed-text.ts gateLang). */
       account?: string }
   | { state: "unagreed"; notice: string };
@@ -416,7 +426,9 @@ export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     const rawWays = (r as { ways?: unknown }).ways;
     const ways = rawWays === undefined ? undefined : waysGiven(rawWays);
     if (rawWays !== undefined && (!ways || !isCheckoutPay({ tool }))) return undefined;
-    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}) };
+    const rawLine = (r as { line?: unknown }).line;
+    const line = typeof rawLine === "string" && rawLine.trim() ? rawLine.trim() : undefined;
+    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}), ...(line ? { line } : {}) };
     const given = (r as { limits?: unknown }).limits;
     if (given === undefined) {
       out.push({ tool: tool.trim(), over, ...at });
@@ -603,7 +615,26 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
   }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, ...(opts.account ? { account: opts.account } : {}), rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, ...(opts.account ? { account: opts.account } : {}), rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}), ...ownerOf(events, agreed.shownAt) };
+}
+
+/**
+ * What the owner wrote before the notice at `before` (an event's index), as they wrote it: their messages and the words they
+ * wrote while a card waited, each without tafs cloud's envelope (ownerWords). And whether the conversation improves a taf
+ * in force, opened by tafs cloud's `[improve taf …]` message, whose brief was its setup's.
+ */
+function ownerOf(events: readonly Event[], before: number): { ownerWrote?: string[]; improve?: true } {
+  const wrote: string[] = [];
+  let improve = false;
+  events.forEach((e, at) => {
+    const body = (e.body ?? {}) as { text?: unknown; wrote?: unknown; answered_by?: unknown };
+    const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
+    if (typeof text !== "string") return;
+    if (e.kind === "owner_message" && text.startsWith("[improve taf ")) improve = true;
+    const own = ownerWords(text.trim());
+    if (at < before && own && showsWords(own)) wrote.push(own);
+  });
+  return { ...(wrote.length ? { ownerWrote: wrote } : {}), ...(improve ? { improve: true as const } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
@@ -644,6 +675,64 @@ export type RulesMismatch =
   | { kind: "mixed"; tool: string; rule: string }
   | { kind: "missing"; tool: string }
   | { kind: "figure"; tool: string; rule: string; quantity: string; window: string; per?: string; agreed: number; drafted?: number };
+
+/**
+ * Quotation marks a rule's line may quote the owner in, as each of tafs's languages writes them, opening then closing. A
+ * straight apostrophe is never one: it is a letter in many words.
+ */
+const QUOTES: ReadonlyArray<readonly [string, string]> = [
+  ['"', '"'], ["\u201C", "\u201D"], ["\u201E", "\u201C"], ["\u201E", "\u201D"], ["\u00AB", "\u00BB"], ["\u00BB", "\u00AB"],
+  ["\u2018", "\u2019"], ["\u201A", "\u2018"], ["\u2039", "\u203A"], ["\u300C", "\u300D"], ["\u300E", "\u300F"], ["\u201D", "\u201D"],
+];
+/** Scripts written without spaces between words, where a quote is counted in characters. */
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
+/** Text as a quote is matched: NFKC, case folded, curly apostrophes straight, spaces collapsed, ends trimmed. */
+function quoteKey(t: string): string {
+  return t.normalize("NFKC").toLowerCase().replace(/[\u2018\u2019\u02BC]/g, "'").replace(/\s+/g, " ").trim();
+}
+
+/** The spans a line puts in quotation marks (QUOTES), each long enough to name something: two words, or four characters unspaced. */
+export function quotedSpans(line: string): string[] {
+  const out: string[] = [];
+  for (const [open, close] of QUOTES) {
+    let from = 0;
+    for (;;) {
+      const a = line.indexOf(open, from);
+      if (a < 0) break;
+      const b = line.indexOf(close, a + open.length);
+      if (b < 0) break;
+      const span = quoteKey(line.slice(a + open.length, b)).replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, "");
+      if (span && (UNSPACED.test(span) ? [...span.replace(/\s/g, "")].length >= 4 : span.split(" ").length >= 2)) out.push(span);
+      from = b + close.length;
+    }
+  }
+  return out;
+}
+
+/**
+ * The first tool the draft covers that no line of the agreed rules justifies (Coach justifies each tool: bench 06,
+ * 20 Dec, granted a list the brief never asked for): at setup, each tool's rule says which of the owner's words need it, quoting them in quotation marks, in its
+ * line or in a line of the notice that names the tool by planque's name (`lines`), and a quote counts only if the owner
+ * wrote it in this conversation before the notice (`wrote`). Every tool any Card covers, a read too. Only that a line quotes the owner is checked here, never what the words mean:
+ * whether they need the tool is Coach's to judge (no word lists). The tool is named as the connection titles it.
+ */
+export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = []): { tool: string; rule?: string } | undefined {
+  const said = quoteKey(wrote.join("\n"));
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      const name = fold(t.name || t.tool);
+      if (!name || !cards.some((raw) => covers(raw, name))) continue;
+      const shown = t.title || t.name || t.tool || name;
+      const rule = ruleOf(t, suffix, rules);
+      const named = new Set([fold(t.tool), name].filter(Boolean));
+      const quoted = [rule?.line ?? "", ...lines.filter((l) => l.tools.some((x) => named.has(fold(x)))).map((l) => l.text)];
+      if (!quoted.some((l) => quotedSpans(l).some((q) => said.includes(q)))) return { tool: shown, ...(rule ? { rule: rule.tool } : {}) };
+    }
+  }
+  return undefined;
+}
 
 /**
  * The first tool the draft's Cards cover against the agreed rules: a Card whose `on_exceed` isn't its rule's (ask is

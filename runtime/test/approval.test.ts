@@ -246,6 +246,34 @@ function rulesOfCards(grants: readonly unknown[], cards: readonly unknown[], kee
 /** A Card that comes home with a count of 0: every call asks the owner, as "asks you each time" agrees (askUnheld). */
 const ASKS_EACH = [{ quantity: "count", limit: 0, window: "calendar_day" }];
 
+/** What the owner asks for in the fixture's conversation, and the words of it each rule's line quotes. */
+const OWNER_BRIEF = "Set up my refunds taf: it needs every tool it was given for the job.";
+const OWNER_BRIEF_NEEDS = "every tool it was given";
+
+/**
+ * A rules notice as Coach writes it at setup (toolUnjustified): each rule's line quotes the owner's words that need its
+ * tool, and a line of the notice quotes them for each granted tool no rule names (a read with no rule).
+ */
+function justified(grants: readonly unknown[], rules: unknown, lines?: unknown[], unquoted: readonly string[] = []): { rules: unknown; lines?: unknown[] } {
+  const list = Array.isArray(rules)
+    ? rules.map((r) => {
+      const t = String((r as { tool?: unknown }).tool ?? "");
+      const line = String((r as { line?: unknown }).line ?? t);
+      return { ...(r as object), line: unquoted.includes(t) ? line : `${line} "${OWNER_BRIEF_NEEDS}"` };
+    })
+    : rules;
+  const ruled = new Set((Array.isArray(rules) ? rules : []).map((r) => String((r as { tool?: unknown }).tool ?? "").toLowerCase()));
+  const bare = grants.flatMap((g) => ((g as { request?: { tools?: Array<{ tool?: string }> } }).request?.tools ?? []).map((t) => t.tool ?? ""))
+    .filter((t) => t && !ruled.has(t.toLowerCase()));
+  const all = [...(lines ?? []), ...(bare.length ? [{ text: `For "${OWNER_BRIEF_NEEDS}".`, tools: bare }] : [])];
+  return { rules: list, ...(all.length ? { lines: all } : {}) };
+}
+
+/** The owner's message a setup's rules quote, as kiff/agents records it, appended to a conversation's events. */
+function ownerAsks(list: unknown[], session: string, run: string): void {
+  list.push({ session, run, seq: list.length + 1, time: NOW.toISOString(), kind: "owner_message", body: { text: OWNER_BRIEF } });
+}
+
 async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[] } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
@@ -299,7 +327,10 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
     // Each figure as the owner reads it: an amount with its currency, a count as a number (rules_line_figure holds each
     // to its own kind).
     const text = rules.flatMap((r) => (r.limits ?? []).map((l) => `${r.tool}: ${l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : l.limit} a ${l.window}`)).join("; ") || "The rules.";
-    agents.show(run, { type: "notice", id: FIXTURE, tone: "info", text, rules });
+    // What the owner asked for, which each rule's line quotes (toolUnjustified: at setup, each tool's line quotes the owner's
+    // words that need it).
+    ownerAsks(list, run.session, run.id);
+    agents.show(run, { type: "notice", id: FIXTURE, tone: "info", text, ...justified(s.grants, rules) });
     agents.show(run, { type: "confirm", id: `ok-${FIXTURE}`, text: "Agree?", agrees: FIXTURE, options: [{ value: "agree", label: "Agree" }] });
     list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: `ok-${FIXTURE}`, type: "confirm", answer: "agree", words: "Agree" } } as never);
   };
@@ -1051,7 +1082,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       { tool: "stripe_api_read", over: "ask" }];
     const check = async () => {
       const w = await world(s, { draft: "drf_1" }, { rules: false });
-      w.agents.show(w.stored, { type: "notice", id: "rules-06", tone: "info", text: "Refunds up to €50 each, €200 a day; a charge read asks you each time.", rules: agreed });
+      ownerAsks(w.agents.events.get(w.stored.session)!, w.stored.session, w.stored.id);
+      w.agents.show(w.stored, { type: "notice", id: "rules-06", tone: "info", text: "Refunds up to €50 each, €200 a day; a charge read asks you each time.", ...justified(s.grants, agreed) });
       w.agents.show(w.stored, { type: "confirm", id: "ok-rules-06", text: "Agree?", agrees: "rules-06", options: [{ value: "agree", label: "Agree" }] });
       const list = w.agents.events.get(w.stored.session)!;
       list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-06", type: "confirm", answer: "agree", words: "Agree" } } as never);
@@ -4894,10 +4926,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       return `Every refund asks you first${figures.length ? `; its limits: ${[...new Set(figures)].join(", ")}` : ""}.`;
     };
     // `gated` false shows the notice as it is, without the gate lines Coach's skill adds (fakes.ts show): a test of words left out.
-    const rules = (id: string, list: unknown, agree = true, text = saying(list), lines?: unknown[], asked?: string[] | null, gated = true) => {
+    const rules = (id: string, list: unknown, agree = true, text = saying(list), lines?: unknown[], asked?: string[] | null, gated = true, unquoted: string[] = []) => {
       const ways = asked === undefined ? (list as Array<{ ways?: string[] }>).find((r) => r.ways)?.ways : asked ?? undefined;
       if (ways) waysTicked(w, ways);
-      const notice = { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) };
+      ownerAsks(w.agents.events.get(w.stored.session)!, w.stored.session, w.stored.id);
+      const notice = { type: "notice", id, tone: "info", text, ...justified(s.grants, list, lines, unquoted) };
       w.agents.show(w.stored, gated ? notice : ungated(notice));
       w.agents.show(w.stored, { type: "confirm", id: `ok-${id}`, text: "Agree?", agrees: id, options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       if (!agree) return;
@@ -5014,7 +5047,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(cards.every((c) => c.rule === 1 && c.lines[0] === `KIFF: ${c.id}`)).toBe(true);
       expect(on.card_title).toBe("Refunds");
       expect(typeof on.rows_digest).toBe("string");
-      expect(on.rules).toEqual(list);
+      expect(on.rules).toEqual(justified(t.s.grants, list).rules);
       // What KIFF was asked to word is the refund agent's draft, never Coach's.
       expect(t.s.previews).toHaveLength(1);
       expect(t.s.previews![0]).toMatchObject({ agent_id: "refunds-x" });
@@ -5974,6 +6007,20 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(w.told()).toBeUndefined();
   });
 
+  // Coach justifies each tool: bench 06, 20 Dec, drafted a list of charges the brief never asked for. At setup,
+  // each tool's line quotes the owner's words that need it; one that quotes none isn't signed, a read too.
+  it("at setup, a tool whose line quotes none of the owner's words isn't signed, a read too; quoted, it is", async () => {
+    const off = await setUp("refuse");
+    off.rules("rules-1", RULES, true, undefined, undefined, undefined, true, ["list_charges"]);
+    const r = await off.tap();
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.toolUnjustified("List charges") });
+    expect(String(r.answer)).toContain(`If none do, leave "List charges" out`);
+    expect(off.s.checks).toEqual([]);
+    const on = await setUp("refuse");
+    on.rules("rules-1", RULES);
+    expect(await on.tap()).toMatchObject({ outcome: "sign" });
+  });
+
   it("a write the agreed rules say nothing of isn't signed", async () => {
     const { rules, tap } = await setUp("refuse");
     rules("rules-1", [{ tool: "list_charges", over: "refuse" }]);
@@ -5993,7 +6040,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       return { s, w };
     }
     function agree(w: Awaited<ReturnType<typeof world>>, lines: unknown) {
-      w.agents.show(w.stored, { type: "notice", id: "rules-1", tone: "info", text: "Refunds only to the original card (the connection keeps it)", rules: RULES, lang: "en", lines });
+      ownerAsks(w.agents.events.get(w.stored.session)!, w.stored.session, w.stored.id);
+      w.agents.show(w.stored, { type: "notice", id: "rules-1", tone: "info", text: "Refunds only to the original card (the connection keeps it)", lang: "en", ...justified([{ request: { tools } }], RULES, lines as unknown[]) });
       w.agents.show(w.stored, { type: "confirm", id: "ok-rules-1", text: "Agree?", agrees: "rules-1", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       const list = w.agents.events.get(w.stored.session)!;
       list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-1", type: "confirm", answer: "agree", words: "Agree" } });
@@ -6070,7 +6118,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     for (const [onExceed, rulesList, want] of [["refuse", both, "sign"], ["owner", both, WORDS.rulesOnExceed("Send a reply")], ["refuse", RULES, WORDS.rulesMissing("Send a reply")]] as const) {
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [...cards("refuse"), mailCard(onExceed)] };
       const w = await world(s, { draft: "drf_1" });
-      w.agents.show(w.stored, { type: "notice", id: "rules-1", tone: "info", text: "The rules.", rules: rulesList });
+      ownerAsks(w.agents.events.get(w.stored.session)!, w.stored.session, w.stored.id);
+      w.agents.show(w.stored, { type: "notice", id: "rules-1", tone: "info", text: "The rules.", ...justified(s.grants, rulesList) });
       w.agents.show(w.stored, { type: "confirm", id: "ok-rules-1", text: "Agree?", agrees: "rules-1", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       const list = w.agents.events.get(w.stored.session)!;
       list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-1", type: "confirm", answer: "agree", words: "Agree" } });
@@ -7562,12 +7611,13 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
     const w = await world(s, { draft: "drf_1" }, { rules: false });
     // A pay's ways are the ones the owner ticked on the ways question, before the notice.
     if (row.ticked) waysTicked(w, row.ticked);
-    w.agents.show(w.stored, { type: "notice", id: "r1", tone: "info", text: row.text, rules: row.rules });
+    ownerAsks(w.agents.events.get(w.stored.session)!, w.stored.session, w.stored.id);
+    w.agents.show(w.stored, { type: "notice", id: "r1", tone: "info", text: row.text, ...justified(s.grants, row.rules) });
     w.agents.show(w.stored, { type: "confirm", id: "ok-r1", text: "Agree?", agrees: "r1", options: [{ value: "agree", label: "Agree" }] });
     const list = w.agents.events.get(w.stored.session)!;
     list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-r1", type: "confirm", answer: "agree", words: "Agree" } } as never);
     // A newer notice after the agreement, not agreed: what the owner read last isn't what they agreed.
-    if (row.newer) w.agents.show(w.stored, { type: "notice", id: "r2", tone: "info", text: row.newer.text, rules: row.newer.rules });
+    if (row.newer) w.agents.show(w.stored, { type: "notice", id: "r2", tone: "info", text: row.newer.text, ...justified(s.grants, row.newer.rules) });
     try {
       return (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     } finally {
