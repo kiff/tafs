@@ -1780,7 +1780,8 @@ export function rulesUnsaid(rules: readonly AgreedRule[], text: string): string[
   const out: string[] = [];
   for (const r of rules) {
     for (const l of r.limits ?? []) {
-      if (!said.has(l.limit) && !said.has(l.limit / 100)) out.push(`${r.tool} ${l.quantity} ${l.window} ${l.limit}${l.per ? ` per ${l.per}` : ""}`);
+      // Only an amount is said in major units for its cents: "2 orders a day" never says a count of 200.
+      if (!said.has(l.limit) && !(l.quantity.trim().toLowerCase().startsWith("sum(") && said.has(l.limit / 100))) out.push(`${r.tool} ${l.quantity} ${l.window} ${l.limit}${l.per ? ` per ${l.per}` : ""}`);
     }
   }
   return out;

@@ -852,6 +852,14 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     expect(figuresUnspoken([reads, asks], ["Answer my customers."])).toEqual([]);
   });
 
+  it("a notice's \"2 orders a day\" says 2, never a count of 200, though €2 says 200 cents (rulesUnsaid)", () => {
+    const read: AgreedRule = { tool: "browse_read", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 200 }] };
+    expect(rulesUnsaid([read], "At most 2 orders a day.")).toEqual(["browse_read count calendar_day 200"]);
+    expect(rulesUnsaid([read], "Reads up to 200 pages a day.")).toEqual([]);
+    const tip: AgreedRule = { tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 200 }] };
+    expect(rulesUnsaid([tip], "Refunds up to €2 each.")).toEqual([]);
+  });
+
   it("reads an amount in cents as the owner wrote it, in any of their messages", () => {
     const refund: AgreedRule = { tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 1250 }] };
     expect(figuresUnspoken([refund], ["Set up refunds.", "Make it 12,50 € each."])).toEqual([]);
