@@ -2,6 +2,7 @@
 // origin's IndexedDB (the key not extractable, the session never in localStorage), signs in with KIFF when there's no
 // session, and draws Home once there is.
 
+import { readTheme, applyTheme, chooseTheme } from "./ui/theme.js";
 import { hostsFor, HOSTS, APP } from "./config.js";
 import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
@@ -87,6 +88,7 @@ try {
   throw new Error("words unreadable");
 }
 document.documentElement.lang = lang;
+applyTheme(document.documentElement, readTheme(local));
 document.documentElement.dir = direction(lang);
 
 const device = w("device.linux");
@@ -603,6 +605,8 @@ async function showSettings() {
   const redraw = () => draw(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
       version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, onPair: hosts.pairing ? showPair : undefined, onApps: showApps, onHowItWorks: () => showHowItWorks(showSettings),
+      theme: readTheme(local),
+      onTheme: (t) => { chooseTheme(local, document.documentElement, t); redraw(); },
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
       onConsent: () => showConsentFromSettings(consent.screen, redraw, (row) => { consent = row ?? consent; }),
       onWithdraw: async () => {

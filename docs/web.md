@@ -22,7 +22,9 @@ approval (see Hosting).
 `web/app.css` takes the iPad's `Theme` (`ios/Tafs/Design/Theme.swift`) name for name, as CSS variables: `--ground`,
 `--panel`, `--raised`, `--ink`, `--soft`, `--dim`, `--line`, `--amber` (fills), `--amber-text` (amber words), `--ok`, `--no`,
 `--coach`, `--coach-wash` and `--coach-panel`. It's light by default, and dark where the system asks (`prefers-color-scheme`),
-with the iPad's dark values. Tints are those tokens mixed with transparency, never a dark-only colour. A taf's colour is the
+with the iPad's dark values. Account's Theme (Light, Dark, System, as the iPad's segmented picker, `ui/theme.js`) overrides
+the system in this browser: it's kept in `localStorage` as `tafs.theme`, a display choice only, and set on the page before
+it draws. Tints are those tokens mixed with transparency, never a dark-only colour. A taf's colour is the
 iPad's six (`Theme.tafColors`), picked by the same index and wrapped the same way (`ui/tafcolor.js`), so a taf has one colour
 on every app. Eyebrows are the iPad's (12, monospaced, tracked, dim; the plain face for Korean, Japanese, Chinese, Arabic, Nepali and the
 scripts with headstrokes; Georgian as written), whole sentences are never monospaced, and the brand's sweep runs at 135°.

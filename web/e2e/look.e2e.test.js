@@ -34,3 +34,29 @@ for (const [scheme, wash] of [["light", "rgb(238, 243, 255)"], ["dark", "rgb(26,
     await ctx.close();
   });
 }
+
+test("Account's Theme, as the iPad's: Dark turns a light system's page dark, and a reload keeps it; System gives it back", async () => {
+  const ctx = await browser.newContext({ locale: "en-US", colorScheme: "light" });
+  const p = await ctx.newPage();
+  await p.goto(`${fake.url}/web/?fake`);
+  await p.check("#consent");
+  await p.click("#continue");
+  await p.click("#approve");
+  await p.click("#lets-go");
+  await p.click("#onboarding-skip");
+  await p.waitForSelector("tr[data-taf]");
+  if (await p.locator("#consent-not-now").count()) await p.click("#consent-not-now");
+  const ground = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  assert.equal(await ground(), "rgb(251, 247, 238)");
+  await p.click("#side-account");
+  await p.click('[data-theme-choice="dark"]');
+  assert.equal(await ground(), "rgb(20, 19, 17)");
+  assert.equal(await p.getAttribute('[data-theme-choice="dark"]', "aria-selected"), "true");
+  await p.reload();
+  await p.waitForSelector("#sidebar");
+  assert.equal(await ground(), "rgb(20, 19, 17)", "kept in this browser");
+  await p.click("#side-account");
+  await p.click('[data-theme-choice="system"]');
+  assert.equal(await ground(), "rgb(251, 247, 238)");
+  await ctx.close();
+});

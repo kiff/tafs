@@ -6,12 +6,20 @@
   --line: rgb(27 23 38 / .10); --amber: #FF8A1F; --amber-text: #B35500; --amber-ink: #FFFFFF; --on-fill: #FFFFFF;
   --ok: #198056; --no: #DB1F25; --coach: #2A64F5; --coach-wash: #EEF3FF; --coach-panel: #E3EBFF;
 }
+/* Dark where the system asks, unless Account's Theme says Light; always, when it says Dark (ui/theme.js). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ground: #141311; --panel: #1F1E1B; --raised: #2A2824; --ink: #F2EFE9; --soft: #A8A49C; --dim: #96918A;
     --line: rgb(242 239 233 / .12); --amber-text: #F0A45A; --on-fill: #141311;
     --ok: #4CC38A; --no: #FF8A73; --coach: #7FA2FF; --coach-wash: #1A2033; --coach-panel: #232B42;
   }
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+    --ground: #141311; --panel: #1F1E1B; --raised: #2A2824; --ink: #F2EFE9; --soft: #A8A49C; --dim: #96918A;
+    --line: rgb(242 239 233 / .12); --amber-text: #F0A45A; --on-fill: #141311;
+    --ok: #4CC38A; --no: #FF8A73; --coach: #7FA2FF; --coach-wash: #1A2033; --coach-panel: #232B42;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -278,9 +286,15 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .taf-tabs [role="tab"] { flex: 1; background: transparent; color: var(--ink); font-weight: 400; font-size: 13px; padding: 7px; border-radius: 999px; }
 .taf-tabs [role="tab"][aria-selected="true"] { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
 @media (prefers-color-scheme: dark) {
-  .taf-tabs { background: rgb(118 118 128 / .24); }
-  .taf-tabs [role="tab"][aria-selected="true"] { background: #636366; box-shadow: none; }
+  :root:not([data-theme="light"]) :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
+  :root:not([data-theme="light"]) :is(.taf-tabs [role="tab"], .seg button)[aria-selected="true"] { background: #636366; box-shadow: none; }
 }
+:root[data-theme="dark"] :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
+:root[data-theme="dark"] :is(.taf-tabs [role="tab"], .seg button)[aria-selected="true"] { background: #636366; box-shadow: none; }
+/* Account's Theme, as the iPad's segmented picker: Light, Dark, System. */
+.seg { display: flex; width: 100%; background: rgb(118 118 128 / .12); border-radius: 999px; padding: 2px; margin: 12px 0; }
+.seg button { flex: 1; background: transparent; color: var(--ink); font-weight: 400; font-size: 13px; padding: 7px; border-radius: 999px; }
+.seg button[aria-selected="true"] { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
 .taf-tabs [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 .taf-chat-row { display: flex; gap: 20px; align-items: flex-start; }
 .taf-chat-row > .chat { flex: 1; min-width: 0; }

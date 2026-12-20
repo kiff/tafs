@@ -8,7 +8,7 @@ import { legal, legalLabel } from "./legal.js";
 const group = (title, ...rows) => h("section", { class: "group" }, title ? h("h2", {}, title) : null, h("div", { class: "panel" }, rows));
 const row = (label, value, attrs = {}) => h("div", { class: "row", ...attrs }, h("span", {}, label), value != null ? h("span", { class: "soft value" }, value) : null);
 
-export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version,
+export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version, theme = "system", onTheme,
   onBack, onAccount, onPair, onApps, onHowItWorks, onLanguage, onConsent, onWithdraw, onSignOut }) {
   const parts = [
     // The iPad's Account: its large title, and no Back, since the sidebar stays beside it (the split view).
@@ -34,6 +34,12 @@ export function settingsView({ w, me, device, asksPhone, language, languages, co
   const own = (tag) => { try { return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag; } catch { return tag; } };
   const pick = h("select", { id: "language", "aria-label": w("settings.change_language"), onchange: (e) => onLanguage(e.target.value) },
     languages.map((tag) => h("option", { value: tag, selected: tag === language }, own(tag))));
+  // Theme, as the iPad's segmented picker: Light, Dark, System, kept in this browser (ui/theme.js).
+  if (onTheme) {
+    const seg = h("div", { class: "seg", role: "tablist", "aria-label": w("settings.theme_title"), id: "theme" },
+      ["light", "dark", "system"].map((t) => h("button", { type: "button", role: "tab", "data-theme-choice": t, "aria-selected": theme === t ? "true" : "false", onclick: () => onTheme(t) }, w(`settings.theme.${t}`))));
+    parts.push(group(w("settings.theme_title"), seg));
+  }
   parts.push(group(w("settings.language_title"), row(w("settings.language_title"), own(language)), h("label", { class: "row" }, h("span", { class: "amber" }, w("settings.change_language")), pick)));
   // The AI-data consent: given, with Withdraw; not given, its screen. tafs cloud's words, as sent.
   if (consent) {
