@@ -51,40 +51,44 @@ bash "$script" "$deep" main nopaths.yml >/dev/null 2>&1
 expect "a workflow with no push paths stops with 2" 2 "$?"
 set -e
 
-# The deploy job runs the check after it checks out full history and before AWS credentials.
-job=$(awk '/^  deploy:/{on=1} on' "$wf")
-line() { grep -nF "$1" <<<"$job" | head -1 | cut -d: -f1; }
-check=$(line 'runtime-newest.sh')
-creds=$(line 'configure-aws-credentials')
-depth=$(line 'fetch-depth: 0')
-if [ -n "$check" ] && [ -n "$creds" ] && [ -n "$depth" ] && [ "$depth" -lt "$check" ] && [ "$check" -lt "$creds" ]; then
-  echo "ok   the deploy job checks before its AWS credentials"
-else
-  echo "FAIL the deploy job must check out full history, run runtime-newest.sh, then take AWS credentials"; fail=1
-fi
+# Each deploy job (the test stack's, then production's) runs the check after it checks out full history and before AWS
+# credentials; each job is read alone, up to the next job.
 check_name="- name: Only main's newest runtime commit deploys"
-# Every step after the check carries its gate: a step without it would still run when the check skips the deploy.
-gates=$(awk -v mark="$check_name" '
-  function flush(  a) {
-    if (blk == "") return
-    if (after) { n++; if (blk !~ /\n        if: steps[.]newest[.]outputs[.]deploy == .true.(\n|$)/) { split(blk, a, "\n"); print "ungated: " a[1] } }
-    if (index(blk, mark)) after = 1
-    blk = ""
-  }
-  /^      - / { flush(); blk = $0; next }
-  blk != "" { blk = blk "\n" $0 }
-  END { flush(); print "after: " n + 0 }' <<<"$job")
-after=$(sed -n 's/^after: //p' <<<"$gates")
-if ! grep -q '^ungated: ' <<<"$gates" && [ "$after" -ge 2 ]; then
-  echo "ok   all $after steps after the check carry its gate"
-else
-  echo "FAIL every step after the check needs its gate:"; grep '^ungated: ' <<<"$gates" | sed 's/^/       /'; fail=1
-fi
-if grep -qE '^      queue: max$' <<<"$job"; then
-  echo "ok   waiting deploys keep their place (queue: max)"
-else
-  echo "FAIL the deploy job's concurrency needs queue: max, or a later older run cancels the newest one waiting"; fail=1
-fi
+for name in deploy-test deploy-production; do
+  job=$(awk -v j="  $name:" '$0==j{on=1; print; next} on && /^  [a-z][a-z-]*:$/{exit} on' "$wf")
+  if [ -z "$job" ]; then echo "FAIL the $name job is missing"; fail=1; continue; fi
+  line() { grep -nF "$1" <<<"$job" | head -1 | cut -d: -f1 || true; }
+  check=$(line 'runtime-newest.sh')
+  creds=$(line 'configure-aws-credentials')
+  depth=$(line 'fetch-depth: 0')
+  if [ -n "$check" ] && [ -n "$creds" ] && [ -n "$depth" ] && [ "$depth" -lt "$check" ] && [ "$check" -lt "$creds" ]; then
+    echo "ok   $name checks before its AWS credentials"
+  else
+    echo "FAIL $name must check out full history, run runtime-newest.sh, then take AWS credentials"; fail=1
+  fi
+  # Every step after the check carries its gate: a step without it would still run when the check skips the deploy.
+  gates=$(awk -v mark="$check_name" '
+    function flush(  a) {
+      if (blk == "") return
+      if (after) { n++; if (blk !~ /\n        if: steps[.]newest[.]outputs[.]deploy == .true.(\n|$)/) { split(blk, a, "\n"); print "ungated: " a[1] } }
+      if (index(blk, mark)) after = 1
+      blk = ""
+    }
+    /^      - / { flush(); blk = $0; next }
+    blk != "" { blk = blk "\n" $0 }
+    END { flush(); print "after: " n + 0 }' <<<"$job")
+  after=$(sed -n 's/^after: //p' <<<"$gates")
+  if ! grep -q '^ungated: ' <<<"$gates" && [ "$after" -ge 2 ]; then
+    echo "ok   $name: all $after steps after the check carry its gate"
+  else
+    echo "FAIL $name: every step after the check needs its gate:"; grep '^ungated: ' <<<"$gates" | sed 's/^/       /' || true; fail=1
+  fi
+  if grep -qE '^      queue: max$' <<<"$job"; then
+    echo "ok   $name: waiting deploys keep their place (queue: max)"
+  else
+    echo "FAIL $name's concurrency needs queue: max, or a later older run cancels the newest one waiting"; fail=1
+  fi
+done
 for p in '.github/runtime-newest.sh' '.github/runtime-newest/**'; do
   n=$(grep -cF "\"$p\"" "$wf" || true)
   expect "the push and pull request paths both list $p" 2 "$n"
