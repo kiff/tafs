@@ -1729,7 +1729,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const givenText = notice.text;
@@ -1750,6 +1750,9 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     // classes, so "goes ahead without asking you" could be untrue of a read KIFF asks about every time, and silence promises
     // no asking. Approve, which reads KIFF's classes, still demands "asks you before each use" where KIFF asks.
     if (onlyGoesAhead(r, kiffAsks ?? new Set())) continue;
+    // A tool KIFF may ask about on every call but whose class couldn't be read (`untold`): its gate is left unsaid, never guessed
+    // (agreed-asks.ts); the notice is then served with no Agree under it (handler.ts withLine).
+    if (untold?.has(fold(r.tool))) continue;
     const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";

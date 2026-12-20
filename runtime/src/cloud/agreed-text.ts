@@ -5,6 +5,7 @@
  * what the Eval grades (POST /v1/test/notice-served) — so they are the same bytes by construction, never re-derived apart.
  */
 import { money } from "./allow.js";
+import type { KiffAsks } from "./agreed-asks.js";
 import { withGateWords } from "./rules.js";
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
 
@@ -19,10 +20,11 @@ export function gateLang(body: Record<string, unknown>, account: Lang): Lang {
 
 /**
  * The notice with its gate lines, in gateLang. A rule with no line of its own is named by its tool, never by a title one path
- * has and another hasn't. `kiffAsks`: the tools KIFF asks for on every call, as the caller read them; every reader of one
- * notice passes the same.
+ * has and another hasn't. `asks`: where KIFF asks on every call, as every reader tells it from the same two halves
+ * (agreed-asks.ts): a tool it asks about reads "asks you before each use", and one it may but can't be told is left unsaid.
+ * Every reader of one notice passes the same.
  */
-export function agreedNotice(body: Record<string, unknown>, account: Lang, kiffAsks?: ReadonlySet<string>): Record<string, unknown> {
+export function agreedNotice(body: Record<string, unknown>, account: Lang, asks?: KiffAsks): Record<string, unknown> {
   const gl = gateLang(body, account);
-  return withGateWords(body, wordsIn(gl), (m, u) => money(m, u, gl), undefined, kiffAsks);
+  return withGateWords(body, wordsIn(gl), (m, u) => money(m, u, gl), undefined, asks?.asks, asks?.unknown);
 }
