@@ -64,7 +64,7 @@ export interface ApprovalGrant {
      * planque's hosted browser, `shots` in the owner's Chrome (set by planque, never by an ask).
      */
     browser?: { sites?: string[]; look?: boolean; shots?: boolean };
-    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
+    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; kind?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
     /**
      * A managed connector's request (kiff/planque `ConnectorRequest`): `usual_access` when planque couldn't narrow the app's
      * sign-in to what the taf uses (its ceiling has no narrower scope, such as Google Sheets with no read-only one), so the
@@ -98,7 +98,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "gate_closed", "item_cards", "rules_gates_unsaid"]);
+  "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "list_without_one", "gate_closed", "item_cards", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -274,6 +274,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     const faults = LOOKUP_FAULTS(moneyLookupFaults(draft.cards, [grant, ...others], served));
     return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} ${faults ? `${faults} ` : ""}${LOOKUP_CARD_WHOLE(lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
   }
+  // A job that lists or searches its items with no read of one, by planque's word on each granted tool (bench 01, 02).
+  const listed = listWithoutOneOff([grant, ...others]);
+  if (listed) return withTheRest({ outcome: "answered" as const, answer: `failed: ${LIST_WITHOUT_ONE(listed.tool)} Ask for it, draft it again that way, and change nothing else.`, note: W.listWithoutOne(listed.title), code: "list_without_one" }, await alsoFailing(grant, others, draft, ctx));
   // An opening KIFF's class never calls for: a read opened irreversible or delete, a term the owner never agreed (bench 04).
   const unneeded = served ? opensUnneededOff(draft.cards, served) : undefined;
   if (unneeded) return withTheRest({ outcome: "answered" as const, answer: `failed: ${OPENS_UNNEEDED(unneeded.tool, unneeded.cls)} Draft it again that way, and change nothing else.`, note: W.opensUnneeded(unneeded.tool), code: "opens_unneeded" }, await alsoFailing(grant, others, draft, ctx));
@@ -711,6 +714,25 @@ export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { to
  * for the owner only when every Card covering it holds past 0 calls. The first tool the draft
  * lets run outright is named, so Coach redrafts; a tool no Card covers can't run at all.
  */
+/** What Coach hears of a job that lists its items with no read of one (listWithoutOneOff). */
+export const LIST_WITHOUT_ONE = (tool: string) => `planque marks "${tool}" a list or search, and none of the taf's tools reads one item by its id: a taf that finds its items checks the one before acting on it (set-up-a-taf). Add the app's read of one item to the taf's request.`;
+
+/**
+ * The first granted tool planque marks a list or search (kind "list") on a taf none of whose granted tools reads one item
+ * (kind "one"), across the taf's grants: a job that finds its items has both reads. Only planque's kind, from the tool's
+ * structure, never its name (planque tool_kind.go); a tool with no kind is never counted either way, so a taf whose tools
+ * carry none is never refused. Bench 01 and 02, 20 Dec: "look up a customer's charges" got the list alone.
+ */
+export function listWithoutOneOff(grants: readonly ApprovalGrant[]): { tool: string; title: string } | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const tools = grants.flatMap((g) => (g.request.tools ?? []) as Array<{ tool?: string; name?: string; title?: string; kind?: unknown }>);
+  if (tools.some((t) => fold(t.kind) === "one")) return undefined;
+  const list = tools.find((t) => fold(t.kind) === "list");
+  if (!list) return undefined;
+  const tool = (list.name || list.tool || "").trim();
+  return { tool, title: (list.title || tool).trim() };
+}
+
 /** What Coach hears of a grant KIFF closes where the agreed rule runs or asks (gateClosedOff). */
 export const GATE_CLOSED = (tool: string, action: string) => `failed: KIFF serves "${action}" ("${tool}") as closed on this draft: it refuses every call, because the Card doesn't open the class KIFF decides it in, or a count of 0 refuses it. The rules the owner agreed let it run or ask them. Give its grant what its rule needs: open its class (irreversible or delete, as KIFF's class is) where the rule asks or runs it, on a Card holding it as the rule says, and change nothing else.`;
 
@@ -1430,6 +1452,7 @@ export function approvalWords(lang: Lang = "en") {
     browseActOpens: w.approval_browse_act_opens,
     opensUnneeded: w.approval_opens_unneeded,
     gateClosed: w.approval_gate_closed,
+    listWithoutOne: w.approval_list_without_one,
     moneyLookups: w.approval_money_lookups,
     askRefused: w.approval_ask_refused,
     askRefusedRules: w.approval_ask_refused_rules,
