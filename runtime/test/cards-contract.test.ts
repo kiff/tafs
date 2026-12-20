@@ -176,6 +176,17 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
       .toMatchObject({ kind: "on_exceed" });
   });
 
+  // 20 Dec: a write whose agreed rule refuses, on a Card whose only figure is KIFF's guard, is held to "refuse" as a read is: a
+  // Card at "owner" there would let a call the owner refused be approved past KIFF's count. Writes are meant, not only reads.
+  it("holds a write whose rule refuses to on_exceed refuse on a Card with only KIFF's guard", () => {
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: [{ name: "outlook_send_email" }] } }] as unknown as ApprovalGrant[];
+    const sendCard = (onExceed: string) => ({ id: `${AGENT}-send`, subject: AGENT, domain: "gateway", on_exceed: onExceed, grants: [{ action: "outlook_send_email", gate: "limits" }], aggregates: [guard] });
+    const refusing: AgreedRule[] = [{ tool: "outlook_send_email", over: "refuse" }];
+    expect(rulesMismatch(grants, [sendCard("owner")], refusing)).toMatchObject({ kind: "on_exceed", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch(grants, [sendCard("refuse")], refusing)).toBeUndefined();
+  });
+
   // 19 Dec, the fresh French chat on Android 200: the reads agreed as "KIFF adds it" with "then ask" (Coach's over: "ask" on
   // KIFF's own count, which the parser drops as KIFF's, kiffsCountOnly). The owner read the read as going ahead; past KIFF's
   // count is no figure of theirs. So it's exempt like "then refuse", and a rule that asks each call is still matched.
