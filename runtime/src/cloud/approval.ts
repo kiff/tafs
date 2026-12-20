@@ -3051,10 +3051,10 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
     const g = KIFF_GUARD_DIGEST;
     lines.push(goJSON(["guard", i, str((signed[i] as { id?: unknown })?.id), g.quantity, g.limit, g.window, g.origin]));
   }
-  if (lines.length) {
-    const digest = `sha256:${createHash("sha256").update(lines.map((l) => `${l}\n`).join("")).digest("hex")}`;
-    if (digest !== openingsDigest) return { card: "", path: "openings_digest" };
-  }
+  // KIFF's record is what the signed digest said KIFF would add, no more and no less: nothing added is the digest of no
+  // lines, so a digest that promised an addition the record lacks is refused too. No digest kept, nothing may be added.
+  const digest = `sha256:${createHash("sha256").update(lines.map((l) => `${l}\n`).join("")).digest("hex")}`;
+  if (openingsDigest !== undefined ? digest !== openingsDigest : lines.length > 0) return { card: "", path: "openings_digest" };
   return undefined;
 }
 

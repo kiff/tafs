@@ -68,7 +68,7 @@ interface Services {
   previewDown?: number;
   /** The gate KIFF's preview serves on each grant, by action (card_gate.go), and a preview that leaves out the first Card. */
   previewGates?: Record<string, string>;
-  /** The openings digest KIFF's preview serves (cloud openingsDigest), "od_1" unless a test names what KIFF adds. */
+  /** The openings digest KIFF's preview serves (cloud openingsDigest): the digest of nothing unless a test names what KIFF adds. */
   previewDigest?: string;
   previewDrop?: boolean;
   grants: unknown[];
@@ -166,7 +166,7 @@ function net(s: Services) {
       const lang = (h instanceof Headers ? h.get("accept-language") : (h as Record<string, string> | undefined)?.["accept-language"]) ?? "";
       const said = lang.startsWith("fr") ? "KIFF (fr)" : "KIFF";
       return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).slice(s.previewDrop ? 1 : 0).map((c) => ({ ...(c as object), lines: [`${said}: ${c.id}`],
-        ...(Array.isArray((c as { grants?: unknown }).grants) && s.previewGates ? { grants: ((c as { grants: Array<{ action: string }> }).grants).map((g) => (s.previewGates![g.action] ? { ...g, gate: s.previewGates![g.action] } : g)) } : {}) })), category_lines: ["KIFF's line"], openings_digest: s.previewDigest ?? "od_1" }), { status: 200 });
+        ...(Array.isArray((c as { grants?: unknown }).grants) && s.previewGates ? { grants: ((c as { grants: Array<{ action: string }> }).grants).map((g) => (s.previewGates![g.action] ? { ...g, gate: s.previewGates![g.action] } : g)) } : {}) })), category_lines: ["KIFF's line"], openings_digest: s.previewDigest ?? NOTHING_ADDED }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft && init?.method === "DELETE") {
@@ -331,6 +331,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
 }
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
+/** KIFF's openings digest when it adds nothing to a draft's Cards: the SHA-256 of no lines (cloud openingsDigest). */
+const NOTHING_ADDED = "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
 // The built set is offered only where TAFS_BUILT_CARDS says (builtCardsOn); these tests read it on, and one reads it off.
 const builtWas = process.env.TAFS_BUILT_CARDS;
@@ -949,7 +951,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // The phone shows KIFF's preview of exactly the body it signs, and that body carries what KIFF previewed it over.
     // It replaces Coach's waiting draft at the version checked, inside the bytes signed (the owner, item 11: (2)).
     expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: asked.request.body.cards, replaces: { draft: "drf_1", version: "v3" } });
-    expect(asked.request.body).toMatchObject({ openings_digest: "od_1" });
+    expect(asked.request.body).toMatchObject({ openings_digest: NOTHING_ADDED });
     expect((r.ask as { preview: { cards: unknown[] } }).preview.cards).toHaveLength(asked.request.body.cards.length);
     // KIFF's preview unread: nothing is signed, read again.
     s.previewDown = 503;
@@ -989,7 +991,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const built = await check(["built_cards"]);
     expect(built).toMatchObject({ outcome: "ok", version: "v3", step: "built_cards" });
     const request = built.request as { method: string; path: string; body: { agent_id: string; label: string; cards: unknown[] } };
-    expect(request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds", openings_digest: "od_1" } });
+    expect(request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds", openings_digest: NOTHING_ADDED } });
     expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: request.body.cards, replaces: { draft: "drf_1", version: "v3" } });
     expect((built.preview as { cards: unknown[] }).cards).toHaveLength(request.body.cards.length);
     // Nothing signed or kept: no ask stored, no draft made or confirmed.
@@ -1164,8 +1166,11 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(holdsSigned([served(lookups, { aggregates: [guard, guard] }), asKIFF[1]], signed, digest)).toBe(false);
     // A signed Card KIFF doesn't hold: never.
     expect(heldWhy([asKIFF[0]], signed, digest)).toMatchObject({ card: "refunds-x-refund-refused", path: "card" });
-    // Nothing added: held as signed, with or without a digest (KIFF adds nothing, and the digest of nothing is no proof needed).
+    // Nothing added: held as signed on the digest of nothing, or with no digest kept. A digest that promised KIFF's guard and
+    // openings, on a record that lacks them, is not what was signed: refused.
+    expect(holdsSigned([served(lookups), served(refused)], signed, NOTHING_ADDED)).toBe(true);
     expect(holdsSigned([served(lookups), served(refused)], signed)).toBe(true);
+    expect(heldWhy([served(lookups), served(refused)], signed, digest)).toMatchObject({ path: "openings_digest" });
   });
 
   // Bench 06, 20 Dec, end to end: KIFF confirms the built set with its guard added to each Card that had none, as its
