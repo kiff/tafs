@@ -17,13 +17,21 @@ after(async () => {
   fake?.server.close();
 });
 
+// The hours since midnight in the zone the page draws in (Europe/Paris, `record()`), so each entry stays on its day.
+function sinceParisMidnight(now = Date.now()) {
+  const [h, m, s] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" })
+    .format(now).split(":").map(Number);
+  return h + m / 60 + s / 3600;
+}
+
 function fresh() {
   fake.state.sent = [];
   fake.state.recordPage = 20;
   fake.state.recordFail = undefined;
   fake.state.recordChanged = false;
   fake.state.recordSlowFor = undefined;
-  fake.state.record = defaultRecord();
+  const now = Date.now();
+  fake.state.record = defaultRecord(now, sinceParisMidnight(now));
   fake.state.receipts = { "01KTRACE": SIGNED_RECEIPT };
   fake.state.receiptFail = undefined;
   fake.state.reportFail = undefined;

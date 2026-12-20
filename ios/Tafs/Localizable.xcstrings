@@ -25881,6 +25881,269 @@
         }
       }
     },
+    "approval.biometry.face_or_fingerprint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وجهك أو بصمتك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "üzünüzü və ya barmaq izinizi"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "лицето или пръстовия ви отпечатък"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার মুখ বা আঙুলের ছাপ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la teva cara o la teva empremta"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "váš obličej nebo otisk prstu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deinem Gesicht oder Fingerabdruck"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your face or fingerprint"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu cara o tu huella digital"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "näo või sõrmejälje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "votre visage ou votre empreinte digitale"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפנים או טביעת האצבע שלך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका चेहरा या फ़िंगरप्रिंट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaše lice ili otisak prsta"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "arcod vagy ujjlenyomatod"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ձեր դեմքը կամ մատնահետքը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wajah atau sidik jari Anda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il tuo volto o la tua impronta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顔または指紋"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი სახე ან თითის ანაბეჭდი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មុខ ឬស្នាមម្រាមដៃរបស់អ្នក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼굴 또는 지문"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jūsų veidas arba piršto atspaudas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seju vai pirksta nospiedumu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "твоето лице или отисок"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "таны царай эсвэл хурууны хээ"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको अनुहार वा फिंगरप्रिन्ट"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "je gezicht of vingerafdruk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "twarz lub odcisk palca"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o seu rosto ou a sua impressão digital"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o seu rosto ou a sua impressão digital"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fața sau amprenta dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaša tvár alebo odtlačok prsta"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaš obraz ali prstni odtis"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fytyrën ose gjurmën tuaj të gishtit"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaše lice ili otisak prsta"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใบหน้าหรือลายนิ้วมือของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ýüzüňiz ýa-da barmak yzyňyz"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yüzünüz veya parmak iziniz"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا چہرہ یا فنگر پرنٹ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khuôn mặt hoặc vân tay của bạn"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的臉部或指紋"
+          }
+        }
+      }
+    },
     "approval.biometry.fingerprint": {
       "extractionState": "manual",
       "localizations": {
@@ -27465,259 +27728,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تتطلب الموافقة بصمة على هذا الهاتف."
+            "value": "تتطلب الموافقة بصمة على هذا الهاتف، أو فتح القفل بالوجه الذي يمكن للتطبيقات استخدامه."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Təsdiq üçün bu telefonda barmaq izi lazımdır."
+            "value": "Təsdiq üçün bu telefonda barmaq izi və ya tətbiqlərin istifadə edə bildiyi üzlə kilid açma lazımdır."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрението изисква пръстов отпечатък на този телефон."
+            "value": "Одобрението изисква пръстов отпечатък на този телефон или отключване с лице, което приложенията могат да използват."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ লাগে।"
+            "value": "অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ, বা অ্যাপ ব্যবহার করতে পারে এমন মুখ দিয়ে আনলক লাগে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar necessita una empremta en aquest telèfon."
+            "value": "Aprovar necessita una empremta en aquest telèfon, o un desbloqueig facial que les aplicacions puguin fer servir."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválení potřebuje v tomto telefonu otisk prstu."
+            "value": "Schválení potřebuje v tomto telefonu otisk prstu, nebo odemknutí obličejem, které mohou používat aplikace."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck."
+            "value": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck oder eine Entsperrung per Gesicht, die Apps nutzen können."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approving needs a fingerprint on this phone."
+            "value": "Approving needs a fingerprint on this phone, or a face unlock that apps can use."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para aprobar se necesita una huella en este teléfono."
+            "value": "Para aprobar se necesita una huella en este teléfono, o un desbloqueo facial que las apps puedan usar."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kinnitamiseks on selles telefonis vaja sõrmejälge."
+            "value": "Kinnitamiseks on selles telefonis vaja sõrmejälge või näoga avamist, mida rakendused saavad kasutada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approuver nécessite une empreinte sur ce téléphone."
+            "value": "Approuver nécessite une empreinte sur ce téléphone, ou un déverrouillage par le visage que les applis peuvent utiliser."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "האישור דורש טביעת אצבע בטלפון הזה."
+            "value": "האישור דורש טביעת אצבע בטלפון הזה, או פתיחה בזיהוי פנים שאפליקציות יכולות להשתמש בה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट चाहिए।"
+            "value": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट, या ऐसा चेहरे से अनलॉक चाहिए जिसे ऐप इस्तेमाल कर सकें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu."
+            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu ili otključavanje licem koje aplikacije mogu koristiti."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A jóváhagyáshoz ujjlenyomat kell ezen a telefonon."
+            "value": "A jóváhagyáshoz ujjlenyomat kell ezen a telefonon, vagy olyan arcalapú feloldás, amelyet az alkalmazások használhatnak."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հաստատման համար այս հեռախոսում մատնահետք է պետք։"
+            "value": "Հաստատման համար այս հեռախոսում մատնահետք է պետք կամ դեմքով ապակողպում, որը հավելվածները կարող են օգտագործել։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Persetujuan memerlukan sidik jari di ponsel ini."
+            "value": "Persetujuan memerlukan sidik jari di ponsel ini, atau buka kunci dengan wajah yang bisa dipakai aplikasi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per approvare serve un'impronta su questo telefono."
+            "value": "Per approvare serve un'impronta su questo telefono, o uno sblocco con il volto che le app possono usare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "承認するには、このスマートフォンに指紋を登録する必要があります。"
+            "value": "承認するには、このスマートフォンに指紋か、アプリで使える顔認証を登録する必要があります。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დასამტკიცებლად ამ ტელეფონზე თითის ანაბეჭდია საჭირო."
+            "value": "დასამტკიცებლად ამ ტელეფონზე საჭიროა თითის ანაბეჭდი ან სახით განბლოკვა, რომელსაც აპები იყენებენ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ។"
+            "value": "ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ ឬការដោះសោដោយមុខដែលកម្មវិធីអាចប្រើបាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "승인하려면 이 휴대폰에 지문이 등록되어 있어야 합니다."
+            "value": "승인하려면 이 휴대폰에 지문이나 앱에서 쓸 수 있는 얼굴 인식이 등록되어 있어야 합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້."
+            "value": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້ ຫຼື ການປົດລັອກດ້ວຍໃບໜ້າທີ່ແອັບໃຊ້ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tvirtinant šiame telefone reikia piršto atspaudo."
+            "value": "Tvirtinant šiame telefone reikia piršto atspaudo arba atrakinimo veidu, kurį gali naudoti programos."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu."
+            "value": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu vai sejas atbloķēšanu, ko var izmantot lietotnes."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрувањето бара отисок на овој телефон."
+            "value": "Одобрувањето бара отисок на овој телефон или отклучување со лице што апликациите можат да го користат."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зөвшөөрөхөд энэ утсан дээр хурууны хээ шаардлагатай."
+            "value": "Зөвшөөрөхөд энэ утсан дээр хурууны хээ, эсвэл аппууд ашиглаж болох царайгаар түгжээ тайлах шаардлагатай."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट चाहिन्छ।"
+            "value": "स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट, वा एपहरूले प्रयोग गर्न सक्ने अनुहारले अनलक चाहिन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goedkeuren vereist een vingerafdruk op deze telefoon."
+            "value": "Goedkeuren vereist een vingerafdruk op deze telefoon, of gezichtsontgrendeling die apps kunnen gebruiken."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatwierdzenie wymaga odcisku palca na tym telefonie."
+            "value": "Zatwierdzenie wymaga odcisku palca na tym telefonie albo rozpoznawania twarzy, którego mogą używać aplikacje."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar requer uma impressão digital neste telefone."
+            "value": "Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar requer uma impressão digital neste telefone."
+            "value": "Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprobarea are nevoie de o amprentă pe acest telefon."
+            "value": "Aprobarea are nevoie de o amprentă pe acest telefon sau de o deblocare facială pe care o pot folosi aplicațiile."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválenie potrebuje v tomto telefóne odtlačok prsta."
+            "value": "Schválenie potrebuje v tomto telefóne odtlačok prsta alebo odomknutie tvárou, ktoré môžu používať aplikácie."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odobritev potrebuje prstni odtis v tem telefonu."
+            "value": "Odobritev potrebuje prstni odtis v tem telefonu ali odklepanje z obrazom, ki ga lahko uporabljajo aplikacije."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Miratimi kërkon një gjurmë gishti në këtë telefon."
+            "value": "Miratimi kërkon një gjurmë gishti në këtë telefon ose zhbllokim me fytyrë që aplikacionet mund ta përdorin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu."
+            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu ili otključavanje licem koje aplikacije mogu da koriste."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้"
+            "value": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้ หรือการปลดล็อกด้วยใบหน้าที่แอปใช้ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tassyklamak üçin bu telefonda barmak yzy gerek."
+            "value": "Tassyklamak üçin bu telefonda barmak yzy ýa-da programmalaryň ulanyp bilýän ýüz bilen açmagy gerek."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onaylamak için bu telefonda bir parmak izi gerekir."
+            "value": "Onaylamak için bu telefonda bir parmak izi veya uygulamaların kullanabildiği yüz tanıma gerekir."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "منظور کرنے کے لیے اس فون پر فنگر پرنٹ چاہیے۔"
+            "value": "منظور کرنے کے لیے اس فون پر فنگر پرنٹ، یا ایسا چہرے سے ان لاک چاہیے جسے ایپس استعمال کر سکیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phê duyệt cần có vân tay trên điện thoại này."
+            "value": "Phê duyệt cần có vân tay trên điện thoại này, hoặc mở khóa bằng khuôn mặt mà ứng dụng có thể dùng."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "核准需要在這部手機上設定指紋。"
+            "value": "核准需要在這部手機上設定指紋，或可供應用程式使用的臉部解鎖。"
           }
         }
       }
@@ -426308,259 +426571,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يبدأ تنزيل حسابك بالكامل من تطبيق tafs على هاتفك أو كمبيوترك. عندما يصبح جاهزًا، يمكنك حفظه هنا."
+            "value": "يبدأ تنزيل حسابك بالكامل من تطبيق tafs على هاتفك أو جهازك اللوحي أو كمبيوترك. عندما يصبح جاهزًا، يمكنك حفظه هنا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bütün hesabınızın yüklənməsi telefonunuzdakı və ya kompüterinizdəki tafs-dan başladılır. Hazır olduqda onu burada saxlaya bilərsiniz."
+            "value": "Bütün hesabınızın yüklənməsi telefonunuzdakı, planşetinizdəki və ya kompüterinizdəki tafs-dan başladılır. Hazır olduqda onu burada saxlaya bilərsiniz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изтеглянето за целия ви акаунт се стартира от tafs на телефона или на компютъра. Когато е готово, можете да го запазите тук."
+            "value": "Изтеглянето за целия ви акаунт се стартира от tafs на телефона, на таблета или на компютъра. Когато е готово, можете да го запазите тук."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার পুরো অ্যাকাউন্টের ডাউনলোড আপনার ফোন বা কম্পিউটারের tafs থেকে শুরু করা হয়। তৈরি হয়ে গেলে আপনি এখানে সেটি সেভ করতে পারবেন।"
+            "value": "আপনার পুরো অ্যাকাউন্টের ডাউনলোড আপনার ফোন, ট্যাবলেট বা কম্পিউটারের tafs থেকে শুরু করা হয়। তৈরি হয়ে গেলে আপনি এখানে সেটি সেভ করতে পারবেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "La baixada de tot el teu compte s'inicia des de tafs al telèfon o a l'ordinador. Quan estigui a punt, la pots desar aquí."
+            "value": "La baixada de tot el teu compte s'inicia des de tafs al telèfon, a la tauleta o a l'ordinador. Quan estigui a punt, la pots desar aquí."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stahování za celý účet se spouští z tafs v telefonu nebo na počítači. Až bude připravené, můžete ho uložit tady."
+            "value": "Stahování za celý účet se spouští z tafs v telefonu, v tabletu nebo na počítači. Až bude připravené, můžete ho uložit tady."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Download deines gesamten Kontos wird in tafs auf deinem Telefon oder Computer gestartet. Sobald er bereit ist, kannst du ihn hier speichern."
+            "value": "Der Download deines gesamten Kontos wird in tafs auf deinem Telefon, Tablet oder Computer gestartet. Sobald er bereit ist, kannst du ihn hier speichern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your whole account's download is started from tafs on your phone or computer. Once it's ready, you can save it here."
+            "value": "Your whole account's download is started from tafs on your phone, tablet or computer. Once it's ready, you can save it here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La descarga de toda tu cuenta se inicia desde tafs en tu teléfono o tu ordenador. Cuando esté lista, puedes guardarla aquí."
+            "value": "La descarga de toda tu cuenta se inicia desde tafs en tu teléfono, tu tableta o tu ordenador. Cuando esté lista, puedes guardarla aquí."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kogu konto allalaadimine alustatakse tafsis telefonis või arvutis. Kui see on valmis, saad selle siin salvestada."
+            "value": "Kogu konto allalaadimine alustatakse tafsis telefonis, tahvelarvutis või arvutis. Kui see on valmis, saad selle siin salvestada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le téléchargement de tout votre compte se lance depuis tafs sur votre téléphone ou votre ordinateur. Une fois prêt, vous pouvez l'enregistrer ici."
+            "value": "Le téléchargement de tout votre compte se lance depuis tafs sur votre téléphone, votre tablette ou votre ordinateur. Une fois prêt, vous pouvez l'enregistrer ici."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ההורדה של כל החשבון מתחילה מ-tafs בטלפון או במחשב. כשהיא מוכנה, אפשר לשמור אותה כאן."
+            "value": "ההורדה של כל החשבון מתחילה מ-tafs בטלפון, בטאבלט או במחשב. כשהיא מוכנה, אפשר לשמור אותה כאן."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके पूरे खाते का डाउनलोड आपके फ़ोन या कंप्यूटर पर tafs से शुरू किया जाता है। तैयार होने पर आप उसे यहाँ सेव कर सकते हैं।"
+            "value": "आपके पूरे खाते का डाउनलोड आपके फ़ोन, टैबलेट या कंप्यूटर पर tafs से शुरू किया जाता है। तैयार होने पर आप उसे यहाँ सेव कर सकते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preuzimanje za cijeli vaš račun pokreće se iz tafsa na telefonu ili računalu. Kad bude spremno, možete ga spremiti ovdje."
+            "value": "Preuzimanje za cijeli vaš račun pokreće se iz tafsa na telefonu, tabletu ili računalu. Kad bude spremno, možete ga spremiti ovdje."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A teljes fiókod letöltését a telefonodon vagy a számítógépeden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted."
+            "value": "A teljes fiókod letöltését a telefonodon, a táblagépeden vagy a számítógépeden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր ամբողջ հաշվի ներբեռնումը սկսվում է tafs-ից՝ ձեր հեռախոսում կամ համակարգչում։ Երբ այն պատրաստ լինի, կարող եք պահել այստեղ։"
+            "value": "Ձեր ամբողջ հաշվի ներբեռնումը սկսվում է tafs-ից՝ ձեր հեռախոսում, պլանշետում կամ համակարգչում։ Երբ այն պատրաստ լինի, կարող եք պահել այստեղ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unduhan seluruh akunmu dimulai dari tafs di ponsel atau komputer. Setelah siap, kamu bisa menyimpannya di sini."
+            "value": "Unduhan seluruh akunmu dimulai dari tafs di ponsel, tablet, atau komputer. Setelah siap, kamu bisa menyimpannya di sini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il download di tutto il tuo account si avvia da tafs sul telefono o sul computer. Quando è pronto, puoi salvarlo qui."
+            "value": "Il download di tutto il tuo account si avvia da tafs sul telefono, sul tablet o sul computer. Quando è pronto, puoi salvarlo qui."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウント全体のダウンロードは、スマートフォンまたはコンピュータのtafsから開始します。準備ができたら、ここで保存できます。"
+            "value": "アカウント全体のダウンロードは、スマートフォン、タブレット、またはコンピュータのtafsから開始します。準備ができたら、ここで保存できます。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენი მთლიანი ანგარიშის ჩამოტვირთვა იწყება tafs-იდან ტელეფონზე ან კომპიუტერზე. როცა მზად იქნება, აქ შეგიძლიათ შეინახოთ."
+            "value": "თქვენი მთლიანი ანგარიშის ჩამოტვირთვა იწყება tafs-იდან ტელეფონზე, ტაბლეტზე ან კომპიუტერზე. როცა მზად იქნება, აქ შეგიძლიათ შეინახოთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការទាញយកគណនីទាំងមូលរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ឬកុំព្យូទ័ររបស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។"
+            "value": "ការទាញយកគណនីទាំងមូលរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ថេប្លេត ឬកុំព្យូទ័ររបស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정 전체 다운로드는 휴대폰이나 컴퓨터의 tafs에서 시작합니다. 준비되면 여기에서 저장할 수 있습니다."
+            "value": "계정 전체 다운로드는 휴대폰, 태블릿 또는 컴퓨터의 tafs에서 시작합니다. 준비되면 여기에서 저장할 수 있습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການດາວໂຫຼດບັນຊີທັງໝົດຂອງທ່ານເລີ່ມຈາກ tafs ໃນໂທລະສັບ ຫຼື ຄອມພິວເຕີຂອງທ່ານ. ເມື່ອພ້ອມແລ້ວ ທ່ານສາມາດບັນທຶກມັນໄວ້ທີ່ນີ້ໄດ້."
+            "value": "ການດາວໂຫຼດບັນຊີທັງໝົດຂອງທ່ານເລີ່ມຈາກ tafs ໃນໂທລະສັບ, ແທັບເລັດ ຫຼື ຄອມພິວເຕີຂອງທ່ານ. ເມື່ອພ້ອມແລ້ວ ທ່ານສາມາດບັນທຶກມັນໄວ້ທີ່ນີ້ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visos paskyros atsisiuntimas pradedamas tafs programėlėje telefone arba kompiuteryje. Kai jis bus paruoštas, galėsite jį išsaugoti čia."
+            "value": "Visos paskyros atsisiuntimas pradedamas tafs programėlėje telefone, planšetėje arba kompiuteryje. Kai jis bus paruoštas, galėsite jį išsaugoti čia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visa konta lejupielāde tiek sākta tafs lietotnē tālrunī vai datorā. Kad tā būs gatava, varēsi to saglabāt šeit."
+            "value": "Visa konta lejupielāde tiek sākta tafs lietotnē tālrunī, planšetdatorā vai datorā. Kad tā būs gatava, varēsi to saglabāt šeit."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Преземањето за целата ваша сметка се започнува од tafs на телефонот или на компјутерот. Кога ќе биде подготвено, може да го зачувате тука."
+            "value": "Преземањето за целата ваша сметка се започнува од tafs на телефонот, на таблетот или на компјутерот. Кога ќе биде подготвено, може да го зачувате тука."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны бүх бүртгэлийн татан авалтыг утас эсвэл компьютер дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно."
+            "value": "Таны бүх бүртгэлийн татан авалтыг утас, таблет эсвэл компьютер дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको सम्पूर्ण खाताको डाउनलोड तपाईंको फोन वा कम्प्युटरमा रहेको tafs बाट सुरु गरिन्छ। तयार भएपछि तपाईं यसलाई यहाँ सेभ गर्न सक्नुहुन्छ।"
+            "value": "तपाईंको सम्पूर्ण खाताको डाउनलोड तपाईंको फोन, ट्याबलेट वा कम्प्युटरमा रहेको tafs बाट सुरु गरिन्छ। तयार भएपछि तपाईं यसलाई यहाँ सेभ गर्न सक्नुहुन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De download van je hele account start je in tafs op je telefoon of computer. Zodra die klaar is, kun je hem hier opslaan."
+            "value": "De download van je hele account start je in tafs op je telefoon, tablet of computer. Zodra die klaar is, kun je hem hier opslaan."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pobieranie danych całego konta uruchamia się w tafs na telefonie lub komputerze. Gdy będzie gotowe, możesz je zapisać tutaj."
+            "value": "Pobieranie danych całego konta uruchamia się w tafs na telefonie, tablecie lub komputerze. Gdy będzie gotowe, możesz je zapisać tutaj."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A transferência de toda a sua conta é iniciada a partir do tafs no telemóvel ou no computador. Quando estiver pronta, pode guardá-la aqui."
+            "value": "A transferência de toda a sua conta é iniciada a partir do tafs no telemóvel, no tablet ou no computador. Quando estiver pronta, pode guardá-la aqui."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O download da sua conta inteira é iniciado pelo tafs no celular ou no computador. Quando estiver pronto, você pode salvá-lo aqui."
+            "value": "O download da sua conta inteira é iniciado pelo tafs no celular, no tablet ou no computador. Quando estiver pronto, você pode salvá-lo aqui."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descărcarea pentru întregul tău cont se pornește din tafs de pe telefon sau de pe computer. Când e gata, o poți salva aici."
+            "value": "Descărcarea pentru întregul tău cont se pornește din tafs de pe telefon, de pe tabletă sau de pe computer. Când e gata, o poți salva aici."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sťahovanie za celý účet sa spúšťa z tafs v telefóne alebo na počítači. Keď bude pripravené, môžete ho uložiť tu."
+            "value": "Sťahovanie za celý účet sa spúšťa z tafs v telefóne, v tablete alebo na počítači. Keď bude pripravené, môžete ho uložiť tu."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prenos za vaš celoten račun se zažene v tafs v telefonu ali na računalniku. Ko bo pripravljen, ga lahko shranite tukaj."
+            "value": "Prenos za vaš celoten račun se zažene v tafs v telefonu, v tabličnem računalniku ali na računalniku. Ko bo pripravljen, ga lahko shranite tukaj."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shkarkimi i gjithë llogarisë tënde niset nga tafs në telefon ose në kompjuter. Kur të jetë gati, mund ta ruash këtu."
+            "value": "Shkarkimi i gjithë llogarisë tënde niset nga tafs në telefon, në tablet ose në kompjuter. Kur të jetë gati, mund ta ruash këtu."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preuzimanje za ceo vaš nalog pokreće se iz tafs-a na telefonu ili računaru. Kada bude spremno, možete ga sačuvati ovde."
+            "value": "Preuzimanje za ceo vaš nalog pokreće se iz tafs-a na telefonu, tabletu ili računaru. Kada bude spremno, možete ga sačuvati ovde."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การดาวน์โหลดของทั้งบัญชีคุณเริ่มจาก tafs บนโทรศัพท์หรือคอมพิวเตอร์ เมื่อพร้อมแล้ว คุณบันทึกได้ที่นี่"
+            "value": "การดาวน์โหลดของทั้งบัญชีคุณเริ่มจาก tafs บนโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์ เมื่อพร้อมแล้ว คุณบันทึกได้ที่นี่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ähli hasabyňyzyň göçürip alynmagy telefonyňyzdaky ýa-da kompýuteriňizdäki tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz."
+            "value": "Ähli hasabyňyzyň göçürip alynmagy telefonyňyzdaky, planşetiňizdäki ýa-da kompýuteriňizdäki tafs-dan başlanýar. Taýýar bolanda, ony şu ýerde ýatda saklap bilersiňiz."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tüm hesabının indirmesi telefonundaki veya bilgisayarındaki tafs'tan başlatılır. Hazır olduğunda buradan kaydedebilirsin."
+            "value": "Tüm hesabının indirmesi telefonundaki, tabletindeki veya bilgisayarındaki tafs'tan başlatılır. Hazır olduğunda buradan kaydedebilirsin."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے پورے اکاؤنٹ کا ڈاؤن لوڈ آپ کے فون یا کمپیوٹر پر tafs سے شروع کیا جاتا ہے۔ تیار ہونے پر آپ اسے یہاں محفوظ کر سکتے ہیں۔"
+            "value": "آپ کے پورے اکاؤنٹ کا ڈاؤن لوڈ آپ کے فون، ٹیبلیٹ یا کمپیوٹر پر tafs سے شروع کیا جاتا ہے۔ تیار ہونے پر آپ اسے یہاں محفوظ کر سکتے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản tải xuống của toàn bộ tài khoản được bắt đầu từ tafs trên điện thoại hoặc máy tính của bạn. Khi đã sẵn sàng, bạn có thể lưu nó tại đây."
+            "value": "Bản tải xuống của toàn bộ tài khoản được bắt đầu từ tafs trên điện thoại, máy tính bảng hoặc máy tính của bạn. Khi đã sẵn sàng, bạn có thể lưu nó tại đây."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "帳號的下載需從手機或電腦上的 tafs 開始。準備好後，你可以在這裡儲存。"
+            "value": "帳號的下載需從手機、平板電腦或電腦上的 tafs 開始。準備好後，你可以在這裡儲存。"
           }
         }
       }

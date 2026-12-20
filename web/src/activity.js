@@ -2,6 +2,8 @@
 // Card for want of a unit, its work (`GET /v1/tafs/{id}/work`), its runs and the runs it kept (`…/work/runs`), then its
 // calls by day (`…/activity`). Every line is tafs cloud's, drawn as sent: the page words no call, no part and no filter.
 
+import { readRecordEntry } from "./record.js";
+
 const line = (v) => (typeof v === "string" && v.trim() ? v : undefined);
 const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const isStr = (v) => typeof v === "string";
@@ -21,7 +23,18 @@ function readNext(n) {
 export function readEntry(e) {
   if (!isObj(e) || !isStr(e.id) || !isStr(e.kind) || !isStr(e.title)) return undefined;
   if (!optStr(e.detail) || !optStr(e.time) || !optStr(e.amount_text)) return undefined;
-  return { id: e.id, kind: e.kind, title: e.title, detail: line(e.detail), time: line(e.time), amountText: line(e.amount_text), next: readNext(e.next) };
+  return { id: e.id, kind: e.kind, title: e.title, detail: line(e.detail), time: line(e.time), amountText: line(e.amount_text), next: readNext(e.next),
+    sheet: sheetOf(e) };
+}
+
+/**
+ * The call as the Record reads it, for its sheet, as the iPad's `SourceActivityRow.evidence`: KIFF's call with tafs cloud's
+ * kind, title, detail and amount, its receipt and its report. Only a call KIFF names a taf for opens a sheet (the iPad's
+ * evidence needs the call's actor); its taf is the page's, set when the sheet opens. Undefined for none.
+ */
+function sheetOf(e) {
+  const read = readRecordEntry({ ...e, taf: { id: "", name: "" } });
+  return read?.hasActor ? read : undefined;
 }
 
 /** What waits on the Card for want of a unit (`card_unit_exceptions`): title, words and history. */

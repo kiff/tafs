@@ -58,8 +58,6 @@ internal fun TafScreen(
   act: Actions,
   openInbox: () -> Unit,
   pager: PagerState = rememberPagerState { 3 },
-  /** tafs cloud said chatting with a taf isn't on for this account (row 13): the chat says so in place of its send bar. */
-  chatOff: Boolean = false,
 ) {
   var confirming by remember(open.tafId) { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
@@ -93,7 +91,7 @@ internal fun TafScreen(
       // The list stops above the page dots, as on the main pages, so no line ever rests under them.
       WatchList(Modifier.fillMaxWidth().padding(bottom = PAGE_DOTS_ROOM), state = list, bottom = 16.dp) {
         when {
-          page < 0 -> tafChat(open, act, chatOff)
+          page < 0 -> tafChat(open, act)
           page == 0 -> tafPage(open, outcome, act, openInbox, settings = { scope.launch { pager.animateScrollToPage(pager.pageCount - 1) } })
           else -> tafSettings(open, outcome, act, halt = { confirming = true })
         }
@@ -192,7 +190,7 @@ private fun ScalingLazyListScope.notReadTaf(open: WatchModel.OpenTaf, act: Actio
  * Message {taf}, Type and Quick reply. Halted, nothing is sent: Resume on your phone. Paused, the message still goes, and it
  * answers now. A long answer shows its first part with Read more, read whole only on the tap. Nothing here is kept.
  */
-private fun ScalingLazyListScope.tafChat(open: WatchModel.OpenTaf, act: Actions, chatOff: Boolean = false) {
+private fun ScalingLazyListScope.tafChat(open: WatchModel.OpenTaf, act: Actions) {
   item { ListHeader { Text(open.name, textAlign = TextAlign.Center) } }
   when {
     open.halted -> Unit
@@ -228,13 +226,6 @@ private fun ScalingLazyListScope.tafChat(open: WatchModel.OpenTaf, act: Actions,
   if (open.halted) {
     item { Centred(Words.Halt.Explain.halted, Look.danger) }
     item { Button(onClick = { act.openOnPhone(onPhone(open)) }, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text("↗ ${Words.Watch.resumeOnPhone}") } }
-    return
-  }
-  // The account's switch off (row 13): said where the send bar would be, before anything is recorded or typed, and Open on phone
-  // as an extra, never as what Send ends in.
-  if (chatOff) {
-    item { Centred(Words.Watch.askNotOn, Look.held) }
-    item { Button(onClick = { act.openOnPhone(onPhone(open)) }, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Watch.openOnPhone) } }
     return
   }
   // The send bar, as in a phone's chat: a round keyboard and a round microphone, named for TalkBack ("Message {taf}"); the quick

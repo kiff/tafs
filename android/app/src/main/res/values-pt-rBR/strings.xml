@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Confirme com o rosto ou a digital. Faltam %1$s.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
     <string name="approval_biometry_face">desbloqueio facial</string>
+    <string name="approval_biometry_face_or_fingerprint">o seu rosto ou a sua impressão digital</string>
     <string name="approval_biometry_fingerprint">a sua impressão digital</string>
     <string name="approval_biometry_screen_lock">o seu bloqueio de tela</string>
     <string name="approval_biometry_timed_out">%1$s: o tempo esgotou. Tente novamente.</string>
     <string name="approval_can_not_used_right_try">Não é possível usar %1$s neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cancelled">Cancelado. Nada mudou.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
-    <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone.</string>
+    <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Não é possível usar o sensor de impressões digitais neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cant_approve_unsupported">Este telefone não pode aprovar. Aprove a partir de outro dispositivo compatível.</string>
     <string name="approval_card_words_missing">As palavras do KIFF para este Card estão faltando, então ele não pode ser aprovado. Nada foi aprovado.</string>
@@ -1725,7 +1726,7 @@
     <string name="error_youre_signed_out">A sua sessão foi encerrada. Entre novamente.</string>
     <string name="export_device_not_saved">Este %1$s não conseguiu salvar os arquivos.</string>
     <string name="export_download_about">Seus chats e notas, suas aprovações e dispositivos, e o que a sua função deixa você ver dos tafs, Cards e conexões da conta, em um só download.</string>
-    <string name="export_download_account_elsewhere">O download da sua conta inteira é iniciado pelo tafs no celular ou no computador. Quando estiver pronto, você pode salvá-lo aqui.</string>
+    <string name="export_download_account_elsewhere">O download da sua conta inteira é iniciado pelo tafs no celular, no tablet ou no computador. Quando estiver pronto, você pode salvá-lo aqui.</string>
     <string name="export_download_failed">Não foi possível preparar os seus dados.</string>
     <string name="export_download_gone">Este download não fica mais guardado. Comece um novo em Baixar meus dados.</string>
     <string name="export_download_kept">O download fica guardado por 24 horas. Um novo download substitui o anterior.</string>

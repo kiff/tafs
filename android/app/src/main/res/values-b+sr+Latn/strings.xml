@@ -99,13 +99,14 @@
     <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
+    <string name="approval_biometry_face_or_fingerprint">vaše lice ili otisak prsta</string>
     <string name="approval_biometry_fingerprint">vaš otisak prsta</string>
     <string name="approval_biometry_screen_lock">vaše zaključavanje ekrana</string>
     <string name="approval_biometry_timed_out">Isteklo je vreme za: %1$s. Pokušajte ponovo.</string>
     <string name="approval_can_not_used_right_try">%1$s trenutno nije moguće koristiti. Pokušajte ponovo za trenutak.</string>
     <string name="approval_cancelled">Otkazano. Ništa se nije promenilo.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Otkazano, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
-    <string name="approval_cant_approve_none_enrolled">Za odobravanje je potreban otisak prsta na ovom telefonu.</string>
+    <string name="approval_cant_approve_none_enrolled">Za odobravanje je potreban otisak prsta na ovom telefonu ili otključavanje licem koje aplikacije mogu da koriste.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Senzor otiska prsta trenutno nije moguće koristiti. Pokušajte ponovo za trenutak.</string>
     <string name="approval_cant_approve_unsupported">Ovaj telefon ne može da odobrava. Odobrite sa drugog podržanog uređaja.</string>
     <string name="approval_card_words_missing">Nedostaju KIFF-ove reči za ovu Card, pa ne može da se odobri. Ništa nije odobreno.</string>
@@ -1786,7 +1787,7 @@
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se ponovo.</string>
     <string name="export_device_not_saved">Ovaj uređaj (%1$s) nije mogao sačuvati datoteke.</string>
     <string name="export_download_about">Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.</string>
-    <string name="export_download_account_elsewhere">Preuzimanje za ceo vaš nalog pokreće se iz tafs-a na telefonu ili računaru. Kada bude spremno, možete ga sačuvati ovde.</string>
+    <string name="export_download_account_elsewhere">Preuzimanje za ceo vaš nalog pokreće se iz tafs-a na telefonu, tabletu ili računaru. Kada bude spremno, možete ga sačuvati ovde.</string>
     <string name="export_download_failed">Vaši podaci nisu mogli da se pripreme.</string>
     <string name="export_download_gone">Ovo preuzimanje se više ne čuva. Pokrenite novo preko Preuzmi moje podatke.</string>
     <string name="export_download_kept">Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamenjuje.</string>

@@ -212,6 +212,8 @@ enum Words {
         enum Biometry {
             /// face unlock
             static var face: String { Words.line("approval.biometry.face") }
+            /// your face or fingerprint
+            static var faceOrFingerprint: String { Words.line("approval.biometry.face_or_fingerprint") }
             /// your fingerprint
             static var fingerprint: String { Words.line("approval.biometry.fingerprint") }
             /// your screen lock
@@ -226,7 +228,7 @@ enum Words {
         /// Cancelled, so nothing was approved. The request is kept: approve again when you're ready.
         static var cancelledNothingApprovedRequestKept: String { Words.line("approval.cancelled_nothing_approved_request_kept") }
         enum CantApprove {
-            /// Approving needs a fingerprint on this phone.
+            /// Approving needs a fingerprint on this phone, or a face unlock that apps can use.
             static var noneEnrolled: String { Words.line("approval.cant_approve.none_enrolled") }
             /// The fingerprint sensor can't be used just now. Try again in a moment.
             static var temporarilyUnavailable: String { Words.line("approval.cant_approve.temporarily_unavailable") }
@@ -3311,7 +3313,7 @@ enum Words {
         static func deviceNotSaved(device: String) -> String { Words.line("export.device_not_saved", device, Words.demonstrative(device, capital: true)) }
         /// Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
         static var downloadAbout: String { Words.line("export.download_about") }
-        /// Your whole account's download is started from tafs on your phone or computer. Once it's ready, you can save it here.
+        /// Your whole account's download is started from tafs on your phone, tablet or computer. Once it's ready, you can save it here.
         static var downloadAccountElsewhere: String { Words.line("export.download_account_elsewhere") }
         /// Your data couldn't be prepared.
         static var downloadFailed: String { Words.line("export.download_failed") }

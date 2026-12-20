@@ -100,13 +100,14 @@
     <string name="approval_ask_wait_left">Potrdite z obrazom ali prstnim odtisom. Še %1$s.</string>
     <string name="approval_asked_from_device">Zahtevo pošilja naprava %1$s.</string>
     <string name="approval_biometry_face">odklepanje z obrazom</string>
+    <string name="approval_biometry_face_or_fingerprint">vaš obraz ali prstni odtis</string>
     <string name="approval_biometry_fingerprint">vaš prstni odtis</string>
     <string name="approval_biometry_screen_lock">vaše zaklepanje zaslona</string>
     <string name="approval_biometry_timed_out">Čas za %1$s je potekel. Poskusite znova.</string>
     <string name="approval_can_not_used_right_try">%1$s trenutno ni mogoče uporabiti. Poskusite čez trenutek.</string>
     <string name="approval_cancelled">Preklicano. Nič se ni spremenilo.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Preklicano, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
-    <string name="approval_cant_approve_none_enrolled">Odobritev potrebuje prstni odtis v tem telefonu.</string>
+    <string name="approval_cant_approve_none_enrolled">Odobritev potrebuje prstni odtis v tem telefonu ali odklepanje z obrazom, ki ga lahko uporabljajo aplikacije.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Bralnika prstnih odtisov trenutno ni mogoče uporabiti. Poskusite čez trenutek.</string>
     <string name="approval_cant_approve_unsupported">Ta telefon ne more odobravati. Odobrite z druge podprte naprave.</string>
     <string name="approval_card_words_missing">Besede KIFF za to Card manjkajo, zato je ni mogoče odobriti. Nič ni bilo odobreno.</string>
@@ -1847,7 +1848,7 @@
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se znova.</string>
     <string name="export_device_not_saved">Ta %1$s ni mogel shraniti datotek.</string>
     <string name="export_download_about">Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
-    <string name="export_download_account_elsewhere">Prenos za vaš celoten račun se zažene v tafs v telefonu ali na računalniku. Ko bo pripravljen, ga lahko shranite tukaj.</string>
+    <string name="export_download_account_elsewhere">Prenos za vaš celoten račun se zažene v tafs v telefonu, v tabličnem računalniku ali na računalniku. Ko bo pripravljen, ga lahko shranite tukaj.</string>
     <string name="export_download_failed">Vaših podatkov ni bilo mogoče pripraviti.</string>
     <string name="export_download_gone">Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke.</string>
     <string name="export_download_kept">Prenos se hrani 24 ur. Nov prenos ga nadomesti.</string>

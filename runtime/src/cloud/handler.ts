@@ -2942,7 +2942,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     // with tools missing the phone gets the batch alone, and the Cards on its next read.
     const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined, items, langOf(event), deps);
     // The Cards alone only when there's no batch to give: with one (Coach's tools, or only the item tools), they come
-    // as the pair below when it's on, else on the read after the batch is sent, never twice in one answer.
+    // as the pair below, or, when KIFF can't word the pair, on the read after the batch is sent, never twice in one answer.
     let card: Record<string, unknown> | undefined;
     if (!issued && !connect) {
       const body = coachCardsDraft(setup.kiffAgent, missingCards);
@@ -3000,16 +3000,15 @@ async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], 
 }
 
 /**
- * Coach's missing tools and Cards on an account that has Coach, under one fingerprint (`TAFS_COACH_START_ONE=on`):
+ * Coach's missing tools and Cards on an account that has Coach, under one fingerprint:
  * the tools batch and the Cards' draft for Coach's own agent, as a first start's pair (`coachFirstStart`), so the
  * phone signs both hashes once (`kiff.requests.v1`), sends the batch, then the draft, whose submit is the
  * confirmation as for `card`. The Cards are worded by KIFF's gateway over the tools the batch would connect, and the
- * draft carries that contract. Nothing when the flag is off or KIFF can't word them: the phone gives the batch, then
- * the Cards on its next read, as before.
+ * draft carries that contract. Nothing when KIFF can't word them or names no contract: the phone gives the batch, then
+ * the Cards on its next read.
  */
 async function coachToolsTogether(token: string, setup: Taf, connect: ReturnType<typeof coachConnect>, missingCards: Set<string>, deps: Deps):
   Promise<{ scheme: string; requests: unknown[] } | undefined> {
-  if (process.env.TAFS_COACH_START_ONE !== "on") return undefined;
   const body = coachCardsDraft(setup.kiffAgent, missingCards);
   try {
     const { contract_digest: digest, ...worded } = await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway);
@@ -3032,8 +3031,9 @@ async function coachToolsTogether(token: string, setup: Taf, connect: ReturnType
 export const COACH_AGENT_ID = "setup";
 
 /**
- * Coach's first start under one fingerprint (`TAFS_COACH_START_ONE=on`, with KIFF taking `kiff.requests.v1` for
- * the pair): for an account with no Setup yet, the two requests the phone signs once. They are
+ * Coach's first start under one fingerprint (KIFF taking `kiff.requests.v1` for the pair), where Coach doesn't talk
+ * first (`TAFS_COACH_TALKS_FIRST` off, a session with no approval mode, or a view-only one tafs cloud can't open a
+ * sealed claim for): for an account with no Setup yet, the two requests the phone signs once. They are
  * Coach's tools batch, as `coachTools` gives it, and Coach's agent draft *with* its Cards, in place of an empty
  * draft now and a Cards draft later. The phone builds neither. It signs both hashes with one `signed_at`, sends the
  * batch first and the draft only once the batch answered (KIFF refuses a Card over an action no tool declares yet),
@@ -3207,7 +3207,6 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   if (process.env.TAFS_COACH_TALKS_FIRST === "on" && (APPROVING_MODES.has(me.approvalMode ?? "") || (VIEWS_ONLY.has(me.approvalMode ?? "") && await opensSealedClaims(deps)))) {
     return coachTalksFirst();
   }
-  if (process.env.TAFS_COACH_START_ONE !== "on") return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const mcp = `${deps.publicURL ?? (host ? `https://${host}` : "")}/v1/mcp`;
   const lang = langOf(event);

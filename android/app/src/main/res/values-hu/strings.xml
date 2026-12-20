@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
+    <string name="approval_biometry_face_or_fingerprint">arcod vagy ujjlenyomatod</string>
     <string name="approval_biometry_fingerprint">ujjlenyomatod</string>
     <string name="approval_biometry_screen_lock">képernyőzárad</string>
     <string name="approval_biometry_timed_out">Időtúllépés: %1$s. Próbáld újra.</string>
     <string name="approval_can_not_used_right_try">Ez most nem használható: %1$s. Próbáld újra egy pillanat múlva.</string>
     <string name="approval_cancelled">Megszakítva. Semmi sem változott.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Megszakítva, így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
-    <string name="approval_cant_approve_none_enrolled">A jóváhagyáshoz ujjlenyomat kell ezen a telefonon.</string>
+    <string name="approval_cant_approve_none_enrolled">A jóváhagyáshoz ujjlenyomat kell ezen a telefonon, vagy olyan arcalapú feloldás, amelyet az alkalmazások használhatnak.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Az ujjlenyomat-érzékelő most nem használható. Próbáld újra egy pillanat múlva.</string>
     <string name="approval_cant_approve_unsupported">Ez a telefon nem tud jóváhagyni. Hagyd jóvá egy másik támogatott eszközről.</string>
     <string name="approval_card_words_missing">Hiányzik a KIFF szövege ehhez a Cardhoz, ezért nem hagyható jóvá. Semmi sem lett jóváhagyva.</string>
@@ -1725,7 +1726,7 @@
     <string name="error_youre_signed_out">Kijelentkeztél. Jelentkezz be újra.</string>
     <string name="export_device_not_saved">Ez az eszköz (%1$s) nem tudta menteni a fájlokat.</string>
     <string name="export_download_about">A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.</string>
-    <string name="export_download_account_elsewhere">A teljes fiókod letöltését a telefonodon vagy a számítógépeden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted.</string>
+    <string name="export_download_account_elsewhere">A teljes fiókod letöltését a telefonodon, a táblagépeden vagy a számítógépeden lévő tafs-ban indíthatod el. Ha elkészült, itt mentheted.</string>
     <string name="export_download_failed">Nem sikerült előkészíteni az adataidat.</string>
     <string name="export_download_gone">Ezt a letöltést már nem őrizzük meg. Újat itt indíthatsz: Adataim letöltése.</string>
     <string name="export_download_kept">A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja.</string>
