@@ -128,7 +128,8 @@ function cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on }) {
     parts.push(wallet({ w, taf, cards, front, issuedBy, day, on }));
     // A Card with no rules has no panel under it, never an empty one.
     if (shown.kiffLines.length) {
-      parts.push(h("div", { class: "panel rules", id: "card-rules" },
+      // KIFF's own lines, as the iPad draws them on a KIFF account: no panel, each Card's block apart, at 14 in ink.
+      parts.push(h("div", { class: "rules kiff-signed", id: "card-rules" },
         shown.kiffLines.map((group) => h("div", { class: "kiff-lines" }, group.map((l) => h("p", {}, l))))));
     } else if (shown.rules.length) {
       parts.push(h("div", { class: "panel rules", id: "card-rules" }, shown.rules.map((r) => {

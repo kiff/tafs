@@ -417,7 +417,8 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .card-tab .rule > div:first-child { flex: 0 0 auto; min-width: 140px; max-width: 40%; }
 .card-tab .rule-summary { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); text-align: end; }
 .card-tab .small { font-size: 12px; }
-.card-tab .kiff-lines { display: grid; gap: 4px; font-size: 13px; }
+.card-tab .kiff-signed { display: grid; gap: 12px; }
+.card-tab .kiff-lines { display: grid; gap: 4px; font-size: 14px; color: var(--ink); }
 .panel-link { background: var(--raised); color: var(--amber-text); text-align: start; border-radius: 12px; padding: 16px; }
 .amber-text { color: var(--amber-text); }
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: grid; place-items: center; z-index: 10; }
