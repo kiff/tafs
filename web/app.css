@@ -357,7 +357,10 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .setup-tab .job { font-size: 15px; color: var(--ink); white-space: pre-line; }
 .setup-tab .memory-title { font-size: 15px; font-weight: 600; }
 .setup-tab .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.setup-tab .note { display: grid; gap: 3px; }
+.setup-tab .note { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.setup-tab .note > div { display: grid; gap: 3px; }
+.setup-tab .forget { flex: none; min-height: 44px; padding: 0 4px; background: none; border: 0; font-size: 14px; font-weight: 600; color: var(--soft); }
+.forget-body { white-space: pre-line; }
 .setup-tab .note-content { font-size: 15px; color: var(--ink); }
 .setup-tab .note-meta, .setup-tab .explains { font-size: 12px; }
 /* See all, as the iPad's NavigationLink: amber text, no fill. */

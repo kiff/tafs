@@ -333,7 +333,7 @@ export function setupTab({ w, setup, time, on }) {
     ? h("div", { class: "panel setup-job", id: "setup-job" }, h("p", { class: "eyebrow" }, w("setup.job")), h("p", { class: "job" }, setup.job))
     : setup?.jobFailure ? failed(setup.jobFailure) : loading;
   const m = setup?.view?.memory;
-  const memory = setup?.allNotes ? notesPanel({ w, setup, time }) : m
+  const memory = setup?.allNotes ? notesPanel({ w, setup, time, on }) : m
     ? h("div", { class: "panel setup-memory", id: "setup-memory" }, h("p", { class: "eyebrow" }, w("taf.memory.title")),
       h("p", { class: "memory-title" }, m.title), m.latest ? h("p", { class: "soft memory-latest" }, m.latest) : null,
       h("button", { class: "panel-link", id: "memory-see-all", onclick: () => on.seeAllNotes?.() }, w("taf.memory.see_all")))
@@ -343,22 +343,36 @@ export function setupTab({ w, setup, time, on }) {
     icon("clock"), h("span", {}, w("setup.starts_when")), icon("chevron"));
   const results = h("button", { class: "setup-link", id: "setup-results", onclick: () => on.resultsGoTo?.() },
     icon("plane"), h("span", {}, w("setup.results_go_to")), icon("chevron"));
-  return h("div", { class: "setup-tab" }, job, starts, results, memory);
+  return h("div", { class: "setup-tab" }, job, starts, results, memory, setup?.forgetting ? forgetConfirm({ w, note: setup.forgetting, on }) : null);
 }
 
 /**
- * Every note it remembers, as the iPad's `MemoryPanel`: each note at 15 in ink, its name and time under it at 12, then the
- * line saying what notes do. Forget isn't here yet: it's the web's first change to a taf's notes, and it waits on its review.
+ * Every note it remembers, as the iPad's `MemoryPanel`: each note at 15 in ink, its name and time under it at 12, Forget at
+ * its end (14 semibold, soft), then the line saying what notes do. A Forget that failed says why under them.
  */
-function notesPanel({ w, setup, time }) {
+function notesPanel({ w, setup, time, on }) {
   const notes = setup.notes;
   return h("div", { class: "panel setup-notes", id: "setup-notes" }, h("p", { class: "eyebrow" }, w("taf.memory.title")),
     notes === undefined
       ? (setup.notesFailure ? h("p", { class: "no small", role: "alert" }, w("taf.memory.not_loaded", { why: setup.notesFailure })) : h("p", { class: "soft" }, w("common.loading")))
       : notes.length === 0 ? h("p", { class: "soft" }, w("taf.memory.empty"))
       : h("ul", { class: "notes" }, notes.map((n) => h("li", { class: "note", "data-note": n.id },
-        h("p", { class: "note-content" }, n.content), h("p", { class: "soft note-meta" }, `${n.title} · ${time(n.at)}`)))),
+        h("div", {}, h("p", { class: "note-content" }, n.content), h("p", { class: "soft note-meta" }, `${n.title} · ${time(n.at)}`)),
+        h("button", { class: "forget", "data-forget": n.id, "aria-label": w("taf.memory.forget_label", { note: n.content }),
+          onclick: () => on.forgetAsk?.(n) }, w("taf.memory.forget"))))),
+    setup.forgetFailure ? h("p", { class: "no small", role: "alert", id: "forget-failed" }, setup.forgetFailure) : null,
     notes !== undefined ? h("p", { class: "soft explains" }, w("taf.memory.explains")) : null);
+}
+
+/** Forget's question, as the iPad's confirmation: the note quoted, that it can't be undone, Cancel in focus, then Forget. */
+function forgetConfirm({ w, note, on }) {
+  return h("div", { class: "consent-screen", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "forget-title", "aria-describedby": "forget-body",
+    onkeydown: (e) => { if (e.key === "Escape") on.forgetCancel?.(); } },
+    h("h2", { id: "forget-title" }, w("taf.memory.forget_title")),
+    h("p", { id: "forget-body", class: "forget-body" }, w("taf.memory.forget_body", { note: note.content })),
+    h("div", { class: "actions" },
+      h("button", { class: "quiet", id: "forget-no", onclick: () => on.forgetCancel?.() }, w("common.cancel")),
+      h("button", { class: "refuse", id: "forget-yes", onclick: () => on.forgetConfirm?.() }, w("taf.memory.forget"))));
 }
 
 /**

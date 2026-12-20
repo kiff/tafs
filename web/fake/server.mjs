@@ -29,6 +29,14 @@ export function defaultHolds() {
  * A taf's work (`GET /v1/tafs/{id}/work`) in tafs cloud's shape (runtime/src/cloud/work.ts; it has no contract file): a run
  * that needs the person, a skipped firing, and a run whose door reply wasn't sent, with the oldest case past its promise.
  */
+/** A taf's two notes, newest first, as tafs cloud sends them. */
+export function defaultNotes() {
+  return [
+    { id: "n-2", path: "/customers/regulars.md", content: "Customers who write every week get a reply the same morning.", updated_at: "2026-11-01T10:17:00.000Z" },
+    { id: "n-1", path: "/how-you-like-it.md", content: "You'd rather I explain a decision in one line than in a paragraph.", updated_at: "2026-11-01T09:17:00.000Z" },
+  ];
+}
+
 export function defaultWork() {
   return {
     time_zone: "Europe/Paris",
@@ -752,6 +760,15 @@ export function handler(state) {
         { id: "res_notion", place: "notion", label: "A row in Notion", words: "Each answered ticket, in the Support log", on: true },
       ], setting: { wakes: [], busy: "skip", results: [] } });
     }
+    // Forget (`DELETE /v1/tafs/{id}/memory/{note}`): that note goes from the taf's notes; `forgetFails` answers 503 instead.
+    const forget = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/memory\/([^/]+)$/.exec(p);
+    if (forget && req.method === "DELETE") {
+      const id = decodeURIComponent(forget[1]), note = decodeURIComponent(forget[2]);
+      state.sent.push({ id, route: "forget", note });
+      if (state.forgetFails) return json(res, 503, { error: "unavailable" });
+      state.notes = { ...state.notes, [id]: (state.notes?.[id] ?? defaultNotes()).filter((n) => n.id !== note) };
+      return json(res, 200, { forgotten: note });
+    }
     // Its notes (`GET /v1/tafs/{id}/memory`, `?all=true` from See all): a test's own (`notes[id]`), else two; null answers 503.
     const notesOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/memory$/.exec(p);
     if (notesOf && req.method === "GET") {
@@ -759,10 +776,7 @@ export function handler(state) {
       state.sent.push({ id, route: "memory", query: Object.fromEntries(url.searchParams) });
       const own = state.notes?.[id];
       if (own === null) return json(res, 503, { error: "unavailable" });
-      return json(res, 200, { notes: own ?? [
-        { id: "n-2", path: "/customers/regulars.md", content: "Customers who write every week get a reply the same morning.", updated_at: "2026-11-01T10:17:00.000Z" },
-        { id: "n-1", path: "/how-you-like-it.md", content: "You'd rather I explain a decision in one line than in a paragraph.", updated_at: "2026-11-01T09:17:00.000Z" },
-      ] });
+      return json(res, 200, { notes: own ?? defaultNotes() });
     }
     // A taf's Activity tab: its calls, its work and the runs it kept; Run now, Answer within and Send again, each kept in `sent`.
     const tab = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(activity|work|work\/runs|run|promise|requests\/([^/]+)\/deliveries\/([^/]+)\/send)$/.exec(p);

@@ -138,6 +138,12 @@
       ]
     },
     {
+      "path": "/v1/tafs/{taf}/memory/{note}",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
       "path": "/v1/tafs/{taf}/knob",
       "methods": [
         "GET"

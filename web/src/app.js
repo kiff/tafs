@@ -1786,6 +1786,20 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         resultsGoTo: () => { setup.page = "results"; setup.email = side.me?.email; setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
         startsAgain: () => { setup.knobFailure = undefined; redraw(); loadKnob(); },
         setupBack: () => { const from = setup.page === "results" ? "setup-results" : "setup-starts"; setup.page = undefined; again(from); },
+        // Forget, one note per tap, behind its question; the server checks the note is this taf's on this account.
+        forgetAsk: (note) => { setup.forgetting = note; setup.forgetFailure = undefined; again("forget-no"); },
+        forgetCancel: () => { const id = setup.forgetting?.id; setup.forgetting = undefined; redraw(); document.querySelector(`[data-forget="${CSS.escape(id ?? "")}"]`)?.focus(); },
+        forgetConfirm: async () => {
+          const note = setup.forgetting;
+          if (!note) return;
+          setup.forgetting = undefined;
+          redraw();
+          const r = await cloudSend({ ...ctx, method: "DELETE", path: tafPath(`/memory/${escaped(note.id)}`) }).catch(() => ({ status: 0 }));
+          if (left || (await signedOut(r))) return;
+          if (r.status === 200) setup.notes = (setup.notes ?? []).filter((n) => n.id !== note.id);
+          else setup.forgetFailure = w("taf.memory.not_forgotten", { why: why(r) });
+          redraw();
+        },
         seeAllNotes: () => { setup.allNotes = true; setup.notes = setup.notesFailure = undefined; redraw(); loadNotes(); },
         setupAgain: () => { setup.jobFailure = setup.viewFailure = undefined; redraw(); loadSetup(); },
         keptAgain: () => loadKept(),

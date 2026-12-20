@@ -74,7 +74,7 @@ test("a Setup read that fails says why and reads again on Try again", async () =
   }
 });
 
-test("See all shows every note as the iPad's, read with all=true, and no Forget yet", async () => {
+test("See all shows every note as the iPad's, read with all=true, each with its Forget", async () => {
   fake.state.sent = [];
   fake.state.setups = { "taf-aaaa0000000000000000": { memory: { count: 2, title: "2 notes", latest: "Customers who write every week get a reply the same morning." } } };
   const { ctx, p, problems } = await onSetup();
@@ -85,7 +85,7 @@ test("See all shows every note as the iPad's, read with all=true, and no Forget 
       "Customers who write every week get a reply the same morning.", "You'd rather I explain a decision in one line than in a paragraph."]);
     assert.match(await p.textContent("#setup-notes .note-meta"), /^customers · regulars · /);
     assert.match(await p.textContent("#setup-notes"), /Every run and chat starts with these\./);
-    assert.equal(await p.locator("#setup-notes button").count(), 0);
+    assert.equal(await p.locator("#setup-notes button.forget").count(), 2);
     assert.deepEqual(fake.state.sent.filter((s) => s.route === "memory").map((s) => s.query.all), ["true"]);
     assert.deepEqual(problems, []);
   } finally {
@@ -153,5 +153,40 @@ test("Results go to shows tafs' own places as the live taf has them and the apps
   } finally {
     await ctx.close();
     fake.state.tafsList = undefined;
+  }
+});
+
+test("Forget asks first, Cancel sends nothing, Forget deletes that one note; a refused Forget says why", async () => {
+  fake.state.sent = [];
+  fake.state.notes = undefined;
+  fake.state.setups = { "taf-aaaa0000000000000000": { memory: { count: 2, title: "2 notes" } } };
+  const { ctx, p, problems } = await onSetup();
+  try {
+    await p.click("#memory-see-all");
+    await p.waitForSelector('[data-forget="n-1"]');
+    await p.click('[data-forget="n-1"]');
+    await p.waitForSelector("#forget-title");
+    assert.equal(await p.textContent("#forget-title"), "Forget this note?");
+    assert.match(await p.textContent("#forget-body"), /You'd rather I explain a decision in one line than in a paragraph\.[\s\S]*can't be undone/);
+    assert.equal(await p.evaluate(() => document.activeElement?.id), "forget-no");
+    await p.click("#forget-no");
+    assert.equal(fake.state.sent.filter((s) => s.route === "forget").length, 0);
+    await p.click('[data-forget="n-1"]');
+    await p.click("#forget-yes");
+    await p.waitForFunction(() => !document.querySelector('[data-note="n-1"]'));
+    assert.deepEqual(fake.state.sent.filter((s) => s.route === "forget").map((s) => s.note), ["n-1"]);
+    assert.equal(await p.locator('[data-note="n-2"]').count(), 1);
+    fake.state.forgetFails = true;
+    await p.click('[data-forget="n-2"]');
+    await p.click("#forget-yes");
+    await p.waitForSelector("#forget-failed");
+    assert.match(await p.textContent("#forget-failed"), /^It wasn't forgotten\./);
+    assert.equal(await p.locator('[data-note="n-2"]').count(), 1);
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+    fake.state.setups = undefined;
+    fake.state.notes = undefined;
+    fake.state.forgetFails = false;
   }
 });

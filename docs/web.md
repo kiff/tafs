@@ -279,7 +279,10 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   ("2 notes") and its latest note in two lines. Both are reads; the web sends no `Planque-Device-Signature`, so the setup's
   connections aren't drawn yet. A read that fails says why with Try again. See all opens every note in its place
   (`GET /v1/tafs/{id}/memory?all=true`, the iPad's `MemoryPanel`): each at 15, its name from its path and its time at 12,
-  then `taf.memory.explains`; Forget isn't on the web yet. **Starts when** (the iPad's `StartsWhenView`, its row a PanelLink
+  then `taf.memory.explains`. **Forget** (one note per tap) asks first as the iPad does, "Forget this note?" with the note
+  quoted and that it can't be undone, Cancel in focus; Forget sends `DELETE /v1/tafs/{id}/memory/{note}`, and tafs cloud's
+  own check that the note is that taf's on this account is the gate. A refused one says "It wasn't forgotten." and why, and
+  the note stays. **Starts when** (the iPad's `StartsWhenView`, its row a PanelLink
   with Android's clock and caret) opens in the tab with a Back to Setup, read from `GET /v1/tafs/{id}/knob`: its schedule
   (each `wakes` of kind `schedule` in tafs cloud's `words`, else "No schedule starts it." or, for a taf that works from its
   chat (`unscheduled` on `GET /v1/tafs`), "When you tell it, in its chat."), its next run (`next_run_words` from `GET /v1/tafs`, with the taf's `time_zone`),
@@ -288,8 +291,8 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   the same way, from the same knob: "At least one place stays on.", then tafs' own places (Reply to the sender, Alert our
   phones, Email me with the account's email) as the live taf has them (`results` from `GET /v1/tafs`, else the knob's own
   that are on), then the places in connected apps (the knob's other `results`), each with the iPad's switch, shown and not
-  changeable here. Still to come, in the iPad's order: Improve in Coach, the
-  connected tools, Forget, and Remove for good.
+  changeable here. Still to come, in the iPad's order: Improve in Coach and the
+  connected tools. Remove for good stays off the web: a removal is signed by the approving device.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
   and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
 - **An open trial** (`web/src/trial.js`, `web/src/ui/trial.js`; the iPad's `TrialScreen`, the Mac's `TrialBar`): read when
