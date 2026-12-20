@@ -29,7 +29,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft, discardDraft } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, LANGUAGES, wordsIn } from "./words/index.js";
 import { money } from "./allow.js";
@@ -2302,17 +2302,20 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
  * going into the signed body. A refusal or a read again as a Decision; undefined when nothing is built (no rules agreed, or
  * no tool of this agent's in the brief), so the caller reads Coach's draft as before. Nothing is stored or signed here.
  */
-async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[] }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
+async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[]; version?: string }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
   const W = titledWords(ctx.lang, [grant, ...sameTaf]);
   const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
   if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
   if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
   if (!built) return undefined;
+  // The set replaces Coach's waiting draft at the version checked (KIFF moves its claim to the new one): with no version
+  // read, nothing names what it replaces, and nothing is signed.
+  if (!draft.version) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   // What the owner reads is KIFF's preview of exactly these bytes (the first Security condition), and what KIFF previewed them
   // over goes into the signed body. No preview, nothing is signed: read again. Asked before the checks, since they prove a
   // call KIFF asks for only by KIFF's gate on its grant, which only KIFF's view carries (bench, 20 Dec: a money lookup asked
   // each time was refused over the built set, whose Cards carry no gate of KIFF's).
-  const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
+  const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards, { draft: draftID, version: draft.version });
   // Fail closed (no preview, nothing signed), and say why: KIFF's status and its own code, never the body or a token (bench,
   // 20 Dec: every built step read again, with nothing saying what KIFF answered).
   const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch((err: unknown) => {
@@ -2963,21 +2966,13 @@ async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome
  */
 async function builtDraftHeld(report: Report, pending: Pending, ctx: ReportContext, W: ReturnType<typeof approvalWords>): Promise<"approved" | Exclude<Outcome, { answer: "approved" }>> {
   // The draft the phone names is never Coach's own (that one was never signed here), and KIFF's record of it must hold every
-  // term of the Cards signed: an older issued draft of the same agent, or any other, isn't this approval.
+  // term of the Cards signed and replace Coach's draft at the version checked: an older issued draft of the same agent, one
+  // that replaces nothing or another draft, isn't this approval. KIFF marks Coach's draft replaced and moves its claim, so
+  // the taf is made from it as before, and nothing here discards it.
   const named = report.draft && report.draft !== pending.draft ? report.draft : undefined;
   const draft = named ? await draftInfo(ctx.token, named, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
-  if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards)) {
-    // Coach's own draft, which the built set replaced, would otherwise wait at KIFF for the owner: read as a Card waiting
-    // (Remove access) and its tools as in use. It's discarded only while KIFF still has it as a draft: a confirmed one's
-    // Cards are the owner's (another app may have answered the same card on the cards step), and KIFF's delete would
-    // revoke them. Any other status, or a read or discard that fails, leaves it, and never changes this approval.
-    if (pending.draft) {
-      const replaced = await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => "unread" as const);
-      // Gone already (404) or no longer a draft: nothing to discard.
-      const kept = replaced === "unread"
-        || (replaced?.status === "draft" && !(await discardDraft(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => false)));
-      if (kept) console.log(JSON.stringify({ event: "replaced_draft_kept", step: pending.step }));
-    }
+  const replacesPending = draft?.replaces?.draft === pending.draft && draft?.replaces?.version === pending.version;
+  if (draft && issued(draft.status) && draft.agent === pending.agent && holdsSigned(draft.cards, pending.signed_cards) && replacesPending) {
     return "approved";
   }
   if (draft && issued(draft.status) && draft.agent === pending.agent) {
