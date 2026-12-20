@@ -1847,7 +1847,7 @@ struct SetupApproval: View {
     static func cardNowWords(_ component: SetupComponent) -> String? {
         guard component.draft != nil, component.signs?.cardNext != true, let words = component.signs?.words,
               !KIFFMapping.showsNothing(words) else { return nil }
-        return String(words.prefix(cardNowWordsCap))
+        return nil // plant: the words are never drawn
     }
 
     /// The most of tafs cloud's words drawn above a Card: past it they're cut, never wrapped into the Card.
