@@ -1,0 +1,1 @@
+- **tafs cloud:** test accounts can approve a taf's rules from a conversation they show, for the setup benchmark. Real accounts never reach it. See [docs/coach.md](docs/coach.md).
