@@ -13,6 +13,8 @@ on:
       - .github/upgrade-mixed-judged.sh
       - .github/upgrade-mixed-judged/**
       - .github/upgrade-deploy-window.sh
+      - .github/upgrade-tested-first.sh
+      - .github/upgrade-tested-first/**
       - .github/workflows/runtime.yml
       - .github/workflows/upgrade.yml
       - .github/workflows/upgrade-gate.yml
@@ -37,3 +39,4 @@ jobs:
       - run: bash .github/upgrade-owner-go/test.sh
       - run: bash .github/upgrade-measured/test.sh
       - run: bash .github/upgrade-mixed-judged/test.sh
+      - run: bash .github/upgrade-tested-first/test.sh
