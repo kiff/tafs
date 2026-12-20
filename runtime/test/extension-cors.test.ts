@@ -131,7 +131,9 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
           statusCode: 204,
           headers: {
             "access-control-allow-origin": WEB, "access-control-allow-methods": methods,
-            "access-control-allow-headers": "authorization, content-type, x-time-zone, x-tafs-app", "access-control-max-age": "600", vary: "Origin",
+            // The browser's planque proof on a taf's setup read alone (GET), the plain list everywhere else.
+            "access-control-allow-headers": `authorization, content-type, x-time-zone, x-tafs-app${m === "GET" && /^\/v1\/tafs\/[^/]+\/setup$/.test(path) ? ", planque-device-signature" : ""}`,
+            "access-control-max-age": "600", vary: "Origin",
           },
           body: "",
         });
