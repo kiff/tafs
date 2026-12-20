@@ -1,0 +1,1 @@
+- **Android:** an approval card that signs now shows tafs cloud's own line above the Card, such as what the taf hands its result to, so you read it before your fingerprint. See [docs/android-app.md](docs/android-app.md).
