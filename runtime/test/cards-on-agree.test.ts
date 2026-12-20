@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { briefOf, builtDraftRequest, cardsFor, lookupsCardID, withBuilt, type BriefGrant } from "../src/cloud/cards.js";
+import { askingCardID, briefOf, builtDraftRequest, cardsFor, lookupsCardID, withBuilt, type BriefGrant } from "../src/cloud/cards.js";
 import { briefAtApproval, builtAtApproval, moneyLookupsOff, type ApprovalGrant, type DecideContext } from "../src/cloud/approval.js";
-import { cardsFromRules, type AgreedRule, type RulesAgreement } from "../src/cloud/rules.js";
+import { askUnheld, cardsFromRules, moneyUnopened, rulesUnnamedFigures, type AgreedRule, type RulesAgreement } from "../src/cloud/rules.js";
 
 // The Eval's Setup (run 50168392323): a refund write, a plain read and the charge lookup, on planque's managed Stripe.
 const AGENT = "refunds-x";
@@ -117,5 +117,35 @@ describe("the draft request the phone signs at Approve (builtDraftRequest)", () 
     expect(builtDraftRequest(AGENT, "Refunds", cards)).toEqual({ id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: AGENT, label: "Refunds", cards } });
     // A copy: the request never shares the built array, so nothing changed later reaches what was signed.
     expect(builtDraftRequest(AGENT, "Refunds", cards).body.cards).not.toBe(cards);
+  });
+});
+
+// Bench 18 and 20, 20 Dec: "Refund duplicates", no figure, the refund agreed as asking each time. The builder left it on Coach's
+// own Card (money tools were never on the asking Card), and Coach redrafted through seven refusals. KIFF holds every call of
+// it (BoundedMoney needs the owner's figures), so it's built on the asking Card, opening money, as Approve already signs it.
+describe("a money write agreed as asking each time, with no amount, is built on the asking Card", () => {
+  const refund = (rule: AgreedRule) => cardsFor(briefOf(AGENT, [GRANT], CLASSES, [rule, { tool: "list_charges", over: "refuse" }]));
+  const asking = (cards: ReturnType<typeof cardsFor>) => (cards as Array<{ on_exceed: string; grants: Array<{ action: string; opens?: Array<{ class: string; within?: boolean }> }>; aggregates: unknown[] }>)
+    .find((c) => c.grants.some((g) => g.action === "create_refund_k3zz"));
+  it("builds it held, a count of 0 asked, opening money and never within; Approve's money checks sign it", () => {
+    const rules: AgreedRule[] = [{ tool: "create_refund", over: "ask" }, { tool: "list_charges", over: "refuse" }];
+    const cards = refund(rules[0]!);
+    const card = asking(cards)!;
+    expect(card).toBeDefined();
+    expect(card.on_exceed).toBe("owner");
+    expect(card.aggregates).toEqual([{ quantity: "count", limit: 0, window: "calendar_day" }]);
+    expect(card.grants.find((g) => g.action === "create_refund_k3zz")!.opens).toEqual([{ class: "money" }]);
+    const grants = [GRANT as unknown as ApprovalGrant];
+    expect(moneyUnopened(grants, cards, rules)).toBeUndefined();
+    expect(askUnheld(grants, cards, rules)).toBeUndefined();
+    expect(rulesUnnamedFigures(grants, cards, rules)).toEqual([]);
+  });
+  it("never builds one that doesn't ask, nor one with an amount figure here", () => {
+    // Agreed with no figure and not asking: money stays closed, so the builder builds nothing for it.
+    expect(asking(refund({ tool: "create_refund", over: "refuse" }))).toBeUndefined();
+    // With an amount figure, it's its figures' pair (moneyWriteCards), never the asking Card.
+    const figured = refund({ tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
+    expect((figured as Array<{ id: string }>).map((c) => c.id)).not.toContain(askingCardID(AGENT));
+    expect(asking(figured)!.on_exceed).toBe("refuse");
   });
 });
