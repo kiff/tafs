@@ -38,6 +38,7 @@
   "needs_you.details_closed": "자세히 ▸",
   "needs_you.details_open": "자세히 ▾",
   "needs_you.empty_hint": "taf가 Card 밖의 일을 요청하면 여기와 잠금 화면에 표시됩니다.",
+  "needs_you.empty_hint_here": "taf가 Card 밖의 일을 요청하면 여기에 표시됩니다.",
   "needs_you.expired": "만료됨",
   "needs_you.expired_line": "만료되었습니다. 제때 답변한 사람이 없어 KIFF가 거절했고, 아무것도 보내지 않았습니다.",
   "needs_you.extra_room": "추가 허용",

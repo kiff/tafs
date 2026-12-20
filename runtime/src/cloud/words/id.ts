@@ -187,6 +187,8 @@ export const id: Words = {
   version_money_write_closed: "Versi ini belum bisa digunakan: salah satu alatnya memindahkan uang, tetapi Card-nya tidak mengizinkannya. Coach bisa menyusun ulang Card-nya. Tidak ada yang diubah.",
   approval_rules_line_figure: (figure: string) => `Aturan yang Anda setujui menyebut ${figure}, tetapi tidak ada batas di dalamnya yang ${figure}, jadi tidak ada Card yang akan memegangnya. Tidak ada yang disetujui. Coach menampilkan aturannya lagi, agar Anda menyetujuinya dulu.`,
   approval_rules_unsaid: "Aturan yang Anda setujui tidak menyebut setiap batas yang dimuat Card ini. Tidak ada yang disetujui. Coach menampilkan aturannya lagi dengan setiap batas di dalamnya, agar Anda menyetujuinya dulu.",
+  approval_rules_gates_unsaid: "Aturan yang Anda setujui tidak menyebutkan kapan setiap alat menanyakan Anda, berjalan, atau ditolak, seperti yang dilakukan Card ini. Tidak ada yang disetujui. Coach menampilkan aturan lagi dengan menyebutkannya, agar Anda menyetujuinya terlebih dahulu.",
+  approval_rules_kiff_asks: "Aturan yang Anda setujui tidak menyebutkan bahwa Anda ditanya sebelum setiap penggunaan alat yang selalu ditanyakan KIFF kepada Anda. Tidak ada yang disetujui. Coach menampilkan aturan lagi dengan menyebutkannya, agar Anda menyetujuinya terlebih dahulu.",
   approval_rules_unagreed: "Coach menyusun ini sebelum Anda menyetujui aturan yang ditampilkannya. Tidak ada yang disetujui. Setujui aturannya dulu, lalu Coach menyusunnya lagi.",
   approval_rules_required: "Coach menyusun ini tanpa menampilkan aturan untuk Anda setujui. Tidak ada yang disetujui. Coach menampilkan aturannya dulu kepada Anda.",
   approval_rules_first: "Aturan dulu: setujui, lalu Coach menampilkan persetujuannya kepada Anda.",

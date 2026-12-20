@@ -38,6 +38,7 @@
   "needs_you.details_closed": "Chi tiết ▸",
   "needs_you.details_open": "Chi tiết ▾",
   "needs_you.empty_hint": "Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây và trên màn hình khóa của bạn.",
+  "needs_you.empty_hint_here": "Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây.",
   "needs_you.expired": "đã hết hạn",
   "needs_you.expired_line": "Đã hết hạn. Không ai trả lời kịp thời nên KIFF đã từ chối và không có gì được gửi.",
   "needs_you.extra_room": "Thêm hạn mức",

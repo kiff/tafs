@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Conferma con il volto o l\'impronta. %1$s rimanenti.</string>
     <string name="approval_asked_from_device">Arriva da %1$s.</string>
     <string name="approval_biometry_face">lo sblocco con il volto</string>
+    <string name="approval_biometry_face_or_fingerprint">il tuo volto o la tua impronta</string>
     <string name="approval_biometry_fingerprint">la tua impronta</string>
     <string name="approval_biometry_screen_lock">il blocco schermo</string>
     <string name="approval_biometry_timed_out">%1$s: tempo scaduto. Riprova.</string>
     <string name="approval_can_not_used_right_try">%1$s non può essere usato in questo momento. Riprova tra un attimo.</string>
     <string name="approval_cancelled">Annullato. Non è cambiato nulla.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Annullato, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
-    <string name="approval_cant_approve_none_enrolled">Per approvare serve un\'impronta su questo telefono.</string>
+    <string name="approval_cant_approve_none_enrolled">Per approvare serve un\'impronta su questo telefono, o uno sblocco con il volto che le app possono usare.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Il sensore di impronte non può essere usato ora. Riprova tra un attimo.</string>
     <string name="approval_cant_approve_unsupported">Questo telefono non può approvare. Approva da un altro dispositivo supportato.</string>
     <string name="approval_card_words_missing">Mancano le parole di KIFF per questa Card, quindi non può essere approvata. Non è stato approvato nulla.</string>
@@ -2027,6 +2028,7 @@
     <string name="needs_you_details_closed">Dettagli ▸</string>
     <string name="needs_you_details_open">Dettagli ▾</string>
     <string name="needs_you_empty_hint">Quando un taf chiede qualcosa fuori dalla sua Card, compare qui e sulla schermata di blocco.</string>
+    <string name="needs_you_empty_hint_here">Quando un taf chiede qualcosa fuori dalla sua Card, compare qui.</string>
     <string name="needs_you_expired">scaduta</string>
     <string name="needs_you_expired_line">Scaduta. Nessuno ha risposto in tempo, quindi KIFF l\'ha rifiutata e non è stato inviato nulla.</string>
     <string name="needs_you_extra_room">Margine extra</string>

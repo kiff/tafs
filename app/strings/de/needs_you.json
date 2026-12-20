@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Details ▸",
   "needs_you.details_open": "Details ▾",
   "needs_you.empty_hint": "Wenn ein taf um etwas außerhalb seiner Card bittet, erscheint es hier und auf deinem Sperrbildschirm.",
+  "needs_you.empty_hint_here": "Wenn ein taf um etwas außerhalb seiner Card bittet, erscheint es hier.",
   "needs_you.expired": "abgelaufen",
   "needs_you.expired_line": "Abgelaufen. Niemand hat rechtzeitig geantwortet, daher hat KIFF es abgelehnt, und es wurde nichts gesendet.",
   "needs_you.extra_room": "Zusatzspielraum",

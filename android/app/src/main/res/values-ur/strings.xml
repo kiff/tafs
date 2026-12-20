@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
+    <string name="approval_biometry_face_or_fingerprint">آپ کا چہرہ یا فنگر پرنٹ</string>
     <string name="approval_biometry_fingerprint">آپ کا فنگر پرنٹ</string>
     <string name="approval_biometry_screen_lock">آپ کا اسکرین لاک</string>
     <string name="approval_biometry_timed_out">%1$s کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_can_not_used_right_try">%1$s ابھی استعمال نہیں ہو سکتا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="approval_cancelled">منسوخ ہوا۔ کچھ نہیں بدلا۔</string>
     <string name="approval_cancelled_nothing_approved_request_kept">منسوخ ہوا، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
-    <string name="approval_cant_approve_none_enrolled">منظور کرنے کے لیے اس فون پر فنگر پرنٹ چاہیے۔</string>
+    <string name="approval_cant_approve_none_enrolled">منظور کرنے کے لیے اس فون پر فنگر پرنٹ، یا ایسا چہرے سے ان لاک چاہیے جسے ایپس استعمال کر سکیں۔</string>
     <string name="approval_cant_approve_temporarily_unavailable">فنگر پرنٹ سینسر ابھی استعمال نہیں ہو سکتا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="approval_cant_approve_unsupported">یہ فون منظور نہیں کر سکتا۔ کسی اور معاون آلے سے منظور کریں۔</string>
     <string name="approval_card_words_missing">اس Card کے لیے KIFF کے الفاظ موجود نہیں، اس لیے اسے منظور نہیں کیا جا سکتا۔ کچھ منظور نہیں ہوا۔</string>
@@ -2027,6 +2028,7 @@
     <string name="needs_you_details_closed">تفصیل ◂</string>
     <string name="needs_you_details_open">تفصیل ▾</string>
     <string name="needs_you_empty_hint">جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں اور آپ کی لاک اسکرین پر دکھائی دیتا ہے۔</string>
+    <string name="needs_you_empty_hint_here">جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں دکھائی دیتا ہے۔</string>
     <string name="needs_you_expired">ختم ہو گیا</string>
     <string name="needs_you_expired_line">ختم ہو گیا۔ کسی نے وقت پر جواب نہیں دیا، اس لیے KIFF نے اسے مسترد کر دیا اور کچھ نہیں بھیجا گیا۔</string>
     <string name="needs_you_extra_room">اضافی گنجائش</string>

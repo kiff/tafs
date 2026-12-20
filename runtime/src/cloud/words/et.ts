@@ -187,6 +187,8 @@ export const et: Words = {
   version_money_write_closed: "Seda versiooni ei saa veel kasutada: üks selle tööriistadest liigutab raha, kuid selle Card seda ei luba. Coach saab selle Card uuesti koostada. Midagi ei muudetud.",
   approval_rules_line_figure: (figure: string) => `Reeglid, mis sa kinnitasid, ütlevad ${figure}, aga ükski nende piir pole ${figure}, nii et ükski Card seda ei hoiaks. Midagi ei kinnitatud. Coach näitab reegleid uuesti, et sa need esmalt kinnitaksid.`,
   approval_rules_unsaid: "Reeglid, mis sa kinnitasid, ei maininud kõiki piire, mida see Card sisaldab. Midagi ei kinnitatud. Coach näitab reegleid uuesti, iga piir nende sees, et sa need esmalt kinnitaksid.",
+  approval_rules_gates_unsaid: "Reeglid, millega nõustusid, ei öelnud, millal iga tööriist sinult küsib, jätkab või tagasi lükatakse, nagu see Card teeb. Midagi ei kinnitatud. Coach näitab reegleid uuesti koos sellega, et sa esmalt nõustuksid.",
+  approval_rules_kiff_asks: "Reeglid, millega nõustusid, ei öelnud, et sinult küsitakse enne iga sellise tööriista kasutust, mille kohta KIFF alati küsib. Midagi ei kinnitatud. Coach näitab reegleid uuesti koos sellega, et sa esmalt nõustuksid.",
   approval_rules_unagreed: "Coach koostas selle enne, kui sa kinnitasid reeglid, mida ta näitas. Midagi ei kinnitatud. Kinnita esmalt reeglid ja Coach koostab selle uuesti.",
   approval_rules_required: "Coach koostas selle, näitamata sulle reegleid, mida kinnitada. Midagi ei kinnitatud. Coach näitab sulle esmalt reegleid.",
   approval_rules_first: "Kõigepealt reeglid: nõustu nendega ja Coach näitab sulle kinnitust.",

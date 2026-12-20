@@ -40,6 +40,7 @@
   "needs_you.details_closed": "Išsamiau ▸",
   "needs_you.details_open": "Išsamiau ▾",
   "needs_you.empty_hint": "Kai taf prašo ko nors už savo Card ribų, tai rodoma čia ir jūsų užrakinimo ekrane.",
+  "needs_you.empty_hint_here": "Kai taf prašo ko nors už savo Card ribų, tai rodoma čia.",
   "needs_you.expired": "nebegalioja",
   "needs_you.expired_line": "Nebegalioja. Niekas neatsakė laiku, todėl KIFF ją atmetė ir niekas neišsiųsta.",
   "needs_you.extra_room": "Papildomas rezervas",
