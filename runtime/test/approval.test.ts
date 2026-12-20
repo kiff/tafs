@@ -1587,28 +1587,31 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(r.answer).not.toContain(ASK_REFUSED("browse_pay"));
   });
 
-  // Bench 01 and 02, 20 Dec: "look up a customer's charges" got the list of charges and no read of one. planque marks each
-  // granted tool's kind from its structure (list, one, write); a job that lists its items with no read of one is refused.
+  // Bench 01 and 02, 20 Dec: "look up a customer's charges" got the list of charges and no read of one. planque's grant listing
+  // marks each tool's kind from its structure (tool_kinds: list, one, write); a job that lists with no read of one is refused.
   it("refuses a taf that lists its items with no read of one, by planque's kind alone, and never where tools carry no kind", async () => {
     const s = services();
     const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const setTools = (tools: Array<Record<string, unknown>>) => {
-      s.grants = [grant({ status: "connected" }, { tools })];
+    const setTools = (tools: Array<Record<string, unknown>>, kinds?: Record<string, string>) => {
+      s.grants = [grant({ status: "connected", ...(kinds ? { tool_kinds: kinds } : {}) }, { tools })];
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: tools.map((t) => ({ action: t.name })), aggregates: [guard] }] };
     };
     const list = { tool: "list_charges", name: "list_charges", title: "List charges", read_only: true };
     const one = { tool: "read_charge", name: "read_charge", title: "Read a charge", read_only: true };
     expect(REDRAFT_CODES.has("list_without_one")).toBe(true);
-    setTools([{ ...list, kind: "list" }]);
+    setTools([list], { list_charges: "list" });
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.listWithoutOne("List charges") });
     expect(r.answer).toContain(LIST_WITHOUT_ONE("list_charges"));
     // With the read of one beside it: not this refusal.
-    setTools([{ ...list, kind: "list" }, { ...one, kind: "one" }]);
+    setTools([list, one], { list_charges: "list", read_charge: "one" });
     expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
-    // No kind from planque (an older catalog, or a tool it can't tell): never refused by this, whatever the names say.
+    // No kind from planque (an older planque, or a tool it can't tell): never refused by this, whatever the names say. A kind
+    // in the signed request is never read: only planque's listing beside it.
     setTools([list]);
+    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    setTools([{ ...list, kind: "list" }]);
     expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
   });
 

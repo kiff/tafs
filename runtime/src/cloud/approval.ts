@@ -54,6 +54,12 @@ export interface ApprovalGrant {
   reason?: string;
   /** The app's sign-in was set up on the owner's pick, not by an operator (kiff/planque#87). */
   on_demand?: boolean;
+  /**
+   * planque's reading of each requested tool's structure, by its name in KIFF: `list` (a list or search), `one` (a read of one
+   * item by its id) or `write`; a tool it can't tell isn't in it. Worked out as the grant is listed, beside the signed
+   * request and never in it, so no ask can set it (kiff/planque#959).
+   */
+  tool_kinds?: Record<string, string>;
   /** planque's name for the connection, the same in every app: its app and, when known, its account ("Gmail · Demo Shop"). */
   title?: string;
   /** How the connection is made, as planque says: `browser` for a website connection. */
@@ -64,7 +70,7 @@ export interface ApprovalGrant {
      * planque's hosted browser, `shots` in the owner's Chrome (set by planque, never by an ask).
      */
     browser?: { sites?: string[]; look?: boolean; shots?: boolean };
-    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; kind?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
+    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
     /**
      * A managed connector's request (kiff/planque `ConnectorRequest`): `usual_access` when planque couldn't narrow the app's
      * sign-in to what the taf uses (its ceiling has no narrower scope, such as Google Sheets with no read-only one), so the
@@ -718,19 +724,24 @@ export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { to
 export const LIST_WITHOUT_ONE = (tool: string) => `planque marks "${tool}" a list or search, and none of the taf's tools reads one item by its id: a taf that finds its items checks the one before acting on it (set-up-a-taf). Add the app's read of one item to the taf's request.`;
 
 /**
- * The first granted tool planque marks a list or search (kind "list") on a taf none of whose granted tools reads one item
- * (kind "one"), across the taf's grants: a job that finds its items has both reads. Only planque's kind, from the tool's
- * structure, never its name (planque tool_kind.go); a tool with no kind is never counted either way, so a taf whose tools
- * carry none is never refused. Bench 01 and 02, 20 Dec: "look up a customer's charges" got the list alone.
+ * The first granted tool planque marks a list or search (`tool_kinds` "list") on a taf none of whose granted tools reads one
+ * item ("one"), across the taf's grants: a job that finds its items has both reads. Only planque's kinds, from each tool's
+ * structure and never its name (kiff/planque#959), read from the grant listing beside the signed request; a tool with no
+ * kind is never counted either way, so a grant planque lists without them is never refused. Bench 01 and 02, 20 Dec:
+ * "look up a customer's charges" got the list alone.
  */
 export function listWithoutOneOff(grants: readonly ApprovalGrant[]): { tool: string; title: string } | undefined {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  const tools = grants.flatMap((g) => (g.request.tools ?? []) as Array<{ tool?: string; name?: string; title?: string; kind?: unknown }>);
-  if (tools.some((t) => fold(t.kind) === "one")) return undefined;
-  const list = tools.find((t) => fold(t.kind) === "list");
-  if (!list) return undefined;
-  const tool = (list.name || list.tool || "").trim();
-  return { tool, title: (list.title || tool).trim() };
+  const tools = grants.flatMap((g) => {
+    const kinds = g.tool_kinds && typeof g.tool_kinds === "object" ? g.tool_kinds : {};
+    return (g.request.tools ?? []).map((t) => {
+      const name = (t.name || t.tool || "").trim();
+      return { name, title: (t.title || name).trim(), kind: fold(kinds[name]) };
+    });
+  });
+  if (tools.some((t) => t.kind === "one")) return undefined;
+  const list = tools.find((t) => t.kind === "list");
+  return list ? { tool: list.name, title: list.title } : undefined;
 }
 
 /** What Coach hears of a grant KIFF closes where the agreed rule runs or asks (gateClosedOff). */
