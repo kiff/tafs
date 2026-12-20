@@ -1009,13 +1009,24 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const lookups = { id: "lookups", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }], aggregates: [] };
     const cards = ruled(s.grants, [each, daily, lookups]);
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    // The owner agreed the refund's figures and that the charge read asks them each time (06's own rules).
+    const agreed = [{ tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 20_000, over: "refuse" }] },
+      { tool: "stripe_api_read", over: "ask" }];
     const check = async () => {
-      const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-      return (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: w.agents.events.get(w.stored.session) ?? [], can: ["built_cards"] })).body;
+      const w = await world(s, { draft: "drf_1" }, { rules: false });
+      w.agents.show(w.stored, { type: "notice", id: "rules-06", tone: "info", text: "Refunds up to €50 each, €200 a day; a charge read asks you each time.", rules: agreed });
+      w.agents.show(w.stored, { type: "confirm", id: "ok-rules-06", text: "Agree?", agrees: "rules-06", options: [{ value: "agree", label: "Agree" }] });
+      const list = w.agents.events.get(w.stored.session)!;
+      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-06", type: "confirm", answer: "agree", words: "Agree" } } as never);
+      return (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: list, can: ["built_cards"] })).body;
     };
     // KIFF's preview serves the lookup's gate "asks": checked over that view, it's signed.
     s.previewGates = { read_charge_k3: "asks" };
     expect(await check()).toMatchObject({ outcome: "ok", step: "built_cards" });
+    // KIFF serves no gate on it: unproved, refused on the built step (with the checks over the built Cards, which carry no
+    // gate either, this case can't tell them from KIFF's view; the asks case above can).
+    s.previewGates = {};
+    expect(await check()).toMatchObject({ outcome: "answered", code: "rules_ask_unheld", step: "built_cards" });
     // A preview of another set (a Card left out): never checked, read again.
     s.previewGates = { read_charge_k3: "asks" };
     s.previewDrop = true;
