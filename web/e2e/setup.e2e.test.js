@@ -235,8 +235,13 @@ test("Setup's connected apps read with this browser's planque proof, drawn as th
   }
 });
 
+// KIFF's access with Coach (`setup`) usable, beside Rae's own.
+const withCoach = (use) => ({ agents: { rae: { use: true, oversee: true, manage: true }, setup: { use, oversee: false, manage: false } } });
+
 test("Improve in Coach opens a new Coach chat on the taf, as the iPad's, and its first message goes to improve", async () => {
   fake.state.sent = [];
+  const before = fake.state.access;
+  fake.state.access = withCoach(true);
   const { ctx, p, problems } = await onSetup();
   try {
     await p.waitForSelector("#setup-improve");
@@ -253,5 +258,19 @@ test("Improve in Coach opens a new Coach chat on the taf, as the iPad's, and its
     assert.deepEqual(problems, []);
   } finally {
     await ctx.close();
+    fake.state.access = before;
+  }
+});
+
+test("a manager who may not use Coach sees no Improve in Coach, as the iPad's mayUseCoach", async () => {
+  const before = fake.state.access;
+  fake.state.access = withCoach(false);
+  const { ctx, p } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-job");
+    assert.equal(await p.locator("#setup-improve").count(), 0);
+  } finally {
+    await ctx.close();
+    fake.state.access = before;
   }
 });

@@ -1631,6 +1631,8 @@ async function showChat(taf, { draft, fresh = false, improving: improvingTaf } =
   let setupAsked = 0;
   const loadSetup = async () => {
     const mine = ++setupAsked;
+    // Improve in Coach shows only for someone who may use Coach (the iPad's `mayUseCoach`), as Home's Hand it off.
+    setup.mayUseCoach = mayUseCoach(side.access, side.capabilities);
     // This browser's proof for planque's grants read, the one request tafs cloud forwards it to, so its connected apps read.
     const proof = await readProof({ base: hosts.planque, tenant: session.tenant, path: grantsPath(session.tenant), keyPair, deviceId: side.me?.deviceId })
       .catch(() => undefined);

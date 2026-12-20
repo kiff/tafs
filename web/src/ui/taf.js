@@ -33,7 +33,7 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
     tabs.map((t) => h("button", { role: "tab", id: `tab-${t}`, "aria-selected": t === tab ? "true" : "false", "aria-controls": "taf-panel",
       tabindex: t === tab ? "0" : "-1", onclick: () => on.tab?.(t), onkeydown: (e) => arrows(e, tabs, tab, on) }, w(`taf.section.${t}`)))));
   const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on })
-    : tab === "setup" ? setupTab({ w, taf, setup, time, day, manages, on })
+    : tab === "setup" ? setupTab({ w, taf, setup, time, day, manages, coach: setup?.mayUseCoach, on })
     : h("div", { class: "taf-chat-row" }, tab === "activity" ? activityTab({ w, taf, manages, act: act ?? {}, time, on })
       // An open trial puts its bar over its own chat; the live chat comes back once it ends.
       : trial ? h("div", { class: "trial-chat" }, trialBar({ w, trial: trial.open, name: taf.name, empty: trial.empty, day }), chat) : chat,
@@ -323,7 +323,7 @@ function callRow({ w, e, manages, on }) {
  * remembers (`MemorySummaryPanel`): how many notes, and the latest in two lines. Until each is read, a line says so; one that
  * couldn't be read says why, with Try again.
  */
-export function setupTab({ w, taf, setup, time, day, manages = false, on }) {
+export function setupTab({ w, taf, setup, time, day, manages = false, coach = false, on }) {
   if (setup?.page === "starts") return startsWhen({ w, setup, on, when: time && day ? (iso) => `${day(iso)}, ${time(iso)}` : undefined });
   if (setup?.page === "results") return resultsGoTo({ w, setup, on });
   const loading = h("p", { class: "soft" }, w("common.loading"));
@@ -331,8 +331,8 @@ export function setupTab({ w, taf, setup, time, day, manages = false, on }) {
     h("button", { class: "panel-link", id: "setup-again", onclick: () => on.setupAgain?.() }, w("common.try_again")));
   const job = setup?.job !== undefined
     ? h("div", { class: "panel setup-job", id: "setup-job" }, h("p", { class: "eyebrow" }, w("setup.job")), h("p", { class: "job" }, setup.job),
-      // Improve in Coach, as the iPad's, for whoever manages the taf: a new Coach chat on it.
-      manages ? h("button", { class: "setup-improve", id: "setup-improve", onclick: () => on.improve?.() }, w("setup.improve_in_coach")) : null)
+      // Improve in Coach, as the iPad's, for whoever manages the taf and may use Coach: a new Coach chat on it.
+      manages && coach ? h("button", { class: "setup-improve", id: "setup-improve", onclick: () => on.improve?.() }, w("setup.improve_in_coach")) : null)
     : setup?.jobFailure ? failed(setup.jobFailure) : loading;
   const m = setup?.view?.memory;
   const memory = setup?.allNotes ? notesPanel({ w, setup, time, on }) : m

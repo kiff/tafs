@@ -299,8 +299,8 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   the taf's tile in the middle, each app on the ring (one per name, the sign-in with actions first) with tafs cloud's action
   words, green while running, joined by a dashed line; then its workflow, opening to its steps. tafs cloud's CORS lets that
   header through for the web's origin on this GET alone (`extension-cors.ts`), never on another route or a write. Without
-  a proof, tafs cloud's own words and Try again. **Improve in Coach** (in the job's panel, for whoever manages the taf, the
-  iPad's `improveTaf`) opens a new Coach chat on it: "Improve {taf}", its line, and the iPad's three ways to start, each
+  a proof, tafs cloud's own words and Try again. **Improve in Coach** (in the job's panel, for whoever manages the taf and may
+  use Coach, `mayUseCoach`, the iPad's `improveTaf`) opens a new Coach chat on it: "Improve {taf}", its line, and the iPad's three ways to start, each
   sending at once; the first message goes to `POST /v1/tafs/{id}/improve` (tafs cloud puts the taf's job, Card and latest
   calls before it), then the chat goes on in the session it names, as any other. Remove for good stays off the web: a removal is signed by the approving device.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
