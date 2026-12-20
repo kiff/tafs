@@ -39,6 +39,7 @@
   "needs_you.details_closed": "विवरण ▸",
   "needs_you.details_open": "विवरण ▾",
   "needs_you.empty_hint": "जब कोई taf अपने Card के बाहर कुछ माँगता है, तो वह यहाँ और आपकी लॉक स्क्रीन पर दिखता है।",
+  "needs_you.empty_hint_here": "जब कोई taf अपने Card के बाहर कुछ माँगता है, तो वह यहाँ दिखता है।",
   "needs_you.expired": "समय खत्म",
   "needs_you.expired_line": "समय खत्म। किसी ने समय पर उत्तर नहीं दिया, इसलिए KIFF ने इसे अस्वीकार कर दिया और कुछ नहीं भेजा गया।",
   "needs_you.extra_room": "अतिरिक्त जगह",

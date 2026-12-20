@@ -5,7 +5,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { serve, defaultWork, defaultKept } from "../fake/server.mjs";
+import { serve, defaultWork, defaultKept, defaultRecord, SIGNED_RECEIPT } from "../fake/server.mjs";
 
 let browser, fake;
 before(async () => {
@@ -45,6 +45,9 @@ function fresh() {
   fake.state.kept = defaultKept();
   fake.state.activity = undefined;
   fake.state.runNow = { status: 200, body: { session: "s_run" } };
+  fake.state.receipts = { "01KTRACE": SIGNED_RECEIPT };
+  fake.state.receiptFail = undefined;
+  fake.state.reportFail = undefined;
 }
 
 /** Waits, in this process, until the fake has seen what `seen` looks for. */
@@ -154,6 +157,50 @@ test("the next page when the list's end shows; a call's words drawn as text; Rec
   assert.equal(await p.evaluate(() => window.hit), undefined, "nothing in a call's words ran");
   await p.click("[data-call=c0] .next-step");
   await p.waitForSelector(".apps");
+  assert.deepEqual(real(problems), []);
+  await ctx.close();
+});
+
+test("a call opens the Record's sheet on this taf, its receipt checked in the browser; one KIFF names no taf for stays a row", async () => {
+  fresh();
+  // The Record's paid invoice as the taf's Activity sends it (no `taf`: the page is the taf's), and a call with no actor.
+  const { taf, ...paid } = defaultRecord().find((e) => e.id === "r1");
+  assert.equal(taf.name, "Rae");
+  const unnamed = { id: "u1", at: paid.at, kind: "done", title: "Read the orders", detail: "Within its Card · done", time: "09:10", call: { read_only: true } };
+  fake.state.activity = { "": { groups: [{ id: "d1", title: "Today", entries: [paid, unnamed] }], filters: [], end_words: "Nothing older in this view" } };
+  const { ctx, p, problems, from } = await onActivity();
+  await p.waitForSelector("[data-call=r1] button.call-open");
+  assert.equal(await p.getAttribute("[data-call=r1] button.call-open", "title"), "Shows the receipt");
+  assert.equal(await p.locator("[data-call=u1] button").count(), 0, "a call KIFF names no taf for opens nothing");
+  assert.match(await p.textContent("[data-call=u1]"), /Read the orders/);
+  await p.click("[data-call=r1] button.call-open");
+  await p.waitForSelector('#receipt-check[data-check="ok"]');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), "receipt-done");
+  assert.equal(await p.textContent("#receipt-title"), "Paid invoice 1042 · €150.00");
+  const facts = await p.$$eval("#receipt-facts .fact", (x) => x.map((f) => [...f.children].map((c) => c.textContent)));
+  assert.deepEqual(facts.map((f) => f[0]), ["Taf", "When", "Outcome", "Decided by"]);
+  assert.equal(facts[0][1], "Rae", "its taf is the page's");
+  assert.equal(facts[2][1], "Done. €150.00 moved.");
+  assert.deepEqual(fake.state.sent.filter((x) => x.route === "kiff/receipt").map((x) => x.trace), ["01KTRACE"]);
+  // Escape closes it; focus goes back to the call that opened it.
+  await p.keyboard.press("Escape");
+  await p.waitForSelector(".record-receipt", { state: "detached" });
+  assert.equal(await p.evaluate(() => document.activeElement?.dataset.call), "r1");
+  // Report this payment: one click, nothing signed; the Activity is read again, and the sheet stays reported.
+  const reads = fake.state.sent.filter((s) => s.route === "activity").length;
+  await p.click("[data-call=r1] button.call-open");
+  await p.click("#record-report");
+  await p.waitForSelector("#record-report-done");
+  assert.deepEqual(fake.state.sent.filter((x) => x.route === "record/report").map((x) => [x.trace, x.signed]), [["01KTRACE", false]]);
+  await until(() => fake.state.sent.filter((s) => s.route === "activity").length > reads);
+  await p.click("#receipt-done");
+  await p.click("[data-call=r1] button.call-open");
+  await p.waitForSelector("#record-report-done");
+  // Open the taf's chat: the sheet closes on this page's Chat tab.
+  await p.click("#receipt-open-taf");
+  await p.waitForSelector(".record-receipt", { state: "detached" });
+  assert.equal(await p.getAttribute("#tab-chat", "aria-selected"), "true");
+  assert.deepEqual(signed(from), [], "nothing on the sheet is signed");
   assert.deepEqual(real(problems), []);
   await ctx.close();
 });

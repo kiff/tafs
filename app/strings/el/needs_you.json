@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Λεπτομέρειες ▸",
   "needs_you.details_open": "Λεπτομέρειες ▾",
   "needs_you.empty_hint": "Όταν ένα taf ζητά κάτι εκτός της Card του, εμφανίζεται εδώ και στην οθόνη κλειδώματος.",
+  "needs_you.empty_hint_here": "Όταν ένα taf ζητά κάτι εκτός της Card του, εμφανίζεται εδώ.",
   "needs_you.expired": "έληξε",
   "needs_you.expired_line": "Έληξε. Κανείς δεν απάντησε εγκαίρως, οπότε η KIFF το αρνήθηκε και δεν στάλθηκε τίποτα.",
   "needs_you.extra_room": "Επιπλέον περιθώριο",

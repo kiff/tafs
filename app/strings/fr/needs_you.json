@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Détails ▸",
   "needs_you.details_open": "Détails ▾",
   "needs_you.empty_hint": "Quand un taf demande quelque chose hors de sa Card, cela s'affiche ici et sur votre écran verrouillé.",
+  "needs_you.empty_hint_here": "Quand un taf demande quelque chose hors de sa Card, cela s'affiche ici.",
   "needs_you.expired": "expiré",
   "needs_you.expired_line": "Expiré. Personne n'a répondu à temps : KIFF l'a donc refusé et rien n'a été envoyé.",
   "needs_you.extra_room": "Marge supplémentaire",

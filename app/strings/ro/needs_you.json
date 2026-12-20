@@ -40,6 +40,7 @@
   "needs_you.details_closed": "Detalii ▸",
   "needs_you.details_open": "Detalii ▾",
   "needs_you.empty_hint": "Când un taf cere ceva în afara Cardului său, apare aici și pe ecranul de blocare.",
+  "needs_you.empty_hint_here": "Când un taf cere ceva în afara Cardului său, apare aici.",
   "needs_you.expired": "expirat",
   "needs_you.expired_line": "Expirat. Nimeni nu a răspuns la timp, așa că KIFF l-a refuzat și nu s-a trimis nimic.",
   "needs_you.extra_room": "Spațiu suplimentar",

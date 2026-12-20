@@ -104,8 +104,6 @@ internal fun WatchPages(
   answered: List<AskLine> = emptyList(),
   /** Nothing kept to show while the watch reaches the phone: the linking screen, with its tries behind it (WatchModel.linking). */
   linking: Boolean = false,
-  /** tafs cloud said chatting with a taf isn't on for this account (row 13). */
-  tafChatOff: Boolean = false,
   /** Answers read whole (Read more), by the ask's id. */
   wholes: Map<String, WatchModel.Whole> = emptyMap(),
 ) {
@@ -155,7 +153,7 @@ internal fun WatchPages(
     return TafScreen(it, outcome, act, openInbox = {
       act.closeTaf()
       goTo(Page.Inbox)
-    }, chatOff = tafChatOff)
+    })
   }
   // Account is read from the phone each time it's the page shown.
   androidx.compose.runtime.LaunchedEffect(pager.currentPage) { if (pages.getOrNull(pager.currentPage) == Page.Account) act.readAccount() }

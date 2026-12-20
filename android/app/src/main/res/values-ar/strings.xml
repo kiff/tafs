@@ -102,13 +102,14 @@
     <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
     <string name="approval_biometry_face">فتح القفل بالوجه</string>
+    <string name="approval_biometry_face_or_fingerprint">وجهك أو بصمتك</string>
     <string name="approval_biometry_fingerprint">بصمتك</string>
     <string name="approval_biometry_screen_lock">قفل الشاشة</string>
     <string name="approval_biometry_timed_out">انتهت مهلة %1$s. حاول مرة أخرى.</string>
     <string name="approval_can_not_used_right_try">لا يمكن استخدام %1$s الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="approval_cancelled">أُلغي. لم يتغير شيء.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">أُلغي، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
-    <string name="approval_cant_approve_none_enrolled">تتطلب الموافقة بصمة على هذا الهاتف.</string>
+    <string name="approval_cant_approve_none_enrolled">تتطلب الموافقة بصمة على هذا الهاتف، أو فتح القفل بالوجه الذي يمكن للتطبيقات استخدامه.</string>
     <string name="approval_cant_approve_temporarily_unavailable">لا يمكن استخدام مستشعر البصمة الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="approval_cant_approve_unsupported">لا يستطيع هذا الهاتف الموافقة. وافق من جهاز آخر مدعوم.</string>
     <string name="approval_card_words_missing">كلمات KIFF لهذه Card مفقودة، لذا لا يمكن الموافقة عليها. لم تتم الموافقة على شيء.</string>
@@ -1969,7 +1970,7 @@
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
     <string name="export_device_not_saved">تعذّر على هذا الجهاز (%1$s) حفظ الملفات.</string>
     <string name="export_download_about">محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
-    <string name="export_download_account_elsewhere">يبدأ تنزيل حسابك بالكامل من تطبيق tafs على هاتفك أو كمبيوترك. عندما يصبح جاهزًا، يمكنك حفظه هنا.</string>
+    <string name="export_download_account_elsewhere">يبدأ تنزيل حسابك بالكامل من تطبيق tafs على هاتفك أو جهازك اللوحي أو كمبيوترك. عندما يصبح جاهزًا، يمكنك حفظه هنا.</string>
     <string name="export_download_failed">تعذّر تجهيز بياناتك.</string>
     <string name="export_download_gone">لم يعد هذا التنزيل محفوظًا. ابدأ تنزيلًا جديدًا من «تنزيل بياناتي».</string>
     <string name="export_download_kept">يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.</string>
@@ -2311,6 +2312,7 @@
     <string name="needs_you_details_closed">التفاصيل ◂</string>
     <string name="needs_you_details_open">التفاصيل ▾</string>
     <string name="needs_you_empty_hint">عندما يطلب taf شيئًا خارج Card الخاصة به، يظهر هنا وعلى شاشة القفل لديك.</string>
+    <string name="needs_you_empty_hint_here">عندما يطلب taf شيئًا خارج Card الخاصة به، يظهر هنا.</string>
     <string name="needs_you_expired">انتهت مهلته</string>
     <string name="needs_you_expired_line">انتهت المهلة. لم يرد أحد في الوقت المناسب فرفضه KIFF ولم يُرسل شيء.</string>
     <string name="needs_you_extra_room">مساحة إضافية</string>

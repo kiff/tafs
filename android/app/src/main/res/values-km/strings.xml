@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>
+    <string name="approval_biometry_face_or_fingerprint">មុខ ឬស្នាមម្រាមដៃរបស់អ្នក</string>
     <string name="approval_biometry_fingerprint">ស្នាមម្រាមដៃរបស់អ្នក</string>
     <string name="approval_biometry_screen_lock">ការចាក់សោអេក្រង់របស់អ្នក</string>
     <string name="approval_biometry_timed_out">%1$s អស់ពេល។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="approval_can_not_used_right_try">មិនអាចប្រើ %1$s បានឥឡូវនេះទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។</string>
     <string name="approval_cancelled">បានបោះបង់។ គ្មានអ្វីផ្លាស់ប្តូរ។</string>
     <string name="approval_cancelled_nothing_approved_request_kept">បានបោះបង់ ដូច្នេះគ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។</string>
-    <string name="approval_cant_approve_none_enrolled">ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ។</string>
+    <string name="approval_cant_approve_none_enrolled">ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ ឬការដោះសោដោយមុខដែលកម្មវិធីអាចប្រើបាន។</string>
     <string name="approval_cant_approve_temporarily_unavailable">មិនអាចប្រើឧបករណ៍ចាប់ស្នាមម្រាមដៃបានឥឡូវនេះទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។</string>
     <string name="approval_cant_approve_unsupported">ទូរសព្ទនេះមិនអាចអនុម័តបានទេ។ អនុម័តពីឧបករណ៍ផ្សេងដែលគាំទ្រ។</string>
     <string name="approval_card_words_missing">មិនមានពាក្យរបស់ KIFF សម្រាប់ Card នេះទេ ដូច្នេះមិនអាចអនុម័តបានទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
@@ -1664,7 +1665,7 @@
     <string name="error_youre_signed_out">អ្នកបានចាកចេញ។ ចូលម្តងទៀត។</string>
     <string name="export_device_not_saved">%1$s នេះមិនអាចរក្សាទុកឯកសារបានទេ។</string>
     <string name="export_download_about">ការសន្ទនា និងកំណត់ត្រារបស់អ្នក ការអនុម័ត និងឧបករណ៍របស់អ្នក និងអ្វីដែលតួនាទីរបស់អ្នកអនុញ្ញាតឱ្យអ្នកមើលពី taf, Card និងការតភ្ជាប់របស់គណនី ក្នុងការទាញយកតែមួយ។</string>
-    <string name="export_download_account_elsewhere">ការទាញយកគណនីទាំងមូលរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ឬកុំព្យូទ័ររបស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។</string>
+    <string name="export_download_account_elsewhere">ការទាញយកគណនីទាំងមូលរបស់អ្នកត្រូវចាប់ផ្ដើមពី tafs នៅលើទូរសព្ទ ថេប្លេត ឬកុំព្យូទ័ររបស់អ្នក។ នៅពេលវារួចរាល់ អ្នកអាចរក្សាទុកវានៅទីនេះ។</string>
     <string name="export_download_failed">មិនអាចរៀបចំទិន្នន័យរបស់អ្នកបានទេ។</string>
     <string name="export_download_gone">ការទាញយកនេះលែងត្រូវបានរក្សាទុកទៀតហើយ។ ចាប់ផ្តើមថ្មីពី «ទាញយកទិន្នន័យរបស់ខ្ញុំ»។</string>
     <string name="export_download_kept">ការទាញយកត្រូវបានរក្សាទុក 24 ម៉ោង។ ការទាញយកថ្មីនឹងជំនួសវា។</string>
@@ -1956,6 +1957,7 @@
     <string name="needs_you_details_closed">ព័ត៌មានលម្អិត ▸</string>
     <string name="needs_you_details_open">ព័ត៌មានលម្អិត ▾</string>
     <string name="needs_you_empty_hint">នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ និងលើអេក្រង់ចាក់សោរបស់អ្នក។</string>
+    <string name="needs_you_empty_hint_here">នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ។</string>
     <string name="needs_you_expired">ផុតកំណត់</string>
     <string name="needs_you_expired_line">ផុតកំណត់។ គ្មាននរណាឆ្លើយទាន់ពេលទេ ដូច្នេះ KIFF បានបដិសេធ ហើយគ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="needs_you_extra_room">កន្លែងបន្ថែម</string>

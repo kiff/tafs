@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
     <string name="approval_biometry_face">gezichtsontgrendeling</string>
+    <string name="approval_biometry_face_or_fingerprint">je gezicht of vingerafdruk</string>
     <string name="approval_biometry_fingerprint">je vingerafdruk</string>
     <string name="approval_biometry_screen_lock">je schermvergrendeling</string>
     <string name="approval_biometry_timed_out">%1$s is verlopen. Probeer het opnieuw.</string>
     <string name="approval_can_not_used_right_try">%1$s kan nu niet worden gebruikt. Probeer het zo opnieuw.</string>
     <string name="approval_cancelled">Geannuleerd. Er is niets veranderd.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Geannuleerd, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
-    <string name="approval_cant_approve_none_enrolled">Goedkeuren vereist een vingerafdruk op deze telefoon.</string>
+    <string name="approval_cant_approve_none_enrolled">Goedkeuren vereist een vingerafdruk op deze telefoon, of gezichtsontgrendeling die apps kunnen gebruiken.</string>
     <string name="approval_cant_approve_temporarily_unavailable">De vingerafdruksensor kan nu niet worden gebruikt. Probeer het zo opnieuw.</string>
     <string name="approval_cant_approve_unsupported">Deze telefoon kan niet goedkeuren. Keur goed vanaf een ander ondersteund apparaat.</string>
     <string name="approval_card_words_missing">De woorden van KIFF voor deze Card ontbreken, dus hij kan niet worden goedgekeurd. Er is niets goedgekeurd.</string>
@@ -1725,7 +1726,7 @@
     <string name="error_youre_signed_out">Je bent uitgelogd. Je moet opnieuw inloggen.</string>
     <string name="export_device_not_saved">Deze %1$s kon de bestanden niet opslaan.</string>
     <string name="export_download_about">Je chats en notities, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.</string>
-    <string name="export_download_account_elsewhere">De download van je hele account start je in tafs op je telefoon of computer. Zodra die klaar is, kun je hem hier opslaan.</string>
+    <string name="export_download_account_elsewhere">De download van je hele account start je in tafs op je telefoon, tablet of computer. Zodra die klaar is, kun je hem hier opslaan.</string>
     <string name="export_download_failed">Je gegevens konden niet worden voorbereid.</string>
     <string name="export_download_gone">Deze download wordt niet meer bewaard. Start een nieuwe via Mijn gegevens downloaden.</string>
     <string name="export_download_kept">De download wordt 24 uur bewaard. Een nieuwe vervangt hem.</string>
@@ -2027,6 +2028,7 @@
     <string name="needs_you_details_closed">Details ▸</string>
     <string name="needs_you_details_open">Details ▾</string>
     <string name="needs_you_empty_hint">Als een taf om iets buiten zijn Card vraagt, verschijnt het hier en op je toegangsscherm.</string>
+    <string name="needs_you_empty_hint_here">Als een taf om iets buiten zijn Card vraagt, verschijnt het hier.</string>
     <string name="needs_you_expired">verlopen</string>
     <string name="needs_you_expired_line">Verlopen. Niemand antwoordde op tijd, dus KIFF heeft het geweigerd en is er niets verzonden.</string>
     <string name="needs_you_extra_room">Extra ruimte</string>

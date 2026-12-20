@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Մանրամասներ ▸",
   "needs_you.details_open": "Մանրամասներ ▾",
   "needs_you.empty_hint": "Երբ taf-ը իր Card-ից դուրս որևէ բան է խնդրում, այն երևում է այստեղ և ձեր կողպված էկրանին։",
+  "needs_you.empty_hint_here": "Երբ taf-ը իր Card-ից դուրս որևէ բան է խնդրում, այն երևում է այստեղ։",
   "needs_you.expired": "ժամկետը լրացել է",
   "needs_you.expired_line": "Ժամկետը լրացավ։ Ոչ ոք ժամանակին չպատասխանեց, ուստի KIFF-ը մերժեց, և ոչինչ չուղարկվեց։",
   "needs_you.extra_room": "Լրացուցիչ տարածք",

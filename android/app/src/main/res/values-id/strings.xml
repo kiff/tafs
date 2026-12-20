@@ -97,13 +97,14 @@
     <string name="approval_ask_wait_left">Konfirmasikan dengan wajah atau sidik jari Anda. Sisa %1$s.</string>
     <string name="approval_asked_from_device">Ini berasal dari %1$s.</string>
     <string name="approval_biometry_face">buka kunci dengan wajah</string>
+    <string name="approval_biometry_face_or_fingerprint">wajah atau sidik jari Anda</string>
     <string name="approval_biometry_fingerprint">sidik jari Anda</string>
     <string name="approval_biometry_screen_lock">kunci layar Anda</string>
     <string name="approval_biometry_timed_out">%1$s kehabisan waktu. Coba lagi.</string>
     <string name="approval_can_not_used_right_try">%1$s tidak dapat digunakan saat ini. Coba lagi sebentar lagi.</string>
     <string name="approval_cancelled">Dibatalkan. Tidak ada yang berubah.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Dibatalkan, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
-    <string name="approval_cant_approve_none_enrolled">Persetujuan memerlukan sidik jari di ponsel ini.</string>
+    <string name="approval_cant_approve_none_enrolled">Persetujuan memerlukan sidik jari di ponsel ini, atau buka kunci dengan wajah yang bisa dipakai aplikasi.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sensor sidik jari tidak dapat digunakan saat ini. Coba lagi sebentar lagi.</string>
     <string name="approval_cant_approve_unsupported">Ponsel ini tidak dapat menyetujui. Setujui dari perangkat lain yang didukung.</string>
     <string name="approval_card_words_missing">Kata-kata KIFF untuk Card ini tidak ada, jadi Card ini tidak dapat disetujui. Tidak ada yang disetujui.</string>
@@ -1664,7 +1665,7 @@
     <string name="error_youre_signed_out">Anda sudah keluar. Masuk lagi.</string>
     <string name="export_device_not_saved">%1$s ini tidak dapat menyimpan file.</string>
     <string name="export_download_about">Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.</string>
-    <string name="export_download_account_elsewhere">Unduhan seluruh akunmu dimulai dari tafs di ponsel atau komputer. Setelah siap, kamu bisa menyimpannya di sini.</string>
+    <string name="export_download_account_elsewhere">Unduhan seluruh akunmu dimulai dari tafs di ponsel, tablet, atau komputer. Setelah siap, kamu bisa menyimpannya di sini.</string>
     <string name="export_download_failed">Data Anda tidak dapat disiapkan.</string>
     <string name="export_download_gone">Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya.</string>
     <string name="export_download_kept">Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.</string>
@@ -1956,6 +1957,7 @@
     <string name="needs_you_details_closed">Detail ▸</string>
     <string name="needs_you_details_open">Detail ▾</string>
     <string name="needs_you_empty_hint">Saat sebuah taf meminta sesuatu di luar Card-nya, permintaan itu muncul di sini dan di layar kunci Anda.</string>
+    <string name="needs_you_empty_hint_here">Saat sebuah taf meminta sesuatu di luar Card-nya, permintaan itu muncul di sini.</string>
     <string name="needs_you_expired">kedaluwarsa</string>
     <string name="needs_you_expired_line">Kedaluwarsa. Tidak ada yang menjawab tepat waktu, jadi KIFF menolaknya dan tidak ada yang dikirim.</string>
     <string name="needs_you_extra_room">Ruang tambahan</string>

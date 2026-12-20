@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$s үлдсэн.</string>
     <string name="approval_asked_from_device">Илгээсэн төхөөрөмж: %1$s.</string>
     <string name="approval_biometry_face">царайгаар түгжээ тайлах</string>
+    <string name="approval_biometry_face_or_fingerprint">таны царай эсвэл хурууны хээ</string>
     <string name="approval_biometry_fingerprint">таны хурууны хээ</string>
     <string name="approval_biometry_screen_lock">таны дэлгэцийн түгжээ</string>
     <string name="approval_biometry_timed_out">%1$s-ийн хугацаа хэтэрсэн. Дахин оролдоно уу.</string>
     <string name="approval_can_not_used_right_try">%1$s-ийг яг одоо ашиглах боломжгүй. Түр хүлээгээд дахин оролдоно уу.</string>
     <string name="approval_cancelled">Цуцалсан. Юу ч өөрчлөгдөөгүй.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Цуцалсан тул юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
-    <string name="approval_cant_approve_none_enrolled">Зөвшөөрөхөд энэ утсан дээр хурууны хээ шаардлагатай.</string>
+    <string name="approval_cant_approve_none_enrolled">Зөвшөөрөхөд энэ утсан дээр хурууны хээ, эсвэл аппууд ашиглаж болох царайгаар түгжээ тайлах шаардлагатай.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Хурууны хээний мэдрэгчийг яг одоо ашиглах боломжгүй. Түр хүлээгээд дахин оролдоно уу.</string>
     <string name="approval_cant_approve_unsupported">Энэ утас зөвшөөрч чадахгүй. Дэмжигдсэн өөр төхөөрөмжөөс зөвшөөрнө үү.</string>
     <string name="approval_card_words_missing">Энэ Card-д зориулсан KIFF-ийн үг алга тул зөвшөөрөх боломжгүй. Юу ч зөвшөөрөгдсөнгүй.</string>
@@ -1725,7 +1726,7 @@
     <string name="error_youre_signed_out">Та гарсан байна. Дахин нэвтэрнэ үү.</string>
     <string name="export_device_not_saved">Энэ %1$s файлуудыг хадгалж чадсангүй.</string>
     <string name="export_download_about">Таны чат, тэмдэглэл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар.</string>
-    <string name="export_download_account_elsewhere">Таны бүх бүртгэлийн татан авалтыг утас эсвэл компьютер дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно.</string>
+    <string name="export_download_account_elsewhere">Таны бүх бүртгэлийн татан авалтыг утас, таблет эсвэл компьютер дээрх tafs-аас эхлүүлнэ. Бэлэн болмогц та үүнийг энд хадгалж болно.</string>
     <string name="export_download_failed">Таны өгөгдлийг бэлтгэж чадсангүй.</string>
     <string name="export_download_gone">Энэ татсан файл хадгалагдахаа больсон. Миний өгөгдлийг татах хэсгээс шинээр эхлүүлнэ үү.</string>
     <string name="export_download_kept">Татаж авсан файлыг 24 цаг хадгална. Шинээр татахад үүнийг солино.</string>
@@ -2027,6 +2028,7 @@
     <string name="needs_you_details_closed">Дэлгэрэнгүй ▸</string>
     <string name="needs_you_details_open">Дэлгэрэнгүй ▾</string>
     <string name="needs_you_empty_hint">Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд болон таны түгжээтэй дэлгэц дээр гарч ирнэ.</string>
+    <string name="needs_you_empty_hint_here">Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд гарч ирнэ.</string>
     <string name="needs_you_expired">хугацаа дууссан</string>
     <string name="needs_you_expired_line">Хугацаа дууссан. Хэн ч цагтаа хариулаагүй тул KIFF татгалзсан бөгөөд юу ч илгээгдээгүй.</string>
     <string name="needs_you_extra_room">Нэмэлт зай</string>

@@ -223,6 +223,8 @@ export const en = {
   version_money_write_closed: "This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.",
   approval_rules_line_figure: (figure: string) => `The rules you agreed say ${figure}, but no limit in them is ${figure}, so no Card would hold it. Nothing was approved. Coach shows the rules again, for you to agree first.`,
   approval_rules_unsaid: "The rules you agreed didn't say every limit this Card holds. Nothing was approved. Coach shows the rules again with each limit in them, for you to agree first.",
+  approval_rules_gates_unsaid: "The rules you agreed to didn't say when each tool asks you, goes ahead or is refused, as this Card does. Nothing was approved. Coach will show you the rules again with this included, for you to agree to first.",
+  approval_rules_kiff_asks: "The rules you agreed to didn't say that you're asked before each use of a tool KIFF always asks you about. Nothing was approved. Coach will show you the rules again with this included, for you to agree to first.",
   approval_rules_unagreed: "Coach drafted this before you agreed to the rules it showed. Nothing was approved. Agree to the rules first, and Coach drafts it again.",
   approval_rules_required: "Coach drafted this without showing you the rules to agree to. Nothing was approved. Coach shows you the rules first.",
   approval_rules_first: "Rules first: agree to them, then Coach shows the approval.",

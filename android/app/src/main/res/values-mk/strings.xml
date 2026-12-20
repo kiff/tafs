@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
+    <string name="approval_biometry_face_or_fingerprint">твоето лице или отисок</string>
     <string name="approval_biometry_fingerprint">твојот отисок</string>
     <string name="approval_biometry_screen_lock">заклучувањето на твојот екран</string>
     <string name="approval_biometry_timed_out">%1$s истече. Обиди се повторно.</string>
     <string name="approval_can_not_used_right_try">%1$s не може да се користи во моментов. Обиди се повторно за малку.</string>
     <string name="approval_cancelled">Откажано. Ништо не се промени.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Откажано, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
-    <string name="approval_cant_approve_none_enrolled">Одобрувањето бара отисок на овој телефон.</string>
+    <string name="approval_cant_approve_none_enrolled">Одобрувањето бара отисок на овој телефон или отклучување со лице што апликациите можат да го користат.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Сензорот за отисоци сега не може да се користи. Обиди се повторно за малку.</string>
     <string name="approval_cant_approve_unsupported">Овој телефон не може да одобрува. Одобри од друг поддржан уред.</string>
     <string name="approval_card_words_missing">Зборовите на KIFF за оваа Card недостасуваат, па не може да се одобри. Ништо не е одобрено.</string>
@@ -1725,7 +1726,7 @@
     <string name="error_youre_signed_out">Сесијата е затворена. Најави се повторно.</string>
     <string name="export_device_not_saved">Овој %1$s не можеше да ги зачува датотеките.</string>
     <string name="export_download_about">Твоите разговори и белешки, твоите одобрувања и уреди, и она што твојата улога ти дозволува да го гледаш од tafовите, Card и врските на сметката, во едно преземање.</string>
-    <string name="export_download_account_elsewhere">Преземањето за целата ваша сметка се започнува од tafs на телефонот или на компјутерот. Кога ќе биде подготвено, може да го зачувате тука.</string>
+    <string name="export_download_account_elsewhere">Преземањето за целата ваша сметка се започнува од tafs на телефонот, на таблетот или на компјутерот. Кога ќе биде подготвено, може да го зачувате тука.</string>
     <string name="export_download_failed">Твоите податоци не можеа да се подготват.</string>
     <string name="export_download_gone">Ова преземање повеќе не се чува. Започни ново од Преземи ги моите податоци.</string>
     <string name="export_download_kept">Преземањето се чува 24 часа. Ново преземање го заменува.</string>
@@ -2027,6 +2028,7 @@
     <string name="needs_you_details_closed">Детали ▸</string>
     <string name="needs_you_details_open">Детали ▾</string>
     <string name="needs_you_empty_hint">Кога некој taf бара нешто надвор од својот Card, се појавува тука и на твојот заклучен екран.</string>
+    <string name="needs_you_empty_hint_here">Кога некој taf бара нешто надвор од својот Card, се појавува тука.</string>
     <string name="needs_you_expired">истечено</string>
     <string name="needs_you_expired_line">Истечено. Никој не одговори навреме, па KIFF го одби и ништо не е испратено.</string>
     <string name="needs_you_extra_room">Дополнителен простор</string>

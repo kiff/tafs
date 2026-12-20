@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">Confirmez avec votre visage ou votre empreinte digitale. %1$s restant.</string>
     <string name="approval_asked_from_device">Cette demande vient de l\'appareil %1$s.</string>
     <string name="approval_biometry_face">le déverrouillage par le visage</string>
+    <string name="approval_biometry_face_or_fingerprint">votre visage ou votre empreinte digitale</string>
     <string name="approval_biometry_fingerprint">votre empreinte digitale</string>
     <string name="approval_biometry_screen_lock">votre verrouillage d\'écran</string>
     <string name="approval_biometry_timed_out">%1$s : délai dépassé. Réessayez.</string>
     <string name="approval_can_not_used_right_try">%1$s ne peut pas être utilisé pour le moment. Réessayez dans un instant.</string>
     <string name="approval_cancelled">Annulé. Rien n\'a changé.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Annulé : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
-    <string name="approval_cant_approve_none_enrolled">Approuver nécessite une empreinte sur ce téléphone.</string>
+    <string name="approval_cant_approve_none_enrolled">Approuver nécessite une empreinte sur ce téléphone, ou un déverrouillage par le visage que les applis peuvent utiliser.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Le capteur d\'empreintes ne peut pas être utilisé pour le moment. Réessayez dans un instant.</string>
     <string name="approval_cant_approve_unsupported">Ce téléphone ne peut pas approuver. Approuvez depuis un autre appareil compatible.</string>
     <string name="approval_card_words_missing">Les textes de KIFF pour cette Card sont manquants, elle ne peut donc pas être approuvée. Rien n\'a été approuvé.</string>
@@ -1725,7 +1726,7 @@
     <string name="error_youre_signed_out">Votre session est fermée. Reconnectez-vous.</string>
     <string name="export_device_not_saved">%2$s n\'a pas pu enregistrer les fichiers.</string>
     <string name="export_download_about">Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.</string>
-    <string name="export_download_account_elsewhere">Le téléchargement de tout votre compte se lance depuis tafs sur votre téléphone ou votre ordinateur. Une fois prêt, vous pouvez l\'enregistrer ici.</string>
+    <string name="export_download_account_elsewhere">Le téléchargement de tout votre compte se lance depuis tafs sur votre téléphone, votre tablette ou votre ordinateur. Une fois prêt, vous pouvez l\'enregistrer ici.</string>
     <string name="export_download_failed">Vos données n\'ont pas pu être préparées.</string>
     <string name="export_download_gone">Ce téléchargement n\'est plus conservé. Lancez-en un nouveau depuis Télécharger mes données.</string>
     <string name="export_download_kept">Le téléchargement est conservé 24 heures. Un nouveau le remplace.</string>
@@ -2027,6 +2028,7 @@
     <string name="needs_you_details_closed">Détails ▸</string>
     <string name="needs_you_details_open">Détails ▾</string>
     <string name="needs_you_empty_hint">Quand un taf demande quelque chose hors de sa Card, cela s\'affiche ici et sur votre écran verrouillé.</string>
+    <string name="needs_you_empty_hint_here">Quand un taf demande quelque chose hors de sa Card, cela s\'affiche ici.</string>
     <string name="needs_you_expired">expiré</string>
     <string name="needs_you_expired_line">Expiré. Personne n\'a répondu à temps : KIFF l\'a donc refusé et rien n\'a été envoyé.</string>
     <string name="needs_you_extra_room">Marge supplémentaire</string>

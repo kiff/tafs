@@ -1,0 +1,1 @@
+- **Coach's tools and Cards come as one approval for everyone (tafs cloud).** `TAFS_COACH_START_ONE` is gone: it was on for every account, so its off path, the tools batch first and the Cards on a later read, is deleted. The setup answer the desktops read (`contracts/setup-coach.json`) now carries the pair it serves live.

@@ -100,13 +100,14 @@
     <string name="approval_ask_wait_left">Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$s.</string>
     <string name="approval_asked_from_device">Žádá o to zařízení %1$s.</string>
     <string name="approval_biometry_face">odemknutí obličejem</string>
+    <string name="approval_biometry_face_or_fingerprint">váš obličej nebo otisk prstu</string>
     <string name="approval_biometry_fingerprint">váš otisk prstu</string>
     <string name="approval_biometry_screen_lock">váš zámek obrazovky</string>
     <string name="approval_biometry_timed_out">Čas pro %1$s vypršel. Zkuste to znovu.</string>
     <string name="approval_can_not_used_right_try">%1$s teď nelze použít. Zkuste to za chvíli.</string>
     <string name="approval_cancelled">Zrušeno. Nic se nezměnilo.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Zrušeno, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.</string>
-    <string name="approval_cant_approve_none_enrolled">Schválení potřebuje v tomto telefonu otisk prstu.</string>
+    <string name="approval_cant_approve_none_enrolled">Schválení potřebuje v tomto telefonu otisk prstu, nebo odemknutí obličejem, které mohou používat aplikace.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Čtečku otisků teď nelze použít. Zkuste to za chvíli.</string>
     <string name="approval_cant_approve_unsupported">Tento telefon nemůže schvalovat. Schvalte z jiného podporovaného zařízení.</string>
     <string name="approval_card_words_missing">Slova KIFF k této Card chybí, takže ji nelze schválit. Nic se neschválilo.</string>
@@ -1847,7 +1848,7 @@
     <string name="error_youre_signed_out">Jste odhlášeni. Přihlaste se znovu.</string>
     <string name="export_device_not_saved">Tento %1$s nemohl uložit soubory.</string>
     <string name="export_download_about">Vaše chaty a poznámky, vaše schválení a zařízení a to, co vám vaše role dovoluje vidět z tafů, Card a připojení účtu, v jednom stažení.</string>
-    <string name="export_download_account_elsewhere">Stahování za celý účet se spouští z tafs v telefonu nebo na počítači. Až bude připravené, můžete ho uložit tady.</string>
+    <string name="export_download_account_elsewhere">Stahování za celý účet se spouští z tafs v telefonu, v tabletu nebo na počítači. Až bude připravené, můžete ho uložit tady.</string>
     <string name="export_download_failed">Vaše data se nepodařilo připravit.</string>
     <string name="export_download_gone">Tento stažený soubor už není k dispozici. Nové stažení spustíte přes Stáhnout moje data.</string>
     <string name="export_download_kept">Stažený soubor je k dispozici 24 hodin. Nové stažení ho nahradí.</string>
@@ -2169,6 +2170,7 @@
     <string name="needs_you_details_closed">Podrobnosti ▸</string>
     <string name="needs_you_details_open">Podrobnosti ▾</string>
     <string name="needs_you_empty_hint">Když taf žádá o něco mimo svou Card, objeví se to tady a na zamčené obrazovce.</string>
+    <string name="needs_you_empty_hint_here">Když taf žádá o něco mimo svou Card, objeví se to tady.</string>
     <string name="needs_you_expired">vypršelo</string>
     <string name="needs_you_expired_line">Vypršelo. Nikdo neodpověděl včas, takže to KIFF odmítl a nic se neodeslalo.</string>
     <string name="needs_you_extra_room">Více prostoru</string>
