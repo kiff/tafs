@@ -49,6 +49,11 @@ before(async () => {
   fake = await serve(0);
   fake.state.homeNeeds = { tafs: sampleTafs(), needs_you: { count: 3, words: "3 need you." } };
   fake.state.holds = sampleHolds();
+  // Setup's job and notes, as the iPad's sample has them for Support replies; the others' jobs by name.
+  fake.state.tafsList = { removing: [], tafs: SAMPLE.map(([name, id]) => ({ id, name, job: name === "Support replies"
+    ? "Answer support tickets the same day. Promises of a refund, a discount or a replacement wait for you. Never send a customer's details to anyone else."
+    : `${name}, within its Card.` })) };
+  fake.state.setups = Object.fromEntries(SAMPLE.map(([, id]) => [id, { memory: { count: 3, title: "3 notes", latest: "You'd rather I explain a decision in one line than in a paragraph." } }]));
   browser = await chromium.launch();
 });
 after(async () => {
