@@ -151,6 +151,9 @@ function cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on }) {
   }
   // For whoever manages a live taf (`halt` is given only then): halting it is a job of its own, and its row opens its sheet.
   if (halt) parts.push(haltRow({ w, halt: halt.model.halt, onOpen: () => on.openHalt?.() }));
+  // Revoking a Card is signed, and the web can't approve, so where the iPad offers Revoke (a taf it manages, not revoked)
+  // the web says where it's done, in the line every app shares for a view-only session (TafDetailView, as Android 104).
+  if (manages && taf.state !== "revoked") parts.push(h("p", { class: "soft small", id: "card-revoke-elsewhere" }, w("taf.revoke_needs_approver")));
   return h("div", { class: "card-tab" }, parts);
 }
 
