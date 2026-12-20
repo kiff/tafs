@@ -148,6 +148,17 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect(purchaseOf({ ...open, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "within_limits" } });
   });
 
+  // Hold for the person, on Security's four terms (bench 10 and 12): past a figure the person names alone, the call waits
+  // for them, and the notice they agree says so; the day's total KIFF needs on money stays refused.
+  it("says a figure named alone waits for the owner past it, and a money day's total is refused (bench 10, 12)", () => {
+    const refund = { tool: "create_refund", over: "ask" as const, currency: "EUR", limits: [each(2000, "ask"), day(20000, "refuse")] };
+    const send = { tool: "send_message", over: "ask" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 20, over: "ask" as const }] };
+    const served = withGateWords({ type: "notice", text: "Refunds and replies.", rules: [refund, send] }, en, eur) as { text: string };
+    expect(served.text).toContain("Create refund: Within these limits, it goes ahead without asking you. Past €20 each, it waits for you. Past €200 a day, it's refused.");
+    expect(served.text).toContain("Send message: Within these limits, it goes ahead without asking you. Past 20 a day, it waits for you.");
+    expect(gatesUnsaid(served, en, eur)).toEqual([]);
+  });
+
   it("serves the gates in the app's language, on the path the apps and the Eval read (withLine)", () => {
     const fr = withLine(run23, "fr") as { text: string };
     expect(fr.text).toContain("Reads a charge to check it before refunding. Read charge: Vous demande avant chaque utilisation.");

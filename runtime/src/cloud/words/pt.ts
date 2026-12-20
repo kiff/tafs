@@ -186,6 +186,7 @@ export const pt: Words = {
   approval_day_total_twice: (tool: string) => `Este Card definiria dois totais diários para «${tool}», e um podia decidir acima do limite de forma diferente do combinado. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_count_on_amount: (tool: string) => `Este Card também contaria as chamadas a «${tool}», além dos limites de valor: um número que ninguém combinou e que podia reter chamadas que os limites permitem. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_rules_on_exceed: (tool: string) => `Este Card decidiria acima do limite de «${tool}» de forma diferente das regras que aceitou. Nada foi aprovado. O Coach volta a redigi-lo.`,
+  approval_tool_unjustified: (tool: string) => `Este rascunho daria «${tool}» ao taf, e nada do que escreveu aqui diz que a tarefa precisa dele. Nada foi aprovado. O Coach confirma consigo ou volta a redigi-lo sem ele.`,
   approval_opens_unneeded: (tool: string) => `Este Card permitiria a «${tool}» fazer mais do que ler, embora só leia. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_gate_closed: (tool: string) => `Este Card recusaria cada chamada de «${tool}», embora as regras que aceitou o deixem correr ou perguntar-lhe antes. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_list_without_one: (tool: string) => `Este taf conseguiria encontrar os seus itens com «${tool}», mas não conseguiria ler um para o verificar antes de agir. Nada foi aprovado. O Coach pede essa leitura à app, acrescenta-a ao Card e volta a pedir.`,

@@ -1,0 +1,1 @@
+- **Coach:** when setting up a taf, Coach shows, for each tool, the words of yours that need it, and leaves out a tool nothing you asked for needs. See [docs/coach.md](docs/coach.md).

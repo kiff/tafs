@@ -6921,6 +6921,8 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
       return rulesAgreement(events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account, asks), account });
     },
     sessionStarted: async () => (await conversation()).session.started,
+    // Whether tafs cloud opened this chat to improve a taf (the improve route's record); unread, it is a setup's.
+    improving: async () => !!(await deps.coach?.get(coachKeys.improving(me.tenantID, session)).catch(() => undefined)),
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
     addedHere: async (grant) => toolsAddedInSession((await conversation()).events, grant),
   };
@@ -7371,6 +7373,8 @@ function rulesChangedRefusal(): HTTPError {
 /** Where the digest of a rules notice's served text is kept: server-side only, per account, chat and notice. */
 const servedKey = (tenant: string, session: string, notice: string) => `${tenant}#served#${session}#${notice}`;
 const SERVED_KEPT_MS = 30 * 86_400_000;
+/** How long tafs cloud keeps that a chat improves a taf: as long as served words are kept. */
+const IMPROVING_KEPT_MS = SERVED_KEPT_MS;
 const servedDigest = (text: unknown) => createHash("sha256").update(typeof text === "string" ? text : "").digest("hex");
 
 /** Keeps the digest of the text a rules notice was served with, so Agree can tell it was the same text (the full (B)). */
@@ -10501,6 +10505,10 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     }
     // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
     const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
+    // This chat improves a taf in force, by tafs cloud's own record, never by what a message says: Approve reads it
+    // (toolUnjustified checks a setup's tools only). Not written: the chat is checked as a setup's.
+    await deps.coach?.put(coachKeys.improving(me.tenantID, run.session), { taf: taf.id }, new Date((deps.now?.() ?? new Date()).getTime() + IMPROVING_KEPT_MS))
+      .catch((err) => console.error("improving not kept:", errorKind(err)));
     return { setup: setup.id, session: run.session, new_session: true };
   } catch (err) {
     if (offer.key) await deps.coach?.remove(offer.key).catch(() => undefined);

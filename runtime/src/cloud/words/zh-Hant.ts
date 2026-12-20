@@ -180,6 +180,7 @@ export const zhHant: Words = {
   approval_day_total_twice: (tool: string) => `此 Card 會為「${tool}」設定兩個每日總額，因此其中一個對超出上限的決定可能與同意的內容不同。未核准任何內容。Coach 會重新擬定。`,
   approval_count_on_amount: (tool: string) => `此 Card 除了金額上限，還會計算「${tool}」的呼叫次數：這是沒有人同意的計數，可能會擋下上限允許的呼叫。未核准任何內容。Coach 會重新擬定。`,
   approval_rules_on_exceed: (tool: string) => `此 Card 對「${tool}」超出上限的決定會與您同意的規則不同。未核准任何內容。Coach 會重新擬定。`,
+  approval_tool_unjustified: (tool: string) => `此草稿會將「${tool}」交給 taf，但您在這裡寫的內容沒有說明這項工作需要它。未核准任何內容。Coach 會與您確認，或不含它重新擬定。`,
   approval_opens_unneeded: (tool: string) => `此 Card 會讓「${tool}」做讀取以外的事，但這項工具只會讀取。未核准任何內容。Coach 會重新擬定。`,
   approval_gate_closed: (tool: string) => `此 Card 會拒絕「${tool}」的每次呼叫，但您同意的規則允許它執行或先詢問您。未核准任何內容。Coach 會重新擬定。`,
   approval_list_without_one: (tool: string) => `此 taf 可以用「${tool}」找到它的項目，但無法讀取單一項目，在採取行動前加以確認。未核准任何內容。Coach 會向應用程式要求該讀取，將它加入 Card，然後再次要求。`,

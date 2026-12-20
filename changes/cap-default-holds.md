@@ -1,0 +1,1 @@
+- **Coach:** when you give a limit and say nothing about what happens past it, Coach now has the call wait for you past it, rather than refusing it. A stop you name, the day's total on money and a purchase's limits still refuse. See [docs/coach.md](docs/coach.md).

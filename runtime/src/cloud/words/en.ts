@@ -217,6 +217,7 @@ export const en = {
   approval_list_without_one: (tool: string) => `This taf could find its items with "${tool}" but couldn't read one to check it before acting. Nothing was approved. Coach asks the app for that read, adds it to the Card, and asks again.`,
   approval_opens_unneeded: (tool: string) => `This Card would let "${tool}" do more than read, but it only reads. Nothing was approved. Coach drafts it again.`,
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
+  approval_tool_unjustified: (tool: string) => `This draft would give the taf "${tool}", and nothing you wrote here says the job needs it. Nothing was approved. Coach checks it with you, or drafts it again without it.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
