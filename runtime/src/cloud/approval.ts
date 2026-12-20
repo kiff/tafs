@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, toolUnjustified, figuresUnspoken, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
+import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -103,7 +103,7 @@ export interface ApprovalGrant {
  * a read that didn't come back) wait for the owner's tap, as before.
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
-  "rules_on_exceed", "tool_unjustified", "rules_figure_unspoken", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
+  "rules_on_exceed", "tool_unjustified", "rules_figure_unspoken", "rules_read_asks", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "list_without_one", "gate_closed", "item_cards", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
@@ -828,6 +828,12 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
 export const FIGURE_UNSPOKEN = (figures: readonly { tool: string; figure: string }[]) =>
   `failed: the rules give figures the owner never wrote: ${figures.map((f) => `"${f.tool}" ${f.figure}`).join("; ")}. A figure that lets calls run without asking, or lets more through before a refusal, is the owner's own number: ask them for it, or leave it out, and KIFF keeps its own count. A count that only refuses can stay beside a figure of theirs on the same rule. Change nothing else.`;
 
+/**
+ * What Coach hears of a plain read drafted to ask the owner (readAsksUnquoted): it goes ahead, as KIFF serves it.
+ */
+export const READ_ASKS = (tool: string) =>
+  `failed: the rules have "${tool}" ask the owner, but it only reads, and a read goes ahead without asking: holds are only for money, deletes, what can't be undone and going over a Card's limit. Agree it as a read that goes ahead and refuses past KIFF's count, on a Card with on_exceed "refuse". Change nothing else.`;
+
 export const UNASKED_SAID = "This is a change the owner didn't ask for: before they approve, tell them it in its own sentence, and never that the rest stays as it was.";
 
 /**
@@ -1522,6 +1528,7 @@ export function approvalWords(lang: Lang = "en") {
     rulesMissing: w.approval_rules_missing,
     toolUnjustified: w.approval_tool_unjustified,
     figureUnspoken: w.approval_figure_unspoken,
+    readAsks: w.approval_read_asks,
     rulesUnpinned: w.approval_rules_unpinned,
     rulesFigures: w.approval_rules_figures,
     rulesLineFigure: w.approval_rules_line_figure,
@@ -1830,6 +1837,10 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
     const unjustified = improving ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? []);
     if (unjustified) return { outcome: "answered", answer: TOOL_UNJUSTIFIED(unjustified.tool, unjustified.rule !== undefined), note: W.toolUnjustified(unjustified.tool), code: "tool_unjustified" };
+    // A plain read goes ahead: drafted to ask the owner, it's refused (bench 01, 20 Dec: the charges list re-agreed as
+    // asking). A money lookup asks anyway, by KIFF's class (readAsksUnquoted).
+    const readAsks = improving ? undefined : readAsksUnquoted([grant, ...others], cards, agreement.rules, await servedClasses(ctx));
+    if (readAsks) return { outcome: "answered", answer: READ_ASKS(readAsks.tool), note: W.readAsks(readAsks.tool), code: "rules_read_asks" };
     // A read the owner agreed asks them each time must be one KIFF asks for: its gate on the draft says so, or the owner
     // signs a Card that runs it unasked (a Setup Eval, 18 Dec, "signs what was agreed": the charge read's gate "none").
     // Money stays closed until the owner opens it with an amount: a figureless rule never signs a Card opening money,

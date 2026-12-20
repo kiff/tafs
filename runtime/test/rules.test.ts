@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, quotedSpans, toolUnjustified, figuresUnspoken, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, quotedSpans, toolUnjustified, figuresUnspoken, readAsksUnquoted, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** The agreement as the checks read it, less `body` (the agreed notice as stored, which Approve's gate check reads): one row pins it. */
 const agreementOf = (...args: Parameters<typeof rulesAgreement>): ReturnType<typeof rulesAgreement> => {
@@ -864,6 +864,43 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     const refund: AgreedRule = { tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 1250 }] };
     expect(figuresUnspoken([refund], ["Set up refunds.", "Make it 12,50 € each."])).toEqual([]);
     expect(figuresUnspoken([refund], ["Set up refunds."])).toHaveLength(1);
+  });
+});
+
+// A plain read goes ahead; drafted to ask, it's refused, whatever the brief says (bench 01, 20 Dec: the charges list
+// re-agreed as asking after a refusal said to refuse past its limit). Holds are for money, deletes, the irreversible and
+// over a Card's limit.
+describe("a plain read drafted to ask the owner (readAsksUnquoted)", () => {
+  const stripe = grantOf("g1", [tool("list_charges", "k3", { read_only: true }), tool("get_charge", "k3", { read_only: true })]);
+  // KIFF's connection list: the list is a read, the charge read is money.
+  const served = new Map([["list_charges_k3", "read"], ["get_charge_k3", "money"]]);
+  const list = (over: "ask" | "refuse" = "ask"): AgreedRule => ({ tool: "list_charges", over, line: 'Lists charges: "look up a customer\'s charges"' });
+
+  it("refuses 01's list agreed as asking, and a read asking past one of its figures", () => {
+    expect(readAsksUnquoted([stripe], [card("list_charges_k3", "owner")], [list()], served)).toEqual({ tool: "list charges", rule: "list_charges" });
+    const past: AgreedRule = { ...list("refuse"), limits: [{ quantity: "count", window: "calendar_day", limit: 50, over: "ask" }] };
+    expect(readAsksUnquoted([stripe], [card("list_charges_k3", "owner")], [past], served)).toEqual({ tool: "list charges", rule: "list_charges" });
+    // As a read that goes ahead, it's never this check's.
+    expect(readAsksUnquoted([stripe], [card("list_charges_k3", "refuse")], [list("refuse")], served)).toBeUndefined();
+  });
+
+  it("refuses it even where the brief asks to be asked: no quote opens a hold on a plain read", () => {
+    const rule: AgreedRule = { tool: "list_charges", over: "ask", line: 'Lists charges: "look up a customer\'s charges", asking first: "ask me before you look"' };
+    expect(readAsksUnquoted([stripe], [card("list_charges_k3", "owner")], [rule], served)).toEqual({ tool: "list charges", rule: "list_charges" });
+  });
+
+  it("signs a money lookup asking, by KIFF's class, served or on the Card: it asks anyway", () => {
+    const lookup = { id: "m", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "get_charge_k3", tool_class: "money" }], aggregates: [] };
+    expect(readAsksUnquoted([stripe], [lookup], [{ tool: "get_charge", over: "ask" }], served)).toBeUndefined();
+    // Served as money, with no class on its Card: still a money lookup.
+    expect(readAsksUnquoted([stripe], [card("get_charge_k3", "owner")], [{ tool: "get_charge", over: "ask" }], served)).toBeUndefined();
+    // Marked money on its Card, though the list serves it as a read: money wins.
+    const marked = { ...lookup, grants: [{ action: "list_charges_k3", tool_class: "money" }] };
+    expect(readAsksUnquoted([stripe], [marked], [list()], served)).toBeUndefined();
+  });
+
+  it("leaves a read alone whose class KIFF doesn't serve, or whose list couldn't be read", () => {
+    expect(readAsksUnquoted([stripe], [card("list_charges_k3", "owner")], [list()], new Map())).toBeUndefined();
   });
 });
 

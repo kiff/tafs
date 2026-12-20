@@ -182,6 +182,7 @@ export const sk: Words = {
   approval_rules_on_exceed: (tool: string) => `Táto Card by po prekročení limitu pre „${tool}“ rozhodovala inak než pravidlá, s ktorými ste súhlasili. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_tool_unjustified: (tool: string) => `Tento návrh by tafu dal „${tool}“, a nič, čo ste tu napísali, nehovorí, že to úloha potrebuje. Nič nebolo schválené. Coach to s vami overí, alebo návrh pripraví znova bez toho.`,
   approval_figure_unspoken: (tool: string) => `Tento návrh dáva „${tool}“ limit, ktorý ste nezadali. Nič nebolo schválené. Coach sa vás naň opýta, alebo návrh pripraví znova bez neho.`,
+  approval_read_asks: (tool: string) => `Tento návrh necháva „${tool}“ pred čítaním sa vás pýtať. Čítanie prebieha bez pýtania: pýta sa pri peniazoch, mazaní, nevratných krokoch a prekročení limitu. Nič nebolo schválené. Coach návrh pripraví znova tak, aby čítal bez pýtania.`,
   approval_opens_unneeded: (tool: string) => `Táto Card by „${tool}“ dovolila viac než čítanie, hoci len číta. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_gate_closed: (tool: string) => `Táto Card by odmietala každé volanie „${tool}“, hoci pravidlá, s ktorými ste súhlasili, mu dovoľujú bežať alebo sa vás najprv opýtať. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_list_without_one: (tool: string) => `Tento taf by mohol nájsť svoje položky pomocou „${tool}“, ale nemohol by žiadnu prečítať, aby ju pred akciou skontroloval. Nič nebolo schválené. Coach o toto čítanie požiada aplikáciu, pridá ho do Card a požiada znova.`,

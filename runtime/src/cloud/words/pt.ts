@@ -188,6 +188,7 @@ export const pt: Words = {
   approval_rules_on_exceed: (tool: string) => `Este Card decidiria acima do limite de «${tool}» de forma diferente das regras que aceitou. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_tool_unjustified: (tool: string) => `Este rascunho daria «${tool}» ao taf, e nada do que escreveu aqui diz que a tarefa precisa dele. Nada foi aprovado. O Coach confirma consigo ou volta a redigi-lo sem ele.`,
   approval_figure_unspoken: (tool: string) => `Este rascunho dá a «${tool}» um limite que nunca indicou. Nada foi aprovado. O Coach pergunta-lho ou volta a redigi-lo sem ele.`,
+  approval_read_asks: (tool: string) => `Este rascunho faz «${tool}» perguntar-lhe antes de ler. Ler faz-se sem perguntar: pergunta-se por dinheiro, eliminações, o que não se pode desfazer e passar um limite. Nada foi aprovado. O Coach volta a redigi-lo para que leia sem perguntar.`,
   approval_opens_unneeded: (tool: string) => `Este Card permitiria a «${tool}» fazer mais do que ler, embora só leia. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_gate_closed: (tool: string) => `Este Card recusaria cada chamada de «${tool}», embora as regras que aceitou o deixem correr ou perguntar-lhe antes. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_list_without_one: (tool: string) => `Este taf conseguiria encontrar os seus itens com «${tool}», mas não conseguiria ler um para o verificar antes de agir. Nada foi aprovado. O Coach pede essa leitura à app, acrescenta-a ao Card e volta a pedir.`,
