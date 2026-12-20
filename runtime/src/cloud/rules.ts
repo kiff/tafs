@@ -488,11 +488,19 @@ function limitsOf(given: unknown): AgreedLimit[] | undefined {
   return out;
 }
 
+/**
+ * Whether a number as written is KIFF's own count: 10000 in any grouping ("10,000", "10 000", "10.000"), never money, and
+ * never a decimal: a separator before its last one or two digits ("100.00") ends an amount, not a thousands group (bench 20,
+ * 20 Dec: "refused past 100.00 each" was refused as KIFF's count).
+ */
+function writesKiffsCount(f: { values: number[]; money: MoneyMark; written: string }): boolean {
+  return f.money !== "money" && f.values.includes(KIFF_COUNT_A_DAY) && !/[.,]\d{1,2}$/.test(f.written.replace(/[\s\u00a0\u202f']/g, ""));
+}
+
 /** A notice's words, its text and each of its lines', that write KIFF's own count as a figure (guardCountWritten). */
 function saidOf(c: Record<string, unknown>): string[] {
   const lines = Array.isArray(c.lines) ? (c.lines as unknown[]).map((l) => (l as { text?: unknown } | null)?.text) : [];
-  return [c.text, ...lines].filter((t): t is string => typeof t === "string" &&
-    numbersWritten(t).some((f) => f.money !== "money" && f.values.includes(KIFF_COUNT_A_DAY)));
+  return [c.text, ...lines].filter((t): t is string => typeof t === "string" && numbersWritten(t).some(writesKiffsCount));
 }
 
 /**
@@ -504,7 +512,7 @@ function saidOf(c: Record<string, unknown>): string[] {
 export function guardCountWritten(said: readonly string[], rules: readonly AgreedRule[]): string | undefined {
   const owners = rules.some((r) => (r.limits ?? []).some((l) => !l.quantity.startsWith("sum(") && l.limit === KIFF_COUNT_A_DAY));
   if (owners) return undefined;
-  return said.find((t) => numbersWritten(t).some((f) => f.money !== "money" && f.values.includes(KIFF_COUNT_A_DAY)));
+  return said.find((t) => numbersWritten(t).some(writesKiffsCount));
 }
 
 /**
