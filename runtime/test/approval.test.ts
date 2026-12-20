@@ -6134,7 +6134,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
 
     // Cut 1's bench, task 04 (20 Dec): one read refuses past KIFF's count, the other asks each time. Coach drafted each on its own
     // Card and alternated two slips: the refusing read's Card with on_exceed left out ("owner"), then the asking read's Card with
-    // a closed gate. draft-the-card@124 says how a read that asks each time is held; drafted so, both are signed.
+    // a closed gate. draft-the-card@125 says how a read that asks each time is held; drafted so, both are signed.
     it("signs task 04's two reads as draft-the-card drafts them, and refuses each slip it alternated", async () => {
       const RULES04 = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "ask" }];
       const reads = (onExceed?: string) => ({ id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
