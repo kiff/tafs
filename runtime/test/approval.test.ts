@@ -5,7 +5,7 @@ import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
 import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { checkNoApp, sameBuiltSet, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
@@ -328,6 +328,11 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
 }
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
+
+// The built set is offered only where TAFS_BUILT_CARDS says (builtCardsOn); these tests read it on, and one reads it off.
+const builtWas = process.env.TAFS_BUILT_CARDS;
+beforeAll(() => { process.env.TAFS_BUILT_CARDS = "on"; });
+afterAll(() => { if (builtWas === undefined) delete process.env.TAFS_BUILT_CARDS; else process.env.TAFS_BUILT_CARDS = builtWas; });
 
 describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a new connection: one message for the device's key, and planque's approve body as the phone must send it", async () => {
@@ -891,6 +896,32 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
 
   // 3.2 step 4, way (ii): a phone that signs tafs cloud's built set gets one request, tafs cloud's bytes, and its report is
   // approved only on KIFF's own record that the draft it made from them is issued for this agent.
+  // 20 Dec: a taf a built set approves can't be made yet (the hand-over claims the key of the draft Coach's result names,
+  // which the built set replaces), so tafs cloud offers it only where TAFS_BUILT_CARDS is on. Off, a phone that says it
+  // signs the built set gets Coach's own draft on the cards step, on the tap and on /check, as before the built set.
+  it("built_cards: off by default, a phone that offers the built set signs Coach's draft on the cards step", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "get_charge_k3", class: "read" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_k3" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
+    const cards = ruled(s.grants, [each, daily, reads]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const can = ["built_cards", "built_combined", "signs"];
+    for (const [flag, step] of [[undefined, "cards"], ["off", "cards"], ["acct_other", "cards"], ["on", "built_cards"]] as const) {
+      if (flag === undefined) delete process.env.TAFS_BUILT_CARDS; else process.env.TAFS_BUILT_CARDS = flag;
+      const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+      expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can })).body, String(flag)).toMatchObject({ outcome: "sign", ask: { step } });
+      const checked = (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: w.agents.events.get(w.stored.session) ?? [], can })).body;
+      expect(checked, String(flag)).toMatchObject(step === "cards" ? { outcome: "ok" } : { outcome: "ok", step: "built_cards" });
+      if (step === "cards") expect(checked, String(flag)).not.toHaveProperty("request");
+    }
+    process.env.TAFS_BUILT_CARDS = "on";
+  });
+
   it("built_cards: the phone signs tafs cloud's built set as one request, and its report is approved only on KIFF's issued draft", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
@@ -1239,6 +1270,14 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       it(`${step.step}: without built_combined, Coach's draft is what's signed, so its shapes are read and it is refused`, async () => {
         const { r } = await asked(step, []);
         expect(r).toMatchObject({ outcome: "answered" });
+      });
+      // Off for the account (TAFS_BUILT_CARDS, 20 Dec), a phone's built_combined is as if unsaid: Coach's draft, as before.
+      it(`${step.step}: with the built set off, built_combined is as if unsaid: Coach's draft is read and refused`, async () => {
+        delete process.env.TAFS_BUILT_CARDS;
+        try {
+          const { r } = await asked(step, ["built_combined"]);
+          expect(r).toMatchObject({ outcome: "answered" });
+        } finally { process.env.TAFS_BUILT_CARDS = "on"; }
       });
     }
     // What's signed is the built set with Coach's Cards for tools the builder doesn't build kept beside it (withBuilt), so

@@ -2170,6 +2170,25 @@ export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards"
 export const BUILT_COMBINED = "built_combined";
 
 /**
+ * Whether tafs cloud offers its built set for this account (`TAFS_BUILT_CARDS`): `on` for every account, or the accounts
+ * it's on for, joined with `+` (or `;`), as `TAFS_CARD_LINES` is. Unset or `off`, none: a phone that says it signs the built
+ * set (`built_cards`, `built_combined`) gets the step it took before, Coach's own draft. Off until the taf a built set
+ * approves can be made from it: the hand-over claims the key of the draft Coach's result names, which the built set
+ * replaces (20 Dec).
+ */
+export function builtCardsOn(tenant?: string): boolean {
+  const v = (process.env.TAFS_BUILT_CARDS ?? "").trim();
+  if (v === "on") return true;
+  if (!v || v === "off" || !tenant) return false;
+  return v.split(/[+;,]/).map((t) => t.trim()).filter(Boolean).includes(tenant);
+}
+
+/** What the phone says it can sign, without the built set where it isn't offered for the account (builtCardsOn). */
+function offered(can: string[] | undefined, tenant: string): string[] | undefined {
+  return can && !builtCardsOn(tenant) ? can.filter((c) => c !== "built_cards" && c !== BUILT_COMBINED) : can;
+}
+
+/**
  * The step an approval card asks the phone to sign, from the grant as planque says it and what the card and the
  * phone bring: one rule, for `decideCoded` and for the mark the card carries before Approve (`signs`), so the apps draw
  * the Card as signed only on a fingerprint that signs it. Undefined when nothing is signed (answered without one).
@@ -2244,6 +2263,7 @@ export type DraftCheck =
  * KIFF's preview, so the caller confirms exactly what a phone would sign: still nothing signed, confirmed or kept here.
  */
 export async function checkDraft(ask: { grant: string; draft: string; shown_draft: string; can?: string[] }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
+  ask = { ...ask, can: offered(ask.can, ctx.tenant) };
   const W = approvalWords(ctx.lang);
   // The grants the caller read already with the same proof (the chat's read), or read now.
   const grants = read ?? await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
@@ -2454,6 +2474,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
  */
 export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   if (!ask.grant) return decideNoApp(ask, ctx);
+  ask = { ...ask, can: offered(ask.can, ctx.tenant) };
   const W = approvalWords(ctx.lang);
   const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
   const grant = grants.find((g) => g.id === ask.grant);

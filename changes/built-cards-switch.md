@@ -1,0 +1,1 @@
+- **tafs cloud:** approving a taf's rules on the phone signs Coach's own Card again, as before the built Cards, until a taf made from the built Cards can be set up. See [docs/coach.md](docs/coach.md).
