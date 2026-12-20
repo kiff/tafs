@@ -180,6 +180,7 @@ export const cs: Words = {
   approval_day_total_twice: (tool: string) => `Tato Card by pro nástroj „${tool}“ nastavila dva denní součty, takže by jeden mohl rozhodnout o překročení limitu jinak, než bylo dohodnuto. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_count_on_amount: (tool: string) => `Tato Card by počítala i volání nástroje „${tool}“ vedle limitů částek: počet, na kterém se nikdo nedohodl a který by mohl zadržet volání, jež limity povolují. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_rules_on_exceed: (tool: string) => `Tato Card by po překročení limitu pro „${tool}“ rozhodovala jinak než pravidla, se kterými jste souhlasili. Nic nebylo schváleno. Coach ji připraví znovu.`,
+  approval_tool_unjustified: (tool: string) => `Tento návrh by tafu dal „${tool}“, a nic, co jste tu napsali, neříká, že to úkol potřebuje. Nic nebylo schváleno. Coach to s vámi ověří, nebo návrh připraví znovu bez toho.`,
   approval_opens_unneeded: (tool: string) => `Tato Card by „${tool}“ dovolila víc než čtení, přestože jen čte. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_gate_closed: (tool: string) => `Tato Card by odmítala každé volání „${tool}“, přestože pravidla, se kterými jste souhlasili, mu dovolují běžet nebo se vás nejdřív zeptat. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_list_without_one: (tool: string) => `Tento taf by mohl najít své položky pomocí „${tool}“, ale nemohl by žádnou přečíst, aby ji před akcí zkontroloval. Nic nebylo schváleno. Coach toto čtení přidá a požádá znovu.`,
