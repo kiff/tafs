@@ -189,6 +189,7 @@ export const ja: Words = {
   approval_rules_on_exceed: (tool: string) => `このCardでは、「${tool}」の上限を超えたときの判断が、あなたが合意したルールと異なります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_opens_unneeded: (tool: string) => `このCardでは、「${tool}」に読み取り以上のことを許可しますが、このツールは読み取りしかしません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_gate_closed: (tool: string) => `このCardでは「${tool}」の呼び出しをすべて拒否しますが、あなたが合意したルールでは、実行するか先に確認することになっています。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_list_without_one: (tool: string) => `このtafは「${tool}」で項目を見つけられますが、行動する前に確認するために1件を読み取ることができません。何も承認されていません。Coachがその読み取りを追加して、もう一度依頼します。`,
   approval_rules_missing: (tool: string) => `あなたが合意したルールには、「${tool}」が上限を超えたときにどうするかが書かれていません。何も承認されていません。Coachがルールをもう一度表示します。`,
   approval_rules_unpinned: (tool: string) => `あなたが合意したルールには、接続が「${tool}」のルールを保持すると書かれていますが、実際には保持していません。何も承認されていません。Coachがルールをもう一度表示します。`,
   approval_rules_figures: (tool: string) => `このCardには、あなたが合意したルールとは異なる「${tool}」の上限があります。何も承認されていません。Coachが下書きを作り直します。`,

@@ -182,6 +182,7 @@ export const lv: Words = {
   approval_rules_on_exceed: (tool: string) => `Šī Card pēc „${tool}” limita pārsniegšanas lemtu citādi nekā noteikumi, par kuriem vienojies. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_opens_unneeded: (tool: string) => `Šī Card ļautu „${tool}” darīt vairāk nekā lasīt, lai gan tas tikai lasa. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_gate_closed: (tool: string) => `Šī Card atteiktu katru „${tool}” izsaukumu, lai gan noteikumi, par kuriem vienojies, ļauj tam darboties vai vispirms jautāt tev. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
+  approval_list_without_one: (tool: string) => `Šis taf varētu atrast savus vienumus ar „${tool}”, bet nevarētu nolasīt nevienu, lai to pārbaudītu pirms darbības. Nekas netika apstiprināts. Coach pievieno šo lasīšanu un lūdz vēlreiz.`,
   approval_rules_missing: (tool: string) => `Noteikumi, par kuriem vienojies, neko nesaka par to, ko „${tool}” dara pēc sava limita pārsniegšanas. Nekas netika apstiprināts. Coach vēlreiz parāda tev noteikumus.`,
   approval_rules_unpinned: (tool: string) => `Noteikumi, par kuriem vienojies, saka, ka savienojums glabā noteikumu rīkam „${tool}”, bet tas to neglabā. Nekas netika apstiprināts. Coach vēlreiz parāda tev noteikumus.`,
   approval_rules_figures: (tool: string) => `Šajā Card ir „${tool}” limits, kas nav tas, kas ir noteikumos, par kuriem vienojies. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,

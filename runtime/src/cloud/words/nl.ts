@@ -188,6 +188,7 @@ export const nl: Words = {
   approval_rules_on_exceed: (tool: string) => `Deze Card zou boven de limiet van "${tool}" anders beslissen dan de regels waarmee je akkoord ging. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_opens_unneeded: (tool: string) => `Deze Card zou "${tool}" meer laten doen dan lezen, terwijl het alleen leest. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_gate_closed: (tool: string) => `Deze Card zou elke aanroep van "${tool}" weigeren, terwijl het volgens de regels waarmee je akkoord ging mag doorgaan of je eerst vraagt. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
+  approval_list_without_one: (tool: string) => `Dit taf zou zijn items met "${tool}" kunnen vinden, maar er geen kunnen lezen om het te controleren voordat het iets doet. Er is niets goedgekeurd. Coach voegt die leesactie toe en vraagt het opnieuw.`,
   approval_rules_missing: (tool: string) => `De regels waarmee je akkoord ging, zeggen niet wat "${tool}" boven zijn limiet doet. Er is niets goedgekeurd. Coach laat je de regels opnieuw zien.`,
   approval_rules_unpinned: (tool: string) => `De regels waarmee je akkoord ging, zeggen dat de koppeling voor een regel voor "${tool}" zorgt, maar dat doet ze niet. Er is niets goedgekeurd. Coach laat je de regels opnieuw zien.`,
   approval_rules_figures: (tool: string) => `Deze Card heeft voor "${tool}" een andere limiet dan de regels waarmee je akkoord ging. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
