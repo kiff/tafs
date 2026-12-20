@@ -187,6 +187,8 @@ export const ja: Words = {
   approval_day_total_twice: (tool: string) => `このCardでは「${tool}」に1日の合計が2つ設定されるため、上限を超えたときに合意と異なる判断がされる可能性があります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_count_on_amount: (tool: string) => `このCardでは、金額の上限に加えて「${tool}」の呼び出し回数も数えます：誰も合意していない回数で、上限が許可する呼び出しを保留する可能性があります。何も承認されていません。Coachが下書きを作り直します。`,
   approval_rules_on_exceed: (tool: string) => `このCardでは、「${tool}」の上限を超えたときの判断が、あなたが合意したルールと異なります。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_hands_off: (names: string[]) => names.length > 1 ? `完了すると、結果を「${names[0]}」と「${names[1]}」に渡します。それぞれが自身のCardに従って動作します。` : `完了すると、結果を「${names[0]}」に渡します。渡された側は自身のCardに従って動作します。`,
+  approval_hands_off_refused: "この承認は、指定されたtafに結果を渡せません。指定できるのは、あなた自身のtafを1つか2つ、それぞれ1回だけです。何も承認されていません。Coachが承認をもう一度表示します。",
   approval_opens_unneeded: (tool: string) => `このCardでは、「${tool}」に読み取り以上のことを許可しますが、このツールは読み取りしかしません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_gate_closed: (tool: string) => `このCardでは「${tool}」の呼び出しをすべて拒否しますが、あなたが合意したルールでは、実行するか先に確認することになっています。何も承認されていません。Coachが下書きを作り直します。`,
   approval_list_without_one: (tool: string) => `このtafは「${tool}」で項目を見つけられますが、行動する前に確認するために1件を読み取ることができません。何も承認されていません。Coachがその読み取りを追加して、もう一度依頼します。`,

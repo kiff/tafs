@@ -5164,7 +5164,7 @@ async function markHandsOff(me: KIFFIdentity, components: ThreadComponent[], dep
     const named = ids.map((id) => live!.find((t) => t.id === id));
     if (ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || named.some((t) => !t)) continue;
     const words = wordsIn(lang);
-    c.component = { ...card, hands_off_words: words.approval_hands_off(named.map((t) => `"${t!.name}"`).join(lang === "en" ? " and " : ", ")) } as ThreadComponent["component"];
+    c.component = { ...card, hands_off_words: words.approval_hands_off(named.map((t) => t!.name)) } as ThreadComponent["component"];
   }
 }
 

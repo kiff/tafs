@@ -802,7 +802,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // The owner reads where the result goes, by the taf's name as tafs cloud holds it, among the words every app draws.
     const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     const a1 = (chat.body.components as Array<{ component: { id?: string; signs?: { words?: string }; hands_off_words?: unknown } }>).find((c) => c.component.id === "a1")!;
-    expect(a1.component.signs?.words).toContain(wordsIn("en").approval_hands_off('"Refunds"'));
+    expect(a1.component.signs?.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
     expect(a1.component).not.toHaveProperty("hands_off_words");
     // Approve keeps the list, and the approval keeps it by the draft.
     const r = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });

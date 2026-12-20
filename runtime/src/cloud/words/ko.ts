@@ -184,6 +184,8 @@ export const ko: Words = {
   approval_day_total_twice: (tool: string) => `이 Card는 "${tool}"에 하루 합계를 두 개 설정하므로, 한도를 넘었을 때 합의한 것과 다르게 결정될 수 있습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_count_on_amount: (tool: string) => `이 Card는 금액 한도 외에 "${tool}" 호출 횟수도 셉니다. 아무도 합의하지 않은 횟수 제한이며, 한도가 허용하는 호출을 보류할 수 있습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_rules_on_exceed: (tool: string) => `이 Card는 "${tool}"의 한도를 넘었을 때 내가 합의한 규칙과 다르게 결정합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
+  approval_hands_off: (names: string[]) => names.length > 1 ? `완료되면 결과를 "${names[0]}", "${names[1]}"에 넘기고, 각 taf는 자체 Card에 따라 동작합니다.` : `완료되면 결과를 "${names[0]}"에 넘기고, 넘겨받은 taf는 자체 Card에 따라 동작합니다.`,
+  approval_hands_off_refused: "이 승인은 지정한 taf에 결과를 넘길 수 없습니다. 내 taf 중 한두 개를 각각 한 번씩만 지정할 수 있습니다. 승인된 것은 없습니다. Coach가 승인을 다시 보여 줍니다.",
   approval_opens_unneeded: (tool: string) => `이 Card는 "${tool}"에 읽기보다 많은 일을 허용하지만, 이 도구는 읽기만 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_gate_closed: (tool: string) => `이 Card는 "${tool}"의 모든 호출을 거부하지만, 내가 합의한 규칙은 실행하거나 먼저 묻도록 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_list_without_one: (tool: string) => `이 taf는 "${tool}"(으)로 항목을 찾을 수 있지만, 행동하기 전에 확인하려고 항목 하나를 읽을 수는 없습니다. 승인된 것은 없습니다. Coach가 그 읽기를 추가해 다시 요청합니다.`,
