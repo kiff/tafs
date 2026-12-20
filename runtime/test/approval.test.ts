@@ -877,6 +877,33 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
   });
 
+  // On the builder path the set signed is a new draft replacing Coach's, but Approve answers Coach "approved" and never
+  // its id, so Coach's result names its own draft, the one the hand-over claims (KIFF follows the one hop): the hand-off
+  // approved there is kept under that same draft, where the taf made from it reads it (handsOffAt).
+  it("a setup's hand-off approved on the built set is kept under Coach's own draft, which the result names", async () => {
+    const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+    const REFUNDS = "taf-rrrr0000000000000000";
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const cards = ruled(s.grants, [each, daily]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const w = await world(s, { draft: "drf_1", hands_off: [REFUNDS] }, { rulesFrom: cards });
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=built_cards,signs");
+    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
+    const signed = (r.ask as { request: { body: { cards: unknown[] } } }).request.body.cards;
+    s.drafts.drf_built = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: signed, replaces: { draft: "drf_1", version: "v3" } };
+    expect((await w.call("POST", `${ASK}/${(r.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_built" }, SIGNED)).body).toMatchObject({ answer: "approved" });
+    expect(w.told()).toMatchObject({ answer: "approved" });
+    expect(String((w.told() as { answer?: unknown }).answer)).not.toContain("drf_built");
+    expect(await w.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toMatchObject({ hands_off: [REFUNDS] });
+    expect(await w.coach.get(approvedHandsOffKey("t_acme", "drf_built"))).toBeUndefined();
+  });
+
   // Gap 14: the Card's approval notes the grant's sending tools again, as its profile says now, so a connection
   // that changed since it was connected counts as it is when the taf's Card is approved.
   it("notes the connection's sending tools again as its Card is approved, as its profile says now", async () => {
