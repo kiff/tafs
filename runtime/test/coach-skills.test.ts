@@ -80,10 +80,15 @@ describe("Coach's skills, as files", () => {
     const plain = dial.body.replace(/\s+/g, " ");
     expect(plain).toContain("A phone number as a taf's door, however it's asked");
     expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
+    // An account with one approval approves the line once; every other account confirms, approves and claims. The
+    // skill is the same for both, so it counts no steps, and says nothing is charged until the claim goes through.
+    expect(plain).not.toMatch(/asks them again|then claim/);
+    expect(plain).toContain("they approve the line in tafs, in the taf's doors");
+    expect(plain).toContain("nothing is charged until the claim goes through. Never count its steps.");
   });
 
   it("are sixteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@54", "did-this-happen@1", "draft-the-card@124", "drive-the-app@3", "halting@3", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@30", "the-dial@15", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@54", "did-this-happen@1", "draft-the-card@124", "drive-the-app@3", "halting@3", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@30", "the-dial@16", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -1929,7 +1934,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@15"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@16"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@6"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@3"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
@@ -1980,7 +1985,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("call it {taf, country, type}");
     expect(body).toContain("never name, choose or repeat a number of your own or the owner's");
     expect(body).toContain("Never say the full number.");
-    expect(body).toContain("confirm the callers' notice");
+    expect(body).toContain("it shows the callers' notice");
   });
 
   // Eval 50102118218 (card lines on, 17 Dec): every turn began with a planque request for the same connection, tools

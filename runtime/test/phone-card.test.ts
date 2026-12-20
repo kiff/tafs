@@ -23,6 +23,11 @@ describe("a proposed phone line in Coach's chat", () => {
     expect(shown).toMatchObject({ route: `taf/taf-desk/setup/starts-when`, words: { title: "Give Desk a phone number", open: "Open the phone step" } });
     expect(shown.words.line).toContain("2000 credits");
     expect(shown.answer).toBeUndefined();
+    // With one approval the card says approving claims it: "the claim asks you first" would be a second ask that isn't.
+    const one = phoneLineShown(phoneLineCardOf(RESULT)!, "waiting", "en", true);
+    expect(one.words.line).toContain("Approving claims it for");
+    expect(one.words.line).not.toMatch(/asks you/);
+    expect(shown.words.line).toContain("The claim asks you first");
     expect(PHONE_LINE_ROUTE("taf-desk")).toBe("taf/taf-desk/setup/starts-when");
   });
 
