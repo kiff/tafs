@@ -1,0 +1,1 @@
+- **tafs cloud:** where you give no figure for an action, Coach no longer makes one up: it runs within KIFF's own count, and an action KIFF asks you about every time says so before you agree. See [docs/coach.md](docs/coach.md).
