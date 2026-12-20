@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Detaje ▸",
   "needs_you.details_open": "Detaje ▾",
   "needs_you.empty_hint": "Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu dhe në ekranin tuaj të kyçur.",
+  "needs_you.empty_hint_here": "Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu.",
   "needs_you.expired": "skaduar",
   "needs_you.expired_line": "Skadoi. Askush nuk u përgjigj në kohë, ndaj KIFF e refuzoi dhe asgjë nuk u dërgua.",
   "needs_you.extra_room": "Hapësirë shtesë",

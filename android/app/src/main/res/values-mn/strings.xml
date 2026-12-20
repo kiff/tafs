@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Дэлгэрэнгүй ▸</string>
     <string name="needs_you_details_open">Дэлгэрэнгүй ▾</string>
     <string name="needs_you_empty_hint">Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд болон таны түгжээтэй дэлгэц дээр гарч ирнэ.</string>
+    <string name="needs_you_empty_hint_here">Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд гарч ирнэ.</string>
     <string name="needs_you_expired">хугацаа дууссан</string>
     <string name="needs_you_expired_line">Хугацаа дууссан. Хэн ч цагтаа хариулаагүй тул KIFF татгалзсан бөгөөд юу ч илгээгдээгүй.</string>
     <string name="needs_you_extra_room">Нэмэлт зай</string>

@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Təfərrüatlar ▸</string>
     <string name="needs_you_details_open">Təfərrüatlar ▾</string>
     <string name="needs_you_empty_hint">Taf Card-ından kənar bir şey istəyəndə, o, burada və kilid ekranınızda görünür.</string>
+    <string name="needs_you_empty_hint_here">Taf Card-ından kənar bir şey istəyəndə, o, burada görünür.</string>
     <string name="needs_you_expired">vaxtı bitib</string>
     <string name="needs_you_expired_line">Vaxtı bitdi. Heç kim vaxtında cavab vermədi, ona görə KIFF onu rədd etdi və heç nə göndərilmədi.</string>
     <string name="needs_you_extra_room">Əlavə yer</string>

@@ -39,6 +39,7 @@
   "needs_you.details_closed": "تفصیل ◂",
   "needs_you.details_open": "تفصیل ▾",
   "needs_you.empty_hint": "جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں اور آپ کی لاک اسکرین پر دکھائی دیتا ہے۔",
+  "needs_you.empty_hint_here": "جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں دکھائی دیتا ہے۔",
   "needs_you.expired": "ختم ہو گیا",
   "needs_you.expired_line": "ختم ہو گیا۔ کسی نے وقت پر جواب نہیں دیا، اس لیے KIFF نے اسے مسترد کر دیا اور کچھ نہیں بھیجا گیا۔",
   "needs_you.extra_room": "اضافی گنجائش",

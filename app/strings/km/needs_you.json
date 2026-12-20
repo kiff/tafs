@@ -38,6 +38,7 @@
   "needs_you.details_closed": "ព័ត៌មានលម្អិត ▸",
   "needs_you.details_open": "ព័ត៌មានលម្អិត ▾",
   "needs_you.empty_hint": "នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ និងលើអេក្រង់ចាក់សោរបស់អ្នក។",
+  "needs_you.empty_hint_here": "នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ។",
   "needs_you.expired": "ផុតកំណត់",
   "needs_you.expired_line": "ផុតកំណត់។ គ្មាននរណាឆ្លើយទាន់ពេលទេ ដូច្នេះ KIFF បានបដិសេធ ហើយគ្មានអ្វីត្រូវបានផ្ញើទេ។",
   "needs_you.extra_room": "កន្លែងបន្ថែម",

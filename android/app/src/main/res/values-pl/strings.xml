@@ -2170,6 +2170,7 @@
     <string name="needs_you_details_closed">Szczegóły ▸</string>
     <string name="needs_you_details_open">Szczegóły ▾</string>
     <string name="needs_you_empty_hint">Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj i na ekranie blokady.</string>
+    <string name="needs_you_empty_hint_here">Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj.</string>
     <string name="needs_you_expired">wygasło</string>
     <string name="needs_you_expired_line">Wygasło. Nikt nie odpowiedział na czas, więc KIFF to odrzucił i nic nie zostało wysłane.</string>
     <string name="needs_you_extra_room">Dodatkowy zapas</string>

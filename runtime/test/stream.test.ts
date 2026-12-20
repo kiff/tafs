@@ -1477,3 +1477,20 @@ describe("Coach's words over a card the person answered leave the thread", () =>
       answer(7, "approved", "b"), say(8, "After both.")])).toEqual(["r1.2", "r1.4", "r1.6"]);
   });
 });
+
+// Option 3: a rules notice is recorded in the account's language (agreedNotice), so the live stream serves it in that
+// language too, whatever the reading app's, as the answered, resumed and again streams already do: the owner reads the
+// text that is kept as agreed, never another.
+describe("a streamed rules notice reads as it's recorded: in the account's language", () => {
+  it("serves its gate lines in the account's language to an app reading in another", async () => {
+    const w = world();
+    await w.coach.put("t_acme#lang", "fr", new Date(NOW.getTime() + 86_400_000));
+    const notice = { type: "notice", id: "rules-1", text: "Reads a charge to check it before refunding.",
+      rules: [{ tool: "read_charge", over: "ask" }] };
+    w.agents.streamed.push({ event: "delta", data: { kind: "component", component: notice } });
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Show me the rules" }, language: "en" });
+    const served = r.events.find((e) => e.event === "component")!.data.component as { text: string };
+    expect(served.text).toContain("Read charge: Vous demande avant chaque utilisation.");
+    expect(served.text).not.toContain("Asks you before each use.");
+  });
+});

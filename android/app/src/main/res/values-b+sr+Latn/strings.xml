@@ -2099,6 +2099,7 @@
     <string name="needs_you_details_closed">Detalji ▸</string>
     <string name="needs_you_details_open">Detalji ▾</string>
     <string name="needs_you_empty_hint">Kad taf traži nešto izvan svog Carda, to se pojavi ovde i na vašem zaključanom ekranu.</string>
+    <string name="needs_you_empty_hint_here">Kad taf traži nešto izvan svog Carda, to se pojavi ovde.</string>
     <string name="needs_you_expired">isteklo</string>
     <string name="needs_you_expired_line">Isteklo. Niko nije odgovorio na vreme pa je KIFF to odbio i ništa nije poslato.</string>
     <string name="needs_you_extra_room">Dodatni prostor</string>

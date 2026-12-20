@@ -2170,6 +2170,7 @@
     <string name="needs_you_details_closed">Išsamiau ▸</string>
     <string name="needs_you_details_open">Išsamiau ▾</string>
     <string name="needs_you_empty_hint">Kai taf prašo ko nors už savo Card ribų, tai rodoma čia ir jūsų užrakinimo ekrane.</string>
+    <string name="needs_you_empty_hint_here">Kai taf prašo ko nors už savo Card ribų, tai rodoma čia.</string>
     <string name="needs_you_expired">nebegalioja</string>
     <string name="needs_you_expired_line">Nebegalioja. Niekas neatsakė laiku, todėl KIFF ją atmetė ir niekas neišsiųsta.</string>
     <string name="needs_you_extra_room">Papildomas rezervas</string>

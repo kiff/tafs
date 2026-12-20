@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Մանրամասներ ▸</string>
     <string name="needs_you_details_open">Մանրամասներ ▾</string>
     <string name="needs_you_empty_hint">Երբ taf-ը իր Card-ից դուրս որևէ բան է խնդրում, այն երևում է այստեղ և ձեր կողպված էկրանին։</string>
+    <string name="needs_you_empty_hint_here">Երբ taf-ը իր Card-ից դուրս որևէ բան է խնդրում, այն երևում է այստեղ։</string>
     <string name="needs_you_expired">ժամկետը լրացել է</string>
     <string name="needs_you_expired_line">Ժամկետը լրացավ։ Ոչ ոք ժամանակին չպատասխանեց, ուստի KIFF-ը մերժեց, և ոչինչ չուղարկվեց։</string>
     <string name="needs_you_extra_room">Լրացուցիչ տարածք</string>

@@ -2028,6 +2028,7 @@
     <string name="needs_you_details_closed">Details ▸</string>
     <string name="needs_you_details_open">Details ▾</string>
     <string name="needs_you_empty_hint">When a taf asks for something outside its Card, it shows up here and on your lock screen.</string>
+    <string name="needs_you_empty_hint_here">When a taf asks for something outside its Card, it shows up here.</string>
     <string name="needs_you_expired">expired</string>
     <string name="needs_you_expired_line">Expired. Nobody answered in time, so KIFF refused it and nothing was sent.</string>
     <string name="needs_you_extra_room">Extra room</string>

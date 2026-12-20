@@ -40,6 +40,7 @@
   "needs_you.details_closed": "Detalji ▸",
   "needs_you.details_open": "Detalji ▾",
   "needs_you.empty_hint": "Kad taf traži nešto izvan svog Carda, to se pojavi ovde i na vašem zaključanom ekranu.",
+  "needs_you.empty_hint_here": "Kad taf traži nešto izvan svog Carda, to se pojavi ovde.",
   "needs_you.expired": "isteklo",
   "needs_you.expired_line": "Isteklo. Niko nije odgovorio na vreme pa je KIFF to odbio i ništa nije poslato.",
   "needs_you.extra_room": "Dodatni prostor",

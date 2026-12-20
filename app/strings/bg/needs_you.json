@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Подробности ▸",
   "needs_you.details_open": "Подробности ▾",
   "needs_you.empty_hint": "Когато taf поиска нещо извън своята Card, то се показва тук и на заключения ви екран.",
+  "needs_you.empty_hint_here": "Когато taf поиска нещо извън своята Card, то се показва тук.",
   "needs_you.expired": "изтекло",
   "needs_you.expired_line": "Изтекло. Никой не отговори навреме, затова KIFF го отказа и нищо не беше изпратено.",
   "needs_you.extra_room": "Допълнителен лимит",

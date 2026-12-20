@@ -2099,6 +2099,7 @@
     <string name="needs_you_details_closed">Detaļas ▸</string>
     <string name="needs_you_details_open">Detaļas ▾</string>
     <string name="needs_you_empty_hint">Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit un tavā bloķēšanas ekrānā.</string>
+    <string name="needs_you_empty_hint_here">Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit.</string>
     <string name="needs_you_expired">beidzies</string>
     <string name="needs_you_expired_line">Beidzies. Neviens laikus neatbildēja, tāpēc KIFF to atteica un nekas netika nosūtīts.</string>
     <string name="needs_you_extra_room">Papildu rezerve</string>
