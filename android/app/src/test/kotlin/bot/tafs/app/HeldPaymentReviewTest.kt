@@ -96,6 +96,14 @@ class HeldPaymentReviewTest {
     }
   }
 
+  @Test fun noAnswerFromTheFingerprintServiceGivesPlainWordsOnAllThreeButtons() {
+    // The service gave no answer: the method isn't known, so neither face unlock nor a fingerprint is named, even with a face sensor.
+    val unknown = bot.tafs.app.signing.Biometry.name(strongEnrolled = true, face = true, fingerprintEnrolled = null)
+    assertEquals(Words.NeedsYou.approveOnce, approveOnceWords(unknown))
+    assertEquals(Words.Version.install, installWords(unknown))
+    assertEquals(Words.NeedsYou.extraRoom, extraRoomWords(unknown))
+  }
+
   @Test fun withTheScreenLockOnlyTheGateStillOffersNoApproval() {
     // No strong biometric enrolled: whatever the button would say, ApprovalGate draws no approve button, only what to do.
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))

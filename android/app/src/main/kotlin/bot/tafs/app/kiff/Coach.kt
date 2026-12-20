@@ -539,8 +539,6 @@ data class CoachTools(
   val card: CoachCardDraft? = null,
   /** The tools step's words, tafs cloud's in the person's language; null from a tafs cloud from before them. */
   @kotlinx.serialization.SerialName("coach_tools_step") val step: CoachToolsStep? = null,
-  /** Coach talks before its tools (tafs cloud's `talks_first`, while they're to give): its box stays open until they're given. */
-  @kotlinx.serialization.SerialName("talks_first") val talksFirst: Boolean = false,
 ) {
   val toGive: Boolean get() = state == "to_give"
 

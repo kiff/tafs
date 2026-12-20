@@ -238,8 +238,8 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   (`POST /v1/keys`, on planque's `409 needs_key`), with nothing asked. The key holds no Card: what Coach may do is still asked
   when its plan first needs a tool (Android: `startCoach`'s `asksNothing`, `enrolForCoach`). A session KIFF no longer holds the approval key for isn't offered
   it, and its Start stops as any start does.
-- **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
-  Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the
+- **The tools aren't asked at the end of the start.** While they're still to give, Coach's box stays open: tafs cloud serves
+  `tools.talks_first: true` on every tools step, and Android no longer has a locked box for it. They're asked when Coach's plan first needs one, as the
   Coach's tools card above the conversation: with no fingerprint, Open settings and Check again; with one, Give.
 
 Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `showTalksFirst`, `CoachScreen`; `CoachStartTest`,

@@ -1,0 +1,1 @@
+- Android: when the phone's fingerprint service doesn't answer, tafs no longer guesses face unlock. Approve once, Install and Extra room say plain words, and other lines say "your face or fingerprint" (docs/android-app.md).

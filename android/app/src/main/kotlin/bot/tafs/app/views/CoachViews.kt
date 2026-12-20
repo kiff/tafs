@@ -139,11 +139,8 @@ fun CoachScreen(
               // app's own, when none came).
               state.coachCloudId == null && start != null && start.cardStep(biometry) ->
                 ComposerLock(start.words?.locked?.ifBlank { null } ?: Words.Coach.Tools.writeAfter)
-              // Coach exists but its tools themselves are still to give: one locked line, which opens the step (tafs cloud's `row`,
-              // or the row's own title, as on the iPhone). When only Cards for newer tools are missing, typing stays open, and so it
-              // does while Coach talks first (tafs cloud's `talks_first`): its tools are asked when its plan first needs one.
-              state.coachCloudId != null && tools != null && tools.toGive && tools.connect != null && !tools.talksFirst ->
-                ComposerLock(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title) { toolsOpen = true }
+              // Once Coach exists its box stays open while its tools are to give: Coach talks first, for every account, and asks for
+              // its tools when its plan first needs one (tafs cloud serves `talks_first` on every tools step).
               else -> null
             }
             // Coach's tools card: asked for, and not behind the open step, which draws the same words and its own Give. With no step
