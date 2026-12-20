@@ -33,7 +33,7 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
     tabs.map((t) => h("button", { role: "tab", id: `tab-${t}`, "aria-selected": t === tab ? "true" : "false", "aria-controls": "taf-panel",
       tabindex: t === tab ? "0" : "-1", onclick: () => on.tab?.(t), onkeydown: (e) => arrows(e, tabs, tab, on) }, w(`taf.section.${t}`)))));
   const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on })
-    : tab === "setup" ? setupTab({ w, setup, on })
+    : tab === "setup" ? setupTab({ w, setup, time, on })
     : h("div", { class: "taf-chat-row" }, tab === "activity" ? activityTab({ w, taf, manages, act: act ?? {}, time, on })
       // An open trial puts its bar over its own chat; the live chat comes back once it ends.
       : trial ? h("div", { class: "trial-chat" }, trialBar({ w, trial: trial.open, name: taf.name, empty: trial.empty, day }), chat) : chat,
@@ -323,7 +323,7 @@ function callRow({ w, e, manages, on }) {
  * remembers (`MemorySummaryPanel`): how many notes, and the latest in two lines. Until each is read, a line says so; one that
  * couldn't be read says why, with Try again.
  */
-export function setupTab({ w, setup, on }) {
+export function setupTab({ w, setup, time, on }) {
   const loading = h("p", { class: "soft" }, w("common.loading"));
   const failed = (why) => h("div", { class: "panel failed" }, h("p", { class: "soft" }, why),
     h("button", { class: "panel-link", id: "setup-again", onclick: () => on.setupAgain?.() }, w("common.try_again")));
@@ -331,9 +331,25 @@ export function setupTab({ w, setup, on }) {
     ? h("div", { class: "panel setup-job", id: "setup-job" }, h("p", { class: "eyebrow" }, w("setup.job")), h("p", { class: "job" }, setup.job))
     : setup?.jobFailure ? failed(setup.jobFailure) : loading;
   const m = setup?.view?.memory;
-  const memory = m
+  const memory = setup?.allNotes ? notesPanel({ w, setup, time }) : m
     ? h("div", { class: "panel setup-memory", id: "setup-memory" }, h("p", { class: "eyebrow" }, w("taf.memory.title")),
-      h("p", { class: "memory-title" }, m.title), m.latest ? h("p", { class: "soft memory-latest" }, m.latest) : null)
+      h("p", { class: "memory-title" }, m.title), m.latest ? h("p", { class: "soft memory-latest" }, m.latest) : null,
+      h("button", { class: "panel-link", id: "memory-see-all", onclick: () => on.seeAllNotes?.() }, w("taf.memory.see_all")))
     : setup?.viewFailure ? failed(setup.viewFailure) : loading.cloneNode(true);
   return h("div", { class: "setup-tab" }, job, memory);
+}
+
+/**
+ * Every note it remembers, as the iPad's `MemoryPanel`: each note at 15 in ink, its name and time under it at 12, then the
+ * line saying what notes do. Forget isn't here yet: it's the web's first change to a taf's notes, and it waits on its review.
+ */
+function notesPanel({ w, setup, time }) {
+  const notes = setup.notes;
+  return h("div", { class: "panel setup-notes", id: "setup-notes" }, h("p", { class: "eyebrow" }, w("taf.memory.title")),
+    notes === undefined
+      ? (setup.notesFailure ? h("p", { class: "no small", role: "alert" }, w("taf.memory.not_loaded", { why: setup.notesFailure })) : h("p", { class: "soft" }, w("common.loading")))
+      : notes.length === 0 ? h("p", { class: "soft" }, w("taf.memory.empty"))
+      : h("ul", { class: "notes" }, notes.map((n) => h("li", { class: "note", "data-note": n.id },
+        h("p", { class: "note-content" }, n.content), h("p", { class: "soft note-meta" }, `${n.title} · ${time(n.at)}`)))),
+    notes !== undefined ? h("p", { class: "soft explains" }, w("taf.memory.explains")) : null);
 }

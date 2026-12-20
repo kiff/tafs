@@ -231,3 +231,15 @@ export function readTafSetup(data) {
   if (!m || typeof m.title !== "string" || !Number.isInteger(m.count)) return undefined;
   return { memory: { count: m.count, title: m.title, ...(typeof m.latest === "string" && m.latest ? { latest: m.latest } : {}) } };
 }
+
+/** A note's name from its path, as the iPad's `Note.title`: "/customers/acme-co.md" reads "customers · acme co". */
+export function noteTitle(path) {
+  return String(path).split("/").filter(Boolean).map((p) => p.replace(/\.md/g, "").replace(/-/g, " ")).join(" · ");
+}
+
+/** Every note from `GET /v1/tafs/{id}/memory?all=true` (`{notes: [{id, path, content, updated_at}]}`), newest first as sent. */
+export function readNotes(data) {
+  if (!Array.isArray(data?.notes)) return undefined;
+  return data.notes.flatMap((n) => (typeof n?.id === "string" && typeof n.content === "string" && typeof n.path === "string"
+    && !Number.isNaN(Date.parse(n.updated_at)) ? [{ id: n.id, content: n.content, title: noteTitle(n.path), at: n.updated_at }] : []));
+}

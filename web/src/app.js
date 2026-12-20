@@ -54,7 +54,7 @@ import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldR
 import { readRecipes, homeWords, mayUseCoach, galleryRecipes, galleryTitle, galleryHand, gallerySample, galleryOwnWords } from "./recipes.js";
 import { noTafView, recipeSheet, galleryView } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
-import { readCards, issuer, halts, jobOf, readTafSetup } from "./taf.js";
+import { readCards, issuer, halts, jobOf, readTafSetup, readNotes } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
 import { readActivity, appendActivity, readWork, readRunsPage, readRunNow } from "./activity.js";
 import { indexedStore } from "../../chrome/src/store.js";
@@ -1644,6 +1644,14 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     if (a) { act.activity = a; act.activityFailure = undefined; } else act.activityFailure = why(r);
     redraw();
   };
+  // Every note, once See all opens them (`?all=true`: the shared notes and this person's own).
+  const loadNotes = async () => {
+    const r = await cloudGet({ ...ctx, path: tafPath("/memory?all=true") }).catch(() => ({ status: 0 }));
+    if (left || (await signedOut(r))) return;
+    const notes = r.status === 200 ? readNotes(r.data) : undefined;
+    if (notes) { setup.notes = notes; setup.notesFailure = undefined; } else setup.notesFailure = why(r);
+    redraw();
+  };
   // The next page once the list's end shows (`&cursor=`); one that fails says why, and nothing more is asked until Try again.
   const loadMore = async () => {
     const cursor = act.activity?.nextCursor;
@@ -1757,7 +1765,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
           // Its Activity is read each time the tab opens.
           if (next === "activity") { loadActivity(); loadWork(); loadKept(); }
           // Its Setup too, each time the tab opens.
-          if (next === "setup") loadSetup();
+          if (next === "setup") { setup.allNotes = false; setup.notes = undefined; loadSetup(); }
           // Where its halt stands, read when its row shows.
           if (next === "card" && halts(manages, t.state)) readHaltOf(t.id).then(() => { if (!left && page.tab === "card") redraw(); });
         },
@@ -1765,6 +1773,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         haltSheet: haltSheetActions(t.id, haltRedraw(() => { if (!left) redraw(); }), "taf-halt"),
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
+        seeAllNotes: () => { setup.allNotes = true; setup.notes = setup.notesFailure = undefined; redraw(); loadNotes(); },
         setupAgain: () => { setup.jobFailure = setup.viewFailure = undefined; redraw(); loadSetup(); },
         keptAgain: () => loadKept(),
         // A call KIFF names the taf of opens its sheet, on this taf (the iPad's `SourceActivityRow`).

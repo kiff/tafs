@@ -132,6 +132,12 @@
       ]
     },
     {
+      "path": "/v1/tafs/{taf}/memory",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
       "path": "/v1/tafs/{taf}/activity",
       "methods": [
         "GET"

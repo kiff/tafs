@@ -73,3 +73,23 @@ test("a Setup read that fails says why and reads again on Try again", async () =
     fake.state.setups = undefined;
   }
 });
+
+test("See all shows every note as the iPad's, read with all=true, and no Forget yet", async () => {
+  fake.state.sent = [];
+  fake.state.setups = { "taf-aaaa0000000000000000": { memory: { count: 2, title: "2 notes", latest: "Customers who write every week get a reply the same morning." } } };
+  const { ctx, p, problems } = await onSetup();
+  try {
+    await p.click("#memory-see-all");
+    await p.waitForSelector("#setup-notes .note");
+    assert.deepEqual(await p.$$eval("#setup-notes .note-content", (els) => els.map((e) => e.textContent)), [
+      "Customers who write every week get a reply the same morning.", "You'd rather I explain a decision in one line than in a paragraph."]);
+    assert.match(await p.textContent("#setup-notes .note-meta"), /^customers · regulars · /);
+    assert.match(await p.textContent("#setup-notes"), /Every run and chat starts with these\./);
+    assert.equal(await p.locator("#setup-notes button").count(), 0);
+    assert.deepEqual(fake.state.sent.filter((s) => s.route === "memory").map((s) => s.query.all), ["true"]);
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+    fake.state.setups = undefined;
+  }
+});
