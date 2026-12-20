@@ -182,7 +182,6 @@ export const id: Words = {
   approval_rules_on_exceed: (tool: string) => `Card ini akan memutuskan soal batas "${tool}" yang terlampaui secara berbeda dari aturan yang Anda setujui. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_opens_unneeded: (tool: string) => `Card ini akan mengizinkan "${tool}" melakukan lebih dari membaca, padahal alat itu hanya membaca. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_gate_closed: (tool: string) => `Card ini akan menolak setiap panggilan "${tool}", padahal aturan yang Anda setujui membiarkannya berjalan atau bertanya kepada Anda dulu. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
-  approval_list_without_one: (tool: string) => `taf ini bisa menemukan itemnya dengan "${tool}", tetapi tidak bisa membaca satu item untuk memeriksanya sebelum bertindak. Tidak ada yang disetujui. Coach menambahkan pembacaan itu dan meminta lagi.`,
   approval_rules_missing: (tool: string) => `Aturan yang Anda setujui tidak menyebut apa yang dilakukan "${tool}" setelah melewati batasnya. Tidak ada yang disetujui. Coach menampilkan aturannya lagi kepada Anda.`,
   approval_rules_unpinned: (tool: string) => `Aturan yang Anda setujui menyebut koneksi menyimpan aturan untuk "${tool}", tetapi tidak. Tidak ada yang disetujui. Coach menampilkan aturannya lagi kepada Anda.`,
   approval_rules_figures: (tool: string) => `Card ini punya batas untuk "${tool}" yang bukan batas dalam aturan yang Anda setujui. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
