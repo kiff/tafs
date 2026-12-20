@@ -182,7 +182,6 @@ export const et: Words = {
   approval_rules_on_exceed: (tool: string) => `See Card otsustaks tööriista „${tool}” piirist üle teisiti kui reeglid, mis sa kinnitasid. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_opens_unneeded: (tool: string) => `See Card lubaks tööriistal „${tool}” teha rohkem kui lugeda, kuigi see ainult loeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_gate_closed: (tool: string) => `See Card keelaks tööriista „${tool}” iga kutse, kuigi reeglid, mis sa kinnitasid, lasevad sel töötada või sinult enne küsida. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
-  approval_list_without_one: (tool: string) => `See taf leiaks oma kirjed tööriistaga „${tool}”, kuid ei saaks ühtegi neist lugeda, et seda enne tegutsemist kontrollida. Midagi ei kinnitatud. Coach lisab selle lugemise ja küsib uuesti.`,
   approval_rules_missing: (tool: string) => `Reeglid, mis sa kinnitasid, ei ütle midagi selle kohta, mida „${tool}” oma piirist üle teeb. Midagi ei kinnitatud. Coach näitab sulle reegleid uuesti.`,
   approval_rules_unpinned: (tool: string) => `Reeglid, mis sa kinnitasid, ütlevad, et ühendus hoiab tööriista „${tool}” jaoks reeglit, aga see ei hoia. Midagi ei kinnitatud. Coach näitab sulle reegleid uuesti.`,
   approval_rules_figures: (tool: string) => `Sellel Cardil on tööriista „${tool}” jaoks piir, mis pole sama mis reeglites, mis sa kinnitasid. Midagi ei kinnitatud. Coach koostab selle uuesti.`,

@@ -182,7 +182,6 @@ export const zhHant: Words = {
   approval_rules_on_exceed: (tool: string) => `此 Card 對「${tool}」超出上限的決定會與您同意的規則不同。未核准任何內容。Coach 會重新擬定。`,
   approval_opens_unneeded: (tool: string) => `此 Card 會讓「${tool}」做讀取以外的事，但這項工具只會讀取。未核准任何內容。Coach 會重新擬定。`,
   approval_gate_closed: (tool: string) => `此 Card 會拒絕「${tool}」的每次呼叫，但您同意的規則允許它執行或先詢問您。未核准任何內容。Coach 會重新擬定。`,
-  approval_list_without_one: (tool: string) => `此 taf 可以用「${tool}」找到它的項目，但無法讀取單一項目，在採取行動前加以確認。未核准任何內容。Coach 會加入該讀取並再次要求。`,
   approval_rules_missing: (tool: string) => `您同意的規則沒有說明「${tool}」超出上限後會怎麼做。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_unpinned: (tool: string) => `您同意的規則說連線會為「${tool}」保留一條規則，但實際上沒有。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_figures: (tool: string) => `此 Card 對「${tool}」的上限與您同意的規則中的不同。未核准任何內容。Coach 會重新擬定。`,
