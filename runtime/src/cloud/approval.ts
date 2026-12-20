@@ -98,7 +98,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "item_cards", "rules_gates_unsaid"]);
+  "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "item_cards", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -274,6 +274,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     const faults = LOOKUP_FAULTS(moneyLookupFaults(draft.cards, [grant, ...others], served));
     return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} ${faults ? `${faults} ` : ""}${LOOKUP_CARD_WHOLE(lookup.tool)} Draft it again that way, and change nothing else. ${UNASKED_SAID} ${LOOKUPS_STILL_ASK}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
   }
+  // An opening KIFF's class never calls for: a read opened irreversible or delete, a term the owner never agreed (bench 04).
+  const unneeded = served ? opensUnneededOff(draft.cards, served) : undefined;
+  if (unneeded) return withTheRest({ outcome: "answered" as const, answer: `failed: ${OPENS_UNNEEDED(unneeded.tool, unneeded.cls)} Draft it again that way, and change nothing else.`, note: W.opensUnneeded(unneeded.tool), code: "opens_unneeded" }, await alsoFailing(grant, others, draft, ctx));
   // A call KIFF asks the owner for, on Cards that would refuse that ask: every call of it would be refused.
   const refusedAsk = shapes ? askRefusedOff(draft.cards) : undefined;
   if (refusedAsk) {
@@ -708,6 +711,32 @@ export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { to
  * for the owner only when every Card covering it holds past 0 calls. The first tool the draft
  * lets run outright is named, so Coach redrafts; a tool no Card covers can't run at all.
  */
+/** What Coach hears of an opening KIFF's class never calls for (opensUnneededOff). */
+export const OPENS_UNNEEDED = (tool: string, cls: string) => `KIFF serves "${tool}" as class read, so its calls are never ${cls} and its grant opens nothing: drop opens [{class: "${cls}"}] from it. Opens are KIFF's to add, from its class.`;
+
+/**
+ * The first grant that opens irreversible, delete or money on a tool KIFF serves as class read (its view's tool_class, else
+ * its connection list's class by KIFF name): an opening KIFF's class never calls for, and so a term the owner never agreed.
+ * Bench 04, 20 Dec, twice: a ticket read that asks each time was drafted opening irreversible, which KIFF adds only where it
+ * classes the tool irreversible (draft_openings.go). Bench 02: a charge list KIFF classes read opened money. A read KIFF
+ * classes money (a money lookup) is never class read here, so its money opening stands; a browser's fill and click is
+ * KIFF's own irreversible and never read.
+ */
+export function opensUnneededOff(cards: unknown[], classes: ReadonlyMap<string, string>): { tool: string; cls: string } | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  for (const raw of cards) {
+    const grants = (raw as { grants?: unknown }).grants;
+    for (const g of (Array.isArray(grants) ? grants : []) as Array<{ action?: unknown; tool_class?: unknown; opens?: unknown }>) {
+      const action = fold(g.action);
+      if (!action || (fold(g.tool_class) || fold(classes.get(action))) !== "read") continue;
+      const opened = (Array.isArray(g.opens) ? g.opens : []) as Array<{ class?: unknown }>;
+      const cls = opened.map((o) => fold(o?.class)).find((c) => c === "irreversible" || c === "delete" || c === "money");
+      if (cls) return { tool: typeof g.action === "string" ? g.action.trim() : action, cls };
+    }
+  }
+  return undefined;
+}
+
 /** What a browser grant's openings lack or have too many of, said to Coach (browseOpensOff). */
 export const BROWSE_OPENS_OFF: Record<BrowseOpensOff["kind"], (tool: string) => string> = {
   act: (tool) => `"${tool}" fills in and clicks on pages, which KIFF refuses unless its grant opens irreversible calls, and then asks the owner on the phone for each one. Its grant carries opens [{class: "irreversible"}] and nothing else, on a Card that asks for every call (a count of 0 a calendar day, past which it asks the owner), beside KIFF's own count: never a count that lets fills run on their own.`,
@@ -1396,6 +1425,7 @@ export function approvalWords(lang: Lang = "en") {
     itemCards: w.approval_item_cards,
     cardId: w.approval_card_id,
     browseActOpens: w.approval_browse_act_opens,
+    opensUnneeded: w.approval_opens_unneeded,
     moneyLookups: w.approval_money_lookups,
     askRefused: w.approval_ask_refused,
     askRefusedRules: w.approval_ask_refused_rules,
