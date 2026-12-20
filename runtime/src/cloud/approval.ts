@@ -2232,7 +2232,7 @@ export function withoutCode(d: Decision): Decision {
 /** What the check route answers: the draft passes every check Approve makes before signing, or why not. */
 export type DraftCheck =
   | { outcome: "ok"; version: string; step?: SignStep; request?: ReturnType<typeof builtDraftRequest>; preview?: { card_title?: unknown; cards: unknown[] } }
-  | (Exclude<Decision, { outcome: "sign" }> & { code: string });
+  | (Exclude<Decision, { outcome: "sign" }> & { code: string; step?: SignStep });
 
 /**
  * The checks Approve makes on a Card draft before it asks for a signature, with nothing signed, confirmed or kept: the
@@ -2264,7 +2264,8 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
     if ("outcome" in covered) return coded(covered, "refused");
     if (!("draft" in covered)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
     const built = await builtSetFor(ask, ask.draft, covered.draft, grant, vendor, ctx, sameTaf, combined);
-    if (built && "outcome" in built) return coded(built, "refused");
+    // A refusal says the step it was met on, so a caller can tell the built set's checks from Coach's draft's.
+    if (built && "outcome" in built) return { ...coded(built, "refused"), step: step as SignStep } as DraftCheck;
     if (built) return { outcome: "ok", version: covered.draft.version, step: step as SignStep, request: built.request, preview: built.preview };
     // Nothing built: Coach's draft, every check read, as before.
   }
@@ -2287,12 +2288,10 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
   if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
   if (!built) return undefined;
-  // The built set meets every check, every shape check included, read over its own Cards: a set they refuse is never signed.
-  const checked = await cardsReady(ask, draftID, grant, vendor, ctx, sameTaf, combined, built.cards);
-  if ("outcome" in checked) return checked;
-  if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   // What the owner reads is KIFF's preview of exactly these bytes (the first Security condition), and what KIFF previewed them
-  // over goes into the signed body. No preview, nothing is signed: read again.
+  // over goes into the signed body. No preview, nothing is signed: read again. Asked before the checks, since they prove a
+  // call KIFF asks for only by KIFF's gate on its grant, which only KIFF's view carries (bench, 20 Dec: a money lookup asked
+  // each time was refused over the built set, whose Cards carry no gate of KIFF's).
   const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards);
   // Fail closed (no preview, nothing signed), and say why: KIFF's status and its own code, never the body or a token (bench,
   // 20 Dec: every built step read again, with nothing saying what KIFF answered).
@@ -2303,8 +2302,29 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
     return undefined;
   });
   if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
+  // The built set meets every check, every shape check included, read over KIFF's own view of exactly those bytes (its gates
+  // among them), as Coach's draft is read over KIFF's view of it: a set they refuse is never signed. A view KIFF built from
+  // anything else (another count of Cards, other actions, another order) is read again, never checked.
+  if (!sameBuiltSet(built.cards, previewed.cards)) return { outcome: "read_again", note: W.cardsUnread, code: "preview_mismatch" };
+  const checked = await cardsReady(ask, draftID, grant, vendor, ctx, sameTaf, combined, previewed.cards);
+  if ("outcome" in checked) return checked;
+  if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
   return { cards: [...built.cards], request: { ...asBuilt, body: signedBody }, preview };
+}
+
+/**
+ * Whether KIFF's preview is of exactly the built set: the same number of Cards, and on each the same actions in the same
+ * order, one to one. The checks then read KIFF's previewed Cards, never a view built from anything else.
+ */
+export function sameBuiltSet(built: readonly unknown[], previewed: readonly unknown[]): boolean {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const actions = (c: unknown) => { const g = (c as { grants?: unknown } | null)?.grants; return Array.isArray(g) ? g.map((x) => fold((x as { action?: unknown } | null)?.action)) : undefined; };
+  if (built.length !== previewed.length) return false;
+  return built.every((b, i) => {
+    const ba = actions(b), pa = actions(previewed[i]);
+    return !!ba && !!pa && ba.length === pa.length && ba.every((a, j) => !!a && a === pa[j]);
+  });
 }
 
 /** An item read that failed: not "no items", which would pass a draft without them or refuse one for a wrong reason. */
