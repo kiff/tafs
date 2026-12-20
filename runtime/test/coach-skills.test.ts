@@ -665,6 +665,8 @@ describe("Coach's core", () => {
     // put the example on every shop's Card).
     expect(body).toContain("currency: the one they gave, never a guess");
     expect(body).toContain("if they named none, ask which kinds of shop and draft nothing until they answer, never one of your own");
+    // Bench 04 (20 Dec): a read that asks opened irreversible, which KIFF's class (read) never asked for.
+    expect(body).toContain("on_exceed \"owner\", opening only money, on a money lookup.");
     // 3.4's read-back, 20 Dec: a pay's Card set to refuse refused KIFF's ask on every purchase. Its Card holds them for the owner.
     expect(body).toContain("its Card on_exceed \"owner\", always, with no total (KIFF adds its own count), never a count of 0: every purchase asking is the purchase rule's mode, and past a figure the purchase rule refuses.");
     expect(body).toContain("After Change something, show the rules again with their change, as a new notice and confirm, before any draft.");
@@ -850,7 +852,7 @@ describe("Coach's core", () => {
     // No count on the reads' Card at all, the same as Approve's hint says: KIFF adds its own (2.4 (b)), never Coach's choice.
     expect(body).toContain("Reads go on a Card of their own, on_exceed per its rule, with no total: KIFF adds its own count there");
     // Cut 1's bench, task 04: a read whose rule asks each time, held as Approve's own refusal names it (ASK_UNHELD).
-    expect(body).toContain("A read whose rule asks each time: its own Card, a count of 0 per calendar_day, on_exceed \"owner\".");
+    expect(body).toContain("A read whose rule asks each time: its own Card, a count of 0 per calendar_day, on_exceed \"owner\", opening only money, on a money lookup.");
     // Eval 43700918974: with the count refused (count_on_amount), Coach put a lifetime total of 100000000 on the refund
     // instead. No ceiling the owner didn't give, of any shape; tafs cloud refuses each one it knows.
     expect(body).not.toContain("Count a money tool's calls only when the owner did.");
