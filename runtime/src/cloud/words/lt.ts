@@ -182,7 +182,6 @@ export const lt: Words = {
   approval_rules_on_exceed: (tool: string) => `Šis Card viršijus „${tool}“ limitą spręstų kitaip, nei taisyklės, dėl kurių sutarėte. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_opens_unneeded: (tool: string) => `Šis Card leistų „${tool}“ daryti daugiau nei skaityti, nors jis tik skaito. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_gate_closed: (tool: string) => `Šis Card atmestų kiekvieną „${tool}“ iškvietimą, nors taisyklės, dėl kurių sutarėte, leidžia jam veikti arba pirma jūsų paklausti. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
-  approval_list_without_one: (tool: string) => `Šis taf galėtų rasti savo elementus su „${tool}“, bet negalėtų perskaityti nė vieno, kad jį patikrintų prieš veikdamas. Niekas nebuvo patvirtinta. Coach prideda tą skaitymą ir prašo dar kartą.`,
   approval_rules_missing: (tool: string) => `Taisyklės, dėl kurių sutarėte, nieko nesako apie tai, ką „${tool}“ daro viršijus savo limitą. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles.`,
   approval_rules_unpinned: (tool: string) => `Taisyklės, dėl kurių sutarėte, sako, kad ryšys laiko taisyklę įrankiui „${tool}“, bet jis jos nelaiko. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles.`,
   approval_rules_figures: (tool: string) => `Šiame Card yra „${tool}“ limitas, kuris nėra tas, kuris yra taisyklėse, dėl kurių sutarėte. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,

@@ -6,7 +6,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -1653,34 +1653,6 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(r).toMatchObject({ outcome: "answered" });
     expect(r.answer).toContain(ASK_REFUSED_PAY("browse_pay"));
     expect(r.answer).not.toContain(ASK_REFUSED("browse_pay"));
-  });
-
-  // Bench 01 and 02, 20 Dec: "look up a customer's charges" got the list of charges and no read of one. planque's grant listing
-  // marks each tool's kind from its structure (tool_kinds: list, one, write); a job that lists with no read of one is refused.
-  it("refuses a taf that lists its items with no read of one, by planque's kind alone, and never where tools carry no kind", async () => {
-    const s = services();
-    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
-    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const setTools = (tools: Array<Record<string, unknown>>, kinds?: Record<string, string>) => {
-      s.grants = [grant({ status: "connected", ...(kinds ? { tool_kinds: kinds } : {}) }, { tools })];
-      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: tools.map((t) => ({ action: t.name })), aggregates: [guard] }] };
-    };
-    const list = { tool: "list_charges", name: "list_charges", title: "List charges", read_only: true };
-    const one = { tool: "read_charge", name: "read_charge", title: "Read a charge", read_only: true };
-    expect(REDRAFT_CODES.has("list_without_one")).toBe(true);
-    setTools([list], { list_charges: "list" });
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.listWithoutOne("List charges") });
-    expect(r.answer).toContain(LIST_WITHOUT_ONE("list_charges"));
-    // With the read of one beside it: not this refusal.
-    setTools([list, one], { list_charges: "list", read_charge: "one" });
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
-    // No kind from planque (an older planque, or a tool it can't tell): never refused by this, whatever the names say. A kind
-    // in the signed request is never read: only planque's listing beside it.
-    setTools([list]);
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
-    setTools([{ ...list, kind: "list" }]);
-    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
   });
 
   // Bench 04 and 02, 20 Dec: a ticket read opened irreversible and a charge list opened money, though KIFF serves both as class

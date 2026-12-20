@@ -188,7 +188,6 @@ export const pl: Words = {
   approval_rules_on_exceed: (tool: string) => `Ta Card po przekroczeniu limitu „${tool}” zdecydowałaby inaczej, niż mówią zasady zaakceptowane przez Ciebie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_opens_unneeded: (tool: string) => `Ta Card pozwoliłaby „${tool}” robić więcej niż czytać, choć to narzędzie tylko czyta. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_gate_closed: (tool: string) => `Ta Card odrzucałaby każde wywołanie „${tool}”, choć zasady zaakceptowane przez Ciebie pozwalają mu działać lub najpierw Cię zapytać. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
-  approval_list_without_one: (tool: string) => `Ten taf mógłby znaleźć swoje elementy za pomocą „${tool}”, ale nie mógłby odczytać pojedynczego, aby go sprawdzić przed działaniem. Nic nie zostało zatwierdzone. Coach dodaje ten odczyt i prosi ponownie.`,
   approval_rules_missing: (tool: string) => `Zasady zaakceptowane przez Ciebie nie mówią, co robi „${tool}” po przekroczeniu limitu. Nic nie zostało zatwierdzone. Coach pokaże ci zasady jeszcze raz.`,
   approval_rules_unpinned: (tool: string) => `Zasady zaakceptowane przez Ciebie mówią, że połączenie pilnuje zasady dla „${tool}”, ale tak nie jest. Nic nie zostało zatwierdzone. Coach pokaże ci zasady jeszcze raz.`,
   approval_rules_figures: (tool: string) => `Ta Card ma dla „${tool}” inny limit niż zasady zaakceptowane przez Ciebie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,

@@ -182,7 +182,6 @@ export const hr: Words = {
   approval_rules_on_exceed: (tool: string) => `Ovaj Card bi o prekoračenju ograničenja za „${tool}“ odlučivao drukčije od pravila s kojima ste se složili. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_opens_unneeded: (tool: string) => `Ovaj Card bi alatu „${tool}“ dopustio više od čitanja, iako on samo čita. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_gate_closed: (tool: string) => `Ovaj Card bi odbijao svaki poziv alata „${tool}“, iako ga pravila s kojima ste se složili puštaju da radi ili vas prvo pita. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
-  approval_list_without_one: (tool: string) => `Ovaj taf mogao bi pronaći svoje stavke pomoću „${tool}“, ali ne bi mogao pročitati pojedinu da je provjeri prije nego što djeluje. Ništa nije odobreno. Coach dodaje to čitanje i ponovno traži.`,
   approval_rules_missing: (tool: string) => `Pravila s kojima ste se složili ne govore ništa o tome što „${tool}“ radi nakon svojeg ograničenja. Ništa nije odobreno. Coach vam ponovno prikazuje pravila.`,
   approval_rules_unpinned: (tool: string) => `Pravila s kojima ste se složili kažu da veza čuva pravilo za „${tool}“, ali ga ne čuva. Ništa nije odobreno. Coach vam ponovno prikazuje pravila.`,
   approval_rules_figures: (tool: string) => `Ovaj Card ima ograničenje za „${tool}“ koje nije ono iz pravila s kojima ste se složili. Ništa nije odobreno. Coach ga ponovno sastavlja.`,

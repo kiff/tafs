@@ -1,0 +1,1 @@
+- **tafs cloud:** the check that refused a taf listing its items with no read of one is taken out for now: it refused a payments taf that had its read. It comes back once fixed.
