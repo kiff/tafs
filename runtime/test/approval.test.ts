@@ -1644,6 +1644,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // With the read of one beside it: not this refusal.
     setTools([list, one], { list_charges: "list", read_charge: "one" });
     expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
+    // A read planque can't tell the kind of (a generic read taking an object of parameters) may be the read of one: never
+    // refused beside it (bench, 20 Dec: refused every time on a payments taf whose read of one charge had no kind).
+    setTools([list, one], { list_charges: "list" });
+    expect(String((await ask()).answer ?? "")).not.toContain("none of the taf's tools reads one item");
     // No kind from planque (an older planque, or a tool it can't tell): never refused by this, whatever the names say. A kind
     // in the signed request is never read: only planque's listing beside it.
     setTools([list]);

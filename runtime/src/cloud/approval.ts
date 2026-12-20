@@ -726,8 +726,9 @@ export const LIST_WITHOUT_ONE = (tool: string) => `planque marks "${tool}" a lis
 /**
  * The first granted tool planque marks a list or search (`tool_kinds` "list") on a taf none of whose granted tools reads one
  * item ("one"), across the taf's grants: a job that finds its items has both reads. Only planque's kinds, from each tool's
- * structure and never its name (kiff/planque#959), read from the grant listing beside the signed request; a tool with no
- * kind is never counted either way, so a grant planque lists without them is never refused. Bench 01 and 02, 20 Dec:
+ * structure and never its name (kiff/planque#959), read from the grant listing beside the signed request. A read with no
+ * kind may be the read of one, so any granted read planque can't tell stops the refusal, and a grant planque lists
+ * without kinds is never refused. Bench 01 and 02, 20 Dec:
  * "look up a customer's charges" got the list alone.
  */
 export function listWithoutOneOff(grants: readonly ApprovalGrant[]): { tool: string; title: string } | undefined {
@@ -736,10 +737,14 @@ export function listWithoutOneOff(grants: readonly ApprovalGrant[]): { tool: str
     const kinds = g.tool_kinds && typeof g.tool_kinds === "object" ? g.tool_kinds : {};
     return (g.request.tools ?? []).map((t) => {
       const name = (t.name || t.tool || "").trim();
-      return { name, title: (t.title || name).trim(), kind: fold(kinds[name]) };
+      return { name, title: (t.title || name).trim(), kind: fold(kinds[name]), readOnly: t.read_only === true };
     });
   });
   if (tools.some((t) => t.kind === "one")) return undefined;
+  // A read planque can't tell the kind of (a generic read taking an object of parameters, a tool with no schema) may be the read
+  // of one item, so it can't be said missing: refused only where every read is known and none reads one (bench, 20 Dec: a
+  // payments taf whose read of one charge planque couldn't tell was refused every time, and couldn't redraft past it).
+  if (tools.some((t) => t.readOnly && t.kind !== "list" && t.kind !== "one")) return undefined;
   const list = tools.find((t) => t.kind === "list");
   return list ? { tool: list.name, title: list.title } : undefined;
 }
