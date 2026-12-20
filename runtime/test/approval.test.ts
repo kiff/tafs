@@ -6019,6 +6019,36 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(await said.tap()).toMatchObject({ outcome: "sign" });
     });
 
+    // Cut 1's bench (19 Dec, tasks 01, 03, 22, 23, 24) and x-b168c7b7bad8: a read under KIFF's own count refuses past it. KIFF's
+    // draft gives a reads Card its served gate ("none") and its own count, and a Card that left on_exceed out is "owner", so
+    // Approve's skip for KIFF's guard let it through. A read whose rule refuses is now held to on_exceed "refuse", a Card the
+    // taf already holds at "owner" included, and signs once it says so.
+    it("holds a reads Card under KIFF's count to on_exceed refuse where its rule refuses, and signs it once it says so", async () => {
+      // As KIFF's draft gives it: each read's served gate, KIFF's own count, and on_exceed left out (KIFF's "owner") or set.
+      const readsCard = (onExceed?: string) => ({ id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
+        grants: [{ action: "list_orders_k3", gate: "none" }, { action: "get_order_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] });
+      const REFUSING = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "refuse" }];
+      for (const [name, onExceed, held] of [
+        ["left out, a new Card", undefined, []],
+        ["owner, a Card the taf already holds", "owner", [{ id: "c2", subject: "refunds-x", active: true, on_exceed: "owner", grants: [{ action: "list_orders_k3" }] }]],
+      ] as const) {
+        const off = await setUp("refuse", TOOLS);
+        setCards(off.s);
+        (off.s.drafts.drf_1!.cards as unknown[])[1] = readsCard(onExceed);
+        off.s.mandates = [...held];
+        off.rules("rules-1", REFUSING, true, SAID);
+        const r = await off.tap();
+        expect(r, name).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("List orders") });
+        expect(String(r.answer), name).toContain('Draft it again with on_exceed "refuse"');
+        expect(off.s.checks, name).toEqual([]);
+      }
+      const ok = await setUp("refuse", TOOLS);
+      setCards(ok.s);
+      (ok.s.drafts.drf_1!.cards as unknown[])[1] = readsCard("refuse");
+      ok.rules("rules-1", REFUSING, true, SAID);
+      expect(await ok.tap()).toMatchObject({ outcome: "sign" });
+    });
+
     it("a read's figure that isn't KIFF's count stays the owner's", async () => {
       const off = await setUp("refuse", TOOLS);
       setCards(off.s);

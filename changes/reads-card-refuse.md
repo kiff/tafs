@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf's reads Card now refuses past KIFF's own daily count where the agreed rules say so, instead of asking you. See [docs/coach.md](docs/coach.md).
