@@ -9,7 +9,7 @@ import { receiptSheet } from "./receipt.js";
 import { h } from "./dom.js";
 import { tafColorClass } from "./tafcolor.js";
 import { workRows, shownLine, needsAttention, entryTone, promiseWords, PROMISE_CHOICES, runsLine } from "../activity.js";
-import { TABS, tafHead, frontCard, stacked, shade, figure, eachFact, ruleSummary, outsideWords, pending, unitWords } from "../taf.js";
+import { BUILT_IN_PLACES, liveBuiltIns, TABS, tafHead, frontCard, stacked, shade, figure, eachFact, ruleSummary, outsideWords, pending, unitWords } from "../taf.js";
 
 
 /**
@@ -325,6 +325,7 @@ function callRow({ w, e, manages, on }) {
  */
 export function setupTab({ w, setup, time, on }) {
   if (setup?.page === "starts") return startsWhen({ w, setup, on });
+  if (setup?.page === "results") return resultsGoTo({ w, setup, on });
   const loading = h("p", { class: "soft" }, w("common.loading"));
   const failed = (why) => h("div", { class: "panel failed" }, h("p", { class: "soft" }, why),
     h("button", { class: "panel-link", id: "setup-again", onclick: () => on.setupAgain?.() }, w("common.try_again")));
@@ -340,7 +341,9 @@ export function setupTab({ w, setup, time, on }) {
   // Starts when, as the iPad's PanelLink: its clock, its title in amber, the caret that says it opens.
   const starts = h("button", { class: "setup-link", id: "setup-starts", onclick: () => on.startsWhen?.() },
     icon("clock"), h("span", {}, w("setup.starts_when")), icon("chevron"));
-  return h("div", { class: "setup-tab" }, job, starts, memory);
+  const results = h("button", { class: "setup-link", id: "setup-results", onclick: () => on.resultsGoTo?.() },
+    icon("plane"), h("span", {}, w("setup.results_go_to")), icon("chevron"));
+  return h("div", { class: "setup-tab" }, job, starts, results, memory);
 }
 
 /**
@@ -363,16 +366,21 @@ function notesPanel({ w, setup, time }) {
  * / "When you tell it, in its chat.", its next run with its time zone, and what it does when still working, shown as the
  * iPad's segmented choice, not changeable here), then its app events. Changing what starts it is the approving device's.
  */
-function startsWhen({ w, setup, on }) {
+/** A sub-page of Setup: Back to Setup, its title, and until its knob is read, a line (or why it couldn't be, with Try again). */
+function subPage({ w, setup, on, title, cls }) {
   const back = h("button", { class: "setup-back", id: "setup-back", onclick: () => on.setupBack?.() }, icon("back"), h("span", {}, w("taf.section.setup")));
-  const head = h("h2", { class: "setup-title" }, w("setup.starts_when"));
+  const head = h("h2", { class: "setup-title" }, w(title));
+  const waiting = setup.knob ? null : h("div", { class: `setup-tab ${cls}` }, back, head, setup.knobFailure
+    ? h("div", { class: "panel failed" }, h("p", { class: "soft" }, setup.knobFailure),
+      h("button", { class: "panel-link", id: "starts-again", onclick: () => on.startsAgain?.() }, w("common.try_again")))
+    : h("p", { class: "dim" }, w("setup.reading_starts")));
+  return { back, head, waiting };
+}
+
+function startsWhen({ w, setup, on }) {
+  const { back, head, waiting } = subPage({ w, setup, on, title: "setup.starts_when", cls: "starts-when" });
+  if (waiting) return waiting;
   const k = setup.knob, row = setup.row;
-  if (!k) {
-    return h("div", { class: "setup-tab starts-when" }, back, head, setup.knobFailure
-      ? h("div", { class: "panel failed" }, h("p", { class: "soft" }, setup.knobFailure),
-        h("button", { class: "panel-link", id: "starts-again", onclick: () => on.startsAgain?.() }, w("common.try_again")))
-      : h("p", { class: "dim" }, w("setup.reading_starts")));
-  }
   const schedule = h("div", { class: "panel", id: "starts-schedule" }, h("p", { class: "eyebrow" }, w("setup.schedule")),
     k.schedules.length ? k.schedules.map((s) => h("p", { class: "start-words" }, s.words))
       : h("p", { class: "soft start-none" }, w(row?.worksFromChat ? "setup.no_start" : "setup.no_schedule")),
@@ -384,4 +392,32 @@ function startsWhen({ w, setup, on }) {
   const events = k.events.length ? h("div", { class: "panel", id: "starts-events" }, h("p", { class: "eyebrow" }, w("setup.app_events")),
     k.events.map((e) => h("p", { class: "start-words" }, e.words))) : null;
   return h("div", { class: "setup-tab starts-when" }, back, head, schedule, events);
+}
+
+/** A place as the iPad's `placeRow`: its title at 15 semibold, its line at 13, its switch (shown, not changeable here). */
+function placeRow(title, line, isOn, place) {
+  return h("div", { class: "place-row", "data-place": place },
+    h("div", {}, h("p", { class: "place-title" }, title), line ? h("p", { class: "soft place-line" }, line) : null),
+    h("span", { class: "switch", role: "switch", "aria-checked": isOn ? "true" : "false", "aria-disabled": "true", "aria-label": title }));
+}
+
+/**
+ * Results go to, as the iPad's `ResultsGoToView`, read only: tafs' own three places (Reply to the sender, Alert our phones,
+ * Email me) as the live taf has them, then the places in connected apps from its knob. Changing them is the approving
+ * device's, so the switches show where results go and don't move.
+ */
+function resultsGoTo({ w, setup, on }) {
+  const { back, head, waiting } = subPage({ w, setup, on, title: "setup.results_go_to", cls: "results-go-to" });
+  if (waiting) return waiting;
+  const live = new Set(liveBuiltIns(setup.row, setup.knob));
+  const words = { door_reply: ["setup.place.reply_title", "setup.place.reply_words"], app: ["setup.place.app_title", "setup.place.app_words"] };
+  const builtIns = BUILT_IN_PLACES.map((p) => p === "owner_email"
+    ? placeRow(w("setup.place.email_title"), setup.email ? w("setup.place.email_words", { email: setup.email }) : w("setup.place.email_words_yours"), live.has(p), p)
+    : placeRow(w(words[p][0]), w(words[p][1]), live.has(p), p));
+  const actions = setup.knob.results.filter((r) => !BUILT_IN_PLACES.includes(r.place));
+  return h("div", { class: "setup-tab results-go-to" }, back, head,
+    h("p", { class: "dim at-least-one" }, w("setup.at_least_one")),
+    h("div", { class: "panel", id: "results-tafs" }, h("p", { class: "eyebrow" }, w("setup.from_tafs")), builtIns),
+    h("div", { class: "panel", id: "results-apps" }, h("p", { class: "eyebrow" }, w("setup.in_apps")),
+      actions.map((r) => placeRow(r.label, r.words, r.on, r.place))));
 }

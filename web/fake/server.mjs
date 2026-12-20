@@ -747,6 +747,9 @@ export function handler(state) {
       return json(res, 200, own ?? { wakes: [
         { id: "trg_schedule_1", kind: "schedule", label: "Weekdays 09:00", words: "Every weekday at 09:00", on: true },
         { id: "trg_event_1", kind: "app_event", label: "New ticket", words: "When a ticket comes in on Zendesk", on: true },
+      ], results: [
+        { id: "res_door_reply", place: "door_reply", label: "Reply to the sender", words: "", on: true },
+        { id: "res_notion", place: "notion", label: "A row in Notion", words: "Each answered ticket, in the Support log", on: true },
       ], setting: { wakes: [], busy: "skip", results: [] } });
     }
     // Its notes (`GET /v1/tafs/{id}/memory`, `?all=true` from See all): a test's own (`notes[id]`), else two; null answers 503.

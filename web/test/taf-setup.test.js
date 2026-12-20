@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { jobOf, readTafSetup, readNotes, noteTitle, readKnob, tafRowOf } from "../src/taf.js";
+import { jobOf, readTafSetup, readNotes, noteTitle, readKnob, tafRowOf, liveBuiltIns } from "../src/taf.js";
 
 const contract = (f) => JSON.parse(readFileSync(new URL(`../../contracts/${f}`, import.meta.url), "utf8")).answer;
 
@@ -46,15 +46,25 @@ test("what starts a taf: its schedules and app events in tafs cloud's words (els
     { id: "d1", kind: "door", label: "Its door" },
   ], setting: { busy: "latest" } });
   assert.deepEqual(k, { schedules: [{ id: "s1", words: "Every weekday at 09:00" }, { id: "s2", words: "Fridays 17:00" }],
-    events: [{ id: "e1", words: "When a ticket comes in" }], busy: "latest" });
-  assert.deepEqual(readKnob({ wakes: [] }), { schedules: [], events: [] });
+    events: [{ id: "e1", words: "When a ticket comes in" }], results: [], busy: "latest" });
+  assert.deepEqual(readKnob({ wakes: [] }), { schedules: [], events: [], results: [] });
   assert.equal(readKnob({}), undefined);
 });
 
 test("a taf's line for Starts when: its next run in tafs cloud's words, its zone, chat-only, paused", () => {
   const list = JSON.parse(readFileSync(new URL("../../contracts/tafs.json", import.meta.url), "utf8")).answer;
   const t = list.tafs[0];
-  assert.deepEqual(tafRowOf(list, t.id), { nextRunWords: t.next_run_words, timeZone: t.time_zone, worksFromChat: false, paused: false });
+  assert.deepEqual(tafRowOf(list, t.id), { nextRunWords: t.next_run_words, timeZone: t.time_zone, liveResults: t.results, worksFromChat: false, paused: false });
   assert.deepEqual(tafRowOf({ tafs: [{ id: "c", works_from_chat: true, status: "paused" }] }, "c"), { worksFromChat: true, paused: true });
   assert.equal(tafRowOf(list, "taf-nobody"), undefined);
+});
+
+test("tafs' own places on: the live taf's results first, else the knob's own places that are on, in the iPad's order", () => {
+  const knob = readKnob({ wakes: [], results: [
+    { id: "r1", place: "owner_email", label: "Email me", on: true }, { id: "r2", place: "app", label: "Alert", on: false },
+    { id: "r3", place: "notion", label: "A row in Notion", words: "Each one", on: true }] });
+  assert.deepEqual(knob.results.map((r) => [r.place, r.on]), [["owner_email", true], ["app", false], ["notion", true]]);
+  assert.deepEqual(liveBuiltIns({ liveResults: ["owner_email", "door_reply"] }, knob), ["door_reply", "owner_email"]);
+  assert.deepEqual(liveBuiltIns(undefined, knob), ["owner_email"]);
+  assert.deepEqual(liveBuiltIns({ liveResults: [] }, knob), []);
 });

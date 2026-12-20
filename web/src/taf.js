@@ -250,6 +250,7 @@ export function tafRowOf(data, id) {
   if (!t) return undefined;
   return { ...(typeof t.next_run_words === "string" && t.next_run_words ? { nextRunWords: t.next_run_words } : {}),
     ...(typeof t.time_zone === "string" && t.time_zone ? { timeZone: t.time_zone } : {}),
+    ...(Array.isArray(t.results) ? { liveResults: t.results.flatMap((r) => (typeof r === "string" ? [r] : typeof r?.place === "string" ? [r.place] : [])) } : {}),
     worksFromChat: t.works_from_chat === true, paused: t.paused === true || t.status === "paused" };
 }
 
@@ -265,5 +266,20 @@ export function readKnob(data) {
     return typeof x.id === "string" && words ? [{ id: x.id, words }] : [];
   });
   const busy = data.setting?.busy;
-  return { schedules: items("schedule"), events: items("app_event"), ...(busy === "skip" || busy === "latest" ? { busy } : {}) };
+  // Where results go (`results`): each place with its label, its words and whether it's on.
+  const results = (Array.isArray(data.results) ? data.results : []).flatMap((x) => (typeof x?.id === "string" && typeof x.label === "string"
+    ? [{ id: x.id, place: typeof x.place === "string" ? x.place : "", label: x.label, words: typeof x.words === "string" ? x.words : "", on: x.on === true }] : []));
+  return { schedules: items("schedule"), events: items("app_event"), results, ...(busy === "skip" || busy === "latest" ? { busy } : {}) };
+}
+
+/** tafs' own places, in the iPad's order (`ResultsGoToView.builtInOrder`). */
+export const BUILT_IN_PLACES = Object.freeze(["door_reply", "app", "owner_email"]);
+
+/**
+ * tafs' own places on, as the live taf has them (the iPad's `liveBuiltIns`): its `results` from `GET /v1/tafs`; without them,
+ * the knob's own places that are on. In the built-in order.
+ */
+export function liveBuiltIns(row, knob) {
+  const on = new Set(row?.liveResults ?? (knob?.results ?? []).filter((r) => r.on).map((r) => r.place));
+  return BUILT_IN_PLACES.filter((p) => on.has(p));
 }

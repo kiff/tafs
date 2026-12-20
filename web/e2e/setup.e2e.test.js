@@ -134,3 +134,24 @@ test("a taf with no schedule that works from its chat says so", async () => {
     fake.state.knobs = undefined;
   }
 });
+
+test("Results go to shows tafs' own places as the live taf has them and the apps' from its knob, read only", async () => {
+  fake.state.tafsList = { tafs: [{ id: "taf-aaaa0000000000000000", name: "Rae", job: "Refunds.", results: ["door_reply", "owner_email"] }], removing: [] };
+  const { ctx, p, problems } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-job");
+    await p.click("#setup-results");
+    await p.waitForSelector("#results-tafs");
+    const on = await p.$$eval("#results-tafs .place-row", (rows) => rows.map((r) => [r.dataset.place, r.querySelector(".switch").getAttribute("aria-checked")]));
+    assert.deepEqual(on, [["door_reply", "true"], ["app", "false"], ["owner_email", "true"]]);
+    assert.match(await p.textContent('#results-tafs [data-place="owner_email"]'), /Email me\s*Its answer to .+@.+; not when you wrote the message/);
+    assert.match(await p.textContent("#results-apps"), /In your connected apps\s*A row in Notion\s*Each answered ticket, in the Support log/);
+    assert.equal(await p.locator('.switch[aria-disabled="true"]').count(), 4);
+    await p.click("#setup-back");
+    await p.waitForSelector("#setup-results");
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+    fake.state.tafsList = undefined;
+  }
+});
