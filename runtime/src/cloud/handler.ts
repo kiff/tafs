@@ -4451,7 +4451,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   }));
   for (const r of read) {
     if (!r) continue;
-    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account) }));
+    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account), account }));
     const carried = continued.get(r.session.id);
     if (carried) {
       messages.push({ id: `continued.${r.session.id}`, at: carried, from: "taf", kind: "continued", text: wordsIn(lang).chat_continued, session: r.session.id, note: true });
@@ -6885,7 +6885,7 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
     // What the owner agreed, as they were served it (agreed-text.ts), in the account's language: the text Approve checks.
     rulesAgreement: async () => {
       const account = await accountLang(me.tenantID, deps, ctx.lang ?? "en");
-      return rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account) });
+      return rulesAgreement((await conversation()).events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account), account });
     },
     sessionStarted: async () => (await conversation()).session.started,
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
@@ -6903,7 +6903,7 @@ const CHECK_EVENTS_MAX = 2000;
 function withShownRules(ctx: import("./approval.js").DecideContext, events: ReadonlyArray<{ kind?: string; run?: string; body?: unknown }>, account?: Lang): import("./approval.js").DecideContext {
   return {
     ...ctx,
-    rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant), agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en") }),
+    rulesAgreement: async () => rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant), agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en"), account: account ?? ctx.lang ?? "en" }),
   };
 }
 
@@ -11696,7 +11696,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
       throw err;
     }
     // Once the answer ends, what the person wrote that waited for it goes (docs/chat.md).
-    const body = settleAfter(timing.watch(relay(run, first, at, titles, Date.now, whyKeeper(me, deps, taf), "", langOf(event), pageTurn, me.timeZone ?? "UTC", agreeReader(me, deps, taf))), () => settleChats(event, me, taf, deps));
+    const body = settleAfter(timing.watch(relay(run, first, at, titles, Date.now, whyKeeper(me, deps, taf), "", langOf(event), pageTurn, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event)))), () => settleChats(event, me, taf, deps));
     return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body };
   } catch (err) {
     const status = err instanceof HTTPError || err instanceof KIFFError || err instanceof PushError ? err.status : 500;

@@ -5035,6 +5035,19 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
+  // Security, 20 Dec: with no `lang` on the notice, its gate lines are recorded in the account's language (gateLang), so Approve
+  // checks them in that language, never the approving app's: an account kept in French, approved from an app reading English.
+  it("checks a notice with no language of its own in the account's language, not the approving app's", async () => {
+    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    const lookup = { id: "c3", subject: "refunds-x", on_exceed: "owner", aggregates: [], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }] };
+    const t = await setUp("refuse", theTools);
+    await t.w.coach.put("t_acme#lang", "fr", new Date(Date.now() + 86_400_000 * 365));
+    t.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }], true, undefined, undefined, undefined, false);
+    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
+    const r = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" }, { "accept-language": "en" })).body;
+    expect(r).toMatchObject({ outcome: "sign" });
+  });
+
   // Every way KIFF asks for a read the rules say goes ahead: its served class, a numbered or job-named tool (mapped by ruleOf,
   // as the other checks map it), and KIFF's own gate on the draft. Option 3: the rule's data says what the owner reads, so a
   // rule that doesn't ask each call for a read KIFF always asks about is refused by its data (rules_kiff_asks), never said

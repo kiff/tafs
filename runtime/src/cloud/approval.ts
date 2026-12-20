@@ -1740,13 +1740,17 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
  * Card's `tool_class`) and a browser's fill and click. Each tool by planque's name, as the rules name it (its KIFF name less
  * its grant's suffix). None for a notice the agreement doesn't carry.
  */
-async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?: string }, grants: readonly ApprovalGrant[], cards: readonly unknown[], ctx: DecideContext): Promise<{ kiff: string[]; unsaid: string[] } | undefined> {
+async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?: string; account?: string }, grants: readonly ApprovalGrant[], cards: readonly unknown[], ctx: DecideContext): Promise<{ kiff: string[]; unsaid: string[] } | undefined> {
   // No notice as stored to read: nothing can be told, so nothing is signed (read again).
   const notice = agreement.body;
   if (!notice) return undefined;
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  // The language the record's gate lines were written in (agreed-text.ts gateLang): the notice's own, else the account's, as
+  // recorded; the request's only where neither is known.
   const given = fold(notice.lang);
-  const lang: Lang = (LANGUAGES as readonly string[]).includes(given) ? (given as Lang) : (ctx.lang ?? "en");
+  const kept = fold(agreement.account);
+  const known = (l: string) => (LANGUAGES as readonly string[]).includes(l);
+  const lang: Lang = known(given) ? (given as Lang) : known(kept) ? (kept as Lang) : (ctx.lang ?? "en");
   // The rules as the other checks read them: a read whose only figure is KIFF's own count goes ahead (readsCountDropped).
   const rules = readsCountDropped(rulesOf(notice) ?? [], grants);
   // KIFF's served classes, read once. A read that fails is never taken as "no class": a read KIFF classes money would then be
