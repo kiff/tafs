@@ -709,6 +709,31 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
     person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
     notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
+  - **One approval** (`TAFS_PHONE_ONE_APPROVAL`, accounts as `TAFS_PHONE_TENANTS` takes them; every other account keeps
+    the steps above). `phone_connect` is one step, `approve`, signed once (`contracts/flows/phone-approve.json`):
+    - `words` (`title`, `intro`, `claim_button`), `line` (`number`, `last4`, `country`, `type`, `credits`, `until`), the
+      callers' `notice` in full (`text`, `v`, `lang`), `lines` (the Cards' lines), `connect` (the batch for whichever relay
+      connections the account lacks at this server, absent with both), and `draft`, the line's two Cards:
+      - the claim Card (`phone-claim-<taf>`, never the step-by-step flow's `phone-line-<taf>`, so a Card signed there
+        isn't read as this approval): `phone_number_claim` alone, opening `money`, on the one `number`, capped at
+        the month's credits, with a count of 1 over the Card's life (`lifetime`), the owner's, and `valid_until` at the
+        offer's lapse. So one claim runs within it; a second claim, or one after the lapse, asks.
+      - the release Card (`phone-release-<taf>`): `phone_number_release` on that number, a count of 0, so every
+        release asks. The claim Card never opens it.
+    - `cards`: KIFF's words for the Cards over this batch (`POST /v1/connections/batch/preview`), whose
+      `contract_digest` and `openings_digest` go into the signed `draft`.
+    - `sign`: `method`, `path` (`POST /v1/connections/batch`), `request`, KIFF's batch body as RFC 8785 JCS:
+      `{connections, draft, notice: {v, digest}}`, the notice's `digest` the sha256 of the JCS of `{lang, text, v}`; and
+      `digest`, the request's sha256. The app checks `request` against what it shows, and sends it to KIFF's gateway
+      once, under its device approval. KIFF verifies it, words the draft again, and applies the batch and the Cards
+      together, or neither. The notice's words and version are inside what is signed.
+    - **The claim** (`POST /v1/tafs/{taf}/phone/claim`), sent by the app once KIFF has answered: tafs cloud reads from
+      KIFF that the two connections are there and the one approval's claim Card is in force for this number, never the
+      app's word or the step-by-step flow's Card;
+      records the notice as confirmed with its version; and starts the claim's run, as above. Without that, a 409
+      (`phone_not_approved`). Sent again, it answers the claim already started and starts none. The notice route is
+      a 409 (`phone_one_approval`): the signature confirms it.
+    - Once the claim has started, `phone_connect` is `{step: "claimed", line}` until the doors read shows the number.
   - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
     (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
     `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
