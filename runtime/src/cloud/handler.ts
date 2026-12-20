@@ -5217,7 +5217,7 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${errorKind(err)}`));
   // The hand-off's line goes where every app draws tafs cloud's words on an approval card (signs.words), after what's
-  // there, plain and capped: the owner reads it before signing (the PM, 20 Dec: one rule in every app).
+  // there, plain and capped: the owner reads it before signing (20 Dec: one rule in every app).
   // It comes first, whole, and only the words after it are cut to the cap. What a read drew is kept for Approve, which takes
   // a hand-off only once a read drew its whole line (handsOffRefused); a read with no signs drew none, and clears it.
   for (const c of components) {
