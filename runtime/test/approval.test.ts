@@ -6,9 +6,9 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { checkNoApp, sameBuiltSet, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
-import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
+import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
@@ -66,6 +66,9 @@ interface Services {
   /** Bodies KIFF's preview was asked for, and a status it answers with instead (built_cards). */
   previewed?: unknown[];
   previewDown?: number;
+  /** The gate KIFF's preview serves on each grant, by action (card_gate.go), and a preview that leaves out the first Card. */
+  previewGates?: Record<string, string>;
+  previewDrop?: boolean;
   grants: unknown[];
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
   /** What KIFF answers the device-signature check: signed, or a status. */
@@ -149,8 +152,8 @@ function net(s: Services) {
     }
     // KIFF's gateway always answers its list: none set is an empty one (a test of a failed read breaks it with `connectionsDown`).
     if (url.endsWith("/v1/connections")) return s.connectionsDown ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ connections: s.connections ?? [] }), { status: 200 });
-    // KIFF's preview of a draft body: its Cards back with KIFF's words (the rows' lines, in the request's language, and
-    // the category lines), and what it previewed them over.
+    // KIFF's preview of a draft body: its Cards back with KIFF's words (each Card's lines, in the request's language), the
+    // category lines beside them as KIFF serves them (agent_drafts.go previewView, top level), and what it previewed them over.
     if (url.endsWith("/v1/me/agent-drafts/preview")) {
       const body = JSON.parse(String(init?.body ?? "{}")) as { cards?: Array<{ id?: string }> };
       (s.previews ??= []).push(body);
@@ -160,7 +163,8 @@ function net(s: Services) {
       const h = init?.headers;
       const lang = (h instanceof Headers ? h.get("accept-language") : (h as Record<string, string> | undefined)?.["accept-language"]) ?? "";
       const said = lang.startsWith("fr") ? "KIFF (fr)" : "KIFF";
-      return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).map((c) => ({ ...(c as object), lines: [`${said}: ${c.id}`], category_lines: ["KIFF's line"] })), openings_digest: "od_1" }), { status: 200 });
+      return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).slice(s.previewDrop ? 1 : 0).map((c) => ({ ...(c as object), lines: [`${said}: ${c.id}`],
+        ...(Array.isArray((c as { grants?: unknown }).grants) && s.previewGates ? { grants: ((c as { grants: Array<{ action: string }> }).grants).map((g) => (s.previewGates![g.action] ? { ...g, gate: s.previewGates![g.action] } : g)) } : {}) })), category_lines: ["KIFF's line"], openings_digest: "od_1" }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft && init?.method === "DELETE") {
@@ -991,6 +995,49 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(kept.aggregates).toEqual([{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }]);
   });
 
+  // Bench 06 on the builder path (20 Dec): its money lookup, agreed as asking each time, was refused over the built set, whose
+  // Cards carry no gate of KIFF's. The checks now read KIFF's preview of exactly the built bytes, so the lookup passes only
+  // where KIFF's own gate says it asks; with no gate served it's refused, and a preview of another set is read again.
+  it("built_cards: the checks read KIFF's preview of the built set, its gate the only proof a read asks", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "stripe_api_read", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "read_charge_k3", class: "money" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const lookups = { id: "lookups", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }], aggregates: [] };
+    const cards = ruled(s.grants, [each, daily, lookups]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const check = async () => {
+      const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
+      return (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: w.agents.events.get(w.stored.session) ?? [], can: ["built_cards"] })).body;
+    };
+    // KIFF's preview serves the lookup's gate "asks": checked over that view, it's signed.
+    s.previewGates = { read_charge_k3: "asks" };
+    expect(await check()).toMatchObject({ outcome: "ok", step: "built_cards" });
+    // A preview of another set (a Card left out): never checked, read again.
+    s.previewGates = { read_charge_k3: "asks" };
+    s.previewDrop = true;
+    expect(await check()).toMatchObject({ outcome: "read_again" });
+    s.previewDrop = undefined;
+  });
+
+  // The same lookup, agreed as asking each time, read over KIFF's previewed Cards: proved only by KIFF's served gate (askUnheld),
+  // refused with none, and the preview's set must be the built one (sameBuiltSet), else it's never checked.
+  it("built_cards: a read agreed as asking is proved by KIFF's previewed gate alone, over a preview of exactly the built set", () => {
+    const grantOfTools = { id: "g_1", request: { tools: [{ tool: "read_charge", name: "read_charge_k3", read_only: true }] } } as unknown as ApprovalGrant;
+    const rules: AgreedRule[] = [{ tool: "read_charge", over: "ask" }];
+    const built = [{ id: "lookups", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "read_charge_k3", opens: [{ class: "money" }] }], aggregates: [] }];
+    const previewed = (gate?: string) => built.map((c) => ({ ...c, lines: ["KIFF"], grants: c.grants.map((g) => ({ ...g, ...(gate ? { gate } : {}) })) }));
+    expect(askUnheld([grantOfTools], previewed("asks"), rules)).toBeUndefined();
+    expect(askUnheld([grantOfTools], previewed(), rules)).toMatchObject({ action: "read_charge_k3", gate: "" });
+    expect(askUnheld([grantOfTools], built, rules)).toBeDefined();
+    expect(sameBuiltSet(built, previewed("asks"))).toBe(true);
+    expect(sameBuiltSet(built, [])).toBe(false);
+    expect(sameBuiltSet(built, [{ ...built[0], grants: [{ action: "list_charges_k3" }] }])).toBe(false);
+  });
+
   it("built_cards: approved once KIFF says the draft made from the signed set is issued for this agent", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
@@ -1073,7 +1120,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     // The draft's own checks meet it first (money_rules); the built set's backstop (built_ask) says the same to the owner.
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesMissing("Refund a charge") });
-    expect(s.previewed ?? []).toEqual([]);
+    // KIFF's preview, read-only, comes before the checks (they read its gates); what they refuse is never signed.
   });
 
   it("built_cards: a built set the checks refuse is never signed", async () => {
@@ -1093,7 +1140,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     expect(r).toMatchObject({ outcome: "answered" });
     expect(String(r.answer)).toContain("send_sms_k9");
-    expect(s.previewed ?? []).toEqual([]);
+    // KIFF's preview, read-only, comes before the checks (they read its gates); what they refuse is never signed.
     // The same builder's set without that Card is signed: what refused it was the Card, not the seam.
     const w2 = await world(s, { draft: "drf_1" }, { rulesFrom: cards, buildCards: (brief) => cardsFor(brief) });
     expect((await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
@@ -1204,7 +1251,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
         const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can })).body;
         expect(r).toMatchObject({ outcome: "answered" });
         expect(String(r.answer)).toContain("in its whole life");
-        expect(s.previewed ?? []).toEqual([]);
+        // KIFF's preview, read-only, comes before the checks (they read its gates); what they refuse is never signed.
       });
     }
     it("approves the report only with the connection in and KIFF's new draft holding every term signed", async () => {
