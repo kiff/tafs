@@ -1,0 +1,1 @@
+- **tafs cloud:** a rules notice now says "asks you before each use" for a tool KIFF always asks you about, wherever you read it, so what you agree to is what KIFF does. See [docs/coach.md](docs/coach.md).
