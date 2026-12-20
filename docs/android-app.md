@@ -2341,7 +2341,9 @@ must be KIFF's `POST /v1/me/agent-drafts` (`AppModel.expectedApprovalMessage`); 
 last check (`AppModel.builtCards`). It reads the card's own draft from KIFF for its agent and writes the built draft as its own
 canonical bytes (RFC 8785). It asks KIFF itself for its words for exactly those bytes (`KiffClient.previewDraft`), never using
 tafs cloud's `preview`, and holds them to that preview (`SignCheck.draft`): only a draft's keys, that agent at the top and on
-every Card, KIFF's digests, and every Card worded. Anything else says "not this card" and signs nothing. KIFF's words then go on
+every Card, KIFF's digests, and every Card worded. A built set that takes the place of the card's draft (`replaces`) must
+name exactly that draft at the version the card showed the owner (`shown_draft`), as `{draft, version}`, both strings, and
+nothing else; KIFF decides whether the replacement counts. Anything else says "not this card" and signs nothing. KIFF's words then go on
 their own screen, after the card's Approve: KIFF's `card_title` (with none, nothing is shown or signed) and each Card's lines
 (`AppModel.askBuiltCards`, drawn in `RootView`). Cancel, or dismissing it, signs nothing and reports nothing. Its **Approve**
 has the approval key sign `kiff.request.v1` over the route and those bytes behind the fingerprint, as Coach's own start is
