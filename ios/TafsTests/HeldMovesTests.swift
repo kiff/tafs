@@ -67,6 +67,29 @@ final class HeldMovesTests: XCTestCase {
         XCTAssertTrue(kiff.lowerBound < unread.lowerBound && unread.lowerBound < old.lowerBound)
     }
 
+    /// Book page 3: the action leads. With no money, the summary is drawn at an action's size; nothing is shortened;
+    /// KIFF's ask sits in its own band right above the answers (and isn't read twice); the choices stack at large text.
+    func testTheHeldCardLetsTheActionLead() throws {
+        let src = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/Views/NeedsYouView.swift"), encoding: .utf8)
+        // leadsWithMoney follows the amount's own branches, in the same order.
+        let lead = try XCTUnwrap(src.range(of: "private var leadsWithMoney: Bool {"))
+        let leadBody = String(src[lead.upperBound...].prefix(260))
+        XCTAssertTrue(leadBody.contains("if let moves = call.moves, moves.read, moves.text != nil { return true }"))
+        XCTAssertTrue(leadBody.contains("if call.moves?.read == false { return true }"))
+        XCTAssertTrue(leadBody.contains("return call.proposed.amount != nil"))
+        XCTAssertTrue(src.contains(".scaledFont(leadsWithMoney ? 16 : 22, weight: leadsWithMoney ? .semibold : .bold, relativeTo: leadsWithMoney ? .body : .title2)"))
+        // The ask is no longer up with the amount: its band comes after the details and before the answers.
+        let details = try XCTUnwrap(src.range(of: "if call.purchase == nil, let details = call.details, !details.isEmpty {"))
+        let band = try XCTUnwrap(src.range(of: "if call.purchase == nil, call.purchaseUnreadable != true {\n                Text(Words.shown(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason), direction))"))
+        let answers = try XCTUnwrap(src.range(of: "// Expired, or KIFF says this person may not answer it"))
+        XCTAssertTrue(details.lowerBound < band.lowerBound && band.lowerBound < answers.lowerBound)
+        XCTAssertEqual(src.components(separatedBy: "Text(Words.shown(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason), direction))").count, 2, "the ask is drawn once")
+        XCTAssertTrue(String(src[band.upperBound...].prefix(600)).contains(".accessibilityHidden(true)"), "the card's sentence already says it")
+        // The choices stack at the accessibility sizes, so Refuse stays in the card.
+        XCTAssertTrue(src.contains("(dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))) {"))
+    }
+
     func testABriefDecisionCarriesItsMovesAndAnyOtherDecisionNone() throws {
         let read = try JSONDecoder().decode(TafsCloud.Brief.Decision.self, from: Data(#"{"id":"d1","question":"Refund €20?","answers":[{"id":"yes","words":"Refund"}],"moves":{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}}"#.utf8))
         XCTAssertEqual(read.moves, HeldMoves(read: true, text: "€20.00"))

@@ -1,0 +1,1 @@
+- **tafs cloud:** a Card past KIFF's own daily count follows what you agreed for that tool, a read's or a write's: refused where your rules refuse, and asked where you agreed it asks. See [docs/coach.md](docs/coach.md).
