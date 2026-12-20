@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf whose read of one item tafs cloud can't classify is no longer refused for lacking one. See [docs/coach.md](docs/coach.md).
