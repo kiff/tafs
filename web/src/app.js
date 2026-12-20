@@ -1623,9 +1623,12 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   let setupAsked = 0;
   const loadSetup = async () => {
     const mine = ++setupAsked;
+    // This browser's proof for planque's grants read, the one request tafs cloud forwards it to, so its connected apps read.
+    const proof = await readProof({ base: hosts.planque, tenant: session.tenant, path: grantsPath(session.tenant), keyPair, deviceId: side.me?.deviceId })
+      .catch(() => undefined);
     const [list, view] = await Promise.all([
       cloudGet({ ...ctx, path: "/v1/tafs" }).catch(() => ({ status: 0 })),
-      cloudGet({ ...ctx, path: tafPath("/setup") }).catch(() => ({ status: 0 })),
+      cloudGet({ ...ctx, path: tafPath("/setup"), proof }).catch(() => ({ status: 0 })),
     ]);
     if (left || mine !== setupAsked || (await signedOut(list)) || (await signedOut(view))) return;
     const job = list.status === 200 ? jobOf(list.data, taf.id) : undefined;
@@ -1796,7 +1799,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
           redraw();
           const r = await cloudSend({ ...ctx, method: "DELETE", path: tafPath(`/memory/${escaped(note.id)}`) }).catch(() => ({ status: 0 }));
           if (left || (await signedOut(r))) return;
-          if (r.status === 200) setup.notes = (setup.notes ?? []).filter((n) => n.id !== note.id);
+          // A 404 is a note already gone: forgotten all the same.
+          if (r.status === 200 || r.status === 404) setup.notes = (setup.notes ?? []).filter((n) => n.id !== note.id);
           else setup.forgetFailure = w("taf.memory.not_forgotten", { why: why(r) });
           redraw();
         },

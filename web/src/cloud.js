@@ -20,9 +20,11 @@ export function refusalWords(status, data, w) {
   return w("error.cloud_answered", { status });
 }
 
-export async function cloudGet({ fetch, base, session, path, lang, timeZone }) {
+export async function cloudGet({ fetch, base, session, path, lang, timeZone, proof }) {
+  // `proof`: this browser's planque proof, sent on a taf's setup read alone, which tafs cloud forwards to planque's grants read.
   const res = await fetch(base + path, {
-    headers: { authorization: "Bearer " + session.token, accept: "application/json", "accept-language": lang, "x-time-zone": timeZone, "x-tafs-app": APP },
+    headers: { authorization: "Bearer " + session.token, accept: "application/json", "accept-language": lang, "x-time-zone": timeZone, "x-tafs-app": APP,
+      ...(proof ? { "planque-device-signature": proof } : {}) },
   });
   return { status: res.status, data: await res.json().catch(() => null) };
 }

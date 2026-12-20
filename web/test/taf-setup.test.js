@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { jobOf, readTafSetup, readNotes, noteTitle, readKnob, tafRowOf, liveBuiltIns, underAttention } from "../src/taf.js";
+import { ringNodes, jobOf, readTafSetup, readNotes, noteTitle, readKnob, tafRowOf, liveBuiltIns, underAttention } from "../src/taf.js";
 
 const contract = (f) => JSON.parse(readFileSync(new URL(`../../contracts/${f}`, import.meta.url), "utf8")).answer;
 
@@ -15,9 +15,9 @@ test("a taf's whole job from tafs cloud's list, by its id; none for another taf,
 });
 
 test("a Setup's notes as tafs cloud words them: its count, its title, its latest only when there is one", () => {
-  assert.deepEqual(readTafSetup(contract("taf-setup.json")), { memory: { count: 0, title: "0 notes" } });
-  assert.deepEqual(readTafSetup({ memory: { count: 2, title: "2 notes", latest: "Regulars get a same-morning reply." } }),
-    { memory: { count: 2, title: "2 notes", latest: "Regulars get a same-morning reply." } });
+  assert.deepEqual(readTafSetup(contract("taf-setup.json")).memory, { count: 0, title: "0 notes" });
+  assert.deepEqual(readTafSetup({ memory: { count: 2, title: "2 notes", latest: "Regulars get a same-morning reply." } }).memory,
+    { count: 2, title: "2 notes", latest: "Regulars get a same-morning reply." });
   assert.equal(readTafSetup({ memory: { count: "2", title: "2 notes" } }), undefined);
   assert.equal(readTafSetup({}), undefined);
 });
@@ -77,4 +77,17 @@ test("under attention as the iPad's: a working or ready taf with attention and a
   assert.equal(underAttention({ attention: true, workLine: "x", state: "waiting" }), false);
   assert.equal(underAttention({ attention: true, workLine: " ", state: "working" }), false);
   assert.equal(underAttention({ attention: false, workLine: "x", state: "working" }), false);
+});
+
+test("the ring's apps as the iPad's nodes: one per name in first-seen order, the sign-in with actions first, else one to sign in again", () => {
+  const nodes = ringNodes([
+    { id: "g1", name: "Gmail", action_count: 0, reconnect: false, action_words: "No actions", running: false },
+    { id: "z1", name: "Zendesk", action_count: 0, reconnect: true, action_words: "Sign in again", running: false },
+    { id: "g2", name: "Gmail", action_count: 2, reconnect: false, action_words: "2 actions", running: true },
+    { id: "z2", name: "Zendesk", action_count: 0, reconnect: false, action_words: "No actions", running: false },
+  ]);
+  assert.deepEqual(nodes, [{ id: "g2", name: "Gmail", actionWords: "2 actions", running: true }, { id: "z1", name: "Zendesk", actionWords: "Sign in again", running: false }]);
+  const connected = readTafSetup(contract("taf-setup-connected.json"));
+  assert.deepEqual(connected.connections.map((c) => c.name), ["Gmail"]);
+  assert.equal(readTafSetup({ memory: { count: 0, title: "0 notes" }, connections: [], connections_error: "Connect this device" }).connectionsError, "Connect this device");
 });

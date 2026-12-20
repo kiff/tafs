@@ -229,7 +229,32 @@ export function jobOf(data, id) {
 export function readTafSetup(data) {
   const m = data?.memory;
   if (!m || typeof m.title !== "string" || !Number.isInteger(m.count)) return undefined;
-  return { memory: { count: m.count, title: m.title, ...(typeof m.latest === "string" && m.latest ? { latest: m.latest } : {}) } };
+  const steps = Array.isArray(data.workflow?.steps) ? data.workflow.steps.flatMap((s) => (typeof s?.label === "string"
+    ? [{ label: s.label, words: typeof s.words === "string" ? s.words : "", ...(typeof s.app === "string" && s.app ? { app: s.app } : {}) }] : [])) : [];
+  return {
+    memory: { count: m.count, title: m.title, ...(typeof m.latest === "string" && m.latest ? { latest: m.latest } : {}) },
+    connections: ringNodes(Array.isArray(data.connections) ? data.connections : []),
+    ...(typeof data.connections_error === "string" && data.connections_error ? { connectionsError: data.connections_error } : {}),
+    workflow: { title: typeof data.workflow?.title === "string" ? data.workflow.title : "", summary: typeof data.workflow?.summary === "string" ? data.workflow.summary : "", steps },
+  };
+}
+
+/**
+ * The ring's apps, as the iPad's `ConnectedToolsRing.nodes`: one per app name, in the order first seen, drawn as the sign-in
+ * with actions, else one to sign in again, else the first; each its name, tafs cloud's action words, and whether it's running.
+ */
+export function ringNodes(connections) {
+  const order = [], byName = new Map();
+  for (const c of connections) {
+    if (typeof c?.id !== "string" || typeof c.name !== "string") continue;
+    if (!byName.has(c.name)) { order.push(c.name); byName.set(c.name, []); }
+    byName.get(c.name).push(c);
+  }
+  return order.map((name) => {
+    const all = byName.get(name);
+    const main = all.find((c) => c.action_count > 0) ?? all.find((c) => c.reconnect) ?? all[0];
+    return { id: main.id, name, actionWords: typeof main.action_words === "string" ? main.action_words : "", running: main.running === true };
+  });
 }
 
 /** A note's name from its path, as the iPad's `Note.title`: "/customers/acme-co.md" reads "customers · acme co". */

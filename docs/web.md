@@ -291,8 +291,13 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   the same way, from the same knob: "At least one place stays on.", then tafs' own places (Reply to the sender, Alert our
   phones, Email me with the account's email) as the live taf has them (`results` from `GET /v1/tafs`, else the knob's own
   that are on), then the places in connected apps (the knob's other `results`), each with the iPad's switch, shown and not
-  changeable here. Still to come, in the iPad's order: Improve in Coach and the
-  connected tools. Remove for good stays off the web: a removal is signed by the approving device.
+  changeable here. **Connected apps** (the iPad's `ConnectedToolsRing`, between
+  Starts when and Results go to): the setup read carries this browser's planque proof (`readProof`, over planque's
+  `GET /v1/accounts/{tenant}/grants` alone, the one request tafs cloud forwards it to), so tafs cloud reads its connections:
+  the taf's tile in the middle, each app on the ring (one per name, the sign-in with actions first) with tafs cloud's action
+  words, green while running, joined by a dashed line; then its workflow, opening to its steps. tafs cloud's CORS lets that
+  header through for the web's origin on this GET alone (`extension-cors.ts`), never on another route or a write. Without
+  a proof, tafs cloud's own words and Try again. Still to come: Improve in Coach. Remove for good stays off the web: a removal is signed by the approving device.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
   and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
 - **An open trial** (`web/src/trial.js`, `web/src/ui/trial.js`; the iPad's `TrialScreen`, the Mac's `TrialBar`): read when

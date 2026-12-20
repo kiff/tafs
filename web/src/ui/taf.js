@@ -33,7 +33,7 @@ export function tafPage({ w, taf, tabs = TABS, tab = "chat", chat, cards = [], f
     tabs.map((t) => h("button", { role: "tab", id: `tab-${t}`, "aria-selected": t === tab ? "true" : "false", "aria-controls": "taf-panel",
       tabindex: t === tab ? "0" : "-1", onclick: () => on.tab?.(t), onkeydown: (e) => arrows(e, tabs, tab, on) }, w(`taf.section.${t}`)))));
   const panel = tab === "card" ? cardTab({ w, taf, cards, front, issuedBy, manages, halt, day, on })
-    : tab === "setup" ? setupTab({ w, setup, time, on })
+    : tab === "setup" ? setupTab({ w, taf, setup, time, on })
     : h("div", { class: "taf-chat-row" }, tab === "activity" ? activityTab({ w, taf, manages, act: act ?? {}, time, on })
       // An open trial puts its bar over its own chat; the live chat comes back once it ends.
       : trial ? h("div", { class: "trial-chat" }, trialBar({ w, trial: trial.open, name: taf.name, empty: trial.empty, day }), chat) : chat,
@@ -323,7 +323,7 @@ function callRow({ w, e, manages, on }) {
  * remembers (`MemorySummaryPanel`): how many notes, and the latest in two lines. Until each is read, a line says so; one that
  * couldn't be read says why, with Try again.
  */
-export function setupTab({ w, setup, time, on }) {
+export function setupTab({ w, taf, setup, time, on }) {
   if (setup?.page === "starts") return startsWhen({ w, setup, on });
   if (setup?.page === "results") return resultsGoTo({ w, setup, on });
   const loading = h("p", { class: "soft" }, w("common.loading"));
@@ -343,7 +343,8 @@ export function setupTab({ w, setup, time, on }) {
     icon("clock"), h("span", {}, w("setup.starts_when")), icon("chevron"));
   const results = h("button", { class: "setup-link", id: "setup-results", onclick: () => on.resultsGoTo?.() },
     icon("plane"), h("span", {}, w("setup.results_go_to")), icon("chevron"));
-  return h("div", { class: "setup-tab" }, job, starts, results, memory, setup?.forgetting ? forgetConfirm({ w, note: setup.forgetting, on }) : null);
+  return h("div", { class: "setup-tab" }, job, starts, setup?.view ? connectedRing({ w, taf, view: setup.view, on }) : null, results, memory,
+    setup?.forgetting ? forgetConfirm({ w, note: setup.forgetting, on }) : null);
 }
 
 /**
@@ -435,4 +436,54 @@ function resultsGoTo({ w, setup, on }) {
     h("div", { class: "panel", id: "results-tafs" }, h("p", { class: "eyebrow" }, w("setup.from_tafs")), builtIns),
     h("div", { class: "panel", id: "results-apps" }, h("p", { class: "eyebrow" }, w("setup.in_apps")),
       actions.map((r) => placeRow(r.label, r.words, r.on, r.place))));
+}
+
+/**
+ * Its connected apps, as the iPad's `ConnectedToolsRing`: the taf's own tile in the middle, each app on a ring round it at
+ * equal angles from the top, joined by a dashed line, its name (13 semibold) and tafs cloud's action words (11) on a panel 78
+ * wide, green while it's running; then its workflow, its title and summary, opening to its steps. When tafs cloud couldn't
+ * read them, its words and Try again.
+ */
+function connectedRing({ w, taf, view, on }) {
+  const head = h("p", { class: "eyebrow" }, w("connect.connected_tools"));
+  if (view.connectionsError) {
+    return h("div", { class: "panel ring-panel", id: "setup-ring" }, head, h("p", { class: "no small" }, view.connectionsError),
+      h("button", { class: "panel-link", id: "ring-again", onclick: () => on.setupAgain?.() }, w("common.try_again")));
+  }
+  const apps = view.connections, n = Math.max(apps.length, 1);
+  const ring = h("div", { class: "ring", role: "list" });
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  lines.setAttribute("class", "ring-lines");
+  lines.setAttribute("aria-hidden", "true");
+  ring.append(lines);
+  // Its geometry follows its box, as the iPad's GeometryReader: drawn again once it's on the page and at each resize.
+  const place = () => {
+    const width = ring.clientWidth || 600, height = 280, cx = width / 2, cy = height / 2, r = Math.min(width, height) / 2 - 36;
+    lines.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    lines.replaceChildren();
+    apps.forEach((a, i) => {
+      const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n, x = cx + Math.cos(angle) * r, y = cy + Math.sin(angle) * r;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      for (const [k, v] of Object.entries({ x1: cx, y1: cy, x2: x, y2: y, class: "ring-line" })) line.setAttribute(k, String(v));
+      lines.append(line);
+      const node = ring.querySelector(`[data-app="${CSS.escape(a.id)}"]`);
+      if (node) Object.assign(node.style, { left: `${x}px`, top: `${y}px` });
+    });
+  };
+  for (const a of apps) {
+    ring.append(h("div", { class: `ring-app${a.running ? " running" : ""}`, role: "listitem", "data-app": a.id },
+      h("span", { class: "ring-name" }, a.name), h("span", { class: "ring-words" }, a.actionWords)));
+  }
+  const centre = tafAvatar(taf, 54);
+  centre.classList.add("ring-centre");
+  centre.setAttribute("title", w("taf.job_label", { taf: taf.name }));
+  ring.append(centre);
+  requestAnimationFrame(place);
+  new ResizeObserver(place).observe(ring);
+  const wf = view.workflow;
+  const workflow = h("details", { class: "workflow", id: "setup-workflow" },
+    h("summary", {}, h("span", { class: "wf-title" }, wf.title || w("taf.workflow.title")), wf.summary ? h("span", { class: "soft wf-summary" }, wf.summary) : null),
+    h("ol", { class: "wf-steps" }, wf.steps.map((s) => h("li", {}, h("p", { class: "wf-label" }, s.label),
+      s.words ? h("p", { class: "soft wf-words" }, s.words) : null, s.app ? h("p", { class: "wf-app" }, s.app) : null))));
+  return h("div", { class: "panel ring-panel", id: "setup-ring" }, head, apps.length ? ring : null, workflow);
 }

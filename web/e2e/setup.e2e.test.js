@@ -212,3 +212,21 @@ test("Forget asks first, Cancel sends nothing, Forget deletes that one note; a r
     fake.state.forgetFails = false;
   }
 });
+
+test("Setup's connected apps read with this browser's planque proof, drawn as the iPad's ring with its workflow", async () => {
+  fake.state.sent = [];
+  fake.state.setups = undefined;
+  const { ctx, p, problems } = await onSetup();
+  try {
+    await p.waitForSelector("#setup-ring .ring-app");
+    assert.deepEqual(await p.$$eval("#setup-ring .ring-app", (els) => els.map((e) => [e.querySelector(".ring-name").textContent, e.querySelector(".ring-words").textContent])), [["Gmail", "1 action"]]);
+    assert.equal(await p.locator("#setup-ring .ring-centre").count(), 1);
+    assert.equal(await p.locator("#setup-ring .ring-line").count(), 1);
+    assert.match(await p.textContent("#setup-workflow summary"), /Workflow/);
+    // The setup read carried a proof, and tafs cloud answered with the connections it reads with it.
+    assert.deepEqual(fake.state.sent.filter((s) => s.route === "setup-proof").map((s) => s.proved), [true]);
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+  }
+});

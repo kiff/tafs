@@ -743,7 +743,12 @@ export function handler(state) {
       state.sent.push({ id, route: "setup" });
       const own = state.setups?.[id];
       if (own === null) return json(res, 503, { error: "unavailable" });
-      return json(res, 200, own ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "taf-setup.json"), "utf8")).answer);
+      // As tafs cloud: its connections only with this device's planque proof, else its words saying so and none.
+      const proved = Boolean(req.headers["planque-device-signature"]);
+      state.sent.push({ id, route: "setup-proof", proved });
+      if (own) return json(res, 200, proved ? own : { ...own, connections: [], connections_error: "Connect this device to read its connected apps" });
+      const answer = JSON.parse(await readFile(path.join(ROOT, "contracts", proved ? "taf-setup-connected.json" : "taf-setup.json"), "utf8")).answer;
+      return json(res, 200, proved ? answer : { ...answer, connections: [], connections_error: "Connect this device to read its connected apps" });
     }
     // What starts it (`GET /v1/tafs/{id}/knob`): a test's own (`knobs[id]`), else a schedule and an app event; null answers 503.
     const knobOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/knob$/.exec(p);

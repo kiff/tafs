@@ -389,6 +389,21 @@ button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); c
 .setup-tab .switch::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
 .setup-tab .switch[aria-checked="true"] { background: var(--ok); }
 .setup-tab .switch[aria-checked="true"]::after { inset-inline-start: 22px; }
+/* The connected apps' ring, as the iPad's: 280 high, the taf's tile in the middle, each app a panel 78 wide on the ring,
+   joined by a dashed line; its workflow under it, opening to its steps. */
+.setup-tab .ring { position: relative; height: 280px; }
+.setup-tab .ring-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.setup-tab .ring-line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
+.setup-tab .ring-app { position: absolute; transform: translate(-50%, -50%); width: 78px; padding: 5px; display: grid; gap: 4px; text-align: center; background: var(--panel); border-radius: 14px; }
+.setup-tab .ring-name { font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.setup-tab .ring-words { font-size: 11px; color: var(--soft); }
+.setup-tab .ring-app.running .ring-words { color: var(--ok); }
+.setup-tab .ring-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.setup-tab .workflow summary { display: grid; gap: 2px; cursor: pointer; }
+.setup-tab .wf-summary, .setup-tab .wf-words { font-size: 13px; }
+.setup-tab .wf-steps { margin: 10px 0 0; padding-inline-start: 20px; display: grid; gap: 8px; }
+.setup-tab .wf-label { font-size: 15px; font-weight: 600; }
+.setup-tab .wf-app { font-size: 12px; color: var(--amber-text); }
 .setup-tab .memory-latest { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-tab .wallet { justify-self: center; width: 100%; }
 .card-tab .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
