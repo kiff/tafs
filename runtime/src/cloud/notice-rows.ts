@@ -74,9 +74,22 @@ export function withoutRows(notice: Record<string, unknown>): Record<string, unk
   return rest;
 }
 
-/** The digest of the rows the owner is shown: the Agree is signed over exactly these (rulesAgreement checks it). */
-export function rowsDigest(cards: readonly unknown[]): string {
-  return createHash("sha256").update(canonical(cards)).digest("hex");
+/**
+ * The digest of the rows as every app draws them, so an Agree stands on exactly what the owner read (rowsAgreeOff checks
+ * it): KIFF's `card_title`, then each Card in the served order with KIFF's `lines`, the `rule` it sits under (which places it)
+ * and that rule's own `title` (its heading). Nothing no app draws (a Card's id, KIFF's other fields), so a preview read again
+ * with the same rows asks no new Agree. Each string as served, never stripped: a change any app draws always changes it.
+ */
+export function rowsDigest(notice: { cards?: unknown; card_title?: unknown; rules?: unknown }): string {
+  const rules = Array.isArray(notice.rules) ? notice.rules : [];
+  const cards = Array.isArray(notice.cards) ? notice.cards : [];
+  const rows = cards.map((raw) => {
+    const c = (raw ?? {}) as { lines?: unknown; rule?: unknown };
+    const at = typeof c.rule === "number" && Number.isInteger(c.rule) && c.rule >= 0 && c.rule < rules.length ? c.rule : null;
+    const title = at === null ? undefined : (rules[at] as { title?: unknown } | null)?.title;
+    return { lines: Array.isArray(c.lines) ? c.lines : [], rule: at, under: typeof title === "string" ? title : null };
+  });
+  return createHash("sha256").update(canonical({ card_title: typeof notice.card_title === "string" ? notice.card_title : null, rows })).digest("hex");
 }
 
 /**
@@ -92,7 +105,8 @@ export function withRows(notice: Record<string, unknown>, built: readonly Built[
     const rule = ruleIndexOf(b, brief, rules);
     return { ...byID.get(b.id)!, ...(rule === undefined ? {} : { rule }) };
   });
-  return { ...rest, cards, ...(preview.card_title === undefined ? {} : { card_title: preview.card_title }), rows_digest: rowsDigest(cards) };
+  const served = { ...rest, cards, ...(preview.card_title === undefined ? {} : { card_title: preview.card_title }) };
+  return { ...served, rows_digest: rowsDigest(served) };
 }
 
 /** The notice as served with no rows to agree to, and why: no `cards`, no `limit_lines`, no Agree in the apps. */

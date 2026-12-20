@@ -39,6 +39,7 @@
   "needs_you.details_closed": "Üksikasjad ▸",
   "needs_you.details_open": "Üksikasjad ▾",
   "needs_you.empty_hint": "Kui taf küsib midagi väljaspool oma Cardi, ilmub see siia ja sinu lukustuskuvale.",
+  "needs_you.empty_hint_here": "Kui taf küsib midagi väljaspool oma Cardi, ilmub see siia.",
   "needs_you.expired": "aegunud",
   "needs_you.expired_line": "Aegunud. Keegi ei vastanud õigel ajal, seega KIFF keeldus ja midagi ei saadetud.",
   "needs_you.extra_room": "Lisaruum",

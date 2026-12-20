@@ -25881,6 +25881,269 @@
         }
       }
     },
+    "approval.biometry.face_or_fingerprint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وجهك أو بصمتك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "üzünüzü və ya barmaq izinizi"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "лицето или пръстовия ви отпечатък"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার মুখ বা আঙুলের ছাপ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la teva cara o la teva empremta"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "váš obličej nebo otisk prstu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deinem Gesicht oder Fingerabdruck"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your face or fingerprint"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu cara o tu huella digital"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "näo või sõrmejälje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "votre visage ou votre empreinte digitale"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפנים או טביעת האצבע שלך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका चेहरा या फ़िंगरप्रिंट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaše lice ili otisak prsta"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "arcod vagy ujjlenyomatod"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ձեր դեմքը կամ մատնահետքը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wajah atau sidik jari Anda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il tuo volto o la tua impronta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顔または指紋"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი სახე ან თითის ანაბეჭდი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មុខ ឬស្នាមម្រាមដៃរបស់អ្នក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼굴 또는 지문"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jūsų veidas arba piršto atspaudas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seju vai pirksta nospiedumu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "твоето лице или отисок"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "таны царай эсвэл хурууны хээ"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको अनुहार वा फिंगरप्रिन्ट"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "je gezicht of vingerafdruk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "twarz lub odcisk palca"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o seu rosto ou a sua impressão digital"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o seu rosto ou a sua impressão digital"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fața sau amprenta dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaša tvár alebo odtlačok prsta"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaš obraz ali prstni odtis"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fytyrën ose gjurmën tuaj të gishtit"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaše lice ili otisak prsta"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใบหน้าหรือลายนิ้วมือของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ýüzüňiz ýa-da barmak yzyňyz"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yüzünüz veya parmak iziniz"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا چہرہ یا فنگر پرنٹ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "khuôn mặt hoặc vân tay của bạn"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的臉部或指紋"
+          }
+        }
+      }
+    },
     "approval.biometry.fingerprint": {
       "extractionState": "manual",
       "localizations": {
@@ -27465,259 +27728,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تتطلب الموافقة بصمة على هذا الهاتف."
+            "value": "تتطلب الموافقة بصمة على هذا الهاتف، أو فتح القفل بالوجه الذي يمكن للتطبيقات استخدامه."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Təsdiq üçün bu telefonda barmaq izi lazımdır."
+            "value": "Təsdiq üçün bu telefonda barmaq izi və ya tətbiqlərin istifadə edə bildiyi üzlə kilid açma lazımdır."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрението изисква пръстов отпечатък на този телефон."
+            "value": "Одобрението изисква пръстов отпечатък на този телефон или отключване с лице, което приложенията могат да използват."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ লাগে।"
+            "value": "অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ, বা অ্যাপ ব্যবহার করতে পারে এমন মুখ দিয়ে আনলক লাগে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar necessita una empremta en aquest telèfon."
+            "value": "Aprovar necessita una empremta en aquest telèfon, o un desbloqueig facial que les aplicacions puguin fer servir."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválení potřebuje v tomto telefonu otisk prstu."
+            "value": "Schválení potřebuje v tomto telefonu otisk prstu, nebo odemknutí obličejem, které mohou používat aplikace."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck."
+            "value": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck oder eine Entsperrung per Gesicht, die Apps nutzen können."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approving needs a fingerprint on this phone."
+            "value": "Approving needs a fingerprint on this phone, or a face unlock that apps can use."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para aprobar se necesita una huella en este teléfono."
+            "value": "Para aprobar se necesita una huella en este teléfono, o un desbloqueo facial que las apps puedan usar."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kinnitamiseks on selles telefonis vaja sõrmejälge."
+            "value": "Kinnitamiseks on selles telefonis vaja sõrmejälge või näoga avamist, mida rakendused saavad kasutada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approuver nécessite une empreinte sur ce téléphone."
+            "value": "Approuver nécessite une empreinte sur ce téléphone, ou un déverrouillage par le visage que les applis peuvent utiliser."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "האישור דורש טביעת אצבע בטלפון הזה."
+            "value": "האישור דורש טביעת אצבע בטלפון הזה, או פתיחה בזיהוי פנים שאפליקציות יכולות להשתמש בה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट चाहिए।"
+            "value": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट, या ऐसा चेहरे से अनलॉक चाहिए जिसे ऐप इस्तेमाल कर सकें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu."
+            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu ili otključavanje licem koje aplikacije mogu koristiti."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A jóváhagyáshoz ujjlenyomat kell ezen a telefonon."
+            "value": "A jóváhagyáshoz ujjlenyomat kell ezen a telefonon, vagy olyan arcalapú feloldás, amelyet az alkalmazások használhatnak."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հաստատման համար այս հեռախոսում մատնահետք է պետք։"
+            "value": "Հաստատման համար այս հեռախոսում մատնահետք է պետք կամ դեմքով ապակողպում, որը հավելվածները կարող են օգտագործել։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Persetujuan memerlukan sidik jari di ponsel ini."
+            "value": "Persetujuan memerlukan sidik jari di ponsel ini, atau buka kunci dengan wajah yang bisa dipakai aplikasi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per approvare serve un'impronta su questo telefono."
+            "value": "Per approvare serve un'impronta su questo telefono, o uno sblocco con il volto che le app possono usare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "承認するには、このスマートフォンに指紋を登録する必要があります。"
+            "value": "承認するには、このスマートフォンに指紋か、アプリで使える顔認証を登録する必要があります。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დასამტკიცებლად ამ ტელეფონზე თითის ანაბეჭდია საჭირო."
+            "value": "დასამტკიცებლად ამ ტელეფონზე საჭიროა თითის ანაბეჭდი ან სახით განბლოკვა, რომელსაც აპები იყენებენ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ។"
+            "value": "ការអនុម័តត្រូវការស្នាមម្រាមដៃនៅលើទូរសព្ទនេះ ឬការដោះសោដោយមុខដែលកម្មវិធីអាចប្រើបាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "승인하려면 이 휴대폰에 지문이 등록되어 있어야 합니다."
+            "value": "승인하려면 이 휴대폰에 지문이나 앱에서 쓸 수 있는 얼굴 인식이 등록되어 있어야 합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້."
+            "value": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້ ຫຼື ການປົດລັອກດ້ວຍໃບໜ້າທີ່ແອັບໃຊ້ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tvirtinant šiame telefone reikia piršto atspaudo."
+            "value": "Tvirtinant šiame telefone reikia piršto atspaudo arba atrakinimo veidu, kurį gali naudoti programos."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu."
+            "value": "Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu vai sejas atbloķēšanu, ko var izmantot lietotnes."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрувањето бара отисок на овој телефон."
+            "value": "Одобрувањето бара отисок на овој телефон или отклучување со лице што апликациите можат да го користат."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зөвшөөрөхөд энэ утсан дээр хурууны хээ шаардлагатай."
+            "value": "Зөвшөөрөхөд энэ утсан дээр хурууны хээ, эсвэл аппууд ашиглаж болох царайгаар түгжээ тайлах шаардлагатай."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट चाहिन्छ।"
+            "value": "स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट, वा एपहरूले प्रयोग गर्न सक्ने अनुहारले अनलक चाहिन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goedkeuren vereist een vingerafdruk op deze telefoon."
+            "value": "Goedkeuren vereist een vingerafdruk op deze telefoon, of gezichtsontgrendeling die apps kunnen gebruiken."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatwierdzenie wymaga odcisku palca na tym telefonie."
+            "value": "Zatwierdzenie wymaga odcisku palca na tym telefonie albo rozpoznawania twarzy, którego mogą używać aplikacje."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar requer uma impressão digital neste telefone."
+            "value": "Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar requer uma impressão digital neste telefone."
+            "value": "Aprovar requer uma impressão digital neste telefone, ou um desbloqueio facial que as apps possam usar."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprobarea are nevoie de o amprentă pe acest telefon."
+            "value": "Aprobarea are nevoie de o amprentă pe acest telefon sau de o deblocare facială pe care o pot folosi aplicațiile."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválenie potrebuje v tomto telefóne odtlačok prsta."
+            "value": "Schválenie potrebuje v tomto telefóne odtlačok prsta alebo odomknutie tvárou, ktoré môžu používať aplikácie."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odobritev potrebuje prstni odtis v tem telefonu."
+            "value": "Odobritev potrebuje prstni odtis v tem telefonu ali odklepanje z obrazom, ki ga lahko uporabljajo aplikacije."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Miratimi kërkon një gjurmë gishti në këtë telefon."
+            "value": "Miratimi kërkon një gjurmë gishti në këtë telefon ose zhbllokim me fytyrë që aplikacionet mund ta përdorin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu."
+            "value": "Za odobravanje je potreban otisak prsta na ovom telefonu ili otključavanje licem koje aplikacije mogu da koriste."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้"
+            "value": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้ หรือการปลดล็อกด้วยใบหน้าที่แอปใช้ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tassyklamak üçin bu telefonda barmak yzy gerek."
+            "value": "Tassyklamak üçin bu telefonda barmak yzy ýa-da programmalaryň ulanyp bilýän ýüz bilen açmagy gerek."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onaylamak için bu telefonda bir parmak izi gerekir."
+            "value": "Onaylamak için bu telefonda bir parmak izi veya uygulamaların kullanabildiği yüz tanıma gerekir."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "منظور کرنے کے لیے اس فون پر فنگر پرنٹ چاہیے۔"
+            "value": "منظور کرنے کے لیے اس فون پر فنگر پرنٹ، یا ایسا چہرے سے ان لاک چاہیے جسے ایپس استعمال کر سکیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phê duyệt cần có vân tay trên điện thoại này."
+            "value": "Phê duyệt cần có vân tay trên điện thoại này, hoặc mở khóa bằng khuôn mặt mà ứng dụng có thể dùng."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "核准需要在這部手機上設定指紋。"
+            "value": "核准需要在這部手機上設定指紋，或可供應用程式使用的臉部解鎖。"
           }
         }
       }
@@ -501144,6 +501407,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "當 taf 要求超出其 Card 範圍的事項時，會顯示在這裡以及您的鎖定畫面上。"
+          }
+        }
+      }
+    },
+    "needs_you.empty_hint_here": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يطلب taf شيئًا خارج Card الخاصة به، يظهر هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf Card-ından kənar bir şey istəyəndə, o, burada görünür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когато taf поиска нещо извън своята Card, то се показва тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোনো taf নিজের Card-এর বাইরে কিছু চাইলে তা এখানে দেখা যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quan un taf demana alguna cosa fora del seu Card, apareix aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Když taf žádá o něco mimo svou Card, objeví se to tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein taf um etwas außerhalb seiner Card bittet, erscheint es hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a taf asks for something outside its Card, it shows up here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un taf pide algo fuera de su Card, aparece aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kui taf küsib midagi väljaspool oma Cardi, ilmub see siia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un taf demande quelque chose hors de sa Card, cela s'affiche ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब कोई taf अपने Card के बाहर कुछ माँगता है, तो वह यहाँ दिखता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf traži nešto izvan svog Carda, to se pojavi ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha egy taf a Cardján kívül eső dolgot kér, az itt jelenik meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Երբ taf-ը իր Card-ից դուրս որևէ բան է խնդրում, այն երևում է այստեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat sebuah taf meminta sesuatu di luar Card-nya, permintaan itu muncul di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un taf chiede qualcosa fuori dalla sua Card, compare qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafがCardの範囲外のことを求めると、ここに表示されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ გამოჩნდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នៅពេល taf សុំអ្វីក្រៅពី Card របស់វា វាបង្ហាញនៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf가 Card 밖의 일을 요청하면 여기에 표시됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເມື່ອ taf ຂໍສິ່ງທີ່ນອກ Card ຂອງມັນ ມັນສະແດງຢູ່ທີ່ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kai taf prašo ko nors už savo Card ribų, tai rodoma čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кога некој taf бара нешто надвор од својот Card, се појавува тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf өөрийн Card-аас гадуур зүйл хүсэхэд энд гарч ирнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुनै taf ले आफ्नो Card बाहिरको कुरा माग्दा यो यहाँ देखिन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als een taf om iets buiten zijn Card vraagt, verschijnt het hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um taf pede algo fora do seu Card, aparece aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um taf pede algo fora do seu Card, aparece aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Când un taf cere ceva în afara Cardului său, apare aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keď taf žiada o niečo mimo svojej Card, objaví sa to tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ko taf prosi za nekaj zunaj svoje Card, se to prikaže tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kur një taf kërkon diçka jashtë Card-it të vet, shfaqet këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf traži nešto izvan svog Carda, to se pojavi ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf Card-yň daşynda bir zat soranda, ol şu ýerde görünýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf Card'ının dışında bir şey istediğinde burada görünür."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں دکھائی دیتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi một taf yêu cầu điều gì ngoài Card của nó, yêu cầu hiện ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當 taf 要求超出其 Card 範圍的事項時，會顯示在這裡。"
           }
         }
       }

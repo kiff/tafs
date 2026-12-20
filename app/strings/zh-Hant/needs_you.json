@@ -38,6 +38,7 @@
   "needs_you.details_closed": "詳細資料 ▸",
   "needs_you.details_open": "詳細資料 ▾",
   "needs_you.empty_hint": "當 taf 要求超出其 Card 範圍的事項時，會顯示在這裡以及您的鎖定畫面上。",
+  "needs_you.empty_hint_here": "當 taf 要求超出其 Card 範圍的事項時，會顯示在這裡。",
   "needs_you.expired": "已過期",
   "needs_you.expired_line": "已過期。沒有人及時回覆，因此 KIFF 已拒絕，也沒有傳送任何內容。",
   "needs_you.extra_room": "增加額度",

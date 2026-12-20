@@ -38,6 +38,7 @@
   "needs_you.details_closed": "รายละเอียด ▸",
   "needs_you.details_open": "รายละเอียด ▾",
   "needs_you.empty_hint": "เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่และบนหน้าจอล็อกของคุณ",
+  "needs_you.empty_hint_here": "เมื่อ taf ขอสิ่งที่อยู่นอก Card ของมัน จะปรากฏที่นี่",
   "needs_you.expired": "หมดอายุ",
   "needs_you.expired_line": "หมดอายุแล้ว ไม่มีใครตอบทันเวลา KIFF จึงปฏิเสธและไม่มีอะไรถูกส่ง",
   "needs_you.extra_room": "เพิ่มพื้นที่",

@@ -98,13 +98,14 @@
     <string name="approval_ask_wait_left">დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა %1$s.</string>
     <string name="approval_asked_from_device">მოთხოვნა მოდის მოწყობილობიდან: %1$s.</string>
     <string name="approval_biometry_face">სახით განბლოკვა</string>
+    <string name="approval_biometry_face_or_fingerprint">თქვენი სახე ან თითის ანაბეჭდი</string>
     <string name="approval_biometry_fingerprint">თქვენი თითის ანაბეჭდი</string>
     <string name="approval_biometry_screen_lock">თქვენი ეკრანის ჩაკეტვა</string>
     <string name="approval_biometry_timed_out">ამოიწურა დრო: %1$s. სცადეთ ხელახლა.</string>
     <string name="approval_can_not_used_right_try">%1$s ახლა ვერ გამოიყენება. სცადეთ ცოტა ხანში.</string>
     <string name="approval_cancelled">გაუქმდა. არაფერი შეცვლილა.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">გაუქმდა, ამიტომ არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.</string>
-    <string name="approval_cant_approve_none_enrolled">დასამტკიცებლად ამ ტელეფონზე თითის ანაბეჭდია საჭირო.</string>
+    <string name="approval_cant_approve_none_enrolled">დასამტკიცებლად ამ ტელეფონზე საჭიროა თითის ანაბეჭდი ან სახით განბლოკვა, რომელსაც აპები იყენებენ.</string>
     <string name="approval_cant_approve_temporarily_unavailable">თითის ანაბეჭდის სენსორი ახლა ვერ გამოიყენება. სცადეთ ცოტა ხანში.</string>
     <string name="approval_cant_approve_unsupported">ამ ტელეფონს დამტკიცება არ შეუძლია. დაამტკიცეთ სხვა მხარდაჭერილი მოწყობილობიდან.</string>
     <string name="approval_card_words_missing">ამ Card-ისთვის KIFF-ის სიტყვები აკლია, ამიტომ მისი დამტკიცება შეუძლებელია. არაფერი დამტკიცებულა.</string>
@@ -2027,6 +2028,7 @@
     <string name="needs_you_details_closed">დეტალები ▸</string>
     <string name="needs_you_details_open">დეტალები ▾</string>
     <string name="needs_you_empty_hint">როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ და თქვენს ჩაკეტილ ეკრანზე გამოჩნდება.</string>
+    <string name="needs_you_empty_hint_here">როცა taf თავისი Card-ის გარეთ რამეს ითხოვს, ის აქ გამოჩნდება.</string>
     <string name="needs_you_expired">ვადა გაუვიდა</string>
     <string name="needs_you_expired_line">ვადა გაუვიდა. ვერავინ უპასუხა დროზე, ამიტომ KIFF-მა უარი თქვა და არაფერი გაიგზავნა.</string>
     <string name="needs_you_extra_room">დამატებითი სივრცე</string>

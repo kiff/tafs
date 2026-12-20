@@ -40,6 +40,7 @@
   "needs_you.details_closed": "Detaļas ▸",
   "needs_you.details_open": "Detaļas ▾",
   "needs_you.empty_hint": "Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit un tavā bloķēšanas ekrānā.",
+  "needs_you.empty_hint_here": "Kad taf lūdz kaut ko ārpus savas Card, tas parādās šeit.",
   "needs_you.expired": "beidzies",
   "needs_you.expired_line": "Beidzies. Neviens laikus neatbildēja, tāpēc KIFF to atteica un nekas netika nosūtīts.",
   "needs_you.extra_room": "Papildu rezerve",

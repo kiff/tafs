@@ -143,3 +143,42 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(notice(undefined, "Refunds over €500 are refused; at most 30 a day, and 5 in 1 hour."), one)).toBeUndefined();
   });
 });
+
+// Cut 1's bench (19 Dec, tasks 08 and 19): rules_gates_unsaid asked for each gate line word for word, its tool named in words
+// with the connection's suffix ("Create refund gr2f: …", "Search tickets js09: …"); Coach showed them, and this check refused
+// the "2" and the "09" as figures no rule holds, so Coach renamed the tool and the first check refused again. A gate line's tool
+// label is a name, as a raw a_b name already is: its digits are never a figure.
+describe("a gate line's tool label is a name, never a figure", () => {
+  const refunds: AgreedRule[] = [
+    { tool: "create_refund_gr2f", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 4900, over: "refuse" }, { quantity: "count", window: "lifetime", limit: 1, over: "refuse", per: "charge" }] },
+    { tool: "list_charges_gr2f", over: "refuse" },
+    { tool: "read_charge_gr2f", over: "ask" },
+  ];
+  const labels: AgreedRule[] = [
+    { tool: "search_tickets_js09", over: "refuse" },
+    { tool: "fetch_ticket_js09", over: "refuse" },
+    { tool: "apply_label", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 50 }] },
+  ];
+  it("takes the gate lines rules_gates_unsaid asked for (task 08's rules-3, task 19's rules-2)", () => {
+    expect(figureLineOffOf(notice(undefined, "Refunds rules: Create refund gr2f: Within these limits, it goes ahead without asking you. Past €50 each, it waits for you. Past €49 a day, it's refused. Past 1 in total, it's refused. List charges gr2f: Goes ahead without asking you. Read charge gr2f: Asks you before each use."), refunds)).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Ticket labels: proposed rules: Search tickets js09: Goes ahead without asking you. Fetch ticket js09: Goes ahead without asking you. Apply label: Within these limits, it goes ahead without asking you. Past 50 a day, it waits for you."), labels)).toBeUndefined();
+  });
+  it("still refuses a figure no rule holds, beside a label or in it", () => {
+    expect(figureLineOffOf(notice(undefined, "Apply label: up to 20 a day. Search tickets js09: Goes ahead without asking you."), labels)).toMatchObject({ figure: "20" });
+    expect(figureLineOffOf(notice(undefined, "Create refund gr2f: Past €60 each, it waits for you."), refunds)).toMatchObject({ figure: "60" });
+    // A label is the tool's own name, whole, before its colon: "gr2" elsewhere is still read.
+    expect(figureLineOffOf(notice(undefined, "Refunds up to 2 a day."), refunds)).toMatchObject({ figure: "2" });
+  });
+  // Security's terms (19 Dec): a label is taken out only as a gate sentence's own lead (at the start, or after a line or
+  // sentence ends), only for the notice's own rules, and never reworded; a grant named like a limit still can't slip a figure in.
+  it("takes out a label only as a sentence's lead, and only the notice's own rules'", () => {
+    const named: AgreedRule[] = [{ tool: "refund_up_to_500_eur", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }] }];
+    expect(figureLineOffOf(notice(undefined, "Refund up to 500 eur: Within these limits, it goes ahead without asking you. Past €50 each, it waits for you."), named)).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Refund up to 500 eur: Within these limits, it goes ahead without asking you.\nRefund up to 500 eur: Asks you before each use."), named)).toBeUndefined();
+    // The same words anywhere but a lead are words, and their figure is read.
+    expect(figureLineOffOf(notice(undefined, "It does refund up to 500 eur: Within these limits, it goes ahead without asking you."), named)).toMatchObject({ figure: "500" });
+    expect(figureLineOffOf(notice(undefined, "Past €50 each it waits, and Refund up to 500 eur: is how it reads."), named)).toMatchObject({ figure: "500" });
+    // A tool that isn't one of the notice's rules is no label.
+    expect(figureLineOffOf(notice(undefined, "Refund up to 500 eur: Asks you before each use."), refunds)).toMatchObject({ figure: "500" });
+  });
+});

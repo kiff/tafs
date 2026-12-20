@@ -40,6 +40,7 @@
   "needs_you.details_closed": "פרטים ◂",
   "needs_you.details_open": "פרטים ▾",
   "needs_you.empty_hint": "כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן ובמסך הנעילה שלך.",
+  "needs_you.empty_hint_here": "כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן.",
   "needs_you.expired": "פג תוקף",
   "needs_you.expired_line": "פג תוקף. אף אחד לא השיב בזמן, ולכן KIFF דחה והבקשה לא נשלחה.",
   "needs_you.extra_room": "מקום נוסף",

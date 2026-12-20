@@ -100,13 +100,14 @@
     <string name="approval_ask_wait_left">Potwierdź twarzą lub odciskiem palca. Zostało %1$s.</string>
     <string name="approval_asked_from_device">Prosi o to urządzenie %1$s.</string>
     <string name="approval_biometry_face">rozpoznawanie twarzy</string>
+    <string name="approval_biometry_face_or_fingerprint">twarz lub odcisk palca</string>
     <string name="approval_biometry_fingerprint">odcisk palca</string>
     <string name="approval_biometry_screen_lock">blokada ekranu</string>
     <string name="approval_biometry_timed_out">%1$s: upłynął limit czasu. Spróbuj ponownie.</string>
     <string name="approval_can_not_used_right_try">%1$s nie może być teraz użyte. Spróbuj ponownie za chwilę.</string>
     <string name="approval_cancelled">Anulowano. Nic się nie zmieniło.</string>
     <string name="approval_cancelled_nothing_approved_request_kept">Anulowano, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.</string>
-    <string name="approval_cant_approve_none_enrolled">Zatwierdzenie wymaga odcisku palca na tym telefonie.</string>
+    <string name="approval_cant_approve_none_enrolled">Zatwierdzenie wymaga odcisku palca na tym telefonie albo rozpoznawania twarzy, którego mogą używać aplikacje.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Czytnika linii papilarnych nie można teraz użyć. Spróbuj ponownie za chwilę.</string>
     <string name="approval_cant_approve_unsupported">Ten telefon nie może zatwierdzać. Zatwierdź na innym obsługiwanym urządzeniu.</string>
     <string name="approval_card_words_missing">Brakuje opisu KIFF dla tej Card, więc nie można jej zatwierdzić. Nic nie zostało zatwierdzone.</string>
@@ -2169,6 +2170,7 @@
     <string name="needs_you_details_closed">Szczegóły ▸</string>
     <string name="needs_you_details_open">Szczegóły ▾</string>
     <string name="needs_you_empty_hint">Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj i na ekranie blokady.</string>
+    <string name="needs_you_empty_hint_here">Gdy taf poprosi o coś poza swoją Card, pojawi się to tutaj.</string>
     <string name="needs_you_expired">wygasło</string>
     <string name="needs_you_expired_line">Wygasło. Nikt nie odpowiedział na czas, więc KIFF to odrzucił i nic nie zostało wysłane.</string>
     <string name="needs_you_extra_room">Dodatkowy zapas</string>
