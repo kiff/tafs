@@ -57,14 +57,15 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
 
   // B17. A write the owner agreed asks them each time (an app set up on their pick: "every change asks you until you open
   // it"; a delete asked each time) goes on the asking Card: a count of 0 a day, held, opening delete or irreversible where
-  // KIFF closes it and nothing for a plain write. A money tool, a pay, a fill and click, or one KIFF serves no class for
+  // KIFF closes it and nothing for a plain write; a money write with no amount figure opening money, since KIFF holds every
+  // call of it (bench 18 and 20, 20 Dec). A money tool with figures, a pay, a fill and click, or one KIFF serves no class for
   // is never built here.
   it("B17: a write agreed as asking each time is built to ask every call, opening only a class KIFF closes", () => {
     const rules: AgreedRule[] = ["send_reply", "delete_customer", "archive_ticket", "create_refund", "export_all"].map((tool) => ({ tool, over: "ask" as const }));
     const built = cardsFor(brief([write("send_reply", "write"), write("delete_customer", "delete"), write("archive_ticket", "irreversible"), write("create_refund", "money"),
       { name: "export_all", readOnly: false }], rules));
     expect(built).toEqual([{ id: askingCardID(AGENT), subject: AGENT, domain: "gateway", on_exceed: "owner",
-      grants: [{ action: "send_reply" }, { action: "delete_customer", opens: [{ class: "delete" }] }, { action: "archive_ticket", opens: [{ class: "irreversible" }] }],
+      grants: [{ action: "send_reply" }, { action: "delete_customer", opens: [{ class: "delete" }] }, { action: "archive_ticket", opens: [{ class: "irreversible" }] }, { action: "create_refund", opens: [{ class: "money" }] }],
       aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }]);
     // A read and a write so agreed share the one asking Card.
     expect(cardsFor(brief([read(), write("send_reply", "write")], [{ tool: "list_charges", over: "ask" }, { tool: "send_reply", over: "refuse", limits: [count("calendar_day", 0, "ask")] }]))

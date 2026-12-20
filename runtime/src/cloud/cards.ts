@@ -115,24 +115,37 @@ function plainWrite(t: BriefTool): boolean {
 }
 
 /**
+ * A money write the owner agreed asks them each time, with no amount figure: KIFF holds every call of it (BoundedMoney needs
+ * the owner's cap and total), so on the asking Card it opens money, never `within` (bench 18 and 20, 20 Dec: "Refund
+ * duplicates" was left on Coach's own Card, which Coach redrafted through seven refusals). The Card moneyUnopened and
+ * askUnheld sign. A rule with an amount figure is moneyWriteCards', and a pay, a fill and click or an item tool is never one.
+ */
+function askedMoneyWrite(t: BriefTool, rule: AgreedRule | undefined): boolean {
+  return !t.readOnly && !t.setupReads && fold(t.kiffClass) === "money" && !isCheckoutPay({ name: t.name }) && !isBrowserAct(t)
+    && !ITEM_ACTIONS.includes(fold(t.name)) && !!rule && asksEachTime(rule) && !(rule.limits ?? []).some((l) => l.quantity.startsWith("sum("));
+}
+
+/**
  * The tools the owner agreed ask them each time (a Setup Eval, 18 Dec: a charge read agreed "asks you each time" was
  * signed on a Card KIFF ran unasked; an app set up on the owner's pick: "every change asks you until you open it"), on one
  * Card that asks every call: a count of 0 a calendar day, held for the owner, which KIFF serves as asking (kiff/cloud#847),
  * with no guard beside it. A read: only one KIFF classes read, opening nothing. A write: one KIFF classes write, delete or
- * irreversible, opening delete or irreversible where KIFF closes it. A tool planque marks read-only that KIFF classes
- * otherwise, a money tool (the lookups' Card, or its figures), and a tool KIFF serves no class for are never built here:
- * Coach's draft check refuses those unproved.
+ * irreversible, opening delete or irreversible where KIFF closes it. A money write agreed as asking each time with no
+ * amount figure (askedMoneyWrite), opening money. A tool planque marks read-only that KIFF classes otherwise, a money tool
+ * with figures (moneyWriteCards) or a money lookup (its own Card), and a tool KIFF serves no class for are never built
+ * here: Coach's draft check refuses those unproved.
  */
 export function askingCard(brief: Brief): BuiltCard | undefined {
-  const asks = brief.tools.filter((t) => (t.readOnly ? !t.setupReads && fold(t.kiffClass) === "read" : plainWrite(t))
-    && asksEachTime(ruleOf({ name: t.name }, t.suffix ?? brief.suffix ?? "", brief.rules ?? [])));
+  const ruleFor = (t: BriefTool) => ruleOf({ name: t.name }, t.suffix ?? brief.suffix ?? "", brief.rules ?? []);
+  const asks = brief.tools.filter((t) => ((t.readOnly ? !t.setupReads && fold(t.kiffClass) === "read" : plainWrite(t)) && asksEachTime(ruleFor(t)))
+    || askedMoneyWrite(t, ruleFor(t)));
   if (!asks.length) return undefined;
   return {
     id: askingCardID(brief.agent),
     subject: brief.agent,
     domain: "gateway",
     on_exceed: "owner",
-    grants: asks.map((t) => { const opens = openingFor(fold(t.kiffClass)); return opens ? { action: t.name, opens } : { action: t.name }; }),
+    grants: asks.map((t) => { const opens = fold(t.kiffClass) === "money" ? [{ class: "money" }] : openingFor(fold(t.kiffClass)); return opens ? { action: t.name, opens } : { action: t.name }; }),
     aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
   };
 }
