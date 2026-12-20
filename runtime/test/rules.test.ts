@@ -902,6 +902,12 @@ describe("a plain read drafted to ask the owner (readAsksUnquoted)", () => {
   it("leaves a read alone whose class KIFF doesn't serve, or whose list couldn't be read", () => {
     expect(readAsksUnquoted([stripe], [card("list_charges_k3", "owner")], [list()], new Map())).toBeUndefined();
   });
+
+  it("leaves a read-only tool alone that KIFF serves above read: KIFF asks each call, so its rule must too", () => {
+    // A read-only tool no rule knows: KIFF serves it irreversible, its floor read, and asks before each call
+    // (kiff/cloud card_kind_floor.go). Refused here, its ask would also be refused by askRefusedOff, and no draft passes.
+    expect(readAsksUnquoted([stripe], [card("list_charges_k3", "owner")], [list()], new Map([["list_charges_k3", "irreversible"]]))).toBeUndefined();
+  });
 });
 
 describe("each tool justified by the owner's own words (toolUnjustified)", () => {
