@@ -828,6 +828,21 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     expect(figuresUnspoken([pay], ["Buy paper on your own."])).toHaveLength(3);
   });
 
+  // Bench 06 (21 Dec): "Refund up to €5; never above", and Coach drafted a count of 5 refunds a day the person never gave.
+  // The "5" of "€5" is an amount, never a count; and only a count for each item (one refund per payment) restricts beside
+  // the person's figure, never a count a day.
+  it("reads a count only from words that aren't an amount, and lets only a per-item count stand beside the person's figure", () => {
+    const brief = "Refund up to €5; never above";
+    const each = { quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" as const };
+    const daily: AgreedRule = { tool: "create_refund", over: "refuse", limits: [each, { quantity: "count", window: "calendar_day", limit: 5 }] };
+    expect(figuresUnspoken([daily], [brief])).toEqual([{ tool: "create_refund", figure: "5 on count, calendar_day" }]);
+    // The same count, typed as a count, is the person's own.
+    expect(figuresUnspoken([daily], [brief, "and at most 5 refunds a day"])).toEqual([]);
+    // One refund per payment beside the person's €5: a per-item count, never the only bound on money.
+    const once: AgreedRule = { tool: "create_refund", over: "refuse", limits: [each, { quantity: "count", window: "lifetime", limit: 1, per: "charge" }] };
+    expect(figuresUnspoken([once], [brief])).toEqual([]);
+  });
+
   it("signs 06's one refund per charge beside the person's €5: a count that only refuses, beside a figure of theirs", () => {
     const refund: AgreedRule = { tool: "create_refund", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "refuse" }] };
     const brief = "Refund up to €5 on your own; past that, ask me.";

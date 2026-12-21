@@ -1812,19 +1812,24 @@ export interface UnspokenFigure { tool: string; figure: string }
  */
 export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[]): UnspokenFigure[] {
   const said = new Set<number>();
+  // A count is said only by a number its words don't write as money: "€5 a refund" never says "5 refunds a day" (bench 06).
+  const counted = new Set<number>();
   for (const w of wrote) {
     for (const n of numbersIn(w)) said.add(n);
-    if (ONE_PER.some((re) => re.test(w.normalize("NFC").toLowerCase()))) said.add(1);
+    for (const f of numbersWritten(w)) if (f.money !== "money") for (const v of f.values) counted.add(v);
+    if (ONE_PER.some((re) => re.test(w.normalize("NFC").toLowerCase()))) { said.add(1); counted.add(1); }
   }
   // Only an amount is read in cents as its major units too: a count of 200 is never the "2" of "2 orders a day" (bench 16).
-  const spoken = (l: AgreedLimit) => said.has(l.limit) || (l.quantity.trim().toLowerCase().startsWith("sum(") && said.has(l.limit / 100));
+  const spoken = (l: AgreedLimit) => (l.quantity.trim().toLowerCase().startsWith("sum(") ? said.has(l.limit) || said.has(l.limit / 100) : counted.has(l.limit));
   const kiffs = (l: AgreedLimit) => l.quantity === "count" && l.window === "calendar_day" && !l.per && l.limit === KIFF_COUNT_A_DAY;
   const out: UnspokenFigure[] = [];
   for (const r of rules) {
     const limits = r.limits ?? [];
     for (const l of limits) {
       if (kiffs(l) || spoken(l) || (l.quantity === "count" && l.limit === 0)) continue;
-      const restricts = l.quantity === "count" && (l.over ?? r.over) === "refuse"
+      // Only a count for each item (one refund per payment) restricts beside the person's figure: a count a day is a
+      // total of its own, the person's to give (bench 06).
+      const restricts = l.quantity === "count" && !!l.per && (l.over ?? r.over) === "refuse"
         && limits.some((o) => o !== l && o.limit > 0 && !kiffs(o) && spoken(o));
       if (restricts) continue;
       out.push({ tool: r.tool, figure: `${l.limit} on ${l.quantity}, ${l.window}${l.per ? ` for each ${l.per}` : ""}` });
