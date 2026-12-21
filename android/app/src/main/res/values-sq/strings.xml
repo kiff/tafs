@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Jepini %1$s një adresë ku njerëzit mund të shkruajnë. Nuk ka asnjë derisa të aktivizoni një, dhe Card-i i tij vendos prapë çfarë bën.</string>
     <string name="door_add_short">Shtoni</string>
     <string name="door_anyone_else_today">%1$s nga %2$s nga këdo tjetër sot.</string>
-    <string name="door_api_boundary">Çelësi i një porte mund t\'i japë %1$s vetëm punë. Ajo që mund të bëjë %1$s mbetet e Card-it të tij.</string>
+    <string name="door_api_boundary">Çelësi i një porte mund t\'i japë %1$s vetëm punë. Atë që mund të bëjë %1$s e vendos ende Card-i i tij.</string>
     <string name="door_api_copied">U kopjua. Nuk do të shfaqet më.</string>
     <string name="door_api_copy_key">Kopjoni çelësin</string>
     <string name="door_api_draft_back">Merr prapa një nga: %1$s, dhe sa thirrje u bënë.</string>

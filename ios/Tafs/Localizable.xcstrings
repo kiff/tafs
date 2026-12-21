@@ -356524,7 +356524,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qapının açarı %1$@ taf-ına yalnız iş verə bilər. %1$@ taf-ının nə edə biləcəyi onun Card-ında qalır."
+            "value": "Qapının açarı %1$@ taf-ına yalnız iş verə bilər. %1$@ taf-ının nə edə biləcəyini yenə onun Card-ı müəyyən edir."
           }
         },
         "bg": {
@@ -356536,7 +356536,7 @@
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "একটি দরজার কী শুধু %1$@-কে কাজ দিতে পারে। %1$@ কী করতে পারে তা তার Card-এরই থাকে।"
+            "value": "একটি দরজার কী শুধু %1$@-কে কাজ দিতে পারে। %1$@ কী করতে পারে, তা এখনও তার Card ঠিক করে।"
           }
         },
         "ca": {
@@ -356560,7 +356560,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A door's key can only hand %1$@ work. What %1$@ may do stays its Card's."
+            "value": "A door's key can only hand %1$@ work. What %1$@ may do is still up to its Card."
           }
         },
         "es": {
@@ -356584,13 +356584,13 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המפתח של דלת יכול רק לתת ל-%1$@ עבודה. מה ש-%1$@ רשאי לעשות נשאר של ה-Card שלו."
+            "value": "המפתח של דלת יכול רק לתת ל-%1$@ עבודה. מה ש-%1$@ רשאי לעשות עדיין נקבע על ידי ה-Card שלו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "द्वार की कुंजी %1$@ को केवल काम दे सकती है। %1$@ क्या कर सकता है यह उसके Card का ही रहता है।"
+            "value": "द्वार की कुंजी %1$@ को केवल काम दे सकती है। %1$@ क्या कर सकता है, यह अब भी उसका Card तय करता है।"
           }
         },
         "hr": {
@@ -356608,7 +356608,7 @@
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Դռան բանալին կարող է %1$@-ին միայն աշխատանք տալ։ Ինչ կարող է անել %1$@-ը, մնում է նրա Card-ինը։"
+            "value": "Դռան բանալին կարող է %1$@-ին միայն աշխատանք տալ։ Թե ինչ կարող է անել %1$@-ը, դեռ որոշում է նրա Card-ը։"
           }
         },
         "id": {
@@ -356638,7 +356638,7 @@
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កូនសោរបស់ទ្វារអាចផ្តល់ការងារឱ្យ %1$@ ប៉ុណ្ណោះ។ អ្វីដែល %1$@ អាចធ្វើនៅតែជារបស់ Card របស់វា។"
+            "value": "កូនសោរបស់ទ្វារអាចផ្តល់ការងារឱ្យ %1$@ ប៉ុណ្ណោះ។ អ្វីដែល %1$@ អាចធ្វើបាន នៅតែកំណត់ដោយ Card របស់វា។"
           }
         },
         "ko": {
@@ -356650,7 +356650,7 @@
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ກຸນແຈຂອງປະຕູມອບວຽກໃຫ້ %1$@ ໄດ້ເທົ່ານັ້ນ. ສິ່ງທີ່ %1$@ ເຮັດໄດ້ຍັງເປັນຂອງ Card ຂອງມັນ."
+            "value": "ກຸນແຈຂອງປະຕູມອບວຽກໃຫ້ %1$@ ໄດ້ເທົ່ານັ້ນ. ສິ່ງທີ່ %1$@ ເຮັດໄດ້ ຍັງຖືກກຳນົດໂດຍ Card ຂອງມັນ."
           }
         },
         "lt": {
@@ -356674,19 +356674,19 @@
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хаалганы түлхүүр нь зөвхөн %1$@-д ажил өгч чадна. %1$@-ын хийж болох зүйл түүний Card-ынх хэвээр."
+            "value": "Хаалганы түлхүүр нь зөвхөн %1$@-д ажил өгч чадна. %1$@-ын юу хийж болохыг түүний Card шийдсээр байна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "ढोकाको कुञ्जीले %1$@ लाई काम मात्र दिन सक्छ। %1$@ ले के गर्न सक्छ त्यो यसको Card कै हो।"
+            "value": "ढोकाको कुञ्जीले %1$@ लाई काम मात्र दिन सक्छ। %1$@ ले के गर्न सक्छ भन्ने कुरा अझै यसको Card ले तय गर्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De sleutel van een deur kan %1$@ alleen werk geven. Wat %1$@ mag, blijft aan zijn Card."
+            "value": "De sleutel van een deur kan %1$@ alleen werk geven. Wat %1$@ mag, bepaalt nog altijd zijn Card."
           }
         },
         "pl": {
@@ -356728,25 +356728,25 @@
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çelësi i një porte mund t'i japë %1$@ vetëm punë. Ajo që mund të bëjë %1$@ mbetet e Card-it të tij."
+            "value": "Çelësi i një porte mund t'i japë %1$@ vetëm punë. Atë që mund të bëjë %1$@ e vendos ende Card-i i tij."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ključ vrata može tafu %1$@ samo predati posao. Šta taf %1$@ sme raditi ostaje stvar njegova Carda."
+            "value": "Ključ vrata može tafu %1$@ samo predati posao. Šta taf %1$@ sme da radi i dalje određuje njegov Card."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กุญแจของประตูมอบงานให้ %1$@ ได้เท่านั้น สิ่งที่ %1$@ ทำได้ยังเป็นของ Card ของมัน"
+            "value": "กุญแจของประตูมอบงานให้ %1$@ ได้เท่านั้น สิ่งที่ %1$@ ทำได้ยังคงกำหนดโดย Card ของมัน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gapynyň açary diňe %1$@-a iş berip biler. %1$@-yň näme edip biljekdigi Card-yňky bolup galýar."
+            "value": "Gapynyň açary diňe %1$@-a iş berip biler. %1$@-yň näme edip biljekdigini henizem onuň Card-y kesgitleýär."
           }
         },
         "tr": {

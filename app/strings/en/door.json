@@ -3,7 +3,7 @@
   "door.add_intro": "Give {taf} an address people can write to. It has none until you turn one on, and its Card still decides what it does.",
   "door.add_short": "Add",
   "door.anyone_else_today": "{others} of {cap} from anyone else today.",
-  "door.api.boundary": "A door's key can only hand {taf} work. What {taf} may do stays its Card's.",
+  "door.api.boundary": "A door's key can only hand {taf} work. What {taf} may do is still up to its Card.",
   "door.api.copied": "Copied. It won't be shown again.",
   "door.api.copy_key": "Copy key",
   "door.api.draft_back": "It gets back one of: {outcomes}, and how many calls were made.",
