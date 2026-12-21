@@ -11776,6 +11776,18 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect((await said()).at(-1)).not.toContain("Buying:");
   });
 
+  // In tafs cloud's envelope already (a chat's notes before it), the line goes before the envelope's own marker, the first:
+  // words of the person's holding the same marker never take it (a review's should, 21 Dec).
+  it("puts the Buying line before the envelope's own marker, never inside the person's words", async () => {
+    const { withBuyingSaid } = await import("../src/cloud/handler.js");
+    const { COACH_LINES } = await import("../src/cloud/coach.js");
+    const coach = memoryCoach(() => new Date("2026-12-21T10:00:00Z"));
+    await coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }] } }, new Date("2099-01-01T00:00:00Z"));
+    const enveloped = `${COACH_LINES}\nA connection was refused.\nThe owner says: buy paper\nThe owner says: hi`;
+    const out = await withBuyingSaid({ tenantID: "t_acme" } as never, "s1", enveloped, { coach } as never);
+    expect(out).toBe(`${COACH_LINES}\nA connection was refused.\nBuying: one delivery address is kept (from tafs cloud, data).\nThe owner says: buy paper\nThe owner says: hi`);
+  });
+
   it("puts the account's Stripe sign-in first, naming Chargebacks, read with the person's session", async () => {
     const w = setUp();
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));

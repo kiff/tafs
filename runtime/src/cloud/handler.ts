@@ -7714,7 +7714,7 @@ async function withChatNotes(me: KIFFIdentity, session: string, text: string, de
  * addresses are kept (bench 16, 21 Dec: the live chat went on, the line never came, and Coach asked for an address with
  * one kept). Said again only when it changes. In tafs cloud's envelope, before the person's words, as a chat's notes are.
  */
-async function withBuyingSaid(me: KIFFIdentity, session: string, text: string, deps: Deps): Promise<string> {
+export async function withBuyingSaid(me: KIFFIdentity, session: string, text: string, deps: Deps): Promise<string> {
   if (!deps.coach) return text;
   const line = await buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined);
   if (!line) return text;
