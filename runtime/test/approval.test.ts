@@ -1369,6 +1369,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await w.call("POST", `/v1/test/approval/${(apps.ask as { id: string }).id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
   });
 
+  // 2.4's last piece: the guard's digest line is read from KIFF's grammar, so a change there reaches the digest alone.
+  it("lines KIFF's guard in the digest from KIFF's own grammar, never a literal", async () => {
+    const { KIFF_GUARD_DIGEST } = await import("../src/cloud/approval.js");
+    const { KIFF_GUARD } = await import("../src/cloud/card-grammar.js");
+    expect(KIFF_GUARD_DIGEST).toEqual({ quantity: KIFF_GUARD.quantity, limit: KIFF_GUARD.limit, window: KIFF_GUARD.window, origin: "guard" });
+  });
+
   // KIFF appends one refund per charge, from the tool's data and marked its own, to a refund Card with none (kiff/cloud
   // draftOnePerObject): its digest lines it after every opening, as Go writes the aggregate, so it's read past only so.
   it("built_cards: KIFF's one-per-object count is held only after the signed totals, in its shape, through the digest", () => {
