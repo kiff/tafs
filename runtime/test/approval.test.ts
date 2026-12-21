@@ -5443,6 +5443,22 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
+  // The test doors are routes of production tafs cloud: only the bench's test accounts reach them. Any other account's call
+  // is 404, as if the route weren't there, and nothing is read or kept for it (a review's must, 21 Dec).
+  it("answers the bench's thread and Agree doors to its test accounts alone, reading and keeping nothing for another", async () => {
+    const t = await setUp("refuse");
+    t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }] }], false, "Refunds up to €5 each.");
+    const coach = t.w.coach as unknown as { held: Map<string, unknown> };
+    const keptBefore = [...coach.held.keys()];
+    const readsBefore = t.w.agents.calls.length;
+    const thread = await t.w.call("POST", "/v1/test/thread", { agent: COACH, session: t.w.stored.session });
+    const agree = await t.w.call("POST", "/v1/test/agree", { agent: COACH, session: t.w.stored.session, card: "ok-rules-1", answer: "agree" });
+    expect(thread.status).toBe(404);
+    expect(agree.status).toBe(404);
+    expect([...coach.held.keys()]).toEqual(keptBefore);
+    expect(t.w.agents.calls.length).toBe(readsBefore);
+  });
+
   it("serves a rules notice with no rows, and why, where no Agree may stand on KIFF's words", async () => {
     const t = await setUp("refuse");
     const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" }];
