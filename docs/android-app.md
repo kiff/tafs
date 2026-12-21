@@ -3369,6 +3369,10 @@ language Play doesn't have yet is added, so its images can follow in the same ed
   384 px. It prints a digest of exactly these files in this order.
 - **Plan** (`mode: plan`): opens an edit, reads Play's images for each language and kind beside these, says which would be
   replaced, and deletes the edit unsaved. It steps aside while an Android upload may run, as Play status does.
+  It also reads Play's own list of the listing's languages (`GET …/listings`), never assumed to be the folders here. A
+  language Play holds with no `listing/<locale>/` folder fails the plan, named, with no digest to apply: its text is never
+  written from here, so a line added to the listing's words would never reach it. Each such language gets its three texts
+  first.
 - **Apply** (`mode: apply`, with the plan's digest): refused before any call unless the files' digest is that one. Then one
   edit replaces Play's images with these, in order, reads them back by their SHA-256, and drops the edit unsaved if any
   differ. It commits as the release does (`play_internal.commit`): under managed publishing a listing change goes for review,

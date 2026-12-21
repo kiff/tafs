@@ -1,0 +1,1 @@
+- **The Play listing's plan now fails on a language Play holds that the repository never writes.** It reads Play's own list of the listing's languages and names each one with no `android/play/listing/<locale>/` folder, so a line added to the listing's words can't miss a language again. Read only; nothing changes on Play.

@@ -45,6 +45,9 @@ class PlayImages(unittest.TestCase):
             parts = path.split("/")
             if method == "POST" and path == "/edits":
                 return {"id": "e1"}
+            # The listing's languages, all of them: Play's own list.
+            if method == "GET" and parts[-1] == "listings":
+                return {"listings": list(self.listings.values())}
             # A listing language itself (no image kind after it): its text.
             if "listings" in parts and len(parts) == parts.index("listings") + 2:
                 locale = parts[-1]
@@ -155,6 +158,7 @@ class PlayImages(unittest.TestCase):
     def test_plan_says_which_wear_screenshots_would_be_removed(self):
         p.CLEARED = {"wearScreenshots"}
         self.phone("en-US")
+        self.text("en-US", title="tafs", short_description="s", full_description="f")
         self.play[("en-US", "wearScreenshots")] = ["w1", "w2"]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
@@ -188,11 +192,39 @@ class PlayImages(unittest.TestCase):
 
     def test_plan_reads_and_deletes_its_edit_unsaved(self):
         self.phone("en-US")
+        self.text("en-US", title="tafs", short_description="s", full_description="f")
         p.plan(self.root)
         self.assertEqual(self.calls[0], ("POST", "/edits"))
         self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
         self.assertFalse(any(m in ("POST",) and "U/" in path for m, path in self.calls), "nothing uploaded")
         self.assertFalse(self.committed)
+
+    def test_plan_fails_naming_each_language_play_holds_with_no_folder_here(self):
+        # Play's listing holds three languages; only en-US has its texts here. The two others keep whatever Play has, so a
+        # line added to the listing's words never reaches them: the plan names them and gives no digest to apply.
+        self.listings["de-DE"] = {"language": "de-DE", "title": "tafs", "shortDescription": "s", "fullDescription": "f"}
+        self.listings["ja-JP"] = {"language": "ja-JP", "title": "tafs", "shortDescription": "s", "fullDescription": "f"}
+        self.phone("en-US")
+        self.text("en-US", title="tafs", short_description="s", full_description="f")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as e:
+            p.plan(self.root)
+        said = str(e.exception)
+        self.assertIn("2 language(s) with no listing/<locale>/ folder here", said)
+        self.assertIn("de-DE, ja-JP", said)
+        self.assertNotIn("en-US", said)
+        self.assertNotIn("digest", out.getvalue(), "no digest to apply")
+        self.assertIn(("GET", "/edits/e1/listings"), self.calls, "Play's own list is read")
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"), "the edit is still deleted unsaved")
+        self.assertEqual(self.bodies, [], "plan never writes")
+        self.assertFalse(self.committed)
+        # With each language's folder here, the plan gives its digest.
+        self.text("de-DE", title="tafs", short_description="s", full_description="f")
+        self.text("ja-JP", title="tafs", short_description="s", full_description="f")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            p.plan(self.root)
+        self.assertIn("digest ", out.getvalue())
 
     def test_apply_refuses_another_digest_before_any_call(self):
         self.phone("en-US")
