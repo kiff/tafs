@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { serve } from "../fake/server.mjs";
+import { createHash } from "node:crypto";
+import { sortedJSON } from "../src/coachstart.js";
 
 const contract = JSON.parse(readFileSync(new URL("../../contracts/brand-kit-v2.json", import.meta.url), "utf8")).answer;
 
@@ -79,5 +81,39 @@ test("a kit that isn't exactly as signed is said to be unread, never drawn", asy
   assert.ok(!(await p.textContent("main")).includes("Acme"), "nothing of the kit is drawn");
   assert.deepEqual(real(problems), []);
   fake.state.brand = undefined;
+  await ctx.close();
+});
+
+/** The contract's kit with a logo, signed again: `logo_sha256` in `signed_form` is the bytes' hash, `kit_sha256` rebuilt. */
+function withLogo(bytes) {
+  const a = structuredClone(contract);
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  a.kit.logo = { sha256: sha, width: 64, height: 64 };
+  a.kit.signed_form = { ...a.kit.signed_form, logo_sha256: sha };
+  a.kit.kit_sha256 = createHash("sha256").update(sortedJSON(a.kit.signed_form)).digest("hex");
+  return a;
+}
+
+test("the logo is read at its signed hash's path and drawn only when its bytes are the signed ones", async () => {
+  const logo = readFileSync(new URL("../assets/icon-64.png", import.meta.url));
+  fake.state.brand = withLogo(logo);
+  fake.state.brandLogo = logo;
+  let { ctx, p, problems, calls } = await settings();
+  await p.click("#brand");
+  await p.waitForSelector("#brand-logo");
+  assert.match(await p.getAttribute("#brand-logo", "src"), /^data:image\/png;base64,/);
+  assert.ok(calls.includes(`GET /fake/cloud/v1/brand/logo/${fake.state.brand.kit.logo.sha256}`));
+  assert.deepEqual(real(problems), []);
+  await ctx.close();
+  // Other bytes at the same path: the kit is drawn, the picture never is.
+  fake.state.brandLogo = Buffer.from("not the signed logo");
+  ({ ctx, p, problems, calls } = await settings());
+  await p.click("#brand");
+  await p.waitForSelector("#brand-name");
+  await p.waitForFunction(() => performance.getEntriesByType("resource").some((e) => e.name.includes("/v1/brand/logo/")));
+  assert.equal(await p.$("#brand-logo"), null);
+  assert.deepEqual(real(problems), []);
+  fake.state.brand = undefined;
+  fake.state.brandLogo = undefined;
   await ctx.close();
 });

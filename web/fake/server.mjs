@@ -564,7 +564,10 @@ export function handler(state) {
       return json(res, 200, state.brand ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "brand-kit-v2.json"), "utf8")).answer);
     }
     if (/^\/fake\/cloud\/v1\/brand\/logo\/[0-9a-f]{64}$/.test(p) && req.method === "GET") {
-      return json(res, 404, { error: "not_found" });
+      // `state.brandLogo`: the bytes served at any logo path, as a test sets them (other bytes than the signed ones, too).
+      if (!state.brandLogo) return json(res, 404, { error: "not_found" });
+      res.writeHead(200, { "content-type": "image/png", "content-length": state.brandLogo.length });
+      return res.end(state.brandLogo);
     }
     // Setup: Coach, or with `state.noCoach` the first start tafs cloud builds for an account with none, from its contract.
     if (p === "/fake/cloud/v1/setup") {
