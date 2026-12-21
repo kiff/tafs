@@ -33,8 +33,9 @@ class PlayImages(unittest.TestCase):
         self.root = tempfile.mkdtemp()
         self.calls = []
         self.play = {}  # (locale, kind) -> [sha256], as Play holds them in the open edit
-        self.listings = {"en-US": {"language": "en-US", "title": "tafs", "shortDescription": "s", "fullDescription": "f",
-                                   "video": "https://example.test/v"}}  # Play's listings in the open edit, by language
+        # Play's listings in the open edit, by language: none until a test lists one (held), so an image test's Play holds no
+        # language this folder doesn't write.
+        self.listings = {}
         self.bodies = []  # (method, path, body) of every PUT and PATCH
         self.real = p.call
         self.committed = []
@@ -45,6 +46,9 @@ class PlayImages(unittest.TestCase):
             parts = path.split("/")
             if method == "POST" and path == "/edits":
                 return {"id": "e1"}
+            # The listing's languages, all of them: Play's own list.
+            if method == "GET" and parts[-1] == "listings":
+                return {"listings": list(self.listings.values())}
             # A listing language itself (no image kind after it): its text.
             if "listings" in parts and len(parts) == parts.index("listings") + 2:
                 locale = parts[-1]
@@ -79,6 +83,11 @@ class PlayImages(unittest.TestCase):
     def tearDown(self):
         p.call, p.commit, p.CLEARED = self.real, self.real_commit, self.cleared
         shutil.rmtree(self.root)
+
+    def held(self, locale="en-US"):
+        """Play holds a listing in this language: its text, and a video that only Play keeps."""
+        self.listings[locale] = {"language": locale, "title": "tafs", "shortDescription": "s", "fullDescription": "f",
+                                 "video": "https://example.test/v"}
 
     def phone(self, locale="en-US", n=2, **kw):
         for i in range(n):
@@ -194,6 +203,50 @@ class PlayImages(unittest.TestCase):
         self.assertFalse(any(m in ("POST",) and "U/" in path for m, path in self.calls), "nothing uploaded")
         self.assertFalse(self.committed)
 
+    def test_plan_fails_naming_each_language_play_holds_with_no_folder_here(self):
+        # Play's listing holds three languages; only en-US has its texts here. The two others keep whatever Play has, so a
+        # line added to the listing's words never reaches them: the plan names them and gives no digest to apply.
+        self.held("de-DE")
+        self.held("ja-JP")
+        self.phone("en-US")
+        self.held("en-US")
+        self.text("en-US", title="tafs", short_description="s", full_description="f")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as e:
+            p.plan(self.root)
+        said = str(e.exception)
+        self.assertIn("2 language(s) with no listing/<locale>/ folder here", said)
+        self.assertIn("de-DE, ja-JP", said)
+        self.assertNotIn("en-US", said)
+        self.assertNotIn("digest", out.getvalue(), "no digest to apply")
+        self.assertIn(("GET", "/edits/e1/listings"), self.calls, "Play's own list is read")
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"), "the edit is still deleted unsaved")
+        self.assertEqual(self.bodies, [], "plan never writes")
+        self.assertFalse(self.committed)
+        # With each language's folder here, the plan gives its digest.
+        self.text("de-DE", title="tafs", short_description="s", full_description="f")
+        self.text("ja-JP", title="tafs", short_description="s", full_description="f")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            p.plan(self.root)
+        self.assertIn("digest ", out.getvalue())
+
+    def test_apply_with_a_good_digest_writes_nothing_while_a_language_play_holds_has_no_folder(self):
+        # --check prints the same digest from the files alone, so an apply meets the gate itself, before any write.
+        self.held("ko-KR")
+        self.phone("en-US")
+        self.held("en-US")
+        self.text("en-US", title="tafs", short_description="s", full_description="f")
+        self.play[("en-US", "phoneScreenshots")] = ["old1"]
+        with self.assertRaises(SystemExit) as e:
+            p.apply(p.digest(p.checked(self.root)), self.root)
+        self.assertIn("ko-KR. Nothing was sent", str(e.exception))
+        self.assertEqual(self.bodies, [], "no text written")
+        self.assertFalse([path for m, path in self.calls if m in ("POST", "DELETE") and "/listings/" in path], "no image sent or removed")
+        self.assertEqual(self.play[("en-US", "phoneScreenshots")], ["old1"])
+        self.assertFalse(self.committed)
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"), "the edit is dropped unsaved")
+
     def test_apply_refuses_another_digest_before_any_call(self):
         self.phone("en-US")
         with self.assertRaises(SystemExit) as e:
@@ -210,7 +263,8 @@ class PlayImages(unittest.TestCase):
         self.assertEqual(self.play[("en-US", "phoneScreenshots")], want)
         self.assertEqual(self.committed, ["e1"])
         methods = [m for m, _ in self.calls]
-        self.assertEqual(methods[:2], ["POST", "DELETE"], "the edit, then Play's old images out")
+        self.assertEqual(methods[:3], ["POST", "GET", "DELETE"], "the edit, Play's languages read, then Play's old images out")
+        self.assertEqual(self.calls[1], ("GET", "/edits/e1/listings"))
         self.assertNotIn(("DELETE", "/edits/e1"), self.calls)
 
     def test_a_read_back_that_differs_drops_the_edit_and_commits_nothing(self):
@@ -264,6 +318,7 @@ class PlayImages(unittest.TestCase):
         self.assertEqual(src.count('call("PUT"'), 1)
         self.assertEqual(src.count('call("PATCH"'), 1)
         self.text("ja-JP", title="T", short_description="S", full_description="F")
+        self.held("en-US")
         self.text("en-US", title="tafs 2")
         sets = p.checked(self.root)
         p.apply(p.digest(sets), self.root)
@@ -286,6 +341,7 @@ class PlayImages(unittest.TestCase):
         self.assertEqual(self.committed, ["e1"])
 
     def test_a_language_play_has_gets_only_its_fields_and_keeps_its_video(self):
+        self.held("en-US")
         self.text("en-US", full_description="A new full description")
         sets = p.checked(self.root)
         p.apply(p.digest(sets), self.root)
@@ -294,6 +350,7 @@ class PlayImages(unittest.TestCase):
         self.assertEqual(self.listings["en-US"]["video"], "https://example.test/v")
 
     def test_a_text_read_back_that_differs_drops_the_edit(self):
+        self.held("en-US")
         self.text("en-US", title="tafs 2")
         real = p.call
 
@@ -313,6 +370,7 @@ class PlayImages(unittest.TestCase):
     def test_the_text_rules(self):
         self.text("xx-YY", title="T", short_description="S", full_description="F")
         self.text("ja-JP", title="T")
+        self.held("en-US")
         self.text("en-US", short_description="s" * 81)
         self.phone("zh-TW")
         _, problems = p.local(self.root)
@@ -324,6 +382,7 @@ class PlayImages(unittest.TestCase):
 
     def test_plan_says_what_a_text_would_do_and_writes_nothing(self):
         self.text("ja-JP", title="T", short_description="S", full_description="F")
+        self.held("en-US")
         self.text("en-US", title="tafs", full_description="f2")
         p.plan(self.root)
         self.assertEqual(self.bodies, [], "plan never writes")
