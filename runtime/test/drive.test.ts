@@ -338,6 +338,26 @@ describe("a drive, from the phone", () => {
     expect(answer()).toMatchObject({ answer: "agree" });
   });
 
+  // Bench 16 (21 Dec): a pay's notice streamed as it comes carries the person's one saved address on its line, as the
+  // conversation serves it and the agreement records it (agreed-text.ts): one text, whichever way it's read.
+  it("streams a pay's notice with the person's one saved address on its line", async () => {
+    const { buyingKey } = await import("../src/cloud/buying.js");
+    const w = await world();
+    const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+    await w.coach.put(buyingKey(T), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    const run = await w.agents.api.startRun(T, COACH, "Buy office supplies", { requester: { kind: "member", id: ANA }, session: w.session });
+    w.agents.runs.find((r) => r.id === run.id)!.status = "COMPLETED";
+    const n1 = { type: "notice", id: "n1", text: "Buys office supplies; every purchase asks you first.",
+      lines: [{ text: "Buys office supplies; every purchase asks you first.", tools: ["browse_pay"] }], rules: [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }] };
+    w.agents.streamed.push({ event: "delta", data: { kind: "component", component: n1 } });
+    const r = await handleStream({ rawPath: `/v1/tafs/${COACH}/messages/stream`, requestContext: { http: { method: "POST" } }, headers: { authorization: "Bearer ana" }, body: JSON.stringify({ text: "Go on", session: w.session }) }, w.deps);
+    let raw = "";
+    for await (const chunk of r.body) raw += chunk;
+    expect(r.statusCode, raw).toBe(200);
+    const notice = raw.split("\n\n").filter((b) => b.startsWith("event: component")).map((b) => JSON.parse(b.split("\n").find((l) => l.startsWith("data: "))!.slice(6)) as { component: Record<string, unknown> }).find((c) => c.component.id === "n1")!.component;
+    expect(String(notice.text)).toContain("Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+  });
+
   // The stream says it as the conversation does, read from the chat as the answer will read it: an app draws the confirm
   // as it comes, and never decides it itself.
   it("streams a confirm with whether its Agree is taken", async () => {

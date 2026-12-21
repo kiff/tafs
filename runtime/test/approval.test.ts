@@ -5630,6 +5630,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
     const signed = (r.ask as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
     expect(signed.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
+    // Coach's own check, over the chat it sends, reads the same agreed text and builds the same set, the address in it.
+    const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["built_cards"], conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    expect(checked).toMatchObject({ outcome: "ok", step: "built_cards" });
+    const built = (checked as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
+    expect(built.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
   });
 
   it("a pay with no address takes the person's one saved address in the built set the phone signs", async () => {
