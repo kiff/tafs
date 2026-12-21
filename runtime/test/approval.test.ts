@@ -68,6 +68,9 @@ interface Services {
   /** Bodies KIFF's preview was asked for, and a status it answers with instead (built_cards). */
   previewed?: unknown[];
   previewDown?: number;
+  /** KIFF's preview refusing a \`replaces\` the way agent_drafts.go does (a replaced draft, another version), and a step run at each preview. */
+  previewReplaces?: boolean;
+  onPreview?: () => void;
   /** The gate KIFF's preview serves on each grant, by action (card_gate.go), and a preview that leaves out the first Card. */
   previewGates?: Record<string, string>;
   /** The openings digest KIFF's preview serves (cloud openingsDigest): the digest of nothing unless a test names what KIFF adds. */
@@ -161,7 +164,12 @@ function net(s: Services) {
     if (url.endsWith("/v1/me/agent-drafts/preview")) {
       const body = JSON.parse(String(init?.body ?? "{}")) as { cards?: Array<{ id?: string }> };
       (s.previews ??= []).push(body);
+      s.onPreview?.();
       if (s.previewDown) return new Response("{}", { status: s.previewDown });
+      const replaces = (body as { replaces?: { draft: string; version: string } }).replaces;
+      const old = replaces && s.previewReplaces ? s.drafts[replaces.draft] : undefined;
+      if (old?.status === "replaced") return new Response(JSON.stringify({ error: "the draft it replaces isn't waiting for this agent, or was replaced already" }), { status: 409 });
+      if (old && old.version !== replaces!.version) return new Response(JSON.stringify({ error: "read_again" }), { status: 409 });
       (s.previewed ??= []).push(body);
       // KIFF words the rows in the request's language (its replyLanguage), English when none is sent.
       const h = init?.headers;
@@ -970,6 +978,49 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       if (step === "cards") expect(checked, String(flag)).not.toHaveProperty("request");
     }
     process.env.TAFS_BUILT_CARDS = "on";
+  });
+
+  // Bench 01 (21 Dec): Coach's draft was accepted again, and the built set's preview named the draft it was asked by, at a
+  // version KIFF no longer held: a 409, and nothing signed. The set names the draft read, and a draft that moved before its
+  // preview is read once more and built over, never read again by the person.
+  it("built_cards: the set replaces the draft read, and one that moved before its preview is read again once", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "get_charge_k3", class: "read" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_k3" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
+    const cards = ruled(s.grants, [each, daily, reads]);
+    s.previewReplaces = true;
+    const approve = async (shown: string) => (await (await world(s, { draft: "drf_1" }, { rulesFrom: cards })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: shown, can: ["built_cards"] })).body;
+    const named = () => (s.previewed?.at(-1) as { replaces?: unknown } | undefined)?.replaces;
+    // Replaced by Coach's later draft: the set replaces that one, at its version.
+    s.drafts.drf_1 = { status: "replaced", version: "v3", agent_id: "refunds-x", label: "Refunds", cards, replaced_by: "drf_2" };
+    s.drafts.drf_2 = { status: "draft", version: "v1", agent_id: "refunds-x", label: "Refunds", cards };
+    expect(await approve("v1")).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
+    expect(named()).toEqual({ draft: "drf_2", version: "v1" });
+    // Accepted again between its read and the preview: read once more, so the person hears what is true, that the draft
+    // changed since it was shown, never that KIFF's preview couldn't be read; nothing they didn't see is signed.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    let moves = 1;
+    s.onPreview = () => { if (moves-- > 0) s.drafts.drf_1!.version = "v4"; };
+    const before = s.previews?.length ?? 0;
+    expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+    expect((s.previews?.length ?? 0) - before).toBe(2);
+    expect(named()).toEqual({ draft: "drf_1", version: "v4" });
+    // Shown the latest, it signs over it.
+    s.onPreview = undefined;
+    expect(await approve("v4")).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
+    expect(named()).toEqual({ draft: "drf_1", version: "v4" });
+    // Moving again at every preview: one more read only, then read again as before.
+    s.drafts.drf_1!.version = "v3";
+    let n = 3;
+    s.onPreview = () => { s.drafts.drf_1!.version = `v${++n}`; };
+    const at = s.previews?.length ?? 0;
+    expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    expect((s.previews?.length ?? 0) - at).toBe(2);
   });
 
   it("built_cards: the phone signs tafs cloud's built set as one request, and its report is approved only on KIFF's issued draft", async () => {

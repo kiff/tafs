@@ -31,7 +31,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, dropped, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, LANGUAGES, wordsIn } from "./words/index.js";
 import { money } from "./allow.js";
@@ -2450,7 +2450,7 @@ export function previewRefusal(message: string): string {
  * going into the signed body. A refusal or a read again as a Decision; undefined when nothing is built (no rules agreed, or
  * no tool of this agent's in the brief), so the caller reads Coach's draft as before. Nothing is stored or signed here.
  */
-async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[]; version?: string }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
+async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[]; version?: string; replacedBy?: string }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean, again = false): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
   const W = titledWords(ctx.lang, [grant, ...sameTaf]);
   // The saved address reaches the built set and the checks over it alike, so a pay's address is compared with the one
   // the set carries; Coach's own draft is checked as before.
@@ -2470,16 +2470,30 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   // over goes into the signed body. No preview, nothing is signed: read again. Asked before the checks, since they prove a
   // call KIFF asks for only by KIFF's gate on its grant, which only KIFF's view carries (bench, 20 Dec: a money lookup asked
   // each time was refused over the built set, whose Cards carry no gate of KIFF's).
-  const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards, { draft: draftID, version: draft.version });
+  // The draft named is the one read: a draft KIFF replaced is read as its replacement (draftInfo, one hop), so the set
+  // replaces that one, at the version read, never the id it was asked by (bench 01, 21 Dec: Coach's draft accepted again,
+  // and the set named the first, which KIFF refused).
+  const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards, { draft: draft.replacedBy ?? draftID, version: draft.version });
   // Fail closed (no preview, nothing signed), and say why: KIFF's status and its own code, never the body or a token (bench,
   // 20 Dec: every built step read again, with nothing saying what KIFF answered).
+  let moved = false;
   const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch((err: unknown) => {
+    // Which of KIFF's refusals, as a fixed name, read before the log line so the line never touches KIFF's words.
+    const why = err instanceof KIFFError ? previewRefusal(err.message) : undefined;
+    moved = err instanceof KIFFError && err.status === 409 && (why === "read_again" || why === "replaced_state");
     // Never an error's words (logsafe): KIFF's status and its own code alone, enough to tell a refused body (400) from a
     // session (401) or KIFF down.
-    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err),
-      ...(err instanceof KIFFError ? { why: previewRefusal(err.message) } : {}) }));
+    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err), ...(why ? { why } : {}) }));
     return undefined;
   });
+  if (!previewed && moved && !again) {
+    // The draft moved between its read and the preview (Coach's draft accepted again): read it once more and build over the
+    // latest, once. Anything else, or a second move, reads again as before.
+    const latest = await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => undefined);
+    if (latest && (latest.version !== draft.version || latest.replacedBy !== draft.replacedBy) && !dropped(latest.status) && !issued(latest.status)) {
+      return builtSetFor(ask, draftID, latest, grant, vendor, ctx, sameTaf, combined, true);
+    }
+  }
   if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
   // The built set meets every check, every shape check included, read over KIFF's own view of exactly those bytes (its gates
   // among them), as Coach's draft is read over KIFF's view of it: a set they refuse is never signed. A view KIFF built from
