@@ -838,6 +838,8 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     expect(figuresUnspoken([daily], [brief])).toEqual([{ tool: "create_refund", figure: "5 on count, calendar_day" }]);
     // The same count, typed as a count, is the person's own.
     expect(figuresUnspoken([daily], [brief, "and at most 5 refunds a day"])).toEqual([]);
+    // A number that may be money (a currency in another case, "5 eur") reads both ways, so it fails closed: no count.
+    expect(figuresUnspoken([daily], ["Refund up to 5 eur on your own"])).toEqual([{ tool: "create_refund", figure: "5 on count, calendar_day" }]);
     // One refund per payment beside the person's €5: a per-item count, never the only bound on money.
     const once: AgreedRule = { tool: "create_refund", over: "refuse", limits: [each, { quantity: "count", window: "lifetime", limit: 1, per: "charge" }] };
     expect(figuresUnspoken([once], [brief])).toEqual([]);

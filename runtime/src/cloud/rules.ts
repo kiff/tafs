@@ -1816,7 +1816,7 @@ export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly st
   const counted = new Set<number>();
   for (const w of wrote) {
     for (const n of numbersIn(w)) said.add(n);
-    for (const f of numbersWritten(w)) if (f.money !== "money") for (const v of f.values) counted.add(v);
+    for (const f of numbersWritten(w)) if (f.money === "plain") for (const v of f.values) counted.add(v);
     if (ONE_PER.some((re) => re.test(w.normalize("NFC").toLowerCase()))) { said.add(1); counted.add(1); }
   }
   // Only an amount is read in cents as its major units too: a count of 200 is never the "2" of "2 orders a day" (bench 16).
