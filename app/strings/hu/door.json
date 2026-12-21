@@ -3,7 +3,7 @@
   "door.add_intro": "Adj neki ({taf}) egy címet, amelyre írni lehet. Addig nincs neki, amíg be nem kapcsolsz egyet, és továbbra is a Cardja dönti el, mit tesz.",
   "door.add_short": "Hozzáadás",
   "door.anyone_else_today": "Ma {others} / {cap} bárki mástól.",
-  "door.api.boundary": "Egy ajtó kulcsa csak munkát adhat neki ({taf}). Soha nem fizethet vagy vásárolhat.",
+  "door.api.boundary": "Egy ajtó kulcsa csak munkát adhat neki ({taf}). Hogy {taf} mit tehet, az továbbra is a Cardján múlik.",
   "door.api.copied": "Kimásolva. Többé nem jelenik meg.",
   "door.api.copy_key": "Kulcs másolása",
   "door.api.draft_back": "Ezek egyikét kapja vissza: {outcomes}, és hogy hány hívás történt.",

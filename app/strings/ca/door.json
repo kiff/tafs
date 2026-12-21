@@ -3,7 +3,7 @@
   "door.add_intro": "Dona a {taf} una adreça on la gent pugui escriure. No en té cap fins que n'activis una, i el seu Card continua decidint què fa.",
   "door.add_short": "Afegeix",
   "door.anyone_else_today": "{others} de {cap} de qualsevol altra persona avui.",
-  "door.api.boundary": "La clau d'una porta només pot donar feina a {taf}. Mai no pot pagar ni comprar.",
+  "door.api.boundary": "La clau d'una porta només pot donar feina a {taf}. El que {taf} pot fer continua sent cosa del seu Card.",
   "door.api.copied": "Copiada. No es tornarà a mostrar.",
   "door.api.copy_key": "Copia la clau",
   "door.api.draft_back": "Torna un d'aquests resultats: {outcomes}, i quantes crides s'han fet.",

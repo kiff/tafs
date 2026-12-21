@@ -3,7 +3,7 @@
   "door.add_intro": "{taf}に、人が連絡できるアドレスを与えます。オンにするまでアドレスはなく、何をするかは引き続きCardが決めます。",
   "door.add_short": "追加",
   "door.anyone_else_today": "今日の他の人からの連絡：{cap}件中{others}件。",
-  "door.api.boundary": "窓口のキーでできるのは{taf}に仕事を渡すことだけです。支払いや購入は決してできません。",
+  "door.api.boundary": "窓口のキーでできるのは{taf}に仕事を渡すことだけです。{taf}にできることは引き続きCardが決めます。",
   "door.api.copied": "コピーしました。再表示はされません。",
   "door.api.copy_key": "キーをコピー",
   "door.api.draft_back": "返されるのは{outcomes}のいずれかと、行われた呼び出しの回数です。",

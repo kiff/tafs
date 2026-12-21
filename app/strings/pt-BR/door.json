@@ -1,5 +1,6 @@
 {
   "door.add_intro": "Dê a {taf} um endereço para onde as pessoas possam escrever. Não tem nenhum até ativar um, e o seu Card continua decidindo o que faz.",
+  "door.api.boundary": "A chave de uma porta só pode entregar trabalho a {taf}. O que {taf} pode fazer continua sendo decidido pelo seu Card.",
   "door.api.draft_scope": "{app} só pode entregar trabalho a {taf}. O que {taf} pode fazer continua sendo decidido pelo seu Card.",
   "door.api.remove_body": "As suas chaves deixam de funcionar e {app} deixa de poder entregar trabalho a {taf}. Os pedidos que ainda não começaram são cancelados; um que esteja em andamento termina. Nada do que já foi feito é desfeito.",
   "door.api.revoke_body": "Os pedidos que enviou e que ainda não começaram são cancelados. Um que esteja em andamento termina. Para o parar já, bloqueie o taf. Uma chave revogada não pode ser recuperada: uma chave nova é uma chave nova.",

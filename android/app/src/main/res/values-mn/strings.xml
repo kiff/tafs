@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">%1$s-д хүмүүс бичиж болох хаяг өгнө үү. Та асаах хүртэл түүнд хаяг байхгүй, мөн түүний Card юу хийхийг шийдсээр байна.</string>
     <string name="door_add_short">Нэмэх</string>
     <string name="door_anyone_else_today">Өнөөдөр өөр хэнээс ч %2$s-ийн %1$s.</string>
-    <string name="door_api_boundary">Хаалганы түлхүүр нь зөвхөн %1$s-д ажил өгч чадна. Хэзээ ч төлж, худалдаж авч чадахгүй.</string>
+    <string name="door_api_boundary">Хаалганы түлхүүр нь зөвхөн %1$s-д ажил өгч чадна. %1$s-ын хийж болох зүйл түүний Card-ынх хэвээр.</string>
     <string name="door_api_copied">Хуулсан. Дахин харуулахгүй.</string>
     <string name="door_api_copy_key">Түлхүүрийг хуулах</string>
     <string name="door_api_draft_back">Дараахын нэгийг буцаана: %1$s, мөн хэдэн дуудлага хийгдсэнийг.</string>

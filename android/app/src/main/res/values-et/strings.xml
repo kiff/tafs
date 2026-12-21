@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Anna tafile %1$s aadress, kuhu inimesed saavad kirjutada. Sellel pole ühtegi enne, kui sa mõne sisse lülitad, ja selle Card otsustab ikka, mida see teeb.</string>
     <string name="door_add_short">Lisa</string>
     <string name="door_anyone_else_today">Täna kõigilt teistelt %1$s/%2$s.</string>
-    <string name="door_api_boundary">Ukse võti saab tafile %1$s ainult tööd anda. See ei saa kunagi maksta ega osta.</string>
+    <string name="door_api_boundary">Ukse võti saab tafile %1$s ainult tööd anda. See, mida %1$s tohib teha, jääb selle Cardi otsustada.</string>
     <string name="door_api_copied">Kopeeritud. Seda ei näidata enam.</string>
     <string name="door_api_copy_key">Kopeeri võti</string>
     <string name="door_api_draft_back">See saab tagasi ühe neist: %1$s, ja tehtud päringute arvu.</string>

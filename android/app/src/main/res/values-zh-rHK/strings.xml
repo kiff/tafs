@@ -1389,7 +1389,7 @@
     <string name="door_add_intro">為 %1$s 提供一個大家可以寫信過去的地址。在您開啟之前它沒有地址，而且它能做什麼仍由它的 Card 決定。</string>
     <string name="door_add_short">新增</string>
     <string name="door_anyone_else_today">今天來自其他人的有 %1$s / %2$s。</string>
-    <string name="door_api_boundary">門的金鑰只能交付工作給 %1$s。它永遠無法付款或購買。</string>
+    <string name="door_api_boundary">門的金鑰只能交付工作給 %1$s。%1$s 能做什麼仍由它的 Card 決定。</string>
     <string name="door_api_copied">已拷貝。不會再次顯示。</string>
     <string name="door_api_copy_key">拷貝金鑰</string>
     <string name="door_api_draft_back">它會收到以下其中之一：%1$s，以及已進行的呼叫次數。</string>

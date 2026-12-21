@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Տվեք %1$s-ին հասցե, որին մարդիկ կարող են գրել։ Այն չունի ոչ մեկը, մինչև չմիացնեք, և նրա Card-ը դեռ որոշում է, թե ինչ է անում։</string>
     <string name="door_add_short">Ավելացնել</string>
     <string name="door_anyone_else_today">%1$s %2$s-ից ցանկացած ուրիշից այսօր։</string>
-    <string name="door_api_boundary">Դռան բանալին կարող է %1$s-ին միայն աշխատանք տալ։ Այն երբեք չի վճարի կամ չի գնի։</string>
+    <string name="door_api_boundary">Դռան բանալին կարող է %1$s-ին միայն աշխատանք տալ։ Ինչ կարող է անել %1$s-ը, մնում է նրա Card-ինը։</string>
     <string name="door_api_copied">Պատճենվեց։ Այն այլևս չի ցուցադրվի։</string>
     <string name="door_api_copy_key">Պատճենեք բանալին</string>
     <string name="door_api_draft_back">Այն հետ է ստանում մեկը՝ %1$s, և թե քանի զանգ է արվել։</string>

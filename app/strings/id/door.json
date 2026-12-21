@@ -3,7 +3,7 @@
   "door.add_intro": "Beri {taf} sebuah alamat yang dapat ditulisi orang. Belum punya alamat sampai Anda mengaktifkannya, dan Card-nya tetap yang menentukan apa yang dilakukannya.",
   "door.add_short": "Tambah",
   "door.anyone_else_today": "{others} dari {cap} dari orang lain hari ini.",
-  "door.api.boundary": "Kunci sebuah pintu hanya dapat menyerahkan pekerjaan kepada {taf}. Ia tidak pernah dapat membayar atau membeli.",
+  "door.api.boundary": "Kunci sebuah pintu hanya dapat menyerahkan pekerjaan kepada {taf}. Apa yang boleh dilakukan {taf} tetap menjadi urusan Card-nya.",
   "door.api.copied": "Tersalin. Tidak akan ditampilkan lagi.",
   "door.api.copy_key": "Salin kunci",
   "door.api.draft_back": "Mengembalikan salah satu dari: {outcomes}, dan berapa banyak panggilan yang dilakukan.",
