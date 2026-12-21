@@ -1362,6 +1362,24 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(holdsSigned([{ ...asKIFF[0]!, aggregates: [once, day] }], [refused], digestOf(lines))).toBe(false);
   });
 
+  // KIFF fills what happens past a Card's figures where the signed Card left it empty, and lines it in its digest first in
+  // that Card's part, before the Card's totals (cloud openingsDigest): read past only through that line, in that order.
+  it("built_cards: KIFF's on_exceed fill is held only through its digest line, before the Card's totals", () => {
+    const day = { quantity: "sum(amount)", limit: 20_000, window: "calendar_day" };
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    const signed = { id: "refunds-x-refund", subject: "refunds-x", domain: "gateway", grants: [{ action: "refund_k3" }], aggregates: [day] };
+    const asKIFF = [{ ...signed, lines: ["KIFF's line"], on_exceed: "owner", aggregates: [day, once] }];
+    const total = String.raw`["total","refunds-x-refund","{\"quantity\":\"count\",\"limit\":1,\"window\":\"lifetime\",\"per\":\"charge\",\"origin\":\"data\"}"]`;
+    const filled = '["on_exceed","refunds-x-refund","owner"]';
+    const digestOf = (l: string[]) => `sha256:${createHash("sha256").update(l.map((x) => `${x}\n`).join("")).digest("hex")}`;
+    expect(heldWhy(asKIFF, [signed], digestOf([filled, total]))).toBeUndefined();
+    // Not in the digest, or after the totals: never read past.
+    expect(heldWhy(asKIFF, [signed], digestOf([total]))).toMatchObject({ path: "openings_digest" });
+    expect(heldWhy(asKIFF, [signed], digestOf([total, filled]))).toMatchObject({ path: "openings_digest" });
+    // One the signed Card named is the person's: KIFF changing it is never held.
+    expect(holdsSigned([{ ...asKIFF[0]!, on_exceed: "refuse" }], [{ ...signed, on_exceed: "owner" }], digestOf([total]))).toBe(false);
+  });
+
   // Bench 06, 20 Dec: KIFF confirmed the built set and tafs cloud read it as not issued. KIFF adds two things at create, in
   // the openings digest the phone signed: its guard on a Card with none, and an irreversible tool's openings in a grant
   // that named none. Those, and only those, are read past; every signed entry stays equal and nothing else is added.

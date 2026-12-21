@@ -3207,7 +3207,8 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
   if (!read || !signed?.length) return { card: "", path: read ? "signed" : "read" };
   const lines: string[] = [];
   const guarded: number[] = [];
-  // KIFF's fills from a tool's data, as its digest lines them after every opening: each Card's in the Cards' order.
+  // KIFF's per-Card lines, after every opening, each Card's in the Cards' order: the on_exceed it filled, then its fills
+  // from a tool's data.
   const totals: string[] = [];
   let why: string | undefined;
   const within = (want: unknown, got: unknown, path: string, adds?: { card: string; action?: string; index: number }): boolean => {
@@ -3262,6 +3263,11 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
   for (const [index, c] of signed.entries()) {
     const id = (c as { id?: unknown })?.id;
     if (typeof id !== "string" || !byID.has(id)) return { card: typeof id === "string" ? id : "", path: "card" };
+    // What happens past the Card's figures, where the signed Card left it to KIFF: KIFF fills it, and lines it first in this
+    // Card's part of the digest, before its totals (cloud openingsDigest). Read past only through that line.
+    const got = byID.get(id) as { on_exceed?: unknown } | undefined;
+    const filled = !str((c as { on_exceed?: unknown }).on_exceed).trim() && typeof got?.on_exceed === "string" && got.on_exceed ? got.on_exceed : undefined;
+    if (filled) totals.push(goJSON(["on_exceed", id, filled]));
     if (!within(c, byID.get(id), "card", { card: id, index })) return { card: id, path: why ?? "card" };
   }
   // What KIFF added is what the phone signed it would add, or nothing is read past: openings, then its totals, then guards.
