@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addressFilled, cardsAddressed, savedAddress } from "../src/cloud/approval.js";
+import { addressFilled, addressToFill, cardsAddressed, savedAddress } from "../src/cloud/approval.js";
 import { buyingKey } from "../src/cloud/buying.js";
-import type { AgreedRule, CardAddress } from "../src/cloud/rules.js";
+import { addressWords, type AgreedRule, type CardAddress } from "../src/cloud/rules.js";
 
 // 16: a purchase goes where the person keeps their one address in Settings → Buying. Data fills it in the built set and
 // the checks over it, never Coach, and only where the rule or the drafted grant names none.
@@ -45,5 +45,27 @@ describe("a purchase's address from the person's saved buying profile (approval.
     expect(await savedAddress(ctx(profile([home, other])))).toBeUndefined();
     expect(await savedAddress(ctx(undefined))).toBeUndefined();
     expect(await savedAddress(ctx(profile([home]), true))).toBeUndefined();
+  });
+});
+
+// Bench 16 (21 Dec): the address filled is the one the person's Agree took, compared at the signature.
+describe("addressToFill", () => {
+  const home: CardAddress = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+  const other: CardAddress = { line1: "2 avenue Foch", postal_code: "75016", city: "Paris", country: "FR", name: "A. Martin" };
+  const agreedRules = (deliver_to?: CardAddress) => async () => ({ state: "agreed" as const, notice: "rules-1", text: "", connection: [], rules: [{ tool: "browse_pay", over: "ask" as const, ...(deliver_to ? { deliver_to } : {}) }] });
+  const kept = (to: CardAddress[]) => ({ tenant: "t1", store: { get: async (k: string) => (k === buyingKey("t1") ? { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: to } } : undefined) } as never });
+  it("fills the one address the Agree took; another since, or a failed read, fills nothing", async () => {
+    const took = (words?: string) => async () => words;
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules() as never, agreedAddress: took(addressWords(home)) })).toEqual({ address: home });
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules() as never, agreedAddress: took(addressWords(other)) })).toEqual({ refused: "out_of_date" });
+    // Agreed with none written (no address kept then): one added since is never filled.
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules() as never, agreedAddress: took("") })).toEqual({ refused: "out_of_date" });
+    // The agreement unread: read again, never a fill past the compare.
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: (async () => { throw new Error("down"); }) as never, agreedAddress: took(addressWords(home)) })).toEqual({ refused: "brief_unread" });
+    // No Agree kept (served before): the address every reader writes now; an address the rule names is the person's own.
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules() as never, agreedAddress: took(undefined) })).toEqual({ address: home });
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules(other) as never, agreedAddress: took(addressWords(other)) })).toEqual({ address: home });
+    // Several kept: nothing to fill, nothing read.
+    expect(await addressToFill({ ...kept([home, other]), rulesAgreement: agreedRules() as never })).toEqual({ address: undefined });
   });
 });

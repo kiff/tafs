@@ -1046,6 +1046,26 @@ export async function savedAddress(ctx: Pick<DecideContext, "store" | "tenant">)
   return to && to.length === 1 ? to[0] : undefined;
 }
 
+/**
+ * The address a built set fills on a checkout pay that names none: the person's one saved address, only where it's the one
+ * their Agree took (the notice they agreed wrote it on the pay's line, kept at the Agree: handler.ts textAgreeOff). A
+ * profile changed since (another address, or one where they agreed to none) is `out_of_date`: nothing they didn't see is
+ * signed (bench 16, 21 Dec), compared at the signature, never re-read from the profile alone. A read of the agreement
+ * that fails is `brief_unread`, never a fill that skipped the compare. With no Agree kept (a notice served before), the
+ * address is the one every reader writes now.
+ */
+export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" | "rulesAgreement" | "agreedAddress">): Promise<{ address?: CardAddress } | { refused: "brief_unread" | "out_of_date" }> {
+  const address = await savedAddress(ctx);
+  if (!address || !ctx.rulesAgreement) return { address };
+  const read = await ctx.rulesAgreement().catch(() => undefined);
+  if (!read) return { refused: "brief_unread" };
+  if (read.state === "agreed" && read.rules.some((r) => isCheckoutPay({ name: r.tool }) && !r.deliver_to)) {
+    const agreedTo = await ctx.agreedAddress?.(read.notice).catch(() => undefined);
+    if (agreedTo !== undefined && agreedTo !== addressWords(address)) return { refused: "out_of_date" };
+  }
+  return { address };
+}
+
 /** A checkout pay's agreed rule that names no address takes the saved one (savedAddress); every other rule as agreed. */
 export function addressFilled(rules: readonly AgreedRule[], address: CardAddress | undefined): AgreedRule[] {
   return rules.map((r) => (address && !r.deliver_to && isCheckoutPay({ name: r.tool }) ? { ...r, deliver_to: address } : r));
@@ -2099,6 +2119,11 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
+  /**
+   * The delivery address the person agreed a notice's pay delivers to, as its served text wrote it, kept at their Agree
+   * (handler.ts textAgreeOff): "" where it wrote none, undefined where no Agree was kept (a notice served before, or none).
+   */
+  agreedAddress?: (notice: string) => Promise<string | undefined>;
   /** Whether tafs cloud opened this conversation to improve a taf in force (its own record, never a message's words). */
   improving?: () => Promise<boolean>;
 }
@@ -2454,15 +2479,10 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   const W = titledWords(ctx.lang, [grant, ...sameTaf]);
   // The saved address reaches the built set and the checks over it alike, so a pay's address is compared with the one
   // the set carries; Coach's own draft is checked as before.
-  const address = await savedAddress(ctx);
+  const fill = await addressToFill(ctx);
+  if ("refused" in fill) return { outcome: "read_again", note: fill.refused === "out_of_date" ? W.outOfDate : W.cardsUnread, code: fill.refused };
+  const address = fill.address;
   if (address && ctx.rulesAgreement) {
-    // The address filled is one the agreed notice says: every reader writes it on the pay's line (agreed-text.ts), so a pay
-    // whose rule names none, under an agreed text that doesn't say it (a reader that wrote none), is read again, never
-    // filled (bench 16, 21 Dec). The text is read again here from the current profile, as every reader reads it.
-    const read = await ctx.rulesAgreement().catch(() => undefined);
-    if (read?.state === "agreed" && read.rules.some((r) => isCheckoutPay({ name: r.tool }) && !r.deliver_to) && !read.text.includes(addressWords(address))) {
-      return { outcome: "read_again", note: W.cardsUnread, code: "address_unsaid" };
-    }
     const agreed = ctx.rulesAgreement;
     ctx = { ...ctx, rulesAgreement: async () => { const a = await agreed(); return a.state === "agreed" ? { ...a, rules: addressFilled(a.rules, address) } : a; } };
   }

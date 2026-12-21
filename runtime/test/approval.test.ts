@@ -5635,6 +5635,20 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(checked).toMatchObject({ outcome: "ok", step: "built_cards" });
     const built = (checked as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
     expect(built.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
+    // The profile changed after the Agree: the address filled would be one the person never agreed to, so nothing is signed
+    // and they read again. Only what their Agree took is filled.
+    const away = { ...home, line1: "9 quai de Bercy", postal_code: "75012" };
+    await t.w.coach.put(buyingKey("t_acme"), { version: 2, profile: { buyer: { name: "A. Martin" }, deliver_to: [away] } }, new Date("2099-01-01T00:00:00Z"));
+    const moved = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(moved).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(JSON.stringify(moved)).not.toContain("quai de Bercy");
+    // Two addresses kept: none is written on the notice, and none is filled; the person names which, once.
+    await t.w.coach.put(buyingKey("t_acme"), { version: 4, profile: { buyer: { name: "A. Martin" }, deliver_to: [home, away] } }, new Date("2099-01-01T00:00:00Z"));
+    const two = (await t.w.call("GET", `/v1/tafs/${COACH}/conversation`)).body.components as Array<{ component: Record<string, unknown> }>;
+    expect(String(two.find((c) => c.component.id === "rules-1")!.component.text)).not.toContain("Delivers to");
+    const neither = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(JSON.stringify(neither)).not.toContain("rue de la Paix");
+    expect(JSON.stringify(neither)).not.toContain("quai de Bercy");
   });
 
   it("a pay with no address takes the person's one saved address in the built set the phone signs", async () => {

@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
+import { addressWords, anotherConnectionsTool, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -6929,6 +6929,10 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
       return rulesAgreement(events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account, asks, deliverTo), account });
     },
     sessionStarted: async () => (await conversation()).session.started,
+    agreedAddress: async (notice) => {
+      const kept = await deps.coach?.get(agreedAddressKey(me.tenantID, session, notice)).catch(() => undefined);
+      return typeof kept === "string" ? kept : undefined;
+    },
     // Whether tafs cloud opened this chat to improve a taf (the improve route's record); unread, it is a setup's.
     improving: async () => !!(await deps.coach?.get(coachKeys.improving(me.tenantID, session)).catch(() => undefined)),
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
@@ -7381,6 +7385,8 @@ function rulesChangedRefusal(): HTTPError {
 
 /** Where the digest of a rules notice's served text is kept: server-side only, per account, chat and notice. */
 const servedKey = (tenant: string, session: string, notice: string) => `${tenant}#served#${session}#${notice}`;
+/** The delivery address an Agree took on a pay's notice, as the text served wrote it (addressWords), "" for none. */
+const agreedAddressKey = (tenant: string, session: string, notice: string) => `${tenant}#agreed-address#${session}#${notice}`;
 const SERVED_KEPT_MS = 30 * 86_400_000;
 /** How long tafs cloud keeps that a chat improves a taf: as long as served words are kept. */
 const IMPROVING_KEPT_MS = SERVED_KEPT_MS;
@@ -7416,7 +7422,13 @@ async function textAgreeOff(event: HTTPEvent, me: KIFFIdentity, card: { session:
   const kept = await deps.coach.get(servedKey(me.tenantID, card.session, card.agrees)).catch(() => undefined);
   if (typeof kept !== "string") return undefined;
   const account = await accountLang(me.tenantID, deps, langOf(event));
-  if (servedDigest(agreedNotice(notice, account, asks, await noticeDeliverTo(deps, me.tenantID)).text) !== kept) return new HTTPError(409, w.notice_rows_changed, { code: "rows_changed", words: w.notice_rows_changed });
+  const deliverTo = await noticeDeliverTo(deps, me.tenantID);
+  if (servedDigest(agreedNotice(notice, account, asks, deliverTo).text) !== kept) return new HTTPError(409, w.notice_rows_changed, { code: "rows_changed", words: w.notice_rows_changed });
+  // The address this Agree takes, as the text served wrote it, kept for Approve to fill only that one (approval.ts
+  // builtSetFor): "" where the text wrote none.
+  if ((rulesOf(notice) ?? []).some((r) => isCheckoutPay({ tool: r.tool }) && !r.deliver_to)) {
+    await deps.coach.put(agreedAddressKey(me.tenantID, card.session, card.agrees), deliverTo ? addressWords(deliverTo) : "", new Date(Date.now() + SERVED_KEPT_MS)).catch(() => undefined);
+  }
   return undefined;
 }
 
