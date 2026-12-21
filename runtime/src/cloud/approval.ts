@@ -1059,14 +1059,18 @@ export function asksEachCallLine(tools: readonly string[], list: readonly unknow
 }
 
 /**
- * Each tool's floor on KIFF's connection list (class_floor: the lowest kind a Card may sign for it), by KIFF name folded:
- * a tool KIFF marks unknown, or serves no floor for, left out. KIFF's own word on whether a tool only reads, a money lookup
- * included (its floor is read, its class money), never the request's read_only, which Coach writes.
+ * The tools KIFF's connection list says only read, by KIFF name folded, from KIFF's own records alone: a floor of read
+ * (class_floor, the lowest kind a Card may sign for it), or a money lookup as KIFF counts one (gateway card.go
+ * moneyLookups: its stored tool read-only and classed money), with no amount argument for KIFF to bound. A money write
+ * has one, and a pay isn't read-only. A tool KIFF marks unknown, or a list that couldn't be read, gives none.
  */
-export function floorsOf(list: unknown[] | undefined): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const k of (list ?? []) as Array<{ name: string; class_floor?: unknown; class_unknown?: unknown }>) {
-    if (typeof k.class_floor === "string" && k.class_floor.trim() && k.class_unknown !== true) out.set(k.name.trim().toLowerCase(), k.class_floor.trim().toLowerCase());
+export function readsOf(list: unknown[] | undefined): Set<string> {
+  const out = new Set<string>();
+  const str = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_floor?: unknown; class_unknown?: unknown; read_only?: unknown; amount_argument?: unknown }>) {
+    if (k.class_unknown === true || typeof k.name !== "string") continue;
+    const lookup = str(k.class) === "money" && k.read_only === true && !str(k.amount_argument);
+    if (str(k.class_floor) === "read" || lookup) out.add(k.name.trim().toLowerCase());
   }
   return out;
 }
@@ -1848,7 +1852,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     // checked: whether the words need the tool is Coach's to judge. A taf improved in force keeps its setup's brief. The
     // rules as agreed, a read's whose only figure was KIFF's count too: its line is what the owner read.
     const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
-    const unjustified = improving ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? [], floorsOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined)));
+    const unjustified = improving ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? [], readsOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined)));
     if (unjustified) return { outcome: "answered", answer: TOOL_UNJUSTIFIED(unjustified.tool, unjustified.rule !== undefined), note: W.toolUnjustified(unjustified.tool), code: "tool_unjustified" };
     // A plain read goes ahead: drafted to ask the owner, it's refused (bench 01, 20 Dec: the charges list re-agreed as
     // asking). A money lookup asks anyway, by KIFF's class (readAsksUnquoted).
