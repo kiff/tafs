@@ -1672,7 +1672,9 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // figure the person names alone it waits for them; a stop, KIFF's day total and a purchase refuse): 62,350 for a setup,
   // 54,850 for an improvement. Raised for the owner's sign-in rule (21 Dec, connect-an-app@57: each sign-in to an app is its
   // own option, by its taf and account, and the person picks or signs in fresh): 62,500 for a setup, 55,000 for an improvement.
-  const START_MAX: Record<string, number> = { free: 62_500, recipe: 62_500, door: 62_500, improve: 55_000 };
+  // Raised for a money day total Coach proposes (21 Dec, draft-the-card@135: where nothing else bounds a money tool's volume,
+  // a day total theirs to change): 62,600 for a setup, 55,100 for an improvement.
+  const START_MAX: Record<string, number> = { free: 62_600, recipe: 62_600, door: 62_600, improve: 55_100 };
   for (const [entry, max] of Object.entries(START_MAX)) {
     it(`starts ${entry} with the-job, in at most ${max} characters`, () => {
       const refs = startSkills(entry as "free");
