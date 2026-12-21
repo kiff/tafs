@@ -7744,8 +7744,17 @@ export async function withBuyingSaid(me: KIFFIdentity, session: string, text: st
   return `${COACH_LINES}\n${line}\nThe owner says: ${text}`;
 }
 
+/**
+ * A message in a Setup chat that goes on, before the lines every Coach message carries: the chat's own notes, then the
+ * Buying line if it changed. One builder for a person's chat (coachStart) and the bench's test door's later turns
+ * (testSetupMessage), so the bench's Coach hears what a person's does.
+ */
+async function continuedTurn(me: KIFFIdentity, session: string, text: string, deps: Deps): Promise<string> {
+  return withBuyingSaid(me, session, await withChatNotes(me, session, text, deps), deps);
+}
+
 async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, lang: Lang, deps: Deps): Promise<string> {
-  if (at.session) return withBuyingSaid(me, at.session, await withChatNotes(me, at.session, text, deps), deps);
+  if (at.session) return continuedTurn(me, at.session, text, deps);
   // The apps name no session for the live chat: a message that goes on in it is no new chat, and reads
   // nothing more nor carries the start's lines. It goes on in that chat by name.
   if (at.live) {
@@ -7753,7 +7762,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     if (live) {
       at.session = live;
       delete at.live;
-      return withBuyingSaid(me, live, await withChatNotes(me, live, text, deps), deps);
+      return continuedTurn(me, live, text, deps);
     }
   }
   const entry = entryOf(text);
@@ -7837,7 +7846,12 @@ async function testSetupMessage(event: HTTPEvent, deps: Deps): Promise<{ text: s
   const body = parseBody(event);
   const text = typeof body.text === "string" ? body.text : "";
   if (!text.trim()) throw new HTTPError(400, "text: the owner's words");
-  return { text: withLanguage(text, langOf(event)) };
+  // The session the e2e's setup-start began (its own kiff/agents'): the turn is built as a person's later message is
+  // (continuedTurn, then the lines every Coach message carries), so the bench's Coach hears the chat's notes and the Buying
+  // line as a person's does. None sent: the lines alone, as before.
+  const session = typeof body.session === "string" ? body.session.trim() : "";
+  if (session && !/^[A-Za-z0-9_-]{1,128}$/.test(session)) throw new HTTPError(400, "session: the chat setup-start began");
+  return { text: setupStartLines(me, session ? await continuedTurn(me, session, text, deps) : text, langOf(event), deps) };
 }
 
 /**
