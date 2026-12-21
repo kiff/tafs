@@ -1,0 +1,1 @@
+- **Rules:** for a tool that moves money with no daily limit of yours and no limit per item, Coach suggests a daily total for you to change or accept. It's yours once you agree and sign it, and past it each call waits for you.
