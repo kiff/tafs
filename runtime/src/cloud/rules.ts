@@ -1138,8 +1138,8 @@ export type PayOff =
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
 /**
- * A checkout pay's purchase rule from its agreed rule and the ways the owner ticked, or why there is none: no rule, no
- * ways, ways the owner didn't pick, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
+ * A checkout pay's purchase rule from its agreed rule and the ways on it (Coach's pick), or why there is none: no rule, no
+ * ways, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
  * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
  * that asks (or a count of 0 a day) makes it ask each time. Read by payRulesOff and by the one Card builder (cards.ts).
  */
