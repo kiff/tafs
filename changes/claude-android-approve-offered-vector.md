@@ -1,0 +1,1 @@
+- **Android checks its no-app Approve against the shared table.** A taf with no app is offered Approve on Android exactly where every other app offers it, row for row with `vectors/approve-offered.json`, so a drift on either side fails a test.
