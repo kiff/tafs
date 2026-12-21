@@ -5188,14 +5188,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
     expect(checked).toMatchObject({ outcome: "answered", code: "card_id_taken", redraft: true });
   });
-  async function setUp(refund: string, theTools: unknown[] = tools, items = false) {
+  async function setUp(refund: string, theTools: unknown[] = tools, items = false, testAccounts?: string[]) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: theTools })];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards(refund) };
     // With `items`, the account's item tools are connected (tafs cloud's own, control-marked) and items are on.
     if (items) s.connections = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
     // These tests show the rules themselves, or none on purpose.
-    const w = await world(s, { draft: "drf_1" }, { rules: false, ...(items ? { items: true } : {}) });
+    const w = await world(s, { draft: "drf_1" }, { rules: false, ...(items ? { items: true } : {}), ...(testAccounts ? { testAccounts } : {}) });
     /** Coach shows a rules notice, and the confirm that agrees to it; `agree` records the person's tap. */
     // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day (rules_unsaid reads its digits).
     // A pay's ways are the ones the owner ticked on the ways question (WAYS_QUESTION): by default the rules' own ways are
@@ -5395,6 +5395,68 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       delete process.env.TAFS_NOTICE_ROWS;
       forgetNoticePreviews();
     }
+  });
+
+  // The bench answered each card in its own kiff/agents, so no Agree of its met tafs cloud's checks (21 Dec). Its test door
+  // (POST /v1/test/agree) runs a person's checks (agreeChecks): for each Agree, the same refusal and code as a person's.
+  it("checks the bench's Agree through its test door exactly as a person's", async () => {
+    const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" },
+      { tool: "list_charges", name: "list_charges_k3zz", title: "List charges", read_only: true }];
+    const t = await setUp("refuse", undefined, false, ["t_acme"]);
+    t.s.grants = [grant({ id: "grt_k3zz0001", status: "connected" }, { tools: theTools })];
+    t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }];
+    const events = t.w.agents.events.get(t.w.stored.session)!;
+    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_call", body: { tool: "planque", call_id: "cp1", input: { action: "request", server: "mcp.stripe.com" } } });
+    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: JSON.stringify({ grant: "grt_k3zz0001", status: "pending" }) } });
+    const list = [{ tool: "list_charges", over: "refuse", title: "Reading charges" },
+      { tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }];
+    t.rules("rules-1", list, false, "Reads charges.\nRefunds up to €5 each, €50 a day.");
+    // A confirm that agrees to a notice never shown: a blind Agree.
+    t.w.agents.show(t.w.stored, { type: "confirm", id: "ok-ghost", text: "Agree?", agrees: "ghost", options: [{ value: "agree", label: "Agree" }] });
+    const person = (card: string, extra: Record<string, unknown> = {}) => t.w.call("POST", `/v1/tafs/${COACH}/components/${card}/answer`, { answer: "agree", session: t.w.stored.session, ...extra });
+    const door = (card: string, extra: Record<string, unknown> = {}) => t.w.call("POST", "/v1/test/agree", { agent: COACH, session: t.w.stored.session, card, answer: "agree", ...extra });
+    const code = (r: { status: number; body: Record<string, unknown> }) => (r.status === 200 ? "taken" : `${r.status} ${String(r.body.code ?? "")}`);
+    process.env.TAFS_NOTICE_ROWS = "t_acme";
+    try {
+      // The bench reads the notice through its test door (POST /v1/test/thread), the same read as the person's app: the same
+      // notice, its rows and digest, and its served text kept.
+      const pick = (r: { body: Record<string, unknown> }) => (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
+      const benchRead = await t.w.call("POST", "/v1/test/thread", { agent: COACH, session: t.w.stored.session });
+      expect(benchRead.status).toBe(200);
+      const on = pick(benchRead);
+      expect(typeof on.rows_digest).toBe("string");
+      expect(pick(await t.w.call("GET", CHAT))).toEqual(on);
+      for (const [card, extra] of [["ok-rules-1", {}], ["ok-rules-1", { rows_digest: "0".repeat(64) }], ["ok-ghost", {}]] as const) {
+        const p = code(await person(card, extra)), d = code(await door(card, extra));
+        expect(p).toMatch(/^409 /);
+        expect(d).toBe(p);
+      }
+      // The rows drawn: the person's Agree passes every check (the fake holds the card as shown, not waiting), the door's is taken.
+      expect(code(await person("ok-rules-1", { rows_digest: on.rows_digest }))).toBe("409 card_not_waiting");
+      expect(code(await door("ok-rules-1", { rows_digest: on.rows_digest }))).toBe("taken");
+      // Only for a test account, and only a card of the chat.
+      expect((await door("ok-none")).status).toBe(404);
+      expect((await t.w.call("POST", "/v1/test/agree", { agent: COACH, session: "s/../x", card: "ok-rules-1", answer: "agree" })).status).toBe(400);
+    } finally {
+      delete process.env.TAFS_NOTICE_ROWS;
+      forgetNoticePreviews();
+    }
+  });
+
+  // The test doors are routes of production tafs cloud: only the bench's test accounts reach them. Any other account's call
+  // is 404, as if the route weren't there, and nothing is read or kept for it (a review's must, 21 Dec).
+  it("answers the bench's thread and Agree doors to its test accounts alone, reading and keeping nothing for another", async () => {
+    const t = await setUp("refuse");
+    t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }] }], false, "Refunds up to €5 each.");
+    const coach = t.w.coach as unknown as { held: Map<string, unknown> };
+    const keptBefore = [...coach.held.keys()];
+    const readsBefore = t.w.agents.calls.length;
+    const thread = await t.w.call("POST", "/v1/test/thread", { agent: COACH, session: t.w.stored.session });
+    const agree = await t.w.call("POST", "/v1/test/agree", { agent: COACH, session: t.w.stored.session, card: "ok-rules-1", answer: "agree" });
+    expect(thread.status).toBe(404);
+    expect(agree.status).toBe(404);
+    expect([...coach.held.keys()]).toEqual(keptBefore);
+    expect(t.w.agents.calls.length).toBe(readsBefore);
   });
 
   it("serves a rules notice with no rows, and why, where no Agree may stand on KIFF's words", async () => {
@@ -5922,6 +5984,26 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect((await notice()).text).toContain("Read charge: Asks you before each use.");
       t.s.connections = [{ name: "read_charge_k3zz", class: "read" }, { name: "read_charge_k3", class: "read" }];
       expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_changed" } });
+    });
+
+    // The served record is what the text check compares with (textAgreeOff), never skipped (pat-fail-open, 21 Dec): none kept,
+    // an Agree is refused, read again; one that can't be read, read again; and a read that can't keep it fails itself.
+    it("refuses an Agree whose served text was never kept or can't be read, and fails a read that can't keep it", async () => {
+      const { t, notice, agree } = await withRequest();
+      // Never read through a read that keeps it: refused, nothing agreed.
+      expect(await agree()).toMatchObject({ status: 409, body: { code: "rules_unserved" } });
+      expect((await notice()).text).toContain("Read charge: Asks you before each use.");
+      const coach = t.w.coach as unknown as { get: (k: string) => Promise<unknown>; put: (k: string, v: unknown, e: Date) => Promise<void> };
+      const get = coach.get.bind(coach), put = coach.put.bind(coach);
+      coach.get = async (k) => { if (k.includes("#served#")) throw new Error("store down"); return get(k); };
+      expect(await agree()).toMatchObject({ status: 503, body: { code: "served_unread" } });
+      coach.get = get;
+      coach.put = async (k, v, e) => { if (k.includes("#served#")) throw new Error("store down"); return put(k, v, e); };
+      expect(await t.w.call("GET", CONVERSATION)).toMatchObject({ status: 503, body: { code: "served_unkept" } });
+      coach.put = put;
+      // Read and kept: the text check passes on to the card (the fake holds it as shown, not waiting).
+      await notice();
+      expect(await agree()).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
     });
 
     // Security's term: the session's request is Coach's claim; Approve still reads the real grants. A request that says a read

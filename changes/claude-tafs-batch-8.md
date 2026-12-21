@@ -1,0 +1,2 @@
+- **Rules:** an Agree is taken only on rules text that tafs cloud kept as it showed it; read the rules again if they weren't kept.
+- **Setup:** where you hold more than one sign-in to an app, Coach offers each, by its taf and account, and you pick one or sign in fresh.
