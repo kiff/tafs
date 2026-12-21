@@ -3,6 +3,8 @@ import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
+import { readProfile } from "./buying.js";
+import type { CardAddress } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -1028,7 +1030,35 @@ export async function briefAtApproval(ctx: DecideContext, grants: readonly Appro
  * give no Card is the owner's to answer, as one question (`ask`), never a Card of tafs cloud's own guess. "unread" when the
  * brief can't be read; undefined with no rules agreed.
  */
-export async function builtAtApproval(ctx: DecideContext, grants: readonly ApprovalGrant[], agent: string, drafted: readonly unknown[]): Promise<{ cards: unknown[] } | { ask: string; tool: string } | "unread" | undefined> {
+/**
+ * The one address a purchase goes to when the person keeps exactly one in Settings → Buying (docs/buying.md), read with the
+ * account's store, or undefined: none kept, several (the person names which), or a profile that couldn't be read, so
+ * nothing is filled and Coach asks as before. Coach never reads it: it reaches only the built set and its checks.
+ */
+export async function savedAddress(ctx: Pick<DecideContext, "store" | "tenant">): Promise<CardAddress | undefined> {
+  const kept = await readProfile(ctx.store, ctx.tenant).catch(() => undefined);
+  const to = kept?.profile?.deliver_to;
+  return to && to.length === 1 ? to[0] : undefined;
+}
+
+/** A checkout pay's agreed rule that names no address takes the saved one (savedAddress); every other rule as agreed. */
+export function addressFilled(rules: readonly AgreedRule[], address: CardAddress | undefined): AgreedRule[] {
+  return rules.map((r) => (address && !r.deliver_to && isCheckoutPay({ name: r.tool }) ? { ...r, deliver_to: address } : r));
+}
+
+/** Each drafted grant whose purchase names no address takes the saved one (savedAddress); every other grant as drafted. */
+export function cardsAddressed(cards: readonly unknown[], address: CardAddress | undefined): unknown[] {
+  if (!address) return [...cards];
+  return cards.map((c) => {
+    const card = c as { grants?: unknown };
+    if (!Array.isArray(card?.grants)) return c;
+    const grants = (card.grants as Array<{ purchase?: Record<string, unknown> }>).map((g) =>
+      g?.purchase && typeof g.purchase === "object" && g.purchase.deliver_to === undefined ? { ...g, purchase: { ...g.purchase, deliver_to: address } } : g);
+    return { ...card, grants };
+  });
+}
+
+export async function builtAtApproval(ctx: DecideContext, grants: readonly ApprovalGrant[], agent: string, drafted: readonly unknown[], address?: CardAddress): Promise<{ cards: unknown[] } | { ask: string; tool: string } | "unread" | undefined> {
   const brief = await briefAtApproval(ctx, grants, agent);
   if (brief === undefined || brief === "unread") return brief;
   // No tool of this agent's in the brief (a grant planque lists with no agent of its own): nothing to build from, so it's the
@@ -1036,7 +1066,8 @@ export async function builtAtApproval(ctx: DecideContext, grants: readonly Appro
   if (!brief.tools.length) return undefined;
   const off = moneyWriteCards(brief).find((m): m is { action: string; unbuilt: MoneyUnbuilt } => "unbuilt" in m);
   if (off) return { ask: MONEY_UNBUILT[off.unbuilt], tool: off.action };
-  return { cards: withBuilt(drafted, (ctx.buildCards ?? cardsFor)(brief)) };
+  // A purchase delivered where the person keeps their one address in Settings (16): data fills it, never Coach.
+  return { cards: cardsAddressed(withBuilt(drafted, (ctx.buildCards ?? cardsFor)(brief)), address) };
 }
 
 /**
@@ -2394,7 +2425,14 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
  */
 async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[]; version?: string }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
   const W = titledWords(ctx.lang, [grant, ...sameTaf]);
-  const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? []);
+  // The saved address reaches the built set and the checks over it alike, so a pay's address is compared with the one
+  // the set carries; Coach's own draft is checked as before.
+  const address = await savedAddress(ctx);
+  if (address && ctx.rulesAgreement) {
+    const agreed = ctx.rulesAgreement;
+    ctx = { ...ctx, rulesAgreement: async () => { const a = await agreed(); return a.state === "agreed" ? { ...a, rules: addressFilled(a.rules, address) } : a; } };
+  }
+  const built = await builtAtApproval(ctx, [grant], draft.agent, draft.cards ?? [], address);
   if (built === "unread") return { outcome: "read_again", note: W.cardsUnread, code: "brief_unread" };
   if (built && "ask" in built) return { outcome: "answered", answer: `failed: not drafted: "${built.tool}" ${built.ask}. Nothing has been set up yet: ask the owner that one thing, then show the rules again with their answer.`, note: W.rulesMissing(built.tool), code: "built_ask" };
   if (!built) return undefined;
