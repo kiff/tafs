@@ -35,6 +35,9 @@ SAID = re.compile(
     r"|\bREADY\s*(?:→|->)|\bBOARD:"
     # A coding session's own link: private, and it names the session that wrote the change.
     r"|claude\.ai/code/session_"
+    # A planning record's id (a decision, an incident, a pattern, a standing rule, a backlog item or an extracted one), by
+    # its dated form: a comment says the rule itself, never which record holds it.
+    r"|\b(?:d|inc|pat|sr|b|x)-20[0-9]{2}-"
 )
 WORD = re.compile(r"(?<![\w-])[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])")
 # Where a login does something: who reviews what, who may merge, and their tests and docs.

@@ -20,6 +20,17 @@ class PublicText(unittest.TestCase):
                      "(read on #12)", "(review of kiff/tafs#1858)", "(review on)"]:
             self.assertIsNotNone(public_text.named(line), line)
 
+    def test_a_planning_records_id_is_found_and_like_words_left(self):
+        # Built from parts, so this file carries no id itself.
+        year = "20" + "26"
+        for kind in ["d", "inc", "pat", "sr", "b", "x"]:
+            for line in [f"the rule ({kind}-{year}-12-18-owner-permit-by-evidence)", f"`{kind}-{year}-12-05-no-intent-rules`"]:
+                self.assertIsNotNone(public_text.named(line), line)
+                self.assertTrue(public_text.in_text([line]), line)
+        # Words and names that look alike stay: no year right after the prefix, or another prefix.
+        for line in ["a b-tree index", "the x-forwarded-for header", "pat-down", "id-2026-12 is a version", "d-day", "add-2026"]:
+            self.assertIsNone(public_text.named(line), line)
+
     def test_a_status_line_is_found(self):
         for line in ["READY → merge it", "READY -> the release", "BOARD: waiting on a review"]:
             self.assertIsNotNone(public_text.named(line), line)
