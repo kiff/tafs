@@ -1,0 +1,1 @@
+- **Cards:** a Card that can ask you says how long a held call waits for you by default, as KIFF words it.
