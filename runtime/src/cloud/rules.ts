@@ -738,16 +738,17 @@ function quotesOwner(line: string, wrote: readonly string[]): boolean {
  * quotesOwner). Every tool any Card covers, a read too. Only that a line quotes the owner is checked here, never what the words mean:
  * whether they need the tool is Coach's to judge (no word lists). The tool is named as the connection titles it.
  */
-export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = [], served: ReadonlyMap<string, string> = new Map()): { tool: string; rule?: string } | undefined {
+export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = [], reads: ReadonlySet<string> = new Set()): { tool: string; rule?: string } | undefined {
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
       if (!name || !cards.some((raw) => covers(raw, name))) continue;
-      // A read the job needs is packed because of the job, with no quote of its own (reads follow the
-      // job): a tool KIFF serves exactly as class read, with no Card marking it money. A write, a money read, or a tool whose
-      // class KIFF doesn't serve still quotes the person's words.
-      if ((t.read_only || t.setup_reads) && served.get(name) === "read" && !moneyLookup(t, cards, name)) continue;
+      // A read the job needs is packed because of the job, with no quote of its own (reads follow the job, a refund's
+      // read of its charge included): a tool KIFF's connection list says only reads (approval.ts readsOf: a floor of read,
+      // or KIFF's own money lookup). KIFF's records alone, never the request's read_only: anything else, or a list that
+      // couldn't be read, still quotes the person's words.
+      if (reads.has(name)) continue;
       const shown = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       const named = new Set([fold(t.tool), name].filter(Boolean));
