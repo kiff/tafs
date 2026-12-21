@@ -1997,7 +1997,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress, rowsFor?: ReadonlySet<string>): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const givenText = notice.text;
@@ -2008,7 +2008,17 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   // Each rule's gate words, grouped by the line they follow (the rule's line in the text, else none: its own line at the end).
   const byLine = new Map<string, string[]>();
   const alone: string[] = [];
+  // Gate sentences to take out, each exactly as tafs cloud words it (Coach's text may hold it already, as its skill writes it).
+  const unsay: string[] = [];
   for (const r of rules) {
+    // A rule KIFF's served rows state, agreed over those rows (TAFS_NOTICE_ROWS, rows_digest matched at the Agree): the person
+    // reads one wording, KIFF's, the one signed, never tafs cloud's sentence beside it (2.7, one wording source). Its sentence
+    // is neither added nor kept, by exact text under any name the tool goes by.
+    if (rowsFor?.has(fold(r.tool))) {
+      const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
+      unsay.push(...toolNames(r.tool, titles).map((n) => `${n}: ${said}`));
+      continue;
+    }
     // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
     // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
     if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
@@ -2061,6 +2071,11 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
   }
   for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
+  for (const own of unsay) {
+    if (text.includes(`\n${own}`)) text = text.replace(`\n${own}`, "");
+    else if (text.includes(` ${own}`)) text = text.replace(` ${own}`, "");
+    else if (text.startsWith(own)) text = text.slice(own.length).replace(/^\n/, "");
+  }
   return text === notice.text ? notice : { ...notice, text };
 }
 

@@ -5318,7 +5318,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     };
     try {
       // Off: as before, no rows; KIFF's preview isn't asked.
-      expect(await notice()).not.toHaveProperty("cards");
+      const off = await notice();
+      expect(off).not.toHaveProperty("cards");
       expect(t.s.previews ?? []).toEqual([]);
       process.env.TAFS_NOTICE_ROWS = "t_other";
       expect(await notice()).not.toHaveProperty("cards");
@@ -5331,6 +5332,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(on.card_title).toBe("Refunds");
       expect(typeof on.rows_digest).toBe("string");
       expect(on.rules).toEqual(justified(t.s.grants, list).rules);
+      // One wording (2.7): the rule KIFF's rows sit under has no gate sentence of tafs cloud's beside them; every other line
+      // of the text is as served with the switch off.
+      const offLines = String(off.text).split("\n");
+      const onLines = String(on.text).split("\n");
+      const refundSaid = offLines.filter((l) => l.startsWith("Refund charge: "));
+      expect(refundSaid).toHaveLength(1);
+      expect(onLines).toEqual(offLines.filter((l) => l !== refundSaid[0]));
+      // With no rows to serve (no phone proof), the sentence stays.
+      expect(String((await notice({ "planque-device-signature": "" })).text).split("\n")).toEqual(offLines);
       // What KIFF was asked to word is the refund agent's draft, never Coach's.
       expect(t.s.previews).toHaveLength(1);
       expect(t.s.previews![0]).toMatchObject({ agent_id: "refunds-x" });

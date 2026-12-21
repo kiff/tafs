@@ -4343,6 +4343,11 @@ async function phoneLineCardsShown(components: ThreadComponent[], tenant: string
 
 /** Each notice's own conversation's events, read once by the chat read: the connections it asked for are the notice's. */
 const noticeEvents = new WeakMap<ThreadComponent, ReadonlyArray<{ kind: string; body: unknown }>>();
+/**
+ * Each rules notice's text as withLine served it, written again without tafs cloud's gate sentence for the rules given (2.7,
+ * one wording source): noticeRowsShown serves it where KIFF's rows state those rules' terms. Every other line is the same.
+ */
+const noticeText = new WeakMap<ThreadComponent, (rowsFor: ReadonlySet<string>) => unknown>();
 
 /** KIFF's preview of a notice's built Cards, by account and draft: a thread is read every few seconds while a notice waits. */
 const noticePreviews = new Map<string, { at: number; preview: { card_title?: unknown; cards: unknown[] } }>();
@@ -4401,7 +4406,14 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
       kept = { at: now, preview: { ...(preview.card_title === undefined ? {} : { card_title: preview.card_title }), cards: preview.cards } };
       noticePreviews.set(key, kept);
     }
-    return shown(c, withRows(notice, draft.body.cards, brief, rules, kept.preview));
+    const served = withRows(notice, draft.body.cards, brief, rules, kept.preview);
+    // The rules KIFF's rows sit under say their terms in KIFF's words alone: tafs cloud's gate sentence for each is left out
+    // of the text, so the person reads one wording, the one signed (2.7). An Agree stands on these rows (rowsAgreeOff), and
+    // Approve still reads the agreed text from the data, every gate said (agreed-text.ts).
+    const under = new Set((Array.isArray(served.cards) ? served.cards : []).map((k) => (k as { rule?: unknown }).rule)
+      .filter((i): i is number => typeof i === "number").map((i) => rules[i]?.tool.trim().toLowerCase()).filter((t): t is string => !!t));
+    const text = served.lines_error === undefined && under.size ? noticeText.get(c)?.(under) : undefined;
+    return shown(c, typeof text === "string" ? { ...served, text } : served);
   }));
 }
 
@@ -4581,7 +4593,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // tafs cloud would refuse, and keep no copy of the rule (2.8).
         const served = asksAgree(shown) ? { ...shown, agreeable: !blindAgree(r.events, typeof shown.agrees === "string" ? shown.agrees : undefined, r.events.indexOf(e)) } : shown;
         const shownNow: ThreadComponent = { at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served };
-        if ((e.body as { type?: unknown } | null)?.type === "notice") noticeEvents.set(shownNow, r.events);
+        if ((e.body as { type?: unknown } | null)?.type === "notice") {
+          noticeEvents.set(shownNow, r.events);
+          const body = e.body as Record<string, unknown>;
+          const asks = asksFor(r.session.id, r.events);
+          if ("rules" in body) noticeText.set(shownNow, (rowsFor) => withoutMoneyLines(agreedNotice(withoutRows(body), account ?? lang, asks, deliverTo, rowsFor)).text);
+        }
         components.push(shownNow);
         continue;
       }
