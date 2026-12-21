@@ -17,7 +17,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { noticeDraft, noticeRowsOn, ROW_KEYS, withError, withoutRows, withRows } from "./notice-rows.js";
+import { noticeDraft, noticeRowsOn, ROW_KEYS, withError, withoutRows, withRows, textUnderRows } from "./notice-rows.js";
 import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
@@ -182,7 +182,9 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
  *   POST /v1/test/setup-start           {text, has_taf?, agent?, definition_skills?}: a test account's first Setup message and skills (testSetupStart)
- *   POST /v1/test/setup-message         {text}: a test account's later Setup message, with the language line (testSetupMessage)
+ *   POST /v1/test/setup-message         {text, session?}: a test account's later Setup message, built as a person's (testSetupMessage)
+ *   POST /v1/test/agree                 {agent?, session, card, answer, rows_digest?}: a test account's Agree, met by a person's checks (testAgree)
+ *   POST /v1/test/thread                {agent?, session}: a test account's Setup chat as a person's app reads it (testThread)
  *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
  *   POST /v1/test/approval              {component, conversation, grant, draft?, shown_draft?, can?}: a test account's Approve, from the caller's conversation (testApproval)
  *   POST /v1/test/approval/{ask}        {component, result, draft?}: its report, signed as the apps' is, answered to the caller (testApprovalReport)
@@ -879,6 +881,8 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     }
     if (event.rawPath === "/v1/test/setup-start") return json(200, await testSetupStart(event, deps));
     if (event.rawPath === "/v1/test/setup-message") return json(200, await testSetupMessage(event, deps));
+    if (event.rawPath === "/v1/test/agree") return json(200, await testAgree(event, deps));
+    if (event.rawPath === "/v1/test/thread") return json(200, await testThread(event, deps));
     if (event.rawPath === "/v1/test/try") return json(200, await testTry(event, deps));
     if (event.rawPath === "/v1/test/approval") return json(200, await testApproval(event, deps));
     if (event.rawPath.startsWith("/v1/test/approval/")) return json(200, await testApprovalReport(event, event.rawPath.slice("/v1/test/approval/".length), deps));
@@ -1758,11 +1762,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
     await settleChat(event, me, taf, parts[4] ?? "", deps).catch(() => undefined);
-    const [only, titles] = await Promise.all([ownChat(me, taf, parts[4] ?? "", deps), titlesOf(event, me, taf, deps)]);
-    const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event));
-    await handOverShown(me.tenantID, taf, components, deps);
-    await markSigns(event, me, taf, components, deps, agreements, messages);
-    await noticeRowsShown(event, me, taf, components, deps);
+    const { messages, components, held, drives, sessions, usage, results } = await chatThread(event, me, taf, parts[4] ?? "", deps);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
     await spokenTurnsShown(event, messages, deps);
@@ -4410,14 +4410,14 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
     // The rules KIFF's rows sit under say their terms in KIFF's words alone: tafs cloud's gate sentence for each is left out
     // of the text, so the person reads one wording, the one signed (2.7). An Agree stands on these rows (rowsAgreeOff), and
     // Approve still reads the agreed text from the data, every gate said (agreed-text.ts).
-    const under = new Set((Array.isArray(served.cards) ? served.cards : []).map((k) => (k as { rule?: unknown }).rule)
-      .filter((i): i is number => typeof i === "number").map((i) => rules[i]?.tool.trim().toLowerCase()).filter((t): t is string => !!t));
-    const text = served.lines_error === undefined && under.size ? noticeText.get(c)?.(under) : undefined;
+    const text = textUnderRows(served, rules, noticeText.get(c));
     return shown(c, typeof text === "string" ? { ...served, text } : served);
   }));
 }
 
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
+  /** Each rules notice's served-text record, kept before the read answers (noteServed). */
+  const servedNotes: Promise<void>[] = [];
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
   const account = await accountLang(me.tenantID, deps, lang);
   // The address every rules notice here writes on its pay's line, served and recorded alike (agreed-text.ts).
@@ -4588,7 +4588,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
         if (mine >= 0) components.splice(mine, 1);
         const shown = withLine(e.body, lang, titles, (g) => steps.appOf(g), account, asksFor(r.session.id, r.events), deliverTo);
-        void noteServed(deps, me.tenantID, r.session.id, shown);
+        servedNotes.push(noteServed(deps, me.tenantID, r.session.id, shown));
         // A confirm says whether its Agree is taken, by the same check the answer meets: the apps draw no Agree that
         // tafs cloud would refuse, and keep no copy of the rule (2.8).
         const served = asksAgree(shown) ? { ...shown, agreeable: !blindAgree(r.events, typeof shown.agrees === "string" ? shown.agrees : undefined, r.events.indexOf(e)) } : shown;
@@ -4779,6 +4779,11 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   }
   const results = runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang);
   await phoneLineCardsShown(shown, me.tenantID, deps, lang);
+  // Each rules notice's served text is kept before it's shown, or the read fails: an Agree stands only on a text kept as
+  // served (textAgreeOff), so a notice shown with nothing kept could never be agreed, and is read again instead.
+  if ((await Promise.allSettled(servedNotes)).some((r) => r.status === "rejected")) {
+    throw new HTTPError(503, "the rules here couldn't be kept as shown, so they can't be agreed yet: read the chat again", { code: "served_unkept" });
+  }
   return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, results, ...(usage ? { usage } : {}) };
 }
 
@@ -6517,12 +6522,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   const drive = await driving(me, deps);
   logCardAnswer(card, "button", drive);
   if (drive) throw answerIsYours();
-  const notTaken = await blindRulesAgree(me, component, card, body.answer, deps);
-  if (notTaken) throw agreeRefusal(notTaken);
-  const rowsOff = await rowsAgreeOff(event, me, taf, card, body.answer, body.rows_digest, deps);
-  if (rowsOff) throw rowsOff;
-  const textOff = await textAgreeOff(event, me, card, body.answer, deps);
-  if (textOff) throw textOff;
+  await agreeChecks(event, me, taf, component, card, body.answer, body.rows_digest, deps);
   try {
     // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
@@ -7420,14 +7420,16 @@ const servedDigest = (text: unknown) => createHash("sha256").update(typeof text 
 async function noteServed(deps: Deps, tenant: string, session: string, notice: unknown): Promise<void> {
   const n = notice as { id?: unknown; type?: unknown; rules?: unknown; text?: unknown } | undefined;
   if (!deps.coach || n?.type !== "notice" || !Array.isArray(n.rules) || typeof n.id !== "string" || !n.id) return;
-  await deps.coach.put(servedKey(tenant, session, n.id), servedDigest(n.text), new Date(Date.now() + SERVED_KEPT_MS)).catch(() => undefined);
+  // A failed write throws: the read that served it fails (conversation), never an Agree taken later with nothing to check.
+  await deps.coach.put(servedKey(tenant, session, n.id), servedDigest(n.text), new Date(Date.now() + SERVED_KEPT_MS));
 }
 
 /**
  * Why an Agree can't stand on the gate text it was served (the full (B)): the notice's text is built again, with where KIFF
  * asks read now, and compared with the digest kept when it was served. A tool whose class can't be read is refused as rows
  * with nothing to agree to (rows_none, which every app draws); a text that changed since (a class that changed) is refused
- * as changed (rows_changed). A notice served before its digest was kept is taken as before.
+ * as changed (rows_changed). The kept digest must be read: a failed read is refused (served_unread, read again), and none kept
+ * (never served through a read that keeps it, or past SERVED_KEPT_MS) is refused (rules_unserved), never taken unchecked.
  */
 async function textAgreeOff(event: HTTPEvent, me: KIFFIdentity, card: { session: string; agrees?: string }, answer: unknown, deps: Deps): Promise<HTTPError | undefined> {
   if (!card.agrees || answer !== "agree" || !deps.coach) return undefined;
@@ -7443,8 +7445,10 @@ async function textAgreeOff(event: HTTPEvent, me: KIFFIdentity, card: { session:
   if ((rulesOf(notice) ?? []).some((r) => asks.unknown.has(r.tool.trim().toLowerCase()))) {
     return new HTTPError(409, w.notice_rows_none, { code: "rows_none", words: w.notice_rows_none });
   }
-  const kept = await deps.coach.get(servedKey(me.tenantID, card.session, card.agrees)).catch(() => undefined);
-  if (typeof kept !== "string") return undefined;
+  const unread = Symbol("unread");
+  const kept = await deps.coach.get(servedKey(me.tenantID, card.session, card.agrees)).catch(() => unread);
+  if (kept === unread) return new HTTPError(503, "the rules you were shown couldn't be read to check them, so nothing was agreed: try again", { code: "served_unread" });
+  if (typeof kept !== "string") return new HTTPError(409, "these rules weren't kept as you were shown them, so nothing was agreed: read them again, then agree", { code: "rules_unserved" });
   const account = await accountLang(me.tenantID, deps, langOf(event));
   const deliverTo = await noticeDeliverTo(deps, me.tenantID);
   if (servedDigest(agreedNotice(notice, account, asks, deliverTo).text) !== kept) return new HTTPError(409, w.notice_rows_changed, { code: "rows_changed", words: w.notice_rows_changed });
@@ -7485,6 +7489,77 @@ async function rowsAgreeOff(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: 
   }
   if (digest !== rows.rows_digest) return new HTTPError(409, w.notice_rows_changed, { code: "rows_changed", words: w.notice_rows_changed });
   return undefined;
+}
+
+/**
+ * The checks a rules Agree meets before it's answered, in order: a blind Agree (blindRulesAgree), KIFF's rows the app drew
+ * (rowsAgreeOff), and the text as served (textAgreeOff). One function for a person's card answer, its old message form and
+ * the bench's test door (POST /v1/test/agree), so the bench's Agree is checked as a person's is. Throws the refusal.
+ */
+async function agreeChecks(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component: string, card: NonNullable<Awaited<ReturnType<typeof shownCard>>>, answer: unknown, digest: unknown, deps: Deps): Promise<void> {
+  const notTaken = await blindRulesAgree(me, component, card, answer, deps);
+  if (notTaken) throw agreeRefusal(notTaken);
+  const rowsOff = await rowsAgreeOff(event, me, taf, card, answer, digest, deps);
+  if (rowsOff) throw rowsOff;
+  const textOff = await textAgreeOff(event, me, card, answer, deps);
+  if (textOff) throw textOff;
+}
+
+/**
+ * One chat's thread as its reader is served it: the conversation (each rules notice's served text kept, noteServed), the
+ * hand-over, the signs and KIFF's rows. One function for a person's chat read (GET …/conversation/{chat}) and the bench's
+ * test door (POST /v1/test/thread), so the bench reads a notice and its rows as a person's app does.
+ */
+async function chatThread(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, deps: Deps) {
+  const [only, titles] = await Promise.all([ownChat(me, taf, session, deps), titlesOf(event, me, taf, deps)]);
+  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event));
+  await handOverShown(me.tenantID, taf, read.components, deps);
+  await markSigns(event, me, taf, read.components, deps, read.agreements, read.messages);
+  await noticeRowsShown(event, me, taf, read.components, deps);
+  return read;
+}
+
+/** The e2e's Setup, as its own kiff/agents holds it (setupDefinition(agent)): tafs cloud keeps no record of it. */
+function testSetupTaf(agent: unknown): Taf {
+  const id = typeof agent === "string" && agent.trim() ? agent.trim() : "setup";
+  return { id, name: "Setup", job: SETUP_JOB, kiffAgent: id, nameClaim: "", created: new Date(0).toISOString() };
+}
+
+/** A test account's own call to the test door, with the chat it names: any other account gets 404, a bad session 400. */
+async function testChat(event: HTTPEvent, deps: Deps): Promise<{ me: KIFFIdentity; body: Record<string, unknown>; session: string; taf: Taf }> {
+  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  const me = await person(event, deps);
+  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
+  const body = parseBody(event);
+  const session = typeof body.session === "string" ? body.session.trim() : "";
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(session)) throw new HTTPError(400, "session: the chat the e2e's Setup runs in");
+  return { me, body, session, taf: testSetupTaf(body.agent) };
+}
+
+/**
+ * `POST /v1/test/thread` {agent?, session}: a test account's Setup chat as a person's app reads it (chatThread), its rules
+ * notices with KIFF's rows and their digest, each one's served text kept. The e2e sends the phone's planque read proof, as
+ * an app does. Answers the components alone.
+ */
+async function testThread(event: HTTPEvent, deps: Deps): Promise<{ components: ThreadComponent[] }> {
+  const { me, session, taf } = await testChat(event, deps);
+  return { components: (await chatThread(event, me, taf, session, deps)).components };
+}
+
+/**
+ * `POST /v1/test/agree` {agent?, session, card, answer, rows_digest?}: a test account's Agree on a card its e2e's Setup
+ * showed, met by the same checks as a person's (agreeChecks), before the e2e answers the card in its own kiff/agents. The
+ * e2e sends the phone's planque read proof, as an app does. Answers it taken, or the refusal and its code. The same
+ * account and session rules as testSetupMessage; it answers no card itself.
+ */
+async function testAgree(event: HTTPEvent, deps: Deps): Promise<{ taken: true }> {
+  const { me, body, session, taf } = await testChat(event, deps);
+  const id = typeof body.card === "string" ? body.card.trim() : "";
+  if (!id) throw new HTTPError(400, "card: the card's id");
+  const card = await shownCard(me, taf, id, undefined, session, deps);
+  if (!card) throw new HTTPError(404, "no card of yours by that id");
+  await agreeChecks(event, me, taf, id, card, body.answer, body.rows_digest, deps);
+  return { taken: true };
 }
 
 /** The refusal of a blind Agree: the owner asks for the rules again, each drawn. */
@@ -7661,13 +7736,8 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   const drive = await driving(me, deps);
   logCardAnswer(shown, "message", drive);
   if (drive) throw answerIsYours();
-  const notTaken = await blindRulesAgree(me, card.id, shown, card.answer, deps);
-  if (notTaken) throw agreeRefusal(notTaken);
   // The old form names no rows: where they're served, it agrees to none.
-  const rowsOff = await rowsAgreeOff(event, me, taf, shown, card.answer, undefined, deps);
-  if (rowsOff) throw rowsOff;
-  const textOff = await textAgreeOff(event, me, shown, card.answer, deps);
-  if (textOff) throw textOff;
+  await agreeChecks(event, me, taf, card.id, shown, card.answer, undefined, deps);
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {
@@ -12555,7 +12625,10 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       asksBase ??= await Promise.all([asksRead.session(chat), asksRead.classes()]).catch(() => [[], undefined] as const);
       const asks = kiffAsksOf(requestedTools([...asksBase[0], ...asksSeen]), asksBase[1]);
       noticeAsks.set(e, asks);
-      if (chat) await asksRead.note(chat, withLine(c, lang, undefined, undefined, account, asks, noticeDeliver.get(e)));
+      // Streamed as it's written, the run goes on: a record that couldn't be kept is logged, and its Agree is refused
+      // (textAgreeOff: none kept), so the person reads the chat again, which keeps it.
+      if (chat) await asksRead.note(chat, withLine(c, lang, undefined, undefined, account, asks, noticeDeliver.get(e)))
+        .catch(() => console.log(JSON.stringify({ event: "served_unkept", via: "stream" })));
     }
     if (!asksAgree(c)) return;
     // An Agree under no notice is blind, whatever the chat holds.
