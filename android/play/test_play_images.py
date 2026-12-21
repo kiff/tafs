@@ -3,6 +3,7 @@ import contextlib
 import hashlib
 import io
 import os
+import re
 import shutil
 import struct
 import sys
@@ -436,12 +437,21 @@ class WearWords(unittest.TestCase):
         here = sorted(d for d in os.listdir(os.path.join(p.HERE, p.TEXT_FOLDER)) if not d.startswith("."))
         self.assertEqual(sorted(WEAR_WORDS), here)
 
+    def wear_lines(self, locale):
+        """The two lines that name the watch: the one that says Wear OS (the tile), and the bullet after it (the complication)."""
+        lines = self.description(locale).splitlines()
+        at = [i for i, line in enumerate(lines) if re.search(r"wear[\s-]os", line)]
+        self.assertTrue(at and at[0] + 1 < len(lines), f"{locale}: no line names Wear OS, with the complication's after it")
+        return lines[at[0]], lines[at[0] + 1]
+
     def test_each_full_description_names_the_tile_and_the_complication_in_googles_words(self):
+        # Each word is matched in its own Wear line, so the same word elsewhere ("carte", "tarjeta") can't hold it.
         for locale, (_, tile, complication, was) in WEAR_WORDS.items():
-            text = self.description(locale)
             with self.subTest(locale=locale):
-                self.assertIn(tile.casefold(), text, f"{locale}: the tile, as Google's Wear OS Help says it")
-                self.assertIn(complication.casefold(), text, f"{locale}: the complication, as Google's Wear OS Help says it")
+                tile_line, complication_line = self.wear_lines(locale)
+                self.assertIn(tile.casefold(), tile_line, f"{locale}: the tile, as Google's Wear OS Help says it")
+                self.assertIn(complication.casefold(), complication_line, f"{locale}: the complication, as Google's Wear OS Help says it")
+                text = self.description(locale)
                 for old in was:
                     self.assertNotIn(old.casefold(), text, f"{locale}: {old!r} was the word before Google's")
 
