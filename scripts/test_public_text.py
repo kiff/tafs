@@ -27,6 +27,13 @@ class PublicText(unittest.TestCase):
             for line in [f"the rule ({kind}-{year}-12-18-owner-permit-by-evidence)", f"`{kind}-{year}-12-05-no-intent-rules`"]:
                 self.assertIsNotNone(public_text.named(line), line)
                 self.assertTrue(public_text.in_text([line]), line)
+        # A pull request's Graph: line carries ids, which the merge requires: only there are they set aside, and the
+        # rest of that line is still checked.
+        graph = f"Graph: MATCH (n:Decision) RETURN n.id → d-{year}-12-18-owner-permit-by-evidence"
+        self.assertEqual(public_text.in_text([graph, "**Graph:** " + graph[7:]]), [])
+        pm = "P" + "M"
+        self.assertTrue(public_text.in_text([graph + f" (the {pm})"]))
+        self.assertTrue(public_text.in_text([f"Docs: see d-{year}-12-18-owner-permit-by-evidence"]))
         # Words and names that look alike stay: no year right after the prefix, or another prefix.
         for line in ["a b-tree index", "the x-forwarded-for header", "pat-down", "id-2026-12 is a version", "d-day", "add-2026"]:
             self.assertIsNone(public_text.named(line), line)
