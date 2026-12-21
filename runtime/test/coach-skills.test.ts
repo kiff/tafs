@@ -1086,7 +1086,7 @@ describe("Coach's core", () => {
     expect(body).toContain("Without them, planque grants with no agent lists the same");
     // The owner's rule (21 Dec): every sign-in to that app is its own option, by its taf and account; the person picks one
     // (reuse_grant) or another account (new_sign_in), and Coach never picks for them.
-    expect(body).toContain("For a vendor a taf already connects, each sign-in is an option by its taf and account, or another account; never pick: an entry names the pick (reuse_grant) or new_sign_in: true.");
+    expect(body).toContain("For a vendor a taf already connects, each sign-in is an option by its taf and account, then another account; never pick: an entry names the pick (reuse_grant) or new_sign_in: true.");
     // A test agent's connected key was offered as "your existing Qonto connection" (owner's phone, 12 Nov):
     // only the account's tafs' connections, or one made in this conversation, are offered. Since 27 Nov, also a signed-in
     // one tafs lists "for no taf yet" (connectionLines with live tafs): an earlier conversation's sign-in whose taf was never
