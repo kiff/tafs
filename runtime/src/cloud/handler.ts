@@ -6956,6 +6956,12 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
       const deliverTo = await savedAddress(ctx);
       return rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant), agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en", asks, deliverTo), account: account ?? ctx.lang ?? "en" });
     },
+    // The address the Agree in this chat kept (textAgreeOff), read from the chat its events name; none named, none kept.
+    agreedAddress: async (notice) => {
+      const session = events.map((e) => (e as { session?: unknown }).session).find((s): s is string => typeof s === "string" && !!s);
+      const kept = session ? await ctx.store.get(agreedAddressKey(ctx.tenant, session, notice)) : undefined;
+      return typeof kept === "string" ? kept : undefined;
+    },
   };
 }
 

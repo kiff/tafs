@@ -1068,10 +1068,11 @@ export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" 
     } catch {
       return { refused: "brief_unread" };
     }
-    if (agreedTo !== undefined && agreedTo !== addressWords(address)) return { refused: "out_of_date" };
-    // None kept (a notice agreed before its address was kept): the agreed text, as every reader writes it now, must say
-    // this address, or nothing is filled.
-    if (agreedTo === undefined && !read.text.includes(addressWords(address))) return { refused: "address_unsaid" };
+    // None kept (an Agree from before addresses were kept, or one lapsed): nothing is filled, and the rules are agreed again,
+    // so the new Agree keeps its address. The agreed text can't stand in: it's written with today's address, so it always
+    // says the one asked about.
+    if (agreedTo === undefined) return { refused: "address_unsaid" };
+    if (agreedTo !== addressWords(address)) return { refused: "out_of_date" };
   }
   return { address };
 }

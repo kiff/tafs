@@ -5680,7 +5680,9 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(JSON.stringify(neither)).not.toContain("quai de Bercy");
   });
 
-  it("a pay with no address takes the person's one saved address in the built set the phone signs", async () => {
+  // No Agree kept the address (one agreed before addresses were kept, or lapsed): today's address is never filled, and the
+  // rules are agreed again, so the new Agree keeps one. The agreed text can't stand in: it's written with today's address.
+  it("a pay with no address under an Agree that kept none fills nothing, and the rules are agreed again", async () => {
     const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
     const purchase = { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system"] };
@@ -5691,10 +5693,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }], true, "Every purchase asks you first.", undefined, null);
     await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
     const r = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
-    const signed = (r.ask as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
-    expect(signed.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
-    expect(t.s.previewed?.at(-1)).toMatchObject({ cards: signed });
+    expect(r).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    expect(JSON.stringify(r)).not.toContain("rue de la Paix");
+    // Coach's own check over the same chat says the same.
+    const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["built_cards"], conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    expect(checked).toMatchObject({ code: "address_unsaid" });
   });
 
   // 30 Nov, a test purchase: the notice said "At most 3 purchases a day (in its instructions)", and the pay's rules had no
