@@ -859,6 +859,28 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     expect(figuresUnspoken([alone], ["Refund what customers ask, one refund per charge."])).toEqual([]);
   });
 
+  // A money day total Coach proposes where nothing else bounds the volume: the person reads it on the notice, agrees and
+  // signs it, so it is theirs. Only a sum of the tool's own amount, as KIFF names it, held for them past it.
+  it("lets through a money day total Coach proposes, a sum of the tool's own amount held for the person, only with no limit for each item", () => {
+    const brief = "Pay the suppliers' invoices.";
+    const amounts = new Map([["pay_invoice", "amount"]]);
+    const day = { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "ask" as const };
+    const pay: AgreedRule = { tool: "pay_invoice", over: "ask", limits: [day] };
+    const coachs = { tool: "pay_invoice", figure: "5000 on sum(amount), calendar_day" };
+    expect(figuresUnspoken([pay], [brief], amounts)).toEqual([]);
+    // Without KIFF's amount argument for the tool (it moves no money, or KIFF's list went unread): Coach's figure.
+    expect(figuresUnspoken([pay], [brief])).toEqual([coachs]);
+    // A sum of another field bounds that field, never the money.
+    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, quantity: "sum(fee)" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "5000 on sum(fee), calendar_day" }]);
+    // Beside one refund per payment the volume is bounded already, so nothing is proposed there.
+    const once: AgreedRule = { ...pay, limits: [day, { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "refuse" }] };
+    expect(figuresUnspoken([once], [brief], amounts)).toContainEqual(coachs);
+    // A stop the person never said, a figure on each call, or a count a day: still theirs to name.
+    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, over: "refuse" }] }], [brief], amounts)).toEqual([coachs]);
+    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, window: "call" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "5000 on sum(amount), call" }]);
+    expect(figuresUnspoken([{ ...pay, limits: [{ quantity: "count", window: "calendar_day", limit: 20, over: "ask" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "20 on count, calendar_day" }]);
+  });
+
   it("never refuses KIFF's own count, nor a count of 0, which asks before every call", () => {
     const reads: AgreedRule = { tool: "list_orders", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] };
     const asks: AgreedRule = { tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] };

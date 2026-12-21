@@ -1234,6 +1234,33 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(String(r.answer)).not.toContain("Draft it again with exactly these Cards");
   });
 
+  it("lets a money day total Coach proposed through, by KIFF's amount argument for the tool under its own name", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: ruled(s.grants, [daily]) };
+    const agreed = [{ tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 20_000, over: "ask" }] }];
+    // The person gave no figure: €200 a day is the one Coach proposed, on the notice they agreed.
+    const ask = async () => {
+      const w = await world(s, { draft: "drf_1" }, { rules: false });
+      ownerAsks(w.agents.events.get(w.stored.session)!, w.stored.session, w.stored.id, "Refund my customers when they ask");
+      w.agents.show(w.stored, { type: "notice", id: "rules-p", tone: "info", text: "Refunds up to €200 a day; past that, it asks you.", ...justified(s.grants, agreed) });
+      w.agents.show(w.stored, { type: "confirm", id: "ok-rules-p", text: "Agree?", agrees: "rules-p", options: [{ value: "agree", label: "Agree" }] });
+      const list = w.agents.events.get(w.stored.session)!;
+      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-p", type: "confirm", answer: "agree", words: "Agree" } } as never);
+      return (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    };
+    // KIFF serves the tool as money with no amount argument: Coach's figure, refused as before.
+    s.connections = [{ name: "refund_charge_k3", class: "money" }];
+    expect(await ask()).toMatchObject({ outcome: "answered", note: WORDS.figureUnspoken("Refund a charge") });
+    // KIFF names its amount argument: the proposed day total is the person's, signed on the notice.
+    s.connections = [{ name: "refund_charge_k3", class: "money", amount_argument: "amount" }];
+    const r = await ask();
+    expect(r.note).not.toBe(WORDS.figureUnspoken("Refund a charge"));
+    expect(String(r.answer ?? "")).not.toContain("figures the owner never wrote");
+  });
+
   it("refuses a figure the owner never wrote, however the rules, Cards and notice agree, and signs once they wrote it", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },

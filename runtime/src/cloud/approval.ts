@@ -2,7 +2,7 @@ import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsChec
 import { KIFF_GUARD } from "./card-grammar.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, addressWords, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
+import { type AgreedRule, toolUnjustified, figuresUnspoken, type UnspokenFigure, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, addressWords, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { readProfile } from "./buying.js";
 import type { CardAddress } from "./rules.js";
@@ -561,7 +561,7 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   // rules, and the rules check refused that figure in the same answer, so no redraft could pass). The rules are shown
   // again first, without it (rulesChecked, rules_figure_unspoken); a taf improved in force keeps its setup's figures.
   const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
-  if (!improving && figuresUnspoken(agreement.rules, agreement.ownerWrote ?? []).length > 0) return undefined;
+  if (!improving && (await figuresUnspokenOf(agreement.rules, agreement.ownerWrote ?? [], [grant, ...others], ctx)).length > 0) return undefined;
   const off = moneyCardsOff([grant, ...others], draft.cards ?? [], agreement.rules, draft.agent);
   if (!off) return undefined;
   if ("unbuilt" in off) {
@@ -1009,6 +1009,23 @@ async function servedClasses(ctx: DecideContext): Promise<Map<string, string>> {
 }
 
 /**
+ * The figures the owner never wrote (figuresUnspoken), with each money tool's amount argument read from KIFF only when one
+ * is unspoken, so a money day total Coach proposed is checked against it and nothing else asks KIFF.
+ */
+async function figuresUnspokenOf(rules: readonly AgreedRule[], wrote: readonly string[], grants: readonly ApprovalGrant[], ctx: DecideContext): Promise<UnspokenFigure[]> {
+  const unspoken = figuresUnspoken(rules, wrote);
+  if (unspoken.length === 0) return unspoken;
+  const served = moneyAmountsOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined));
+  // A rule names a tool as the request does, KIFF by its own name: each is read under both.
+  const amounts = new Map(served);
+  for (const t of grants.flatMap((g) => g.request.tools ?? [])) {
+    const amount = typeof t.name === "string" ? served.get(t.name.trim().toLowerCase()) : undefined;
+    if (amount && typeof t.tool === "string") amounts.set(t.tool.trim().toLowerCase(), amount);
+  }
+  return figuresUnspoken(rules, wrote, amounts);
+}
+
+/**
  * The brief tafs cloud builds a taf's Cards from at the approval (3.2 step 4), read where the phone's proof is: its grants for
  * the taf's agent, as planque lists them to that proof; each tool's class as KIFF's connection list serves it; and the rules the
  * owner agreed in the card's chat. Undefined while no rules are agreed (nothing to build from), and "unread" when the chat or
@@ -1139,6 +1156,21 @@ export function readsOf(list: unknown[] | undefined): Set<string> {
     if (k.class_unknown === true || typeof k.name !== "string") continue;
     const lookup = str(k.class) === "money" && k.read_only === true && !str(k.amount_argument);
     if (str(k.class_floor) === "read" || lookup) out.add(k.name.trim().toLowerCase());
+  }
+  return out;
+}
+
+/**
+ * Each tool KIFF's connection list classes money with an amount argument, a write that moves money (never a lookup, which
+ * has none), by KIFF name folded: the argument KIFF sums for a day total. A class KIFF marks unknown, or a list that
+ * couldn't be read, gives none, so a figure of Coach's on it is refused as before (figuresUnspoken).
+ */
+export function moneyAmountsOf(list: unknown[] | undefined): Map<string, string> {
+  const out = new Map<string, string>();
+  const str = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown; amount_argument?: unknown }>) {
+    if (k.class_unknown === true || typeof k.name !== "string" || str(k.class) !== "money" || !str(k.amount_argument)) continue;
+    out.set(k.name.trim().toLowerCase(), str(k.amount_argument));
   }
   return out;
 }
@@ -1918,7 +1950,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   // first, before any check that compares the Cards with the rules (bench 09, 21 Dec: the Cards were told to carry the
   // same figure this refuses, so no redraft could pass). A taf improved in force keeps its setup's figures.
   const improvingFigures = ctx.improving ? await ctx.improving().catch(() => false) : false;
-  const unspoken = improvingFigures ? [] : figuresUnspoken(rules, agreement.ownerWrote ?? []);
+  const unspoken = improvingFigures ? [] : await figuresUnspokenOf(rules, agreement.ownerWrote ?? [], [grant, ...others], ctx);
   if (unspoken.length > 0) {
     console.log(`approval rules: figures the owner never wrote: ${unspoken.map((u) => `${u.tool} ${u.figure}`).join("; ")}`);
     // The person reads the tool as the connection titles it, the rule's name where none does.
