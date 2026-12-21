@@ -3,7 +3,7 @@
   "door.add_intro": "{taf} üçün insanların yaza biləcəyi ünvan verin. Siz birini aktiv edənə qədər onun heç biri yoxdur və nə etdiyini yenə də Card-ı müəyyən edir.",
   "door.add_short": "Əlavə edin",
   "door.anyone_else_today": "Bu gün başqalarından {cap} içindən {others}.",
-  "door.api.boundary": "Qapının açarı {taf} taf-ına yalnız iş verə bilər. {taf} taf-ının nə edə biləcəyini yenə onun Card-ı müəyyən edir.",
+  "door.api.boundary": "Qapının açarı {taf} taf-ına yalnız iş verə bilər. {taf} taf-ının nə edə biləcəyini hələ də onun Card-ı müəyyən edir.",
   "door.api.copied": "Kopyalandı. Bir daha göstərilməyəcək.",
   "door.api.copy_key": "Açarı kopyalayın",
   "door.api.draft_back": "O, bunlardan birini geri alır: {outcomes} və neçə çağırış edildiyini.",
