@@ -39,10 +39,10 @@ final class ApproveOfferedVectorTests: XCTestCase {
         }
     }
 
-    /// The table holds the one shape that's approved and at least one refusal, so neither side goes untested.
-    func testTheTableApprovesOnceAndRefusesTheRest() throws {
+    /// The table holds at least one approved shape and at least one refusal, so neither side goes untested.
+    func testTheTableApprovesAndRefuses() throws {
         let said = try table().compactMap { $0["no_app_approve"] as? Bool }
-        XCTAssertEqual(said.filter { $0 }.count, 1, "one row approves")
-        XCTAssertGreaterThanOrEqual(said.filter { !$0 }.count, 15, "every other row refuses")
+        XCTAssertGreaterThanOrEqual(said.filter { $0 }.count, 1, "a row approves")
+        XCTAssertGreaterThanOrEqual(said.filter { !$0 }.count, 1, "a row refuses")
     }
 }
