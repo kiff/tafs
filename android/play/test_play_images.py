@@ -400,5 +400,51 @@ class PlayImages(unittest.TestCase):
         p.checked()
 
 
+# The watch's two features as each listing language names them: Google's own word in that language's Wear OS by Google Help,
+# "Get info & do tasks on your watch quickly" (support.google.com/wearos/answer/9314375?hl=<hl>, "Add tile") for the tile and
+# "Change your watch's home screen" (…/answer/6140435?hl=<hl>) for the complication. Play's Wear review reads the full
+# description for both. `was` holds the words each language used before, which mustn't come back. pt-PT has no help page of
+# its own (Google serves the Brazilian one), so its words are kept as written.
+WEAR_WORDS = {
+    # locale: (help page language, tile, complication, was)
+    "en-US": ("en", "tile", "complication", ()),
+    "en-GB": ("en", "tile", "complication", ()),
+    "en-AU": ("en", "tile", "complication", ()),
+    "en-CA": ("en", "tile", "complication", ()),
+    "de-DE": ("de", "Ansicht", "Zusatzfunktion", ("Kachel",)),
+    "fr-FR": ("fr", "carte", "complication", ("vignette",)),
+    "it-IT": ("it", "scheda", "complicazione", ("riquadro",)),
+    "nl-NL": ("nl", "tegel", "complicatie", ()),
+    "pl-PL": ("pl", "karta", "widżet", ("kafelek", "komplikac")),
+    "pt-BR": ("pt-BR", "bloco", "complemento", ("complicação",)),
+    "pt-PT": (None, "mosaico", "complicação", ()),
+    "es-ES": ("es", "tarjeta", "complicación", ()),
+    "es-419": ("es-419", "tarjeta", "complicación", ()),
+    "ja-JP": ("ja", "タイル", "追加機能", ()),
+    "ko-KR": ("ko", "카드", "정보 표시", ("타일",)),
+    "zh-TW": ("zh-Hant", "資訊方塊", "資料顯示區", ("小工具",)),
+}
+
+
+class WearWords(unittest.TestCase):
+    def description(self, locale):
+        with open(os.path.join(p.HERE, p.TEXT_FOLDER, locale, "full_description.txt"), encoding="utf-8") as f:
+            return f.read().casefold()
+
+    def test_every_listing_language_has_its_wear_words(self):
+        # A new listing language adds its row here, with the help page its two words come from.
+        here = sorted(d for d in os.listdir(os.path.join(p.HERE, p.TEXT_FOLDER)) if not d.startswith("."))
+        self.assertEqual(sorted(WEAR_WORDS), here)
+
+    def test_each_full_description_names_the_tile_and_the_complication_in_googles_words(self):
+        for locale, (_, tile, complication, was) in WEAR_WORDS.items():
+            text = self.description(locale)
+            with self.subTest(locale=locale):
+                self.assertIn(tile.casefold(), text, f"{locale}: the tile, as Google's Wear OS Help says it")
+                self.assertIn(complication.casefold(), text, f"{locale}: the complication, as Google's Wear OS Help says it")
+                for old in was:
+                    self.assertNotIn(old.casefold(), text, f"{locale}: {old!r} was the word before Google's")
+
+
 if __name__ == "__main__":
     unittest.main()
