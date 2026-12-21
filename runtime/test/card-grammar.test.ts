@@ -90,6 +90,8 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
       ["a bound that isn't a whole number", (g) => (g.bounds.title_max_characters = 60.5)],
       ["an ask-every-call on that isn't an on_exceed", (g) => (g.bounds.zero_count_asks_every_call_on = "ask")],
       ["a hold's least past its most", (g) => (g.bounds.hold_expiry_min_seconds = 604801)],
+      ["a hold's default wait below its least", (g) => (g.bounds.hold_expiry_default_seconds = 1)],
+      ["a hold's default wait past its most", (g) => (g.bounds.hold_expiry_default_seconds = 604801)],
       ["a measure that is no quantity's default", (g) => (g.measures[1].default_for = "max")],
       ["a quantity with no default measure", (g) => g.quantities.push({ id: "max", parameter: true, per_action: true })],
       ["two on_exceeds that hold for the owner", (g) => (g.on_exceed[1].held_for_owner = true)],
