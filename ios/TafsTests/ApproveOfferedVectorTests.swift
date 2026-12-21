@@ -46,3 +46,4 @@ final class ApproveOfferedVectorTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(said.filter { !$0 }.count, 15, "every other row refuses")
     }
 }
+// Plant run (throwaway).
