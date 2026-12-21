@@ -3,7 +3,7 @@
   "door.add_intro": "Dod {taf} adresi, uz kuru cilvēki var rakstīt. Tādas nav, kamēr tu to neieslēdz, un tā Card joprojām nosaka, ko tas dara.",
   "door.add_short": "Pievienot",
   "door.anyone_else_today": "No visiem citiem šodien: {others} no {cap}.",
-  "door.api.boundary": "Durvju atslēga var tikai nodot {taf} darbu. Tā nekad nevar maksāt vai pirkt.",
+  "door.api.boundary": "Durvju atslēga var tikai nodot {taf} darbu. Ko {taf} drīkst darīt, joprojām nosaka tā Card.",
   "door.api.copied": "Nokopēts. Tā vairs netiks rādīta.",
   "door.api.copy_key": "Kopēt atslēgu",
   "door.api.draft_back": "Tā saņem vienu no šiem: {outcomes} un cik izsaukumu tika veikts.",

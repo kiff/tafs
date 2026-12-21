@@ -7,7 +7,8 @@ track or a release.
 
   play_images.py --check           these files against Play's rules, read locally; prints the plan's digest
   play_images.py --plan            Play's listing now beside these, per language and kind; opens an edit, reads, and deletes
-                                   it unsaved, so nothing changes
+                                   it unsaved, so nothing changes. Fails, with no digest, naming each language Play holds
+                                   that has no listing/<locale>/ folder here
   play_images.py --apply DIGEST    one edit: each language's text first (a language Play doesn't have is created with all
                                    three fields; one it has gets only the fields whose files are here, so nothing else on
                                    it is cleared), then for each language and kind that has images here, Play's are replaced
@@ -232,6 +233,19 @@ def listing_on_play(edit: str, locale: str, tok: str):
         sys.exit(str(e))
 
 
+def play_languages(edit: str, tok: str) -> list:
+    """Every language Play's listing holds in the open edit (one `GET` of its listings), sorted."""
+    held = call("GET", f"{API}/edits/{edit}/listings", tok).get("listings", [])
+    return sorted({l.get("language", "") for l in held if l.get("language")})
+
+
+def unwritten(languages: list, root: str = HERE) -> list:
+    """The languages Play's listing holds that have no listing/<locale>/ folder here: their text is never written from here,
+    so a line added to the listing's words never reaches them."""
+    base = os.path.join(root, TEXT_FOLDER)
+    return [l for l in languages if not os.path.isdir(os.path.join(base, l))]
+
+
 def text_fields(paths: list) -> dict:
     """{Play field: text} for one language's text files here."""
     by_name = {name: f for f, (name, _) in TEXT_FIELDS.items()}
@@ -243,6 +257,8 @@ def plan(root: str = HERE) -> None:
     tok = token()
     edit = call("POST", f"{API}/edits", tok, body={})["id"]
     try:
+        # Play's own list of the listing's languages, read from Play, never assumed to be the folders here.
+        missing = unwritten(play_languages(edit, tok), root)
         for locale, kind, paths in sets:
             if kind == TEXT:
                 now, here = listing_on_play(edit, locale, tok), text_fields(paths)
@@ -262,6 +278,10 @@ def plan(root: str = HERE) -> None:
     finally:
         # Read only: the edit is deleted unsaved, whatever happened.
         call("DELETE", f"{API}/edits/{edit}", tok)
+    if missing:
+        # No digest: a language with no folder here keeps whatever text Play has, so the listing can't be applied as one.
+        sys.exit(f"Play's listing holds {len(missing)} language(s) with no {TEXT_FOLDER}/<locale>/ folder here, so their text "
+                 f"is never written from here: {', '.join(missing)}. Add each one's title, short and full description first")
     print(f"digest {digest(sets)}: to apply these, run --apply {digest(sets)}")
 
 
@@ -273,6 +293,12 @@ def apply(agreed: str, root: str = HERE) -> None:
     edit = call("POST", f"{API}/edits", tok, body={})["id"]
     committed = False
     try:
+        # The plan's gate again, before any write: --check prints the same digest from the files alone, so an apply can't
+        # count on a plan having passed. The edit is dropped unsaved below.
+        missing = unwritten(play_languages(edit, tok), root)
+        if missing:
+            sys.exit(f"Play's listing holds {len(missing)} language(s) with no {TEXT_FOLDER}/<locale>/ folder here, so their "
+                     f"text is never written from here: {', '.join(missing)}. Nothing was sent")
         for locale, kind, paths in sets:
             if kind == TEXT:
                 here = text_fields(paths)

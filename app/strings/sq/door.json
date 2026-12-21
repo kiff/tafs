@@ -3,7 +3,7 @@
   "door.add_intro": "Jepini {taf} një adresë ku njerëzit mund të shkruajnë. Nuk ka asnjë derisa të aktivizoni një, dhe Card-i i tij vendos prapë çfarë bën.",
   "door.add_short": "Shtoni",
   "door.anyone_else_today": "{others} nga {cap} nga këdo tjetër sot.",
-  "door.api.boundary": "Çelësi i një porte mund t'i japë {taf} vetëm punë. Nuk mund të paguajë ose të blejë kurrë.",
+  "door.api.boundary": "Çelësi i një porte mund t'i japë {taf} vetëm punë. Ajo që mund të bëjë {taf} mbetet e Card-it të tij.",
   "door.api.copied": "U kopjua. Nuk do të shfaqet më.",
   "door.api.copy_key": "Kopjoni çelësin",
   "door.api.draft_back": "Merr prapa një nga: {outcomes}, dhe sa thirrje u bënë.",

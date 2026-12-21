@@ -1389,7 +1389,7 @@
     <string name="door_add_intro">사람들이 연락할 수 있는 주소를 %1$s에게 주세요. 켜기 전까지는 주소가 없으며, 무엇을 할지는 여전히 Card가 정합니다.</string>
     <string name="door_add_short">추가</string>
     <string name="door_anyone_else_today">오늘 다른 사람에게서 %2$s건 중 %1$s건.</string>
-    <string name="door_api_boundary">창구의 키로는 %1$s에게 작업을 맡기는 것만 할 수 있습니다. 결제나 구매는 절대 할 수 없습니다.</string>
+    <string name="door_api_boundary">창구의 키로는 %1$s에게 작업을 맡기는 것만 할 수 있습니다. %1$s이(가) 할 수 있는 일은 Card가 정합니다.</string>
     <string name="door_api_copied">복사했습니다. 다시 표시되지 않습니다.</string>
     <string name="door_api_copy_key">키 복사</string>
     <string name="door_api_draft_back">다음 중 하나와 호출 횟수를 돌려받습니다: %1$s.</string>

@@ -3361,6 +3361,9 @@ language Play doesn't have yet is added, so its images can follow in the same ed
   Its code must be one Play takes for a listing (`PLAY_LANGUAGES`: `ja-JP`, `zh-TW`, `iw-IL`…); images go only to a
   language in `LOCALES` or one created this way.
 - **A language Play has** gets only the fields whose files are here (one `PATCH`), so its video and anything else stay.
+- **The watch's two words:** each full description names the Wear OS tile and complication in Google's own word for that
+  language, from Wear OS by Google Help. A test (`WEAR_WORDS` in `test_play_images.py`) holds every listing language to its
+  pair, with the help page each comes from, and refuses the words used before. A new listing language adds its row.
 - **Check** adds each text to the digest. **Plan** says per language whether Play has it, and per field whether it would
   change. **Apply** reads each text back and drops the edit unsaved if one differs, as for the images.
 
@@ -3369,7 +3372,13 @@ language Play doesn't have yet is added, so its images can follow in the same ed
   384 px. It prints a digest of exactly these files in this order.
 - **Plan** (`mode: plan`): opens an edit, reads Play's images for each language and kind beside these, says which would be
   replaced, and deletes the edit unsaved. It steps aside while an Android upload may run, as Play status does.
-- **Apply** (`mode: apply`, with the plan's digest): refused before any call unless the files' digest is that one. Then one
+  It also reads Play's own list of the listing's languages (`GET …/listings`), never assumed to be the folders here. A
+  language Play holds with no `listing/<locale>/` folder fails the plan, named, with no digest to apply: its text is never
+  written from here, so a line added to the listing's words would never reach it. Each such language gets its three texts
+  first.
+- **Apply** (`mode: apply`, with the plan's digest): refused before any call unless the files' digest is that one. `--check`
+  prints the same digest from the files alone, so apply meets the language gate itself too: before any write it reads
+  Play's languages in its own edit and stops, naming each one with no folder here, with the edit dropped unsaved. Then one
   edit replaces Play's images with these, in order, reads them back by their SHA-256, and drops the edit unsaved if any
   differ. It commits as the release does (`play_internal.commit`): under managed publishing a listing change goes for review,
   so the run commits only with `console_clear` ticked after Play Console was checked to hold nothing else. It waits in the

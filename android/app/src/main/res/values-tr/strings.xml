@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">%1$s taf\'ına insanların yazabileceği bir adres verin. Siz bir tane açana kadar adresi yoktur ve ne yapacağına yine Card\'ı karar verir.</string>
     <string name="door_add_short">Ekle</string>
     <string name="door_anyone_else_today">Bugün başkalarından %1$s / %2$s.</string>
-    <string name="door_api_boundary">Bir kapının anahtarı %1$s taf\'ına yalnızca iş verebilir. Asla ödeme yapamaz veya satın alamaz.</string>
+    <string name="door_api_boundary">Bir kapının anahtarı %1$s taf\'ına yalnızca iş verebilir. %1$s taf\'ının ne yapabileceğini yine Card\'ı belirler.</string>
     <string name="door_api_copied">Kopyalandı. Bir daha gösterilmeyecek.</string>
     <string name="door_api_copy_key">Anahtarı kopyala</string>
     <string name="door_api_draft_back">Şunlardan birini geri alır: %1$s ve kaç çağrı yapıldığı.</string>

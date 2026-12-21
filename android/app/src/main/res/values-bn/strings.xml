@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">%1$s-কে একটি ঠিকানা দিন যেখানে মানুষ লিখতে পারে। আপনি একটি চালু না করা পর্যন্ত এর কোনোটি নেই, এবং এর Card-ই ঠিক করে এটি কী করে।</string>
     <string name="door_add_short">যোগ করুন</string>
     <string name="door_anyone_else_today">আজ অন্য কারও কাছ থেকে %2$s-এর মধ্যে %1$s।</string>
-    <string name="door_api_boundary">একটি দরজার কী শুধু %1$s-কে কাজ দিতে পারে। এটি কখনও অর্থ দিতে বা কিনতে পারে না।</string>
+    <string name="door_api_boundary">একটি দরজার কী শুধু %1$s-কে কাজ দিতে পারে। %1$s কী করতে পারে তা তার Card-এরই থাকে।</string>
     <string name="door_api_copied">কপি হয়েছে। এটি আর দেখানো হবে না।</string>
     <string name="door_api_copy_key">কী কপি করুন</string>
     <string name="door_api_draft_back">এটি এগুলোর একটি ফেরত পায়: %1$s, এবং কয়টি কল করা হয়েছে।</string>
