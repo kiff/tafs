@@ -119,7 +119,8 @@ Coach neither reads nor writes it. A read that fails is `kept: false`, so Coach 
 
 The delivery address reaches the Card without Coach: where the profile keeps exactly one, tafs cloud's built set puts it on
 a purchase that names none, and checks the purchase against it. Coach writes no address and asks once only when no
-profile is kept. With several kept, nothing is filled, and the person names which one.
+profile is kept. With several kept, nothing is filled: `tafs_state`'s `buying` carries an `ask` that says so by count alone, and Coach
+asks the person which one, once.
 
 ## The purchase companion: the skill a buying taf carries
 

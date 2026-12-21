@@ -660,7 +660,7 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("A browser's pay (browse_pay_…) declares no amount (KIFF counts the checkout's signed total), so never a per_action_max or sum on its Card.");
     expect(body).toContain('Its grant: opens [{class: "money"}], purchase {ways: the ones you picked for the job, in that order, mode: ask_each_time');
-    expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (cents: a euro is 100), and deliver_to as the owner typed it {line1, postal_code, city, country (FR), name, line2, region only if given}; a buying profile kept: none (tafs adds it); else ask once, never one from elsewhere}.");
+    expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (cents: a euro is 100), and deliver_to as the owner typed it {line1, postal_code, city, country (FR), name, line2, region only if given}; none (tafs adds it) unless tafs_state's buying asks: then ask once, none from elsewhere}.");
     // 16: Coach never asks for an address the person keeps in Settings → Buying; tafs cloud adds it to the built set.
     expect(body).not.toContain("none given for goods: ask");
     // The ways are Coach's pick for the job, signed on the Card (pay ways are packing, no question card
@@ -1765,7 +1765,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // that same message, one consent up front, and the browser skill's own pay step names them beside the currency.
   it("asks a pay's other questions in one message, never its ways, never after a draft", () => {
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(card).toContain("Then ask the pay's questions in one message: its kinds of shop, limits, currency, and an address only with no buying profile kept. Draft nothing until they answer.");
+    expect(card).toContain("Then ask the pay's questions in one message: its kinds of shop, limits, currency, and an address only if tafs_state's buying asks. Draft nothing until they answer.");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(browser).toContain("its ways and questions are draft-the-card's, never asked here;");
     expect(browser).not.toContain("(Ways first)");
