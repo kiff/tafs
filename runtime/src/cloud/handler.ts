@@ -4343,6 +4343,11 @@ async function phoneLineCardsShown(components: ThreadComponent[], tenant: string
 
 /** Each notice's own conversation's events, read once by the chat read: the connections it asked for are the notice's. */
 const noticeEvents = new WeakMap<ThreadComponent, ReadonlyArray<{ kind: string; body: unknown }>>();
+/**
+ * Each rules notice's text as withLine served it, written again without tafs cloud's gate sentence for the rules given (2.7,
+ * one wording source): noticeRowsShown serves it where KIFF's rows state those rules' terms. Every other line is the same.
+ */
+const noticeText = new WeakMap<ThreadComponent, (rowsFor: ReadonlySet<string>) => unknown>();
 
 /** KIFF's preview of a notice's built Cards, by account and draft: a thread is read every few seconds while a notice waits. */
 const noticePreviews = new Map<string, { at: number; preview: { card_title?: unknown; cards: unknown[] } }>();
@@ -4401,7 +4406,14 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
       kept = { at: now, preview: { ...(preview.card_title === undefined ? {} : { card_title: preview.card_title }), cards: preview.cards } };
       noticePreviews.set(key, kept);
     }
-    return shown(c, withRows(notice, draft.body.cards, brief, rules, kept.preview));
+    const served = withRows(notice, draft.body.cards, brief, rules, kept.preview);
+    // The rules KIFF's rows sit under say their terms in KIFF's words alone: tafs cloud's gate sentence for each is left out
+    // of the text, so the person reads one wording, the one signed (2.7). An Agree stands on these rows (rowsAgreeOff), and
+    // Approve still reads the agreed text from the data, every gate said (agreed-text.ts).
+    const under = new Set((Array.isArray(served.cards) ? served.cards : []).map((k) => (k as { rule?: unknown }).rule)
+      .filter((i): i is number => typeof i === "number").map((i) => rules[i]?.tool.trim().toLowerCase()).filter((t): t is string => !!t));
+    const text = served.lines_error === undefined && under.size ? noticeText.get(c)?.(under) : undefined;
+    return shown(c, typeof text === "string" ? { ...served, text } : served);
   }));
 }
 
@@ -4581,7 +4593,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // tafs cloud would refuse, and keep no copy of the rule (2.8).
         const served = asksAgree(shown) ? { ...shown, agreeable: !blindAgree(r.events, typeof shown.agrees === "string" ? shown.agrees : undefined, r.events.indexOf(e)) } : shown;
         const shownNow: ThreadComponent = { at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served };
-        if ((e.body as { type?: unknown } | null)?.type === "notice") noticeEvents.set(shownNow, r.events);
+        if ((e.body as { type?: unknown } | null)?.type === "notice") {
+          noticeEvents.set(shownNow, r.events);
+          const body = e.body as Record<string, unknown>;
+          const asks = asksFor(r.session.id, r.events);
+          if ("rules" in body) noticeText.set(shownNow, (rowsFor) => withoutMoneyLines(agreedNotice(withoutRows(body), account ?? lang, asks, deliverTo, rowsFor)).text);
+        }
         components.push(shownNow);
         continue;
       }
@@ -7727,8 +7744,17 @@ export async function withBuyingSaid(me: KIFFIdentity, session: string, text: st
   return `${COACH_LINES}\n${line}\nThe owner says: ${text}`;
 }
 
+/**
+ * A message in a Setup chat that goes on, before the lines every Coach message carries: the chat's own notes, then the
+ * Buying line if it changed. One builder for a person's chat (coachStart) and the bench's test door's later turns
+ * (testSetupMessage), so the bench's Coach hears what a person's does.
+ */
+async function continuedTurn(me: KIFFIdentity, session: string, text: string, deps: Deps): Promise<string> {
+  return withBuyingSaid(me, session, await withChatNotes(me, session, text, deps), deps);
+}
+
 async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, lang: Lang, deps: Deps): Promise<string> {
-  if (at.session) return withBuyingSaid(me, at.session, await withChatNotes(me, at.session, text, deps), deps);
+  if (at.session) return continuedTurn(me, at.session, text, deps);
   // The apps name no session for the live chat: a message that goes on in it is no new chat, and reads
   // nothing more nor carries the start's lines. It goes on in that chat by name.
   if (at.live) {
@@ -7736,24 +7762,35 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     if (live) {
       at.session = live;
       delete at.live;
-      return withBuyingSaid(me, live, await withChatNotes(me, live, text, deps), deps);
+      return continuedTurn(me, live, text, deps);
     }
   }
   const entry = entryOf(text);
-  const [state, held, live, , , itemsReady, buyingLine] = await Promise.all([coachStartState(me, event, deps, text), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
+  const [{ state, held, itemsReady, buyingLine }, live] = await Promise.all([setupStartReads(me, event, deps, text, entry, true),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
-    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
-    // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
-    itemsReadyFor(event, deps).catch(() => false),
-    // How many delivery addresses the account keeps (BUYING_LINES): unread, no line, and Coach asks as tafs_state says.
-    buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined)]);
+    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps)]);
   // No definition read: the chat starts with no skill loaded (Coach reads what it needs with read_skill). Said, so it's seen.
   if (!live) console.log(JSON.stringify({ event: "coach_start_definition_unread", taf: taf.id }));
   const start = startOf(me, text, entry, state, held, live?.skills, itemsReady, buyingLine);
   if (start.skills.length) at.skills = start.skills;
   return start.text;
+}
+
+/**
+ * What a Setup chat's start reads, one builder for a person's start (coachStart) and the bench's test door (testSetupStart),
+ * so the bench starts a chat with the lines a person's does (bench 16, 21 Dec: the test door built its own and never had the
+ * Buying line). `keep`: whether the start may keep what it reads (the test door keeps nothing).
+ */
+async function setupStartReads(me: KIFFIdentity, event: HTTPEvent, deps: Deps, text: string, entry: ReturnType<typeof entryOf>, keep: boolean) {
+  const [state, held, itemsReady, buyingLine] = await Promise.all([coachStartState(me, event, deps, text),
+    entry === "door" ? { lines: [] as string[], guides: [] as AppGuide[] } : startConnections(me, event, deps, keep),
+    // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
+    itemsReadyFor(event, deps).catch(() => false),
+    // How many delivery addresses the account keeps (BUYING_LINES): unread, no line, and Coach asks as tafs_state says.
+    buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined)]);
+  return { state, held, itemsReady, buyingLine };
 }
 
 /**
@@ -7772,9 +7809,9 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
   if (!text.trim()) throw new HTTPError(400, "text: the owner's first words");
   const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
   const entry = entryOf(text);
-  const [state, held, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
-    entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps, false),
-    itemsReadyFor(event, deps).catch(() => false)]);
+  // The same reads as a person's start (setupStartReads), keeping nothing. What differs is test-only by design: the skills are
+  // named from the e2e's own definition (below), and nothing is kept (account names, language, connections' marks).
+  const { state, held, itemsReady, buyingLine } = await setupStartReads(me, event, deps, text, entry, false);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
   // The e2e drives Setup in a kiff/agents of its own, from this tafs's own definition (setupDefinition, as the Eval writes
   // it to defs/setup.json): the skills are named at that definition's versions, never at a definition production kiff/agents
@@ -7791,7 +7828,7 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
     const off = [...new Set([...ours.keys(), ...theirs.keys()])].filter((k) => ours.get(k) !== theirs.get(k)).sort();
     if (off.length) throw new HTTPError(409, `the e2e's Setup definition isn't this tafs cloud's: ${off.map((k) => `${k} ${theirs.get(k) ?? "none"} there, ${ours.get(k) ?? "none"} here`).join("; ")}`);
   }
-  const start = startOf(me, text, entry, state, held, named, itemsReady);
+  const start = startOf(me, text, entry, state, held, named, itemsReady, buyingLine);
   const chosen = startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state);
   if (start.skills.length < chosen.length) throw new HTTPError(500, "the start's skills aren't all named by Setup's definition");
   return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
@@ -7809,7 +7846,12 @@ async function testSetupMessage(event: HTTPEvent, deps: Deps): Promise<{ text: s
   const body = parseBody(event);
   const text = typeof body.text === "string" ? body.text : "";
   if (!text.trim()) throw new HTTPError(400, "text: the owner's words");
-  return { text: withLanguage(text, langOf(event)) };
+  // The session the e2e's setup-start began (its own kiff/agents'): the turn is built as a person's later message is
+  // (continuedTurn, then the lines every Coach message carries), so the bench's Coach hears the chat's notes and the Buying
+  // line as a person's does. None sent: the lines alone, as before.
+  const session = typeof body.session === "string" ? body.session.trim() : "";
+  if (session && !/^[A-Za-z0-9_-]{1,128}$/.test(session)) throw new HTTPError(400, "session: the chat setup-start began");
+  return { text: setupStartLines(me, session ? await continuedTurn(me, session, text, deps) : text, langOf(event), deps) };
 }
 
 /**

@@ -1369,6 +1369,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await w.call("POST", `/v1/test/approval/${(apps.ask as { id: string }).id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
   });
 
+  // 2.4's last piece: the guard's digest line is read from KIFF's grammar, so a change there reaches the digest alone.
+  it("lines KIFF's guard in the digest from KIFF's own grammar, never a literal", async () => {
+    const { KIFF_GUARD_DIGEST } = await import("../src/cloud/approval.js");
+    const { KIFF_GUARD } = await import("../src/cloud/card-grammar.js");
+    expect(KIFF_GUARD_DIGEST).toEqual({ quantity: KIFF_GUARD.quantity, limit: KIFF_GUARD.limit, window: KIFF_GUARD.window, origin: "guard" });
+  });
+
   // KIFF appends one refund per charge, from the tool's data and marked its own, to a refund Card with none (kiff/cloud
   // draftOnePerObject): its digest lines it after every opening, as Go writes the aggregate, so it's read past only so.
   it("built_cards: KIFF's one-per-object count is held only after the signed totals, in its shape, through the digest", () => {
@@ -5038,6 +5045,35 @@ function waysTicked(w: Awaited<ReturnType<typeof world>>, ways: string[], card: 
 
 // The Play review account's Refunds, version 4 (18 Dec): the charge reads on the reads Card, as plain reads, with no class in
 // the draft's view. KIFF's connection list classes them money, so Approve refuses the draft with the lookups' Card to draft.
+// A setup's steps refused a money lookup's Card shape before anything was signed, a redraft in every bench run (21 Dec).
+// A connect step signs the connection alone; where the account builds its Cards, the next tap signs tafs cloud's set, so
+// the check before it reads Coach's draft for what it covers, never for the lookup Card's shape.
+describe("a connect step's check, where the account builds its Cards", () => {
+  it("never refuses Coach's lookup Card shape before anything is signed, and still does with the built set off", async () => {
+    const tools = [{ tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }, { tool: "list_customers", name: "list_customers_k3", title: "List customers", read_only: true }];
+    const guard = [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }];
+    const check = async () => {
+      const s = services();
+      s.grants = [grant({ status: "pending" }, { tools })];
+      s.connections = [{ name: "list_charges_k3", class: "money" }, { name: "list_customers_k3", class: "read" }];
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+        { id: "reads", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }, { action: "list_customers_k3" }], aggregates: guard }] };
+      const w = await world(s, { draft: "drf_1" });
+      return (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "key_and_cards", "signs", "built_cards", "built_combined"] })).body;
+    };
+    const on = await check();
+    expect(on).not.toMatchObject({ code: "money_lookup" });
+    expect(on).toMatchObject({ outcome: "ok" });
+    const was = process.env.TAFS_BUILT_CARDS;
+    process.env.TAFS_BUILT_CARDS = "off";
+    try {
+      expect(await check()).toMatchObject({ code: "money_lookup" });
+    } finally {
+      process.env.TAFS_BUILT_CARDS = was;
+    }
+  });
+});
+
 describe("a money lookup KIFF's connection list classes money, on the reads Card", () => {
   it("is refused at Approve with the lookups' Card to draft, and passes on its own Card", async () => {
     const s = services();
@@ -5282,7 +5318,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     };
     try {
       // Off: as before, no rows; KIFF's preview isn't asked.
-      expect(await notice()).not.toHaveProperty("cards");
+      const off = await notice();
+      expect(off).not.toHaveProperty("cards");
       expect(t.s.previews ?? []).toEqual([]);
       process.env.TAFS_NOTICE_ROWS = "t_other";
       expect(await notice()).not.toHaveProperty("cards");
@@ -5295,6 +5332,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(on.card_title).toBe("Refunds");
       expect(typeof on.rows_digest).toBe("string");
       expect(on.rules).toEqual(justified(t.s.grants, list).rules);
+      // One wording (2.7): the rule KIFF's rows sit under has no gate sentence of tafs cloud's beside them; every other line
+      // of the text is as served with the switch off.
+      const offLines = String(off.text).split("\n");
+      const onLines = String(on.text).split("\n");
+      const refundSaid = offLines.filter((l) => l.startsWith("Refund charge: "));
+      expect(refundSaid).toHaveLength(1);
+      expect(onLines).toEqual(offLines.filter((l) => l !== refundSaid[0]));
+      // With no rows to serve (no phone proof), the sentence stays.
+      expect(String((await notice({ "planque-device-signature": "" })).text).split("\n")).toEqual(offLines);
       // What KIFF was asked to word is the refund agent's draft, never Coach's.
       expect(t.s.previews).toHaveLength(1);
       expect(t.s.previews![0]).toMatchObject({ agent_id: "refunds-x" });

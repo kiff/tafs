@@ -24,7 +24,7 @@ export function gateLang(body: Record<string, unknown>, account: Lang): Lang {
  * (agreed-asks.ts): a tool it asks about reads "asks you before each use", and one it may but can't be told is left unsaid.
  * Every reader of one notice passes the same, `deliverTo` too: the person's one saved address (approval.ts savedAddress).
  */
-export function agreedNotice(body: Record<string, unknown>, account: Lang, asks?: KiffAsks, deliverTo?: CardAddress): Record<string, unknown> {
+export function agreedNotice(body: Record<string, unknown>, account: Lang, asks?: KiffAsks, deliverTo?: CardAddress, rowsFor?: ReadonlySet<string>): Record<string, unknown> {
   const gl = gateLang(body, account);
-  return withGateWords(body, wordsIn(gl), (m, u) => money(m, u, gl), undefined, asks?.asks, asks?.unknown, deliverTo);
+  return withGateWords(body, wordsIn(gl), (m, u) => money(m, u, gl), undefined, asks?.asks, asks?.unknown, deliverTo, rowsFor);
 }

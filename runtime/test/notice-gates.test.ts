@@ -25,6 +25,19 @@ const run23 = {
 };
 
 describe("a rules notice says each rule's gate, from its data (design (A))", () => {
+  // 2.7, one wording source: a rule KIFF's served rows sit under is said in KIFF's words alone. Its sentence of tafs cloud's
+  // is neither added nor kept (Coach's text holds it, as its skill writes it); every other rule's stays.
+  it("leaves out only the gate sentences of rules KIFF's rows state, added or already in the text", () => {
+    const full = withGateWords(run23, en, eur).text as string;
+    const refund = withGateWords(run23, en, eur, undefined, undefined, undefined, undefined, new Set(["create_refund"])).text as string;
+    expect(refund).not.toBe(full);
+    expect(refund).toContain("Reads a charge to check it before refunding.");
+    expect(refund).toContain("Read charge: ");
+    expect(refund).not.toContain("Create refund: ");
+    expect(full).toContain("Create refund: ");
+    // Already in Coach's text, as the skill writes it: taken out the same, by exact text.
+    expect(withGateWords({ ...run23, text: full }, en, eur, undefined, undefined, undefined, undefined, new Set(["create_refund"])).text).toBe(refund);
+  });
   it("reads every gate tafs cloud enforces from the rule, never from words", () => {
     const g = (r: unknown) => gatesOf(rulesOf({ type: "notice", rules: [r] })![0]).map((x) => ("limit" in x ? `${x.gate}@${x.limit.window}` : x.gate));
     expect(g({ tool: "read_charge", over: "ask" })).toEqual(["gate_ask_each"]);

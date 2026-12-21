@@ -1,0 +1,2 @@
+- **Setup:** setting up a taf no longer stops on a money lookup's Card shape before anything is signed, where its Cards are built for the person.
+- **Rules:** where KIFF's own lines for a rule are shown, the rules say its terms once, in KIFF's words, never tafs cloud's sentence beside them.

@@ -1,4 +1,5 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
+import { KIFF_GUARD } from "./card-grammar.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, addressWords, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
@@ -2453,6 +2454,16 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
     if (built) return { outcome: "ok", version: covered.draft.version, step: step as SignStep, request: built.request, preview: built.preview };
     // Nothing built: Coach's draft, every check read, as before.
   }
+  // A connect step signs the connection alone (decideCoded keeps the draft unsigned there). Its Cards are signed at the next
+  // tap, where an account that builds them signs tafs cloud's set, never Coach's draft. So here Coach's draft is read for
+  // what it covers alone, never refused for a shape the built set replaces: the money lookup's Card cost every setup a
+  // redraft before anything was signed (bench 01, 06, 07 and 09, 21 Dec).
+  if (step === "connect" && builtCardsOn(ctx.tenant)) {
+    const covered = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf, false, undefined, false);
+    if ("outcome" in covered) return coded(covered, "refused");
+    if (!("draft" in covered)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+    return { outcome: "ok", version: covered.draft.version };
+  }
   const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf);
   if ("outcome" in checked) return coded(checked, "refused");
   if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
@@ -3306,8 +3317,8 @@ function digestOf(request: { body?: unknown }): string | undefined {
   return typeof d === "string" && d ? d : undefined;
 }
 
-/** KIFF's guard as its digest lines it (mandate.KIFFGuard): a count of 10,000 a calendar day, its own. */
-const KIFF_GUARD_DIGEST = { quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" } as const;
+/** KIFF's guard as its digest lines it (mandate.KIFFGuard), read from KIFF's own grammar (KIFF_GUARD), never a literal. */
+export const KIFF_GUARD_DIGEST = { quantity: KIFF_GUARD.quantity, limit: KIFF_GUARD.limit, window: KIFF_GUARD.window, origin: "guard" } as const;
 
 /** A JSON line as Go's encoding/json writes it: <, >, & and the two line separators escaped, so a digest matches KIFF's. */
 function goJSON(v: unknown): string {
