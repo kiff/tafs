@@ -5394,13 +5394,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     exact.s.drafts.drf_1!.cards = draft(agreed);
     exact.rules("rules-1", payRules, true, text);
     expect(await exact.tap()).toMatchObject({ outcome: "sign" });
-    // Tries 4 and 5 (15 Dec): rules agreed without how the owner pays draft no paying Card, and Coach hears to ask it.
+    // Tries 4 and 5 (15 Dec): rules agreed without a way to pay draft no paying Card, and Coach hears to pick the ways the
+    // job needs (the owner, 21 Dec: pay ways are packing, never a question).
     const noWays = await setUp("owner", payTools);
     noWays.s.drafts.drf_1!.cards = draft({ ...agreed, ways: undefined });
     noWays.rules("rules-1", payRules.map((r) => ({ ...r, ways: undefined })), true, text);
     const asked = await noWays.tap();
     expect(asked).toMatchObject({ outcome: "answered" });
-    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and the rules the owner agreed don't say how they pay, so no paying Card is drafted. Ask the owner how they pay`);
+    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
     expect(noWays.s.checks).toEqual([]);
     for (const wider of [{ ...agreed, per_purchase: 50000 }, { ...agreed, per_day: undefined }]) {
       const off = await setUp("owner", payTools);
@@ -5455,40 +5456,33 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(payWayWords("xx" as Lang)).toEqual(PAY_WAY_WORDS.en);
   });
 
-  // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never
-  // asking. A pay's ways are the ones the owner ticked on the ways question in this conversation, in that order: ways Coach
-  // wrote itself, another card's answer, an answer tafs cloud gave, or a ways question missing a way are never theirs.
-  it("a checkout pay's ways are the ones the owner ticked on the ways question, never Coach's own", async () => {
+  // Pay ways are packing (the owner, 21 Dec): Coach picks the ways the job's shops need and puts them on the pay's rule, and
+  // the person signs them on the Card. No question card asks for them, so ways Coach chose sign, in the order it chose; a
+  // pay whose rule names none drafts nothing, and Coach hears to pick them (never to ask).
+  it("a checkout pay's ways are Coach's pick on the rule the person agreed, with no question; none drafts nothing", async () => {
     const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const payRule = (ways: string[]) => [{ tool: "browse_pay", over: "ask", ways }];
     const text = "Every purchase asks you first.";
     const card = (ways: string[]) => [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways } }],
       aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
-    const run = async (ways: string[], asked: (w: Awaited<ReturnType<typeof world>>) => void) => {
+    const run = async (ways: string[]) => {
       const t = await setUp("owner", payTools);
       t.s.drafts.drf_1!.cards = card(ways);
-      asked(t.w);
       t.rules("rules-1", payRule(ways), true, text, undefined, null);
       return t;
     };
-    const signed = await run(["shop_system", "card_on_page"], (w) => waysTicked(w, ["shop_system", "card_on_page"]));
-    expect(await signed.tap()).toMatchObject({ outcome: "sign" });
-    for (const [name, ways, asked] of [
-      ["never asked (Coach's own)", ["shop_page"], () => {}],
-      ["asked, and the owner ticked others", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_system", "card_on_page"])],
-      ["in another order", ["card_on_page", "shop_system"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_system", "card_on_page"])],
-      ["a question missing a way", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_page"], { options: ["shop_page", "chrome_ready"] })],
-      ["an answer tafs cloud gave", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_page"], { by: "tafs" })],
-      // The owner's newest answer ticks none ("If none of these fits, I'll ask you first"): their earlier tick no longer signs.
-      ["ticked, then answered with none", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => { waysTicked(w, ["shop_page"]); waysTicked(w, []); }],
-    ] as const) {
-      const t = await run([...ways], asked as (w: Awaited<ReturnType<typeof world>>) => void);
-      const r = await t.tap();
-      expect(r, name).toMatchObject({ outcome: "answered" });
-      expect(String(r.answer), name).toContain(`failed: "Pay a checkout" pays a checkout, and the ways on its rule aren't the ones the owner ticked on the ways question in this conversation, so no paying Card is drafted. Ask the owner how they pay`);
-      expect(t.s.checks, name).toEqual([]);
+    // Coach's own pick, never asked, in the order it chose: signed.
+    for (const ways of [["shop_page"], ["card_on_page", "shop_system"]]) {
+      expect(await (await run(ways)).tap(), ways.join(",")).toMatchObject({ outcome: "sign" });
     }
+    // No way on the rule: nothing is drafted, and Coach hears to pick them, never to ask.
+    const none = await run([]);
+    const r = await none.tap();
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
+    expect(String(r.answer)).toContain("Never ask the person to pick them on a question card.");
+    expect(none.s.checks).toEqual([]);
   });
 
   // 30 Nov, a test purchase: the notice said "At most 3 purchases a day (in its instructions)", and the pay's rules had no

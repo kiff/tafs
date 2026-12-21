@@ -190,7 +190,7 @@ export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(t
  */
 export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | PayOff {
   const rule = ruleOf({ name: tool.name }, tool.suffix ?? brief.suffix ?? "", brief.rules ?? []);
-  const got = purchaseOf(rule, tool.name, brief.pay?.ticked);
+  const got = purchaseOf(rule, tool.name);
   if ("kind" in got) return got;
   if (!brief.pay || !showsWords(brief.pay.currency)) return { kind: "purchase", tool: tool.name, want: got.want };
   const want: PayPurchase = got.want;

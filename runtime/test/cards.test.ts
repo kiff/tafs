@@ -92,11 +92,13 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect(payRulesOff(PAY_GRANTS, asks, [{ ...within, over: "ask", limits: [] }], ["card_on_page", "shop_system"])).toBeUndefined();
   });
 
-  it("builds no pay Card the person hasn't answered: no rule, no ways, ways they didn't tick, or a figure a purchase can't hold", () => {
+  it("builds no pay Card without a rule, without ways, or with a figure a purchase can't hold; ways on the rule need no tick", () => {
     const tool = { name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" };
     expect(payCard(payBrief([]), tool)).toMatchObject({ kind: "missing" });
     expect(payCard(payBrief([{ ...within, ways: [] }]), tool)).toMatchObject({ kind: "ways" });
-    expect(payCard(payBrief([within], ["shop_system", "card_on_page"]), tool)).toMatchObject({ kind: "ways_unasked" });
+    // The ways on the rule are Coach's pick for the job, signed on the Card (the owner, 21 Dec): a tick on a question that
+    // differs, or none, changes nothing.
+    expect(payCard(payBrief([within], ["shop_system", "card_on_page"]), tool)).toMatchObject({ card: expect.anything() });
     expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "calendar_week", limit: 1 }] }]), tool)).toMatchObject({ kind: "unheld" });
     // A figure for each item is no purchase rule's: never read as a purchase's or a day's figure.
     expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, per: "item" }] }]), tool)).toMatchObject({ kind: "unheld" });

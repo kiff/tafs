@@ -917,6 +917,21 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
   const both = [card("refund_charge_k3"), card("get_charge_k3")];
   const justified = [rule("refund_charge", 'Refunds: "refund charge ch_1"'), rule("get_charge", 'Reads it: "check the charge first"')];
 
+  // Reads follow the job (the owner, 21 Dec): a read the job needs is packed because of the job, with no quote; a write, a
+  // money read, or a tool whose class KIFF doesn't serve still quotes the person's words.
+  it("needs no quote for a tool KIFF serves as a read; a write, a money read or an unknown class still does", () => {
+    const listOnly = [card("list_charges_k3")];
+    const unquoted = [rule("list_charges", "Lists charges to find the right one.")];
+    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map([["list_charges_k3", "read"]]))).toBeUndefined();
+    // Its class unknown, or money (served, or on a Card): quoted as before.
+    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map())).toEqual({ tool: "list charges", rule: "list_charges" });
+    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map([["list_charges_k3", "money"]]))).toEqual({ tool: "list charges", rule: "list_charges" });
+    const asMoney = [{ id: "m", subject: "refunds-x", grants: [{ action: "list_charges_k3", tool_class: "money" }], aggregates: [] }];
+    expect(toolUnjustified([stripe], asMoney, unquoted, wrote, [], new Map([["list_charges_k3", "read"]]))).toEqual({ tool: "list charges", rule: "list_charges" });
+    // A write is never a read, whatever its served class says.
+    expect(toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", "Refunds.")], wrote, [], new Map([["refund_charge_k3", "read"]]))).toEqual({ tool: "refund charge", rule: "refund_charge" });
+  });
+
   it("passes when each covered tool's line quotes the owner, and names the first that doesn't", () => {
     expect(toolUnjustified([stripe], both, justified, wrote)).toBeUndefined();
     // 06: a list the brief never asked for, on the draft, with a line that quotes nothing the owner wrote.

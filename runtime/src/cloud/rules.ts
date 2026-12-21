@@ -756,12 +756,16 @@ function quotesOwner(line: string, wrote: readonly string[]): boolean {
  * quotesOwner). Every tool any Card covers, a read too. Only that a line quotes the owner is checked here, never what the words mean:
  * whether they need the tool is Coach's to judge (no word lists). The tool is named as the connection titles it.
  */
-export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = []): { tool: string; rule?: string } | undefined {
+export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = [], served: ReadonlyMap<string, string> = new Map()): { tool: string; rule?: string } | undefined {
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
       if (!name || !cards.some((raw) => covers(raw, name))) continue;
+      // A read the job needs is packed because of the job, with no quote of its own (the owner, 21 Dec, reads follow the
+      // job): a tool KIFF serves exactly as class read, with no Card marking it money. A write, a money read, or a tool whose
+      // class KIFF doesn't serve still quotes the person's words.
+      if ((t.read_only || t.setup_reads) && served.get(name) === "read" && !moneyLookup(t, cards, name)) continue;
       const shown = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       const named = new Set([fold(t.tool), name].filter(Boolean));
@@ -1128,10 +1132,8 @@ export type PayOff =
   | { kind: "unheld"; tool: string; limit: AgreedLimit }
   | { kind: "total"; tool: string; quantity: string; window: string; limit: number }
   | { kind: "purchase"; tool: string; want: PayPurchase }
-  /** The agreed rule names no way to pay: ask the owner, and show the rules again with their ways. */
-  | { kind: "ways"; tool: string }
-  /** The agreed rule's ways aren't the ones the owner ticked on the ways question (Coach's own, or another order). */
-  | { kind: "ways_unasked"; tool: string };
+  /** The agreed rule names no way to pay: Coach picks the ways the job needs, and shows the rules again with them. */
+  | { kind: "ways"; tool: string };
 
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
@@ -1151,12 +1153,11 @@ export function payAsksEachTime(rule: AgreedRule): boolean {
     (fold(l.quantity) === "count" && fold(l.window) === "calendar_day" && l.limit === 0));
 }
 
-export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: readonly Way[]): { want: PayPurchase } | PayOff {
+export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: PayPurchase } | PayOff {
   if (!rule) return { kind: "missing", tool };
+  // The ways are Coach's pick for the job (the owner, 21 Dec: pay ways are packing, Coach picks them and shows them on the
+  // Card the person signs; no question card asks for them), on the rule the person agreed: a pay with none drafts nothing.
   if (!rule.ways?.length) return { kind: "ways", tool };
-  // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
-  // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
-  if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
   const asks = payAsksEachTime(rule);
   const want: Omit<PayPurchase, "mode"> = {};
   for (const l of rule.limits ?? []) {
@@ -1184,7 +1185,7 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: 
  * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
  * them), never a figure here.
  */
-export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], ticked?: readonly Way[]): PayOff | undefined {
+export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): PayOff | undefined {
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
@@ -1194,7 +1195,7 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       const covering = cards.filter((raw) => covers(raw, name));
       if (!covering.length) continue;
       const tool = t.title || t.name || t.tool || name;
-      const purchase = purchaseOf(ruleOf(t, suffix, rules), tool, ticked);
+      const purchase = purchaseOf(ruleOf(t, suffix, rules), tool);
       if ("kind" in purchase) return purchase;
       const wanted = purchase.want;
       let drafted: Record<string, unknown> | undefined;
