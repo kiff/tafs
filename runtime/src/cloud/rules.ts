@@ -762,7 +762,7 @@ export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonl
 /**
  * The first plain read the agreed rules have ask the owner (`over: "ask"`, for the rule or one of its figures): holds are
  * only for money, deletes, the irreversible and going over a Card's limit, so a read KIFF serves as reading only goes
- * ahead, whatever the brief says (the owner's rule, point 3; d-2026-12-18-owner-permit-by-evidence). Bench 01, 20 Dec,
+ * ahead, whatever the brief says (the owner's rule, point 3: a class is permitted by evidence). Bench 01, 20 Dec,
  * after a refusal said to draft a charges list to refuse past its limit, Coach re-agreed it as asking (and x-9b64fc65aa07
  * drafted reads to ask before). By KIFF's class, from data: a plain read is one KIFF's connection list serves exactly
  * "read" (`served`, by KIFF name), with no Card marking it money and no browser fill and click (moneyLookup), which ask
@@ -1803,7 +1803,7 @@ export interface UnspokenFigure { tool: string; figure: string }
 
 /**
  * The agreed figures the owner's own words never name, by what each does: a figure that lets calls run unasked, or lets
- * more through before a refusal, is the person's own number (d-2026-12-20-no-figure-of-coach). Bench 16, 20 Dec: Coach's
+ * more through before a refusal, is the person's own number (Coach writes no figure of its own). Bench 16, 20 Dec: Coach's
  * own "200 a day" on the browser's reads, the same in its rules, its Cards and its notice, was signed, since every other
  * figure check compares Coach's drafts with each other. Never refused: KIFF's own count; a count of 0, which asks before
  * every call; and a count that only refuses, beside a figure of the person's own on the same rule, so never the only bound
