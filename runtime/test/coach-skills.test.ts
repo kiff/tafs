@@ -88,7 +88,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are sixteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@37", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@56", "did-this-happen@1", "draft-the-card@134", "drive-the-app@3", "halting@3", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@31", "the-dial@16", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@37", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@56", "did-this-happen@1", "draft-the-card@134", "drive-the-app@3", "halting@3", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@32", "the-dial@16", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -372,7 +372,7 @@ describe("Coach's skills, as files", () => {
     // Setup Eval runs 13 and 15: a refunds taf got a read of one charge and the refund, and no read that finds the charges.
     // Run 22: the list and the refund, and no read of one charge (the details read in its place), so it couldn't check one.
     const body = COACH_SKILLS.find((s) => s.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("it finds the item itself with its reads. So where it finds its own items it has both reads: one that lists or searches them (an owner's message names the customer or the amount, not the vendor's id), and one that reads a single item by its id, to check it before acting on it; where the person names the item, the read of one alone. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
+    expect(body).toContain("it finds the item itself with its reads. So where it finds its own items it has both reads: one that lists or searches them (where the person names items, not by id, or it finds its own work; never for a request's own id), and one that reads a single item by its id, to check it before acting on it; where the person names the item, the read of one alone. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
   });
 
   it("never tells the owner a mode isn't set while their calls are pinned to it", () => {
@@ -1656,8 +1656,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // more than before it: 60,481 characters for a setup, 53,297 for an improvement on main before connect-an-app@53 merged
   // name-the-tools in (with draft-the-card@108), plus draft-the-card@109's own 277, @110's own 221 and @111's own 27 (a money
   // total may be a count of calls). The two PRs share one start budget. Raised for the Setup Eval's run 13–16 fixes (a pinned
-  // mode, a limit the owner gave, a read off an amount total, a changed row shown again, and set-up-a-taf@31's read that
-  // finds the work): 61,101 for a setup, 54,100 for an improvement. Raised again for run 22's fix (set-up-a-taf@31's two reads,
+  // mode, a limit the owner gave, a read off an amount total, a changed row shown again, and set-up-a-taf@32's read that
+  // finds the work): 61,101 for a setup, 54,100 for an improvement. Raised again for run 22's fix (set-up-a-taf@32's two reads,
   // draft-the-card@121's payment read that asks, said in every notice): 61,600 and 54,500. Raised for cut 1's bench (19 Dec,
   // tasks 22 and 23: connect-an-app@55's pin path is the schema's, flat or nested): 61,700 for a setup. Raised again for the
   // bench's task 04 (20 Dec: draft-the-card@127's read that asks each time): 61,800 for a setup. Raised for
@@ -1901,14 +1901,14 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@134", "halting@3", "set-up-a-taf@31", "the-job@2", "usage-and-plans@9"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@134", "halting@3", "set-up-a-taf@32", "the-job@2", "usage-and-plans@9"]);
     expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@134", "improve-a-taf@14", "the-job@2"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@134", "halting@3", "set-up-a-taf@31", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@134", "halting@3", "set-up-a-taf@32", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@134", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
     expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@37", "cards-and-holds@4", "connect-an-app@56", "draft-the-card@134", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);

@@ -71,6 +71,8 @@ interface Services {
   /** KIFF's preview refusing a \`replaces\` the way agent_drafts.go does (a replaced draft, another version), and a step run at each preview. */
   previewReplaces?: boolean;
   onPreview?: () => void;
+  /** What KIFF's preview adds to each Card it serves (a fill from a tool's data). */
+  previewFill?: (card: Record<string, unknown>) => Record<string, unknown>;
   /** The gate KIFF's preview serves on each grant, by action (card_gate.go), and a preview that leaves out the first Card. */
   previewGates?: Record<string, string>;
   /** The openings digest KIFF's preview serves (cloud openingsDigest): the digest of nothing unless a test names what KIFF adds. */
@@ -175,7 +177,7 @@ function net(s: Services) {
       const h = init?.headers;
       const lang = (h instanceof Headers ? h.get("accept-language") : (h as Record<string, string> | undefined)?.["accept-language"]) ?? "";
       const said = lang.startsWith("fr") ? "KIFF (fr)" : "KIFF";
-      return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).slice(s.previewDrop ? 1 : 0).map((c) => ({ ...(c as object), lines: [`${said}: ${c.id}`],
+      return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).slice(s.previewDrop ? 1 : 0).map((c) => (s.previewFill ? s.previewFill(c as Record<string, unknown>) : c)).map((c) => ({ ...(c as object), lines: [`${said}: ${c.id}`],
         ...(Array.isArray((c as { grants?: unknown }).grants) && s.previewGates ? { grants: ((c as { grants: Array<{ action: string }> }).grants).map((g) => (s.previewGates![g.action] ? { ...g, gate: s.previewGates![g.action] } : g)) } : {}) })), category_lines: ["KIFF's line"], openings_digest: s.previewDigest ?? NOTHING_ADDED }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
@@ -983,6 +985,30 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   // Bench 01 (21 Dec): Coach's draft was accepted again, and the built set's preview named the draft it was asked by, at a
   // version KIFF no longer held: a 409, and nothing signed. The set names the draft read, and a draft that moved before its
   // preview is read once more and built over, never read again by the person.
+  // Bench 07 (21 Dec): no once-per-charge count held, and nothing said whether KIFF's preview had filled one. The log says
+  // how many totals the preview filled from a tool's data, counts alone.
+  it("built_cards: logs how many totals KIFF's preview filled from a tool's data", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    const cards = ruled(s.grants, [each, daily]);
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    s.previewFill = (c) => (c.on_exceed === "refuse" ? { ...c, aggregates: [...((c.aggregates as unknown[]) ?? []), once] } : c);
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.map(String).join(" ")); });
+    try {
+      await (await world(s, { draft: "drf_1" }, { rulesFrom: cards })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] });
+    } finally {
+      spy.mockRestore();
+    }
+    const read = logged.map((l) => /"event":"built_preview_read","cards":\d+,"data_totals":(\d+)/.exec(l)?.[1]).filter(Boolean);
+    expect(read).toEqual(["1"]);
+  });
+
   it("built_cards: the set replaces the draft read, and one that moved before its preview is read again once", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },

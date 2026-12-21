@@ -1,0 +1,1 @@
+- **Coach:** Coach packs a list of your items only where you name them by something other than their id, or where the taf finds its own work; never just to look up an item each request already names.

@@ -7708,8 +7708,27 @@ async function withChatNotes(me: KIFFIdentity, session: string, text: string, de
   return `${COACH_LINES}\n${said.join("\n")}\nThe owner says: ${text}`;
 }
 
+/**
+ * The start's Buying line (BUYING_LINES), said once in a chat that goes on: one named by its session, or the apps' live
+ * chat, which carry no start's lines. A chat begun before, or one the apps continue, still hears how many delivery
+ * addresses are kept (bench 16, 21 Dec: the live chat went on, the line never came, and Coach asked for an address with
+ * one kept). Said again only when it changes. In tafs cloud's envelope, before the person's words, as a chat's notes are.
+ */
+export async function withBuyingSaid(me: KIFFIdentity, session: string, text: string, deps: Deps): Promise<string> {
+  if (!deps.coach) return text;
+  const line = await buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined);
+  if (!line) return text;
+  const key = `${me.tenantID}#buying-said#${session}`;
+  if ((await deps.coach.get(key).catch(() => undefined)) === line) return text;
+  await deps.coach.put(key, line, new Date(Date.now() + 30 * 86_400_000)).catch(() => undefined);
+  // The envelope's own marker, the first: the person's words after it may hold the same words, and never take tafs' line.
+  const at = text.indexOf("\nThe owner says:");
+  if (text.startsWith(COACH_LINES) && at >= 0) return `${text.slice(0, at)}\n${line}${text.slice(at)}`;
+  return `${COACH_LINES}\n${line}\nThe owner says: ${text}`;
+}
+
 async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, lang: Lang, deps: Deps): Promise<string> {
-  if (at.session) return withChatNotes(me, at.session, text, deps);
+  if (at.session) return withBuyingSaid(me, at.session, await withChatNotes(me, at.session, text, deps), deps);
   // The apps name no session for the live chat: a message that goes on in it is no new chat, and reads
   // nothing more nor carries the start's lines. It goes on in that chat by name.
   if (at.live) {
@@ -7717,7 +7736,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     if (live) {
       at.session = live;
       delete at.live;
-      return withChatNotes(me, live, text, deps);
+      return withBuyingSaid(me, live, await withChatNotes(me, live, text, deps), deps);
     }
   }
   const entry = entryOf(text);

@@ -2535,6 +2535,10 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
     }
   }
   if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
+  // How many totals KIFF's preview filled from a tool's data (isKiffsData), and whether its digest names any: counts alone,
+  // so a run tells a fill the preview made from one the record lacks (bench 07, 21 Dec: no once-per-charge count held).
+  const dataTotals = (previewed.cards as Array<{ aggregates?: unknown }>).flatMap((c) => (Array.isArray(c?.aggregates) ? c.aggregates : [])).filter(isKiffsData).length;
+  console.log(JSON.stringify({ event: "built_preview_read", cards: previewed.cards.length, data_totals: dataTotals }));
   // The built set meets every check, every shape check included, read over KIFF's own view of exactly those bytes (its gates
   // among them), as Coach's draft is read over KIFF's view of it: a set they refuse is never signed. A view KIFF built from
   // anything else (another count of Cards, other actions, another order) is read again, never checked.

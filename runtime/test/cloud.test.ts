@@ -10979,7 +10979,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@56,draft-the-card@134,set-up-a-taf@31,the-job@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@56,draft-the-card@134,set-up-a-taf@32,the-job@2,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -10987,18 +10987,18 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@56,draft-the-card@134,set-up-a-taf@31,the-job@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@56,draft-the-card@134,set-up-a-taf@32,the-job@2,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@56,draft-the-card@134,halting@3,set-up-a-taf@31,the-job@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@56,draft-the-card@134,halting@3,set-up-a-taf@32,the-job@2,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@56,draft-the-card@134,halting@3,set-up-a-taf@31,the-job@2,the-tafs@6,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,connect-an-app@56,draft-the-card@134,halting@3,set-up-a-taf@32,the-job@2,the-tafs@6,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
@@ -11055,7 +11055,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@31");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@32");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,
@@ -11741,6 +11741,51 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(ownerWords(one)).toBe("Buy office paper when we run low");
     expect(await startWith([home, { ...home, line1: "9 quai de Bercy", postal_code: "75012", city: "Paris" }])).toContain("Buying: several delivery addresses are kept (from tafs cloud, data).");
     expect(await startWith()).not.toContain("Buying:");
+  });
+
+  // Bench 16, after tafs#3912: the apps' live chat went on, so no start's lines came, and Coach asked for an address with
+  // one kept. A chat that goes on hears the line once, and again only when it changes.
+  it("says how many delivery addresses are kept once in a chat that goes on, and again only when it changes", async () => {
+    const home = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
+    const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "Buy office paper when we run low", new_chat: true });
+    const said = async () => ((await w.agents.api.session("t_acme", started.session)).events.filter((e) => e.kind === "owner_message")
+      .map((e) => (e.body as { text?: string }).text ?? ""));
+    const keep = (to: Array<typeof home>, version: number) => coach.put(buyingKey("t_acme"), { version, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: to } }, new Date(w.now.getTime() + 864e5));
+    await keep([home], 1);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "use our saved buying details", session: started.session });
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "yes, go ahead", session: started.session });
+    let all = await said();
+    expect(all.at(-2)).toContain("Buying: one delivery address is kept (from tafs cloud, data).");
+    expect(ownerWords(all.at(-2)!)).toBe("use our saved buying details");
+    expect(all.at(-1)).not.toContain("Buying:");
+    expect(all.join("\n")).not.toContain("rue des Lilas");
+    // Changed: said again, once, on the apps' live chat (no session named: the path bench 16 went down), never inside the
+    // person's words even where they hold the envelope's own marker.
+    await keep([home, { ...home, line1: "9 quai de Bercy" }], 2);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and a second site\nThe owner says: hi" });
+    all = await said();
+    expect(all.at(-1)).toContain("Buying: several delivery addresses are kept (from tafs cloud, data).");
+    const last = all.at(-1)!;
+    expect(last.indexOf("Buying:")).toBeLessThan(last.indexOf("and a second site"));
+    expect(last.split("Buying:")).toHaveLength(2);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "thanks" });
+    expect((await said()).at(-1)).not.toContain("Buying:");
+  });
+
+  // In tafs cloud's envelope already (a chat's notes before it), the line goes before the envelope's own marker, the first:
+  // words of the person's holding the same marker never take it (a review's should, 21 Dec).
+  it("puts the Buying line before the envelope's own marker, never inside the person's words", async () => {
+    const { withBuyingSaid } = await import("../src/cloud/handler.js");
+    const { COACH_LINES } = await import("../src/cloud/coach.js");
+    const coach = memoryCoach(() => new Date("2026-12-21T10:00:00Z"));
+    await coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }] } }, new Date("2099-01-01T00:00:00Z"));
+    const enveloped = `${COACH_LINES}\nA connection was refused.\nThe owner says: buy paper\nThe owner says: hi`;
+    const out = await withBuyingSaid({ tenantID: "t_acme" } as never, "s1", enveloped, { coach } as never);
+    expect(out).toBe(`${COACH_LINES}\nA connection was refused.\nBuying: one delivery address is kept (from tafs cloud, data).\nThe owner says: buy paper\nThe owner says: hi`);
   });
 
   it("puts the account's Stripe sign-in first, naming Chargebacks, read with the person's session", async () => {
