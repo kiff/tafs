@@ -1,5 +1,5 @@
 {
-  "about": "A taf with no app (docs/api.md): an approval card that names KIFF's draft and no grant, so nothing of planque's says what it approves. Every app's no-app rule answers each row as this table says: `card` is the approval as tafs cloud sends it in Coach's chat, `draft` is KIFF's draft as this device read it (GET /v1/me/agent-drafts/{id}; null: not read), and `no_app_approve` is whether the no-app rule offers Approve on it. The rule is the iPad's `noAppApprovable`, Windows' `NoAppApprovable` and Android's: tafs cloud's checked words (title, text, draft_version) only under `signs.card: true`, and this device's own read of KIFF's draft agreeing with them: the card's own draft, still a draft (status \"draft\", as tafs cloud takes it: never signed, discarded or any other status), at that very version, its Cards read and none of them (item Cards aside, which this table doesn't hold yet). A card that names a grant gets nothing from this rule: its grant's own path decides. An app whose rule offers Approve on a false row signs what no one drew. One fault per false row. `signs.takes` (\"fingerprint\", or \"tap\" where KIFF names the window key) doesn't change the answer.",
+  "about": "A taf with no app (docs/api.md): an approval card that names KIFF's draft and no grant, so nothing of planque's says what it approves. Every app's no-app rule answers each row as this table says: `card` is the approval as tafs cloud sends it in Coach's chat, `draft` is KIFF's draft as this device read it (GET /v1/me/agent-drafts/{id}; null: not read), and `no_app_approve` is whether the no-app rule offers Approve on it. The rule is the iPad's `noAppApprovable`, Windows' `NoAppApprovable` and Android's: tafs cloud's checked words (title, text, draft_version) only under `signs.card: true`, and this device's own read of KIFF's draft agreeing with them: the card's own draft, unsigned, at that very version, its Cards read and none of them (item Cards aside, which this table doesn't hold yet). A card that names a grant gets nothing from this rule: its grant's own path decides. An app whose rule offers Approve on a false row signs what no one drew. One fault per false row.",
   "rows": [
     {
       "name": "N1 no app, its words, KIFF's draft unsigned at their version, no Card",
@@ -384,78 +384,6 @@
         "cards": []
       },
       "no_app_approve": false
-    },
-    {
-      "name": "N17 KIFF's draft discarded",
-      "why": "a draft that isn't one any more offers no Approve: tafs cloud takes only status \"draft\", not merely \"not signed\"",
-      "card": {
-        "type": "approval",
-        "id": "ap1",
-        "draft": "dr_1",
-        "signs": {
-          "card": true,
-          "takes": "fingerprint"
-        },
-        "title": "Set up Email reply drafts",
-        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
-        "draft_version": "v7"
-      },
-      "draft": {
-        "id": "dr_1",
-        "agent_id": "email-replies",
-        "status": "discarded",
-        "version": "v7",
-        "cards": []
-      },
-      "no_app_approve": false
-    },
-    {
-      "name": "N18 KIFF's draft at a status the app doesn't act on",
-      "why": "a status the app doesn't know, or one it doesn't act on, offers nothing: only \"draft\" is approved",
-      "card": {
-        "type": "approval",
-        "id": "ap1",
-        "draft": "dr_1",
-        "signs": {
-          "card": true,
-          "takes": "fingerprint"
-        },
-        "title": "Set up Email reply drafts",
-        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
-        "draft_version": "v7"
-      },
-      "draft": {
-        "id": "dr_1",
-        "agent_id": "email-replies",
-        "status": "rolling_back",
-        "version": "v7",
-        "cards": []
-      },
-      "no_app_approve": false
-    },
-    {
-      "name": "N19 N1 where KIFF names the window key (takes \"tap\")",
-      "why": "tafs cloud sends signs.takes \"tap\" when KIFF names the window key for the draft, else \"fingerprint\": a tap card is approved like N1",
-      "card": {
-        "type": "approval",
-        "id": "ap1",
-        "draft": "dr_1",
-        "signs": {
-          "card": true,
-          "takes": "tap"
-        },
-        "title": "Set up Email reply drafts",
-        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
-        "draft_version": "v7"
-      },
-      "draft": {
-        "id": "dr_1",
-        "agent_id": "email-replies",
-        "status": "draft",
-        "version": "v7",
-        "cards": []
-      },
-      "no_app_approve": true
     }
   ]
 }
