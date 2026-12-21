@@ -13766,7 +13766,7 @@ class AppModel(
       val words = noAppWords(c) ?: return null
       if (draft == null || draft.id != c.draft) return null
       if (draft.signed || draft.version.isBlank() || draft.version != words.draftVersion) return null
-      val cards = draft.cards ?: return null
+      val cards = draft.cards ?: emptyList()
       if (cards.isEmpty()) return words
       // Item Cards only: every one checked on KIFF's own Cards, and the same Cards the typed read has, one for one.
       val raw = draft.rawCards ?: return null
