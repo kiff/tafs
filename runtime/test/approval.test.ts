@@ -1343,6 +1343,25 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await w.call("POST", `/v1/test/approval/${(apps.ask as { id: string }).id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
   });
 
+  // KIFF appends one refund per charge, from the tool's data and marked its own, to a refund Card with none (kiff/cloud
+  // draftOnePerObject): its digest lines it after every opening, as Go writes the aggregate, so it's read past only so.
+  it("built_cards: KIFF's one-per-object count is held only after the signed totals, in its shape, through the digest", () => {
+    const day = { quantity: "sum(amount)", limit: 20_000, window: "calendar_day" };
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    const refused = { id: "refunds-x-refund-refused", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_k3", opens: [] }], aggregates: [day] };
+    // As KIFF's view serves it, with a field of its own beside the one it appended ("measure"), never in its digest line.
+    const asKIFF = [{ ...refused, lines: ["KIFF's line"], aggregates: [day, { ...once, measure: "calls" }], grants: [{ action: "refund_k3", opens: [{ class: "irreversible" }] }] }];
+    const lines = ['["opening","refunds-x-refund-refused","refund_k3","irreversible","",""]',
+      String.raw`["total","refunds-x-refund-refused","{\"quantity\":\"count\",\"limit\":1,\"window\":\"lifetime\",\"per\":\"charge\",\"origin\":\"data\"}"]`];
+    const digestOf = (l: string[]) => `sha256:${createHash("sha256").update(l.map((x) => `${x}\n`).join("")).digest("hex")}`;
+    expect(heldWhy(asKIFF, [refused], digestOf(lines))).toBeUndefined();
+    // Not in the digest the phone signed: never read past.
+    expect(heldWhy(asKIFF, [refused], digestOf(lines.slice(0, 1)))).toMatchObject({ path: "openings_digest" });
+    // Another shape, or before a signed total, is never KIFF's fill.
+    expect(holdsSigned([{ ...asKIFF[0]!, aggregates: [day, { ...once, limit: 2 }] }], [refused], digestOf(lines))).toBe(false);
+    expect(holdsSigned([{ ...asKIFF[0]!, aggregates: [once, day] }], [refused], digestOf(lines))).toBe(false);
+  });
+
   // Bench 06, 20 Dec: KIFF confirmed the built set and tafs cloud read it as not issued. KIFF adds two things at create, in
   // the openings digest the phone signed: its guard on a Card with none, and an irreversible tool's openings in a grant
   // that named none. Those, and only those, are read past; every signed entry stays equal and nothing else is added.

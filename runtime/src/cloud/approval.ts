@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
+import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { readProfile } from "./buying.js";
 import type { CardAddress } from "./rules.js";
@@ -624,7 +624,7 @@ export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[], agree
       // A held Card with each call's limit: the count in its place is KIFF's own, which Coach hears (KIFFS_OWN_TOTAL).
       const held = eachCall && fold(card.on_exceed) !== "refuse" ? { held: true as const } : {};
       for (const a of aggregates) {
-        if (isKiffsGuard(a) || kiffsOwnCount(cards, card, a)) continue;
+        if (isKiffsOwn(a) || kiffsOwnCount(cards, card, a)) continue;
         if (fold(a.quantity) === "count" && !fold(a.per) && ownCounts.has(`${name}|${fold(a.window)}|${a.limit}`)) continue;
         if (fold(a.quantity).startsWith("sum(")) amount = true;
         const limit = typeof a.limit === "number" ? a.limit : 0;
@@ -3180,6 +3180,8 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
   if (!read || !signed?.length) return { card: "", path: read ? "signed" : "read" };
   const lines: string[] = [];
   const guarded: number[] = [];
+  // KIFF's fills from a tool's data, as its digest lines them after every opening: each Card's in the Cards' order.
+  const totals: string[] = [];
   let why: string | undefined;
   const within = (want: unknown, got: unknown, path: string, adds?: { card: string; action?: string; index: number }): boolean => {
     const key = path.slice(path.lastIndexOf(".") + 1);
@@ -3190,6 +3192,15 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
         const guards = got.filter(isKiffsGuard);
         if (guards.length > 1) { why = path; return false; }
         if (guards.length === 1) { theirs = got.filter((a) => !isKiffsGuard(a)); guarded.push(adds.index); }
+      }
+      // KIFF appends its one-per-object count to a Card that had none (cloud draftOnePerObject): read past only after the
+      // signed entries, in KIFF's shape, and through the digest, as Go writes the aggregate (contract.CardAggregate).
+      if (key === "aggregates" && adds && theirs.length > want.length && theirs.slice(want.length).every(isKiffsData)) {
+        // As KIFF appended it, before any field its view serves beside it ("measure"): its one shape, with the record's per.
+        for (const a of theirs.slice(want.length) as Array<{ per?: unknown }>) {
+          totals.push(goJSON(["total", adds.card, goJSON({ quantity: "count", limit: 1, window: "lifetime", per: str(a.per), origin: "data" })]));
+        }
+        theirs = theirs.slice(0, want.length);
       }
       if (key === "opens" && adds?.action !== undefined && want.length === 0 && got.length > 0) {
         for (const o of got as Array<{ class?: unknown; argument?: unknown; value?: unknown }>) {
@@ -3226,7 +3237,8 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
     if (typeof id !== "string" || !byID.has(id)) return { card: typeof id === "string" ? id : "", path: "card" };
     if (!within(c, byID.get(id), "card", { card: id, index })) return { card: id, path: why ?? "card" };
   }
-  // What KIFF added is what the phone signed it would add, or nothing is read past.
+  // What KIFF added is what the phone signed it would add, or nothing is read past: openings, then its totals, then guards.
+  lines.push(...totals);
   for (const i of guarded) {
     const g = KIFF_GUARD_DIGEST;
     lines.push(goJSON(["guard", i, str((signed[i] as { id?: unknown })?.id), g.quantity, g.limit, g.window, g.origin]));
