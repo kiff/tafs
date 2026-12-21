@@ -378,7 +378,7 @@ speech model's languages, and the Speech to text locales):
    - **Hanging up by saying so.** When the person says they're done, in any words and any language, the voice says a short goodbye and calls `end_call`; the call ends `TIMING.goodbyeMs` (4 s) later,
      as the hang-up does (`ended: hangup`, logged `end:goodbye`): a request still in its send window is cancelled at once,
      and nothing held is sent. It's the voice's judgement of their words, never a word
-     list, and its prompt gives no example phrasings (`d-2026-12-05-no-intent-rules`); words inside a request for the taf
+     list, and its prompt gives no example phrasings (no hardcoded intent rules); words inside a request for the taf
      never end the call. Nothing held is sent, and a run at work goes on.
    - **In the car** (`car: true`), the person's speech doesn't cut the voice off by itself (Voice Live's
      `interrupt_response` is off): road noise, a passenger or the radio would. The voice reads the person: when they want it

@@ -814,7 +814,7 @@ describe("a rules notice's own lines about a money tool are dropped (withoutMone
 // Coach justifies each tool (bench 06, 20 Dec, granted a list of charges the brief never asked for): at setup,
 // each tool the draft covers has a line quoting, in quotation marks, the owner's own words that need it. Only the quote is
 // checked, never what the words mean.
-// A figure that lets calls run unasked, or lets more through, is the person's own number (d-2026-12-20-no-figure-of-coach):
+// A figure that lets calls run unasked, or lets more through, is the person's own number (Coach writes no figure of its own):
 // bench 16, 20 Dec, signed Coach's own "200 a day" on the browser's reads, the same in its rules, Cards and notice.
 describe("each agreed figure the owner's own words name, by what it does (figuresUnspoken)", () => {
   const BUY = "Buy paper on your own: up to €30 a time, €60 a day, and at most 2 orders a day.";

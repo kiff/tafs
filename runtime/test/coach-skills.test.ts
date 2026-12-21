@@ -195,7 +195,7 @@ describe("Coach's skills, as files", () => {
       // zero B8: a hosted browser offered in a question card to an account it isn't offered to), and a job at set times on its
       // own that can't keep a schedule yet is said before the owner agrees (B9: a reminder agreed at 9:00, then "works from its chat").
       // draft-the-card at 3,490 (@76), 7 Dec: a browser taf's reads Card carries the job's own count under KIFF's, the limit its
-      // notice says (the owner: "10,000 a day ... what's the purpose at all?"; d-2026-11-29-respectful-use). a-browser-taf at 2,500
+      // notice says (the owner: "10,000 a day ... what's the purpose at all?"; respectful use). a-browser-taf at 2,500
       // (@25): a failed browser call said as its error says, never a guessed cause, by Coach and in the taf's instructions, and a consent banner given the least consent.
       // draft-the-card at 3,550 (@77), 7 Dec: a browser's fill and click opens irreversible calls on its own Card that asks for
       // every call, said to the owner before they approve (T1: a Card read "Fill in and click · 60 calls a day", opened nothing,
