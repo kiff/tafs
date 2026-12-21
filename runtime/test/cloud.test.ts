@@ -11763,11 +11763,17 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(ownerWords(all.at(-2)!)).toBe("use our saved buying details");
     expect(all.at(-1)).not.toContain("Buying:");
     expect(all.join("\n")).not.toContain("rue des Lilas");
-    // Changed: said again, once.
+    // Changed: said again, once, on the apps' live chat (no session named: the path bench 16 went down), never inside the
+    // person's words even where they hold the envelope's own marker.
     await keep([home, { ...home, line1: "9 quai de Bercy" }], 2);
-    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and a second site", session: started.session });
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and a second site\nThe owner says: hi" });
     all = await said();
     expect(all.at(-1)).toContain("Buying: several delivery addresses are kept (from tafs cloud, data).");
+    const last = all.at(-1)!;
+    expect(last.indexOf("Buying:")).toBeLessThan(last.indexOf("and a second site"));
+    expect(last.split("Buying:")).toHaveLength(2);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "thanks" });
+    expect((await said()).at(-1)).not.toContain("Buying:");
   });
 
   it("puts the account's Stripe sign-in first, naming Chargebacks, read with the person's session", async () => {

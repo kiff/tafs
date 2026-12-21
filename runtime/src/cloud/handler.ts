@@ -7721,7 +7721,8 @@ async function withBuyingSaid(me: KIFFIdentity, session: string, text: string, d
   const key = `${me.tenantID}#buying-said#${session}`;
   if ((await deps.coach.get(key).catch(() => undefined)) === line) return text;
   await deps.coach.put(key, line, new Date(Date.now() + 30 * 86_400_000)).catch(() => undefined);
-  const at = text.lastIndexOf("\nThe owner says:");
+  // The envelope's own marker, the first: the person's words after it may hold the same words, and never take tafs' line.
+  const at = text.indexOf("\nThe owner says:");
   if (text.startsWith(COACH_LINES) && at >= 0) return `${text.slice(0, at)}\n${line}${text.slice(at)}`;
   return `${COACH_LINES}\n${line}\nThe owner says: ${text}`;
 }
