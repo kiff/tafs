@@ -715,14 +715,19 @@ export function quotedSpans(line: string): string[] {
   return out;
 }
 
-/** The fewest whole words a quote names something in, and the fewest characters in a script written without spaces. */
-const QUOTE_WORDS = 3;
+/**
+ * What a quote names something in: two whole words at least, with eight letters or digits between them at least, so a
+ * short brief's own words count ("new orders") and two small words never do ("if the", "for the"); in a script written
+ * without spaces, four characters. A length, never a list of words.
+ */
+const QUOTE_WORDS = 2;
+const QUOTE_LETTERS = 8;
 const QUOTE_UNSPACED = 4;
 
 /**
- * Whether a quoted span is the owner's own, whole: long enough to name something (QUOTE_WORDS whole words, or
- * QUOTE_UNSPACED characters unspaced), and found within one message they wrote, word for word, never across two and
- * never inside a word.
+ * Whether a quoted span is the owner's own, whole: long enough to name something (QUOTE_WORDS whole words with
+ * QUOTE_LETTERS letters, or QUOTE_UNSPACED characters unspaced), and found within one message they wrote, word for
+ * word, never across two and never inside a word.
  */
 function ownersQuote(span: string, wrote: readonly string[]): boolean {
   if (UNSPACED.test(span)) {
@@ -730,7 +735,8 @@ function ownersQuote(span: string, wrote: readonly string[]): boolean {
     return [...bare].length >= QUOTE_UNSPACED && wrote.some((w) => quoteKey(w).replace(/\s/g, "").includes(bare));
   }
   const words = wordsKey(span);
-  return words.trim().split(" ").length >= QUOTE_WORDS && wrote.some((w) => wordsKey(w).includes(words));
+  const named = words.trim().split(" ").length >= QUOTE_WORDS && words.replace(/[^\p{L}\p{N}]/gu, "").length >= QUOTE_LETTERS;
+  return named && wrote.some((w) => wordsKey(w).includes(words));
 }
 
 /**
@@ -761,6 +767,33 @@ export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonl
       const named = new Set([fold(t.tool), name].filter(Boolean));
       const quoted = [rule?.line ?? "", ...lines.filter((l) => l.tools.some((x) => named.has(fold(x)))).map((l) => l.text)];
       if (!quoted.some((l) => quotesOwner(l, wrote))) return { tool: shown, ...(rule ? { rule: rule.tool } : {}) };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The first plain read the agreed rules have ask the owner (`over: "ask"`, for the rule or one of its figures): holds are
+ * only for money, deletes, the irreversible and going over a Card's limit, so a read KIFF serves as reading only goes
+ * ahead, whatever the brief says (the owner's rule, point 3; d-2026-12-18-owner-permit-by-evidence). Bench 01, 20 Dec,
+ * after a refusal said to draft a charges list to refuse past its limit, Coach re-agreed it as asking (and x-9b64fc65aa07
+ * drafted reads to ask before). By KIFF's class, from data: a plain read is one KIFF's connection list serves exactly
+ * "read" (`served`, by KIFF name), with no Card marking it money and no browser fill and click (moneyLookup), which ask
+ * anyway. Any other class is left alone, as is a tool KIFF serves no class or a list that couldn't be read: KIFF asks
+ * before each call of a read-only tool no rule knows (its class above read, its floor read: kiff/cloud
+ * card_kind_floor.go), and refusing that ask here while askRefusedOff requires it would leave no draft that passes.
+ * Holding a read is never a risk to the person. No quote of the owner's opens a hold
+ * on a plain read: a person who wants one is a question for the owner, not for Coach to draft.
+ */
+export function readAsksUnquoted(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], served: ReadonlyMap<string, string>): { tool: string; rule: string } | undefined {
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      const name = fold(t.name || t.tool);
+      const cls = served.get(name);
+      if (!name || !(t.read_only || t.setup_reads) || cls !== "read" || moneyLookup(t, cards, name)) continue;
+      const rule = ruleOf(t, suffix, rules);
+      if (rule && (rule.over === "ask" || (rule.limits ?? []).some((l) => l.over === "ask"))) return { tool: t.title || t.name || t.tool || name, rule: rule.tool };
     }
   }
   return undefined;
@@ -1774,7 +1807,43 @@ export function rulesUnsaid(rules: readonly AgreedRule[], text: string): string[
   const out: string[] = [];
   for (const r of rules) {
     for (const l of r.limits ?? []) {
-      if (!said.has(l.limit) && !said.has(l.limit / 100)) out.push(`${r.tool} ${l.quantity} ${l.window} ${l.limit}${l.per ? ` per ${l.per}` : ""}`);
+      // Only an amount is said in major units for its cents: "2 orders a day" never says a count of 200.
+      if (!said.has(l.limit) && !(l.quantity.trim().toLowerCase().startsWith("sum(") && said.has(l.limit / 100))) out.push(`${r.tool} ${l.quantity} ${l.window} ${l.limit}${l.per ? ` per ${l.per}` : ""}`);
+    }
+  }
+  return out;
+}
+
+/** A figure in the agreed rules that the owner's own words never name: its tool, as the rule names it, and the figure. */
+export interface UnspokenFigure { tool: string; figure: string }
+
+/**
+ * The agreed figures the owner's own words never name, by what each does: a figure that lets calls run unasked, or lets
+ * more through before a refusal, is the person's own number (d-2026-12-20-no-figure-of-coach). Bench 16, 20 Dec: Coach's
+ * own "200 a day" on the browser's reads, the same in its rules, its Cards and its notice, was signed, since every other
+ * figure check compares Coach's drafts with each other. Never refused: KIFF's own count; a count of 0, which asks before
+ * every call; and a count that only refuses, beside a figure of the person's own on the same rule, so never the only bound
+ * on money (the purchase skill's "one refund per payment", which the notice states and the person agrees). Numbers are
+ * read as rulesUnsaid reads them, in each of the owner's messages, an amount in cents as its major units too.
+ */
+export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[]): UnspokenFigure[] {
+  const said = new Set<number>();
+  for (const w of wrote) {
+    for (const n of numbersIn(w)) said.add(n);
+    if (ONE_PER.some((re) => re.test(w.normalize("NFC").toLowerCase()))) said.add(1);
+  }
+  // Only an amount is read in cents as its major units too: a count of 200 is never the "2" of "2 orders a day" (bench 16).
+  const spoken = (l: AgreedLimit) => said.has(l.limit) || (l.quantity.trim().toLowerCase().startsWith("sum(") && said.has(l.limit / 100));
+  const kiffs = (l: AgreedLimit) => l.quantity === "count" && l.window === "calendar_day" && !l.per && l.limit === KIFF_COUNT_A_DAY;
+  const out: UnspokenFigure[] = [];
+  for (const r of rules) {
+    const limits = r.limits ?? [];
+    for (const l of limits) {
+      if (kiffs(l) || spoken(l) || (l.quantity === "count" && l.limit === 0)) continue;
+      const restricts = l.quantity === "count" && (l.over ?? r.over) === "refuse"
+        && limits.some((o) => o !== l && o.limit > 0 && !kiffs(o) && spoken(o));
+      if (restricts) continue;
+      out.push({ tool: r.tool, figure: `${l.limit} on ${l.quantity}, ${l.window}${l.per ? ` for each ${l.per}` : ""}` });
     }
   }
   return out;

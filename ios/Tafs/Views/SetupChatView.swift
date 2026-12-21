@@ -1840,6 +1840,19 @@ struct SetupApproval: View {
         return component.signs?.words
     }
 
+    /// tafs cloud's words for the Card this approval signs now (what the taf hands its result to, say), drawn above the
+    /// Card, outside it, so they're read before signing and never taken for one of KIFF's lines: only what tafs cloud sends,
+    /// on a card with a draft not marked next (that one's words stand in for its title), none that draws nothing, and cut at
+    /// `cardNowWordsCap` characters. Plain text: drawn verbatim, nothing in it is a link or an action. Nothing signed reads it.
+    static func cardNowWords(_ component: SetupComponent) -> String? {
+        guard component.draft != nil, component.signs?.cardNext != true, let words = component.signs?.words,
+              !KIFFMapping.showsNothing(words) else { return nil }
+        return String(words.prefix(cardNowWordsCap))
+    }
+
+    /// The most of tafs cloud's words drawn above a Card: past it they're cut, never wrapped into the Card.
+    static let cardNowWordsCap = 160
+
     /// The Card an approved card signed, as KIFF's own lines for the draft this phone read: what
     /// the folded line says was approved, never the connection's words for its key. None for a
     /// card with no Card, or one whose draft isn't read.
@@ -2021,6 +2034,12 @@ struct SetupApproval: View {
                         Text(Words.Connect.readingRequest).scaledFont(14).foregroundColor(Theme.dim)
                     }
                 }
+            }
+            // tafs cloud's words for the Card signed now, above it and outside it, read before Approve.
+            if let said = Self.cardNowWords(component) {
+                Text(verbatim: said).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("approval.card-words")
             }
             // The taf's Card as this fingerprint signs it, or, by tafs cloud's mark (`signs`), as the one
             // approved next: under its words and dimmed, never as if signed now. Marked next with no

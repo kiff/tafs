@@ -190,6 +190,8 @@ export const ja: Words = {
   approval_hands_off: (names: string[]) => names.length > 1 ? `完了すると、結果を「${names[0]}」と「${names[1]}」に渡します。それぞれが自身のCardに従って動作します。` : `完了すると、結果を「${names[0]}」に渡します。渡された側は自身のCardに従って動作します。`,
   approval_hands_off_refused: "この承認は、指定されたtafに結果を渡せません。指定できるのは、あなた自身のtafを1つか2つ、それぞれ1回だけです。何も承認されていません。Coachが承認をもう一度表示します。",
   approval_tool_unjustified: (tool: string) => `この下書きではtafに「${tool}」を与えますが、あなたがここで書いた内容には、この仕事に必要だとは書かれていません。何も承認されていません。Coachがあなたに確認するか、それなしで下書きを作り直します。`,
+  approval_figure_unspoken: (tool: string) => `この下書きでは「${tool}」に、あなたが指定していない上限を設けています。何も承認されていません。Coachがあなたに確認するか、それなしで下書きを作り直します。`,
+  approval_read_asks: (tool: string) => `この下書きでは「${tool}」が読む前にあなたに確認します。読み取りは確認なしで進みます。確認はお金、削除、元に戻せない操作、上限を超える場合だけです。何も承認されていません。Coachが確認せずに読むよう下書きを作り直します。`,
   approval_opens_unneeded: (tool: string) => `このCardでは、「${tool}」に読み取り以上のことを許可しますが、このツールは読み取りしかしません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_gate_closed: (tool: string) => `このCardでは「${tool}」の呼び出しをすべて拒否しますが、あなたが合意したルールでは、実行するか先に確認することになっています。何も承認されていません。Coachが下書きを作り直します。`,
   approval_list_without_one: (tool: string) => `このtafは「${tool}」で項目を見つけられますが、行動する前に確認するために1件を読み取ることができません。何も承認されていません。Coachがアプリにその読み取りを依頼し、Cardに追加して、もう一度依頼します。`,

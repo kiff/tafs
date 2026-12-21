@@ -91,6 +91,37 @@ final class SignsMarkTests: XCTestCase {
         XCTAssertTrue(chat.contains("} else if grant != nil, let words = Self.cardNextWords(component) {"))
     }
 
+    /// tafs cloud's words on an approval whose Card is signed now (the taf's hand-off, say) are drawn above the Card, before
+    /// its title, so the owner reads them before Approve; none served, or none that draws anything, and nothing is drawn.
+    func testWordsServedForTheCardSignedNowAreDrawnAboveIt() throws {
+        let now = try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_1","draft":"dr_1","signs":{"card":true,"words":"Hands its result to Billing"}}"#)
+        XCTAssertEqual(SetupApproval.cardNowWords(now), "Hands its result to Billing")
+        let unmarked = try SetupTests.component(#"{"type":"approval","id":"c","draft":"dr_1","signs":{"words":"Hands its result to Billing"}}"#)
+        XCTAssertEqual(SetupApproval.cardNowWords(unmarked), "Hands its result to Billing", "no card mark: signed now")
+        XCTAssertNil(SetupApproval.cardNowWords(try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_1","draft":"dr_1","signs":{"card":true}}"#)), "none served: none drawn")
+        XCTAssertNil(SetupApproval.cardNowWords(try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_1","draft":"dr_1"}"#)), "no signs: none drawn")
+        XCTAssertNil(SetupApproval.cardNowWords(try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_1","draft":"dr_1","signs":{"card":true,"words":"\u200B "}}"#)), "words that draw nothing: none")
+        XCTAssertNil(SetupApproval.cardNowWords(try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_1","draft":"dr_1","signs":{"card":false,"words":"Its Card: you approve it next"}}"#)), "marked next: its words head it instead")
+        XCTAssertNil(SetupApproval.cardNowWords(try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_1","signs":{"card":true,"words":"Hands its result to Billing"}}"#)), "no draft: no Card to head")
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let chat = try String(contentsOf: views.appendingPathComponent("SetupChatView.swift"), encoding: .utf8)
+        // Above the Card and outside its box, never styled as one of KIFF's lines: drawn just before the Card's block opens.
+        let words = try XCTUnwrap(chat.range(of: "if let said = Self.cardNowWords(component) {"))
+        let after = chat[words.upperBound...]
+        let card = try XCTUnwrap(after.range(of: "if let draft, draft.cards != nil,"))
+        let between = after[..<card.lowerBound]
+        XCTAssertTrue(between.contains("Text(verbatim: said)"), "plain text, drawn verbatim")
+        XCTAssertTrue(between.contains(".accessibilityIdentifier(\"approval.card-words\")"))
+        XCTAssertFalse(between.contains("VStack"), "outside the Card's box")
+        // Cut at the cap, never wrapped into the Card; dressed as a Card line, it's still only tafs cloud's words above it.
+        let long = String(repeating: "x", count: SetupApproval.cardNowWordsCap + 40)
+        let capped = try SetupTests.component(#"{"type":"approval","id":"c","draft":"dr_1","signs":{"card":true,"words":"\#(long)"}}"#)
+        XCTAssertEqual(SetupApproval.cardNowWords(capped)?.count, SetupApproval.cardNowWordsCap)
+        // Nothing signed reads them: the app's signing code never touches signs.words.
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/App/AppModel.swift")
+        XCTAssertFalse(try String(contentsOf: app, encoding: .utf8).contains("signs?.words"), "signing never reads the words")
+    }
+
     /// Without tafs cloud's words for a Card next, a first sign-in draws no line.
     func testNoMarkOnAFirstSignInDrawsNoLine() throws {
         XCTAssertNil(SetupApproval.cardNextWords(try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_1"}"#)), "no signs: no line")
