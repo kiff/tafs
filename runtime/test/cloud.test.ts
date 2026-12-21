@@ -11778,6 +11778,23 @@ describe("the account's connections a Coach conversation starts with", () => {
 
   // In tafs cloud's envelope already (a chat's notes before it), the line goes before the envelope's own marker, the first:
   // words of the person's holding the same marker never take it (a review's should, 21 Dec).
+  // Bench 16 (21 Dec): the bench starts Setup through the test door (POST /v1/test/setup-start), which built a start of its own
+  // and never had the Buying line, so the bench measured a start no person gets. Both build from one reader
+  // (setupStartReads): for one account, the test door's first message is the person's, line for line. What's test-only by
+  // design (the skills named from the e2e's definition; nothing kept) isn't in the text.
+  it("starts the bench's test door with exactly the first message a person's chat starts with", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const base = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach, haltAccounts: { review: [], test: ["t_acme"] } };
+    await coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }] } }, new Date(w.now.getTime() + 864e5));
+    const door = (await call(w, "POST", "/v1/test/setup-start", { token: "ana", body: { text: "Buy office paper when we run low", has_taf: true }, deps: base })).body.text as string;
+    const started = await send(base, `/v1/tafs/${COACH}/messages`, { text: "Buy office paper when we run low", new_chat: true });
+    const person = ((await w.agents.api.session("t_acme", started.session)).events.find((e) => e.kind === "owner_message")?.body as { text?: string }).text ?? "";
+    expect(person).toContain("Buying: one delivery address is kept (from tafs cloud, data).");
+    expect(door.split("\n")).toEqual(person.split("\n"));
+  });
+
   it("puts the Buying line before the envelope's own marker, never inside the person's words", async () => {
     const { withBuyingSaid } = await import("../src/cloud/handler.js");
     const { COACH_LINES } = await import("../src/cloud/coach.js");

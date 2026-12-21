@@ -7757,20 +7757,31 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     }
   }
   const entry = entryOf(text);
-  const [state, held, live, , , itemsReady, buyingLine] = await Promise.all([coachStartState(me, event, deps, text), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
+  const [{ state, held, itemsReady, buyingLine }, live] = await Promise.all([setupStartReads(me, event, deps, text, entry, true),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
-    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
-    // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
-    itemsReadyFor(event, deps).catch(() => false),
-    // How many delivery addresses the account keeps (BUYING_LINES): unread, no line, and Coach asks as tafs_state says.
-    buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined)]);
+    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps)]);
   // No definition read: the chat starts with no skill loaded (Coach reads what it needs with read_skill). Said, so it's seen.
   if (!live) console.log(JSON.stringify({ event: "coach_start_definition_unread", taf: taf.id }));
   const start = startOf(me, text, entry, state, held, live?.skills, itemsReady, buyingLine);
   if (start.skills.length) at.skills = start.skills;
   return start.text;
+}
+
+/**
+ * What a Setup chat's start reads, one builder for a person's start (coachStart) and the bench's test door (testSetupStart),
+ * so the bench starts a chat with the lines a person's does (bench 16, 21 Dec: the test door built its own and never had the
+ * Buying line). `keep`: whether the start may keep what it reads (the test door keeps nothing).
+ */
+async function setupStartReads(me: KIFFIdentity, event: HTTPEvent, deps: Deps, text: string, entry: ReturnType<typeof entryOf>, keep: boolean) {
+  const [state, held, itemsReady, buyingLine] = await Promise.all([coachStartState(me, event, deps, text),
+    entry === "door" ? { lines: [] as string[], guides: [] as AppGuide[] } : startConnections(me, event, deps, keep),
+    // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
+    itemsReadyFor(event, deps).catch(() => false),
+    // How many delivery addresses the account keeps (BUYING_LINES): unread, no line, and Coach asks as tafs_state says.
+    buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined)]);
+  return { state, held, itemsReady, buyingLine };
 }
 
 /**
@@ -7789,9 +7800,9 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
   if (!text.trim()) throw new HTTPError(400, "text: the owner's first words");
   const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
   const entry = entryOf(text);
-  const [state, held, itemsReady] = await Promise.all([coachStartState(me, event, deps, text),
-    entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps, false),
-    itemsReadyFor(event, deps).catch(() => false)]);
+  // The same reads as a person's start (setupStartReads), keeping nothing. What differs is test-only by design: the skills are
+  // named from the e2e's own definition (below), and nothing is kept (account names, language, connections' marks).
+  const { state, held, itemsReady, buyingLine } = await setupStartReads(me, event, deps, text, entry, false);
   if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
   // The e2e drives Setup in a kiff/agents of its own, from this tafs's own definition (setupDefinition, as the Eval writes
   // it to defs/setup.json): the skills are named at that definition's versions, never at a definition production kiff/agents
@@ -7808,7 +7819,7 @@ async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: str
     const off = [...new Set([...ours.keys(), ...theirs.keys()])].filter((k) => ours.get(k) !== theirs.get(k)).sort();
     if (off.length) throw new HTTPError(409, `the e2e's Setup definition isn't this tafs cloud's: ${off.map((k) => `${k} ${theirs.get(k) ?? "none"} there, ${ours.get(k) ?? "none"} here`).join("; ")}`);
   }
-  const start = startOf(me, text, entry, state, held, named, itemsReady);
+  const start = startOf(me, text, entry, state, held, named, itemsReady, buyingLine);
   const chosen = startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state);
   if (start.skills.length < chosen.length) throw new HTTPError(500, "the start's skills aren't all named by Setup's definition");
   return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
