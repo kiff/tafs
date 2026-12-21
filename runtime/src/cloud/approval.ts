@@ -512,7 +512,7 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Decision &
     case "total":
       return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card has no total: KIFF adds its own count there. Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
     case "ways":
-      // Pay ways are packing (the owner, 21 Dec): Coach picks the ways the job's shops need and the person signs them on
+      // Pay ways are packing: Coach picks the ways the job's shops need and the person signs them on
       // the Card; no question asks for them.
       return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need, from shop_system (a card made for this order, through the shop's system), card_on_page (the same, on its page), chrome_ready (their Chrome, they pay) and shop_page (the shop's page, they pay), in the order to try them. Put them on "${off.tool}"'s rule (ways), show the rules again so the person reads them, and draft once they tap agree, with those ways in its purchase rule. Never ask the person to pick them on a question card. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_ways" };
     case "purchase":

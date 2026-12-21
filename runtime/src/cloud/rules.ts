@@ -157,7 +157,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[];
+  | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; kiffsCountSaid?: string[];
       /** What the owner themselves wrote in the conversation before the agreed notice was shown (ownerWords), oldest first. */
       ownerWrote?: string[];
 
@@ -541,22 +541,12 @@ export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-/** The ways the owner ticked on a ways question, in the order the answer gives them: undefined for anything else. */
-function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
-  const a = (answer && typeof answer === "object" && !Array.isArray(answer) ? (answer as Record<string, unknown>)[question] : undefined) as { value?: unknown; values?: unknown } | undefined;
-  const given = Array.isArray(a?.values) ? a.values : typeof a?.value === "string" ? [a.value] : undefined;
-  const ways = given === undefined ? undefined : waysGiven(given);
-  return ways?.length ? ways : undefined;
-}
-
 /**
  * The rules this conversation agreed, read from its events in order. Only the person's own tap counts: an `answered`
  * event for a confirm with `agrees`, answered `agree`, with no `answered_by` (tafs cloud's own answers carry it), not
  * words written while the card waited, and not a card that stopped waiting unanswered. `agrees` must name a rules notice
  * shown in this conversation before the answer; anything else agrees to nothing. The newest agreement counts, and a
  * rules notice shown after the one it agreed (another id, or the same id with other rules or other lines) leaves it unagreed.
- * An agreement also carries the ways the owner last ticked on a ways question before it (waysQuestionOf), by the
- * person's own answer as a confirm's is: a pay's rule names those ways or none is drafted (payRulesOff).
  */
 /**
  * `approveAgrees`: the Card's lines are on for the account (TAFS_CARD_LINES), so the person agrees once, with the approval's
@@ -570,10 +560,7 @@ function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
 export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean; agreed?: (body: Record<string, unknown>) => Record<string, unknown>; account?: string } = {}): RulesAgreement {
   const notices = new Map<string, { body: Record<string, unknown>; rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; body: Record<string, unknown>; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; said: string[] } | undefined;
-  // The ways questions shown, by run and card id (the latest), and the ways the owner last ticked on one.
-  const waysQuestions = new Map<string, string | undefined>();
-  let ticked: Way[] | undefined;
+  let agreed: { notice: string; body: Record<string, unknown>; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] } | undefined;
   let newest: { id: string; rules: AgreedRule[]; at: number; lines: string } | undefined;
   events.forEach((e, at) => {
     const body = (e.body ?? {}) as Record<string, unknown>;
@@ -587,15 +574,10 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
-      if (body.type === "questions") waysQuestions.set(`${e.run ?? ""}|${id}`, waysQuestionOf(body));
       return;
     }
     if (e.kind === "answered" && body.type === "questions" && typeof body.id === "string") {
-      // Only the person's own answer: never tafs cloud's, or words written while the card waited.
-      if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && showsWords(body.wrote))) return;
-      const question = waysQuestions.get(`${e.run ?? ""}|${body.id}`);
-      // Any answer to a ways question replaces the tick: one that ticks none, or can't be read, clears it (fails closed).
-      if (question) ticked = waysTickedOf(body.answer, question);
+      // A questions card's answer agrees to nothing.
       return;
     }
     if (e.kind !== "answered" || body.type !== "confirm") return;
@@ -603,18 +585,18 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, body: notice.body, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, body: notice.body, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said };
   });
   if (!newest) return { state: "none" };
   if (opts.approveAgrees) {
     const n = notices.get(newest.id);
     if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
-      agreed = { notice: newest.id, body: n.body, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+      agreed = { notice: newest.id, body: n.body, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said };
     }
   }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, ...(opts.account ? { account: opts.account } : {}), rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}), ...ownerOf(events, agreed.shownAt) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, ...(opts.account ? { account: opts.account } : {}), rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}), ...ownerOf(events, agreed.shownAt) };
 }
 
 /**
@@ -762,7 +744,7 @@ export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonl
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
       if (!name || !cards.some((raw) => covers(raw, name))) continue;
-      // A read the job needs is packed because of the job, with no quote of its own (the owner, 21 Dec, reads follow the
+      // A read the job needs is packed because of the job, with no quote of its own (reads follow the
       // job): a tool KIFF serves exactly as class read, with no Card marking it money. A write, a money read, or a tool whose
       // class KIFF doesn't serve still quotes the person's words.
       if ((t.read_only || t.setup_reads) && served.get(name) === "read" && !moneyLookup(t, cards, name)) continue;
@@ -1155,7 +1137,7 @@ export function payAsksEachTime(rule: AgreedRule): boolean {
 
 export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: PayPurchase } | PayOff {
   if (!rule) return { kind: "missing", tool };
-  // The ways are Coach's pick for the job (the owner, 21 Dec: pay ways are packing, Coach picks them and shows them on the
+  // The ways are Coach's pick for the job (pay ways are packing, Coach picks them and shows them on the
   // Card the person signs; no question card asks for them), on the rule the person agreed: a pay with none drafts nothing.
   if (!rule.ways?.length) return { kind: "ways", tool };
   const asks = payAsksEachTime(rule);

@@ -33,8 +33,8 @@ export interface Brief {
   rules?: readonly AgreedRule[];
   /** The suffix for a tool that carries none of its own (a taf on one grant). */
   suffix?: string;
-  /** A pay's answers: the ways the owner ticked on the ways question, in order, and its currency and categories. */
-  pay?: { ticked?: readonly Way[]; currency: string; categories: readonly string[] };
+  /** A pay's answers: its currency and categories (its ways are on its agreed rule, Coach's pick for the job). */
+  pay?: { currency: string; categories: readonly string[] };
 }
 
 export interface BuiltGrant { action: string; opens?: Array<{ class: string }>; purchase?: Record<string, unknown> }

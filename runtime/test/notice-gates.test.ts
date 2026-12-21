@@ -129,23 +129,23 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     // The words and the Card are one reading (payAsksEachTime): the same rule's purchase holds every pay for the owner, so what
     // the owner reads ("asks you before each use") is what KIFF does (its purchase mode "ask_each_time").
     const ticked = ["card_on_page"] as const;
-    const asked = purchaseOf({ ...rule, ways: [...ticked] }, "browse_pay", [...ticked]);
+    const asked = purchaseOf({ ...rule, ways: [...ticked] }, "browse_pay");
     expect(asked).toMatchObject({ want: { mode: "ask_each_time", per_purchase: 3000, per_day: 3000 } });
     // A figure that asks, or a count of 0 a day, asks each time too, in the words and the Card alike.
     for (const r of [{ ...pay, over: "refuse" as const, limits: [each(3000, "ask")] }, { ...pay, over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] }]) {
       const read = rulesOf({ type: "notice", rules: [r] })![0]!;
       expect(gatesOf(read)[0]).toEqual({ gate: "gate_ask_each" });
-      expect(purchaseOf({ ...read, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
+      expect(purchaseOf({ ...read, ways: [...ticked] }, "browse_pay")).toMatchObject({ want: { mode: "ask_each_time" } });
     }
     // A pay agreed as "ask" whose only figure is KIFF's own count (dropped as KIFF's, kiffsCountOnly) asks each time, never "goes
     // ahead": the words and the purchase read it alike (Security's must on this PR).
     const kiffsOnly = rulesOf({ type: "notice", rules: [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }] })![0]!;
     expect(gatesOf(kiffsOnly)).toEqual([{ gate: "gate_ask_each" }]);
-    expect(purchaseOf({ ...kiffsOnly, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
+    expect(purchaseOf({ ...kiffsOnly, ways: [...ticked] }, "browse_pay")).toMatchObject({ want: { mode: "ask_each_time" } });
     // A pay that doesn't ask (over refuse) still goes ahead within its figures, and buys within its limits.
     const open = rulesOf({ type: "notice", rules: [{ ...pay, over: "refuse" }] })![0]!;
     expect(gatesOf(open)[0]).toEqual({ gate: "gate_within" });
-    expect(purchaseOf({ ...open, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "within_limits" } });
+    expect(purchaseOf({ ...open, ways: [...ticked] }, "browse_pay")).toMatchObject({ want: { mode: "within_limits" } });
   });
 
   // Hold for the person, on Security's four terms (bench 10 and 12): past a figure the person names alone, the call waits

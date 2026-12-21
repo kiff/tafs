@@ -660,10 +660,10 @@ describe("Coach's core", () => {
     expect(body).toContain("A browser's pay (browse_pay_…) declares no amount (KIFF counts the checkout's signed total), so never a per_action_max or sum on its Card.");
     expect(body).toContain('Its grant: opens [{class: "money"}], purchase {ways: the ones you picked for the job, in that order, mode: ask_each_time');
     expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (cents: a euro is 100), and deliver_to: where purchases are delivered, as the owner gave it {line1, postal_code, city, country (FR), name, line2, region only if given}; none given for goods: ask, and draft nothing until they answer, never one from elsewhere}.");
-    // The ways are Coach's pick for the job, signed on the Card (the owner, 21 Dec: pay ways are packing, no question card
+    // The ways are Coach's pick for the job, signed on the Card (pay ways are packing, no question card
     // asks for them), and "Allow this way from now on…" is the Card's one changed line to sign (contracts/payment-ways.json).
     expect(body).toContain("**A pay's ways are yours to pick, for the job:** put on its rule (ways) the ways this job's shops need, in the order to try them: shop_system (a card for this order alone, via the shop's system) where the shop has one, card_on_page (the same, on its page) otherwise;");
-    expect(body).toContain("Never ask the ways on a question card: the person reads them in the rules and signs them on the Card.");
+    expect(body).toContain("Never ask the ways on a question card: the person sees them on the Card they sign.");
     expect(body).not.toContain("offer shop_system then card_on_page ticked");
     expect(body).toContain("Answered \"Allow this way from now on…\" in a run: draft the Card again with that way after its ways, the one changed line, for them to sign.");
     // KIFF refuses a checkout delivered anywhere but the Card's address: the notice's rule carries it, and a line writes it.
@@ -1743,7 +1743,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // of shop…", no "pays only:"), so KIFF refuses its first purchase as it refused try 3 (purchase_needs_way). The ways
   // question was one clause at the end of the pay's grant, and Coach never asked it (draft-the-card@93). It is now a step
   // of its own, before anything is drafted (draft-the-card@93).
-  // Pay ways are packing (the owner, 21 Dec): Coach picks them for the job and the person signs them on the Card. No question
+  // Pay ways are packing: Coach picks them for the job and the person signs them on the Card. No question
   // card asks them, the shop's own way comes first where it has one, and a pay's grant names the ways Coach picked.
   it("a pay's ways are Coach's pick for the job, never a question: the shop's own way first, the person pays only where the job says", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");

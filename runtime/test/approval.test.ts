@@ -5395,7 +5395,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     exact.rules("rules-1", payRules, true, text);
     expect(await exact.tap()).toMatchObject({ outcome: "sign" });
     // Tries 4 and 5 (15 Dec): rules agreed without a way to pay draft no paying Card, and Coach hears to pick the ways the
-    // job needs (the owner, 21 Dec: pay ways are packing, never a question).
+    // job needs (pay ways are packing, never a question).
     const noWays = await setUp("owner", payTools);
     noWays.s.drafts.drf_1!.cards = draft({ ...agreed, ways: undefined });
     noWays.rules("rules-1", payRules.map((r) => ({ ...r, ways: undefined })), true, text);
@@ -5456,7 +5456,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(payWayWords("xx" as Lang)).toEqual(PAY_WAY_WORDS.en);
   });
 
-  // Pay ways are packing (the owner, 21 Dec): Coach picks the ways the job's shops need and puts them on the pay's rule, and
+  // Pay ways are packing: Coach picks the ways the job's shops need and puts them on the pay's rule, and
   // the person signs them on the Card. No question card asks for them, so ways Coach chose sign, in the order it chose; a
   // pay whose rule names none drafts nothing, and Coach hears to pick them (never to ask).
   it("a checkout pay's ways are Coach's pick on the rule the person agreed, with no question; none drafts nothing", async () => {
