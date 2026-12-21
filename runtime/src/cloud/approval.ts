@@ -1162,14 +1162,16 @@ export function readsOf(list: unknown[] | undefined): Set<string> {
 
 /**
  * Each tool KIFF's connection list classes money with an amount argument, a write that moves money (never a lookup, which
- * has none), by KIFF name folded: the argument KIFF sums for a day total. A class KIFF marks unknown, or a list that
+ * has none), and no resource argument, by KIFF name folded: the argument KIFF sums for a day total. A tool that acts on one
+ * item of its own (a refund on a charge) is left out: KIFF fills its count for each item from that argument after Coach
+ * drafts, so its volume is bounded already, though Coach's rule never says so. A class KIFF marks unknown, or a list that
  * couldn't be read, gives none, so a figure of Coach's on it is refused as before (figuresUnspoken).
  */
 export function moneyAmountsOf(list: unknown[] | undefined): Map<string, string> {
   const out = new Map<string, string>();
   const str = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown; amount_argument?: unknown }>) {
-    if (k.class_unknown === true || typeof k.name !== "string" || str(k.class) !== "money" || !str(k.amount_argument)) continue;
+  for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown; amount_argument?: unknown; resource_argument?: unknown }>) {
+    if (k.class_unknown === true || typeof k.name !== "string" || str(k.class) !== "money" || !str(k.amount_argument) || str(k.resource_argument)) continue;
     out.set(k.name.trim().toLowerCase(), str(k.amount_argument));
   }
   return out;

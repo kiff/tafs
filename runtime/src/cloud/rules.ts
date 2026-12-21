@@ -1841,9 +1841,9 @@ export interface UnspokenFigure { tool: string; figure: string }
  *
  * One figure of Coach's is never refused: a money day total it proposes where nothing else bounds the tool's volume, which
  * the person reads on the notice (rulesUnsaid), agrees and signs, so it is theirs. Only a sum of the tool's own amount, as
- * KIFF names its argument (`amounts`, moneyAmountsOf), over the calendar day, held for the person past it, on a rule with
- * no limit for each item: one refund per payment already bounds the volume, so nothing is proposed beside it. A sum of
- * another field bounds that field, never the money.
+ * KIFF names its argument (`amounts`, moneyAmountsOf, which leaves out a tool acting on one item of its own), over the
+ * calendar day, held for the person past it, on a rule with no limit for each item: one refund per payment already bounds
+ * the volume, so nothing is proposed beside it. A sum of another field bounds that field, never the money.
  */
 export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[], amounts: ReadonlyMap<string, string> = new Map()): UnspokenFigure[] {
   const said = new Set<number>();

@@ -710,9 +710,9 @@ describe("Coach's core", () => {
     expect(body).not.toContain("a money tool still names an amount limit");
     expect(body).toContain("Never propose or ask a figure they didn't give: a tool with none of theirs is held by KIFF's own count; never say they gave none when they gave it.");
     expect(body).not.toContain("Never ask how many a day for those writes");
-    // A money day total Coach proposes, only where nothing else bounds the volume, as a sum of the tool's own amount, held
+    // A money day total Coach proposes, only on a tool acting on no item of its own (KIFF bounds one per item), as a sum of its amount, held
     // for the person past it: theirs once they agree and sign it (figuresUnspoken lets through exactly that).
-    expect(body).toContain("But a money tool with no total of theirs and none per item: propose a day total, theirs to change (sum of its amount argument, calendar_day, over ask).");
+    expect(body).toContain("But a money tool with no total of theirs and no resource_argument (no item it acts on): propose a day total, theirs to change (sum of its amount argument, calendar_day, over ask).");
   });
 
   it("says a call past a day's total waits until the limit is raised, or is refused, never that it can't be approved", () => {

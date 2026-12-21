@@ -1234,7 +1234,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(String(r.answer)).not.toContain("Draft it again with exactly these Cards");
   });
 
-  it("lets a money day total Coach proposed through, by KIFF's amount argument for the tool under its own name", async () => {
+  it("lets a money day total Coach proposed through, by KIFF's amount argument for the tool under its own name, never on one acting on an item", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
     s.grants = [grant({ status: "connected" }, { tools })];
@@ -1259,6 +1259,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await ask();
     expect(r.note).not.toBe(WORDS.figureUnspoken("Refund a charge"));
     expect(String(r.answer ?? "")).not.toContain("figures the owner never wrote");
+    // A tool acting on one item of its own (a refund on a charge): KIFF bounds it once per item after the draft, though the
+    // rule never says so, so a day total Coach proposed there is refused.
+    s.connections = [{ name: "refund_charge_k3", class: "money", amount_argument: "amount", resource_argument: "charge" }];
+    expect(await ask()).toMatchObject({ outcome: "answered", note: WORDS.figureUnspoken("Refund a charge") });
   });
 
   it("refuses a figure the owner never wrote, however the rules, Cards and notice agree, and signs once they wrote it", async () => {
