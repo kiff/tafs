@@ -3,7 +3,7 @@
   "door.add_intro": "{taf}-a adamlaryň ýazyp biljek salgysyny beriň. Siz açýançaňyz onuň ýok, we onuň näme edýändigini henizem Card kesgitleýär.",
   "door.add_short": "Goşuň",
   "door.anyone_else_today": "Şu gün başga adamlardan {cap}-dan {others}.",
-  "door.api.boundary": "Gapynyň açary diňe {taf}-a iş berip biler. {taf}-yň näme edip biljekdigi Card-yňky bolup galýar.",
+  "door.api.boundary": "Gapynyň açary diňe {taf}-a iş berip biler. {taf}-yň näme edip biljekdigini henizem onuň Card-y kesgitleýär.",
   "door.api.copied": "Göçürildi. Ol täzeden görkezilmeýär.",
   "door.api.copy_key": "Açary göçüriň",
   "door.api.draft_back": "Ol şulardan birini yzyna alýar: {outcomes}, we näçe çagyryş edilendigini.",

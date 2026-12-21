@@ -1,0 +1,1 @@
+- **The door key's line reads naturally in 15 languages.** Its second sentence now says plainly that the taf's Card still decides what it may do. In English it reads "is still up to its Card"; Dutch, Serbian, Azerbaijani and 12 others no longer carry the old possessive over word for word. The meaning doesn't change. Android and iOS.
