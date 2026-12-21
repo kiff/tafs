@@ -293,6 +293,12 @@ def apply(agreed: str, root: str = HERE) -> None:
     edit = call("POST", f"{API}/edits", tok, body={})["id"]
     committed = False
     try:
+        # The plan's gate again, before any write: --check prints the same digest from the files alone, so an apply can't
+        # count on a plan having passed. The edit is dropped unsaved below.
+        missing = unwritten(play_languages(edit, tok), root)
+        if missing:
+            sys.exit(f"Play's listing holds {len(missing)} language(s) with no {TEXT_FOLDER}/<locale>/ folder here, so their "
+                     f"text is never written from here: {', '.join(missing)}. Nothing was sent")
         for locale, kind, paths in sets:
             if kind == TEXT:
                 here = text_fields(paths)
