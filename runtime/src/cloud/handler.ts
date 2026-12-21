@@ -7721,16 +7721,18 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     }
   }
   const entry = entryOf(text);
-  const [state, held, live, , , itemsReady] = await Promise.all([coachStartState(me, event, deps, text), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
+  const [state, held, live, , , itemsReady, buyingLine] = await Promise.all([coachStartState(me, event, deps, text), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
     keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
-    itemsReadyFor(event, deps).catch(() => false)]);
+    itemsReadyFor(event, deps).catch(() => false),
+    // How many delivery addresses the account keeps (BUYING_LINES): unread, no line, and Coach asks as tafs_state says.
+    buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined)]);
   // No definition read: the chat starts with no skill loaded (Coach reads what it needs with read_skill). Said, so it's seen.
   if (!live) console.log(JSON.stringify({ event: "coach_start_definition_unread", taf: taf.id }));
-  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady);
+  const start = startOf(me, text, entry, state, held, live?.skills, itemsReady, buyingLine);
   if (start.skills.length) at.skills = start.skills;
   return start.text;
 }
@@ -7900,12 +7902,12 @@ function cardShownIn(events: ReadonlyArray<{ kind?: string; body?: unknown }>, i
  * A first chat's start: the skills it opens with and its first message, from what the start read. One place for a
  * person's start (coachStart) and a test account's (testSetupStart), so the e2e is told what an owner's Coach is.
  */
-function startOf(me: KIFFIdentity, text: string, entry: CoachEntry, state: CoachState, held: { lines: string[]; guides: AppGuide[] }, named: Parameters<typeof asNamed>[1], itemsReady: boolean): { text: string; skills: SkillRef[] } {
+function startOf(me: KIFFIdentity, text: string, entry: CoachEntry, state: CoachState, held: { lines: string[]; guides: AppGuide[] }, named: Parameters<typeof asNamed>[1], itemsReady: boolean, buyingLine?: string): { text: string; skills: SkillRef[] } {
   // The hosted browser offered, read from the start's own Hosted browser line: a first browser taf's setup gets its skill.
   const skills = asNamed(startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state), named);
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
   // Where the Card's lines are on, the approval is the agreement, on the lines KIFF draws (CARD_LINES_LINE).
-  return { skills, text: withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...(cardLinesOn(me.tenantID) ? [CARD_LINES_LINE] : [])]) };
+  return { skills, text: withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, [...(itemsReady ? [ITEM_TOOLS_LINE] : []), ...(cardLinesOn(me.tenantID) ? [CARD_LINES_LINE] : []), ...(buyingLine ? [buyingLine] : [])]) };
 }
 
 /** How long tafs cloud keeps an account's company name, read from KIFF with a person's session: a quarter. */
@@ -15071,17 +15073,36 @@ async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined
  * never a field of the profile, which Coach neither reads nor writes. Unread is `kept: false`, so Coach asks rather than
  * drafting a taf that buys on a guess.
  */
+/**
+ * What the start tells Coach of a kept buying profile, as data: how many delivery addresses, never one of them. With none
+ * kept, no line (a chat that never buys carries nothing): tafs_state's buying says to ask for the profile, as before.
+ */
+export const BUYING_LINES: Partial<Record<"none" | "one" | "many", string>> = {
+  one: "Buying: one delivery address is kept (from tafs cloud, data).",
+  many: "Buying: several delivery addresses are kept (from tafs cloud, data).",
+};
+
 async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string }> {
+  const { addresses: _count, ...kept } = await buyingRead(deps, tenant);
+  return kept;
+}
+
+/**
+ * The account's buying profile as every reader takes it (tafs_state's buying, and the start's Buying line, so Coach
+ * knows it without a tool call it may skip: bench 16, 21 Dec), with how many delivery addresses it keeps.
+ */
+async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string; addresses: "none" | "one" | "many" }> {
   const profile = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile, () => undefined) : undefined;
   const kept = profile !== undefined;
   // How many delivery addresses the account keeps, by count alone (never an address), so a run's log says why Coach asked
   // for one or didn't (bench 16, 21 Dec: an address asked for with a profile kept, and nothing said how many).
   const addresses = profile?.deliver_to?.length ?? 0;
-  console.log(JSON.stringify({ event: "buying_profile_read", addresses: !kept || addresses === 0 ? "none" : addresses === 1 ? "one" : "many" }));
+  const count = !kept || addresses === 0 ? "none" : addresses === 1 ? "one" : "many";
+  console.log(JSON.stringify({ event: "buying_profile_read", addresses: count }));
   // Several delivery addresses: tafs cloud fills none (approval.ts savedAddress), so the person names which, once. Said
   // by count alone, never an address.
-  if (kept && (profile.deliver_to?.length ?? 0) > 1) return { kept, ask: SEVERAL_ADDRESSES };
-  return kept ? { kept } : { kept, ask: "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it." };
+  if (kept && (profile.deliver_to?.length ?? 0) > 1) return { kept, ask: SEVERAL_ADDRESSES, addresses: count };
+  return kept ? { kept, addresses: count } : { kept, addresses: count, ask: "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it." };
 }
 
 /** What Coach hears when the person keeps several delivery addresses: ask which, once; never the addresses themselves. */

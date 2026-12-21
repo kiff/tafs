@@ -251,7 +251,7 @@ function numbersWritten(written: string): Array<{ values: number[]; money: Money
  * and city, and its name, second line and region when given), else the notice is off naming the field; its words are cut
  * from each line before any figure is read, so a street's number never holds a figure no rule carries.
  */
-function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): PayLineOff | undefined {
+function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[], served?: string): PayLineOff | undefined {
   const pay = rules.find((r) => isCheckoutPay({ tool: r.tool }));
   if (!pay) return undefined;
   // An amount's figure is held by an amount's limit (or its hundredth), a count's by a count's, never one by the other.
@@ -271,9 +271,12 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
   if (pay.deliver_to) {
     const payLines = lines.flatMap((l, i) => { const tools = toolsOf(l); return !tools.length || tools.some((t) => isCheckoutPay({ tool: t })) ? [i] : []; });
     const found = addressLineOf(pay.deliver_to, payLines.map((i) => said[i]!));
-    if ("missing" in found) return { text: said.join("\n"), tool: pay.tool, address: found.missing };
-    const at = payLines[found.at]!;
-    texts[at] = cutAddress(pay.deliver_to, said[at]!);
+    // Not in Coach's lines, but written whole by tafs cloud on the text the person is served (withGateWords): said.
+    if ("missing" in found && !(served ?? "").includes(addressWords(pay.deliver_to))) return { text: said.join("\n"), tool: pay.tool, address: found.missing };
+    if (!("missing" in found)) {
+      const at = payLines[found.at]!;
+      texts[at] = cutAddress(pay.deliver_to, said[at]!);
+    }
   }
   for (const [i, line] of lines.entries()) {
     const tools = toolsOf(line);
@@ -575,7 +578,9 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { body, rules, at, text: (() => { const shown = opts.agreed ? opts.agreed(body) : body; return typeof shown.text === "string" ? shown.text : ""; })(), words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
+        // The text the person is served (agreed-text.ts), read once: what they agree to, and where tafs cloud wrote an address.
+        const shownText = (() => { const shown = opts.agreed ? opts.agreed(body) : body; return typeof shown.text === "string" ? shown.text : ""; })();
+        notices.set(id, { body, rules, at, text: shownText, words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules, opts.agreed ? shownText : undefined), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -2025,11 +2030,17 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   // built set fills, approval.ts savedAddress), written by tafs cloud on the pay's line, after its gate, so the person agrees
   // to where purchases go by the notice and Coach never words it (bench 16, 21 Dec). An address the rule names is the
   // person's own words, which the notice writes itself (payLineOffOf).
-  for (const r of deliverTo ? rules : []) {
-    if (!isCheckoutPay({ tool: r.tool }) || r.deliver_to) continue;
+  // An address the rule names (the person's typed words) is written the same way, unless Coach's own text already says it
+  // whole (its first line, postcode and city): the person agrees to where purchases go, and Coach never has to word it.
+  for (const r of rules) {
+    if (!isCheckoutPay({ tool: r.tool })) continue;
+    const to = r.deliver_to ?? deliverTo;
+    if (!to) continue;
+    const hay = givenText.toLowerCase();
+    if (r.deliver_to && [to.line1, to.postal_code, to.city].every((v) => hay.includes(v.trim().toLowerCase()))) continue;
     const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
     const anchor = line ? (line.text as string).trim() : "";
-    const own = `${named(r.tool)}: ${words.gate_delivers_to(addressWords(deliverTo!))}`;
+    const own = `${named(r.tool)}: ${words.gate_delivers_to(addressWords(to))}`;
     if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
     else alone.push(anchor ? `${anchor} ${own}` : own);
   }
