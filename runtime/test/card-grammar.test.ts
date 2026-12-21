@@ -10,9 +10,9 @@ const raw = () => JSON.parse(readFileSync(FILE, "utf8")) as Record<string, any>;
 
 describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
   it("is KIFF's file byte for byte, and its digest is the one KIFF serves", () => {
-    // The sha-256 of kiff/cloud's contract/cardgrammar.json as cloud#842 merged it (cloud main 3f53e25, live since KIFF
-    // 474369b). When KIFF's file changes, this copy and both hashes change with it.
-    expect(createHash("sha256").update(readFileSync(FILE)).digest("hex")).toBe("84a88562ae07bab8c32f9bf5a163e0c26679e42ac6a5f2b896d3e6a7a7ae4d80");
+    // The sha-256 of kiff/cloud's contract/cardgrammar.json as cloud#881 makes it (its default wait for a held call,
+    // hold_expiry_default_seconds). When KIFF's file changes, this copy and both hashes change with it.
+    expect(createHash("sha256").update(readFileSync(FILE)).digest("hex")).toBe("2919b504885b86974c5709c3614ecfb24b2316d2b46fa46c3fb9628b558931d0");
     // KIFF-Grammar-SHA256 and the route's ETag: the sha-256 of the file's canonical form (RFC 8785).
     expect(sha256(raw())).toBe(GRAMMAR_SHA256);
   });
@@ -41,7 +41,7 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
       guard: { quantity: "count", limit: 10000, window: "calendar_day", measure: "attempts", per_card_max: 1 },
       bounds: {
         grants_min: 1, totals_min: 1, per_action_max_min: 1, zero_count_asks_every_call_on: "owner", hold_expiry_min_seconds: 60,
-        hold_expiry_max_seconds: 604800, title_max_characters: 60, holders_max: 20, resource_values_max: 100,
+        hold_expiry_max_seconds: 604800, hold_expiry_default_seconds: 600, title_max_characters: 60, holders_max: 20, resource_values_max: 100,
         resource_value_max_bytes: 256, opens_max: 6, opening_value_max_bytes: 64,
       },
     });
@@ -90,6 +90,8 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
       ["a bound that isn't a whole number", (g) => (g.bounds.title_max_characters = 60.5)],
       ["an ask-every-call on that isn't an on_exceed", (g) => (g.bounds.zero_count_asks_every_call_on = "ask")],
       ["a hold's least past its most", (g) => (g.bounds.hold_expiry_min_seconds = 604801)],
+      ["a hold's default wait below its least", (g) => (g.bounds.hold_expiry_default_seconds = 1)],
+      ["a hold's default wait past its most", (g) => (g.bounds.hold_expiry_default_seconds = 604801)],
       ["a measure that is no quantity's default", (g) => (g.measures[1].default_for = "max")],
       ["a quantity with no default measure", (g) => g.quantities.push({ id: "max", parameter: true, per_action: true })],
       ["two on_exceeds that hold for the owner", (g) => (g.on_exceed[1].held_for_owner = true)],
