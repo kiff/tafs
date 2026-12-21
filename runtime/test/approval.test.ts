@@ -5660,6 +5660,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const moved = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     expect(moved).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
     expect(JSON.stringify(moved)).not.toContain("quai de Bercy");
+    // The store failing: the address an Agree took unread at Approve reads again, never a fill unchecked; and an Agree whose
+    // address can't be kept isn't taken.
+    await t.w.coach.put(buyingKey("t_acme"), { version: 3, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    const store = t.w.coach as unknown as { get: (...a: unknown[]) => Promise<unknown>; put: (...a: unknown[]) => Promise<unknown> };
+    const [get, put] = [store.get.bind(store), store.put.bind(store)];
+    store.get = async (...a: unknown[]) => { if (String(a[0]).includes("#agreed-address#")) throw new Error("down"); return get(...a); };
+    expect((await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    store.get = get;
+    store.put = async (...a: unknown[]) => { if (String(a[0]).includes("#agreed-address#")) throw new Error("down"); return put(...a); };
+    expect(await t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session })).toMatchObject({ status: 503, body: { code: "agree_unkept" } });
+    store.put = put;
     // Two addresses kept: none is written on the notice, and none is filled; the person names which, once.
     await t.w.coach.put(buyingKey("t_acme"), { version: 4, profile: { buyer: { name: "A. Martin" }, deliver_to: [home, away] } }, new Date("2099-01-01T00:00:00Z"));
     const two = (await t.w.call("GET", `/v1/tafs/${COACH}/conversation`)).body.components as Array<{ component: Record<string, unknown> }>;

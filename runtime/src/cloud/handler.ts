@@ -6929,8 +6929,9 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
       return rulesAgreement(events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account, asks, deliverTo), account });
     },
     sessionStarted: async () => (await conversation()).session.started,
+    // A failed read throws (Approve reads again); only none kept is undefined.
     agreedAddress: async (notice) => {
-      const kept = await deps.coach?.get(agreedAddressKey(me.tenantID, session, notice)).catch(() => undefined);
+      const kept = await deps.coach?.get(agreedAddressKey(me.tenantID, session, notice));
       return typeof kept === "string" ? kept : undefined;
     },
     // Whether tafs cloud opened this chat to improve a taf (the improve route's record); unread, it is a setup's.
@@ -7427,7 +7428,9 @@ async function textAgreeOff(event: HTTPEvent, me: KIFFIdentity, card: { session:
   // The address this Agree takes, as the text served wrote it, kept for Approve to fill only that one (approval.ts
   // builtSetFor): "" where the text wrote none.
   if ((rulesOf(notice) ?? []).some((r) => isCheckoutPay({ tool: r.tool }) && !r.deliver_to)) {
-    await deps.coach.put(agreedAddressKey(me.tenantID, card.session, card.agrees), deliverTo ? addressWords(deliverTo) : "", new Date(Date.now() + SERVED_KEPT_MS)).catch(() => undefined);
+    // Not kept, not agreed: an Agree with no record of its address would let Approve fill whatever the profile holds later.
+    const keptOk = await deps.coach.put(agreedAddressKey(me.tenantID, card.session, card.agrees), deliverTo ? addressWords(deliverTo) : "", new Date(Date.now() + SERVED_KEPT_MS)).then(() => true, () => false);
+    if (!keptOk) return new HTTPError(503, "the address these rules deliver to couldn't be kept, so nothing was agreed: try again", { code: "agree_unkept" });
   }
   return undefined;
 }

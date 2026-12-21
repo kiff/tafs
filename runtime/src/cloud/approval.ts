@@ -1054,14 +1054,24 @@ export async function savedAddress(ctx: Pick<DecideContext, "store" | "tenant">)
  * that fails is `brief_unread`, never a fill that skipped the compare. With no Agree kept (a notice served before), the
  * address is the one every reader writes now.
  */
-export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" | "rulesAgreement" | "agreedAddress">): Promise<{ address?: CardAddress } | { refused: "brief_unread" | "out_of_date" }> {
+export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" | "rulesAgreement" | "agreedAddress">): Promise<{ address?: CardAddress } | { refused: "brief_unread" | "out_of_date" | "address_unsaid" }> {
   const address = await savedAddress(ctx);
   if (!address || !ctx.rulesAgreement) return { address };
   const read = await ctx.rulesAgreement().catch(() => undefined);
   if (!read) return { refused: "brief_unread" };
   if (read.state === "agreed" && read.rules.some((r) => isCheckoutPay({ name: r.tool }) && !r.deliver_to)) {
-    const agreedTo = await ctx.agreedAddress?.(read.notice).catch(() => undefined);
+    // A read that fails is read again: only the store's own "none kept" lets the address be today's (never an error read
+    // as absence, which would fill unchecked).
+    let agreedTo: string | undefined;
+    try {
+      agreedTo = await ctx.agreedAddress?.(read.notice);
+    } catch {
+      return { refused: "brief_unread" };
+    }
     if (agreedTo !== undefined && agreedTo !== addressWords(address)) return { refused: "out_of_date" };
+    // None kept (a notice agreed before its address was kept): the agreed text, as every reader writes it now, must say
+    // this address, or nothing is filled.
+    if (agreedTo === undefined && !read.text.includes(addressWords(address))) return { refused: "address_unsaid" };
   }
   return { address };
 }
