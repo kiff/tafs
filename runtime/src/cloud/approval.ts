@@ -556,6 +556,11 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   if (agreement.state !== "agreed") return undefined;
+  // Never prescribe Cards from a figure the owner never wrote (bench 09: the Cards ordered a day total Coach had put in the
+  // rules, and the rules check refused that figure in the same answer, so no redraft could pass). The rules are shown
+  // again first, without it (rulesChecked, rules_figure_unspoken); a taf improved in force keeps its setup's figures.
+  const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
+  if (!improving && figuresUnspoken(agreement.rules, agreement.ownerWrote ?? []).length > 0) return undefined;
   const off = moneyCardsOff([grant, ...others], draft.cards ?? [], agreement.rules, draft.agent);
   if (!off) return undefined;
   if ("unbuilt" in off) {
@@ -1876,6 +1881,19 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   if (pay) return payAnswer(pay, W);
   // KIFF's own count on a read tool is KIFF's, whatever over Coach gave it (readsCountDropped).
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);
+  // A figure that lets calls run unasked, or lets more through, is the owner's own number, in their own words: never one
+  // of Coach's, however its rules, Cards and notice agree (bench 16, 20 Dec: "200 a day" on the browser's reads). Answered
+  // first, before any check that compares the Cards with the rules (bench 09, 21 Dec: the Cards were told to carry the
+  // same figure this refuses, so no redraft could pass). A taf improved in force keeps its setup's figures.
+  const improvingFigures = ctx.improving ? await ctx.improving().catch(() => false) : false;
+  const unspoken = improvingFigures ? [] : figuresUnspoken(rules, agreement.ownerWrote ?? []);
+  if (unspoken.length > 0) {
+    console.log(`approval rules: figures the owner never wrote: ${unspoken.map((u) => `${u.tool} ${u.figure}`).join("; ")}`);
+    // The person reads the tool as the connection titles it, the rule's name where none does.
+    const named = (tool: string) => [grant, ...others].flatMap((g) => g.request.tools ?? [])
+      .find((t) => [t.tool, t.name].some((n) => typeof n === "string" && n.trim().toLowerCase() === tool.trim().toLowerCase()))?.title || tool;
+    return { outcome: "answered", answer: FIGURE_UNSPOKEN(unspoken), note: W.figureUnspoken(named(unspoken[0]!.tool)), code: "rules_figure_unspoken" };
+  }
   const off = rulesMismatch([grant, ...others], cards, rules);
   if (!off) {
     // At setup, each tool the draft covers is one the owner's own words need, and its rule's line quotes them: Coach
@@ -1913,17 +1931,6 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     if (unsaid.length > 0) {
       console.log(`approval rules: figures the notice's words don't say: ${unsaid.join("; ")}`);
       return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say every limit its rules give, so the owner never read them: ${unsaid.join("; ")}. Show the rules again as a new notice with its confirm, one line per limit with its figure in digits as the Card holds it ("up to 10 a day", "1 per order, ever", "€5 each"), in the owner's language; once they tap agree, draft again with the same Cards, changing nothing in the draft.`, note: W.rulesUnsaid, code: "rules_unsaid" };
-    }
-    // A figure that lets calls run unasked, or lets more through, is the owner's own number, in their own words: never one
-    // of Coach's, however its rules, Cards and notice agree (bench 16, 20 Dec: "200 a day" on the browser's reads). A taf
-    // improved in force keeps its setup's figures.
-    const unspoken = improving ? [] : figuresUnspoken(rules, agreement.ownerWrote ?? []);
-    if (unspoken.length > 0) {
-      console.log(`approval rules: figures the owner never wrote: ${unspoken.map((u) => `${u.tool} ${u.figure}`).join("; ")}`);
-      // The person reads the tool as the connection titles it, the rule's name where none does.
-      const named = (tool: string) => [grant, ...others].flatMap((g) => g.request.tools ?? [])
-        .find((t) => [t.tool, t.name].some((n) => typeof n === "string" && n.trim().toLowerCase() === tool.trim().toLowerCase()))?.title || tool;
-      return { outcome: "answered", answer: FIGURE_UNSPOKEN(unspoken), note: W.figureUnspoken(named(unspoken[0]!.tool)), code: "rules_figure_unspoken" };
     }
     // Each rule's gate, said in the agreed notice's own words exactly as tafs cloud words it from the rule's data and KIFF's
     // class (rules.ts gatesUnsaid): what the owner agreed must say what every call will do, or a Card would hold a gate they

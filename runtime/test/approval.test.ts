@@ -1111,6 +1111,32 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   // A figure that lets calls run unasked, or lets more through, is the person's own number (figuresUnspoken): bench 16, 20 Dec,
   // signed Coach's own "200 a day" on the browser's reads, the same in its rules, Cards and notice. The rules here are
   // 06's, agreed in a notice that states them; only what the owner wrote changes.
+  // Bench 09 (21 Dec): the money Cards ordered a day total Coach had put in the agreed rules, and the rules check refused
+  // that same figure in the same answer, so no redraft could pass. A figure the owner never wrote is answered first, alone.
+  it("never prescribes money Cards from a figure the owner never wrote: the figure is answered first, alone", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "stripe_api_read", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "read_charge_k3", class: "money" }];
+    // The draft holds the per-call cap alone: its Cards differ from the rules, which would prescribe the day total too.
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const lookups = { id: "lookups", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }], aggregates: [] };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: ruled(s.grants, [each, lookups]) };
+    const agreed = [{ tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 20_000, over: "refuse" }] },
+      { tool: "stripe_api_read", over: "ask" }];
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
+    // The owner gave €50 a refund only: the €200 a day is Coach's.
+    ownerAsks(w.agents.events.get(w.stored.session)!, w.stored.session, w.stored.id, "Refund up to €50 a refund on your own");
+    w.agents.show(w.stored, { type: "notice", id: "rules-f", tone: "info", text: "Refunds up to €50 each, €200 a day; a charge read asks you each time.", ...justified(s.grants, agreed) });
+    w.agents.show(w.stored, { type: "confirm", id: "ok-rules-f", text: "Agree?", agrees: "rules-f", options: [{ value: "agree", label: "Agree" }] });
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-f", type: "confirm", answer: "agree", words: "Agree" } } as never);
+    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.figureUnspoken("Refund a charge") });
+    expect(String(r.answer)).not.toContain("Draft it again with exactly these Cards");
+  });
+
   it("refuses a figure the owner never wrote, however the rules, Cards and notice agree, and signs once they wrote it", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
