@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Dai a %1$s un indirizzo a cui le persone possono scrivere. Non ne ha finché non ne attivi uno, e la sua Card decide comunque cosa fa.</string>
     <string name="door_add_short">Aggiungi</string>
     <string name="door_anyone_else_today">%1$s su %2$s da chiunque altro oggi.</string>
-    <string name="door_api_boundary">La chiave di una porta può solo affidare lavoro a %1$s. Non può mai pagare né comprare.</string>
+    <string name="door_api_boundary">La chiave di una porta può solo affidare lavoro a %1$s. Cosa può fare %1$s lo decide sempre la sua Card.</string>
     <string name="door_api_copied">Copiata. Non verrà mostrata di nuovo.</string>
     <string name="door_api_copy_key">Copia chiave</string>
     <string name="door_api_draft_back">Riceve uno di questi esiti: %1$s, e quante chiamate sono state fatte.</string>

@@ -1,0 +1,1 @@
+- **A door's key no longer promises it can never pay or buy.** The door screen now says what's true: the key hands the taf work, and what the taf may do stays its Card's. A task a door starts runs as the taf, under its Cards, so it can pay where those Cards allow. Every language, on Android and iOS.

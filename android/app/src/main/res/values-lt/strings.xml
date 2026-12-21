@@ -1533,7 +1533,7 @@
     <string name="door_add_intro">Suteikite %1$s adresą, kuriuo žmonės galėtų rašyti. Jo nėra, kol jo neįjungiate, o ką jis daro, vis tiek lemia jo Card.</string>
     <string name="door_add_short">Pridėti</string>
     <string name="door_anyone_else_today">Šiandien: %1$s iš %2$s – iš kitų žmonių.</string>
-    <string name="door_api_boundary">Durų raktas gali tik perduoti darbą %1$s. Juo niekada negalima mokėti ar pirkti.</string>
+    <string name="door_api_boundary">Durų raktas gali tik perduoti darbą %1$s. Ką %1$s gali daryti, lemia jo Card.</string>
     <string name="door_api_copied">Nukopijuota. Daugiau nebus rodoma.</string>
     <string name="door_api_copy_key">Kopijuoti raktą</string>
     <string name="door_api_draft_back">Grąžinama viena iš šių reikšmių: %1$s, ir kiek užklausų atlikta.</string>

@@ -1389,7 +1389,7 @@
     <string name="door_add_intro">Cấp cho %1$s một địa chỉ để mọi người viết tới. Nó chưa có địa chỉ nào cho đến khi bạn bật một cái, và Card của nó vẫn quyết định nó làm gì.</string>
     <string name="door_add_short">Thêm</string>
     <string name="door_anyone_else_today">%1$s / %2$s từ những người khác hôm nay.</string>
-    <string name="door_api_boundary">Khóa của một cửa chỉ có thể giao việc cho %1$s. Nó không bao giờ thanh toán hay mua được.</string>
+    <string name="door_api_boundary">Khóa của một cửa chỉ có thể giao việc cho %1$s. Những gì %1$s được phép làm vẫn do Card của nó quyết định.</string>
     <string name="door_api_copied">Đã sao chép. Sẽ không hiện lại.</string>
     <string name="door_api_copy_key">Sao chép khóa</string>
     <string name="door_api_draft_back">Nó nhận lại một trong: %1$s, và số lần gọi đã thực hiện.</string>

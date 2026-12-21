@@ -3,7 +3,7 @@
   "door.add_intro": "Anna tafile {taf} aadress, kuhu inimesed saavad kirjutada. Sellel pole ühtegi enne, kui sa mõne sisse lülitad, ja selle Card otsustab ikka, mida see teeb.",
   "door.add_short": "Lisa",
   "door.anyone_else_today": "Täna kõigilt teistelt {others}/{cap}.",
-  "door.api.boundary": "Ukse võti saab tafile {taf} ainult tööd anda. See ei saa kunagi maksta ega osta.",
+  "door.api.boundary": "Ukse võti saab tafile {taf} ainult tööd anda. See, mida {taf} tohib teha, jääb selle Cardi otsustada.",
   "door.api.copied": "Kopeeritud. Seda ei näidata enam.",
   "door.api.copy_key": "Kopeeri võti",
   "door.api.draft_back": "See saab tagasi ühe neist: {outcomes}, ja tehtud päringute arvu.",

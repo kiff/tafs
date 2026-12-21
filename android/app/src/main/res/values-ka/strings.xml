@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">მიეცით %1$s-ს მისამართი, რომელზეც ადამიანებს შეუძლიათ წერა. მას არც ერთი არ აქვს, სანამ არ ჩართავთ, და მისი Card მაინც ადგენს, რას აკეთებს.</string>
     <string name="door_add_short">დამატება</string>
     <string name="door_anyone_else_today">%1$s %2$s-დან ნებისმიერი სხვისგან დღეს.</string>
-    <string name="door_api_boundary">კარის გასაღებს მხოლოდ %1$s-ისთვის სამუშაოს მიცემა შეუძლია. ის არასოდეს გადაიხდის და არაფერს იყიდის.</string>
+    <string name="door_api_boundary">კარის გასაღებს მხოლოდ %1$s-ისთვის სამუშაოს მიცემა შეუძლია. რისი გაკეთებაც შეუძლია %1$s-ს, მისი Card-ის საქმეა.</string>
     <string name="door_api_copied">დაკოპირდა. ის აღარ გამოჩნდება.</string>
     <string name="door_api_copy_key">დააკოპირეთ გასაღები</string>
     <string name="door_api_draft_back">ის უკან იღებს ერთს ამათგან: %1$s, და რამდენი ზარი შესრულდა.</string>

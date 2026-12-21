@@ -3,7 +3,7 @@
   "door.add_intro": "Cấp cho {taf} một địa chỉ để mọi người viết tới. Nó chưa có địa chỉ nào cho đến khi bạn bật một cái, và Card của nó vẫn quyết định nó làm gì.",
   "door.add_short": "Thêm",
   "door.anyone_else_today": "{others} / {cap} từ những người khác hôm nay.",
-  "door.api.boundary": "Khóa của một cửa chỉ có thể giao việc cho {taf}. Nó không bao giờ thanh toán hay mua được.",
+  "door.api.boundary": "Khóa của một cửa chỉ có thể giao việc cho {taf}. Những gì {taf} được phép làm vẫn do Card của nó quyết định.",
   "door.api.copied": "Đã sao chép. Sẽ không hiện lại.",
   "door.api.copy_key": "Sao chép khóa",
   "door.api.draft_back": "Nó nhận lại một trong: {outcomes}, và số lần gọi đã thực hiện.",
