@@ -5,6 +5,7 @@ import XCTest
 /// approval card as tafs cloud sends it, KIFF's draft as this phone read it (null: not read), and whether the no-app rule
 /// (`SetupComponent.noAppApprovable`) offers Approve. A row this phone answers otherwise is this phone's bug: on a false row it
 /// would sign what no one drew. No model and no network: the card and the draft are the row's own.
+@MainActor
 final class ApproveOfferedVectorTests: XCTestCase {
     private var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
