@@ -31,8 +31,14 @@ class PublicText(unittest.TestCase):
         # rest of that line is still checked.
         graph = f"Graph: MATCH (n:Decision) RETURN n.id → d-{year}-12-18-owner-permit-by-evidence"
         self.assertEqual(public_text.in_text([graph, "**Graph:** " + graph[7:]]), [])
+        # A "Checked:" line isn't the merge's: an id there is refused.
+        self.assertTrue(public_text.in_text([f'Checked: graph "permit by evidence" → d-{year}-12-18-owner-permit-by-evidence']))
         pm = "P" + "M"
         self.assertTrue(public_text.in_text([graph + f" (the {pm})"]))
+        # On those lines only the dated prefix is set aside: a name inside an id's words is still found.
+        lane = "mac" + "-local"
+        self.assertTrue(public_text.in_text([f"Graph: q → d-{year}-12-20-{lane}-assumed"]))
+        # Anywhere else, an id is refused.
         self.assertTrue(public_text.in_text([f"Docs: see d-{year}-12-18-owner-permit-by-evidence"]))
         # Words and names that look alike stay: no year right after the prefix, or another prefix.
         for line in ["a b-tree index", "the x-forwarded-for header", "pat-down", "id-2026-12 is a version", "d-day", "add-2026"]:

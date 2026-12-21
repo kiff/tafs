@@ -93,16 +93,17 @@ def path_named(path):
     return None
 
 
-# A pull request's "Graph:" line, as the merge check finds it: the records a change rests on, by id, which the merge
-# requires. Only there are ids set aside; the rest of that line is checked as any other.
-GRAPH_LINE = re.compile(r"^[\s*_-]*graph( checked)?[*_]*:", re.IGNORECASE)
-RECORD_ID = re.compile(r"\b(?:d|inc|pat|sr|b|x)-20[0-9]{2}-[a-z0-9-]*")
+# The one line that must name records by id: a pull request's "Graph:" line, as the merge check finds it. Only there is
+# an id's dated prefix set aside: its words are read as any others, so a name inside an id is still found, and the rest of
+# the line is checked too.
+GRAPH_LINE = re.compile(r"^[\s*_-]*graph(?: checked)?[*_]*:", re.IGNORECASE)
+RECORD_ID = re.compile(r"\b(?:d|inc|pat|sr|b|x)-20[0-9]{2}(?:-[0-9]{2}){0,2}-")
 
 
 def in_text(lines):
     """What a pull request's title, body or review says (read from stdin by --text): each line that names us, numbered."""
     return [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(lines, 1)
-            if named(RECORD_ID.sub("", line) if GRAPH_LINE.match(line) else line, in_text=True)]
+            if named(RECORD_ID.sub(" ", line) if GRAPH_LINE.match(line) else line, in_text=True)]
 
 
 def main():
