@@ -333,11 +333,46 @@ describe("a rules notice writes the person's one saved address on a checkout pay
     expect(said(notice({}), home)).toContain("Buys office supplies; every purchase asks you first. Browse pay: ");
     expect(said(notice({}), home)).toContain("Browse pay: Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
     expect(said(notice({}, "fr"), home)).toContain("Livraison à A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
-    // None kept (or several), or an address the rule names as the person typed it: nothing written by tafs cloud.
+    // None kept (or several), and no address on the rule: nothing written.
     expect(said(notice({}))).not.toContain("Delivers to");
+    // An address the rule names, as the person typed it (bench 16, 21 Dec: Coach's notice never worded it, refused 23
+    // times): tafs cloud writes that one, never the saved one, and never twice where Coach's text already says it.
     const typed = { ...home, line1: "9 quai de Bercy", postal_code: "75012" };
+    expect(said(notice({ deliver_to: typed }), home)).toContain("Delivers to A. Martin, 9 quai de Bercy, 75012 Paris, FR.");
     expect(said(notice({ deliver_to: typed }), home)).not.toContain("1 rue de la Paix");
+    // Coach's pay line wording it all, as the pay line's check reads it: not written twice.
+    const all = "Buys office supplies for A. Martin, 9 quai de Bercy, 75012 Paris; every purchase asks you first.";
+    const worded = { ...notice({ deliver_to: typed }), text: all, lines: [{ text: all, tools: ["browse_pay"] }] };
+    expect(said(worded)).not.toContain("Delivers to");
     // Served as recorded: the apps' notice carries the same words.
     expect(String((withLine(notice({}), "en", undefined, undefined, "en", undefined, home) as { text: unknown }).text)).toContain("Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+  });
+});
+
+// Bench 16 (21 Dec): the person typed an address, Coach put it on the pay's rule, and its notice never worded it, so every
+// Agree was refused. The pay line's check reads the text the person is served, where tafs cloud wrote it.
+describe("a pay's typed address, written by tafs cloud, is what the person agrees to", () => {
+  it("holds the Agree on the served text, never refusing an address only Coach's words left out", async () => {
+    const { rulesAgreement } = await import("../src/cloud/rules.js");
+    const { agreedNotice } = await import("../src/cloud/agreed-text.js");
+    const typed = { name: "A. Martin", line1: "9 quai de Bercy", postal_code: "75012", city: "Paris", country: "FR" };
+    const notice = { type: "notice", id: "n16", text: "Buys office supplies; every purchase asks you first.",
+      lines: [{ text: "Buys office supplies; every purchase asks you first.", tools: ["browse_pay"] }],
+      rules: [{ tool: "browse_pay", over: "ask", ways: ["shop_system"], deliver_to: typed }] };
+    const events = [{ kind: "component", body: notice }, { kind: "component", body: { type: "confirm", id: "ok-n16", agrees: "n16", options: [{ value: "agree" }] } },
+      { kind: "answered", body: { id: "ok-n16", type: "confirm", answer: "agree" } }] as never;
+    const served = rulesAgreement(events, { agreed: (b) => agreedNotice(b, "en") }) as { state: string; payLineOff?: unknown };
+    expect(served.state).toBe("agreed");
+    expect(served.payLineOff).toBeUndefined();
+    // Coach's pay line wording part of it (street, postcode, city, but not the name): the check would miss it, so tafs cloud
+    // writes it whole, and the Agree holds (a probe in review, 21 Dec: the writer and the check read "said" two ways).
+    const part = "Buys pens, delivered to 9 quai de Bercy, 75012 Paris; every purchase asks you first.";
+    const partly = { ...notice, text: part, lines: [{ text: part, tools: ["browse_pay"] }] };
+    const evPart = [{ kind: "component", body: partly }, events[1], events[2]] as never;
+    const heldPart = rulesAgreement(evPart, { agreed: (b) => agreedNotice(b, "en") }) as { state: string; payLineOff?: unknown; text?: string };
+    expect(heldPart.payLineOff).toBeUndefined();
+    expect(String(heldPart.text)).toContain("Delivers to A. Martin, 9 quai de Bercy, 75012 Paris, FR.");
+    // Read on Coach's words alone, the address is missing, as before.
+    expect((rulesAgreement(events, {}) as { payLineOff?: unknown }).payLineOff).toMatchObject({ address: expect.anything() });
   });
 });
