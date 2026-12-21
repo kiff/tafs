@@ -886,6 +886,11 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     // A figure the rule carries (their €20 a payment) leaves room for the proposed day total beside it.
     const each: AgreedRule = { ...pay, limits: [{ quantity: "sum(amount)", window: "call", limit: 2000, over: "ask" }, day] };
     expect(figuresUnspoken([each], ["Pay the suppliers' invoices, up to €20 each."], amounts)).toEqual([]);
+    // Two figures written, one carried (€500 a payment, the per-call sum) and one not (€100 a day): the proposal never
+    // stands in place of the one the rule doesn't carry.
+    const capped: AgreedRule = { ...pay, limits: [{ quantity: "sum(amount)", window: "call", limit: 50000, over: "ask" }, { ...day, limit: 30000 }] };
+    expect(figuresUnspoken([capped], ["Pay the suppliers' invoices, at most €100 a day, and no payment over €500."], amounts))
+      .toEqual([{ tool: "pay_invoice", figure: "30000 on sum(amount), calendar_day" }]);
     // A money figure written for something else refuses it too: Coach asks instead.
     expect(figuresUnspoken([pay], [brief, "Refunds up to €5."], amounts)).toEqual([coachs]);
     // A sum for each item over the day is never the person's whole-day bound.
