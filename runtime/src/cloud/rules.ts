@@ -71,6 +71,11 @@ function waysGiven(v: unknown): Way[] | undefined {
  */
 export interface CardAddress { name?: string; line1: string; line2?: string; postal_code: string; city: string; region?: string; country: string }
 
+/** An address as a notice writes it, its own fields only, never translated: name, lines, postcode and city, region, country. */
+export function addressWords(a: CardAddress): string {
+  return [a.name, a.line1, a.line2, `${a.postal_code} ${a.city}`.trim(), a.region, a.country].filter((v) => typeof v === "string" && v.trim()).join(", ");
+}
+
 /** The most an address field is, in characters, as kiff/agents' show takes it. */
 const ADDRESS_FIELD_MAX = 200;
 const ADDRESS_REQUIRED = ["line1", "postal_code", "city", "country"] as const;
@@ -1911,7 +1916,7 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
 /** The gate words tafs cloud adds to a rules notice, in the owner's language (words/*.ts `gate_*`, `window_words`). */
 export interface GateWords {
   gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string; gate_goes_ahead: string;
-  gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_each: string;
+  gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_delivers_to: (address: string) => string; gate_each: string;
   window_words: Record<string, { each: string }>;
 }
 
@@ -1983,7 +1988,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const givenText = notice.text;
@@ -2013,6 +2018,18 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     // Every gate names its tool, so where it lands can never make it read as another tool's (a line Coach mapped to the
     // wrong tool, or one about several).
     const own = `${named(r.tool)}: ${said}`;
+    if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
+    else alone.push(anchor ? `${anchor} ${own}` : own);
+  }
+  // The address a checkout pay delivers to, where the rule names none: the person's one saved address (deliverTo, the one the
+  // built set fills, approval.ts savedAddress), written by tafs cloud on the pay's line, after its gate, so the person agrees
+  // to where purchases go by the notice and Coach never words it (bench 16, 21 Dec). An address the rule names is the
+  // person's own words, which the notice writes itself (payLineOffOf).
+  for (const r of deliverTo ? rules : []) {
+    if (!isCheckoutPay({ tool: r.tool }) || r.deliver_to) continue;
+    const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
+    const anchor = line ? (line.text as string).trim() : "";
+    const own = `${named(r.tool)}: ${words.gate_delivers_to(addressWords(deliverTo!))}`;
     if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
     else alone.push(anchor ? `${anchor} ${own}` : own);
   }

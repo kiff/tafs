@@ -130,6 +130,7 @@ export const ja: Words = {
   gate_goes_ahead: "確認せずに進めます。",
   gate_waits_past_figure: (figure: string) => `${figure}を超えると、あなたの回答を待ちます。`,
   gate_refused_past_figure: (figure: string) => `${figure}を超えると、拒否されます。`,
+  gate_delivers_to: (address: string) => `配送先：${address}。`,
   gate_each: "1回あたり",
   signin_no: "今はしない",
   approval_out_of_date: "承認を求められている内容が、表示後に変更されました。もう一度読んでから承認してください。",

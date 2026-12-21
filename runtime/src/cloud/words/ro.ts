@@ -123,6 +123,7 @@ export const ro: Words = {
   gate_goes_ahead: "Merge mai departe fără să vă întrebe.",
   gate_waits_past_figure: (figure: string) => `Peste ${figure}, vă așteaptă.`,
   gate_refused_past_figure: (figure: string) => `Peste ${figure}, este refuzat.`,
+  gate_delivers_to: (address: string) => `Livrare la ${address}.`,
   gate_each: "per utilizare",
   signin_no: "Nu acum",
   approval_out_of_date: "Ceea ce vi se cere să aprobați s-a schimbat de când a fost afișat. Citiți din nou, apoi aprobați.",

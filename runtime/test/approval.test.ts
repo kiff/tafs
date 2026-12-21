@@ -1362,6 +1362,24 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(holdsSigned([{ ...asKIFF[0]!, aggregates: [once, day] }], [refused], digestOf(lines))).toBe(false);
   });
 
+  // KIFF fills what happens past a Card's figures where the signed Card left it empty, and lines it in its digest first in
+  // that Card's part, before the Card's totals (cloud openingsDigest): read past only through that line, in that order.
+  it("built_cards: KIFF's on_exceed fill is held only through its digest line, before the Card's totals", () => {
+    const day = { quantity: "sum(amount)", limit: 20_000, window: "calendar_day" };
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    const signed = { id: "refunds-x-refund", subject: "refunds-x", domain: "gateway", grants: [{ action: "refund_k3" }], aggregates: [day] };
+    const asKIFF = [{ ...signed, lines: ["KIFF's line"], on_exceed: "owner", aggregates: [day, once] }];
+    const total = String.raw`["total","refunds-x-refund","{\"quantity\":\"count\",\"limit\":1,\"window\":\"lifetime\",\"per\":\"charge\",\"origin\":\"data\"}"]`;
+    const filled = '["on_exceed","refunds-x-refund","owner"]';
+    const digestOf = (l: string[]) => `sha256:${createHash("sha256").update(l.map((x) => `${x}\n`).join("")).digest("hex")}`;
+    expect(heldWhy(asKIFF, [signed], digestOf([filled, total]))).toBeUndefined();
+    // Not in the digest, or after the totals: never read past.
+    expect(heldWhy(asKIFF, [signed], digestOf([total]))).toMatchObject({ path: "openings_digest" });
+    expect(heldWhy(asKIFF, [signed], digestOf([total, filled]))).toMatchObject({ path: "openings_digest" });
+    // One the signed Card named is the person's: KIFF changing it is never held.
+    expect(holdsSigned([{ ...asKIFF[0]!, on_exceed: "refuse" }], [{ ...signed, on_exceed: "owner" }], digestOf([total]))).toBe(false);
+  });
+
   // Bench 06, 20 Dec: KIFF confirmed the built set and tafs cloud read it as not issued. KIFF adds two things at create, in
   // the openings digest the phone signed: its guard on a Card with none, and an irreversible tool's openings in a grant
   // that named none. Those, and only those, are read past; every signed entry stays equal and nothing else is added.
@@ -5604,7 +5622,67 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
 
   // 16: where the person keeps one delivery address in Settings → Buying, a pay whose rule and draft name none is delivered
   // there, in the built set the phone signs, and nowhere Coach writes or reads it (approval.ts savedAddress, builtSetFor).
-  it("a pay with no address takes the person's one saved address in the built set the phone signs", async () => {
+  // Bench 16 (21 Dec): the person agrees to where purchases go by the notice, and Coach never words the address. tafs cloud
+  // writes the one saved address on the pay's line in every reader's bytes alike: served, agreed and checked.
+  it("a pay's notice is served with the person's one saved address, agreed as served, and the built set carries it", async () => {
+    const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
+    const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+    const purchase = { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system"] };
+    const t = await setUp("owner", payTools);
+    t.s.drafts.drf_1!.cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
+      grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }],
+      aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
+    await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }], false, "Every purchase asks you first.", undefined, null);
+    const read = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`);
+    const notice = (read.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
+    expect(String(notice.text)).toContain("Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+    await new Promise((r) => setTimeout(r, 10));
+    const agreed = await t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session });
+    // The text agreed is the text served, address and all: never "rules changed" (the harness's confirm waits on no run, so
+    // the tap ends there, after that check).
+    expect(agreed.body).not.toMatchObject({ code: "rows_changed" });
+    const list = t.w.agents.events.get(t.w.stored.session)!;
+    list.push({ session: t.w.stored.session, run: t.w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-1", type: "confirm", answer: "agree", words: "Agree" } } as never);
+    const r = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
+    const signed = (r.ask as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
+    expect(signed.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
+    // Coach's own check, over the chat it sends, reads the same agreed text and builds the same set, the address in it.
+    const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["built_cards"], conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    expect(checked).toMatchObject({ outcome: "ok", step: "built_cards" });
+    const built = (checked as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
+    expect(built.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
+    // The profile changed after the Agree: the address filled would be one the person never agreed to, so nothing is signed
+    // and they read again. Only what their Agree took is filled.
+    const away = { ...home, line1: "9 quai de Bercy", postal_code: "75012" };
+    await t.w.coach.put(buyingKey("t_acme"), { version: 2, profile: { buyer: { name: "A. Martin" }, deliver_to: [away] } }, new Date("2099-01-01T00:00:00Z"));
+    const moved = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(moved).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(JSON.stringify(moved)).not.toContain("quai de Bercy");
+    // The store failing: the address an Agree took unread at Approve reads again, never a fill unchecked; and an Agree whose
+    // address can't be kept isn't taken.
+    await t.w.coach.put(buyingKey("t_acme"), { version: 3, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    const store = t.w.coach as unknown as { get: (...a: unknown[]) => Promise<unknown>; put: (...a: unknown[]) => Promise<unknown> };
+    const [get, put] = [store.get.bind(store), store.put.bind(store)];
+    store.get = async (...a: unknown[]) => { if (String(a[0]).includes("#agreed-address#")) throw new Error("down"); return get(...a); };
+    expect((await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    store.get = get;
+    store.put = async (...a: unknown[]) => { if (String(a[0]).includes("#agreed-address#")) throw new Error("down"); return put(...a); };
+    expect(await t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session })).toMatchObject({ status: 503, body: { code: "agree_unkept" } });
+    store.put = put;
+    // Two addresses kept: none is written on the notice, and none is filled; the person names which, once.
+    await t.w.coach.put(buyingKey("t_acme"), { version: 4, profile: { buyer: { name: "A. Martin" }, deliver_to: [home, away] } }, new Date("2099-01-01T00:00:00Z"));
+    const two = (await t.w.call("GET", `/v1/tafs/${COACH}/conversation`)).body.components as Array<{ component: Record<string, unknown> }>;
+    expect(String(two.find((c) => c.component.id === "rules-1")!.component.text)).not.toContain("Delivers to");
+    const neither = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(JSON.stringify(neither)).not.toContain("rue de la Paix");
+    expect(JSON.stringify(neither)).not.toContain("quai de Bercy");
+  });
+
+  // No Agree kept the address (one agreed before addresses were kept, or lapsed): today's address is never filled, and the
+  // rules are agreed again, so the new Agree keeps one. The agreed text can't stand in: it's written with today's address.
+  it("a pay with no address under an Agree that kept none fills nothing, and the rules are agreed again", async () => {
     const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
     const purchase = { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system"] };
@@ -5614,11 +5692,13 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
     t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }], true, "Every purchase asks you first.", undefined, null);
     await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    // Reading again can't make the record: Coach hears to show the rules again, so a new Agree keeps it.
     const r = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
-    const signed = (r.ask as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
-    expect(signed.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
-    expect(t.s.previewed?.at(-1)).toMatchObject({ cards: signed });
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnagreed });
+    expect(JSON.stringify(r)).not.toContain("rue de la Paix");
+    // Coach's own check over the same chat says the same.
+    const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["built_cards"], conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    expect(checked).toMatchObject({ code: "rules_unagreed" });
   });
 
   // 30 Nov, a test purchase: the notice said "At most 3 purchases a day (in its instructions)", and the pay's rules had no

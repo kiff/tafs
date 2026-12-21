@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
 import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import type { VendorPlace } from "../src/cloud/places.js";
@@ -122,6 +122,34 @@ describe("Coach reads only whether a buying profile is kept", () => {
     for (const v of JSON.stringify(COMPANY_PROFILE).match(/"[^"]{4,}"/g)!.map((x) => JSON.parse(x) as string)) {
       if (["buyer", "name", "email", "deliver_to", "line1", "postal_code", "city", "country", "invoice", "address", "vat_number", "documents_to", "kind", "drive", "connection", "folder"].includes(v)) continue;
       expect(said, v).not.toContain(v);
+    }
+  });
+});
+
+describe("a run's log says how many addresses the account keeps", () => {
+  // Bench 16 (21 Dec): Coach asked for an address with a profile kept, and nothing in the log said how many were kept.
+  it("logs none, one or many on each read of tafs_state, never an address", async () => {
+    const { call, deps } = world(BILLING);
+    const coachCall = { tenant: T, coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.map(String).join(" ")); });
+    try {
+      const count = async () => {
+        logged.length = 0;
+        await coachTool("tafs_state", {}, coachCall, deps);
+        return logged.map((l) => /"event":"buying_profile_read","addresses":"(\w+)"/.exec(l)?.[1]).filter(Boolean);
+      };
+      expect(await count()).toEqual(["none"]);
+      const base = COMPANY_PROFILE as { deliver_to: Array<Record<string, string>> };
+      expect((await call("PUT", { profile: { ...base, deliver_to: [base.deliver_to[0]] }, version: 0 })).status).toBe(200);
+      expect(await count()).toEqual(["one"]);
+      const second = { ...base.deliver_to[0], line1: "9 quai de Bercy", postal_code: "75012" };
+      expect((await call("PUT", { profile: { ...base, deliver_to: [base.deliver_to[0], second] }, version: 1 })).status).toBe(200);
+      expect(await count()).toEqual(["many"]);
+      expect(logged.join("\n")).not.toContain("quai de Bercy");
+      expect(logged.join("\n")).not.toContain(base.deliver_to[0].line1);
+    } finally {
+      spy.mockRestore();
     }
   });
 });

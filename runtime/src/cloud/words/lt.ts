@@ -123,6 +123,7 @@ export const lt: Words = {
   gate_goes_ahead: "Veikia jūsų neklausdamas.",
   gate_waits_past_figure: (figure: string) => `Viršijus ${figure}, laukia jūsų.`,
   gate_refused_past_figure: (figure: string) => `Viršijus ${figure}, atmetama.`,
+  gate_delivers_to: (address: string) => `Pristatymo adresas: ${address}.`,
   gate_each: "už naudojimą",
   signin_no: "Ne dabar",
   approval_out_of_date: "Tai, ką prašoma patvirtinti, pasikeitė nuo to laiko, kai buvo parodyta. Perskaitykite dar kartą ir tada patvirtinkite.",

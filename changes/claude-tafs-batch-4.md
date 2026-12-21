@@ -1,0 +1,1 @@
+- **Coach:** When you keep one delivery address in Settings → Buying, a buying taf's rules now show where purchases go, on the purchase line, before you agree. The taf delivers there.

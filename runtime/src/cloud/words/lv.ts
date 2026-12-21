@@ -123,6 +123,7 @@ export const lv: Words = {
   gate_goes_ahead: "Darbojas, tev nejautājot.",
   gate_waits_past_figure: (figure: string) => `Virs ${figure} tas gaida tevi.`,
   gate_refused_past_figure: (figure: string) => `Virs ${figure} tas tiek noraidīts.`,
+  gate_delivers_to: (address: string) => `Piegādes adrese: ${address}.`,
   gate_each: "par lietošanas reizi",
   signin_no: "Ne tagad",
   approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Izlasi to vēlreiz un tad apstiprini.",

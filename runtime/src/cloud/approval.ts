@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
+import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, addressWords, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { readProfile } from "./buying.js";
 import type { CardAddress } from "./rules.js";
@@ -1044,6 +1044,37 @@ export async function savedAddress(ctx: Pick<DecideContext, "store" | "tenant">)
   const kept = await readProfile(ctx.store, ctx.tenant).catch(() => undefined);
   const to = kept?.profile?.deliver_to;
   return to && to.length === 1 ? to[0] : undefined;
+}
+
+/**
+ * The address a built set fills on a checkout pay that names none: the person's one saved address, only where it's the one
+ * their Agree took (the notice they agreed wrote it on the pay's line, kept at the Agree: handler.ts textAgreeOff). A
+ * profile changed since (another address, or one where they agreed to none) is `out_of_date`: nothing they didn't see is
+ * signed (bench 16, 21 Dec), compared at the signature, never re-read from the profile alone. A read of the agreement
+ * that fails is `brief_unread`, never a fill that skipped the compare. With no Agree kept (a notice served before), the
+ * address is the one every reader writes now.
+ */
+export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" | "rulesAgreement" | "agreedAddress">): Promise<{ address?: CardAddress } | { refused: "brief_unread" | "out_of_date" } | { refused: "address_unsaid"; notice: string }> {
+  const address = await savedAddress(ctx);
+  if (!address || !ctx.rulesAgreement) return { address };
+  const read = await ctx.rulesAgreement().catch(() => undefined);
+  if (!read) return { refused: "brief_unread" };
+  if (read.state === "agreed" && read.rules.some((r) => isCheckoutPay({ name: r.tool }) && !r.deliver_to)) {
+    // A read that fails is read again: only the store's own "none kept" lets the address be today's (never an error read
+    // as absence, which would fill unchecked).
+    let agreedTo: string | undefined;
+    try {
+      agreedTo = await ctx.agreedAddress?.(read.notice);
+    } catch {
+      return { refused: "brief_unread" };
+    }
+    // None kept (an Agree from before addresses were kept, or one lapsed): nothing is filled, and the rules are agreed again,
+    // so the new Agree keeps its address. The agreed text can't stand in: it's written with today's address, so it always
+    // says the one asked about.
+    if (agreedTo === undefined) return { refused: "address_unsaid", notice: read.notice };
+    if (agreedTo !== addressWords(address)) return { refused: "out_of_date" };
+  }
+  return { address };
 }
 
 /** A checkout pay's agreed rule that names no address takes the saved one (savedAddress); every other rule as agreed. */
@@ -2099,6 +2130,11 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
+  /**
+   * The delivery address the person agreed a notice's pay delivers to, as its served text wrote it, kept at their Agree
+   * (handler.ts textAgreeOff): "" where it wrote none, undefined where no Agree was kept (a notice served before, or none).
+   */
+  agreedAddress?: (notice: string) => Promise<string | undefined>;
   /** Whether tafs cloud opened this conversation to improve a taf in force (its own record, never a message's words). */
   improving?: () => Promise<boolean>;
 }
@@ -2454,7 +2490,11 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   const W = titledWords(ctx.lang, [grant, ...sameTaf]);
   // The saved address reaches the built set and the checks over it alike, so a pay's address is compared with the one
   // the set carries; Coach's own draft is checked as before.
-  const address = await savedAddress(ctx);
+  const fill = await addressToFill(ctx);
+  // An Agree that kept no address can't be read again into one: Coach shows the rules again, and the new Agree keeps it.
+  if ("refused" in fill && fill.refused === "address_unsaid") return { outcome: "answered", ...unagreedRefusal(fill.notice, grant, ctx.lang ?? "en") };
+  if ("refused" in fill) return { outcome: "read_again", note: fill.refused === "out_of_date" ? W.outOfDate : W.cardsUnread, code: fill.refused };
+  const address = fill.address;
   if (address && ctx.rulesAgreement) {
     const agreed = ctx.rulesAgreement;
     ctx = { ...ctx, rulesAgreement: async () => { const a = await agreed(); return a.state === "agreed" ? { ...a, rules: addressFilled(a.rules, address) } : a; } };
@@ -3180,7 +3220,8 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
   if (!read || !signed?.length) return { card: "", path: read ? "signed" : "read" };
   const lines: string[] = [];
   const guarded: number[] = [];
-  // KIFF's fills from a tool's data, as its digest lines them after every opening: each Card's in the Cards' order.
+  // KIFF's per-Card lines, after every opening, each Card's in the Cards' order: the on_exceed it filled, then its fills
+  // from a tool's data.
   const totals: string[] = [];
   let why: string | undefined;
   const within = (want: unknown, got: unknown, path: string, adds?: { card: string; action?: string; index: number }): boolean => {
@@ -3235,6 +3276,11 @@ export function heldWhy(read: readonly unknown[] | undefined, signed: readonly u
   for (const [index, c] of signed.entries()) {
     const id = (c as { id?: unknown })?.id;
     if (typeof id !== "string" || !byID.has(id)) return { card: typeof id === "string" ? id : "", path: "card" };
+    // What happens past the Card's figures, where the signed Card left it to KIFF: KIFF fills it, and lines it first in this
+    // Card's part of the digest, before its totals (cloud openingsDigest). Read past only through that line.
+    const got = byID.get(id) as { on_exceed?: unknown } | undefined;
+    const filled = !str((c as { on_exceed?: unknown }).on_exceed).trim() && typeof got?.on_exceed === "string" && got.on_exceed ? got.on_exceed : undefined;
+    if (filled) totals.push(goJSON(["on_exceed", id, filled]));
     if (!within(c, byID.get(id), "card", { card: id, index })) return { card: id, path: why ?? "card" };
   }
   // What KIFF added is what the phone signed it would add, or nothing is read past: openings, then its totals, then guards.

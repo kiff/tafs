@@ -123,6 +123,7 @@ export const th: Words = {
   gate_goes_ahead: "ดำเนินการโดยไม่ถามคุณ",
   gate_waits_past_figure: (figure: string) => `เกิน ${figure} จะรอคุณ`,
   gate_refused_past_figure: (figure: string) => `เกิน ${figure} จะถูกปฏิเสธ`,
+  gate_delivers_to: (address: string) => `จัดส่งไปที่ ${address}`,
   gate_each: "ต่อครั้ง",
   signin_no: "ไว้ทีหลัง",
   approval_out_of_date: "สิ่งที่ขอให้คุณอนุมัติเปลี่ยนไปตั้งแต่แสดงให้ดู โปรดอ่านอีกครั้ง แล้วจึงอนุมัติ",

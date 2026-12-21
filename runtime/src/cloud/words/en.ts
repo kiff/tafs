@@ -149,6 +149,7 @@ export const en = {
   gate_goes_ahead: "Goes ahead without asking you.",
   gate_waits_past_figure: (figure: string) => `Past ${figure}, it waits for you.`,
   gate_refused_past_figure: (figure: string) => `Past ${figure}, it's refused.`,
+  gate_delivers_to: (address: string) => `Delivers to ${address}.`,
   // A limit on each use ends its figure ("€5 each"), as window_words' `each` does a window's.
   gate_each: "each",
   signin_no: "Not now",

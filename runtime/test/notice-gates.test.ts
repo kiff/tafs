@@ -315,3 +315,29 @@ describe("a gate line names its tool by its own name in words, never a catalog n
     expect(gatesUnsaid(served, en, eur)).toEqual([]);
   });
 });
+
+// Bench 16 (21 Dec): the person keeps one delivery address, so Coach words none, and the built set fills it. The person
+// still agrees to where purchases go by the notice: tafs cloud writes that address on the pay's line, from the profile's
+// field, in every reader's bytes alike (agreed-text.ts).
+describe("a rules notice writes the person's one saved address on a checkout pay's line", () => {
+  const home = { name: "A. Martin", line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR" };
+  const notice = (rule: Record<string, unknown>, lang?: string) => ({
+    type: "notice", id: "n16", ...(lang ? { lang } : {}),
+    text: "Buys office supplies; every purchase asks you first.",
+    lines: [{ text: "Buys office supplies; every purchase asks you first.", tools: ["browse_pay"] }],
+    rules: [{ tool: "browse_pay", over: "ask", ways: ["shop_system"], ...rule }],
+  });
+  it("after the pay's line, in the notice's language, the address as kept, and only where the rule names none", async () => {
+    const { agreedNotice } = await import("../src/cloud/agreed-text.js");
+    const said = (n: Record<string, unknown>, to?: typeof home) => String(agreedNotice(n, "en", undefined, to).text);
+    expect(said(notice({}), home)).toContain("Buys office supplies; every purchase asks you first. Browse pay: ");
+    expect(said(notice({}), home)).toContain("Browse pay: Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+    expect(said(notice({}, "fr"), home)).toContain("Livraison à A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+    // None kept (or several), or an address the rule names as the person typed it: nothing written by tafs cloud.
+    expect(said(notice({}))).not.toContain("Delivers to");
+    const typed = { ...home, line1: "9 quai de Bercy", postal_code: "75012" };
+    expect(said(notice({ deliver_to: typed }), home)).not.toContain("1 rue de la Paix");
+    // Served as recorded: the apps' notice carries the same words.
+    expect(String((withLine(notice({}), "en", undefined, undefined, "en", undefined, home) as { text: unknown }).text)).toContain("Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+  });
+});
