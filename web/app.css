@@ -911,3 +911,10 @@ main.apps .group h2 { margin: 6px 0 8px 16px; font-size: 17px; font-weight: 500;
 .apps-not-listed { padding: 16px; }
 .apps-not-listed button { font-size: 16px; color: var(--amber-text); padding: 0; background: none; border: 0; }
 @media (max-width: 760px) { .apps-table .row { grid-template-columns: minmax(0, 1fr) auto; } .app-how, .app-whose, .apps-columns { display: none; } .app-status { grid-column: 1; } }
+/* Account › Brand (ui/brandkit.js), as the iPad's BrandView: a colour's swatch beside its value, a link's host under its
+   name, the logo at most 96 high. */
+.brand-page .colour { display: inline-flex; align-items: center; }
+.brand-page .colour .swatch { width: 20px; height: 20px; margin-inline-end: 8px; border: 1px solid var(--line); }
+.brand-page .two-line { display: grid; gap: 2px; justify-items: start; }
+.brand-page code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.brand-page .brand-logo img { max-height: 96px; max-width: 100%; object-fit: contain; }

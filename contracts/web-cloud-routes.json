@@ -281,6 +281,18 @@
       "methods": [
         "GET"
       ]
+    },
+    {
+      "path": "/v1/brand",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/brand/logo/{hash}",
+      "methods": [
+        "GET"
+      ]
     }
   ]
 }

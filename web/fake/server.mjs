@@ -558,6 +558,14 @@ export function handler(state) {
     if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
       return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });
     }
+    // Account › Brand: the account's signed kit, as its contract (named links), or `state.brand` as a test sets it. The
+    // logo is read only at its signed hash's path; the contract's kit has none, so a logo read is a 404.
+    if (p === "/fake/cloud/v1/brand" && req.method === "GET") {
+      return json(res, 200, state.brand ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "brand-kit-v2.json"), "utf8")).answer);
+    }
+    if (/^\/fake\/cloud\/v1\/brand\/logo\/[0-9a-f]{64}$/.test(p) && req.method === "GET") {
+      return json(res, 404, { error: "not_found" });
+    }
     // Setup: Coach, or with `state.noCoach` the first start tafs cloud builds for an account with none, from its contract.
     if (p === "/fake/cloud/v1/setup") {
       if (!state.noCoach) return json(res, 200, { setup: { id: "coach-1" } });

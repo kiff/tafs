@@ -8,7 +8,8 @@ import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, readBytes, signOutAt } from "./kiff.js";
 const read_ = read;
-import { cloudGet, cloudGetText, cloudSend, escaped, refusalWords } from "./cloud.js";
+import { cloudGet, cloudGetBytes, cloudGetText, cloudSend, escaped, refusalWords } from "./cloud.js";
+import { logoDataURL, logoPath, readBrand } from "./brandkit.js";
 import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
 import { readTrial } from "./trial.js";
 import { TYPING_PAUSE, casePath, exportPath, exportRange, merged, pageIsEmpty, readCase, readExport, readRecordPage, recordPath, seesEveryTaf, shown } from "./record.js";
@@ -32,6 +33,7 @@ import { chatView, consentView, heldCallCard } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { kiffAccountView } from "./ui/account.js";
+import { brandKitView } from "./ui/brandkit.js";
 import { readMe, DATA_EXPORT_PATH, DATA_EXPORT_POLL_MS, readDataExport, fileSize, exportFileName, refusedKey, tapFailedKey, exportMinePath, readProof, startBody, planqueGet } from "./account.js";
 import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
@@ -601,12 +603,12 @@ async function showSettings() {
   stopChat();
   const session = watch.get();
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
-  let me = null, consent, consentNote, consentBusy = false, confirming = false, left = false;
+  let me = null, consent, consentNote, consentBusy = false, confirming = false, left = false, brand;
   stopChat = () => { left = true; };
   choose("account");
   const redraw = () => draw(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
-      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, onPair: hosts.pairing ? showPair : undefined, onApps: showApps, onHowItWorks: () => showHowItWorks(showSettings),
+      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, brand, onBrand: () => showBrand(brand), onPair: hosts.pairing ? showPair : undefined, onApps: showApps, onHowItWorks: () => showHowItWorks(showSettings),
       theme: readTheme(local),
       onTheme: (t) => { chooseTheme(local, document.documentElement, t); redraw(); },
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
@@ -628,15 +630,40 @@ async function showSettings() {
     confirming && signOutConfirmView({ w, device, onCancel: () => { confirming = false; redraw(); document.getElementById("sign-out")?.focus(); }, onConfirm: signOut }),
   ].filter(Boolean));
   redraw();
-  const [m, c] = await Promise.all([
+  const [m, c, b] = await Promise.all([
     read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 })),
     readConsentRow(ctx).catch(() => ({ status: 0 })),
+    // Account › Brand's row, as the iPad's `BrandRow`: shown once the read gives its title; a read that fails shows none.
+    cloudGetText({ ...ctx, path: "/v1/brand" }).catch(() => ({ status: 0 })),
   ]);
   if (left) return;
   if (await watch.read(m.status, session.token)) return;
   me = m.status === 200 ? readMe(m.data) : null;
   consent = c.row;
+  brand = b.status === 200 ? await readBrand(b.text) : undefined;
+  if (left) return;
   redraw();
+}
+
+/**
+ * Account › Brand, read only, as the iPad's `BrandView`: the kit as Settings read it, drawn only as signed (brandkit.js),
+ * and its logo once its bytes, read from the signed hash's own path on tafs cloud, hash to it. Changing and signing a kit
+ * are a phone's, with Face ID: the page has no edit row.
+ */
+async function showBrand(brand) {
+  stopChat();
+  const session = watch.get();
+  let left = false, logo;
+  stopChat = () => { left = true; };
+  choose("account");
+  const redraw = () => { if (!left) draw(brandKitView({ w, brand, logo, onBack: () => { stopChat(); showSettings(); } })); };
+  redraw();
+  const sha = brand.kit?.logo?.sha256, path = logoPath(sha);
+  if (!path) return;
+  const r = await cloudGetBytes({ fetch, base: hosts.cloud, session, path, lang, timeZone }).catch(() => ({ status: 0 }));
+  if (left || (await watch.read(r.status, session.token))) return;
+  logo = r.status === 200 ? await logoDataURL(r.bytes, sha) : undefined;
+  if (logo) redraw();
 }
 
 /**

@@ -720,6 +720,13 @@ order, with what a browser signed in with KIFF has. Home's **Account** button op
 - **Your account:** the mode ("Signed in with KIFF"), the KIFF account from KIFF's own `GET /v1/me` (signed: its
   `tenant_display_name`, else its `tenant_slug`, as the Mac's `Me`), and who signed in (the email, unless it is the
   account's own name). The account's row opens its own page, **KIFF account** (below).
+- **Brand** (`web/src/ui/brandkit.js`, `web/src/brandkit.js`; the iPad's `BrandRow` and `BrandView`): shown once tafs
+  cloud's `GET /v1/brand` gives its title, with the kit's name. Its page draws the account's last signed brand kit, read
+  only, every label in tafs cloud's words. A kit is drawn only when it's exactly the one signed: `kit_sha256` rebuilds as
+  SHA-256 of `signed_form`'s JCS form, what's drawn is exactly `signed_form`, each link's host is its signed URL's own,
+  and no line holds a character `visible` would change; anything else is said to be unread. The logo is read only from
+  `GET /v1/brand/logo/{hash}` at the signed hash, and drawn only when its bytes hash to it. Changing and signing a kit
+  are a phone's, with Face ID: the page has no edit row.
 - **View only:** while the browser asks no phone, the line Needs you uses ("This device can't approve…": a view
   session approves nothing), and **Add this computer**, the pairing under Needs you, once KIFF takes a browser's pairing
   (only against the local fake until then).

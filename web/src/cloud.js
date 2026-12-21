@@ -40,6 +40,15 @@ export async function cloudGetText({ fetch, base, session, path, lang, timeZone 
   return { status: res.status, text, data };
 }
 
+/** A read of bytes (`{status, bytes}`), at tafs cloud's own base and path only: the brand kit's logo, checked by its hash. */
+export async function cloudGetBytes({ fetch, base, session, path, lang, timeZone }) {
+  const res = await fetch(base + path, {
+    headers: { authorization: "Bearer " + session.token, "accept-language": lang, "x-time-zone": timeZone, "x-tafs-app": APP },
+  });
+  const buf = await res.arrayBuffer().catch(() => new ArrayBuffer(0));
+  return { status: res.status, bytes: new Uint8Array(buf) };
+}
+
 /** A JSON write to tafs cloud, as `cloudGet` reads: `{status, data}`. */
 export async function cloudSend({ fetch, base, session, method, path, body, lang, timeZone }) {
   const res = await fetch(base + path, {
