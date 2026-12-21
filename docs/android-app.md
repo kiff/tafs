@@ -3361,6 +3361,9 @@ language Play doesn't have yet is added, so its images can follow in the same ed
   Its code must be one Play takes for a listing (`PLAY_LANGUAGES`: `ja-JP`, `zh-TW`, `iw-IL`…); images go only to a
   language in `LOCALES` or one created this way.
 - **A language Play has** gets only the fields whose files are here (one `PATCH`), so its video and anything else stay.
+- **The watch's two words:** each full description names the Wear OS tile and complication in Google's own word for that
+  language, from Wear OS by Google Help. A test (`WEAR_WORDS` in `test_play_images.py`) holds every listing language to its
+  pair, with the help page each comes from, and refuses the words used before. A new listing language adds its row.
 - **Check** adds each text to the digest. **Plan** says per language whether Play has it, and per field whether it would
   change. **Apply** reads each text back and drops the edit unsaved if one differs, as for the images.
 

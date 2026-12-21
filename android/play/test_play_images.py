@@ -3,6 +3,7 @@ import contextlib
 import hashlib
 import io
 import os
+import re
 import shutil
 import struct
 import sys
@@ -398,6 +399,61 @@ class PlayImages(unittest.TestCase):
     def test_the_images_in_this_folder_pass(self):
         # The captures checked in today: a PR that adds one Play would refuse fails here, not at the upload.
         p.checked()
+
+
+# The watch's two features as each listing language names them: Google's own word in that language's Wear OS by Google Help,
+# "Get info & do tasks on your watch quickly" (support.google.com/wearos/answer/9314375?hl=<hl>, "Add tile") for the tile and
+# "Change your watch's home screen" (…/answer/6140435?hl=<hl>) for the complication. Play's Wear review reads the full
+# description for both. `was` holds the words each language used before, which mustn't come back. pt-PT has no help page of
+# its own (Google serves the Brazilian one), so its words are kept as written.
+WEAR_WORDS = {
+    # locale: (help page language, tile, complication, was)
+    "en-US": ("en", "tile", "complication", ()),
+    "en-GB": ("en", "tile", "complication", ()),
+    "en-AU": ("en", "tile", "complication", ()),
+    "en-CA": ("en", "tile", "complication", ()),
+    "de-DE": ("de", "Ansicht", "Zusatzfunktion", ("Kachel",)),
+    "fr-FR": ("fr", "carte", "complication", ("vignette",)),
+    "it-IT": ("it", "scheda", "complicazione", ("riquadro",)),
+    "nl-NL": ("nl", "tegel", "complicatie", ()),
+    "pl-PL": ("pl", "karta", "widżet", ("kafelek", "komplikac")),
+    "pt-BR": ("pt-BR", "bloco", "complemento", ("complicação",)),
+    "pt-PT": (None, "mosaico", "complicação", ()),
+    "es-ES": ("es", "tarjeta", "complicación", ()),
+    "es-419": ("es-419", "tarjeta", "complicación", ()),
+    "ja-JP": ("ja", "タイル", "追加機能", ()),
+    "ko-KR": ("ko", "카드", "정보 표시", ("타일",)),
+    "zh-TW": ("zh-Hant", "資訊方塊", "資料顯示區", ("小工具",)),
+}
+
+
+class WearWords(unittest.TestCase):
+    def description(self, locale):
+        with open(os.path.join(p.HERE, p.TEXT_FOLDER, locale, "full_description.txt"), encoding="utf-8") as f:
+            return f.read().casefold()
+
+    def test_every_listing_language_has_its_wear_words(self):
+        # A new listing language adds its row here, with the help page its two words come from.
+        here = sorted(d for d in os.listdir(os.path.join(p.HERE, p.TEXT_FOLDER)) if not d.startswith("."))
+        self.assertEqual(sorted(WEAR_WORDS), here)
+
+    def wear_lines(self, locale):
+        """The two lines that name the watch: the one that says Wear OS (the tile), and the bullet after it (the complication)."""
+        lines = self.description(locale).splitlines()
+        at = [i for i, line in enumerate(lines) if re.search(r"wear[\s-]os", line)]
+        self.assertTrue(at and at[0] + 1 < len(lines), f"{locale}: no line names Wear OS, with the complication's after it")
+        return lines[at[0]], lines[at[0] + 1]
+
+    def test_each_full_description_names_the_tile_and_the_complication_in_googles_words(self):
+        # Each word is matched in its own Wear line, so the same word elsewhere ("carte", "tarjeta") can't hold it.
+        for locale, (_, tile, complication, was) in WEAR_WORDS.items():
+            with self.subTest(locale=locale):
+                tile_line, complication_line = self.wear_lines(locale)
+                self.assertIn(tile.casefold(), tile_line, f"{locale}: the tile, as Google's Wear OS Help says it")
+                self.assertIn(complication.casefold(), complication_line, f"{locale}: the complication, as Google's Wear OS Help says it")
+                text = self.description(locale)
+                for old in was:
+                    self.assertNotIn(old.casefold(), text, f"{locale}: {old!r} was the word before Google's")
 
 
 if __name__ == "__main__":
