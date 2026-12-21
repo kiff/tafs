@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CARD_WINDOWS, defaultMeasure, GRAMMAR, GRAMMAR_SHA256, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY, readCardGrammar, repeatedKey } from "../src/cloud/card-grammar.js";
+import { CARD_WINDOWS, defaultMeasure, GRAMMAR, GRAMMAR_SHA256, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY, readCardGrammar, repeatedKey, HOLD_EXPIRY_DEFAULT } from "../src/cloud/card-grammar.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { isKiffsGuard, KIFF_COUNT_A_DAY } from "../src/cloud/rules.js";
 
@@ -58,6 +58,13 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
     for (const q of ["count", "sum(amount)", "sum(line_items.total)"]) expect(QUANTITY.test(q), q).toBe(true);
     for (const q of ["sum", "sum()", "count(amount)", "max(amount)", "sum(a b)", ` count`, `sum(${"a".repeat(65)})`]) expect(QUANTITY.test(q), q).toBe(false);
     expect(GRAMMAR.bounds).toMatchObject({ zero_count_asks_every_call_on: "owner", hold_expiry_max_seconds: 604800, opens_max: 6 });
+  });
+
+  // tafs cloud writes the wait on the Cards it builds itself (Coach's lookups, the doors, the phone) from KIFF's default,
+  // so the wait a Card holds a call for is the one KIFF's Card lines say.
+  it("writes a held call's wait from KIFF's default, in KIFF's duration form", () => {
+    expect(GRAMMAR.bounds.hold_expiry_default_seconds).toBe(600);
+    expect(HOLD_EXPIRY_DEFAULT).toBe("10m");
   });
 
   it("takes KIFF's own count only in the guard's shape", () => {
