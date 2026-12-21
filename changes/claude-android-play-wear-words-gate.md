@@ -1,0 +1,1 @@
+- **The Play listing's watch words are held by a test.** Each listing language's full description must name the Wear OS tile and complication in Google's own word for that language, each in its own line, and never go back to the word it used before. A new listing language brings its two words with it. No listing text changes.
