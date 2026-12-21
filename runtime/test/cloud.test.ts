@@ -11743,6 +11743,33 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await startWith()).not.toContain("Buying:");
   });
 
+  // Bench 16, after tafs#3912: the apps' live chat went on, so no start's lines came, and Coach asked for an address with
+  // one kept. A chat that goes on hears the line once, and again only when it changes.
+  it("says how many delivery addresses are kept once in a chat that goes on, and again only when it changes", async () => {
+    const home = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
+    const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "Buy office paper when we run low", new_chat: true });
+    const said = async () => ((await w.agents.api.session("t_acme", started.session)).events.filter((e) => e.kind === "owner_message")
+      .map((e) => (e.body as { text?: string }).text ?? ""));
+    const keep = (to: Array<typeof home>, version: number) => coach.put(buyingKey("t_acme"), { version, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: to } }, new Date(w.now.getTime() + 864e5));
+    await keep([home], 1);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "use our saved buying details", session: started.session });
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "yes, go ahead", session: started.session });
+    let all = await said();
+    expect(all.at(-2)).toContain("Buying: one delivery address is kept (from tafs cloud, data).");
+    expect(ownerWords(all.at(-2)!)).toBe("use our saved buying details");
+    expect(all.at(-1)).not.toContain("Buying:");
+    expect(all.join("\n")).not.toContain("rue des Lilas");
+    // Changed: said again, once.
+    await keep([home, { ...home, line1: "9 quai de Bercy" }], 2);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and a second site", session: started.session });
+    all = await said();
+    expect(all.at(-1)).toContain("Buying: several delivery addresses are kept (from tafs cloud, data).");
+  });
+
   it("puts the account's Stripe sign-in first, naming Chargebacks, read with the person's session", async () => {
     const w = setUp();
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
