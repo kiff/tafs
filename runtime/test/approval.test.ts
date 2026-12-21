@@ -1014,13 +1014,33 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.onPreview = undefined;
     expect(await approve("v4")).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
     expect(named()).toEqual({ draft: "drf_1", version: "v4" });
-    // Moving again at every preview: one more read only, then read again as before.
+    // Moving again at every preview: one more read only, then read again as before. The mover stops after five, so a
+    // retry with no bound ends here too, with more previews than two.
     s.drafts.drf_1!.version = "v3";
     let n = 3;
-    s.onPreview = () => { s.drafts.drf_1!.version = `v${++n}`; };
-    const at = s.previews?.length ?? 0;
+    s.onPreview = () => { if (n < 8) s.drafts.drf_1!.version = `v${++n}`; };
+    let at = s.previews?.length ?? 0;
     expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
     expect((s.previews?.length ?? 0) - at).toBe(2);
+    // A 409 that isn't a move (another agent holds a Card id): read again, with no second preview.
+    s.drafts.drf_1!.version = "v3";
+    s.onPreview = undefined;
+    s.previewReplaces = false;
+    s.previewDown = 409;
+    at = s.previews?.length ?? 0;
+    expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    expect((s.previews?.length ?? 0) - at).toBe(1);
+    s.previewDown = undefined;
+    s.previewReplaces = true;
+    // A draft that moved and was then issued or dropped is never built over: read again, after the one read.
+    for (const status of ["confirmed", "discarded"]) {
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+      let once = 1;
+      s.onPreview = () => { if (once-- > 0) Object.assign(s.drafts.drf_1!, { version: "v4", status }); };
+      at = s.previews?.length ?? 0;
+      expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+      expect((s.previews?.length ?? 0) - at).toBe(1);
+    }
   });
 
   it("built_cards: the phone signs tafs cloud's built set as one request, and its report is approved only on KIFF's issued draft", async () => {
