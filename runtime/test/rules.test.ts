@@ -881,6 +881,8 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     expect(figuresUnspoken([{ ...pay, limits: [{ quantity: "count", window: "calendar_day", limit: 20, over: "ask" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "20 on count, calendar_day" }]);
     // Never in place of the person's own figure: "at most €100 a day" with €500 drafted is refused, as before.
     expect(figuresUnspoken([pay], ["Pay the suppliers' invoices, at most €100 a day."], amounts)).toEqual([coachs]);
+    // The same with no currency written: a figure that may be money counts as one.
+    expect(figuresUnspoken([pay], ["Pay the suppliers' invoices, at most 100 a day."], amounts)).toEqual([coachs]);
     // A figure the rule carries (their €20 a payment) leaves room for the proposed day total beside it.
     const each: AgreedRule = { ...pay, limits: [{ quantity: "sum(amount)", window: "call", limit: 2000, over: "ask" }, day] };
     expect(figuresUnspoken([each], ["Pay the suppliers' invoices, up to €20 each."], amounts)).toEqual([]);
