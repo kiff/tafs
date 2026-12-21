@@ -5038,6 +5038,35 @@ function waysTicked(w: Awaited<ReturnType<typeof world>>, ways: string[], card: 
 
 // The Play review account's Refunds, version 4 (18 Dec): the charge reads on the reads Card, as plain reads, with no class in
 // the draft's view. KIFF's connection list classes them money, so Approve refuses the draft with the lookups' Card to draft.
+// A setup's steps refused a money lookup's Card shape before anything was signed, a redraft in every bench run (21 Dec).
+// A connect step signs the connection alone; where the account builds its Cards, the next tap signs tafs cloud's set, so
+// the check before it reads Coach's draft for what it covers, never for the lookup Card's shape.
+describe("a connect step's check, where the account builds its Cards", () => {
+  it("never refuses Coach's lookup Card shape before anything is signed, and still does with the built set off", async () => {
+    const tools = [{ tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }, { tool: "list_customers", name: "list_customers_k3", title: "List customers", read_only: true }];
+    const guard = [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }];
+    const check = async () => {
+      const s = services();
+      s.grants = [grant({ status: "pending" }, { tools })];
+      s.connections = [{ name: "list_charges_k3", class: "money" }, { name: "list_customers_k3", class: "read" }];
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+        { id: "reads", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }, { action: "list_customers_k3" }], aggregates: guard }] };
+      const w = await world(s, { draft: "drf_1" });
+      return (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "key_and_cards", "signs", "built_cards", "built_combined"] })).body;
+    };
+    const on = await check();
+    expect(on).not.toMatchObject({ code: "money_lookup" });
+    expect(on).toMatchObject({ outcome: "ok" });
+    const was = process.env.TAFS_BUILT_CARDS;
+    process.env.TAFS_BUILT_CARDS = "off";
+    try {
+      expect(await check()).toMatchObject({ code: "money_lookup" });
+    } finally {
+      process.env.TAFS_BUILT_CARDS = was;
+    }
+  });
+});
+
 describe("a money lookup KIFF's connection list classes money, on the reads Card", () => {
   it("is refused at Approve with the lookups' Card to draft, and passes on its own Card", async () => {
     const s = services();
