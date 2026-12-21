@@ -123,6 +123,7 @@ export const id: Words = {
   gate_goes_ahead: "Berjalan tanpa menanyakan Anda.",
   gate_waits_past_figure: (figure: string) => `Di atas ${figure}, menunggu Anda.`,
   gate_refused_past_figure: (figure: string) => `Di atas ${figure}, ditolak.`,
+  gate_delivers_to: (address: string) => `Dikirim ke ${address}.`,
   gate_each: "per penggunaan",
   signin_no: "Nanti saja",
   approval_out_of_date: "Hal yang diminta untuk Anda setujui telah berubah sejak ditampilkan. Baca lagi, lalu setujui.",

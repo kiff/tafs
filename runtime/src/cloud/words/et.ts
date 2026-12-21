@@ -123,6 +123,7 @@ export const et: Words = {
   gate_goes_ahead: "Toimib sinult küsimata.",
   gate_waits_past_figure: (figure: string) => `Üle ${figure} ootab see sind.`,
   gate_refused_past_figure: (figure: string) => `Üle ${figure} lükatakse see tagasi.`,
+  gate_delivers_to: (address: string) => `Tarneaadress: ${address}.`,
   gate_each: "kasutuse kohta",
   signin_no: "Mitte praegu",
   approval_out_of_date: "See, mida sul palutakse kinnitada, muutus pärast selle kuvamist. Loe see uuesti läbi ja kinnita siis.",

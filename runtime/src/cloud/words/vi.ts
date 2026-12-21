@@ -123,6 +123,7 @@ export const vi: Words = {
   gate_goes_ahead: "Tiếp tục mà không hỏi bạn.",
   gate_waits_past_figure: (figure: string) => `Vượt quá ${figure}, sẽ chờ bạn.`,
   gate_refused_past_figure: (figure: string) => `Vượt quá ${figure}, sẽ bị từ chối.`,
+  gate_delivers_to: (address: string) => `Giao đến ${address}.`,
   gate_each: "mỗi lần",
   signin_no: "Để sau",
   approval_out_of_date: "Nội dung bạn được yêu cầu phê duyệt đã thay đổi kể từ lúc hiển thị. Hãy đọc lại, rồi phê duyệt.",

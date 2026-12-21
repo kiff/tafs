@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
+import { anotherConnectionsTool, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -125,7 +125,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, savedAddress, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -4408,6 +4408,8 @@ async function noticeRowsShown(event: HTTPEvent, me: KIFFIdentity, taf: Taf, com
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
   const account = await accountLang(me.tenantID, deps, lang);
+  // The address every rules notice here writes on its pay's line, served and recorded alike (agreed-text.ts).
+  const deliverTo = await noticeDeliverTo(deps, me.tenantID);
   // Where KIFF asks on every call (agreed-asks.ts), for each session's notices, served and recorded alike: KIFF's classes, read
   // once with this reader's session (none without one: unread, so a read-only tool's gate is left unsaid), and the session's own
   // planque requests.
@@ -4466,7 +4468,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   }));
   for (const r of read) {
     if (!r) continue;
-    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account, asksFor(r.session.id, r.events)), account }));
+    agreements.set(r.session.id, rulesAgreement(r.events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account, asksFor(r.session.id, r.events), deliverTo), account }));
     const carried = continued.get(r.session.id);
     if (carried) {
       messages.push({ id: `continued.${r.session.id}`, at: carried, from: "taf", kind: "continued", text: wordsIn(lang).chat_continued, session: r.session.id, note: true });
@@ -4573,7 +4575,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // Coach's own install card for a version tafs cloud already showed one for: Coach's stays, ours goes.
         const mine = components.findIndex((c) => ownKnobs.has((c.component as { id?: string })?.id ?? "") && sameKnob(c.component, e.body as { version: number; taf_id: string }));
         if (mine >= 0) components.splice(mine, 1);
-        const shown = withLine(e.body, lang, titles, (g) => steps.appOf(g), account, asksFor(r.session.id, r.events));
+        const shown = withLine(e.body, lang, titles, (g) => steps.appOf(g), account, asksFor(r.session.id, r.events), deliverTo);
         void noteServed(deps, me.tenantID, r.session.id, shown);
         // A confirm says whether its Agree is taken, by the same check the answer meets: the apps draw no Agree that
         // tafs cloud would refuse, and keep no copy of the rule (2.8).
@@ -4873,10 +4875,15 @@ const UNMARKED_OWNER = new Set(["confirm", "questions", "approval", "sign_in", "
  * at work or the first still to do, or "Done · 6 of 6". So an app shows the plan in one line, with no
  * counting of its own. A sign-in card gets its buttons in the app's language. Any other component is as it came.
  */
-export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitles = new Map(), appOf?: (grant: unknown) => string | undefined, account?: Lang, asks?: KiffAsks): unknown {
+/** The person's one saved address every reader of a rules notice writes on its pay's line (agreed-text.ts), as the built set fills it. */
+async function noticeDeliverTo(deps: Deps, tenant: string): Promise<CardAddress | undefined> {
+  return deps.coach ? savedAddress({ store: deps.coach, tenant }) : undefined;
+}
+
+export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitles = new Map(), appOf?: (grant: unknown) => string | undefined, account?: Lang, asks?: KiffAsks, deliverTo?: CardAddress): unknown {
   const c = component as { type?: unknown; steps?: unknown; waits?: unknown; service?: unknown; grant?: unknown } | null | undefined;
   // A card from before kiff/agents marked who it waits on gets the mark here, so an app reads `waits` on every card.
-  if (c && typeof c === "object" && !("waits" in c) && waitsOf(c)) return withLine({ ...c, waits: waitsOf(c) }, lang, titles, appOf, account, asks);
+  if (c && typeof c === "object" && !("waits" in c) && waitsOf(c)) return withLine({ ...c, waits: waitsOf(c) }, lang, titles, appOf, account, asks, deliverTo);
   const loop = loopCardWords(component, lang, titles);
   if (loop) return loop;
   // An approval card's "What this taf may do" never goes out: the apps draw KIFF's own lines (the owner's choice, 17 Dec).
@@ -4894,7 +4901,7 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
     // As the owner is served it and agrees to it: the gates in the notice's own language, else the account's (never this
     // reader's), named by tool or the rule's own title, never by a title one path has: the same bytes rulesAgreement
     // records and Approve checks.
-    const served = withoutMoneyLines(agreedNotice(withoutRows(c as Record<string, unknown>), account ?? lang, asks));
+    const served = withoutMoneyLines(agreedNotice(withoutRows(c as Record<string, unknown>), account ?? lang, asks, deliverTo));
     // A tool KIFF may ask about whose class couldn't be read: its gate is unsaid, so the notice goes with no rows and no Agree
     // under it (lines_error, which every app already draws), never as text an Agree would stand on.
     const untold = (rulesOf(served) ?? []).some((r) => asks?.unknown.has(r.tool.trim().toLowerCase()));
@@ -6918,7 +6925,8 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
       const account = await accountLang(me.tenantID, deps, ctx.lang ?? "en");
       const { events } = await conversation();
       const asks = await recordedAsks(events, ctx);
-      return rulesAgreement(events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account, asks), account });
+      const deliverTo = await savedAddress(ctx);
+      return rulesAgreement(events, { approveAgrees: cardLinesOn(me.tenantID), agreed: (b) => agreedNotice(b, account, asks, deliverTo), account });
     },
     sessionStarted: async () => (await conversation()).session.started,
     // Whether tafs cloud opened this chat to improve a taf (the improve route's record); unread, it is a setup's.
@@ -6940,7 +6948,8 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
     ...ctx,
     rulesAgreement: async () => {
       const asks = await recordedAsks(events, ctx);
-      return rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant), agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en", asks), account: account ?? ctx.lang ?? "en" });
+      const deliverTo = await savedAddress(ctx);
+      return rulesAgreement(events, { approveAgrees: cardLinesOn(ctx.tenant), agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en", asks, deliverTo), account: account ?? ctx.lang ?? "en" });
     },
   };
 }
@@ -7407,7 +7416,7 @@ async function textAgreeOff(event: HTTPEvent, me: KIFFIdentity, card: { session:
   const kept = await deps.coach.get(servedKey(me.tenantID, card.session, card.agrees)).catch(() => undefined);
   if (typeof kept !== "string") return undefined;
   const account = await accountLang(me.tenantID, deps, langOf(event));
-  if (servedDigest(agreedNotice(notice, account, asks).text) !== kept) return new HTTPError(409, w.notice_rows_changed, { code: "rows_changed", words: w.notice_rows_changed });
+  if (servedDigest(agreedNotice(notice, account, asks, await noticeDeliverTo(deps, me.tenantID)).text) !== kept) return new HTTPError(409, w.notice_rows_changed, { code: "rows_changed", words: w.notice_rows_changed });
   return undefined;
 }
 
@@ -12400,6 +12409,8 @@ interface AsksRead {
   classes: () => Promise<ReadonlyMap<string, string> | undefined>;
   /** Keeps the digest of the text a rules notice was served with in `chat` (noteServed). */
   note: (chat: string, served: unknown) => Promise<void>;
+  /** The person's one saved address, which a rules notice writes on its pay's line (noticeDeliverTo). */
+  deliverTo: () => Promise<CardAddress | undefined>;
 }
 
 /** The reader's AsksRead: its own chat's events, and KIFF's connection list read with its own session (none when unread). */
@@ -12411,6 +12422,7 @@ function asksReadFor(me: KIFFIdentity, event: HTTPEvent, deps: Deps): AsksRead {
       return listed ? classesOf(listed) : undefined;
     },
     note: (chat, served) => noteServed(deps, me.tenantID, chat, served),
+    deliverTo: () => noticeDeliverTo(deps, me.tenantID),
   };
 }
 
@@ -12432,6 +12444,9 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
   const askTools = new Map<string, string>();
   const asksSeen: Array<{ kind: string; body: unknown }> = [];
   const noticeAsks = new Map<RunStreamEvent, KiffAsks>();
+  // The address each rules notice writes on its pay's line, read once, served and noted alike (agreed-text.ts).
+  const noticeDeliver = new Map<RunStreamEvent, CardAddress | undefined>();
+  let deliverRead: Promise<CardAddress | undefined> | undefined;
   let asksBase: readonly [ReadonlyArray<{ kind?: string; body?: unknown }>, ReadonlyMap<string, string> | undefined] | undefined;
   const learn = async (e: RunStreamEvent): Promise<void> => {
     const d = (e.data ?? {}) as Record<string, unknown>;
@@ -12451,11 +12466,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     if (c) seen.push({ kind: "component", body: c });
     // A rules notice is served with the asks every other reader of it uses: the session's own requests (read once, then this
     // run's as they come) and KIFF's classes, read once with the reader's session.
+    if (c && c.type === "notice" && Array.isArray((c as { rules?: unknown }).rules)) noticeDeliver.set(e, await (deliverRead ??= asksRead?.deliverTo() ?? Promise.resolve(undefined)));
     if (asksRead && c && c.type === "notice" && Array.isArray((c as { rules?: unknown }).rules)) {
       asksBase ??= await Promise.all([asksRead.session(chat), asksRead.classes()]).catch(() => [[], undefined] as const);
       const asks = kiffAsksOf(requestedTools([...asksBase[0], ...asksSeen]), asksBase[1]);
       noticeAsks.set(e, asks);
-      if (chat) await asksRead.note(chat, withLine(c, lang, undefined, undefined, account, asks));
+      if (chat) await asksRead.note(chat, withLine(c, lang, undefined, undefined, account, asks, noticeDeliver.get(e)));
     }
     if (!asksAgree(c)) return;
     // An Agree under no notice is blind, whatever the chat holds.
@@ -12582,7 +12598,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "text" && typeof d.text === "string") return sse("text", { text: d.text });
         if (d.kind === "thinking" && typeof d.text === "string") return sse("thinking", { text: d.text });
         if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id, d.class);
-        if (d.kind === "component" && d.component !== undefined) return sse("component", { component: served(e, withLine(d.component, lang, undefined, (g) => steps.appOf(g), account, noticeAsks.get(e))) });
+        if (d.kind === "component" && d.component !== undefined) return sse("component", { component: served(e, withLine(d.component, lang, undefined, (g) => steps.appOf(g), account, noticeAsks.get(e), noticeDeliver.get(e))) });
         // The run's result, checked again (result.ts): the app replaces its card, `result.<run>`, in place.
         if (d.kind === "result") { const result = checkedResult(d.taf_result); return result && runID ? sse("result", { id: `result.${runID}`, result }) : undefined; }
         if (d.kind === "owner_message") return sse("taken", {}); // the app has the text: it wrote it
@@ -12596,7 +12612,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "tool_call" && typeof b.tool === "string") return call(b.tool, b.input, b.call_id);
         if (d.kind === "tool_result") return ended(b.call_id, b, b.not_made === true);
         if (d.kind === "agent_message" || d.kind === "report") return sse("said", {});
-        if (d.kind === "component") return sse("component", { component: served(e, withLine(d.body, lang, undefined, (g) => steps.appOf(g), account, noticeAsks.get(e))) });
+        if (d.kind === "component") return sse("component", { component: served(e, withLine(d.body, lang, undefined, (g) => steps.appOf(g), account, noticeAsks.get(e), noticeDeliver.get(e))) });
         if (d.kind === "result") { const result = checkedResult(d.body); return result && typeof d.run === "string" ? sse("result", { id: `result.${d.run}`, result }) : undefined; }
         if (d.kind === "usage") {
           // The first turn after a pause starts a part: what came before it is in the

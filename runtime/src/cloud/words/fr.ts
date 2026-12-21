@@ -128,6 +128,7 @@ export const fr: Words = {
   gate_goes_ahead: "Agit sans vous demander.",
   gate_waits_past_figure: (figure: string) => `Au-delà de ${figure}, il attend votre accord.`,
   gate_refused_past_figure: (figure: string) => `Au-delà de ${figure}, c'est refusé.`,
+  gate_delivers_to: (address: string) => `Livraison à ${address}.`,
   gate_each: "par utilisation",
   signin_no: "Pas maintenant",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
