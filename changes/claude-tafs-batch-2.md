@@ -1,0 +1,1 @@
+- **Coach:** when you keep a delivery address in Settings → Buying, a taf that buys delivers there without Coach asking for it again. Coach asks once only when you keep none. See [docs/buying.md](docs/buying.md).

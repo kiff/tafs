@@ -1,0 +1,389 @@
+{
+  "about": "A taf with no app (docs/api.md): an approval card that names KIFF's draft and no grant, so nothing of planque's says what it approves. Every app's no-app rule answers each row as this table says: `card` is the approval as tafs cloud sends it in Coach's chat, `draft` is KIFF's draft as this device read it (GET /v1/me/agent-drafts/{id}; null: not read), and `no_app_approve` is whether the no-app rule offers Approve on it. The rule is the iPad's `noAppApprovable`, Windows' `NoAppApprovable` and Android's: tafs cloud's checked words (title, text, draft_version) only under `signs.card: true`, and this device's own read of KIFF's draft agreeing with them: the card's own draft, unsigned, at that very version, its Cards read and none of them (item Cards aside, which this table doesn't hold yet). A card that names a grant gets nothing from this rule: its grant's own path decides. An app whose rule offers Approve on a false row signs what no one drew. One fault per false row.",
+  "rows": [
+    {
+      "name": "N1 no app, its words, KIFF's draft unsigned at their version, no Card",
+      "why": "the one shape a no-app taf is approved in",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": true
+    },
+    {
+      "name": "N2 the draft's cards unread (null)",
+      "why": "a draft whose Cards weren't read is never taken as holding none",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": null
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N3 the draft's cards key absent",
+      "why": "the same: unread, never none",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7"
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N4 the draft holds a Card that isn't an item Card",
+      "why": "a Card no one drew is never signed with no app",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": [
+          {
+            "id": "email-replies-send",
+            "subject": "email-replies",
+            "grants": [
+              {
+                "action": "send_email"
+              }
+            ],
+            "lines": [
+              "Send email"
+            ]
+          }
+        ]
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N5 KIFF's draft not read",
+      "why": "the device's own read is the second source; without it, nothing",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": null,
+      "no_app_approve": false
+    },
+    {
+      "name": "N6 KIFF's draft is another one",
+      "why": "the read must be the card's own draft",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_2",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N7 KIFF's draft at another version",
+      "why": "approved only at the version the words were read at",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v8",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N8 KIFF's draft already confirmed",
+      "why": "a signed draft is never signed again",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "confirmed",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N9 KIFF's draft already claimed",
+      "why": "the same: its key was claimed",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "claimed",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N10 signs.card false",
+      "why": "tafs cloud says this fingerprint signs no Card here",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": false,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N11 no signs",
+      "why": "what's signed is tafs cloud's to say, never inferred",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N12 no title",
+      "why": "no words, nothing drawn, nothing signed",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N13 a blank title",
+      "why": "blank is no words",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "   ",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N14 no text",
+      "why": "no words, nothing drawn, nothing signed",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "draft_version": "v7"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N15 no draft_version",
+      "why": "the version the words were read at is what's approved",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up."
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    },
+    {
+      "name": "N16 the card names a grant",
+      "why": "not a no-app card: the no-app rule gives it nothing, and its grant's own path decides",
+      "card": {
+        "type": "approval",
+        "id": "ap1",
+        "draft": "dr_1",
+        "signs": {
+          "card": true,
+          "takes": "fingerprint"
+        },
+        "title": "Set up Email reply drafts",
+        "text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+        "draft_version": "v7",
+        "grant": "g_1"
+      },
+      "draft": {
+        "id": "dr_1",
+        "agent_id": "email-replies",
+        "status": "draft",
+        "version": "v7",
+        "cards": []
+      },
+      "no_app_approve": false
+    }
+  ]
+}

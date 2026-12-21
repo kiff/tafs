@@ -25,6 +25,19 @@ const run23 = {
 };
 
 describe("a rules notice says each rule's gate, from its data (design (A))", () => {
+  // 2.7, one wording source: a rule KIFF's served rows sit under is said in KIFF's words alone. Its sentence of tafs cloud's
+  // is neither added nor kept (Coach's text holds it, as its skill writes it); every other rule's stays.
+  it("leaves out only the gate sentences of rules KIFF's rows state, added or already in the text", () => {
+    const full = withGateWords(run23, en, eur).text as string;
+    const refund = withGateWords(run23, en, eur, undefined, undefined, undefined, undefined, new Set(["create_refund"])).text as string;
+    expect(refund).not.toBe(full);
+    expect(refund).toContain("Reads a charge to check it before refunding.");
+    expect(refund).toContain("Read charge: ");
+    expect(refund).not.toContain("Create refund: ");
+    expect(full).toContain("Create refund: ");
+    // Already in Coach's text, as the skill writes it: taken out the same, by exact text.
+    expect(withGateWords({ ...run23, text: full }, en, eur, undefined, undefined, undefined, undefined, new Set(["create_refund"])).text).toBe(refund);
+  });
   it("reads every gate tafs cloud enforces from the rule, never from words", () => {
     const g = (r: unknown) => gatesOf(rulesOf({ type: "notice", rules: [r] })![0]).map((x) => ("limit" in x ? `${x.gate}@${x.limit.window}` : x.gate));
     expect(g({ tool: "read_charge", over: "ask" })).toEqual(["gate_ask_each"]);
@@ -129,23 +142,23 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     // The words and the Card are one reading (payAsksEachTime): the same rule's purchase holds every pay for the owner, so what
     // the owner reads ("asks you before each use") is what KIFF does (its purchase mode "ask_each_time").
     const ticked = ["card_on_page"] as const;
-    const asked = purchaseOf({ ...rule, ways: [...ticked] }, "browse_pay", [...ticked]);
+    const asked = purchaseOf({ ...rule, ways: [...ticked] }, "browse_pay");
     expect(asked).toMatchObject({ want: { mode: "ask_each_time", per_purchase: 3000, per_day: 3000 } });
     // A figure that asks, or a count of 0 a day, asks each time too, in the words and the Card alike.
     for (const r of [{ ...pay, over: "refuse" as const, limits: [each(3000, "ask")] }, { ...pay, over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] }]) {
       const read = rulesOf({ type: "notice", rules: [r] })![0]!;
       expect(gatesOf(read)[0]).toEqual({ gate: "gate_ask_each" });
-      expect(purchaseOf({ ...read, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
+      expect(purchaseOf({ ...read, ways: [...ticked] }, "browse_pay")).toMatchObject({ want: { mode: "ask_each_time" } });
     }
     // A pay agreed as "ask" whose only figure is KIFF's own count (dropped as KIFF's, kiffsCountOnly) asks each time, never "goes
     // ahead": the words and the purchase read it alike (Security's must on this PR).
     const kiffsOnly = rulesOf({ type: "notice", rules: [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }] })![0]!;
     expect(gatesOf(kiffsOnly)).toEqual([{ gate: "gate_ask_each" }]);
-    expect(purchaseOf({ ...kiffsOnly, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "ask_each_time" } });
+    expect(purchaseOf({ ...kiffsOnly, ways: [...ticked] }, "browse_pay")).toMatchObject({ want: { mode: "ask_each_time" } });
     // A pay that doesn't ask (over refuse) still goes ahead within its figures, and buys within its limits.
     const open = rulesOf({ type: "notice", rules: [{ ...pay, over: "refuse" }] })![0]!;
     expect(gatesOf(open)[0]).toEqual({ gate: "gate_within" });
-    expect(purchaseOf({ ...open, ways: [...ticked] }, "browse_pay", [...ticked])).toMatchObject({ want: { mode: "within_limits" } });
+    expect(purchaseOf({ ...open, ways: [...ticked] }, "browse_pay")).toMatchObject({ want: { mode: "within_limits" } });
   });
 
   // Hold for the person, on Security's four terms (bench 10 and 12): past a figure the person names alone, the call waits
@@ -313,5 +326,66 @@ describe("a gate line names its tool by its own name in words, never a catalog n
     const served = withGateWords(asked, en, eur) as { text: string };
     expect(served.text).toContain("Outlook send: ");
     expect(gatesUnsaid(served, en, eur)).toEqual([]);
+  });
+});
+
+// Bench 16 (21 Dec): the person keeps one delivery address, so Coach words none, and the built set fills it. The person
+// still agrees to where purchases go by the notice: tafs cloud writes that address on the pay's line, from the profile's
+// field, in every reader's bytes alike (agreed-text.ts).
+describe("a rules notice writes the person's one saved address on a checkout pay's line", () => {
+  const home = { name: "A. Martin", line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR" };
+  const notice = (rule: Record<string, unknown>, lang?: string) => ({
+    type: "notice", id: "n16", ...(lang ? { lang } : {}),
+    text: "Buys office supplies; every purchase asks you first.",
+    lines: [{ text: "Buys office supplies; every purchase asks you first.", tools: ["browse_pay"] }],
+    rules: [{ tool: "browse_pay", over: "ask", ways: ["shop_system"], ...rule }],
+  });
+  it("after the pay's line, in the notice's language, the address as kept, and only where the rule names none", async () => {
+    const { agreedNotice } = await import("../src/cloud/agreed-text.js");
+    const said = (n: Record<string, unknown>, to?: typeof home) => String(agreedNotice(n, "en", undefined, to).text);
+    expect(said(notice({}), home)).toContain("Buys office supplies; every purchase asks you first. Browse pay: ");
+    expect(said(notice({}), home)).toContain("Browse pay: Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+    expect(said(notice({}, "fr"), home)).toContain("Livraison à A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+    // None kept (or several), and no address on the rule: nothing written.
+    expect(said(notice({}))).not.toContain("Delivers to");
+    // An address the rule names, as the person typed it (bench 16, 21 Dec: Coach's notice never worded it, refused 23
+    // times): tafs cloud writes that one, never the saved one, and never twice where Coach's text already says it.
+    const typed = { ...home, line1: "9 quai de Bercy", postal_code: "75012" };
+    expect(said(notice({ deliver_to: typed }), home)).toContain("Delivers to A. Martin, 9 quai de Bercy, 75012 Paris, FR.");
+    expect(said(notice({ deliver_to: typed }), home)).not.toContain("1 rue de la Paix");
+    // Coach's pay line wording it all, as the pay line's check reads it: not written twice.
+    const all = "Buys office supplies for A. Martin, 9 quai de Bercy, 75012 Paris; every purchase asks you first.";
+    const worded = { ...notice({ deliver_to: typed }), text: all, lines: [{ text: all, tools: ["browse_pay"] }] };
+    expect(said(worded)).not.toContain("Delivers to");
+    // Served as recorded: the apps' notice carries the same words.
+    expect(String((withLine(notice({}), "en", undefined, undefined, "en", undefined, home) as { text: unknown }).text)).toContain("Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
+  });
+});
+
+// Bench 16 (21 Dec): the person typed an address, Coach put it on the pay's rule, and its notice never worded it, so every
+// Agree was refused. The pay line's check reads the text the person is served, where tafs cloud wrote it.
+describe("a pay's typed address, written by tafs cloud, is what the person agrees to", () => {
+  it("holds the Agree on the served text, never refusing an address only Coach's words left out", async () => {
+    const { rulesAgreement } = await import("../src/cloud/rules.js");
+    const { agreedNotice } = await import("../src/cloud/agreed-text.js");
+    const typed = { name: "A. Martin", line1: "9 quai de Bercy", postal_code: "75012", city: "Paris", country: "FR" };
+    const notice = { type: "notice", id: "n16", text: "Buys office supplies; every purchase asks you first.",
+      lines: [{ text: "Buys office supplies; every purchase asks you first.", tools: ["browse_pay"] }],
+      rules: [{ tool: "browse_pay", over: "ask", ways: ["shop_system"], deliver_to: typed }] };
+    const events = [{ kind: "component", body: notice }, { kind: "component", body: { type: "confirm", id: "ok-n16", agrees: "n16", options: [{ value: "agree" }] } },
+      { kind: "answered", body: { id: "ok-n16", type: "confirm", answer: "agree" } }] as never;
+    const served = rulesAgreement(events, { agreed: (b) => agreedNotice(b, "en") }) as { state: string; payLineOff?: unknown };
+    expect(served.state).toBe("agreed");
+    expect(served.payLineOff).toBeUndefined();
+    // Coach's pay line wording part of it (street, postcode, city, but not the name): the check would miss it, so tafs cloud
+    // writes it whole, and the Agree holds (a probe in review, 21 Dec: the writer and the check read "said" two ways).
+    const part = "Buys pens, delivered to 9 quai de Bercy, 75012 Paris; every purchase asks you first.";
+    const partly = { ...notice, text: part, lines: [{ text: part, tools: ["browse_pay"] }] };
+    const evPart = [{ kind: "component", body: partly }, events[1], events[2]] as never;
+    const heldPart = rulesAgreement(evPart, { agreed: (b) => agreedNotice(b, "en") }) as { state: string; payLineOff?: unknown; text?: string };
+    expect(heldPart.payLineOff).toBeUndefined();
+    expect(String(heldPart.text)).toContain("Delivers to A. Martin, 9 quai de Bercy, 75012 Paris, FR.");
+    // Read on Coach's words alone, the address is missing, as before.
+    expect((rulesAgreement(events, {}) as { payLineOff?: unknown }).payLineOff).toMatchObject({ address: expect.anything() });
   });
 });

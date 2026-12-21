@@ -1,0 +1,1 @@
+- **Coach:** When you keep a delivery address, Coach now knows it from the start and doesn't ask you for one, and an address you type for a buying taf is written on its rules, so you agree to where purchases go.

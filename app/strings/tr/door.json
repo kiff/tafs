@@ -3,7 +3,7 @@
   "door.add_intro": "{taf} taf'ına insanların yazabileceği bir adres verin. Siz bir tane açana kadar adresi yoktur ve ne yapacağına yine Card'ı karar verir.",
   "door.add_short": "Ekle",
   "door.anyone_else_today": "Bugün başkalarından {others} / {cap}.",
-  "door.api.boundary": "Bir kapının anahtarı {taf} taf'ına yalnızca iş verebilir. Asla ödeme yapamaz veya satın alamaz.",
+  "door.api.boundary": "Bir kapının anahtarı {taf} taf'ına yalnızca iş verebilir. {taf} taf'ının ne yapabileceğini yine Card'ı belirler.",
   "door.api.copied": "Kopyalandı. Bir daha gösterilmeyecek.",
   "door.api.copy_key": "Anahtarı kopyala",
   "door.api.draft_back": "Şunlardan birini geri alır: {outcomes} ve kaç çağrı yapıldığı.",

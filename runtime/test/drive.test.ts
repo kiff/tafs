@@ -288,6 +288,8 @@ describe("a drive, from the phone", () => {
       for (const l of logged) expect(String(l)).not.toMatch(/agree1|n1|u_ana|t_acme|Refunds|Chargebacks/);
       // The person's touch pauses it: their own Agree goes through.
       await w.call("POST", "/v1/coach/drive/pause", { drive: id });
+      // As the app does, the person reads the chat before their Agree: the rules are kept as served (textAgreeOff).
+      await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
       expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
       expect(answer()).toMatchObject({ answer: "agree" });
       expect(logged.map((l) => String(l)).filter((l) => l.includes("card_answer")).at(-1)).toBe(
@@ -336,6 +338,26 @@ describe("a drive, from the phone", () => {
     expect(await agreeable(w)).toBe(true);
     expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
     expect(answer()).toMatchObject({ answer: "agree" });
+  });
+
+  // Bench 16 (21 Dec): a pay's notice streamed as it comes carries the person's one saved address on its line, as the
+  // conversation serves it and the agreement records it (agreed-text.ts): one text, whichever way it's read.
+  it("streams a pay's notice with the person's one saved address on its line", async () => {
+    const { buyingKey } = await import("../src/cloud/buying.js");
+    const w = await world();
+    const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+    await w.coach.put(buyingKey(T), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    const run = await w.agents.api.startRun(T, COACH, "Buy office supplies", { requester: { kind: "member", id: ANA }, session: w.session });
+    w.agents.runs.find((r) => r.id === run.id)!.status = "COMPLETED";
+    const n1 = { type: "notice", id: "n1", text: "Buys office supplies; every purchase asks you first.",
+      lines: [{ text: "Buys office supplies; every purchase asks you first.", tools: ["browse_pay"] }], rules: [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }] };
+    w.agents.streamed.push({ event: "delta", data: { kind: "component", component: n1 } });
+    const r = await handleStream({ rawPath: `/v1/tafs/${COACH}/messages/stream`, requestContext: { http: { method: "POST" } }, headers: { authorization: "Bearer ana" }, body: JSON.stringify({ text: "Go on", session: w.session }) }, w.deps);
+    let raw = "";
+    for await (const chunk of r.body) raw += chunk;
+    expect(r.statusCode, raw).toBe(200);
+    const notice = raw.split("\n\n").filter((b) => b.startsWith("event: component")).map((b) => JSON.parse(b.split("\n").find((l) => l.startsWith("data: "))!.slice(6)) as { component: Record<string, unknown> }).find((c) => c.component.id === "n1")!.component;
+    expect(String(notice.text)).toContain("Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
   });
 
   // The stream says it as the conversation does, read from the chat as the answer will read it: an app draws the confirm
@@ -413,6 +435,7 @@ describe("a drive, from the phone", () => {
     expect(await changed.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm c1] agree", session: changed.session })).toMatchObject({ status: 409, body: { code: "rules_changed" } });
     // The same notice shown again: what was read above is what's recorded, and the Agree goes.
     const same = await shown("same");
+    await same.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     expect((await same.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: same.session })).status).toBe(200);
   });
 
@@ -485,6 +508,8 @@ describe("a drive, from the phone", () => {
   it("answers a card as before with no drive, or once it stopped", async () => {
     const w = await world();
     const answer = await rulesCard(w);
+    // As the app does, the person reads the chat before their Agree: the rules are kept as served (textAgreeOff).
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
     expect(answer()).toMatchObject({ answer: "agree" });
 
@@ -492,6 +517,7 @@ describe("a drive, from the phone", () => {
     const answer2 = await rulesCard(w2);
     const id = ((await w2.call("POST", "/v1/coach/drive", { session: w2.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).body.drive as { id: string }).id;
     await w2.call("POST", "/v1/coach/drive/stop", { drive: id, why: "stopped" });
+    await w2.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     expect((await w2.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w2.session })).status).toBe(200);
     expect(answer2()).toMatchObject({ answer: "agree" });
   });

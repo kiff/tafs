@@ -20,6 +20,30 @@ class PublicText(unittest.TestCase):
                      "(read on #12)", "(review of kiff/tafs#1858)", "(review on)"]:
             self.assertIsNotNone(public_text.named(line), line)
 
+    def test_a_planning_records_id_is_found_and_like_words_left(self):
+        # Built from parts, so this file carries no id itself.
+        year = "20" + "26"
+        for kind in ["d", "inc", "pat", "sr", "b", "x"]:
+            for line in [f"the rule ({kind}-{year}-12-18-owner-permit-by-evidence)", f"`{kind}-{year}-12-05-no-intent-rules`"]:
+                self.assertIsNotNone(public_text.named(line), line)
+                self.assertTrue(public_text.in_text([line]), line)
+        # A pull request's Graph: line carries ids, which the merge requires: only there are they set aside, and the
+        # rest of that line is still checked.
+        graph = f"Graph: MATCH (n:Decision) RETURN n.id → d-{year}-12-18-owner-permit-by-evidence"
+        self.assertEqual(public_text.in_text([graph, "**Graph:** " + graph[7:]]), [])
+        # A "Checked:" line isn't the merge's: an id there is refused.
+        self.assertTrue(public_text.in_text([f'Checked: graph "permit by evidence" → d-{year}-12-18-owner-permit-by-evidence']))
+        pm = "P" + "M"
+        self.assertTrue(public_text.in_text([graph + f" (the {pm})"]))
+        # On those lines only the dated prefix is set aside: a name inside an id's words is still found.
+        lane = "mac" + "-local"
+        self.assertTrue(public_text.in_text([f"Graph: q → d-{year}-12-20-{lane}-assumed"]))
+        # Anywhere else, an id is refused.
+        self.assertTrue(public_text.in_text([f"Docs: see d-{year}-12-18-owner-permit-by-evidence"]))
+        # Words and names that look alike stay: no year right after the prefix, or another prefix.
+        for line in ["a b-tree index", "the x-forwarded-for header", "pat-down", "id-2026-12 is a version", "d-day", "add-2026"]:
+            self.assertIsNone(public_text.named(line), line)
+
     def test_a_status_line_is_found(self):
         for line in ["READY → merge it", "READY -> the release", "BOARD: waiting on a review"]:
             self.assertIsNotNone(public_text.named(line), line)

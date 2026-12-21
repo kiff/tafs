@@ -123,6 +123,7 @@ export const sl: Words = {
   gate_goes_ahead: "Nadaljuje, ne da bi vas vprašal.",
   gate_waits_past_figure: (figure: string) => `Nad ${figure} čaka na vas.`,
   gate_refused_past_figure: (figure: string) => `Nad ${figure} je zavrnjeno.`,
+  gate_delivers_to: (address: string) => `Dostava na naslov: ${address}.`,
   gate_each: "na uporabo",
   signin_no: "Ne zdaj",
   approval_out_of_date: "To, kar naj bi odobrili, se je od prikaza spremenilo. Preberite znova in nato odobrite.",

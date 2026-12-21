@@ -332,6 +332,7 @@ export const he: Partial<Words> = {
   gate_goes_ahead: "ממשיך בלי לשאול אותך.",
   gate_waits_past_figure: (figure: string) => `מעבר ל-${figure}, ממתין לך.`,
   gate_refused_past_figure: (figure: string) => `מעבר ל-${figure}, נדחה.`,
+  gate_delivers_to: (address: string) => `משלוח אל ${address}.`,
   gate_each: "לכל שימוש",
   signin_no: "לא עכשיו",
   connect_again_title: "חיבור מחדש",

@@ -123,6 +123,7 @@ export const hu: Words = {
   gate_goes_ahead: "Kérdezés nélkül halad.",
   gate_waits_past_figure: (figure: string) => `${figure} felett rád vár.`,
   gate_refused_past_figure: (figure: string) => `${figure} felett elutasítja.`,
+  gate_delivers_to: (address: string) => `Szállítási cím: ${address}.`,
   gate_each: "használatonként",
   signin_no: "Most nem",
   approval_out_of_date: "Ami jóváhagyásra vár, megváltozott a megjelenítése óta. Olvasd el újra, majd hagyd jóvá.",

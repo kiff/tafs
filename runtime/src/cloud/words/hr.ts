@@ -123,6 +123,7 @@ export const hr: Words = {
   gate_goes_ahead: "Nastavlja bez pitanja.",
   gate_waits_past_figure: (figure: string) => `Iznad ${figure} čeka vas.`,
   gate_refused_past_figure: (figure: string) => `Iznad ${figure} odbija se.`,
+  gate_delivers_to: (address: string) => `Dostava na adresu: ${address}.`,
   gate_each: "po upotrebi",
   signin_no: "Ne sada",
   approval_out_of_date: "Ono što se od vas traži da odobrite promijenilo se otkad je prikazano. Pročitajte ponovno, pa odobrite.",

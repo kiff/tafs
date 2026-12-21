@@ -332,6 +332,7 @@ export const ur: Partial<Words> = {
   gate_goes_ahead: "آپ سے پوچھے بغیر آگے بڑھتا ہے۔",
   gate_waits_past_figure: (figure: string) => `${figure} سے آگے، آپ کا انتظار کرتا ہے۔`,
   gate_refused_past_figure: (figure: string) => `${figure} سے آگے، رد کر دیا جاتا ہے۔`,
+  gate_delivers_to: (address: string) => `ترسیل: ${address}۔`,
   gate_each: "فی استعمال",
   signin_no: "ابھی نہیں",
   connect_again_title: "دوبارہ منسلک کریں",

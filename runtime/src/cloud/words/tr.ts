@@ -123,6 +123,7 @@ export const tr: Words = {
   gate_goes_ahead: "Size sormadan devam eder.",
   gate_waits_past_figure: (figure: string) => `${figure} üstünde sizi bekler.`,
   gate_refused_past_figure: (figure: string) => `${figure} üstünde reddedilir.`,
+  gate_delivers_to: (address: string) => `Teslimat adresi: ${address}.`,
   gate_each: "kullanım başına",
   signin_no: "Şimdi değil",
   approval_out_of_date: "Onaylamanız istenen şey gösterildiğinden beri değişti. Tekrar okuyun, sonra onaylayın.",

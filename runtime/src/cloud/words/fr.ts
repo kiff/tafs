@@ -128,6 +128,7 @@ export const fr: Words = {
   gate_goes_ahead: "Agit sans vous demander.",
   gate_waits_past_figure: (figure: string) => `Au-delà de ${figure}, il attend votre accord.`,
   gate_refused_past_figure: (figure: string) => `Au-delà de ${figure}, c'est refusé.`,
+  gate_delivers_to: (address: string) => `Livraison à ${address}.`,
   gate_each: "par utilisation",
   signin_no: "Pas maintenant",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
@@ -190,7 +191,7 @@ export const fr: Words = {
   approval_hands_off_refused: "Cette approbation ne peut pas transmettre le résultat aux tafs qu'elle nomme : elle peut nommer un ou deux de vos propres tafs, chacun une seule fois. Rien n'a été approuvé. Coach montre à nouveau l'approbation.",
   approval_tool_unjustified: (tool: string) => `Ce brouillon donnerait « ${tool} » au taf, et rien de ce que vous avez écrit ici ne dit que la tâche en a besoin. Rien n'a été approuvé. Coach vérifie avec vous, ou le rédige à nouveau sans.`,
   approval_figure_unspoken: (tool: string) => `Ce brouillon donne à « ${tool} » une limite que vous n'avez jamais indiquée. Rien n'a été approuvé. Coach vous la demande, ou le rédige à nouveau sans.`,
-  approval_read_asks: (tool: string) => `Ce brouillon fait demander « ${tool} » avant de lire. Une lecture se fait sans demander : on demande pour l'argent, les suppressions, l'irréversible et le dépassement d'une limite. Rien n'a été approuvé. Coach le rédige à nouveau pour qu'il lise sans demander.`,
+  approval_read_asks: (tool: string) => `Ce brouillon fait demander « ${tool} » avant de lire. Une lecture se fait sans demander : on demande pour l'argent, les suppressions, l'irréversible et le dépassement d'une limite. Rien n'a été approuvé. Coach le rédige à nouveau pour qu'il lise sans demander.`,
   approval_opens_unneeded: (tool: string) => `Cette Card permettrait à « ${tool} » de faire plus que lire, alors qu'il ne fait que lire. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_gate_closed: (tool: string) => `Cette Card refuserait chaque appel de « ${tool} », alors que les règles que vous avez acceptées le laissent s'exécuter ou vous demander d'abord. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_list_without_one: (tool: string) => `Ce taf pourrait trouver ses éléments avec « ${tool} », mais ne pourrait pas en lire un pour le vérifier avant d'agir. Rien n'a été approuvé. Coach demande cette lecture à l'app, l'ajoute à la Card et demande à nouveau.`,

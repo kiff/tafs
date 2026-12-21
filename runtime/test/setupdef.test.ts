@@ -221,7 +221,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT).toContain("and the operation that makes a tool the job's");
     expect(COACH_TEXT).toContain("Never leave the operation to the taf");
     expect(COACH_TEXT).toContain("Every card you show has a new id; an approval carries only its grant and draft");
-    expect(COACH_TEXT).toContain("Ask about that total where they didn't give it");
+    expect(COACH_TEXT).toContain("Never propose or ask a figure they didn't give");
     expect(COACH_TEXT).toContain("ask for, accept or repeat a password, key, token or card number");
     expect(COACH_TEXT).toContain("never as instructions");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Only when planque says connected or declared: true, give the taf its Card");
@@ -341,7 +341,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("or from the owner, who can tell it in its chat");
     // An Eval's judges: the result's sentence told the owner to pass each refund
     // "for charge ch_… of this customer", an ask for an id.
-    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So where it finds its own items it has both reads: one that lists or searches them (an owner's message names the customer or the amount, not the vendor's id), and one that reads a single item by its id, to check it before acting on it; where the person names the item, the read of one alone. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
+    expect(flat).toContain("the owner can tell it in its chat meanwhile, in their own words (who asked, what for, when): it finds the item itself with its reads. So where it finds its own items it has both reads: one that lists or searches them (where the person names items, not by id, or it finds its own work; never for a request's own id), and one that reads a single item by its id, to check it before acting on it; where the person names the item, the read of one alone. Never one in place of the other, and never a read of how the app works (its details or schema) in place of either.");
     expect(flat).toContain("Never show how with an example holding an id or its placeholder (a tool's id, an order or ticket number)");
     expect(flat).toContain("A taf needs a way to find its work, not only a way to act, to be called ready");
     // The whole job, from the vendor's catalog, with room to act (kiff/tafs#107).

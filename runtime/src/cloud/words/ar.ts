@@ -334,6 +334,7 @@ export const ar: Partial<Words> = {
   gate_goes_ahead: "يمضي دون أن يسألك.",
   gate_waits_past_figure: (figure: string) => `بعد تجاوز ${figure}، ينتظر موافقتك.`,
   gate_refused_past_figure: (figure: string) => `بعد تجاوز ${figure}، يُرفض.`,
+  gate_delivers_to: (address: string) => `التوصيل إلى ${address}.`,
   gate_each: "لكل استخدام",
   signin_no: "ليس الآن",
   connect_again_title: "التوصيل مرة أخرى",

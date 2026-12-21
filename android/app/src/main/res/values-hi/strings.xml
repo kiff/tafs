@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">%1$s को एक पता दें जिस पर लोग लिख सकें। जब तक आप चालू नहीं करते उसका कोई पता नहीं होता, और वह क्या करता है यह फिर भी उसका Card तय करता है।</string>
     <string name="door_add_short">जोड़ें</string>
     <string name="door_anyone_else_today">आज किसी और से %2$s में से %1$s।</string>
-    <string name="door_api_boundary">द्वार की कुंजी %1$s को केवल काम दे सकती है। वह कभी भुगतान या खरीद नहीं कर सकती।</string>
+    <string name="door_api_boundary">द्वार की कुंजी %1$s को केवल काम दे सकती है। %1$s क्या कर सकता है, यह अब भी उसका Card तय करता है।</string>
     <string name="door_api_copied">कॉपी हुआ। यह दोबारा नहीं दिखाया जाएगा।</string>
     <string name="door_api_copy_key">कुंजी कॉपी करें</string>
     <string name="door_api_draft_back">यह इनमें से एक लौटाता है: %1$s, और कितनी कॉल हुईं।</string>

@@ -123,6 +123,7 @@ export const zhHant: Words = {
   gate_goes_ahead: "會直接進行，不問您。",
   gate_waits_past_figure: (figure: string) => `超過${figure}，會等您決定。`,
   gate_refused_past_figure: (figure: string) => `超過${figure}，會被拒絕。`,
+  gate_delivers_to: (address: string) => `配送至 ${address}。`,
   gate_each: "每次",
   signin_no: "現在不要",
   approval_out_of_date: "要您核准的內容在顯示後已變更。請重新閱讀，再核准。",

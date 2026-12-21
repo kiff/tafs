@@ -1389,7 +1389,7 @@
     <string name="door_add_intro">ផ្តល់អាសយដ្ឋានដល់ %1$s ដែលមនុស្សអាចសរសេរមកបាន។ វាគ្មានអាសយដ្ឋានទេ រហូតដល់អ្នកបើកមួយ ហើយ Card របស់វានៅតែសម្រេចថាវាធ្វើអ្វី។</string>
     <string name="door_add_short">បន្ថែម</string>
     <string name="door_anyone_else_today">%1$s ក្នុងចំណោម %2$s ពីអ្នកផ្សេងថ្ងៃនេះ។</string>
-    <string name="door_api_boundary">កូនសោរបស់ទ្វារអាចផ្តល់ការងារឱ្យ %1$s ប៉ុណ្ណោះ។ វាមិនអាចបង់ប្រាក់ ឬទិញបានទេ។</string>
+    <string name="door_api_boundary">កូនសោរបស់ទ្វារអាចផ្តល់ការងារឱ្យ %1$s ប៉ុណ្ណោះ។ អ្វីដែល %1$s អាចធ្វើបាន នៅតែកំណត់ដោយ Card របស់វា។</string>
     <string name="door_api_copied">បានចម្លង។ វានឹងមិនត្រូវបានបង្ហាញម្តងទៀតទេ។</string>
     <string name="door_api_copy_key">ចម្លងកូនសោ</string>
     <string name="door_api_draft_back">វាត្រឡប់មួយក្នុងចំណោម៖ %1$s និងចំនួនការហៅដែលបានធ្វើ។</string>

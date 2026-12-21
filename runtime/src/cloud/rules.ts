@@ -71,6 +71,11 @@ function waysGiven(v: unknown): Way[] | undefined {
  */
 export interface CardAddress { name?: string; line1: string; line2?: string; postal_code: string; city: string; region?: string; country: string }
 
+/** An address as a notice writes it, its own fields only, never translated: name, lines, postcode and city, region, country. */
+export function addressWords(a: CardAddress): string {
+  return [a.name, a.line1, a.line2, `${a.postal_code} ${a.city}`.trim(), a.region, a.country].filter((v) => typeof v === "string" && v.trim()).join(", ");
+}
+
 /** The most an address field is, in characters, as kiff/agents' show takes it. */
 const ADDRESS_FIELD_MAX = 200;
 const ADDRESS_REQUIRED = ["line1", "postal_code", "city", "country"] as const;
@@ -157,7 +162,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; kiffsCountSaid?: string[];
+  | { state: "agreed"; notice: string; body?: Record<string, unknown>; rules: AgreedRule[]; text: string; lines?: NoticeLine[]; connection: ConnectionLine[]; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; kiffsCountSaid?: string[];
       /** What the owner themselves wrote in the conversation before the agreed notice was shown (ownerWords), oldest first. */
       ownerWrote?: string[];
 
@@ -246,7 +251,7 @@ function numbersWritten(written: string): Array<{ values: number[]; money: Money
  * and city, and its name, second line and region when given), else the notice is off naming the field; its words are cut
  * from each line before any figure is read, so a street's number never holds a figure no rule carries.
  */
-function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): PayLineOff | undefined {
+function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[], served?: string): PayLineOff | undefined {
   const pay = rules.find((r) => isCheckoutPay({ tool: r.tool }));
   if (!pay) return undefined;
   // An amount's figure is held by an amount's limit (or its hundredth), a count's by a count's, never one by the other.
@@ -266,9 +271,16 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
   if (pay.deliver_to) {
     const payLines = lines.flatMap((l, i) => { const tools = toolsOf(l); return !tools.length || tools.some((t) => isCheckoutPay({ tool: t })) ? [i] : []; });
     const found = addressLineOf(pay.deliver_to, payLines.map((i) => said[i]!));
-    if ("missing" in found) return { text: said.join("\n"), tool: pay.tool, address: found.missing };
-    const at = payLines[found.at]!;
-    texts[at] = cutAddress(pay.deliver_to, said[at]!);
+    // Not in Coach's lines, but written whole by tafs cloud on the text the person is served (withGateWords): said.
+    if ("missing" in found && !(served ?? "").includes(addressWords(pay.deliver_to))) return { text: said.join("\n"), tool: pay.tool, address: found.missing };
+    if (!("missing" in found)) {
+      const at = payLines[found.at]!;
+      texts[at] = cutAddress(pay.deliver_to, said[at]!);
+    } else {
+      // Said by tafs cloud's text: whatever part of it Coach's pay lines wrote is cut too, so a street's number is never a
+      // figure no rule carries.
+      for (const at of payLines) texts[at] = cutAddress(pay.deliver_to, said[at]!);
+    }
   }
   for (const [i, line] of lines.entries()) {
     const tools = toolsOf(line);
@@ -541,22 +553,12 @@ export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-/** The ways the owner ticked on a ways question, in the order the answer gives them: undefined for anything else. */
-function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
-  const a = (answer && typeof answer === "object" && !Array.isArray(answer) ? (answer as Record<string, unknown>)[question] : undefined) as { value?: unknown; values?: unknown } | undefined;
-  const given = Array.isArray(a?.values) ? a.values : typeof a?.value === "string" ? [a.value] : undefined;
-  const ways = given === undefined ? undefined : waysGiven(given);
-  return ways?.length ? ways : undefined;
-}
-
 /**
  * The rules this conversation agreed, read from its events in order. Only the person's own tap counts: an `answered`
  * event for a confirm with `agrees`, answered `agree`, with no `answered_by` (tafs cloud's own answers carry it), not
  * words written while the card waited, and not a card that stopped waiting unanswered. `agrees` must name a rules notice
  * shown in this conversation before the answer; anything else agrees to nothing. The newest agreement counts, and a
  * rules notice shown after the one it agreed (another id, or the same id with other rules or other lines) leaves it unagreed.
- * An agreement also carries the ways the owner last ticked on a ways question before it (waysQuestionOf), by the
- * person's own answer as a confirm's is: a pay's rule names those ways or none is drafted (payRulesOff).
  */
 /**
  * `approveAgrees`: the Card's lines are on for the account (TAFS_CARD_LINES), so the person agrees once, with the approval's
@@ -570,10 +572,7 @@ function waysTickedOf(answer: unknown, question: string): Way[] | undefined {
 export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?: boolean; agreed?: (body: Record<string, unknown>) => Record<string, unknown>; account?: string } = {}): RulesAgreement {
   const notices = new Map<string, { body: Record<string, unknown>; rules: AgreedRule[]; at: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; body: Record<string, unknown>; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; ways?: Way[]; said: string[] } | undefined;
-  // The ways questions shown, by run and card id (the latest), and the ways the owner last ticked on one.
-  const waysQuestions = new Map<string, string | undefined>();
-  let ticked: Way[] | undefined;
+  let agreed: { notice: string; body: Record<string, unknown>; rules: AgreedRule[]; shownAt: number; text: string; words: NoticeLine[]; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; figureLineOff?: FigureLineOff; said: string[] } | undefined;
   let newest: { id: string; rules: AgreedRule[]; at: number; lines: string } | undefined;
   events.forEach((e, at) => {
     const body = (e.body ?? {}) as Record<string, unknown>;
@@ -583,19 +582,16 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { body, rules, at, text: (() => { const shown = opts.agreed ? opts.agreed(body) : body; return typeof shown.text === "string" ? shown.text : ""; })(), words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
+        // The text the person is served (agreed-text.ts), read once: what they agree to, and where tafs cloud wrote an address.
+        const shownText = (() => { const shown = opts.agreed ? opts.agreed(body) : body; return typeof shown.text === "string" ? shown.text : ""; })();
+        notices.set(id, { body, rules, at, text: shownText, words: noticeLinesOf(body), connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules, opts.agreed ? shownText : undefined), figureLineOff: figureLineOffOf(body, rules), said: saidOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
-      if (body.type === "questions") waysQuestions.set(`${e.run ?? ""}|${id}`, waysQuestionOf(body));
       return;
     }
     if (e.kind === "answered" && body.type === "questions" && typeof body.id === "string") {
-      // Only the person's own answer: never tafs cloud's, or words written while the card waited.
-      if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && showsWords(body.wrote))) return;
-      const question = waysQuestions.get(`${e.run ?? ""}|${body.id}`);
-      // Any answer to a ways question replaces the tick: one that ticks none, or can't be read, clears it (fails closed).
-      if (question) ticked = waysTickedOf(body.answer, question);
+      // A questions card's answer agrees to nothing.
       return;
     }
     if (e.kind !== "answered" || body.type !== "confirm") return;
@@ -603,18 +599,18 @@ export function rulesAgreement(events: readonly Event[], opts: { approveAgrees?:
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, body: notice.body, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said, ...(ticked ? { ways: ticked } : {}) };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, body: notice.body, rules: notice.rules, shownAt: notice.at, text: notice.text, words: notice.words, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, figureLineOff: notice.figureLineOff, said: notice.said };
   });
   if (!newest) return { state: "none" };
   if (opts.approveAgrees) {
     const n = notices.get(newest.id);
     if (n && (!agreed || agreed.notice !== newest.id || !sameRules(newest.rules, agreed.rules) || newest.lines !== agreed.lines)) {
-      agreed = { notice: newest.id, body: n.body, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said, ...(ticked ? { ways: ticked } : {}) };
+      agreed = { notice: newest.id, body: n.body, rules: n.rules, shownAt: n.at, text: n.text, words: n.words, connection: n.connection, lines: n.lines, payLineOff: n.payLineOff, figureLineOff: n.figureLineOff, said: n.said };
     }
   }
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, ...(opts.account ? { account: opts.account } : {}), rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.ways ? { ways: agreed.ways } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}), ...ownerOf(events, agreed.shownAt) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, body: agreed.body, ...(opts.account ? { account: opts.account } : {}), rules: agreed.rules, text: agreed.text, ...(agreed.words.length ? { lines: agreed.words } : {}), connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.figureLineOff ? { figureLineOff: agreed.figureLineOff } : {}), ...(agreed.said.length ? { kiffsCountSaid: agreed.said } : {}), ...ownerOf(events, agreed.shownAt) };
 }
 
 /**
@@ -756,12 +752,17 @@ function quotesOwner(line: string, wrote: readonly string[]): boolean {
  * quotesOwner). Every tool any Card covers, a read too. Only that a line quotes the owner is checked here, never what the words mean:
  * whether they need the tool is Coach's to judge (no word lists). The tool is named as the connection titles it.
  */
-export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = []): { tool: string; rule?: string } | undefined {
+export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], wrote: readonly string[], lines: readonly NoticeLine[] = [], reads: ReadonlySet<string> = new Set()): { tool: string; rule?: string } | undefined {
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
       if (!name || !cards.some((raw) => covers(raw, name))) continue;
+      // A read the job needs is packed because of the job, with no quote of its own (reads follow the job, a refund's
+      // read of its charge included): a tool KIFF's connection list says only reads (approval.ts readsOf: a floor of read,
+      // or KIFF's own money lookup). KIFF's records alone, never the request's read_only: anything else, or a list that
+      // couldn't be read, still quotes the person's words.
+      if (reads.has(name)) continue;
       const shown = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       const named = new Set([fold(t.tool), name].filter(Boolean));
@@ -775,7 +776,7 @@ export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonl
 /**
  * The first plain read the agreed rules have ask the owner (`over: "ask"`, for the rule or one of its figures): holds are
  * only for money, deletes, the irreversible and going over a Card's limit, so a read KIFF serves as reading only goes
- * ahead, whatever the brief says (the owner's rule, point 3; d-2026-12-18-owner-permit-by-evidence). Bench 01, 20 Dec,
+ * ahead, whatever the brief says (the owner's rule, point 3: a class is permitted by evidence). Bench 01, 20 Dec,
  * after a refusal said to draft a charges list to refuse past its limit, Coach re-agreed it as asking (and x-9b64fc65aa07
  * drafted reads to ask before). By KIFF's class, from data: a plain read is one KIFF's connection list serves exactly
  * "read" (`served`, by KIFF name), with no Card marking it money and no browser fill and click (moneyLookup), which ask
@@ -1128,16 +1129,14 @@ export type PayOff =
   | { kind: "unheld"; tool: string; limit: AgreedLimit }
   | { kind: "total"; tool: string; quantity: string; window: string; limit: number }
   | { kind: "purchase"; tool: string; want: PayPurchase }
-  /** The agreed rule names no way to pay: ask the owner, and show the rules again with their ways. */
-  | { kind: "ways"; tool: string }
-  /** The agreed rule's ways aren't the ones the owner ticked on the ways question (Coach's own, or another order). */
-  | { kind: "ways_unasked"; tool: string };
+  /** The agreed rule names no way to pay: Coach picks the ways the job needs, and shows the rules again with them. */
+  | { kind: "ways"; tool: string };
 
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
 /**
- * A checkout pay's purchase rule from its agreed rule and the ways the owner ticked, or why there is none: no rule, no
- * ways, ways the owner didn't pick, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
+ * A checkout pay's purchase rule from its agreed rule and the ways on it (Coach's pick), or why there is none: no rule, no
+ * ways, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
  * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
  * that asks (or a count of 0 a day) makes it ask each time. Read by payRulesOff and by the one Card builder (cards.ts).
  */
@@ -1151,12 +1150,11 @@ export function payAsksEachTime(rule: AgreedRule): boolean {
     (fold(l.quantity) === "count" && fold(l.window) === "calendar_day" && l.limit === 0));
 }
 
-export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: readonly Way[]): { want: PayPurchase } | PayOff {
+export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: PayPurchase } | PayOff {
   if (!rule) return { kind: "missing", tool };
+  // The ways are Coach's pick for the job (pay ways are packing, Coach picks them and shows them on the
+  // Card the person signs; no question card asks for them), on the rule the person agreed: a pay with none drafts nothing.
   if (!rule.ways?.length) return { kind: "ways", tool };
-  // The ways are the owner's own pick, on the ways question, in its order: never ways Coach wrote on the rule itself
-  // (the desk account's replay, 15 Dec, draft-the-card@83: ways ["shop_page"], never asked).
-  if (!ticked || !sameWays(rule.ways, ticked)) return { kind: "ways_unasked", tool };
   const asks = payAsksEachTime(rule);
   const want: Omit<PayPurchase, "mode"> = {};
   for (const l of rule.limits ?? []) {
@@ -1184,7 +1182,7 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string, ticked?: 
  * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
  * them), never a figure here.
  */
-export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], ticked?: readonly Way[]): PayOff | undefined {
+export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): PayOff | undefined {
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
@@ -1194,7 +1192,7 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       const covering = cards.filter((raw) => covers(raw, name));
       if (!covering.length) continue;
       const tool = t.title || t.name || t.tool || name;
-      const purchase = purchaseOf(ruleOf(t, suffix, rules), tool, ticked);
+      const purchase = purchaseOf(ruleOf(t, suffix, rules), tool);
       if ("kind" in purchase) return purchase;
       const wanted = purchase.want;
       let drafted: Record<string, unknown> | undefined;
@@ -1531,11 +1529,12 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
     if (!within(a, TOTAL_FIELDS) || typeof a.quantity !== "string") return undefined;
     if (a.measure !== undefined && a.measure !== defaultMeasure(a.quantity)) return undefined;
     // Whose total it is counts too: KIFF's count drafted as the owner's would be shown and said as a limit they set.
-    if (a.origin !== undefined && a.origin !== "owner" && a.origin !== "guard") return undefined;
+    if (a.origin !== undefined && a.origin !== "owner" && a.origin !== "guard" && a.origin !== "data") return undefined;
     // KIFF's own count, exactly as KIFF marks it, is KIFF's to place (it adds it on accept): read on neither side. Any
     // other total marked a guard still keys, so a ceiling of another shape is never the Cards the rules give.
-    if (isKiffsGuard(a)) continue;
-    totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null, a.origin === "guard" ? "guard" : "owner"]));
+    // KIFF's fill from a tool's data likewise (one per object, isKiffsData). Either mark on any other shape still keys.
+    if (isKiffsOwn(a)) continue;
+    totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null, a.origin === "guard" || a.origin === "data" ? a.origin : "owner"]));
   }
   return JSON.stringify([grants.sort(), totals.sort(), raw.on_exceed ?? ON_EXCEED_OWNER]);
 }
@@ -1562,6 +1561,20 @@ export const isGuard = (a: unknown): boolean => (a as { origin?: unknown } | nul
  * calendar day for no item. A draft's checks read the mark only on that shape: anything else marked `guard` is the owner's
  * figure mis-marked, which KIFF refuses, and the checks answer it as the figure it is, with what to draft instead.
  */
+/**
+ * KIFF's fill from a tool's own data, exactly as KIFF marks and shapes it (kiff/cloud validateGuard, `origin: "data"`): one
+ * call per object, for ever, for the object the tool acts on (one refund per charge). KIFF refuses the mark on any other
+ * shape, so a draft never marks its own figure KIFF's; read here only on that shape, it's KIFF's, never a figure the
+ * person chose, and never one the built set must carry.
+ */
+export function isKiffsData(a: unknown): boolean {
+  const x = (a ?? {}) as { origin?: unknown; quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown; actions?: unknown };
+  return x.origin === "data" && fold(x.quantity) === "count" && fold(x.window) === "lifetime" && x.limit === 1 && !!fold(x.per) && x.actions === undefined;
+}
+
+/** A total KIFF set itself, by its mark and shape (kiff/cloud contract.KIFFOrigins: guard, data), never the person's. */
+export const isKiffsOwn = (a: unknown): boolean => isKiffsGuard(a) || isKiffsData(a);
+
 export function isKiffsGuard(a: unknown): boolean {
   const x = (a ?? {}) as { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
   return isGuard(a) && fold(x.quantity) === KIFF_GUARD.quantity && fold(x.window) === KIFF_GUARD.window && !fold(x.per) && x.limit === KIFF_GUARD.limit;
@@ -1819,28 +1832,54 @@ export interface UnspokenFigure { tool: string; figure: string }
 
 /**
  * The agreed figures the owner's own words never name, by what each does: a figure that lets calls run unasked, or lets
- * more through before a refusal, is the person's own number (d-2026-12-20-no-figure-of-coach). Bench 16, 20 Dec: Coach's
+ * more through before a refusal, is the person's own number (Coach writes no figure of its own). Bench 16, 20 Dec: Coach's
  * own "200 a day" on the browser's reads, the same in its rules, its Cards and its notice, was signed, since every other
  * figure check compares Coach's drafts with each other. Never refused: KIFF's own count; a count of 0, which asks before
  * every call; and a count that only refuses, beside a figure of the person's own on the same rule, so never the only bound
  * on money (the purchase skill's "one refund per payment", which the notice states and the person agrees). Numbers are
  * read as rulesUnsaid reads them, in each of the owner's messages, an amount in cents as its major units too.
+ *
+ * One figure of Coach's is never refused: a money day total it proposes where nothing else bounds the tool's volume, which
+ * the person reads on the notice (rulesUnsaid), agrees and signs, so it is theirs. Only a sum of the tool's own amount, as
+ * KIFF names its argument (`amounts`, moneyAmountsOf, which leaves out a tool acting on one item of its own), over the
+ * calendar day, held for the person past it, on a rule with no limit for each item: one refund per payment already bounds
+ * the volume, so nothing is proposed beside it. A sum of another field bounds that field, never the money.
+ * Never in place of the person's own: any figure they wrote that isn't one of the rule's limits refuses it.
  */
-export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[]): UnspokenFigure[] {
+export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[], amounts: ReadonlyMap<string, string> = new Map()): UnspokenFigure[] {
   const said = new Set<number>();
+  // A count is said only by a number its words don't write as money: "€5 a refund" never says "5 refunds a day" (bench 06).
+  const counted = new Set<number>();
   for (const w of wrote) {
     for (const n of numbersIn(w)) said.add(n);
-    if (ONE_PER.some((re) => re.test(w.normalize("NFC").toLowerCase()))) said.add(1);
+    for (const f of numbersWritten(w)) if (f.money === "plain") for (const v of f.values) counted.add(v);
+    if (ONE_PER.some((re) => re.test(w.normalize("NFC").toLowerCase()))) { said.add(1); counted.add(1); }
   }
   // Only an amount is read in cents as its major units too: a count of 200 is never the "2" of "2 orders a day" (bench 16).
-  const spoken = (l: AgreedLimit) => said.has(l.limit) || (l.quantity.trim().toLowerCase().startsWith("sum(") && said.has(l.limit / 100));
+  const spoken = (l: AgreedLimit) => (l.quantity.trim().toLowerCase().startsWith("sum(") ? said.has(l.limit) || said.has(l.limit / 100) : counted.has(l.limit));
   const kiffs = (l: AgreedLimit) => l.quantity === "count" && l.window === "calendar_day" && !l.per && l.limit === KIFF_COUNT_A_DAY;
+  // Each figure the person wrote, money or not ("at most 100 a day" names no currency): a proposal never stands in place
+  // of one. A clock time is no figure (numbersWritten blanks it).
+  const moneyWritten = wrote.flatMap((w) => numbersWritten(w).map((f) => f.values));
+  const proposed = (r: AgreedRule, l: AgreedLimit) => {
+    // Only where every figure the person wrote is one of the rule's own limits (a sum in minor or major units, a count as
+    // written): "at most €100 a day" or "at most 100 a day" with a drafted €500 is refused, never read as a proposal. A
+    // figure written for anything else refuses it too, and Coach asks.
+    const carried = (v: number) => (r.limits ?? []).some((o) => o.limit === v || (o.quantity.trim().toLowerCase().startsWith("sum(") && o.limit / 100 === v));
+    if (!moneyWritten.every((values) => values.some(carried))) return false;
+    const amount = amounts.get(r.tool.trim().toLowerCase());
+    // No limit of the rule is for each item, this one included: a sum per item is never the person's whole-day bound.
+    return !!amount && l.quantity.replace(/\s+/g, "").toLowerCase() === `sum(${amount})` && l.window === "calendar_day"
+      && (l.over ?? r.over) === "ask" && !(r.limits ?? []).some((o) => !!o.per);
+  };
   const out: UnspokenFigure[] = [];
   for (const r of rules) {
     const limits = r.limits ?? [];
     for (const l of limits) {
-      if (kiffs(l) || spoken(l) || (l.quantity === "count" && l.limit === 0)) continue;
-      const restricts = l.quantity === "count" && (l.over ?? r.over) === "refuse"
+      if (kiffs(l) || spoken(l) || (l.quantity === "count" && l.limit === 0) || proposed(r, l)) continue;
+      // Only a count for each item (one refund per payment) restricts beside the person's figure: a count a day is a
+      // total of its own, the person's to give (bench 06).
+      const restricts = l.quantity === "count" && !!l.per && (l.over ?? r.over) === "refuse"
         && limits.some((o) => o !== l && o.limit > 0 && !kiffs(o) && spoken(o));
       if (restricts) continue;
       out.push({ tool: r.tool, figure: `${l.limit} on ${l.quantity}, ${l.window}${l.per ? ` for each ${l.per}` : ""}` });
@@ -1907,7 +1946,7 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
 /** The gate words tafs cloud adds to a rules notice, in the owner's language (words/*.ts `gate_*`, `window_words`). */
 export interface GateWords {
   gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string; gate_goes_ahead: string;
-  gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_each: string;
+  gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_delivers_to: (address: string) => string; gate_each: string;
   window_words: Record<string, { each: string }>;
 }
 
@@ -1979,7 +2018,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress, rowsFor?: ReadonlySet<string>): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const givenText = notice.text;
@@ -1990,7 +2029,17 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   // Each rule's gate words, grouped by the line they follow (the rule's line in the text, else none: its own line at the end).
   const byLine = new Map<string, string[]>();
   const alone: string[] = [];
+  // Gate sentences to take out, each exactly as tafs cloud words it (Coach's text may hold it already, as its skill writes it).
+  const unsay: string[] = [];
   for (const r of rules) {
+    // A rule KIFF's served rows state, agreed over those rows (TAFS_NOTICE_ROWS, rows_digest matched at the Agree): the person
+    // reads one wording, KIFF's, the one signed, never tafs cloud's sentence beside it (2.7, one wording source). Its sentence
+    // is neither added nor kept, by exact text under any name the tool goes by.
+    if (rowsFor?.has(fold(r.tool))) {
+      const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
+      unsay.push(...toolNames(r.tool, titles).map((n) => `${n}: ${said}`));
+      continue;
+    }
     // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
     // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
     if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
@@ -2012,6 +2061,28 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
     else alone.push(anchor ? `${anchor} ${own}` : own);
   }
+  // The address a checkout pay delivers to, where the rule names none: the person's one saved address (deliverTo, the one the
+  // built set fills, approval.ts savedAddress), written by tafs cloud on the pay's line, after its gate, so the person agrees
+  // to where purchases go by the notice and Coach never words it (bench 16, 21 Dec). An address the rule names is the
+  // person's own words, which the notice writes itself (payLineOffOf).
+  // An address the rule names (the person's typed words) is written the same way, unless Coach's own pay line already says
+  // it, by the very rule the pay line's check reads (addressLineOf over the pay's lines, payLineOffOf): the person agrees to
+  // where purchases go, Coach never has to word it, and the two never disagree on whether it's said.
+  const payLines = lines.filter((l) => { const tools = Array.isArray(l.tools) ? l.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "") : []; return !tools.length || tools.some((t) => isCheckoutPay({ tool: t })); })
+    .map((l) => (typeof l.text === "string" ? l.text : ""));
+  // No lines of its own: the text is its one line, as the check reads it.
+  if (!lines.length) payLines.push(givenText);
+  for (const r of rules) {
+    if (!isCheckoutPay({ tool: r.tool })) continue;
+    const to = r.deliver_to ?? deliverTo;
+    if (!to) continue;
+    if (r.deliver_to && !("missing" in addressLineOf(r.deliver_to, payLines))) continue;
+    const line = lines.find((l) => typeof l.text === "string" && l.text.trim() && Array.isArray(l.tools) && l.tools.some((t) => fold(t) === fold(r.tool)));
+    const anchor = line ? (line.text as string).trim() : "";
+    const own = `${named(r.tool)}: ${words.gate_delivers_to(addressWords(to))}`;
+    if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
+    else alone.push(anchor ? `${anchor} ${own}` : own);
+  }
   let text = notice.text;
   for (const [anchor, owns] of byLine) {
     const end = text.indexOf(anchor) + anchor.length;
@@ -2021,6 +2092,11 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
   }
   for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
+  for (const own of unsay) {
+    if (text.includes(`\n${own}`)) text = text.replace(`\n${own}`, "");
+    else if (text.includes(` ${own}`)) text = text.replace(` ${own}`, "");
+    else if (text.startsWith(own)) text = text.slice(own.length).replace(/^\n/, "");
+  }
   return text === notice.text ? notice : { ...notice, text };
 }
 

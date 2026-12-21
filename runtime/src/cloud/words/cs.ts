@@ -123,6 +123,7 @@ export const cs: Words = {
   gate_goes_ahead: "Pokračuje, aniž by se vás ptal.",
   gate_waits_past_figure: (figure: string) => `Nad ${figure} čeká na vás.`,
   gate_refused_past_figure: (figure: string) => `Nad ${figure} je zamítnuto.`,
+  gate_delivers_to: (address: string) => `Doručení na adresu: ${address}.`,
   gate_each: "za použití",
   signin_no: "Teď ne",
   approval_out_of_date: "To, co máte schválit, se od zobrazení změnilo. Přečtěte si to znovu a pak schvalte.",

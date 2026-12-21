@@ -1389,7 +1389,7 @@
     <string name="door_add_intro">Beri %1$s sebuah alamat yang dapat ditulisi orang. Belum punya alamat sampai Anda mengaktifkannya, dan Card-nya tetap yang menentukan apa yang dilakukannya.</string>
     <string name="door_add_short">Tambah</string>
     <string name="door_anyone_else_today">%1$s dari %2$s dari orang lain hari ini.</string>
-    <string name="door_api_boundary">Kunci sebuah pintu hanya dapat menyerahkan pekerjaan kepada %1$s. Ia tidak pernah dapat membayar atau membeli.</string>
+    <string name="door_api_boundary">Kunci sebuah pintu hanya dapat menyerahkan pekerjaan kepada %1$s. Apa yang boleh dilakukan %1$s tetap menjadi urusan Card-nya.</string>
     <string name="door_api_copied">Tersalin. Tidak akan ditampilkan lagi.</string>
     <string name="door_api_copy_key">Salin kunci</string>
     <string name="door_api_draft_back">Mengembalikan salah satu dari: %1$s, dan berapa banyak panggilan yang dilakukan.</string>

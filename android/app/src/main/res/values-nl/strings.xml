@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Geef %1$s een adres waar mensen naar kunnen schrijven. Het heeft er geen tot je er een aanzet, en zijn Card bepaalt nog steeds wat het doet.</string>
     <string name="door_add_short">Toevoegen</string>
     <string name="door_anyone_else_today">%1$s van %2$s van anderen vandaag.</string>
-    <string name="door_api_boundary">De sleutel van een deur kan %1$s alleen werk geven. Hij kan nooit betalen of kopen.</string>
+    <string name="door_api_boundary">De sleutel van een deur kan %1$s alleen werk geven. Wat %1$s mag, bepaalt nog altijd zijn Card.</string>
     <string name="door_api_copied">Gekopieerd. Hij wordt niet nog eens getoond.</string>
     <string name="door_api_copy_key">Sleutel kopiëren</string>
     <string name="door_api_draft_back">Ze krijgt een van deze terug: %1$s, en hoeveel aanroepen er zijn gedaan.</string>

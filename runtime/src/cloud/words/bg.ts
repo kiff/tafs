@@ -123,6 +123,7 @@ export const bg: Words = {
   gate_goes_ahead: "Продължава, без да ви пита.",
   gate_waits_past_figure: (figure: string) => `Над ${figure} чака вас.`,
   gate_refused_past_figure: (figure: string) => `Над ${figure} се отказва.`,
+  gate_delivers_to: (address: string) => `Доставка до ${address}.`,
   gate_each: "на използване",
   signin_no: "Не сега",
   approval_out_of_date: "Това, което се иска да одобрите, се е променило от показването му. Прочетете го отново и след това одобрете.",

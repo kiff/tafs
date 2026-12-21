@@ -127,6 +127,7 @@ export const ko: Words = {
   gate_goes_ahead: "묻지 않고 진행합니다.",
   gate_waits_past_figure: (figure: string) => `${figure}을(를) 넘으면 답변을 기다립니다.`,
   gate_refused_past_figure: (figure: string) => `${figure}을(를) 넘으면 거부됩니다.`,
+  gate_delivers_to: (address: string) => `배송지: ${address}.`,
   gate_each: "회당",
   signin_no: "지금은 안 함",
   approval_out_of_date: "승인 요청 내용이 표시된 뒤 바뀌었습니다. 다시 읽은 뒤 승인하세요.",

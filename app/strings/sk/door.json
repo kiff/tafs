@@ -3,7 +3,7 @@
   "door.add_intro": "Dajte {taf} adresu, na ktorú mu ľudia môžu písať. Žiadnu nemá, kým ju nezapnete, a čo robí, ďalej rozhoduje jeho Card.",
   "door.add_short": "Pridať",
   "door.anyone_else_today": "Od kohokoľvek iného dnes {others} z {cap}.",
-  "door.api.boundary": "Kľúč od dverí môže {taf} len odovzdávať prácu. Nikdy nemôže platiť ani nakupovať.",
+  "door.api.boundary": "Kľúč od dverí môže {taf} len odovzdávať prácu. Čo {taf} smie robiť, určuje ďalej jeho Card.",
   "door.api.copied": "Skopírované. Znova sa nezobrazí.",
   "door.api.copy_key": "Kopírovať kľúč",
   "door.api.draft_back": "Dostane späť jedno z: {outcomes}, a koľko volaní prebehlo.",

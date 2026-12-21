@@ -70,9 +70,9 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
   // The pay Card: built from the agreed rule (its fields) and the owner's answers, held to what payRulesOff and payShapeOff
   // prescribe. The grant id's suffix is how a rule for browse_pay names browse_pay_k3.
   const PAY_GRANTS = [{ id: "grt_k3zz", status: "connected", digest: "d", request: { tools: [{ tool: "browse_pay", name: "browse_pay_k3zz", title: "Pay a checkout" }] } }] as unknown as ApprovalGrant[];
-  const payBrief = (rules: AgreedRule[], ticked = ["card_on_page", "shop_system"] as const): Brief => ({ agent: "shop-x", suffix: grantSuffix("grt_k3zz"),
+  const payBrief = (rules: AgreedRule[]): Brief => ({ agent: "shop-x", suffix: grantSuffix("grt_k3zz"),
     tools: [{ name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" }], rules,
-    pay: { ticked: [...ticked], currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] } });
+    pay: { currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] } });
   const within: AgreedRule = { tool: "browse_pay", over: "refuse", ways: ["card_on_page", "shop_system"], limits: [
     { quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000 }, { quantity: "count", window: "calendar_day", limit: 3 }] };
 
@@ -92,11 +92,12 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     expect(payRulesOff(PAY_GRANTS, asks, [{ ...within, over: "ask", limits: [] }], ["card_on_page", "shop_system"])).toBeUndefined();
   });
 
-  it("builds no pay Card the person hasn't answered: no rule, no ways, ways they didn't tick, or a figure a purchase can't hold", () => {
+  it("builds no pay Card without a rule, without ways, or with a figure a purchase can't hold; the rule's ways are Coach's pick", () => {
     const tool = { name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" };
     expect(payCard(payBrief([]), tool)).toMatchObject({ kind: "missing" });
     expect(payCard(payBrief([{ ...within, ways: [] }]), tool)).toMatchObject({ kind: "ways" });
-    expect(payCard(payBrief([within], ["shop_system", "card_on_page"]), tool)).toMatchObject({ kind: "ways_unasked" });
+    // The ways on the rule are Coach's pick for the job, signed on the Card, with no question asked.
+    expect(payCard(payBrief([within]), tool)).toMatchObject({ card: expect.anything() });
     expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "calendar_week", limit: 1 }] }]), tool)).toMatchObject({ kind: "unheld" });
     // A figure for each item is no purchase rule's: never read as a purchase's or a day's figure.
     expect(payCard(payBrief([{ ...within, limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, per: "item" }] }]), tool)).toMatchObject({ kind: "unheld" });
@@ -150,6 +151,20 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
       if ("cards" in want) expect(moneyCardsOff([STRIPE], [readsCard, ...cardsFor(refundsBrief(rules))], rules, AGENT)).toBeUndefined();
     });
   }
+
+  // KIFF fills one refund per charge from the tool's data, marked its own (kiff/cloud draftOnePerObject, origin "data"): the
+  // Cards it serves still are the ones the rules give. The same count unmarked is a figure, and the mark on another shape
+  // is no fill of KIFF's.
+  it("reads KIFF's one-per-object count, in KIFF's shape and mark, as KIFF's: never a figure the Cards must match", () => {
+    const rules = NOTICES["€50 each and €200 a day refused"]!;
+    const built = cardsFor(refundsBrief(rules));
+    const withKIFFs = (total: Record<string, unknown>) => built.map((c) => (c as { on_exceed?: string }).on_exceed === "refuse"
+      ? { ...(c as object), aggregates: [...((c as { aggregates: unknown[] }).aggregates), total] } : c);
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    expect(moneyCardsOff([STRIPE], [readsCard, ...withKIFFs(once)], rules, AGENT)).toBeUndefined();
+    expect(moneyCardsOff([STRIPE], [readsCard, ...withKIFFs({ ...once, origin: undefined })], rules, AGENT)).toBeDefined();
+    expect(moneyCardsOff([STRIPE], [readsCard, ...withKIFFs({ ...once, limit: 2 })], rules, AGENT)).toBeDefined();
+  });
 
   it("reads each tool's rule by its own grant's suffix: a taf on two apps builds both apps' Cards", () => {
     // Two grants, each its own suffix: each refund tool's name ends in its grant's, and the rules name them before it.

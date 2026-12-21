@@ -6,6 +6,7 @@ import type { CardInForce, CardListed } from "./kiff.js";
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
 import listedFile from "./coach-listed.json" with { type: "json" };
 import { phoneLinesOn } from "./doors/phone-connect.js";
+import { HOLD_EXPIRY_DEFAULT } from "./card-grammar.js";
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -579,7 +580,7 @@ export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>, off
     // Only the Cards Coach doesn't hold in force yet, when given: one added later (taf_results) is
     // drafted alone, so the draft never names a Card KIFF holds otherwise.
     cards: coachCardsOffered(offered).filter((c) => !only || only.has(c.id)).map((c) => ({
-      id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
+      id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: HOLD_EXPIRY_DEFAULT } : {}),
       grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
     })),
   };

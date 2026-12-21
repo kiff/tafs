@@ -299,16 +299,15 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
   });
 
   // B14. A pay's ways are the owner's ticks, in their order (the desk account's replay, 15 Dec: ways never asked).
-  it("B14: a pay's Card carries the ways the owner ticked, in their order, or none is built", () => {
+  // The ways are Coach's pick on the rule the person agreed (pay ways are packing, never a question).
+  it("B14: a pay's Card carries its rule's ways, in their order; with no currency, none is built", () => {
     const rule: AgreedRule = { tool: "browse_pay", over: "refuse", ways: ["shop_system", "card_on_page"], limits: [sum("call", 5000), sum("calendar_day", 20000)] };
-    const pay = (ticked: string[], currency = "EUR"): Brief => ({ agent: "shop-x", suffix: grantSuffix("grt_k3zz"), rules: [rule],
-      tools: [{ name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" }], pay: { ticked: ticked as never, currency, categories: ["stationery_stores_office_and_school_supply_stores"] } });
-    const built = cardsFor(pay(["shop_system", "card_on_page"]));
+    const pay = (currency = "EUR"): Brief => ({ agent: "shop-x", suffix: grantSuffix("grt_k3zz"), rules: [rule],
+      tools: [{ name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" }], pay: { currency, categories: ["stationery_stores_office_and_school_supply_stores"] } });
+    const built = cardsFor(pay());
     expect(built.map((c) => c.id)).toEqual([payCardID("shop-x", "browse_pay_k3zz")]);
     expect((built[0]!.grants[0]!.purchase as { ways: string[] }).ways).toEqual(["shop_system", "card_on_page"]);
-    expect(cardsFor(pay(["card_on_page", "shop_system"]))).toEqual([]);
-    expect(cardsFor(pay(["shop_system"]))).toEqual([]);
-    expect(cardsFor(pay(["shop_system", "card_on_page"], ""))).toEqual([]);
+    expect(cardsFor(pay(""))).toEqual([]);
   });
 
   // B15. The browser's fill and click: KIFF classes it irreversible until reviewed, so every call asks.
