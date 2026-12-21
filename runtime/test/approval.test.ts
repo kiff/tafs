@@ -1014,13 +1014,33 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.onPreview = undefined;
     expect(await approve("v4")).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
     expect(named()).toEqual({ draft: "drf_1", version: "v4" });
-    // Moving again at every preview: one more read only, then read again as before.
+    // Moving again at every preview: one more read only, then read again as before. The mover stops after five, so a
+    // retry with no bound ends here too, with more previews than two.
     s.drafts.drf_1!.version = "v3";
     let n = 3;
-    s.onPreview = () => { s.drafts.drf_1!.version = `v${++n}`; };
-    const at = s.previews?.length ?? 0;
+    s.onPreview = () => { if (n < 8) s.drafts.drf_1!.version = `v${++n}`; };
+    let at = s.previews?.length ?? 0;
     expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
     expect((s.previews?.length ?? 0) - at).toBe(2);
+    // A 409 that isn't a move (another agent holds a Card id): read again, with no second preview.
+    s.drafts.drf_1!.version = "v3";
+    s.onPreview = undefined;
+    s.previewReplaces = false;
+    s.previewDown = 409;
+    at = s.previews?.length ?? 0;
+    expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    expect((s.previews?.length ?? 0) - at).toBe(1);
+    s.previewDown = undefined;
+    s.previewReplaces = true;
+    // A draft that moved and was then issued or dropped is never built over: read again, after the one read.
+    for (const status of ["confirmed", "discarded"]) {
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+      let once = 1;
+      s.onPreview = () => { if (once-- > 0) Object.assign(s.drafts.drf_1!, { version: "v4", status }); };
+      at = s.previews?.length ?? 0;
+      expect(await approve("v3")).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+      expect((s.previews?.length ?? 0) - at).toBe(1);
+    }
   });
 
   it("built_cards: the phone signs tafs cloud's built set as one request, and its report is approved only on KIFF's issued draft", async () => {
@@ -1321,6 +1341,25 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const apps = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     expect(apps).toMatchObject({ outcome: "sign" });
     expect((await w.call("POST", `/v1/test/approval/${(apps.ask as { id: string }).id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
+  });
+
+  // KIFF appends one refund per charge, from the tool's data and marked its own, to a refund Card with none (kiff/cloud
+  // draftOnePerObject): its digest lines it after every opening, as Go writes the aggregate, so it's read past only so.
+  it("built_cards: KIFF's one-per-object count is held only after the signed totals, in its shape, through the digest", () => {
+    const day = { quantity: "sum(amount)", limit: 20_000, window: "calendar_day" };
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    const refused = { id: "refunds-x-refund-refused", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "refund_k3", opens: [] }], aggregates: [day] };
+    // As KIFF's view serves it, with a field of its own beside the one it appended ("measure"), never in its digest line.
+    const asKIFF = [{ ...refused, lines: ["KIFF's line"], aggregates: [day, { ...once, measure: "calls" }], grants: [{ action: "refund_k3", opens: [{ class: "irreversible" }] }] }];
+    const lines = ['["opening","refunds-x-refund-refused","refund_k3","irreversible","",""]',
+      String.raw`["total","refunds-x-refund-refused","{\"quantity\":\"count\",\"limit\":1,\"window\":\"lifetime\",\"per\":\"charge\",\"origin\":\"data\"}"]`];
+    const digestOf = (l: string[]) => `sha256:${createHash("sha256").update(l.map((x) => `${x}\n`).join("")).digest("hex")}`;
+    expect(heldWhy(asKIFF, [refused], digestOf(lines))).toBeUndefined();
+    // Not in the digest the phone signed: never read past.
+    expect(heldWhy(asKIFF, [refused], digestOf(lines.slice(0, 1)))).toMatchObject({ path: "openings_digest" });
+    // Another shape, or before a signed total, is never KIFF's fill.
+    expect(holdsSigned([{ ...asKIFF[0]!, aggregates: [day, { ...once, limit: 2 }] }], [refused], digestOf(lines))).toBe(false);
+    expect(holdsSigned([{ ...asKIFF[0]!, aggregates: [once, day] }], [refused], digestOf(lines))).toBe(false);
   });
 
   // Bench 06, 20 Dec: KIFF confirmed the built set and tafs cloud read it as not issued. KIFF adds two things at create, in

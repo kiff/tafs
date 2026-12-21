@@ -1,0 +1,1 @@
+- **Coach:** A refund job's Card can now carry the one-refund-per-charge limit that KIFF adds from the payment tool's own data, and it's approved as KIFF's protection, never as a limit you set.

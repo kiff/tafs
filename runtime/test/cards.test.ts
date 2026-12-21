@@ -152,6 +152,20 @@ describe("the one Card builder: the money lookups' Card (cards.ts)", () => {
     });
   }
 
+  // KIFF fills one refund per charge from the tool's data, marked its own (kiff/cloud draftOnePerObject, origin "data"): the
+  // Cards it serves still are the ones the rules give. The same count unmarked is a figure, and the mark on another shape
+  // is no fill of KIFF's.
+  it("reads KIFF's one-per-object count, in KIFF's shape and mark, as KIFF's: never a figure the Cards must match", () => {
+    const rules = NOTICES["€50 each and €200 a day refused"]!;
+    const built = cardsFor(refundsBrief(rules));
+    const withKIFFs = (total: Record<string, unknown>) => built.map((c) => (c as { on_exceed?: string }).on_exceed === "refuse"
+      ? { ...(c as object), aggregates: [...((c as { aggregates: unknown[] }).aggregates), total] } : c);
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    expect(moneyCardsOff([STRIPE], [readsCard, ...withKIFFs(once)], rules, AGENT)).toBeUndefined();
+    expect(moneyCardsOff([STRIPE], [readsCard, ...withKIFFs({ ...once, origin: undefined })], rules, AGENT)).toBeDefined();
+    expect(moneyCardsOff([STRIPE], [readsCard, ...withKIFFs({ ...once, limit: 2 })], rules, AGENT)).toBeDefined();
+  });
+
   it("reads each tool's rule by its own grant's suffix: a taf on two apps builds both apps' Cards", () => {
     // Two grants, each its own suffix: each refund tool's name ends in its grant's, and the rules name them before it.
     const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, DAY] }, { tool: "refund_payment", over: "refuse", limits: [EACH, DAY] }];
