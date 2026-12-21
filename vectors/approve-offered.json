@@ -173,7 +173,7 @@
         "version": "v8",
         "cards": []
       },
-      "no_app_approve": false
+      "no_app_approve": true
     },
     {
       "name": "N8 KIFF's draft already confirmed",
