@@ -28,6 +28,11 @@ export interface AccountConnection {
   /** The taf's name its request gave, as the connection server says it. */
   agent_name?: string;
   /**
+   * The account the sign-in is to, as planque names it to the person (its title, "Gmail · Demo Shop", less the app's name):
+   * two sign-ins to one app read apart by it, so the person picks which one a taf uses (the owner's rule, 21 Dec).
+   */
+  account?: string;
+  /**
    * A browser connection's signed sites, as planque lists them (lower case, at most MAX_SITES), or `any_site` for one
    * signed for any public site. A taf gets the page the person sends with a message only from one of its `sites`
    * (tafPageSites); neither, or `any_site`, is no page.
@@ -213,6 +218,14 @@ export async function accountConnectionsAndChromes(fetchFn: Fetch, base: string,
   return { connections: parseConnections(got.connections, withGrant), ...(chromes ? { chromes } : {}), ...(browser ? { browser } : {}) };
 }
 
+/** The account in planque's title for a connection ("Gmail · Demo Shop"), read only after its own app's name, or none. */
+function accountOf(title: unknown, vendor: unknown): { account?: string } {
+  if (typeof title !== "string" || typeof vendor !== "string" || !vendor) return {};
+  const lead = `${vendor} · `;
+  const account = title.startsWith(lead) ? line(title.slice(lead.length), 100) : "";
+  return account ? { account } : {};
+}
+
 function parseConnections(list: unknown, withGrant = false): SignInConnection[] {
   if (!Array.isArray(list)) return [];
   const out: SignInConnection[] = [];
@@ -228,6 +241,7 @@ function parseConnections(list: unknown, withGrant = false): SignInConnection[] 
       ...(typeof c.mode_words === "string" && c.mode_words ? { mode_words: line(c.mode_words, 120) } : {}),
       ...(typeof c.since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.since) ? { since: c.since } : {}),
       ...(typeof c.agent_name === "string" && line(c.agent_name, 100) ? { agent_name: line(c.agent_name, 100) } : {}),
+      ...accountOf(c.title, c.vendor),
       ...(c.kind === "browser" ? browserSites(c) : {}),
       ...(c.kind === "browser" && c.driver === "extension" ? { driver: "extension" as const } : {}),
       ...(c.on_demand === true ? { on_demand: true as const } : {}),
@@ -307,7 +321,9 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     // Every write of such an app asks the owner: a new taf reusing it is drafted that way from its first question.
     const held = c.on_demand ? "; on_demand" : "";
     const holds = holdsWords(c, w);
-    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
+    // The account it's signed in to, as planque names it (data): two sign-ins to one app read apart by it.
+    const account = c.account ? `; account: ${c.account}` : "";
+    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${account}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
     if (out.length === MAX_CONNECTIONS) break;
   }
   return out;

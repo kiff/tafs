@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Give %1$s an address people can write to. It has none until you turn one on, and its Card still decides what it does.</string>
     <string name="door_add_short">Add</string>
     <string name="door_anyone_else_today">%1$s of %2$s from anyone else today.</string>
-    <string name="door_api_boundary">A door\'s key can only hand %1$s work. What %1$s may do stays its Card\'s.</string>
+    <string name="door_api_boundary">A door\'s key can only hand %1$s work. What %1$s may do is still up to its Card.</string>
     <string name="door_api_copied">Copied. It won\'t be shown again.</string>
     <string name="door_api_copy_key">Copy key</string>
     <string name="door_api_draft_back">It gets back one of: %1$s, and how many calls were made.</string>

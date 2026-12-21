@@ -2,6 +2,7 @@ import type { CoachStore } from "../coach.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "../permit.js";
 import type { EmailProvider } from "./email.js";
 import { en, type Words } from "../words/en.js";
+import { HOLD_EXPIRY_DEFAULT } from "../card-grammar.js";
 
 /**
  * A door's own send (docs/doors.md, "The door's own send"): mail from a taf's email door to someone who didn't write to
@@ -332,7 +333,7 @@ export function doorCardsDraft(taf: { id: string; name: string; kiffAgent: strin
     agent_id: taf.kiffAgent,
     label: taf.name,
     cards: tools.map((t) => ({
-      id: doorCardID(t, taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+      id: doorCardID(t, taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: HOLD_EXPIRY_DEFAULT,
       grants: [{ action: doorToolName(t, taf.id), opens: [{ class: "irreversible" }],
         ...(t === "door_answer" ? { resources: { parameter: "to", values: [...paired] } } : {}) }],
       aggregates: [{ quantity: "count", limit: t === "door_answer" ? DOOR_ANSWER_PER_DAY : 0, window: "calendar_day" }],

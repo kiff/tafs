@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">%1$s üçün insanların yaza biləcəyi ünvan verin. Siz birini aktiv edənə qədər onun heç biri yoxdur və nə etdiyini yenə də Card-ı müəyyən edir.</string>
     <string name="door_add_short">Əlavə edin</string>
     <string name="door_anyone_else_today">Bu gün başqalarından %2$s içindən %1$s.</string>
-    <string name="door_api_boundary">Qapının açarı %1$s taf-ına yalnız iş verə bilər. %1$s taf-ının nə edə biləcəyi onun Card-ında qalır.</string>
+    <string name="door_api_boundary">Qapının açarı %1$s taf-ına yalnız iş verə bilər. %1$s taf-ının nə edə biləcəyini hələ də onun Card-ı müəyyən edir.</string>
     <string name="door_api_copied">Kopyalandı. Bir daha göstərilməyəcək.</string>
     <string name="door_api_copy_key">Açarı kopyalayın</string>
     <string name="door_api_draft_back">O, bunlardan birini geri alır: %1$s və neçə çağırış edildiyini.</string>

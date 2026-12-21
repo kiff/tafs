@@ -2780,7 +2780,7 @@ enum Words {
         /// {others} of {cap} from anyone else today.
         static func anyoneElseToday(others: String, cap: String) -> String { Words.line("door.anyone_else_today", others, cap) }
         enum Api {
-            /// A door's key can only hand {taf} work. What {taf} may do stays its Card's.
+            /// A door's key can only hand {taf} work. What {taf} may do is still up to its Card.
             static func boundary(taf: String) -> String { Words.line("door.api.boundary", taf) }
             /// Copied. It won't be shown again.
             static var copied: String { Words.line("door.api.copied") }

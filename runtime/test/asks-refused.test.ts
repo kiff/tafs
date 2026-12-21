@@ -10,6 +10,16 @@ const card = (on_exceed: string, grants: unknown[]) => ({ id: "c", subject: "agt
 const boards = { action: "trello_list_boards", tool_class: "irreversible", gate: "asks" };
 
 describe("a Card that would refuse KIFF's ask", () => {
+  // The owner's (d), 21 Dec (kiff/cloud#879): a refund capped per call and counted once per charge, for ever, is bounded, so
+  // KIFF serves its gate "limits" on such a refusing Card, on the accounts it names. tafs cloud reads KIFF's served gate alone:
+  // that Card is signed with no ask_refused, and where KIFF still serves "asks" (another account) it is refused as before.
+  it("follows KIFF's served gate for a refund capped per call and counted once per charge", () => {
+    const onceACharge = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    const refunds = (gate: string) => ({ ...card("refuse", [{ action: "create_refund_k3", tool_class: "money", gate, per_action_max: [{ quantity: "sum(amount)", max: 500 }] }]), aggregates: [guard, onceACharge] });
+    expect(askRefusedOff([refunds("limits")])).toBeUndefined();
+    expect(askRefusedOff([refunds("asks")])).toEqual({ tool: "create_refund_k3" });
+  });
+
   it("refuses a call KIFF asks the owner for, on a Card set to refuse", () => {
     expect(askRefusedOff([card("refuse", [boards, { action: "trello_get_card", tool_class: "read" }])])).toEqual({ tool: "trello_list_boards" });
   });

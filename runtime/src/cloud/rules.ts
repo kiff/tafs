@@ -1838,8 +1838,15 @@ export interface UnspokenFigure { tool: string; figure: string }
  * every call; and a count that only refuses, beside a figure of the person's own on the same rule, so never the only bound
  * on money (the purchase skill's "one refund per payment", which the notice states and the person agrees). Numbers are
  * read as rulesUnsaid reads them, in each of the owner's messages, an amount in cents as its major units too.
+ *
+ * One figure of Coach's is never refused: a money day total it proposes where nothing else bounds the tool's volume, which
+ * the person reads on the notice (rulesUnsaid), agrees and signs, so it is theirs. Only a sum of the tool's own amount, as
+ * KIFF names its argument (`amounts`, moneyAmountsOf, which leaves out a tool acting on one item of its own), over the
+ * calendar day, held for the person past it, on a rule with no limit for each item: one refund per payment already bounds
+ * the volume, so nothing is proposed beside it. A sum of another field bounds that field, never the money.
+ * Never in place of the person's own: any figure they wrote that isn't one of the rule's limits refuses it.
  */
-export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[]): UnspokenFigure[] {
+export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[], amounts: ReadonlyMap<string, string> = new Map()): UnspokenFigure[] {
   const said = new Set<number>();
   // A count is said only by a number its words don't write as money: "€5 a refund" never says "5 refunds a day" (bench 06).
   const counted = new Set<number>();
@@ -1851,11 +1858,25 @@ export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly st
   // Only an amount is read in cents as its major units too: a count of 200 is never the "2" of "2 orders a day" (bench 16).
   const spoken = (l: AgreedLimit) => (l.quantity.trim().toLowerCase().startsWith("sum(") ? said.has(l.limit) || said.has(l.limit / 100) : counted.has(l.limit));
   const kiffs = (l: AgreedLimit) => l.quantity === "count" && l.window === "calendar_day" && !l.per && l.limit === KIFF_COUNT_A_DAY;
+  // Each figure the person wrote, money or not ("at most 100 a day" names no currency): a proposal never stands in place
+  // of one. A clock time is no figure (numbersWritten blanks it).
+  const moneyWritten = wrote.flatMap((w) => numbersWritten(w).map((f) => f.values));
+  const proposed = (r: AgreedRule, l: AgreedLimit) => {
+    // Only where every figure the person wrote is one of the rule's own limits (a sum in minor or major units, a count as
+    // written): "at most €100 a day" or "at most 100 a day" with a drafted €500 is refused, never read as a proposal. A
+    // figure written for anything else refuses it too, and Coach asks.
+    const carried = (v: number) => (r.limits ?? []).some((o) => o.limit === v || (o.quantity.trim().toLowerCase().startsWith("sum(") && o.limit / 100 === v));
+    if (!moneyWritten.every((values) => values.some(carried))) return false;
+    const amount = amounts.get(r.tool.trim().toLowerCase());
+    // No limit of the rule is for each item, this one included: a sum per item is never the person's whole-day bound.
+    return !!amount && l.quantity.replace(/\s+/g, "").toLowerCase() === `sum(${amount})` && l.window === "calendar_day"
+      && (l.over ?? r.over) === "ask" && !(r.limits ?? []).some((o) => !!o.per);
+  };
   const out: UnspokenFigure[] = [];
   for (const r of rules) {
     const limits = r.limits ?? [];
     for (const l of limits) {
-      if (kiffs(l) || spoken(l) || (l.quantity === "count" && l.limit === 0)) continue;
+      if (kiffs(l) || spoken(l) || (l.quantity === "count" && l.limit === 0) || proposed(r, l)) continue;
       // Only a count for each item (one refund per payment) restricts beside the person's figure: a count a day is a
       // total of its own, the person's to give (bench 06).
       const restricts = l.quantity === "count" && !!l.per && (l.over ?? r.over) === "refuse"
@@ -1997,7 +2018,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress, rowsFor?: ReadonlySet<string>): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const givenText = notice.text;
@@ -2008,7 +2029,17 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   // Each rule's gate words, grouped by the line they follow (the rule's line in the text, else none: its own line at the end).
   const byLine = new Map<string, string[]>();
   const alone: string[] = [];
+  // Gate sentences to take out, each exactly as tafs cloud words it (Coach's text may hold it already, as its skill writes it).
+  const unsay: string[] = [];
   for (const r of rules) {
+    // A rule KIFF's served rows state, agreed over those rows (TAFS_NOTICE_ROWS, rows_digest matched at the Agree): the person
+    // reads one wording, KIFF's, the one signed, never tafs cloud's sentence beside it (2.7, one wording source). Its sentence
+    // is neither added nor kept, by exact text under any name the tool goes by.
+    if (rowsFor?.has(fold(r.tool))) {
+      const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
+      unsay.push(...toolNames(r.tool, titles).map((n) => `${n}: ${said}`));
+      continue;
+    }
     // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
     // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
     if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
@@ -2061,6 +2092,11 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
   }
   for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
+  for (const own of unsay) {
+    if (text.includes(`\n${own}`)) text = text.replace(`\n${own}`, "");
+    else if (text.includes(` ${own}`)) text = text.replace(` ${own}`, "");
+    else if (text.startsWith(own)) text = text.slice(own.length).replace(/^\n/, "");
+  }
   return text === notice.text ? notice : { ...notice, text };
 }
 
