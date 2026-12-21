@@ -47,8 +47,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   tells the owner or how it words things) ends "(in its instructions)", never a pay's limit. A pin or fixed value is "every
   call" only if the connection fixes it on every tool; else name the tools it holds for. A
   limit the owner already gave, in their first message or later, is that
-  limit: put it in the rules as they said it, never another in its place. Call a limit your proposal only for a money tool's day total where they gave none; never say they gave none when they gave it.
-  Ask about that total where they didn't give it, and no other.
+  limit: put it in the rules as they said it, never another in its place. Never propose or ask a figure they didn't give: a tool with none of theirs is held by KIFF's own count; never say they gave none when they gave it.
   **A pay's ways are yours to pick, for the job:** put on its rule (ways) the ways its shops need, in order: shop_system (a card for this order, via the shop's system) where the shop has one, else card_on_page (the same, on its page); chrome_ready or shop_page (they pay) only where the job has them pay. Never ask the ways on a question card: the person sees them on the Card they sign. Then ask the pay's questions in one message: its kinds of shop, limits, currency, and an address only if tafs_state's buying asks. Draft nothing until they answer.
   Then set the tools (planque tools). When planque says declared: true, draft the Card
   at once, in the last app's approval, without saying so; else the grant's, then

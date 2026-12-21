@@ -88,7 +88,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are sixteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@37", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@56", "did-this-happen@1", "draft-the-card@131", "drive-the-app@3", "halting@3", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@31", "the-dial@16", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@37", "ask-a-taf@6", "cards-and-holds@4", "connect-an-app@56", "did-this-happen@1", "draft-the-card@132", "drive-the-app@3", "halting@3", "improve-a-taf@14", "looks-ahead@1", "pick-a-domain@1", "set-up-a-taf@31", "the-dial@16", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -381,12 +381,14 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("A mode pinned on the calls is what the calls do. It holds the mode the owner agreed, whatever the Cards say: never tell them a mode isn't set, or that a rule doesn't hold it, while their calls are pinned to it.");
   });
 
-  it("calls a limit its proposal only where the owner gave none, never saying they gave none when they did", () => {
+  it("proposes and asks no figure the owner didn't give, never saying they gave none when they did", () => {
     // Setup Eval run 14: the owner gave two limits, and Coach said "The limits are my proposal, since you gave none".
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("put it in the rules as they said it, never another in its place. Call a limit your proposal only for a money tool's day total where they gave none; never say they gave none when they gave it.");
-    // Bench 11 and 19 (20 Dec): "my proposal" on counts no one gave. Only money's day total, which KIFF needs, is Coach's to propose.
-    expect(body).toContain("Ask about that total where they didn't give it, and no other.");
+    expect(body).toContain("put it in the rules as they said it, never another in its place. Never propose or ask a figure they didn't give: a tool with none of theirs is held by KIFF's own count; never say they gave none when they gave it.");
+    // Bench 06 (21 Dec): Coach asked a day total the brief never gave, and a card's answer isn't the person's words. No figure
+    // is Coach's to propose or ask: where they gave none, KIFF's own count holds the tool.
+    expect(body).not.toContain("Ask about that total where they didn't give it");
+    expect(body).not.toContain("Call a limit your proposal");
   });
 
   it("never puts a read on a Card with an amount total", () => {
@@ -705,7 +707,7 @@ describe("Coach's core", () => {
     expect(body).toContain("A tool of it that moves money is drafted from the figures the owner agrees, as on any app, never with a 0 a day they didn't agree: the Card is the rule.");
     expect(body).not.toContain("money still asks each call");
     expect(body).not.toContain("a money tool still names an amount limit");
-    expect(body).toContain("Ask about that total where they didn't give it, and no other.");
+    expect(body).toContain("Never propose or ask a figure they didn't give: a tool with none of theirs is held by KIFF's own count; never say they gave none when they gave it.");
     expect(body).not.toContain("Never ask how many a day for those writes");
   });
 
@@ -1824,7 +1826,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // pay's questions are asked names the ways.
   it("picks a pay's ways where it first asks the pay's limits", () => {
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    const firstAsk = card.indexOf("Ask about that total where they didn't give it");
+    const firstAsk = card.indexOf("Never propose or ask a figure they didn't give");
     expect(firstAsk).toBeGreaterThan(-1);
     // The one ways step follows the limits' ask (@94's place; @130: Coach's pick, never a question).
     expect(card.slice(firstAsk, firstAsk + 200)).toContain("**A pay's ways are yours to pick, for the job:**");
@@ -1895,17 +1897,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@131", "halting@3", "set-up-a-taf@31", "the-job@2", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@131", "improve-a-taf@14", "the-job@2"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@132", "halting@3", "set-up-a-taf@31", "the-job@2", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@132", "improve-a-taf@14", "the-job@2"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@131", "halting@3", "set-up-a-taf@31", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@131", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@132", "halting@3", "set-up-a-taf@31", "the-job@2", "the-tafs@6", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "connect-an-app@56", "draft-the-card@132", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@37", "cards-and-holds@4", "connect-an-app@56", "draft-the-card@131", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@37", "cards-and-holds@4", "connect-an-app@56", "draft-the-card@132", "halting@3", "improve-a-taf@14", "the-job@2", "the-tafs@6"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.

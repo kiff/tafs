@@ -31,7 +31,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, dropped, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError, previewDraft, signedDraft } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, LANGUAGES, wordsIn } from "./words/index.js";
 import { money } from "./allow.js";
@@ -556,6 +556,11 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   if (agreement.state !== "agreed") return undefined;
+  // Never prescribe Cards from a figure the owner never wrote (bench 09: the Cards ordered a day total Coach had put in the
+  // rules, and the rules check refused that figure in the same answer, so no redraft could pass). The rules are shown
+  // again first, without it (rulesChecked, rules_figure_unspoken); a taf improved in force keeps its setup's figures.
+  const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
+  if (!improving && figuresUnspoken(agreement.rules, agreement.ownerWrote ?? []).length > 0) return undefined;
   const off = moneyCardsOff([grant, ...others], draft.cards ?? [], agreement.rules, draft.agent);
   if (!off) return undefined;
   if ("unbuilt" in off) {
@@ -1876,6 +1881,19 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   if (pay) return payAnswer(pay, W);
   // KIFF's own count on a read tool is KIFF's, whatever over Coach gave it (readsCountDropped).
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);
+  // A figure that lets calls run unasked, or lets more through, is the owner's own number, in their own words: never one
+  // of Coach's, however its rules, Cards and notice agree (bench 16, 20 Dec: "200 a day" on the browser's reads). Answered
+  // first, before any check that compares the Cards with the rules (bench 09, 21 Dec: the Cards were told to carry the
+  // same figure this refuses, so no redraft could pass). A taf improved in force keeps its setup's figures.
+  const improvingFigures = ctx.improving ? await ctx.improving().catch(() => false) : false;
+  const unspoken = improvingFigures ? [] : figuresUnspoken(rules, agreement.ownerWrote ?? []);
+  if (unspoken.length > 0) {
+    console.log(`approval rules: figures the owner never wrote: ${unspoken.map((u) => `${u.tool} ${u.figure}`).join("; ")}`);
+    // The person reads the tool as the connection titles it, the rule's name where none does.
+    const named = (tool: string) => [grant, ...others].flatMap((g) => g.request.tools ?? [])
+      .find((t) => [t.tool, t.name].some((n) => typeof n === "string" && n.trim().toLowerCase() === tool.trim().toLowerCase()))?.title || tool;
+    return { outcome: "answered", answer: FIGURE_UNSPOKEN(unspoken), note: W.figureUnspoken(named(unspoken[0]!.tool)), code: "rules_figure_unspoken" };
+  }
   const off = rulesMismatch([grant, ...others], cards, rules);
   if (!off) {
     // At setup, each tool the draft covers is one the owner's own words need, and its rule's line quotes them: Coach
@@ -1913,17 +1931,6 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     if (unsaid.length > 0) {
       console.log(`approval rules: figures the notice's words don't say: ${unsaid.join("; ")}`);
       return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say every limit its rules give, so the owner never read them: ${unsaid.join("; ")}. Show the rules again as a new notice with its confirm, one line per limit with its figure in digits as the Card holds it ("up to 10 a day", "1 per order, ever", "€5 each"), in the owner's language; once they tap agree, draft again with the same Cards, changing nothing in the draft.`, note: W.rulesUnsaid, code: "rules_unsaid" };
-    }
-    // A figure that lets calls run unasked, or lets more through, is the owner's own number, in their own words: never one
-    // of Coach's, however its rules, Cards and notice agree (bench 16, 20 Dec: "200 a day" on the browser's reads). A taf
-    // improved in force keeps its setup's figures.
-    const unspoken = improving ? [] : figuresUnspoken(rules, agreement.ownerWrote ?? []);
-    if (unspoken.length > 0) {
-      console.log(`approval rules: figures the owner never wrote: ${unspoken.map((u) => `${u.tool} ${u.figure}`).join("; ")}`);
-      // The person reads the tool as the connection titles it, the rule's name where none does.
-      const named = (tool: string) => [grant, ...others].flatMap((g) => g.request.tools ?? [])
-        .find((t) => [t.tool, t.name].some((n) => typeof n === "string" && n.trim().toLowerCase() === tool.trim().toLowerCase()))?.title || tool;
-      return { outcome: "answered", answer: FIGURE_UNSPOKEN(unspoken), note: W.figureUnspoken(named(unspoken[0]!.tool)), code: "rules_figure_unspoken" };
     }
     // Each rule's gate, said in the agreed notice's own words exactly as tafs cloud words it from the rule's data and KIFF's
     // class (rules.ts gatesUnsaid): what the owner agreed must say what every call will do, or a Card would hold a gate they
@@ -2417,13 +2424,33 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
 }
 
 /**
+ * KIFF's preview answers every refusal as its words alone, with no code (agent_drafts.go previewView): which one it was,
+ * as a fixed name, never the words, so a log can say why with nothing KIFF wrote in it (bench 01, 21 Dec: a 409 with an
+ * empty code, and four of KIFF's 409s it could have been). "other" for any KIFF has added since.
+ */
+const PREVIEW_REFUSALS: ReadonlyArray<readonly [string, RegExp]> = [
+  ["read_again", /^read_again$/],
+  ["replaced_expired", /the draft it replaces expired/],
+  ["replaced_state", /the draft it replaces isn't waiting/],
+  ["replaced_unknown", /the draft it replaces isn't one of this account's/],
+  ["ceiling_not_kiffs", /safety ceiling isn't the one kiff's rules give/],
+  ["agent_holds_cards", /this agent already holds cards/],
+  ["card_id_taken", /a card with this id exists/],
+  ["buying_cards", /cards that buy/],
+];
+export function previewRefusal(message: string): string {
+  const m = message.trim().toLowerCase();
+  return PREVIEW_REFUSALS.find(([, re]) => re.test(m))?.[0] ?? "other";
+}
+
+/**
  * tafs cloud's built set for a phone that signs it (3.2 step 4: `built_cards`, or `built_combined` on a combined step), read
  * once for the tap and the check route alike: the set builtAtApproval builds from the brief, every check over its own Cards
  * (`combined` as the step reads them), and KIFF's own preview of exactly the bytes signed, what it previewed them over
  * going into the signed body. A refusal or a read again as a Decision; undefined when nothing is built (no rules agreed, or
  * no tool of this agent's in the brief), so the caller reads Coach's draft as before. Nothing is stored or signed here.
  */
-async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[]; version?: string }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
+async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: string; label?: string; cards?: unknown[]; version?: string; replacedBy?: string }, grant: ApprovalGrant, vendor: string, ctx: DecideContext, sameTaf: ApprovalGrant[], combined: boolean, again = false): Promise<Decision | { cards: unknown[]; request: ReturnType<typeof builtDraftRequest>; preview: { card_title?: unknown; cards: unknown[] } } | undefined> {
   const W = titledWords(ctx.lang, [grant, ...sameTaf]);
   // The saved address reaches the built set and the checks over it alike, so a pay's address is compared with the one
   // the set carries; Coach's own draft is checked as before.
@@ -2443,15 +2470,30 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   // over goes into the signed body. No preview, nothing is signed: read again. Asked before the checks, since they prove a
   // call KIFF asks for only by KIFF's gate on its grant, which only KIFF's view carries (bench, 20 Dec: a money lookup asked
   // each time was refused over the built set, whose Cards carry no gate of KIFF's).
-  const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards, { draft: draftID, version: draft.version });
+  // The draft named is the one read: a draft KIFF replaced is read as its replacement (draftInfo, one hop), so the set
+  // replaces that one, at the version read, never the id it was asked by (bench 01, 21 Dec: Coach's draft accepted again,
+  // and the set named the first, which KIFF refused).
+  const asBuilt = builtDraftRequest(draft.agent, draft.label ?? "", built.cards, { draft: draft.replacedBy ?? draftID, version: draft.version });
   // Fail closed (no preview, nothing signed), and say why: KIFF's status and its own code, never the body or a token (bench,
   // 20 Dec: every built step read again, with nothing saying what KIFF answered).
+  let moved = false;
   const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch((err: unknown) => {
+    // Which of KIFF's refusals, as a fixed name, read before the log line so the line never touches KIFF's words.
+    const why = err instanceof KIFFError ? previewRefusal(err.message) : undefined;
+    moved = err instanceof KIFFError && err.status === 409 && (why === "read_again" || why === "replaced_state");
     // Never an error's words (logsafe): KIFF's status and its own code alone, enough to tell a refused body (400) from a
     // session (401) or KIFF down.
-    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err) }));
+    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err), ...(why ? { why } : {}) }));
     return undefined;
   });
+  if (!previewed && moved && !again) {
+    // The draft moved between its read and the preview (Coach's draft accepted again): read it once more and build over the
+    // latest, once. Anything else, or a second move, reads again as before.
+    const latest = await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => undefined);
+    if (latest && (latest.version !== draft.version || latest.replacedBy !== draft.replacedBy) && !dropped(latest.status) && !issued(latest.status)) {
+      return builtSetFor(ask, draftID, latest, grant, vendor, ctx, sameTaf, combined, true);
+    }
+  }
   if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
   // The built set meets every check, every shape check included, read over KIFF's own view of exactly those bytes (its gates
   // among them), as Coach's draft is read over KIFF's view of it: a set they refuse is never signed. A view KIFF built from
