@@ -288,6 +288,8 @@ describe("a drive, from the phone", () => {
       for (const l of logged) expect(String(l)).not.toMatch(/agree1|n1|u_ana|t_acme|Refunds|Chargebacks/);
       // The person's touch pauses it: their own Agree goes through.
       await w.call("POST", "/v1/coach/drive/pause", { drive: id });
+      // As the app does, the person reads the chat before their Agree: the rules are kept as served (textAgreeOff).
+      await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
       expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
       expect(answer()).toMatchObject({ answer: "agree" });
       expect(logged.map((l) => String(l)).filter((l) => l.includes("card_answer")).at(-1)).toBe(
@@ -433,6 +435,7 @@ describe("a drive, from the phone", () => {
     expect(await changed.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm c1] agree", session: changed.session })).toMatchObject({ status: 409, body: { code: "rules_changed" } });
     // The same notice shown again: what was read above is what's recorded, and the Agree goes.
     const same = await shown("same");
+    await same.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     expect((await same.call("POST", `/v1/tafs/${COACH}/components/c1/answer`, { answer: "agree", session: same.session })).status).toBe(200);
   });
 
@@ -505,6 +508,8 @@ describe("a drive, from the phone", () => {
   it("answers a card as before with no drive, or once it stopped", async () => {
     const w = await world();
     const answer = await rulesCard(w);
+    // As the app does, the person reads the chat before their Agree: the rules are kept as served (textAgreeOff).
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
     expect(answer()).toMatchObject({ answer: "agree" });
 
@@ -512,6 +517,7 @@ describe("a drive, from the phone", () => {
     const answer2 = await rulesCard(w2);
     const id = ((await w2.call("POST", "/v1/coach/drive", { session: w2.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).body.drive as { id: string }).id;
     await w2.call("POST", "/v1/coach/drive/stop", { drive: id, why: "stopped" });
+    await w2.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
     expect((await w2.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w2.session })).status).toBe(200);
     expect(answer2()).toMatchObject({ answer: "agree" });
   });
