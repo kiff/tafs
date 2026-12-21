@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Adj neki (%1$s) egy címet, amelyre írni lehet. Addig nincs neki, amíg be nem kapcsolsz egyet, és továbbra is a Cardja dönti el, mit tesz.</string>
     <string name="door_add_short">Hozzáadás</string>
     <string name="door_anyone_else_today">Ma %1$s / %2$s bárki mástól.</string>
-    <string name="door_api_boundary">Egy ajtó kulcsa csak munkát adhat neki (%1$s). Soha nem fizethet vagy vásárolhat.</string>
+    <string name="door_api_boundary">Egy ajtó kulcsa csak munkát adhat neki (%1$s). Hogy %1$s mit tehet, az továbbra is a Cardján múlik.</string>
     <string name="door_api_copied">Kimásolva. Többé nem jelenik meg.</string>
     <string name="door_api_copy_key">Kulcs másolása</string>
     <string name="door_api_draft_back">Ezek egyikét kapja vissza: %1$s, és hogy hány hívás történt.</string>

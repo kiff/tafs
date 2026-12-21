@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">%1$s लाई मानिसहरूले लेख्न सक्ने ठेगाना दिनुहोस्। तपाईंले खोल्नुअघि यसको कुनै ठेगाना हुँदैन, र यसको Card ले अझै यसले के गर्छ भन्ने निर्णय गर्छ।</string>
     <string name="door_add_short">थप्नुहोस्</string>
     <string name="door_anyone_else_today">आज अरू जोसुकैबाट %2$s मध्ये %1$s।</string>
-    <string name="door_api_boundary">ढोकाको कुञ्जीले %1$s लाई काम मात्र दिन सक्छ। यसले कहिल्यै तिर्न वा किन्न सक्दैन।</string>
+    <string name="door_api_boundary">ढोकाको कुञ्जीले %1$s लाई काम मात्र दिन सक्छ। %1$s ले के गर्न सक्छ त्यो यसको Card कै हो।</string>
     <string name="door_api_copied">प्रतिलिपि भयो। फेरि देखाइँदैन।</string>
     <string name="door_api_copy_key">कुञ्जी प्रतिलिपि गर्नुहोस्</string>
     <string name="door_api_draft_back">यसले यीमध्ये एउटा फर्काउँछ: %1$s, र कति कल गरिए।</string>

@@ -1485,7 +1485,7 @@
     <string name="door_add_intro">Dați-i lui %1$s o adresă la care oamenii pot scrie. Nu are niciuna până nu activați una, iar Cardul său decide în continuare ce face.</string>
     <string name="door_add_short">Adăugați</string>
     <string name="door_anyone_else_today">%1$s din %2$s de la oricine altcineva azi.</string>
-    <string name="door_api_boundary">Cheia unei uși îi poate da lui %1$s doar de lucru. Nu poate niciodată plăti sau cumpăra.</string>
+    <string name="door_api_boundary">Cheia unei uși îi poate da lui %1$s doar de lucru. Ce poate face %1$s rămâne decis de Cardul său.</string>
     <string name="door_api_copied">Copiat. Nu va mai fi afișat.</string>
     <string name="door_api_copy_key">Copiați cheia</string>
     <string name="door_api_draft_back">Primește înapoi unul dintre: %1$s, și câte apeluri s-au făcut.</string>

@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">%1$s کو ایک پتہ دیں جس پر لوگ لکھ سکیں۔ جب تک آپ ایک چالو نہ کریں اس کا کوئی پتہ نہیں ہوتا، اور وہ کیا کرتا ہے یہ اس کا Card ہی طے کرتا ہے۔</string>
     <string name="door_add_short">شامل کریں</string>
     <string name="door_anyone_else_today">آج کسی اور کی طرف سے %2$s میں سے %1$s۔</string>
-    <string name="door_api_boundary">دروازے کی کلید صرف %1$s کو کام سونپ سکتی ہے۔ یہ کبھی ادائیگی یا خریداری نہیں کر سکتی۔</string>
+    <string name="door_api_boundary">دروازے کی کلید صرف %1$s کو کام سونپ سکتی ہے۔ %1$s کیا کر سکتا ہے یہ اس کے Card کے ہاتھ میں رہتا ہے۔</string>
     <string name="door_api_copied">کاپی ہو گیا۔ یہ دوبارہ نہیں دکھایا جائے گا۔</string>
     <string name="door_api_copy_key">کلید کاپی کریں</string>
     <string name="door_api_draft_back">اسے ان میں سے ایک واپس ملتا ہے: %1$s، اور کتنی کالیں کی گئیں۔</string>

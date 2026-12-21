@@ -356518,259 +356518,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مفتاح الباب لا يستطيع إلا تسليم العمل إلى %1$@. ولا يستطيع الدفع أو الشراء أبدًا."
+            "value": "مفتاح الباب لا يستطيع إلا تسليم العمل إلى %1$@. وما يجوز لـ %1$@ فعله يبقى بيد الـ Card الخاصة به."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qapının açarı %1$@ taf-ına yalnız iş verə bilər. O, heç vaxt ödəyə və ya ala bilməz."
+            "value": "Qapının açarı %1$@ taf-ına yalnız iş verə bilər. %1$@ taf-ının nə edə biləcəyi onun Card-ında qalır."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключът на врата може само да дава работа на %1$@. Никога не може да плаща или купува."
+            "value": "Ключът на врата може само да дава работа на %1$@. Какво може да прави %1$@, решава неговата Card."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "একটি দরজার কী শুধু %1$@-কে কাজ দিতে পারে। এটি কখনও অর্থ দিতে বা কিনতে পারে না।"
+            "value": "একটি দরজার কী শুধু %1$@-কে কাজ দিতে পারে। %1$@ কী করতে পারে তা তার Card-এরই থাকে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clau d'una porta només pot donar feina a %1$@. Mai no pot pagar ni comprar."
+            "value": "La clau d'una porta només pot donar feina a %1$@. El que %1$@ pot fer continua sent cosa del seu Card."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klíč od dveří může %1$@ jen předávat práci. Nikdy nemůže platit ani nakupovat."
+            "value": "Klíč od dveří může %1$@ jen předávat práci. Co %1$@ smí dělat, určuje dál jeho Card."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Schlüssel einer Tür kann %1$@ nur Arbeit geben. Er kann nie zahlen oder kaufen."
+            "value": "Der Schlüssel einer Tür kann %1$@ nur Arbeit geben. Was %1$@ darf, bestimmt weiter seine Card."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A door's key can only hand %1$@ work. It can never pay or buy."
+            "value": "A door's key can only hand %1$@ work. What %1$@ may do stays its Card's."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clave de una puerta solo puede darle trabajo a %1$@. Nunca puede pagar ni comprar."
+            "value": "La clave de una puerta solo puede darle trabajo a %1$@. Lo que %1$@ puede hacer lo sigue decidiendo su Card."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ukse võti saab tafile %1$@ ainult tööd anda. See ei saa kunagi maksta ega osta."
+            "value": "Ukse võti saab tafile %1$@ ainult tööd anda. See, mida %1$@ tohib teha, jääb selle Cardi otsustada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé d'une porte peut seulement confier du travail à %1$@. Elle ne peut jamais payer ni acheter."
+            "value": "La clé d'une porte peut seulement confier du travail à %1$@. Ce que %1$@ peut faire reste décidé par sa Card."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המפתח של דלת יכול רק לתת ל-%1$@ עבודה. הוא לעולם לא יכול לשלם או לקנות."
+            "value": "המפתח של דלת יכול רק לתת ל-%1$@ עבודה. מה ש-%1$@ רשאי לעשות נשאר של ה-Card שלו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "द्वार की कुंजी %1$@ को केवल काम दे सकती है। वह कभी भुगतान या खरीद नहीं कर सकती।"
+            "value": "द्वार की कुंजी %1$@ को केवल काम दे सकती है। %1$@ क्या कर सकता है यह उसके Card का ही रहता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ključ vrata može tafu %1$@ samo predati posao. Nikad ne može platiti ni kupiti."
+            "value": "Ključ vrata može tafu %1$@ samo predati posao. Što taf %1$@ smije raditi ostaje stvar njegova Carda."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egy ajtó kulcsa csak munkát adhat neki (%1$@). Soha nem fizethet vagy vásárolhat."
+            "value": "Egy ajtó kulcsa csak munkát adhat neki (%1$@). Hogy %1$@ mit tehet, az továbbra is a Cardján múlik."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Դռան բանալին կարող է %1$@-ին միայն աշխատանք տալ։ Այն երբեք չի վճարի կամ չի գնի։"
+            "value": "Դռան բանալին կարող է %1$@-ին միայն աշխատանք տալ։ Ինչ կարող է անել %1$@-ը, մնում է նրա Card-ինը։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci sebuah pintu hanya dapat menyerahkan pekerjaan kepada %1$@. Ia tidak pernah dapat membayar atau membeli."
+            "value": "Kunci sebuah pintu hanya dapat menyerahkan pekerjaan kepada %1$@. Apa yang boleh dilakukan %1$@ tetap menjadi urusan Card-nya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave di una porta può solo affidare lavoro a %1$@. Non può mai pagare né comprare."
+            "value": "La chiave di una porta può solo affidare lavoro a %1$@. Cosa può fare %1$@ lo decide sempre la sua Card."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "窓口のキーでできるのは%1$@に仕事を渡すことだけです。支払いや購入は決してできません。"
+            "value": "窓口のキーでできるのは%1$@に仕事を渡すことだけです。%1$@にできることは引き続きCardが決めます。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "კარის გასაღებს მხოლოდ %1$@-ისთვის სამუშაოს მიცემა შეუძლია. ის არასოდეს გადაიხდის და არაფერს იყიდის."
+            "value": "კარის გასაღებს მხოლოდ %1$@-ისთვის სამუშაოს მიცემა შეუძლია. რისი გაკეთებაც შეუძლია %1$@-ს, მისი Card-ის საქმეა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កូនសោរបស់ទ្វារអាចផ្តល់ការងារឱ្យ %1$@ ប៉ុណ្ណោះ។ វាមិនអាចបង់ប្រាក់ ឬទិញបានទេ។"
+            "value": "កូនសោរបស់ទ្វារអាចផ្តល់ការងារឱ្យ %1$@ ប៉ុណ្ណោះ។ អ្វីដែល %1$@ អាចធ្វើនៅតែជារបស់ Card របស់វា។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "창구의 키로는 %1$@에게 작업을 맡기는 것만 할 수 있습니다. 결제나 구매는 절대 할 수 없습니다."
+            "value": "창구의 키로는 %1$@에게 작업을 맡기는 것만 할 수 있습니다. %1$@이(가) 할 수 있는 일은 Card가 정합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ກຸນແຈຂອງປະຕູມອບວຽກໃຫ້ %1$@ ໄດ້ເທົ່ານັ້ນ. ມັນຈ່າຍ ຫຼື ຊື້ບໍ່ໄດ້ເດັດຂາດ."
+            "value": "ກຸນແຈຂອງປະຕູມອບວຽກໃຫ້ %1$@ ໄດ້ເທົ່ານັ້ນ. ສິ່ງທີ່ %1$@ ເຮັດໄດ້ຍັງເປັນຂອງ Card ຂອງມັນ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durų raktas gali tik perduoti darbą %1$@. Juo niekada negalima mokėti ar pirkti."
+            "value": "Durų raktas gali tik perduoti darbą %1$@. Ką %1$@ gali daryti, lemia jo Card."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durvju atslēga var tikai nodot %1$@ darbu. Tā nekad nevar maksāt vai pirkt."
+            "value": "Durvju atslēga var tikai nodot %1$@ darbu. Ko %1$@ drīkst darīt, joprojām nosaka tā Card."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Клучот на врата може само да му даде работа на %1$@. Никогаш не може да плаќа или купува."
+            "value": "Клучот на врата може само да му даде работа на %1$@. Она што %1$@ смее да го прави останува на неговиот Card."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хаалганы түлхүүр нь зөвхөн %1$@-д ажил өгч чадна. Хэзээ ч төлж, худалдаж авч чадахгүй."
+            "value": "Хаалганы түлхүүр нь зөвхөн %1$@-д ажил өгч чадна. %1$@-ын хийж болох зүйл түүний Card-ынх хэвээр."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "ढोकाको कुञ्जीले %1$@ लाई काम मात्र दिन सक्छ। यसले कहिल्यै तिर्न वा किन्न सक्दैन।"
+            "value": "ढोकाको कुञ्जीले %1$@ लाई काम मात्र दिन सक्छ। %1$@ ले के गर्न सक्छ त्यो यसको Card कै हो।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De sleutel van een deur kan %1$@ alleen werk geven. Hij kan nooit betalen of kopen."
+            "value": "De sleutel van een deur kan %1$@ alleen werk geven. Wat %1$@ mag, blijft aan zijn Card."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klucz do drzwi może tylko zlecać pracę dla %1$@. Nigdy nie może płacić ani kupować."
+            "value": "Klucz do drzwi może tylko zlecać pracę dla %1$@. O tym, co %1$@ może robić, nadal decyduje jego Card."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de uma porta só pode entregar trabalho a %1$@. Nunca pode pagar nem comprar."
+            "value": "A chave de uma porta só pode entregar trabalho a %1$@. O que %1$@ pode fazer continua a ser decidido pelo seu Card."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de uma porta só pode entregar trabalho a %1$@. Nunca pode pagar nem comprar."
+            "value": "A chave de uma porta só pode entregar trabalho a %1$@. O que %1$@ pode fazer continua sendo decidido pelo seu Card."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cheia unei uși îi poate da lui %1$@ doar de lucru. Nu poate niciodată plăti sau cumpăra."
+            "value": "Cheia unei uși îi poate da lui %1$@ doar de lucru. Ce poate face %1$@ rămâne decis de Cardul său."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kľúč od dverí môže %1$@ len odovzdávať prácu. Nikdy nemôže platiť ani nakupovať."
+            "value": "Kľúč od dverí môže %1$@ len odovzdávať prácu. Čo %1$@ smie robiť, určuje ďalej jeho Card."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ključ vrat lahko %1$@ samo predaja delo. Nikoli ne more plačati ali kupiti."
+            "value": "Ključ vrat lahko %1$@ samo predaja delo. Kaj %1$@ sme, ostane stvar njegove Card."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çelësi i një porte mund t'i japë %1$@ vetëm punë. Nuk mund të paguajë ose të blejë kurrë."
+            "value": "Çelësi i një porte mund t'i japë %1$@ vetëm punë. Ajo që mund të bëjë %1$@ mbetet e Card-it të tij."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ključ vrata može tafu %1$@ samo predati posao. Nikad ne može platiti ni kupiti."
+            "value": "Ključ vrata može tafu %1$@ samo predati posao. Šta taf %1$@ sme raditi ostaje stvar njegova Carda."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กุญแจของประตูมอบงานให้ %1$@ ได้เท่านั้น ไม่มีทางชำระเงินหรือซื้อได้"
+            "value": "กุญแจของประตูมอบงานให้ %1$@ ได้เท่านั้น สิ่งที่ %1$@ ทำได้ยังเป็นของ Card ของมัน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gapynyň açary diňe %1$@-a iş berip biler. Ol hiç haçan töläp ýa-da satyn alyp bilmeýär."
+            "value": "Gapynyň açary diňe %1$@-a iş berip biler. %1$@-yň näme edip biljekdigi Card-yňky bolup galýar."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir kapının anahtarı %1$@ taf'ına yalnızca iş verebilir. Asla ödeme yapamaz veya satın alamaz."
+            "value": "Bir kapının anahtarı %1$@ taf'ına yalnızca iş verebilir. %1$@ taf'ının ne yapabileceğini yine Card'ı belirler."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "دروازے کی کلید صرف %1$@ کو کام سونپ سکتی ہے۔ یہ کبھی ادائیگی یا خریداری نہیں کر سکتی۔"
+            "value": "دروازے کی کلید صرف %1$@ کو کام سونپ سکتی ہے۔ %1$@ کیا کر سکتا ہے یہ اس کے Card کے ہاتھ میں رہتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa của một cửa chỉ có thể giao việc cho %1$@. Nó không bao giờ thanh toán hay mua được."
+            "value": "Khóa của một cửa chỉ có thể giao việc cho %1$@. Những gì %1$@ được phép làm vẫn do Card của nó quyết định."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "門的金鑰只能交付工作給 %1$@。它永遠無法付款或購買。"
+            "value": "門的金鑰只能交付工作給 %1$@。%1$@ 能做什麼仍由它的 Card 決定。"
           }
         }
       }

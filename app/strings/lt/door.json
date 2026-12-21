@@ -3,7 +3,7 @@
   "door.add_intro": "Suteikite {taf} adresą, kuriuo žmonės galėtų rašyti. Jo nėra, kol jo neįjungiate, o ką jis daro, vis tiek lemia jo Card.",
   "door.add_short": "Pridėti",
   "door.anyone_else_today": "Šiandien: {others} iš {cap} – iš kitų žmonių.",
-  "door.api.boundary": "Durų raktas gali tik perduoti darbą {taf}. Juo niekada negalima mokėti ar pirkti.",
+  "door.api.boundary": "Durų raktas gali tik perduoti darbą {taf}. Ką {taf} gali daryti, lemia jo Card.",
   "door.api.copied": "Nukopijuota. Daugiau nebus rodoma.",
   "door.api.copy_key": "Kopijuoti raktą",
   "door.api.draft_back": "Grąžinama viena iš šių reikšmių: {outcomes}, ir kiek užklausų atlikta.",

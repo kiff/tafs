@@ -1485,7 +1485,7 @@
     <string name="door_add_intro">Dod %1$s adresi, uz kuru cilvēki var rakstīt. Tādas nav, kamēr tu to neieslēdz, un tā Card joprojām nosaka, ko tas dara.</string>
     <string name="door_add_short">Pievienot</string>
     <string name="door_anyone_else_today">No visiem citiem šodien: %1$s no %2$s.</string>
-    <string name="door_api_boundary">Durvju atslēga var tikai nodot %1$s darbu. Tā nekad nevar maksāt vai pirkt.</string>
+    <string name="door_api_boundary">Durvju atslēga var tikai nodot %1$s darbu. Ko %1$s drīkst darīt, joprojām nosaka tā Card.</string>
     <string name="door_api_copied">Nokopēts. Tā vairs netiks rādīta.</string>
     <string name="door_api_copy_key">Kopēt atslēgu</string>
     <string name="door_api_draft_back">Tā saņem vienu no šiem: %1$s un cik izsaukumu tika veikts.</string>

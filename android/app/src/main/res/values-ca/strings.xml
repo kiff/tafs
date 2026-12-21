@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Dona a %1$s una adreça on la gent pugui escriure. No en té cap fins que n\'activis una, i el seu Card continua decidint què fa.</string>
     <string name="door_add_short">Afegeix</string>
     <string name="door_anyone_else_today">%1$s de %2$s de qualsevol altra persona avui.</string>
-    <string name="door_api_boundary">La clau d\'una porta només pot donar feina a %1$s. Mai no pot pagar ni comprar.</string>
+    <string name="door_api_boundary">La clau d\'una porta només pot donar feina a %1$s. El que %1$s pot fer continua sent cosa del seu Card.</string>
     <string name="door_api_copied">Copiada. No es tornarà a mostrar.</string>
     <string name="door_api_copy_key">Copia la clau</string>
     <string name="door_api_draft_back">Torna un d\'aquests resultats: %1$s, i quantes crides s\'han fet.</string>
