@@ -1,0 +1,1 @@
+- **Phone:** the claim and release Cards of a phone line are tested to wait for you as long as KIFF's default.
