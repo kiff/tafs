@@ -1844,6 +1844,7 @@ export interface UnspokenFigure { tool: string; figure: string }
  * KIFF names its argument (`amounts`, moneyAmountsOf, which leaves out a tool acting on one item of its own), over the
  * calendar day, held for the person past it, on a rule with no limit for each item: one refund per payment already bounds
  * the volume, so nothing is proposed beside it. A sum of another field bounds that field, never the money.
+ * Never in place of the person's own: a money figure they wrote that the rule doesn't carry as one of its sums refuses it.
  */
 export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[], amounts: ReadonlyMap<string, string> = new Map()): UnspokenFigure[] {
   const said = new Set<number>();
@@ -1857,7 +1858,13 @@ export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly st
   // Only an amount is read in cents as its major units too: a count of 200 is never the "2" of "2 orders a day" (bench 16).
   const spoken = (l: AgreedLimit) => (l.quantity.trim().toLowerCase().startsWith("sum(") ? said.has(l.limit) || said.has(l.limit / 100) : counted.has(l.limit));
   const kiffs = (l: AgreedLimit) => l.quantity === "count" && l.window === "calendar_day" && !l.per && l.limit === KIFF_COUNT_A_DAY;
+  // Each figure the person wrote that may be money ("either" counts as money): a proposal never stands in place of one.
+  const moneyWritten = wrote.flatMap((w) => numbersWritten(w).filter((f) => f.money !== "plain").map((f) => f.values));
   const proposed = (r: AgreedRule, l: AgreedLimit) => {
+    // Only where the person gave no money figure the rule doesn't carry as one of its sums: "at most €100 a day" with a
+    // drafted €500 is refused, never read as a proposal. A figure written for another tool refuses it too, and Coach asks.
+    const carried = (v: number) => (r.limits ?? []).some((o) => o.quantity.trim().toLowerCase().startsWith("sum(") && (o.limit === v || o.limit / 100 === v));
+    if (!moneyWritten.every((values) => values.some(carried))) return false;
     const amount = amounts.get(r.tool.trim().toLowerCase());
     // No limit of the rule is for each item, this one included: a sum per item is never the person's whole-day bound.
     return !!amount && l.quantity.replace(/\s+/g, "").toLowerCase() === `sum(${amount})` && l.window === "calendar_day"
