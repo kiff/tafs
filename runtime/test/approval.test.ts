@@ -5692,12 +5692,13 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
     t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }], true, "Every purchase asks you first.", undefined, null);
     await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    // Reading again can't make the record: Coach hears to show the rules again, so a new Agree keeps it.
     const r = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnagreed });
     expect(JSON.stringify(r)).not.toContain("rue de la Paix");
     // Coach's own check over the same chat says the same.
     const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["built_cards"], conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
-    expect(checked).toMatchObject({ code: "address_unsaid" });
+    expect(checked).toMatchObject({ code: "rules_unagreed" });
   });
 
   // 30 Nov, a test purchase: the notice said "At most 3 purchases a day (in its instructions)", and the pay's rules had no

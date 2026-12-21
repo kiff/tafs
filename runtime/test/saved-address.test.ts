@@ -66,8 +66,8 @@ describe("addressToFill", () => {
     expect(await addressToFill({ ...kept([home]), rulesAgreement: (async () => { throw new Error("down"); }) as never, agreedAddress: took(addressWords(home)) })).toEqual({ refused: "brief_unread" });
     // No Agree kept (one from before, or lapsed): nothing filled, whatever today's text says; agreed again, it keeps one.
     const said = `Browse pay: Delivers to ${addressWords(home)}.`;
-    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules(undefined, said) as never, agreedAddress: took(undefined) })).toEqual({ refused: "address_unsaid" });
-    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules() as never, agreedAddress: took(undefined) })).toEqual({ refused: "address_unsaid" });
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules(undefined, said) as never, agreedAddress: took(undefined) })).toEqual({ refused: "address_unsaid", notice: "rules-1" });
+    expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules() as never, agreedAddress: took(undefined) })).toEqual({ refused: "address_unsaid", notice: "rules-1" });
     // An address the rule names is the person's own: nothing kept is needed.
     expect(await addressToFill({ ...kept([home]), rulesAgreement: agreedRules(other) as never, agreedAddress: took(addressWords(other)) })).toEqual({ address: home });
     // Several kept: nothing to fill, nothing read.

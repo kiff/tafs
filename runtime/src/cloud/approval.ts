@@ -1054,7 +1054,7 @@ export async function savedAddress(ctx: Pick<DecideContext, "store" | "tenant">)
  * that fails is `brief_unread`, never a fill that skipped the compare. With no Agree kept (a notice served before), the
  * address is the one every reader writes now.
  */
-export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" | "rulesAgreement" | "agreedAddress">): Promise<{ address?: CardAddress } | { refused: "brief_unread" | "out_of_date" | "address_unsaid" }> {
+export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" | "rulesAgreement" | "agreedAddress">): Promise<{ address?: CardAddress } | { refused: "brief_unread" | "out_of_date" } | { refused: "address_unsaid"; notice: string }> {
   const address = await savedAddress(ctx);
   if (!address || !ctx.rulesAgreement) return { address };
   const read = await ctx.rulesAgreement().catch(() => undefined);
@@ -1071,7 +1071,7 @@ export async function addressToFill(ctx: Pick<DecideContext, "store" | "tenant" 
     // None kept (an Agree from before addresses were kept, or one lapsed): nothing is filled, and the rules are agreed again,
     // so the new Agree keeps its address. The agreed text can't stand in: it's written with today's address, so it always
     // says the one asked about.
-    if (agreedTo === undefined) return { refused: "address_unsaid" };
+    if (agreedTo === undefined) return { refused: "address_unsaid", notice: read.notice };
     if (agreedTo !== addressWords(address)) return { refused: "out_of_date" };
   }
   return { address };
@@ -2491,6 +2491,8 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   // The saved address reaches the built set and the checks over it alike, so a pay's address is compared with the one
   // the set carries; Coach's own draft is checked as before.
   const fill = await addressToFill(ctx);
+  // An Agree that kept no address can't be read again into one: Coach shows the rules again, and the new Agree keeps it.
+  if ("refused" in fill && fill.refused === "address_unsaid") return { outcome: "answered", ...unagreedRefusal(fill.notice, grant, ctx.lang ?? "en") };
   if ("refused" in fill) return { outcome: "read_again", note: fill.refused === "out_of_date" ? W.outOfDate : W.cardsUnread, code: fill.refused };
   const address = fill.address;
   if (address && ctx.rulesAgreement) {
