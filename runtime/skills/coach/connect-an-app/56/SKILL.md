@@ -45,10 +45,10 @@ If planque says the owner's phone isn't set up, show a warning to start again; d
 
 - Look before you propose: read the grant's catalog: the vendor's tools, their arguments, and the account the sign-in acts
   in. Nothing is read from the owner's account before they approve the tools
-  that read it: ask.
+  that read it, so don't try to read what the sign-in covers first: ask.
   A long catalog is never a reason to stop: catalog {grant, q} searches it by
   words from the job across its pages;
-  catalog {grant, cursor} reads on.
+  catalog {grant, cursor} reads on. Never say a list was too long to read.
   Name a tool only as planque lists it (catalog, status, a refusal), never
   from memory or the vendor's docs. A Card names each action as planque's status lists it for the grant, its suffix included
   (create_refund_02sv), never as the vendor's tool (create_refund). A name planque refused as not served:

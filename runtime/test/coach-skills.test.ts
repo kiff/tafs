@@ -283,8 +283,9 @@ describe("Coach's skills, as files", () => {
       // lines refusal fixed in the one line it names (Eval 50102118218: "read has two lines", then "one unclear line" twice).
       // It comes down when Coach reads KIFF's lines back (3.2). 6,025 (@111): a money total may be a count of calls, as KIFF
       // bounds money by either ("€50 each, 5 a day"). connect-an-app 4,715 (@48): an owner's "only" limits the writes, never
-      // the reads that find and check the work (Setup Eval run 9: "only make refunds" left the charges unlisted).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4955, "draft-the-card": 6025, "a-browser-taf": 3370, "the-dial": 2580 };
+      // the reads that find and check the work (Setup Eval run 9: "only make refunds" left the charges unlisted). 4,980
+      // (@56): Coach maps the job step by step, with the decisions the person keeps, before it chooses the tools.
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2840, "connect-an-app": 4980, "draft-the-card": 6025, "a-browser-taf": 3370, "the-dial": 2580 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -1652,10 +1653,10 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // mode, a limit the owner gave, a read off an amount total, a changed row shown again, and set-up-a-taf@31's read that
   // finds the work): 61,101 for a setup, 54,100 for an improvement. Raised again for run 22's fix (set-up-a-taf@31's two reads,
   // draft-the-card@121's payment read that asks, said in every notice): 61,600 and 54,500. Raised for cut 1's bench (19 Dec,
-  // tasks 22 and 23: connect-an-app@56's pin path is the schema's, flat or nested): 61,700 for a setup. Raised again for the
+  // tasks 22 and 23: connect-an-app@55's pin path is the schema's, flat or nested): 61,700 for a setup. Raised again for the
   // bench's task 04 (20 Dec: draft-the-card@127's read that asks each time): 61,800 for a setup. Raised for
   // "Coach justifies each tool" (20 Dec, draft-the-card@128's quote of the owner's words in each rule's line): 54,700 for an
-  // improvement, which loads draft-the-card too. Raised for "Hold for the person" (20 Dec, draft-the-card@130: past a
+  // improvement, which loads draft-the-card too. Raised for "Hold for the person" (20 Dec, draft-the-card@129: past a
   // figure the person names alone it waits for them; a stop, KIFF's day total and a purchase refuse): 62,350 for a setup,
   // 54,850 for an improvement.
   const START_MAX: Record<string, number> = { free: 62_350, recipe: 62_350, door: 62_350, improve: 54_850 };
