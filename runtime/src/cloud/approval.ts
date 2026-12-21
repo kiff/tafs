@@ -2424,6 +2424,26 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
 }
 
 /**
+ * KIFF's preview answers every refusal as its words alone, with no code (agent_drafts.go previewView): which one it was,
+ * as a fixed name, never the words, so a log can say why with nothing KIFF wrote in it (bench 01, 21 Dec: a 409 with an
+ * empty code, and four of KIFF's 409s it could have been). "other" for any KIFF has added since.
+ */
+const PREVIEW_REFUSALS: ReadonlyArray<readonly [string, RegExp]> = [
+  ["read_again", /^read_again$/],
+  ["replaced_expired", /the draft it replaces expired/],
+  ["replaced_state", /the draft it replaces isn't waiting/],
+  ["replaced_unknown", /the draft it replaces isn't one of this account's/],
+  ["ceiling_not_kiffs", /safety ceiling isn't the one kiff's rules give/],
+  ["agent_holds_cards", /this agent already holds cards/],
+  ["card_id_taken", /a card with this id exists/],
+  ["buying_cards", /cards that buy/],
+];
+export function previewRefusal(message: string): string {
+  const m = message.trim().toLowerCase();
+  return PREVIEW_REFUSALS.find(([, re]) => re.test(m))?.[0] ?? "other";
+}
+
+/**
  * tafs cloud's built set for a phone that signs it (3.2 step 4: `built_cards`, or `built_combined` on a combined step), read
  * once for the tap and the check route alike: the set builtAtApproval builds from the brief, every check over its own Cards
  * (`combined` as the step reads them), and KIFF's own preview of exactly the bytes signed, what it previewed them over
@@ -2456,7 +2476,8 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   const previewed = await previewDraft(ctx.token, asBuilt.body, ctx.fetch, ctx.kiffBase ?? KIFF_API).catch((err: unknown) => {
     // Never an error's words (logsafe): KIFF's status and its own code alone, enough to tell a refused body (400) from a
     // session (401) or KIFF down.
-    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err) }));
+    console.log(JSON.stringify({ event: "built_preview_unread", status: err instanceof KIFFError ? err.status : 0, code: err instanceof KIFFError ? err.code ?? "" : errorKind(err),
+      ...(err instanceof KIFFError ? { why: previewRefusal(err.message) } : {}) }));
     return undefined;
   });
   if (!previewed) return { outcome: "read_again", note: W.cardsUnread, code: "preview_unread" };
