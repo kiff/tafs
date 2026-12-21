@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { buyingKey } from "../src/cloud/buying.js";
 import { agreedNotice } from "../src/cloud/agreed-text.js";
 import { KIFF_SHOWN_ON_CARD, KIFF_SHOWN_ON_GRANT, KIFF_SHOWN_ON_LINE } from "../src/cloud/rules.js";
 import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
@@ -5483,6 +5484,25 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
     expect(String(r.answer)).toContain("Never ask the person to pick them on a question card.");
     expect(none.s.checks).toEqual([]);
+  });
+
+  // 16: where the person keeps one delivery address in Settings → Buying, a pay whose rule and draft name none is delivered
+  // there, in the built set the phone signs, and nowhere Coach writes or reads it (approval.ts savedAddress, builtSetFor).
+  it("a pay with no address takes the person's one saved address in the built set the phone signs", async () => {
+    const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
+    const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+    const purchase = { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system"] };
+    const t = await setUp("owner", payTools);
+    t.s.drafts.drf_1!.cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
+      grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }],
+      aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
+    t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }], true, "Every purchase asks you first.", undefined, null);
+    await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    const r = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
+    const signed = (r.ask as { request: { body: { cards: Array<{ grants: Array<{ purchase?: { deliver_to?: unknown } }> }> } } }).request.body.cards;
+    expect(signed.flatMap((c) => c.grants).find((g) => g.purchase)?.purchase?.deliver_to).toEqual(home);
+    expect(t.s.previewed?.at(-1)).toMatchObject({ cards: signed });
   });
 
   // 30 Nov, a test purchase: the notice said "At most 3 purchases a day (in its instructions)", and the pay's rules had no

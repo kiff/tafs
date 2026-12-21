@@ -15035,9 +15035,16 @@ async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined
  * drafting a taf that buys on a guess.
  */
 async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string }> {
-  const kept = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile !== undefined, () => false) : false;
+  const profile = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile, () => undefined) : undefined;
+  const kept = profile !== undefined;
+  // Several delivery addresses: tafs cloud fills none (approval.ts savedAddress), so the person names which, once. Said
+  // by count alone, never an address.
+  if (kept && (profile.deliver_to?.length ?? 0) > 1) return { kept, ask: SEVERAL_ADDRESSES };
   return kept ? { kept } : { kept, ask: "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it." };
 }
+
+/** What Coach hears when the person keeps several delivery addresses: ask which, once; never the addresses themselves. */
+export const SEVERAL_ADDRESSES = "Several delivery addresses are saved in Settings → Buying: before drafting a taf that buys, ask the person which one it delivers to, once, and write it on the pay's rule as they say it.";
 
 export async function coachTool(name: string, args: Record<string, unknown>, call: CoachCall, deps: Deps): Promise<ToolAnswer | Rich> {
   await loadToolSkills(name, call, deps);

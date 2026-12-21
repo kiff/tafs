@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
 import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import type { VendorPlace } from "../src/cloud/places.js";
-import { buyingTafs, coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { buyingTafs, coachTool, type Deps, handle, type HTTPEvent, SEVERAL_ADDRESSES, type Taf } from "../src/cloud/handler.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -123,6 +123,25 @@ describe("Coach reads only whether a buying profile is kept", () => {
       if (["buyer", "name", "email", "deliver_to", "line1", "postal_code", "city", "country", "invoice", "address", "vat_number", "documents_to", "kind", "drive", "connection", "folder"].includes(v)) continue;
       expect(said, v).not.toContain(v);
     }
+  });
+});
+
+describe("Coach hears to ask which address when several are kept", () => {
+  // 16: tafs cloud fills a purchase's address only where one is kept (approval.ts savedAddress), so with several the
+  // person names which, once. Coach hears that by count alone, never an address.
+  it("asks which one in tafs_state, with no address in it; one address asks nothing", async () => {
+    const { call, deps } = world(BILLING);
+    const coachCall = { tenant: T, coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const state = async () => (await coachTool("tafs_state", {}, coachCall, deps)) as { buying: { kept: boolean; ask?: string } };
+    const base = COMPANY_PROFILE as { deliver_to: Array<Record<string, string>> };
+    const second = { ...base.deliver_to[0], line1: "9 quai de Bercy", postal_code: "75012" };
+    expect((await call("PUT", { profile: { ...base, deliver_to: [base.deliver_to[0], second] }, version: 0 })).status).toBe(200);
+    const several = await state();
+    expect(several.buying).toEqual({ kept: true, ask: SEVERAL_ADDRESSES });
+    expect(JSON.stringify(several)).not.toContain("quai de Bercy");
+    expect(JSON.stringify(several)).not.toContain(base.deliver_to[0].line1);
+    expect((await call("PUT", { profile: { ...base, deliver_to: [base.deliver_to[0]] }, version: 1 })).status).toBe(200);
+    expect((await state()).buying).toEqual({ kept: true });
   });
 });
 
