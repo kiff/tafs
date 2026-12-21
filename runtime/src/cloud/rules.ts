@@ -1859,7 +1859,8 @@ export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly st
   const kiffs = (l: AgreedLimit) => l.quantity === "count" && l.window === "calendar_day" && !l.per && l.limit === KIFF_COUNT_A_DAY;
   const proposed = (r: AgreedRule, l: AgreedLimit) => {
     const amount = amounts.get(r.tool.trim().toLowerCase());
-    return !!amount && l.quantity.replace(/\s+/g, "").toLowerCase() === `sum(${amount})` && l.window === "calendar_day" && !l.per
+    // No limit of the rule is for each item, this one included: a sum per item is never the person's whole-day bound.
+    return !!amount && l.quantity.replace(/\s+/g, "").toLowerCase() === `sum(${amount})` && l.window === "calendar_day"
       && (l.over ?? r.over) === "ask" && !(r.limits ?? []).some((o) => !!o.per);
   };
   const out: UnspokenFigure[] = [];

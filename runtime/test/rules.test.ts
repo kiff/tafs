@@ -879,6 +879,8 @@ describe("each agreed figure the owner's own words name, by what it does (figure
     expect(figuresUnspoken([{ ...pay, limits: [{ ...day, over: "refuse" }] }], [brief], amounts)).toEqual([coachs]);
     expect(figuresUnspoken([{ ...pay, limits: [{ ...day, window: "call" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "5000 on sum(amount), call" }]);
     expect(figuresUnspoken([{ ...pay, limits: [{ quantity: "count", window: "calendar_day", limit: 20, over: "ask" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "20 on count, calendar_day" }]);
+    // A sum for each item over the day is never the person's whole-day bound.
+    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, per: "invoice" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "5000 on sum(amount), calendar_day for each invoice" }]);
   });
 
   it("never refuses KIFF's own count, nor a count of 0, which asks before every call", () => {
