@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, ITEM_CARDS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
+import { type AgreedRule, toolUnjustified, figuresUnspoken, readAsksUnquoted, cardsFromRules, figureLineOffOf, covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, isKiffsOwn, addressWords, isKiffsData, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, gatesUnsaid, ruleOf, rulesOf, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTitle, type RulesAgreement, unpinnedConnection, unreadGrantFields, gatesOf } from "./rules.js";
 import { type Brief, briefOf, type BriefGrant, builtDraftRequest, cardsFor, moneyWriteCards, withBuilt } from "./cards.js";
 import { readProfile } from "./buying.js";
 import type { CardAddress } from "./rules.js";
@@ -2456,6 +2456,13 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   // the set carries; Coach's own draft is checked as before.
   const address = await savedAddress(ctx);
   if (address && ctx.rulesAgreement) {
+    // The address filled is one the agreed notice says: every reader writes it on the pay's line (agreed-text.ts), so a pay
+    // whose rule names none, under an agreed text that doesn't say it (a reader that wrote none), is read again, never
+    // filled (bench 16, 21 Dec). The text is read again here from the current profile, as every reader reads it.
+    const read = await ctx.rulesAgreement().catch(() => undefined);
+    if (read?.state === "agreed" && read.rules.some((r) => isCheckoutPay({ name: r.tool }) && !r.deliver_to) && !read.text.includes(addressWords(address))) {
+      return { outcome: "read_again", note: W.cardsUnread, code: "address_unsaid" };
+    }
     const agreed = ctx.rulesAgreement;
     ctx = { ...ctx, rulesAgreement: async () => { const a = await agreed(); return a.state === "agreed" ? { ...a, rules: addressFilled(a.rules, address) } : a; } };
   }
