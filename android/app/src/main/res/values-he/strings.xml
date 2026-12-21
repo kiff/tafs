@@ -1485,7 +1485,7 @@
     <string name="door_add_intro">אפשר לתת ל-%1$s כתובת שאנשים יכולים לכתוב אליה. אין לו כזו עד שמפעילים אחת, וה-Card שלו עדיין מחליט מה הוא עושה.</string>
     <string name="door_add_short">הוספה</string>
     <string name="door_anyone_else_today">%1$s מתוך %2$s מכל אחד אחר היום.</string>
-    <string name="door_api_boundary">המפתח של דלת יכול רק לתת ל-%1$s עבודה. הוא לעולם לא יכול לשלם או לקנות.</string>
+    <string name="door_api_boundary">המפתח של דלת יכול רק לתת ל-%1$s עבודה. מה ש-%1$s רשאי לעשות נשאר של ה-Card שלו.</string>
     <string name="door_api_copied">הועתק. הוא לא יוצג שוב.</string>
     <string name="door_api_copy_key">העתקת המפתח</string>
     <string name="door_api_draft_back">הוא מקבל בחזרה אחד מאלה: %1$s, וכמה קריאות בוצעו.</string>

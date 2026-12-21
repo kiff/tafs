@@ -1437,7 +1437,7 @@
     <string name="door_add_intro">Дај му на %1$s адреса на која луѓето можат да пишуваат. Нема ниту една додека не вклучиш една, а неговиот Card сè уште одлучува што прави.</string>
     <string name="door_add_short">Додај</string>
     <string name="door_anyone_else_today">%1$s од %2$s од кој било друг денес.</string>
-    <string name="door_api_boundary">Клучот на врата може само да му даде работа на %1$s. Никогаш не може да плаќа или купува.</string>
+    <string name="door_api_boundary">Клучот на врата може само да му даде работа на %1$s. Она што %1$s смее да го прави останува на неговиот Card.</string>
     <string name="door_api_copied">Копирано. Нема повторно да се прикаже.</string>
     <string name="door_api_copy_key">Копирај клуч</string>
     <string name="door_api_draft_back">Враќа еден од: %1$s, и колку повици се направени.</string>

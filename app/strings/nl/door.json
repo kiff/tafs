@@ -3,7 +3,7 @@
   "door.add_intro": "Geef {taf} een adres waar mensen naar kunnen schrijven. Het heeft er geen tot je er een aanzet, en zijn Card bepaalt nog steeds wat het doet.",
   "door.add_short": "Toevoegen",
   "door.anyone_else_today": "{others} van {cap} van anderen vandaag.",
-  "door.api.boundary": "De sleutel van een deur kan {taf} alleen werk geven. Hij kan nooit betalen of kopen.",
+  "door.api.boundary": "De sleutel van een deur kan {taf} alleen werk geven. Wat {taf} mag, blijft aan zijn Card.",
   "door.api.copied": "Gekopieerd. Hij wordt niet nog eens getoond.",
   "door.api.copy_key": "Sleutel kopiëren",
   "door.api.draft_back": "Ze krijgt een van deze terug: {outcomes}, en hoeveel aanroepen er zijn gedaan.",

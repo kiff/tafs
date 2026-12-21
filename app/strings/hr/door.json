@@ -3,7 +3,7 @@
   "door.add_intro": "Dajte tafu {taf} adresu na koju ljudi mogu pisati. Nema je dok je ne uključite, a njegov Card i dalje odlučuje što radi.",
   "door.add_short": "Dodajte",
   "door.anyone_else_today": "{others} od {cap} od svih ostalih danas.",
-  "door.api.boundary": "Ključ vrata može tafu {taf} samo predati posao. Nikad ne može platiti ni kupiti.",
+  "door.api.boundary": "Ključ vrata može tafu {taf} samo predati posao. Što taf {taf} smije raditi ostaje stvar njegova Carda.",
   "door.api.copied": "Kopirano. Neće se ponovno prikazati.",
   "door.api.copy_key": "Kopirajte ključ",
   "door.api.draft_back": "Vraća jedno od sljedećeg: {outcomes}, i koliko je poziva obavljeno.",

@@ -3,7 +3,7 @@
   "door.add_intro": "Daj {taf} adres, na który można pisać. Nie ma go, dopóki go nie włączysz, a o tym, co robi, nadal decyduje jego Card.",
   "door.add_short": "Dodaj",
   "door.anyone_else_today": "{others} z {cap} od wszystkich innych dziś.",
-  "door.api.boundary": "Klucz do drzwi może tylko zlecać pracę dla {taf}. Nigdy nie może płacić ani kupować.",
+  "door.api.boundary": "Klucz do drzwi może tylko zlecać pracę dla {taf}. O tym, co {taf} może robić, nadal decyduje jego Card.",
   "door.api.copied": "Skopiowano. Nie zostanie pokazany ponownie.",
   "door.api.copy_key": "Kopiuj klucz",
   "door.api.draft_back": "Otrzymuje jeden z wyników: {outcomes} oraz liczbę wykonanych wywołań.",

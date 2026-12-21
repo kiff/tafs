@@ -3,7 +3,7 @@
   "door.add_intro": "Dați-i lui {taf} o adresă la care oamenii pot scrie. Nu are niciuna până nu activați una, iar Cardul său decide în continuare ce face.",
   "door.add_short": "Adăugați",
   "door.anyone_else_today": "{others} din {cap} de la oricine altcineva azi.",
-  "door.api.boundary": "Cheia unei uși îi poate da lui {taf} doar de lucru. Nu poate niciodată plăti sau cumpăra.",
+  "door.api.boundary": "Cheia unei uși îi poate da lui {taf} doar de lucru. Ce poate face {taf} rămâne decis de Cardul său.",
   "door.api.copied": "Copiat. Nu va mai fi afișat.",
   "door.api.copy_key": "Copiați cheia",
   "door.api.draft_back": "Primește înapoi unul dintre: {outcomes}, și câte apeluri s-au făcut.",

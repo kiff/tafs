@@ -3,7 +3,7 @@
   "door.add_intro": "為 {taf} 提供一個大家可以寫信過去的地址。在您開啟之前它沒有地址，而且它能做什麼仍由它的 Card 決定。",
   "door.add_short": "新增",
   "door.anyone_else_today": "今天來自其他人的有 {others} / {cap}。",
-  "door.api.boundary": "門的金鑰只能交付工作給 {taf}。它永遠無法付款或購買。",
+  "door.api.boundary": "門的金鑰只能交付工作給 {taf}。{taf} 能做什麼仍由它的 Card 決定。",
   "door.api.copied": "已拷貝。不會再次顯示。",
   "door.api.copy_key": "拷貝金鑰",
   "door.api.draft_back": "它會收到以下其中之一：{outcomes}，以及已進行的呼叫次數。",

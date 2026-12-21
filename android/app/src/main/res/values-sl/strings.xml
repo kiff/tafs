@@ -1533,7 +1533,7 @@
     <string name="door_add_intro">Dajte %1$s naslov, na katerega mu ljudje lahko pišejo. Nima ga, dokler ga ne vklopite, kaj naredi, pa še vedno odloča njegova Card.</string>
     <string name="door_add_short">Dodaj</string>
     <string name="door_anyone_else_today">Od kogarkoli drugega danes %1$s od %2$s.</string>
-    <string name="door_api_boundary">Ključ vrat lahko %1$s samo predaja delo. Nikoli ne more plačati ali kupiti.</string>
+    <string name="door_api_boundary">Ključ vrat lahko %1$s samo predaja delo. Kaj %1$s sme, ostane stvar njegove Card.</string>
     <string name="door_api_copied">Kopirano. Ne bo več prikazano.</string>
     <string name="door_api_copy_key">Kopiraj ključ</string>
     <string name="door_api_draft_back">Dobi nazaj eno od: %1$s in koliko klicev je bilo opravljenih.</string>

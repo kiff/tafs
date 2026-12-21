@@ -1533,7 +1533,7 @@
     <string name="door_add_intro">Dajte %1$s adresu, na ktorú mu ľudia môžu písať. Žiadnu nemá, kým ju nezapnete, a čo robí, ďalej rozhoduje jeho Card.</string>
     <string name="door_add_short">Pridať</string>
     <string name="door_anyone_else_today">Od kohokoľvek iného dnes %1$s z %2$s.</string>
-    <string name="door_api_boundary">Kľúč od dverí môže %1$s len odovzdávať prácu. Nikdy nemôže platiť ani nakupovať.</string>
+    <string name="door_api_boundary">Kľúč od dverí môže %1$s len odovzdávať prácu. Čo %1$s smie robiť, určuje ďalej jeho Card.</string>
     <string name="door_api_copied">Skopírované. Znova sa nezobrazí.</string>
     <string name="door_api_copy_key">Kopírovať kľúč</string>
     <string name="door_api_draft_back">Dostane späť jedno z: %1$s, a koľko volaní prebehlo.</string>
