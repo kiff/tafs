@@ -15037,6 +15037,10 @@ async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined
 async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string }> {
   const profile = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile, () => undefined) : undefined;
   const kept = profile !== undefined;
+  // How many delivery addresses the account keeps, by count alone (never an address), so a run's log says why Coach asked
+  // for one or didn't (bench 16, 21 Dec: an address asked for with a profile kept, and nothing said how many).
+  const addresses = profile?.deliver_to?.length ?? 0;
+  console.log(JSON.stringify({ event: "buying_profile_read", addresses: !kept || addresses === 0 ? "none" : addresses === 1 ? "one" : "many" }));
   // Several delivery addresses: tafs cloud fills none (approval.ts savedAddress), so the person names which, once. Said
   // by count alone, never an address.
   if (kept && (profile.deliver_to?.length ?? 0) > 1) return { kept, ask: SEVERAL_ADDRESSES };
