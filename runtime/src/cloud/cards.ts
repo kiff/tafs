@@ -33,8 +33,8 @@ export interface Brief {
   rules?: readonly AgreedRule[];
   /** The suffix for a tool that carries none of its own (a taf on one grant). */
   suffix?: string;
-  /** A pay's answers: the ways the owner ticked on the ways question, in order, and its currency and categories. */
-  pay?: { ticked?: readonly Way[]; currency: string; categories: readonly string[] };
+  /** A pay's answers: its currency and categories (its ways are on its agreed rule, Coach's pick for the job). */
+  pay?: { currency: string; categories: readonly string[] };
 }
 
 export interface BuiltGrant { action: string; opens?: Array<{ class: string }>; purchase?: Record<string, unknown> }
@@ -190,7 +190,7 @@ export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(t
  */
 export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | PayOff {
   const rule = ruleOf({ name: tool.name }, tool.suffix ?? brief.suffix ?? "", brief.rules ?? []);
-  const got = purchaseOf(rule, tool.name, brief.pay?.ticked);
+  const got = purchaseOf(rule, tool.name);
   if ("kind" in got) return got;
   if (!brief.pay || !showsWords(brief.pay.currency)) return { kind: "purchase", tool: tool.name, want: got.want };
   const want: PayPurchase = got.want;

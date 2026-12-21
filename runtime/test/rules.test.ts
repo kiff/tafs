@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, quotedSpans, toolUnjustified, figuresUnspoken, readAsksUnquoted, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, quotedSpans, toolUnjustified, figuresUnspoken, readAsksUnquoted, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** The agreement as the checks read it, less `body` (the agreed notice as stored, which Approve's gate check reads): one row pins it. */
 const agreementOf = (...args: Parameters<typeof rulesAgreement>): ReturnType<typeof rulesAgreement> => {
@@ -9,10 +9,6 @@ const agreementOf = (...args: Parameters<typeof rulesAgreement>): ReturnType<typ
   const { body: _body, ...rest } = r;
   return rest;
 };
-
-/** payRulesOff with the owner having ticked, on the ways question, the ways the pay's rule names (unless `ticked` says). */
-const payRulesOff = (grants: Parameters<typeof payRulesOffTicked>[0], cards: unknown[], rules: AgreedRule[], ticked = rules.find((r) => r.ways)?.ways) =>
-  payRulesOffTicked(grants, cards, rules, ticked);
 
 /** A conversation's events, as kiff/agents records them, in order. */
 const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component", run, body: { type: "notice", id, tone: "info", text: "The rules", rules } });
@@ -916,6 +912,21 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
   const rule = (t: string, line?: string): AgreedRule => ({ tool: t, over: "refuse", ...(line ? { line } : {}) });
   const both = [card("refund_charge_k3"), card("get_charge_k3")];
   const justified = [rule("refund_charge", 'Refunds: "refund charge ch_1"'), rule("get_charge", 'Reads it: "check the charge first"')];
+
+  // Reads follow the job: a read the job needs is packed because of the job, with no quote; a write, a
+  // money read, or a tool whose class KIFF doesn't serve still quotes the person's words.
+  it("needs no quote for a tool KIFF serves as a read; a write, a money read or an unknown class still does", () => {
+    const listOnly = [card("list_charges_k3")];
+    const unquoted = [rule("list_charges", "Lists charges to find the right one.")];
+    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map([["list_charges_k3", "read"]]))).toBeUndefined();
+    // Its class unknown, or money (served, or on a Card): quoted as before.
+    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map())).toEqual({ tool: "list charges", rule: "list_charges" });
+    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map([["list_charges_k3", "money"]]))).toEqual({ tool: "list charges", rule: "list_charges" });
+    const asMoney = [{ id: "m", subject: "refunds-x", grants: [{ action: "list_charges_k3", tool_class: "money" }], aggregates: [] }];
+    expect(toolUnjustified([stripe], asMoney, unquoted, wrote, [], new Map([["list_charges_k3", "read"]]))).toEqual({ tool: "list charges", rule: "list_charges" });
+    // A write is never a read, whatever its served class says.
+    expect(toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", "Refunds.")], wrote, [], new Map([["refund_charge_k3", "read"]]))).toEqual({ tool: "refund charge", rule: "refund_charge" });
+  });
 
   it("passes when each covered tool's line quotes the owner, and names the first that doesn't", () => {
     expect(toolUnjustified([stripe], both, justified, wrote)).toBeUndefined();
