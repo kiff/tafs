@@ -1058,6 +1058,19 @@ export function asksEachCallLine(tools: readonly string[], list: readonly unknow
   return `KIFF asks the owner before each call of ${named} (it moves or shows money): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`;
 }
 
+/**
+ * Each tool's floor on KIFF's connection list (class_floor: the lowest kind a Card may sign for it), by KIFF name folded:
+ * a tool KIFF marks unknown, or serves no floor for, left out. KIFF's own word on whether a tool only reads, a money lookup
+ * included (its floor is read, its class money), never the request's read_only, which Coach writes.
+ */
+export function floorsOf(list: unknown[] | undefined): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const k of (list ?? []) as Array<{ name: string; class_floor?: unknown; class_unknown?: unknown }>) {
+    if (typeof k.class_floor === "string" && k.class_floor.trim() && k.class_unknown !== true) out.set(k.name.trim().toLowerCase(), k.class_floor.trim().toLowerCase());
+  }
+  return out;
+}
+
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
 export function classesOf(list: unknown[] | undefined): Map<string, string> {
   const out = new Map<string, string>();
@@ -1835,7 +1848,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     // checked: whether the words need the tool is Coach's to judge. A taf improved in force keeps its setup's brief. The
     // rules as agreed, a read's whose only figure was KIFF's count too: its line is what the owner read.
     const improving = ctx.improving ? await ctx.improving().catch(() => false) : false;
-    const unjustified = improving ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? [], await servedClasses(ctx));
+    const unjustified = improving ? undefined : toolUnjustified([grant, ...others], cards, agreement.rules, agreement.ownerWrote ?? [], agreement.lines ?? [], floorsOf(await gatewayConnections(ctx.token, ctx.fetch, ctx.kiffGateway).catch(() => undefined)));
     if (unjustified) return { outcome: "answered", answer: TOOL_UNJUSTIFIED(unjustified.tool, unjustified.rule !== undefined), note: W.toolUnjustified(unjustified.tool), code: "tool_unjustified" };
     // A plain read goes ahead: drafted to ask the owner, it's refused (bench 01, 20 Dec: the charges list re-agreed as
     // asking). A money lookup asks anyway, by KIFF's class (readAsksUnquoted).

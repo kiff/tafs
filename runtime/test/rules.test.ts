@@ -913,20 +913,24 @@ describe("each tool justified by the owner's own words (toolUnjustified)", () =>
   const both = [card("refund_charge_k3"), card("get_charge_k3")];
   const justified = [rule("refund_charge", 'Refunds: "refund charge ch_1"'), rule("get_charge", 'Reads it: "check the charge first"')];
 
-  // Reads follow the job: a read the job needs is packed because of the job, with no quote; a write, a
-  // money read, or a tool whose class KIFF doesn't serve still quotes the person's words.
-  it("needs no quote for a tool KIFF serves as a read; a write, a money read or an unknown class still does", () => {
+  // Reads follow the job, a refund's read of its charge included: a tool KIFF's connection list serves with floor read
+  // (whatever its class: a money lookup too) needs no quote. KIFF's word alone: never the request's read_only, and a tool
+  // KIFF serves above read, or no floor for, or a list that couldn't be read, still quotes the person's words.
+  it("needs no quote for a tool KIFF floors as a read, a money lookup too; a write, the request's flag or no floor still does", () => {
     const listOnly = [card("list_charges_k3")];
     const unquoted = [rule("list_charges", "Lists charges to find the right one.")];
     expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map([["list_charges_k3", "read"]]))).toBeUndefined();
-    // Its class unknown, or money (served, or on a Card): quoted as before.
+    // 07's case: the charge read a refund needs, classed money by KIFF, floored read: no quote.
+    const lookup = [{ id: "m", subject: "refunds-x", grants: [{ action: "list_charges_k3", tool_class: "money", opens: [{ class: "money" }] }], aggregates: [] }];
+    expect(toolUnjustified([stripe], lookup, unquoted, wrote, [], new Map([["list_charges_k3", "read"]]))).toBeUndefined();
+    // No floor (unread list, or none served), or a floor above read: quoted as before.
     expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map())).toEqual({ tool: "list charges", rule: "list_charges" });
     expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], new Map([["list_charges_k3", "money"]]))).toEqual({ tool: "list charges", rule: "list_charges" });
-    const asMoney = [{ id: "m", subject: "refunds-x", grants: [{ action: "list_charges_k3", tool_class: "money" }], aggregates: [] }];
-    expect(toolUnjustified([stripe], asMoney, unquoted, wrote, [], new Map([["list_charges_k3", "read"]]))).toEqual({ tool: "list charges", rule: "list_charges" });
-    // A write is never a read, whatever its served class says.
-    expect(toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", "Refunds.")], wrote, [], new Map([["refund_charge_k3", "read"]]))).toEqual({ tool: "refund charge", rule: "refund_charge" });
+    // A write the request marks read_only is still a write by KIFF's floor: refused.
+    const flagged = { ...stripe, request: { ...stripe.request, tools: stripe.request.tools!.map((t) => ({ ...t, read_only: true })) } };
+    expect(toolUnjustified([flagged], [card("refund_charge_k3")], [rule("refund_charge", "Refunds.")], wrote, [], new Map([["refund_charge_k3", "irreversible"]]))).toEqual({ tool: "refund charge", rule: "refund_charge" });
   });
+
 
   it("passes when each covered tool's line quotes the owner, and names the first that doesn't", () => {
     expect(toolUnjustified([stripe], both, justified, wrote)).toBeUndefined();
