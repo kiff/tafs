@@ -1,0 +1,7 @@
+Novità:
+• Accedi dal benvenuto, con i Termini spuntati. Se togli la spunta, l'accesso si ferma.
+• La scheda di una chiamata in attesa inizia da ciò che il taf vuole fare, e la domanda di KIFF ha una sua fascia.
+
+Correzioni:
+• Se la verifica dell'impronta non risponde, il messaggio non indica più un modo per approvare.
+• Testi più chiari in molte lingue.

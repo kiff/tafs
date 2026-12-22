@@ -1,0 +1,7 @@
+Novidades:
+• Você entra pela tela de boas-vindas, com os Termos marcados. Desmarque e o login para.
+• O cartão de uma chamada retida começa pelo que o taf quer fazer, e a pergunta do KIFF tem sua própria faixa.
+
+Correções:
+• Se a verificação de digital não responder, a mensagem não indica mais uma forma de aprovar.
+• Textos mais claros em vários idiomas.

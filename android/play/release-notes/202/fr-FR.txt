@@ -1,0 +1,7 @@
+Nouveau :
+• Vous vous connectez depuis l'accueil, avec les Conditions cochées. Décochez-les et la connexion s'arrête.
+• La carte d'un appel en attente commence par ce que le taf veut faire, et la question de KIFF a son propre bandeau.
+
+Corrections :
+• Si la vérification d'empreinte ne répond pas, le message ne nomme plus de façon d'approuver.
+• Des textes plus clairs dans de nombreuses langues.

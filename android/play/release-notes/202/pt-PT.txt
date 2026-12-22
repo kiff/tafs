@@ -1,0 +1,7 @@
+Novidades:
+• Inicia sessão a partir das boas-vindas, com os Termos assinalados. Se os desmarcar, o início de sessão para.
+• O cartão de uma chamada retida começa pelo que o taf quer fazer, e a pergunta do KIFF tem a sua própria faixa.
+
+Correções:
+• Se a verificação de impressão digital não responder, a mensagem deixa de indicar uma forma de aprovar.
+• Textos mais claros em muitas línguas.

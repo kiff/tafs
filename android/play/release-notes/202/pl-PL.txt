@@ -1,0 +1,7 @@
+Nowości:
+• Logujesz się z ekranu powitalnego, z zaznaczonym Regulaminem. Odznacz go, a logowanie się zatrzyma.
+• Karta wstrzymanego wywołania zaczyna się od tego, co taf chce zrobić, a pytanie KIFF ma własny pasek.
+
+Poprawki:
+• Gdy sprawdzanie odcisku palca nie odpowiada, komunikat nie wskazuje już sposobu zatwierdzenia.
+• Jaśniejsze teksty w wielu językach.
