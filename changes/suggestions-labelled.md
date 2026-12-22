@@ -1,0 +1,1 @@
+- **"Coach's suggestion" shows on two more limits.** If you wrote "about 50 requests a week" and Coach drafts €50 each, that €50 is labelled as Coach's. Connecting an app no longer counts as having signed Coach's limits. ([docs/coach.md](../docs/coach.md))
