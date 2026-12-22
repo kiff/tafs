@@ -46,6 +46,8 @@ export interface KIFFIdentity {
   devicePlatform?: string;
   /** The session's own record id, as KIFF gives it to that session alone (`session_id`): never its token or a hash of it. */
   sessionID?: string;
+  /** The key is a new taf's, made and signed, that its person hasn't started yet (KIFF's `waits_for_start`). */
+  waitsForStart?: boolean;
   /**
    * A voice call's own session (KIFF's `session_purpose` "voice"): short-lived and view-only, minted for one taf and
    * its agent when the call starts. tafs cloud lets it reach only that call's routes (voice.ts, voiceGate).
@@ -91,6 +93,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     subject?: string;
     api_key?: boolean;
     agent_id?: string;
+    waits_for_start?: boolean;
     capabilities?: string[];
     email?: string;
     time_zone?: string;
@@ -118,6 +121,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     apiKey: me.api_key === true,
     agentID: me.agent_id ?? "",
     capabilities: me.capabilities ?? [],
+    ...(me.waits_for_start === true ? { waitsForStart: true } : {}),
     ...(typeof me.email === "string" && me.email ? { email: me.email } : {}),
     ...(typeof me.time_zone === "string" && me.time_zone ? { timeZone: me.time_zone } : {}),
     ...(companyNameOf(me.account_kind, me.tenant_display_name) ? { companyName: companyNameOf(me.account_kind, me.tenant_display_name) } : {}),
@@ -268,6 +272,14 @@ export async function ask<T>(token: string, method: string, path: string, body: 
   const out = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new KIFFError(res.status === 404 || res.status === 409 ? res.status : 502, out.error ?? `KIFF answered ${res.status}`);
   return out;
+}
+
+/**
+ * The person starts a taf that waits for it, with their own session: KIFF takes it from no key. Started already is no
+ * failure: KIFF answers it as the first. One KIFF knows no Start for (404) is refused, so nothing here reads as started.
+ */
+export async function startAgent(token: string, agent: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<void> {
+  await ask(token, "POST", `/v1/me/agents/${encodeURIComponent(agent)}/start`, {}, doFetch, base);
 }
 
 /** KIFF keeps no revision of a held Card: not a passing failure, so a retry won't help (said as the Card not prepared). */

@@ -147,7 +147,7 @@ describe("the periods tafs Privacy states: Coach's short notes", () => {
   it("are written with appendKept wherever tafs cloud keeps them, and put back with each note's own period", () => {
     const src = readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8");
     expect(src).not.toMatch(/\.append\(coachKeys\.(notes|chatNotes)\(/);
-    expect(src.match(/\.appendKept\(coachKeys\.(notes|chatNotes)\(/g)?.length).toBe(6);
+    expect(src.match(/\.appendKept\(coachKeys\.(notes|chatNotes)\(/g)?.length).toBe(7);
     // takeCoachLines' put back: the line's own time, never the put back's.
     expect(src).toMatch(/Date\.parse\(line\.at\) : now;\s*await store\.appendKept\(key, line, new Date\(at \+ TASK_KEPT_MS\)\)/);
   });

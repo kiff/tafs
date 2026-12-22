@@ -834,6 +834,33 @@ Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
+### The Start card
+
+A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's
+id), and every app draws it as any other `confirm`. tafs cloud writes it (`start.ts`), so it says what's true and never
+what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in the person's language.
+
+- **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version and its Cards at
+  their revisions. A tap on an older card is 409 `start_changed`, with words. Another taf's digest starts nothing either.
+- **Only its person's tap starts it.** tafs cloud takes it to KIFF (`POST /v1/me/agents/{agent}/start`) with the session
+  that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone."
+- **Only Coach's card starts one.** A `confirm` with `starts` in another taf's chat is a plain question: tafs
+  cloud adds nothing to it, and its answer starts nothing.
+- **It needs a plan.** With none it's 409 `no_plan`, the card keeps waiting, and the same tap works once there's one.
+  A plan that can't be read just now is 503 `plan_unread`, and starts nothing. Buying a plan starts nothing by itself.
+- **It needs a consent for its work alone,** as a resume does: 409 `ai_consent_required`.
+- **What Start does, in order:** KIFF takes its mark off, its schedules go on, its schedule is fired once for its first
+  run, and only then does tafs cloud stop reading it as waiting; the messages kept for it run last. A tap cut off
+  anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF
+  refuses or doesn't know the taf, it keeps waiting.
+- **Coach hears when that first run ends,** in the chat where it was started, so it can say how it went. When no run
+  began (nothing new to read, or it couldn't be fired), Coach is told that with the person's next message. A later run,
+  after a first check that found nothing, isn't announced: its result is in the taf's own chat.
+- **"Start it", typed or said, starts nothing:** Coach shows the card.
+- When its version or Cards can't be read, a tap is 503 `cards_unread`.
+
+`contracts/start-card.json` has the card as served.
+
 ## A taf's question
 
 A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents' `ask_owner`

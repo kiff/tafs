@@ -716,9 +716,10 @@ above. The app shows the words. Builds from before this show `words` as for any 
     runs. A chat answers 502.
 - **tafs cloud reads the balance** with the person's session, and writes the words. It sends no AI
   bound with a chat any more.
-- **Coach with no plan holds no tools in effect:** each of its calls goes through KIFF's gateway, and
-  KIFF refuses every call of an account with no plan (`plan_not_started`), reads included, before it
-  reaches a tool. Coach can only talk, whatever the model asks.
+- **Coach with no plan can set a taf up, and nothing works for real:** KIFF's gateway lets Coach's own connecting and
+  drafting calls through, inside the free setup amount, and refuses every other call of an account with no plan
+  (`plan_not_started`), reads included, before it reaches a tool. The plan is asked for at Start
+  ([chat.md](chat.md#the-start-card)).
 - **On the deploy:**
   - an account with no plan today (on a trial, or with none) has no plan, so its tafs wait;
   - our own test accounts get an internal agreement first;
