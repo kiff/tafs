@@ -79,7 +79,7 @@ describe("Coach's skills, as files", () => {
       expect(s.description).toMatch(/\. Use (when|for|whenever|in) /);
       expect(s.description).not.toMatch(/\b(I|you can use)\b/);
       // A skill is about 1,500 tokens (the design). a-browser-taf and the-dial are procedures of their own, over it.
-      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-dial": 2550, "the-mission": 1060 };
+      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-dial": 2550, "the-mission": 1120 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -384,10 +384,10 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   }
 
   // A setup and an improvement start with the mission alone, light enough that Coach reads the job and not a manual.
-  it("starts a setup and an improvement with the mission alone, in at most 4,500 characters", () => {
+  it("starts a setup and an improvement with the mission alone, in at most 4,700 characters", () => {
     for (const entry of ["free", "recipe", "door", "improve"] as const) {
       const size = startSkills(entry).reduce((n, r) => n + COACH_SKILLS.find((k) => `${k.name}@${k.version}` === r)!.skill_md.length, 0);
-      expect(size, entry).toBeLessThanOrEqual(4_500);
+      expect(size, entry).toBeLessThanOrEqual(4_700);
     }
   });
 

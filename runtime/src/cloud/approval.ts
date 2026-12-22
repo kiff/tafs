@@ -885,7 +885,7 @@ export function asksEachCallLine(tools: readonly string[], list: readonly unknow
   }
   const named = tools.filter((t) => money.has(t.trim().toLowerCase())).map((t) => `"${t}"`).join(", ");
   if (!named) return "";
-  return `KIFF asks the owner before each call of ${named} (it moves or shows money): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`;
+  return `KIFF asks the owner before each call of ${named} (it moves or shows money). Give a read among them a rule of its own in the notice, asked each time, with no limit and apart from the reads that go ahead. A write that moves money keeps the rule for it, with its figures and when it asks.`;
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
@@ -1618,7 +1618,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   // Every figure a Card line states is one its rules carry (work#1319 §4 (b)): the owner agrees to the words, and the
   // Cards hold the fields, so a figure only the words give would be agreed and held by nothing.
   // A draft carrying the item Cards holds their daily counts, which the notice says as tafs cloud's ("up to 500 a day",
-  // draft-the-card), never the owner's: the figures are read again with those held (19 Dec: every such draft was refused
+  // items-mcp.ts), never the owner's: the figures are read again with those held (19 Dec: every such draft was refused
   // for its 500). A draft without them is held to the rules alone.
   const itemCounts = hasItemCards(cards) ? ITEM_CARDS.map((c) => c.limit) : [];
   const figureLine = itemCounts.length && agreement.figureLineOff && agreement.body
@@ -1838,6 +1838,11 @@ export interface DecideContext {
   rulesAgreement?: () => Promise<RulesAgreement>;
   /** Whether rules were shown after the tapped card was (rules.ts rulesSince); unset where no card was tapped. */
   rulesSince?: () => Promise<"asked" | "shown" | undefined>;
+  /**
+   * Whether the newest rules were last served to the person in the words Approve checks (the digest handler.ts noteServed
+   * keeps): a notice served while KIFF's classes couldn't be read leaves a gate unsaid. A failed read throws.
+   */
+  rulesServed?: () => Promise<boolean>;
   /**
    * The delivery address a notice wrote on its pay's line as it was last served to the person (addressWords; handler.ts
    * noteServed): "" where it wrote none, undefined where none was kept.
@@ -2350,13 +2355,17 @@ export async function checkNoApp(ask: { draft: string; shown_draft: string; card
 async function rulesShownSince(ctx: DecideContext, W: { cardsUnread: string; outOfDate: string }): Promise<Decision & { outcome: "read_again" | "answered"; code: string } | undefined> {
   if (!ctx.rulesSince) return undefined;
   let since: "asked" | "shown" | undefined;
+  let served = true;
   try {
     since = await ctx.rulesSince();
+    if (!since) served = (await ctx.rulesServed?.()) ?? true;
   } catch {
     return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   }
+  // The rules as the chat last showed them lack a sentence, or say one that has changed: reading the chat again shows them whole.
+  if (!served) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   if (since === "asked") return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  if (since === "shown") return { outcome: "answered", answer: "failed: the rules were shown again after this approval, so the owner's yes wasn't for them, and nothing was signed. Show the approval again, under the rules as they are now: they agree to both with that one tap.", note: W.outOfDate, code: "out_of_date" };
+  if (since === "shown") return { outcome: "answered", answer: "failed: the rules were shown again after this approval, so the owner's yes wasn't for them, and nothing was signed. Show the approval again under a new id, below the rules as they are now: they agree to both with that one tap.", note: W.outOfDate, code: "out_of_date" };
   return undefined;
 }
 

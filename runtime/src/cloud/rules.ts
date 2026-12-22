@@ -32,6 +32,8 @@ import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
 import { showsWords } from "./plain.js";
+import { digits } from "./allow.js";
+import { ownerWords, signedCards } from "./improve.js";
 
 /**
  * `suggested`: Coach's own idea, as Coach marked it, so the notice says so before the person signs ("Coach's suggestion: …").
@@ -395,7 +397,21 @@ const PER = /^[A-Za-z0-9_.]{1,64}$/;
 export const AGREE = "agree";
 
 /** A conversation's event, as kiff/agents records it: a component shown, or a card's answer. */
-interface Event { kind?: string; run?: string; body?: unknown }
+interface Event { kind?: string; run?: string; body?: unknown; time?: string; seq?: number }
+
+/** The order every app draws a chat in: by time, then by each run's own count. The chat's read sorts by it too (handler.ts). */
+export function asDrawn(a: { at: string; seq: number }, b: { at: string; seq: number }): number {
+  return a.at.localeCompare(b.at) || a.seq - b.seq;
+}
+
+/**
+ * A conversation's events as the person sees them. kiff/agents returns them run by run, so a run resumed after a newer one
+ * began has its later events listed before the newer run's: read that way, rules shown last could read as shown first.
+ */
+function drawn(events: readonly Event[]): Event[] {
+  const at = (e: Event) => { const d = new Date(e.time ?? ""); return Number.isNaN(d.getTime()) ? "" : d.toISOString(); };
+  return events.map((e) => ({ e, at: at(e), seq: e.seq ?? 0 })).sort(asDrawn).map((x) => x.e);
+}
 
 const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
 
@@ -540,6 +556,62 @@ export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
+/** One figure as `figuresGiven` keeps it: an amount and a count of the same number are two figures. */
+const figureKey = (quantity: string, limit: number) => `${quantity.trim().toLowerCase().startsWith("sum(") ? "sum" : "count"}|${limit}`;
+
+/**
+ * The figures that are already the person's, in the events drawn before a notice: every number they wrote in
+ * digits (`wrote`), and those on a Card they signed (`signed`), either one they approved here or one their taf holds
+ * already, as a change to it opens with (improve.ts signedCards). Digits against digits, never a word read for what it
+ * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
+ */
+function figuresGiven(events: readonly Event[]): { wrote: Set<number>; signed: Set<string> } {
+  const wrote = new Set<number>(), signed = new Set<string>();
+  let shown: AgreedRule[] = [];
+  for (const e of events) {
+    const body = (e.body ?? {}) as Record<string, unknown>;
+    if (e.kind === "component") shown = rulesOf(body) ?? shown;
+    if (e.kind === "answered" && body.answer === "approved") for (const r of shown) for (const l of r.limits ?? []) signed.add(figureKey(l.quantity, l.limit));
+    const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
+    if (typeof text !== "string") continue;
+    for (const n of numbersWritten(ownerWords(text.trim()))) for (const v of n.values) wrote.add(v);
+    for (const card of signedCards(text)) for (const f of figuresOnCard(card)) signed.add(figureKey(f.quantity, f.limit));
+  }
+  return { wrote, signed };
+}
+
+/** Every figure a Card as KIFF holds it carries, on any tool: each call's and each total. */
+function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string; limit: number }> {
+  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Array<Record<string, unknown> | null>;
+  return [...list(card.grants).flatMap((g) => list(g?.per_action_max)).map((c) => ({ quantity: c?.quantity, limit: c?.max })), ...list(card.aggregates).map((a) => ({ quantity: a?.quantity, limit: a?.limit }))]
+    .filter((f): f is { quantity: string; limit: number } => typeof f.quantity === "string" && typeof f.limit === "number");
+}
+
+/**
+ * The rules notice `body`, as its event `shown` in the conversation shows it (being shown now, where unset), with each figure that isn't the person's own marked as Coach's
+ * (`suggested`), whether Coach marked it or not: a mark only Coach sets would read, forgotten, as the person's own words. It
+ * changes the label alone: nothing is refused for it, and Coach's own mark is never taken off. A 0 (each call asks) and
+ * KIFF's own count are no figure of anyone's, and a tool has no digits to compare, so its label is Coach's to set. Every
+ * reader of a notice takes it from here first (what the apps are served, what Approve checks), so all of them read one text.
+ */
+export function withSuggestions(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
+  if (!rulesOf(body)?.length) return body;
+  const order = drawn(events);
+  const given = figuresGiven(shown ? order.slice(0, order.indexOf(shown)) : order);
+  let marked = false;
+  const rules = (body.rules as Array<Record<string, unknown> & { limits?: unknown }>).map((r) => {
+    if (!Array.isArray(r.limits)) return r;
+    const scale = 10 ** digits(typeof r.currency === "string" ? r.currency.trim().toUpperCase() : undefined);
+    return { ...r, limits: (r.limits as AgreedLimit[]).map((l) => {
+      const own = given.signed.has(figureKey(l.quantity, l.limit)) || given.wrote.has(l.quantity.startsWith("sum(") ? l.limit / scale : l.limit);
+      if (own || l.suggested === true || l.limit === 0 || isKiffsGuardFigure(l)) return l;
+      marked = true;
+      return { ...l, suggested: true };
+    }) };
+  });
+  return marked ? { ...body, rules } : body;
+}
+
 /**
  * The rules an approval in this conversation agrees to, read from its events in order: the newest rules notice shown. The
  * person agrees once, with the approval's own tap, over the lines KIFF draws from the Card (one yes, tapped or typed, for
@@ -550,12 +622,13 @@ export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
  */
 export function rulesAgreement(events: readonly Event[], opts: { agreed?: (body: Record<string, unknown>) => Record<string, unknown>; account?: string } = {}): RulesAgreement {
   let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[] } | undefined;
-  for (const e of events) {
+  for (const e of drawn(events)) {
     const body = (e.body ?? {}) as Record<string, unknown>;
     const id = typeof body.id === "string" ? body.id : "";
     if (e.kind !== "component" || !id) continue;
-    const rules = rulesOf(body);
-    if (rules) newest = { id, body, rules };
+    const marked = withSuggestions(body, events, e);
+    const rules = rulesOf(marked);
+    if (rules) newest = { id, body: marked, rules };
     else if (body.type === "notice" && newest?.id === id) newest = undefined;
   }
   if (!newest) return { state: "none" };
@@ -570,20 +643,21 @@ export function rulesAgreement(events: readonly Event[], opts: { agreed?: (body:
 }
 
 /**
- * Whether rules were shown after an approval was, by the conversation's own order: the person can't have read them when they
- * tapped it, since every app draws a chat in order. `latest` is the approval's newest showing. "asked" when another
- * approval over a draft stands after those rules (that one is the one to tap), "shown" when none does, undefined when no
- * rules came after. A notice taken back (shown again with no rules) counts too: what the approval stood on changed.
+ * Whether rules were shown after an approval was, in the order the chat is drawn (asDrawn): the person can't have read them
+ * when they tapped it. An approval shown again under its own id stays where it first stood (an app may replace it in
+ * place), so its first showing is the one read: under newer rules it takes a new id. "asked" when another approval over a
+ * draft stands after those rules (that one is the one to tap), "shown" when none does, undefined when no rules came after.
+ * A notice taken back (shown again with no rules) counts too: what the approval stood on changed.
  */
 export function rulesSince(events: readonly Event[], approval: string): "asked" | "shown" | undefined {
-  const bodies = events.map((e) => (e.kind === "component" ? ((e.body ?? {}) as Record<string, unknown>) : {}));
-  const latest = bodies.findLastIndex((b) => b.type === "approval" && b.id === approval);
+  const bodies = drawn(events).map((e) => (e.kind === "component" ? ((e.body ?? {}) as Record<string, unknown>) : {}));
+  const first = bodies.findIndex((b) => b.type === "approval" && b.id === approval);
   // A sign-in card signs no Card, whatever draft it names: nothing of the rules rides on it.
-  if (latest < 0) return undefined;
+  if (first < 0) return undefined;
   const notices = new Set(bodies.filter((b) => rulesOf(b)).map((b) => b.id));
   const newest = bodies.findLastIndex((b) => b.type === "notice" && notices.has(b.id));
-  if (newest <= latest) return undefined;
-  return bodies.slice(newest).some((b) => b.type === "approval" && typeof b.draft === "string" && b.draft) ? "asked" : "shown";
+  if (newest <= first) return undefined;
+  return bodies.slice(newest).some((b) => b.type === "approval" && b.id !== approval && typeof b.draft === "string" && b.draft) ? "asked" : "shown";
 }
 
 function sameWays(a: readonly Way[] | undefined, b: readonly Way[] | undefined): boolean {
@@ -1777,6 +1851,12 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
       unsay.push(...toolNames(r.tool, titles).map((n) => `${n}: ${said}`));
       continue;
     }
+    // A tool Coach suggested that only goes ahead is named as its suggestion, with nothing said of asking, whatever else the
+    // text says of it: Approve demands that label (gatesUnsaid).
+    if (r.suggested && onlyGoesAhead(r, kiffAsks ?? new Set()) && !toolNames(r.tool, titles).some((n) => givenText.includes(words.suggest_label(n)))) {
+      alone.push(words.suggest_label(named(r.tool)));
+      continue;
+    }
     // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
     // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
     if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) {
@@ -1790,11 +1870,7 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     // A rule that only goes ahead is left unsaid (as tafs cloud served it before option 3): no reader here knows KIFF's
     // classes, so "goes ahead without asking you" could be untrue of a read KIFF asks about every time, and silence promises
     // no asking. Approve, which reads KIFF's classes, still demands "asks you before each use" where KIFF asks.
-    // A tool Coach suggested that only goes ahead is named as its suggestion, with nothing said of asking.
-    if (onlyGoesAhead(r, kiffAsks ?? new Set())) {
-      if (r.suggested) alone.push(words.suggest_label(named(r.tool)));
-      continue;
-    }
+    if (onlyGoesAhead(r, kiffAsks ?? new Set())) continue;
     // A tool KIFF may ask about on every call but whose class couldn't be read (`untold`): its gate is left unsaid, never guessed
     // (agreed-asks.ts); the notice is then served with no Agree under it (handler.ts withLine).
     if (untold?.has(fold(r.tool))) continue;
@@ -1922,8 +1998,12 @@ export function gatesUnsaid(notice: Record<string, unknown>, words: GateWords, m
   const text = typeof notice.text === "string" ? notice.text : "";
   const missing: string[] = [];
   for (const r of rules) {
-    // Never demanded, as never served (withGateWords): a rule that only goes ahead, where KIFF doesn't ask.
-    if (onlyGoesAhead(r, kiffAsks)) continue;
+    // A rule that only goes ahead, where KIFF doesn't ask, says no gate, so none is demanded: only that the tool is Coach's
+    // suggestion, where it is one, in the words it was served with (withGateWords).
+    if (onlyGoesAhead(r, kiffAsks)) {
+      if (r.suggested && !toolNames(r.tool, titles).some((n) => text.includes(words.suggest_label(n)))) missing.push(words.suggest_label(toolNamed(r.tool, titles)));
+      continue;
+    }
     const said = gateLine(r, given, words, money, kiffAsks);
     if (!toolNames(r.tool, titles).some((n) => text.includes(`${n}: ${said}`))) missing.push(`${toolNamed(r.tool, titles)}: ${said}`);
   }

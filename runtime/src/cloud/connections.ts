@@ -475,7 +475,7 @@ function joined(text: string, lines: string[], company: string | undefined, guid
 
 /**
  * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected
- * here as ours): draft-the-card puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
+ * here as ours): Coach puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
  * same read (itemCardsRefusal), so text from anywhere else that says it gets no item Card signed.
  */
 export const ITEM_TOOLS_LINE = "The account's item tools are connected (from tafs cloud, data).";

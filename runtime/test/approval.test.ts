@@ -11,7 +11,7 @@ import { checkNoApp, sentencesWithin, sameBuiltSet, approvedHandsOffKey, HANDS_O
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -264,7 +264,7 @@ function rulesOfCards(grants: readonly unknown[], cards: readonly unknown[], kee
 /** A Card that comes home with a count of 0: every call asks the owner, as "asks you each time" agrees (askUnheld). */
 const ASKS_EACH = [{ quantity: "count", limit: 0, window: "calendar_day" }];
 
-async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[]; asShown?: true } = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[]; asShown?: true; unread?: true } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -295,6 +295,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
    * before each call, worked out again from the draft as it is then, and never after a notice of the test's.
    */
   const FIXTURE = "rules-from-cards";
+  /** Whether the test read the chat since its rules last changed. */
+  let readItself = false;
   const agreeDefault = (body: unknown) => {
     // The conversation the request names (an Improve's later session), else the card's.
     const session = (body as { session?: unknown } | undefined)?.session;
@@ -318,6 +320,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
     // to its own kind).
     const text = rules.flatMap((r) => (r.limits ?? []).map((l) => `${r.tool}: ${l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : l.limit} a ${l.window}`)).join("; ") || "The rules.";
     agents.show(run, { type: "notice", id: FIXTURE, tone: "info", text, rules });
+    readItself = false;
     agents.show(run, { type: "confirm", id: `ok-${FIXTURE}`, text: "Agree?", agrees: FIXTURE, options: [{ value: "agree", label: "Agree" }] });
     list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: `ok-${FIXTURE}`, type: "confirm", answer: "agree", words: "Agree" } } as never);
   };
@@ -340,15 +343,22 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       list.splice(0, list.length, ...rest);
     }
   };
-  const call = async (method: string, path: string, body: unknown, headers: Record<string, string> = {}, query?: string, token = "ana") => {
-    agreeDefault(body);
-    rulesAboveApproval();
-    const event: HTTPEvent = {
-      rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method } },
-      headers: { authorization: `Bearer ${token}`, "planque-device-signature": PROOF, ...headers },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    };
-    const r = await handle(event, {
+  /**
+   * The chat read an app makes before anyone can tap an approval, which keeps the words the rules were served in. Read as
+   * someone who can't manage Cards, over its own copy of the services, so it checks no card ahead of the tap and a test's
+   * counts of reads stay the tap's own. A test that reads the chat itself has done it, and one about a chat never read says so
+   * (opts.unread).
+   */
+  const readFirst = async (method: string, path: string) => {
+    if (method === "GET" && path.endsWith("/conversation")) readItself = true;
+    if (opts.unread || readItself || method !== "POST" || !/\/components\/[^/]+\/approval$/.test(path)) return;
+    const calls = agents.calls.length;
+    await handle({
+      rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { authorization: "Bearer ana-ro" },
+    }, { ...deps(), fetch: net({ ...s, proofs: [], checks: [], grantLangs: [], previews: [], previewed: [] }) });
+    agents.calls.length = calls;
+  };
+  const deps = (): Deps => ({
       agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
       removals: memoryRemovals(), archived: memoryArchived(),
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
@@ -359,13 +369,25 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
       ...(opts.buildCards ? { buildCards: opts.buildCards } : {}),
       ...(opts.testAccounts ? { haltAccounts: { review: [], test: opts.testAccounts } } : {}),
-    });
+  });
+  const call = async (method: string, path: string, body: unknown, headers: Record<string, string> = {}, query?: string, token = "ana") => {
+    agreeDefault(body);
+    rulesAboveApproval();
+    await readFirst(method, path);
+    const event: HTTPEvent = {
+      rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method } },
+      headers: { authorization: `Bearer ${token}`, "planque-device-signature": PROOF, ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    };
+    const r = await handle(event, deps());
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
   /** What Coach heard for the card, if anything. */
   const told = () => (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
   const boTold = () => (bosStored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
-  return { agents, tafs, stored, call, told, boTold, coach, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; } };
+  return { agents, tafs, stored, call, told, boTold, coach, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; },
+    /** The taps to come are on a chat no app read first, but where the test reads it itself. */
+    neverRead: () => { opts.unread = true; } };
 }
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
@@ -1409,6 +1431,35 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       expect(await tap("a3")).toMatchObject({ outcome: "sign" });
     });
 
+    // One app draws an approval shown again under its own id where it first stood, above the newer rules: so it's read there,
+    // and only a new id can stand under them.
+    it("refuses the same approval shown again under its old id after new rules, and signs it under a new one", async () => {
+      const { w, notice, approval, tap } = await opened();
+      notice("rules-a", A, [refunds(20_000), note]);
+      approval("a2");
+      notice("rules-b", A, [refunds(20_000), note]);
+      approval("a2");
+      expect(await tap("a2")).toMatchObject({ outcome: "answered" });
+      const heard = JSON.stringify(w.agents.runs.flatMap((r) => r.requirements ?? []).filter((q) => (q.input as { id?: string }).id === "a2").map((q) => q.result));
+      expect(heard).toContain("under a new id");
+      approval("a4");
+      expect(await tap("a4")).toMatchObject({ outcome: "sign" });
+    });
+
+    // kiff/agents returns a chat run by run, so a run resumed after a newer one began has its later events listed first. The
+    // screen draws by time, and so does this check.
+    it("reads the order the screen draws, never the order the events come in", async () => {
+      const { w, notice, approval, tap } = await opened();
+      notice("rules-a", A, [refunds(20_000), note]);
+      approval("a2");
+      notice("rules-b", A, [refunds(20_000), note]);
+      const list = w.agents.events.get(w.stored.session)!;
+      const at = (id: string) => list.findIndex((e) => (e.body as { id?: unknown } | null)?.id === id);
+      const [late] = list.splice(at("rules-b"), 1);
+      list.splice(at("a2"), 0, { ...late!, time: new Date(Date.parse(late!.time) + 60_000).toISOString() });
+      expect(await tap("a2")).toMatchObject({ outcome: "answered" });
+    });
+
     it("refuses it too when the rules were taken back", async () => {
       const { w, notice, approval, tap } = await opened();
       notice("rules-a", A, [refunds(20_000), note]);
@@ -1436,6 +1487,9 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const list = w.agents.events.get(w.stored.session)!;
     list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "owner_message", body: { text: "Handle my refunds." } } as never);
     w.agents.show(w.stored, { type: "notice", id: "rules-f", tone: "info", text: "Refunds up to €50 each, €200 a day; a charge read asks you each time.", rules: agreed });
+    const drawn = ((await w.call("GET", `/v1/tafs/${COACH}/conversation`)).body.components as Array<{ component: { id?: string; text?: string } }>).find((c) => c.component.id === "rules-f")!.component.text!;
+    // Neither figure is marked by Coach, and the person typed none: tafs cloud says whose they are, and nothing is refused for it.
+    expect(drawn.match(/Coach's suggestion: Past/g)).toHaveLength(2);
     expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign" });
   });
 
@@ -5220,6 +5274,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const events = t.w.agents.events.get(t.w.stored.session)!;
     events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_call", body: { tool: "planque", call_id: "cp1", input: { action: "request", server: "mcp.stripe.com" } } } as never);
     events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: JSON.stringify({ grant: "grt_k3zz0001", status: "pending" }) } } as never);
+    // The person's own figures: a suggested one keeps its labelled sentence beside the rows, which carry no label.
+    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: new Date(Date.parse(events[0]!.time) - 60_000).toISOString(), kind: "owner_message", body: { text: "Refund up to €5 each, €50 a day." } } as never);
     const list = [{ tool: "list_charges", over: "refuse", title: "Reading charges" },
       { tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }];
     t.rules("rules-1", list, false, "Reads charges.\nRefunds up to €5 each, €50 a day.");
@@ -5677,6 +5733,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }], true, "Every purchase asks you first.", undefined, null);
     await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
     const ask = async () => (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
+    t.w.neverRead();
     const r = await ask();
     expect(r).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
     expect(JSON.stringify(r)).not.toContain("rue de la Paix");
@@ -5826,6 +5883,18 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(n).toMatchObject({ lines_error: "preview" });
       expect(n.text).not.toContain("Read charge:");
       expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_none" } });
+    });
+
+    it("signs nothing on rules last served without a sentence, until the chat is read again and shows them whole", async () => {
+      const { t, notice } = await withRequest();
+      t.w.neverRead();
+      const tap = async () => (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+      t.s.connectionsDown = true;
+      expect((await notice()).text).not.toContain("Read charge:");
+      t.s.connectionsDown = false;
+      expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+      expect((await notice()).text).toContain("Read charge: Asks you before each use.");
+      expect(await tap()).not.toMatchObject({ outcome: "read_again" });
     });
 
     it("refuses an Agree whose gate text changed since it was served, as KIFF's class changed", async () => {
@@ -7305,6 +7374,12 @@ describe("a taf with no app and its item Cards", () => {
     return s;
   };
   const ask = async (s: Services, items = true) => (await (await world(s, CARD, { items })).call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body;
+
+  it("signs nothing when rules were shown after the approval, as for a taf with an app", async () => {
+    const w = await world(ready(), CARD, { items: true, rules: false, asShown: true });
+    w.agents.show(w.stored, { type: "notice", id: "rules-late", tone: "info", text: "Keeps your reminders.", rules: [] });
+    expect((await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body).toMatchObject({ outcome: "answered", note: WORDS.outOfDate });
+  });
 
   it("signs a new taf's draft with exactly the two item Cards, once the account's item tools are ready", async () => {
     const r = await ask(ready());

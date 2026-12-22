@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { withLine } from "../src/cloud/handler.js";
 import { money } from "../src/cloud/allow.js";
-import { gatesOf, gatesUnsaid, purchaseOf, readsCountDropped, rulesOf, withGateWords } from "../src/cloud/rules.js";
+import { gatesOf, gatesUnsaid, purchaseOf, readsCountDropped, rulesOf, withGateWords, withSuggestions } from "../src/cloud/rules.js";
+import { improveContext } from "../src/cloud/improve.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 
 // Design (A), Setup Eval runs 22 and 23: the notice the owner agreed to said "Reads a charge to check it before refunding"
@@ -267,6 +268,71 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       const text = (limit: object) => withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay([limit])] }, en, eur, undefined, undefined, undefined, undefined, rows).text as string;
       expect(text({ ...day(50000), suggested: true })).toContain("Coach's suggestion: Past €500 a day, it's refused.");
       expect(text(day(50000))).toBe("Pays suppliers.");
+    });
+
+    it("demands the label of a tool that only goes ahead, and serves it whatever else the text says of the tool", () => {
+      const rules = [{ tool: "send_note", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }], suggested: true }];
+      expect(gatesUnsaid({ type: "notice", id: "n", text: "Sends notes.", rules }, en, eur)).toEqual(["Coach's suggestion: Send note"]);
+      const served = withGateWords({ type: "notice", id: "n", text: "Send note: tells your team.", rules }, en, eur);
+      expect(served.text).toBe("Send note: tells your team.\nCoach's suggestion: Send note");
+      expect(gatesUnsaid(served, en, eur)).toEqual([]);
+    });
+
+    // A figure left unmarked would read as the person's own words. tafs cloud compares digits, and reads no word for its meaning.
+    describe("marks a figure the person didn't give, whether Coach marked it or not", () => {
+      const said = (text: string) => ({ kind: "owner_message", body: { text } });
+      const shown = (limits: unknown[], more = {}) => ({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay(limits, more)] });
+      const marks = (events: Array<{ kind: string; body?: unknown }>, limits: unknown[], more = {}) =>
+        ((withSuggestions(shown(limits, more), events).rules as Array<{ limits: Array<{ suggested?: boolean }> }>)[0]!.limits).map((l) => l.suggested === true);
+
+      it("a figure they typed is theirs, in a message or in what they wrote on a card, and only as that amount or count", () => {
+        expect(marks([said("Pay suppliers, up to €500 a day.")], [day(50000), each(5000)])).toEqual([false, true]);
+        expect(marks([said("Pay them, 1.234,56 € at most.")], [day(123456)])).toEqual([false]);
+        expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: null, wrote: "€500" } }], [day(50000)])).toEqual([false]);
+        expect(marks([said("Up to 500 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([false]);
+        expect(marks([said("Up to 5 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([true]);
+      });
+
+      it("a figure Coach offered and they tapped is still Coach's, and so is one they said in words or never said", () => {
+        expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: "500", words: "Up to €500" } }], [day(50000)])).toEqual([true]);
+        expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answered_by: "coach", wrote: "€500" } }], [day(50000)])).toEqual([true]);
+        expect(marks([{ kind: "agent_message", body: { text: "Up to €500 a day?" } }, said("yes")], [day(50000)])).toEqual([true]);
+        expect(marks([said("five hundred a day")], [day(50000)])).toEqual([true]);
+      });
+
+      it("compares each currency by its own digits", () => {
+        expect(marks([said("¥5000 a day")], [day(5000)], { currency: "JPY" })).toEqual([false]);
+        expect(marks([said("¥50 a day")], [day(5000)], { currency: "JPY" })).toEqual([true]);
+      });
+
+      it("a figure they signed is theirs: one approved in this chat, or one on a Card their taf holds", () => {
+        const approved = [{ kind: "component", body: shown([day(50000)]) }, { kind: "component", body: { type: "approval", id: "a", draft: "d" } }];
+        expect(marks(approved, [day(50000)])).toEqual([true]);
+        expect(marks([...approved, { kind: "answered", body: { id: "a", type: "approval", answer: "failed: no" } }], [day(50000)])).toEqual([true]);
+        expect(marks([...approved, { kind: "answered", body: { id: "a", type: "approval", answer: "approved" } }], [day(50000), { ...day(60000), window: "rolling_7d" }])).toEqual([false, true]);
+        const card = { id: "c1", subject: "pay", on_exceed: "refuse", grants: [{ action: "pay_supplier", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "sum(amount)", limit: 50000, window: "calendar_day" }] };
+        const change = improveContext({ id: "t1", name: "Pays", job: "pays", kiffAgent: "pay" }, { tools: [], rules: [] }, [], "Also email me", [card as never]);
+        expect(marks([said(change)], [each(5000), day(50000), { ...day(70000), window: "rolling_7d" }])).toEqual([false, false, true]);
+      });
+
+      it("leaves a 0 and KIFF's own count unmarked, keeps Coach's own mark, and changes nothing else", () => {
+        const kiffs = { quantity: "count", window: "calendar_day", limit: 10_000 };
+        expect(marks([], [{ quantity: "count", window: "calendar_day", limit: 0 }, kiffs])).toEqual([false, false]);
+        expect(marks([said("€500 a day")], [{ ...day(50000), suggested: true }])).toEqual([true]);
+        const own = shown([day(50000)]);
+        expect(withSuggestions(own, [said("€500 a day")])).toBe(own);
+        const note = { type: "notice", id: "n", text: "Hello." };
+        expect(withSuggestions(note, [])).toBe(note);
+      });
+
+      it("counts what they wrote before the notice, in the order the chat is drawn, and nothing after", () => {
+        const at = (s: number, e: { kind: string; body: unknown }) => ({ ...e, run: "r", seq: s, time: `2026-12-22T06:00:0${s}Z` });
+        const n = at(2, { kind: "component", body: shown([day(50000)]) });
+        const first = (events: unknown[]) => ((withSuggestions(n.body as Record<string, unknown>, events as never, n).rules as Array<{ limits: Array<{ suggested?: boolean }> }>)[0]!.limits[0]!.suggested === true);
+        expect(first([at(1, said("€500 a day")), n])).toBe(false);
+        expect(first([n, at(1, said("€500 a day"))])).toBe(false);
+        expect(first([n, at(3, said("€500 a day"))])).toBe(true);
+      });
     });
 
     it("is written in the notice's language", () => {

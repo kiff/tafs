@@ -103,7 +103,7 @@ export function kindFor(b: Breach): "per_action" | "total" | "count" | "resource
 }
 
 /** The currency's minor digits (2 for EUR, 0 for JPY); 2 for a unit Intl doesn't know. */
-function digits(unit: string | undefined): number {
+export function digits(unit: string | undefined): number {
   try {
     return new Intl.NumberFormat("en", { style: "currency", currency: unit ?? "" }).resolvedOptions().maximumFractionDigits ?? 2;
   } catch {

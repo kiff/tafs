@@ -15,6 +15,10 @@ const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component",
 const confirm = (id: string, agrees?: string, run = "r1") => ({ kind: "component", run, body: { type: "confirm", id, text: "Agree?", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }], ...(agrees ? { agrees } : {}) } });
 const answered = (id: string, answer: unknown, extra: Record<string, unknown> = {}, run = "r1") => ({ kind: "answered", run, body: { id, type: "confirm", answer, words: String(answer), ...extra } });
 
+/** The person's own words, with the figures these rules hold: none of them is Coach's suggestion then. */
+const said = (text: string) => ({ kind: "owner_message", run: "r1", body: { text } });
+const wrote = said("Refund up to €5 each and €50 a day");
+
 const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "send_reply", over: "ask" }];
 
 describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
@@ -201,7 +205,7 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
 
   it("read with the rules, and the same notice shown with another figure says that figure", () => {
     const withFigures = rule();
-    expect(agreementOf([notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules: withFigures, text: "The rules", connection: [] });
+    expect(agreementOf([wrote, notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules: withFigures, text: "The rules", connection: [] });
     const agreed = [notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")];
     const raised = rule([EACH, { ...DAY, limit: 50000 }]);
     expect(agreementOf([...agreed, notice("n1", raised)])).toMatchObject({ state: "agreed", rules: raised });
@@ -211,7 +215,7 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
   it("KIFF's own count, listed as a rule's figure, is never the owner's: not held to the notice's words, not required on a Card (Eval 45062249364)", () => {
     const KIFFS = { quantity: "count", window: "calendar_day" as const, limit: 10_000 };
     const listed = [...rule([EACH, DAY, KIFFS]), { tool: "list_charges", over: "ask" as const, limits: [KIFFS] }];
-    const agreement = agreementOf([notice("n1", listed), confirm("c1", "n1"), answered("c1", "agree")]);
+    const agreement = agreementOf([wrote, notice("n1", listed), confirm("c1", "n1"), answered("c1", "agree")]);
     // The refund keeps the owner's two figures; the reads' rule, with only KIFF's count, has none.
     expect(agreement).toEqual({ state: "agreed", notice: "n1", rules: [...rule(), { tool: "list_charges", over: "ask" }], text: "The rules", connection: [] });
     const rules = agreement.state === "agreed" ? agreement.rules : [];
@@ -226,13 +230,13 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     for (const other of [{ ...KIFFS, limit: 9_999 }, { ...KIFFS, quantity: "sum(amount)" },
       { ...KIFFS, per: "charge" }, { ...KIFFS, window: "rolling_7d", per: "charge" }, { ...KIFFS, window: "lifetime", per: "charge" },
       { ...KIFFS, over: "refuse" as const }]) {
-      const kept = agreementOf([notice("n1", rule([EACH, other])), confirm("c1", "n1"), answered("c1", "agree")]);
+      const kept = agreementOf([said("€5 each, €50 a day, 10,000 or 9,999, €100"), notice("n1", rule([EACH, other])), confirm("c1", "n1"), answered("c1", "agree")]);
       expect(kept.state === "agreed" && kept.rules[0]!.limits, JSON.stringify(other)).toEqual([EACH, other]);
     }
     // A count for each call: 0 is every call past it, read as 0 a day, which a Card holds; any other limits nothing, and the
     // notice carries no rules (a phone test, 25 Nov: "every refund waits for you" agreed as 0 for each call, which KIFF
     // refuses on any Card: "a count per action is always one").
-    const everyOne = agreementOf([notice("n1", rule([EACH, { quantity: "count", window: "call", limit: 0, over: "ask" as const }])), confirm("c1", "n1"), answered("c1", "agree")]);
+    const everyOne = agreementOf([wrote, notice("n1", rule([EACH, { quantity: "count", window: "call", limit: 0, over: "ask" as const }])), confirm("c1", "n1"), answered("c1", "agree")]);
     expect(everyOne.state === "agreed" && everyOne.rules[0]!.limits).toEqual([EACH, { quantity: "count", window: "calendar_day", limit: 0, over: "ask" }]);
     for (const limit of [1, 10_000]) {
       expect(agreementOf([notice("n1", rule([EACH, { quantity: "count", window: "call", limit }])), confirm("c1", "n1"), answered("c1", "agree")]), String(limit)).toEqual({ state: "none" });
@@ -240,7 +244,7 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     // Both written, 0 for each call and 0 a day, are one figure twice: not read whole.
     expect(agreementOf([notice("n1", rule([{ quantity: "count", window: "call", limit: 0 }, { quantity: "count", window: "calendar_day", limit: 0 }])), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "none" });
     // Saying "ask" past it is how KIFF's count works already: still KIFF's, still dropped.
-    const asked = agreementOf([notice("n1", rule([EACH, { ...KIFFS, over: "ask" as const }])), confirm("c1", "n1"), answered("c1", "agree")]);
+    const asked = agreementOf([wrote, notice("n1", rule([EACH, { ...KIFFS, over: "ask" as const }])), confirm("c1", "n1"), answered("c1", "agree")]);
     expect(asked.state === "agreed" && asked.rules[0]!.limits).toEqual([EACH]);
   });
 
@@ -480,7 +484,7 @@ describe("what happens past each figure (over on a limit)", () => {
   const day = (onExceed: string) => ({ id: "day", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "refund_charge_k3" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
 
   it("reads a figure's over with the rules, and shown again with another over, it says that one", () => {
-    expect(agreementOf([notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules, text: "The rules", connection: [] });
+    expect(agreementOf([wrote, notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules, text: "The rules", connection: [] });
     const flipped = [{ ...rules[0]!, limits: [{ ...EACH, over: "refuse" as const }, DAY] }];
     expect(agreementOf([notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree"), notice("n1", flipped)])).toMatchObject({ state: "agreed", rules: flipped });
     for (const over of ["maybe", "", 1, null]) {
