@@ -111,6 +111,23 @@ class CoachConversationsTest {
     assertFalse("nothing of the finished chat", m.state.value.chats[COACH_CHAT].orEmpty().any { it.text == "A weekly summary" })
   }
 
+  /**
+   * Words typed while a message is on its way stay in the box when tafs cloud moves that message to a new chat after a hand-over:
+   * the person opened nothing (fails when the box is left under the finished chat's key).
+   */
+  @Test fun wordsTypedWhileAMessageMovesToANewChatStayInTheBox() = runTest {
+    reads()
+    transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"A weekly summary","session":"s4"}]}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s10", 200, """{"messages":[]}""")
+    transport.answer(send, 200, """{"session":"s10","new_session":true}""")
+    val m = model()
+    m.openCoachChat("s4")
+    m.setDraft(COACH_CHAT, "and on Fridays too")
+    assertTrue(m.deliverChat("Remind me each Monday", COACH_CHAT))
+    assertEquals("s10", m.state.value.coachChat)
+    assertEquals("and on Fridays too", m.state.value.draft(COACH_CHAT))
+  }
+
   @Test fun aReopenedConversationIsReadAloneAndMessagesGoOnInIt() = runTest {
     reads()
     transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"Hi","session":"s4"}]}""")

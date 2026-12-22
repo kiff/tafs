@@ -3208,7 +3208,8 @@ class AppModel(
         coachComponents = emptyList(), coachDrives = emptyList(), coachLines = emptyList(),
         chats = s.chats + (COACH_CHAT to s.chats[COACH_CHAT].orEmpty().filter { it in sending }),
         chatEnded = s.chatEnded - COACH_CHAT, chatUnsent = s.chatUnsent - COACH_CHAT,
-      )
+      // The person opened nothing: tafs cloud moved their message to a new chat, and what they typed meanwhile goes with it.
+      ).boxFollows(s)
     }
   }
 
