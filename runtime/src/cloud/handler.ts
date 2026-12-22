@@ -6969,13 +6969,13 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
   return {
     ...ctx,
     rulesAgreement: agreement,
-    ...(ctx.component ? {
+    ...(ctx.component ? { tapped: {
       rulesSince: async () => rulesSince((await conversation()).events, ctx.component),
       rulesServed: async () => {
         const rules = await agreement();
-        return rules.state === "none" || !deps.coach || (await deps.coach.get(servedKey(me.tenantID, session, rules.notice))) === servedDigest(rules.text);
+        return rules.state === "none" || (await deps.coach?.get(servedKey(me.tenantID, session, rules.notice))) === servedDigest(rules.text);
       },
-    } : {}),
+    } } : {}),
     sessionStarted: async () => (await conversation()).session.started,
     // A failed read throws (Approve reads again); only none kept is undefined.
     servedAddress: async (notice) => keptAddress(await deps.coach?.get(servedAddressKey(me.tenantID, session, notice))),
@@ -6999,7 +6999,9 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
       const deliverTo = await savedAddress(ctx);
       return rulesAgreement(events, { agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en", asks, deliverTo), account: account ?? ctx.lang ?? "en" });
     },
-    ...(ctx.component ? { rulesSince: async () => rulesSince(events, ctx.component) } : {}),
+    // The caller holds this conversation, so no chat here served it and none is on record: the check routes, which sign nothing,
+    // and the test accounts' tap (testApproval).
+    ...(ctx.component ? { tapped: { rulesSince: async () => rulesSince(events, ctx.component), rulesServed: async () => true } } : {}),
     // The address the notice was served with, read from the chat its events name; none named, none kept.
     servedAddress: async (notice) => {
       const session = events.map((e) => (e as { session?: unknown }).session).find((s): s is string => typeof s === "string" && !!s);
