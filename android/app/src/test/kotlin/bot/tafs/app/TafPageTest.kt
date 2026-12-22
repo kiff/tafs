@@ -106,7 +106,7 @@ class TafPageTest {
     assertTrue(transport.requestsTo("POST /v1/tafs/taf_1/requests/run_5/deliveries/door_reply/send").isEmpty())
     // Ask Coach: a conversation about the taf, tafs cloud's words in the message box, nothing sent.
     m.askCoachAbout("refunds-1", d.coachWords!!)
-    assertEquals(d.coachWords, m.state.value.drafts[bot.tafs.app.app.COACH_CHAT])
+    assertEquals(d.coachWords, m.state.value.draft(bot.tafs.app.app.COACH_CHAT))
     assertTrue(transport.requestsTo("POST /v1/tafs/setup_1/messages").isEmpty())
   }
 

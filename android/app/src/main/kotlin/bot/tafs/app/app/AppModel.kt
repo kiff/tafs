@@ -1156,8 +1156,22 @@ data class AppState(
       // A new Coach conversation on a taf starts with the improve route, which takes words only.
       !(tafId == COACH_CHAT && coachFresh && coachImproving != null)
 
+  /**
+   * Where a chat's unsent words and files are kept. A taf's chat is one conversation, kept by its id. Coach's chat is many, one at
+   * a time: what's typed belongs to the conversation it was typed in, so another conversation opens with its own box. The one
+   * reopened or started here is kept by its session; a new one not started yet by the taf it's about (or the account); the latest
+   * ones shown together by themselves. A key already taken passes through unchanged, so a write that captured it lands where it
+   * began, whatever is on screen by then.
+   */
+  fun chatKey(tafId: String): String =
+    if (tafId != COACH_CHAT) tafId
+    else COACH_CHAT + "@" + (coachChat?.let { "chat:$it" } ?: if (coachFresh) "new:" + coachContext.orEmpty() else "latest")
+
+  /** What the owner wrote in the chat's box and hasn't sent, for the conversation on screen. */
+  fun draft(tafId: String): String = drafts[chatKey(tafId)].orEmpty()
+
   /** The files picked for the chat's next message, as they go up. */
-  fun files(tafId: String): List<PendingFile> = chatFiles[tafId].orEmpty()
+  fun files(tafId: String): List<PendingFile> = chatFiles[chatKey(tafId)].orEmpty()
 
   /**
    * Whether Send waits: while any file is still going up, words or not, so a message never goes without a file just
@@ -3443,7 +3457,7 @@ class AppModel(
   /** Reads the taf's latest run and, once it has stopped, its report. */
   /** Keeps what the owner wrote in a chat and hasn't sent; an empty one is dropped. */
   fun setDraft(tafId: String, text: String) {
-    _state.update { it.copy(drafts = if (text.isEmpty()) it.drafts - tafId else it.drafts + (tafId to text)) }
+    _state.update { val key = it.chatKey(tafId); it.copy(drafts = if (text.isEmpty()) it.drafts - key else it.drafts + (key to text)) }
   }
 
   /** Reads where the taf's work stands, from tafs cloud (docs/reliability.md): its requests and skipped firings, in its words. */
@@ -9657,7 +9671,9 @@ class AppModel(
     // Files go with a message of their own, never into a run at work, and never while one is still going up.
     if (withFiles && _state.value.holdsSend(tafId)) return false
     // A message sent again (Retry) goes with its own files; a new one takes the tray's.
-    val files = again.ifEmpty { if (withFiles) takeFiles(tafId) else emptyList() }
+    // The conversation the files were picked in, kept for putting them back if this send doesn't take them.
+    val fileKey = _state.value.chatKey(tafId)
+    val files = again.ifEmpty { if (withFiles) takeFiles(fileKey) else emptyList() }
     val refs = files.mapNotNull { it.ref }
     _state.update { it.copy(chatSending = it.chatSending + tafId, chatErrors = it.chatErrors - tafId, chatPlanNeeded = it.chatPlanNeeded - tafId) }
     val generation = accountGeneration
@@ -9744,7 +9760,7 @@ class AppModel(
             chatPlanNeeded = if (waitsForCredits != null && (e as? CloudError)?.code == NO_PLAN) s.chatPlanNeeded + (tafId to waitsForCredits) else s.chatPlanNeeded - tafId,
           )
         }
-        if (waitsForCredits != null || needsConsent) putBackFiles(files, tafId)
+        if (waitsForCredits != null || needsConsent) putBackFiles(files, fileKey)
         return false
       }
       if (current()) {
@@ -9760,7 +9776,7 @@ class AppModel(
           )
         }
         // Its files didn't go. With its words kept as not sent, they stay with it for Retry; files alone go back in the tray.
-        if (words.isBlank()) putBackFiles(files, tafId)
+        if (words.isBlank()) putBackFiles(files, fileKey)
         // Refused for a halt: where it stands is read, so the row offers Resume while it holds.
         when ((e as? CloudError)?.takeIf { it.code == "halted" }?.halted) {
           Unsent.HALTED_ACCOUNT -> refreshHalt(null)
@@ -9806,7 +9822,9 @@ class AppModel(
       return
     }
     val pending = PendingFile(name = file.name, mediaType = file.mediaType, thumbnail = file.thumbnail)
-    _state.update { it.copy(chatFiles = it.chatFiles + (tafId to it.files(tafId) + pending), fileNotices = it.fileNotices - tafId) }
+    // The conversation it was picked in: the upload may end after another is on screen.
+    val key = _state.value.chatKey(tafId)
+    _state.update { it.copy(chatFiles = it.chatFiles + (key to it.files(key) + pending), fileNotices = it.fileNotices - tafId) }
     val generation = accountGeneration
     val state = try {
       val (ref, upload) = cloud.attach(target, file.mediaType, file.name, file.data.size.toLong(), FilePrep.sha256(file.data))
@@ -9823,7 +9841,7 @@ class AppModel(
       )
     }
     if (generation != accountGeneration) return
-    _state.update { s -> s.copy(chatFiles = s.chatFiles + (tafId to s.files(tafId).map { if (it.id == pending.id) it.copy(state = state) else it })) }
+    _state.update { s -> s.copy(chatFiles = s.chatFiles + (key to s.files(key).map { if (it.id == pending.id) it.copy(state = state) else it })) }
   }
 
   /** A file picked that can't be attached: said in the tray, never uploaded. */
@@ -9833,18 +9851,19 @@ class AppModel(
 
   fun removeFile(id: String, tafId: String) {
     _state.update { s ->
-      val left = s.files(tafId).filterNot { it.id == id }
-      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - tafId else s.chatFiles + (tafId to left), fileNotices = s.fileNotices - tafId)
+      val key = s.chatKey(tafId)
+      val left = s.files(key).filterNot { it.id == id }
+      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - key else s.chatFiles + (key to left), fileNotices = s.fileNotices - tafId)
     }
   }
 
   /** The chat's ready files, taken for the message being sent. Ones that failed stay in the tray. */
-  private fun takeFiles(tafId: String): List<PendingFile> {
-    val ready = _state.value.files(tafId).filter { it.ref != null }
+  private fun takeFiles(key: String): List<PendingFile> {
+    val ready = _state.value.files(key).filter { it.ref != null }
     if (ready.isEmpty()) return ready
     _state.update { s ->
-      val left = s.files(tafId).filter { it.ref == null }
-      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - tafId else s.chatFiles + (tafId to left))
+      val left = s.files(key).filter { it.ref == null }
+      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - key else s.chatFiles + (key to left))
     }
     return ready
   }
@@ -9852,7 +9871,7 @@ class AppModel(
   /** Puts back files a message didn't take, ahead of any picked since. */
   private fun putBackFiles(taken: List<PendingFile>, tafId: String) {
     if (taken.isEmpty()) return
-    _state.update { s -> s.copy(chatFiles = s.chatFiles + (tafId to taken + s.files(tafId))) }
+    _state.update { s -> val key = s.chatKey(tafId); s.copy(chatFiles = s.chatFiles + (key to taken + s.files(key))) }
   }
 
   /**

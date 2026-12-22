@@ -98,7 +98,7 @@ class RecipesTest {
     val recipe = m.state.value.recipes!!.recipes.single()
     m.handRecipeToCoach(recipe)
     val s = m.state.value
-    assertEquals("Reembolsa los pedidos de menos de 50 €.", s.drafts[COACH_CHAT])
+    assertEquals("Reembolsa los pedidos de menos de 50 €.", s.draft(COACH_CHAT))
     assertTrue(s.coachRequested)
     assertTrue("a new conversation", s.coachFresh)
     assertNull(s.coachImproving)
@@ -128,7 +128,7 @@ class RecipesTest {
     val before = sent()
     // CoachStarts' fill is the chat's draft setter.
     m.setDraft(COACH_CHAT, m.state.value.recipes!!.recipes.first().say)
-    assertEquals("Chase my overdue invoices: remind once a week, at most 3 times.", m.state.value.drafts[COACH_CHAT])
+    assertEquals("Chase my overdue invoices: remind once a week, at most 3 times.", m.state.value.draft(COACH_CHAT))
     assertEquals("nothing was sent", before, sent())
   }
 

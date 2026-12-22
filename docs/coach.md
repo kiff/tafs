@@ -149,6 +149,14 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   steps aside, and the attach, mic and send buttons keep their 40 dp. Empty, it says "Ask anything
   about your tafs" (`coach.ask_anything`), as on iPhone and iPad, never "Message your taf"; while
   Coach works, "Write the next message" (Android: `boxHint`).
+- **What's typed belongs to its conversation.** Coach's box keeps, for each conversation, what the
+  person typed and the files they picked, and hasn't sent: the one reopened or started is kept by its
+  session, a new one not started yet by the taf it's about (or the account), and the latest ones
+  shown together by themselves. Opening another conversation (Improve on a taf, a new one, one from
+  the list) shows that one's own box, or an empty one; coming back finds what was left. A file still
+  going up when another conversation opens lands in the one it was picked in, and words a send
+  gives back go to the conversation they were written in. Sign-out clears them all. Android does this
+  (`AppState.chatKey`); the iPhone, the Mac, Linux and Windows keep one box for all, and follow.
 - **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
   back to the box, and why shows above it. The words come back only to an empty box: anything
   typed in the meantime stays (before, the first message to a Coach that couldn't
