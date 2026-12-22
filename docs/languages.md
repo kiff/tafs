@@ -1651,8 +1651,7 @@ screen is **"Conta"**.
   and then said it was answering in English).
 - **What Coach writes for the person goes with its answer:** questions, cards, a version's note, a taf's name and summary. Until
   22 Dec they were in the app's language, and the line opened by naming it as the person's: an English sentence typed in a French app
-  got a French taf. **What stays in the device's language** is what the app and tafs cloud draw themselves (buttons, "Your taf is
-  ready"), and KIFF's lines on a Card: a person signs in the language their own phone is set to. A message a taf sends a customer
+  got a French taf. **What stays in the device's language** is what the app and tafs cloud draw themselves (buttons, the Start card's "Start Bo?"), and KIFF's lines on a Card: a person signs in the language their own phone is set to. A message a taf sends a customer
   keeps the customer's language. A line the person types that starts as one of tafs' own (`[tafs language]`, `[tafs time zone]`, `[tafs usage]`) is
   dropped from their message, so only tafs cloud's rule reaches the taf. A taf's message sent again under its `client_message_id` matches
   kiff/agents' digest with the line or without it (one sent before the line). For an account outside UTC, a
