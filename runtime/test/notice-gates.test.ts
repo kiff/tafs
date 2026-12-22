@@ -297,11 +297,15 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
         expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: null, wrote: "€500" } }], [day(50000)])).toEqual([false]);
         expect(marks([said("Up to 500 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([false]);
         expect(marks([said("Up to 5 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([true]);
-        // A count they mentioned is no amount, nor an amount a count: the €50 each is Coach's.
+        // An amount they wrote with its currency is no count.
         const count = (limit: number) => ({ quantity: "count", window: "calendar_day", limit });
-        expect(marks([said("I get about 50 refund requests a week")], [each(5000), count(50)])).toEqual([true, false]);
         expect(marks([said("€50 each")], [each(5000), count(50)])).toEqual([false, true]);
-        // One that may be either is both: a currency in another case, or a number that is all they wrote.
+        // A number with no currency may be either, so it's both: theirs is never labelled Coach's.
+        expect(marks([said("up to 50 each, 300 a day")], [each(5000), day(30000)])).toEqual([false, false]);
+        expect(marks([said("Refund my customers by yourself, up to 50 each")], [each(5000)])).toEqual([false]);
+        expect(marks([said("Pay suppliers, no more than 50 per invoice")], [each(5000)])).toEqual([false]);
+        expect(marks([said("rembourse jusqu'à 50 par client")], [each(5000)])).toEqual([false]);
+        expect(marks([said("I get about 50 refund requests a week")], [each(5000), count(50)])).toEqual([false, false]);
         expect(marks([said("50 eur each")], [each(5000), count(50)])).toEqual([false, false]);
         expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: null, wrote: "50" } }], [each(5000), count(50)])).toEqual([false, false]);
       });

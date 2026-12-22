@@ -562,11 +562,11 @@ const figureKey = (quantity: string, limit: number) => `${isAmount(quantity) ? "
 
 /**
  * The figures that are already the person's, in the events drawn before a notice: every number they wrote in
- * digits (`wrote`, an amount and a count apart, by the currency beside it), and those on a Card they signed (`signed`),
+ * digits (`wrote`: one with its currency is an amount; one without is an amount or a count, since "up to 50 each" is
+ * money and doesn't say so), and those on a Card they signed (`signed`),
  * either one they approved here (an approval with a draft: an app's connection alone signs no rule) or one their taf holds
- * already, as a change to it opens with (improve.ts signedCards). A number that may be either is both: "3 eur", or one that
- * is all they wrote. Digits against digits, never a word read for what it means, so it's the same in every language: a
- * figure the person said in words reads as Coach's, which only adds a label.
+ * already, as a change to it opens with (improve.ts signedCards). Digits against digits, never a word read for what it
+ * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
  */
 function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: Set<string> } {
   const wrote = new Set<string>(), signed = new Set<string>(), drafts = new Set<unknown>();
@@ -578,11 +578,9 @@ function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: S
     if (e.kind === "answered" && body.answer === "approved" && drafts.has(body.id)) for (const r of shown) for (const l of r.limits ?? []) signed.add(figureKey(l.quantity, l.limit));
     const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
     if (typeof text !== "string") continue;
-    const words = ownerWords(text.trim()).trim();
-    for (const n of numbersWritten(words)) for (const v of n.values) {
-      const either = n.money === "maybe-money" || n.written === words;
-      if (either || n.money === "money") wrote.add(`sum|${v}`);
-      if (either || n.money === "plain") wrote.add(`count|${v}`);
+    for (const n of numbersWritten(ownerWords(text.trim()))) for (const v of n.values) {
+      wrote.add(`sum|${v}`);
+      if (n.money !== "money") wrote.add(`count|${v}`);
     }
     for (const card of signedCards(text)) for (const f of figuresOnCard(card)) signed.add(figureKey(f.quantity, f.limit));
   }

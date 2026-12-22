@@ -555,7 +555,7 @@ things (`runtime/src/cloud/approval.ts`):
   **Coach's suggestions.** What the person didn't ask for reads "Coach's suggestion: …" before the rule, in the notice's
   language, until they sign (`withSuggestions`, `suggest_label`). A figure is marked by tafs cloud: one on a rule whose digits
   are in none of the person's own messages before the notice, whether Coach marked it or not. An amount and a count of the
-  same number are two figures, told apart by the currency beside it, and a number that may be either counts as both. A Card
+  same number are two figures: "€50" is an amount, and a number with no currency beside it ("up to 50 each") counts as both. A Card
   they approved makes its figures theirs too; an app they only connected makes none. A tool is marked by Coach
   (`suggested` on its rule), and one that goes ahead must carry the words in the notice too, since no figure of its shows it
   (`rules_gates_unsaid`). It's a label only: signing it is a yes like any other, and nothing is refused for it.
