@@ -1,6 +1,6 @@
 Novedades:
-• Inicias sesión desde la bienvenida, con los Términos marcados. Si lo desmarcas, el inicio de sesión se detiene.
-• La tarjeta de una llamada retenida empieza por lo que el taf quiere hacer, y la pregunta de KIFF tiene su propia franja.
+• Inicias sesión desde la bienvenida, cuando marcas la casilla de las Condiciones del servicio. Si la desmarcas, el inicio de sesión se detiene.
+• La tarjeta de una llamada retenida empieza por lo que el taf quiere hacer, y por qué pregunta KIFF aparece en su propia franja, justo encima de tus respuestas.
 
 Correcciones:
 • Si la comprobación de huella no responde, el mensaje ya no nombra una forma de aprobar.

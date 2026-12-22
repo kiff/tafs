@@ -1,6 +1,6 @@
 Nieuw:
-• Je meldt je aan vanaf het welkomstscherm, met de Voorwaarden aangevinkt. Vink je ze uit, dan stopt het aanmelden.
-• De kaart van een vastgehouden aanroep begint met wat de taf wil doen, en de vraag van KIFF staat in een eigen band.
+• Je meldt je aan vanaf het welkomstscherm, zodra je het vakje voor de Gebruiksvoorwaarden aanvinkt. Vink je het uit, dan stopt het aanmelden.
+• De kaart van een vastgehouden aanroep begint met wat de taf wil doen, en waarom KIFF het vraagt staat in een eigen band, net boven je antwoorden.
 
 Verbeteringen:
 • Als de vingerafdrukcontrole niet antwoordt, noemt de melding geen manier van goedkeuren meer.
