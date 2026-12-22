@@ -196,25 +196,63 @@ class CoachConversationsTest {
     assertEquals("the first, once named, has what was typed after Send", "and only under 50", m.state.value.draft(COACH_CHAT))
   }
 
+  /** The "not sent" rows of the Coach conversation on screen. */
+  private fun unsentShown(m: AppModel) = m.state.value.let { it.chatUnsent[it.chatKey(COACH_CHAT)].orEmpty() }
+
   /**
-   * A Retry that fails after another Coach conversation was opened keeps its "not sent" row nowhere here: never in the one now
-   * on screen (fails when the row is kept under Coach's one chat id whatever conversation is shown).
+   * A Retry that fails after another Coach conversation was opened puts its "not sent" row back in the conversation it was
+   * written in, never in the one now on screen (fails when the row is kept under Coach's one chat id, or dropped).
    */
-  @Test fun aRetryThatFailsAfterTheConversationChangedKeepsNoRowInTheNewOne() = runTest {
+  @Test fun aRetryThatFailsAfterTheConversationChangedGoesBackToItsOwn() = runTest {
     reads()
     transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[]}""")
     transport.answer(send, 503, """{"error":"unavailable"}""")
     val m = model()
     m.openCoachChat("s4")
     assertFalse(m.deliverChat("Refund order 1001", COACH_CHAT))
-    val row = m.state.value.chatUnsent[COACH_CHAT].orEmpty().single()
+    val row = unsentShown(m).single()
     transport.hold(send)
     val retry = async { m.resendUnsent(COACH_CHAT, row.message) }
     testScheduler.runCurrent()
     m.newCoachChat()
     transport.release(send)
     assertFalse(retry.await())
-    assertTrue("no not-sent row in the conversation opened meanwhile", m.state.value.chatUnsent[COACH_CHAT].isNullOrEmpty())
+    assertTrue("no not-sent row in the conversation opened meanwhile", unsentShown(m).isEmpty())
+    m.openCoachChat("s4")
+    assertEquals("back in its own", listOf("Refund order 1001"), unsentShown(m).map { it.message.text })
+  }
+
+  /**
+   * A message that couldn't be sent stays with the conversation it was written in when the person opens another and comes back:
+   * not shown in the other one, and there again in its own, with its Retry (fails when opening a conversation drops Coach's
+   * "not sent" rows, as 203 did).
+   */
+  @Test fun aMessageNotSentStaysWithItsConversationWhenAnotherIsOpened() = runTest {
+    reads()
+    transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[]}""")
+    transport.answer(send, 503, """{"error":"unavailable"}""")
+    val m = model()
+    m.openCoachChat("s4")
+    assertFalse(m.deliverChat("Refund order 1001", COACH_CHAT))
+    assertEquals(1, unsentShown(m).size)
+    m.newCoachChat()
+    assertTrue("not in the new conversation", unsentShown(m).isEmpty())
+    m.openCoachChat("s4")
+    assertEquals("still in its own", listOf("Refund order 1001"), unsentShown(m).map { it.message.text })
+  }
+
+  /**
+   * A taf's chat keeps what was typed in it while the person is in Coach, or in another taf's chat, and has it when they come
+   * back (fails when the box is shared, or cleared when another chat is opened).
+   */
+  @Test fun aTafsChatKeepsWhatWasTypedInItWhenAnotherIsOpened() = runTest {
+    reads()
+    val m = model()
+    m.setDraft("refunds-1", "check order 1001 first")
+    m.newCoachChat()
+    m.setDraft(COACH_CHAT, "a new taf for invoices")
+    assertEquals("check order 1001 first", m.state.value.draft("refunds-1"))
+    assertEquals("a new taf for invoices", m.state.value.draft(COACH_CHAT))
   }
 
   @Test fun aReopenedConversationIsReadAloneAndMessagesGoOnInIt() = runTest {

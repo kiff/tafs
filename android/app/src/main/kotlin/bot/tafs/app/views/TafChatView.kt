@@ -520,7 +520,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
                     )
                   }
                   // Not sent: why, and Retry or Edit, under the words as written (kiff/tafs#476).
-                  state.chatUnsent[tafId]?.firstOrNull { it.message == item.message }?.let { unsent ->
+                  state.chatUnsent[state.chatKey(tafId)]?.firstOrNull { it.message == item.message }?.let { unsent ->
                     // Refused for a halt that still holds: Resume, behind the owner's confirmation, in Retry's place.
                     val halted = state.unsentWaitsOnHalt(tafId, unsent)
                     NotSentLine(
