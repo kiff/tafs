@@ -154,7 +154,9 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   session, a new one not started yet by the taf it's about (or the account), and the latest ones
   shown together by themselves. Opening another conversation (Improve on a taf, a new one, one from
   the list) shows that one's own box, or an empty one; coming back finds what was left. A file still
-  going up when another conversation opens lands in the one it was picked in, and words a send
+  going up when another conversation opens lands in the one it was picked in. When the conversation
+  on screen is named (its first message answered, or the newest picked at launch), its box goes with
+  it, so nothing typed meanwhile is lost. Words a send
   gives back go to the conversation they were written in. Sign-out clears them all. Android does this
   (`AppState.chatKey`); the iPhone, the Mac, Linux and Windows keep one box for all, and follow.
 - **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go

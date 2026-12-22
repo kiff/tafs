@@ -65,6 +65,23 @@ class CoachConversationsTest {
     assertTrue(transport.requestsTo("GET /v1/tafs/setup_1/conversation/s9").isNotEmpty())
   }
 
+  /**
+   * Words typed while a new conversation's first message is on its way stay in its box when the answer names the session: it's
+   * the same conversation, so its box follows it (fails when the box is left under the key it had before it was named).
+   */
+  @Test fun wordsTypedWhileTheFirstMessageIsOnItsWayStayInTheBox() = runTest {
+    reads()
+    transport.answer(send, 200, """{"session":"s9","new_session":true}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s9", 200, """{"messages":[]}""")
+    val m = model()
+    m.newCoachChat()
+    // Send emptied the box; the person types their next line before the answer comes.
+    m.setDraft(COACH_CHAT, "and only orders under 50")
+    assertTrue(m.deliverChat("Make sure customers can get their refunds", COACH_CHAT))
+    assertEquals("s9", m.state.value.coachChat)
+    assertEquals("and only orders under 50", m.state.value.draft(COACH_CHAT))
+  }
+
   @Test fun finishSettingUpOpensCoachOnTheChatWhereItStopped() = runTest {
     reads()
     transport.answer("GET /v1/tafs/setup_1/conversation/s7", 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"Invoicing day test","session":"s7"}]}""")

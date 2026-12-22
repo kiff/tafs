@@ -3214,7 +3214,8 @@ class AppModel(
 
   /** The conversation a message went into is the one shown from then on, once a new one is started. */
   private fun settleCoachChat(session: String) {
-    _state.update { if (it.coachFresh) it.copy(coachChat = session, coachFresh = false, coachImproving = null) else it }
+    // The same conversation, now named: what's in its box follows it to the session's key.
+    _state.update { if (it.coachFresh) it.copy(coachChat = session, coachFresh = false, coachImproving = null).boxFollows(it) else it }
   }
 
   /** Reads Coach's past conversations, for the list to reopen. */
@@ -3884,7 +3885,7 @@ class AppModel(
       // A chat set aside (tafs cloud's `set_aside`, from any device) is never the one opened: the newest of the rest, or, with
       // every one set aside, a new conversation.
       val open = chats?.filterNot { it.setAside }
-      open?.maxByOrNull { it.updated }?.let { newest -> _state.update { if (it.coachChat == null && !it.coachFresh) it.copy(coachChat = newest.session) else it } }
+      open?.maxByOrNull { it.updated }?.let { newest -> _state.update { if (it.coachChat == null && !it.coachFresh) it.copy(coachChat = newest.session).boxFollows(it) else it } }
       if (open != null && open.isEmpty() && chats.isNotEmpty()) {
         _state.update { if (it.coachChat == null && !it.coachFresh) it.copy(coachFresh = true) else it }
         return
@@ -9841,7 +9842,8 @@ class AppModel(
       )
     }
     if (generation != accountGeneration) return
-    _state.update { s -> s.copy(chatFiles = s.chatFiles + (key to s.files(key).map { if (it.id == pending.id) it.copy(state = state) else it })) }
+    // Wherever the file is now: its conversation may have been named meanwhile, and its box moved with it (boxFollows).
+    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == pending.id) it.copy(state = state) else it } }) }
   }
 
   /** A file picked that can't be attached: said in the tray, never uploaded. */
@@ -14043,3 +14045,18 @@ private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
 data class NoAppWords(val title: String, val text: String, val draftVersion: String)
 
 /** tafs cloud's code for a Go back whose version is live already (install line B). */
+
+/**
+ * The conversation on screen got its session (its first message was answered, or the newest one was picked at launch): it's the
+ * same conversation, so what's in its box, words and files, follows it from the key it had to the session's, unless that one
+ * holds some already. Opening another conversation never moves anything.
+ */
+internal fun AppState.boxFollows(before: AppState): AppState {
+  val old = before.chatKey(COACH_CHAT)
+  val new = chatKey(COACH_CHAT)
+  if (old == new) return this
+  var s = this
+  s.drafts[old]?.let { words -> if (s.drafts[new].isNullOrEmpty()) s = s.copy(drafts = s.drafts - old + (new to words)) }
+  s.chatFiles[old]?.let { files -> if (s.chatFiles[new].isNullOrEmpty()) s = s.copy(chatFiles = s.chatFiles - old + (new to files)) }
+  return s
+}
