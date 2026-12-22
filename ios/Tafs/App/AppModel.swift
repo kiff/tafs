@@ -9751,6 +9751,7 @@ final class AppModel: ObservableObject {
     /// The conversation on screen, as its box's key: a chat by its session; a new one by the taf it's about (none for a
     /// plain new one); before any is chosen, "latest", which goes to the newest chat once it's read.
     var setupBoxKey: String {
+        if true { return "latest" }
         if let setupChat { return "chat:" + setupChat }
         if setupFresh { return "new:" + (setupContextTafID ?? "") }
         return "latest"
