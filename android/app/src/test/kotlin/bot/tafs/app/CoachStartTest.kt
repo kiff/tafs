@@ -709,6 +709,7 @@ class CoachStartTest {
     val sends = kotlinx.coroutines.CoroutineScope(backgroundScope.coroutineContext + kotlinx.coroutines.SupervisorJob())
     val m = model(scope = sends)
     val back = mutableListOf<String>()
+    val written = m.state.value.chatKey(COACH_CHAT)
     m.sendChat("Set up refunds", COACH_CHAT) { back += it }
     testScheduler.runCurrent()
     val sending = sends.coroutineContext[kotlinx.coroutines.Job]!!.children.toList()
@@ -716,7 +717,8 @@ class CoachStartTest {
     transport.release("POST /v1/setup")
     sending.forEach { it.join() }
     assertTrue("nothing goes to the conversation opened meanwhile", coachMessages().isEmpty())
-    assertEquals(listOf("Set up refunds"), back)
+    assertTrue("nothing is written into the box on screen", back.isEmpty() && m.state.value.draft(COACH_CHAT).isEmpty())
+    assertEquals("the words are back in their own box", "Set up refunds", m.state.value.drafts[written])
   }
 
   @Test fun aStartTheOwnerClosesKeepsTheWordsAndSendsNothing() = runTest {
