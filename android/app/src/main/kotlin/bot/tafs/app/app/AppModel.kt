@@ -142,6 +142,7 @@ import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -1156,8 +1157,22 @@ data class AppState(
       // A new Coach conversation on a taf starts with the improve route, which takes words only.
       !(tafId == COACH_CHAT && coachFresh && coachImproving != null)
 
+  /**
+   * Where a chat's unsent words and files are kept. A taf's chat is one conversation, kept by its id. Coach's chat is many, one at
+   * a time: what's typed belongs to the conversation it was typed in, so another conversation opens with its own box. The one
+   * reopened or started here is kept by its session; a new one not started yet by the taf it's about (or the account); the latest
+   * ones shown together by themselves. A key already taken passes through unchanged, so a write that captured it lands where it
+   * began, whatever is on screen by then.
+   */
+  fun chatKey(tafId: String): String =
+    if (tafId != COACH_CHAT) tafId
+    else COACH_CHAT + "@" + (coachChat?.let { "chat:$it" } ?: if (coachFresh) "new:" + coachContext.orEmpty() else "latest")
+
+  /** What the owner wrote in the chat's box and hasn't sent, for the conversation on screen. */
+  fun draft(tafId: String): String = drafts[chatKey(tafId)].orEmpty()
+
   /** The files picked for the chat's next message, as they go up. */
-  fun files(tafId: String): List<PendingFile> = chatFiles[tafId].orEmpty()
+  fun files(tafId: String): List<PendingFile> = chatFiles[chatKey(tafId)].orEmpty()
 
   /**
    * Whether Send waits: while any file is still going up, words or not, so a message never goes without a file just
@@ -3009,10 +3024,33 @@ class AppModel(
 
   /** The conversation on screen is left: this phone stops following it, and work it accepted goes on at tafs cloud. */
   private fun leaveCoachChat() {
+    // A new conversation left with its first message on its way keeps its box apart, under the send's own key, until tafs cloud
+    // names it (boxNamed): the next new conversation, nameless too, opens empty, and nothing typed in the first is lost.
+    val leaving = _state.value
+    if (leaving.coachFresh && COACH_CHAT in leaving.chatSending) {
+      _state.update { it.moveBox(it.chatKey(COACH_CHAT), sendingKey(coachGeneration)) }
+    }
     coachGeneration++
     followers.remove(COACH_CHAT)?.cancel()
     // A send to the conversation left may still be on its way: the new one can be written in at once.
     _state.update { it.copy(chatSending = it.chatSending - COACH_CHAT) }
+  }
+
+  /** The box a new conversation left with its first message on its way waits under (leaveCoachChat). */
+  private fun sendingKey(token: Int) = "$COACH_CHAT@sending:$token"
+
+  /** tafs cloud named a new conversation the person left before its answer: its box goes to that session's key. */
+  private fun boxNamed(token: Int, session: String) {
+    _state.update { it.moveBox(sendingKey(token), "$COACH_CHAT@chat:$session") }
+  }
+
+  /** A stream left unread names its session first: read that much, in the same account, and name the box. */
+  private fun namedByStream(events: kotlinx.coroutines.flow.Flow<StreamEvent>?, token: Int, account: Int) {
+    if (events == null || _state.value.drafts[sendingKey(token)] == null && _state.value.chatFiles[sendingKey(token)] == null) return
+    scope.launch {
+      val named = runCatching { events.firstOrNull { it is StreamEvent.Session } as? StreamEvent.Session }.getOrNull() ?: return@launch
+      if (account == accountGeneration) boxNamed(token, named.session)
+    }
   }
 
   /** A new Coach conversation on one taf, to improve it: its first message goes to the improve route. */
@@ -3194,13 +3232,15 @@ class AppModel(
         coachComponents = emptyList(), coachDrives = emptyList(), coachLines = emptyList(),
         chats = s.chats + (COACH_CHAT to s.chats[COACH_CHAT].orEmpty().filter { it in sending }),
         chatEnded = s.chatEnded - COACH_CHAT, chatUnsent = s.chatUnsent - COACH_CHAT,
-      )
+      // The person opened nothing: tafs cloud moved their message to a new chat, and what they typed meanwhile goes with it.
+      ).boxFollows(s)
     }
   }
 
   /** The conversation a message went into is the one shown from then on, once a new one is started. */
   private fun settleCoachChat(session: String) {
-    _state.update { if (it.coachFresh) it.copy(coachChat = session, coachFresh = false, coachImproving = null) else it }
+    // The same conversation, now named: what's in its box follows it to the session's key.
+    _state.update { if (it.coachFresh) it.copy(coachChat = session, coachFresh = false, coachImproving = null).boxFollows(it) else it }
   }
 
   /** Reads Coach's past conversations, for the list to reopen. */
@@ -3443,7 +3483,7 @@ class AppModel(
   /** Reads the taf's latest run and, once it has stopped, its report. */
   /** Keeps what the owner wrote in a chat and hasn't sent; an empty one is dropped. */
   fun setDraft(tafId: String, text: String) {
-    _state.update { it.copy(drafts = if (text.isEmpty()) it.drafts - tafId else it.drafts + (tafId to text)) }
+    _state.update { val key = it.chatKey(tafId); it.copy(drafts = if (text.isEmpty()) it.drafts - key else it.drafts + (key to text)) }
   }
 
   /** Reads where the taf's work stands, from tafs cloud (docs/reliability.md): its requests and skipped firings, in its words. */
@@ -3870,7 +3910,7 @@ class AppModel(
       // A chat set aside (tafs cloud's `set_aside`, from any device) is never the one opened: the newest of the rest, or, with
       // every one set aside, a new conversation.
       val open = chats?.filterNot { it.setAside }
-      open?.maxByOrNull { it.updated }?.let { newest -> _state.update { if (it.coachChat == null && !it.coachFresh) it.copy(coachChat = newest.session) else it } }
+      open?.maxByOrNull { it.updated }?.let { newest -> _state.update { if (it.coachChat == null && !it.coachFresh) it.copy(coachChat = newest.session).boxFollows(it) else it } }
       if (open != null && open.isEmpty() && chats.isNotEmpty()) {
         _state.update { if (it.coachChat == null && !it.coachFresh) it.copy(coachFresh = true) else it }
         return
@@ -9506,15 +9546,38 @@ class AppModel(
    * didn't go, so the screen can keep them.
    */
   fun sendChat(text: String, tafId: String, withFiles: Boolean = false, onNotSent: (String) -> Unit) {
+    // Words go back only to the account they were written in: another one signed in meanwhile never finds them in its box.
+    // The Coach conversation it was written in, and its box, taken before any wait: it goes there or nowhere.
+    val conversation = coachGeneration
+    val box = _state.value.chatKey(tafId)
+    val account = accountGeneration
+    // Words go back only to the account they were written in, and to their own box: another one signed in meanwhile never
+    // finds them, and a Coach conversation left meanwhile gets them in its own box, never the one now on screen (the screen's
+    // callback would write where it is now).
+    val giveBack = { words: String ->
+      if (account == accountGeneration) {
+        if (tafId == COACH_CHAT && conversation != coachGeneration) {
+          // A new one never named has no key of its own any more (the next new one has it): its box waits where leaving put it.
+          val own = if (box.startsWith("$COACH_CHAT@new:")) sendingKey(conversation) else box
+          _state.update { s -> if (s.drafts[own].isNullOrEmpty()) s.copy(drafts = s.drafts + (own to words)) else s }
+        } else onNotSent(words)
+      }
+    }
     scope.launch {
       // Coach not started on this phone yet: the first message starts it, behind its one fingerprint, then goes. Not started
       // (the fingerprint cancelled, or Start refused), nothing is sent and the words go back to the box; why shows above it.
       if (tafId == COACH_CHAT && _state.value.coachCloudId == null && !startCoach()) {
-        onNotSent(text)
+        giveBack(text)
+        return@launch
+      }
+      // Another conversation was opened while Coach started (Improve on another taf, a new one): sent now, the words would go
+      // to that one, or down another taf's improve route. Nothing is sent, and they go back to the box they came from.
+      if (tafId == COACH_CHAT && conversation != coachGeneration) {
+        giveBack(text)
         return@launch
       }
       // One that was tried and refused stays in the thread, marked not sent: it never comes back to the box as well.
-      if (!deliverChat(text, tafId, withFiles) && _state.value.chatUnsent[tafId].orEmpty().none { it.message.text == text.trim() }) onNotSent(text)
+      if (!deliverChat(text, tafId, withFiles) && _state.value.chatUnsent[tafId].orEmpty().none { it.message.text == text.trim() }) giveBack(text)
     }
   }
 
@@ -9557,10 +9620,15 @@ class AppModel(
     // With its own files, never the tray's.
     // Under its own id: if the first try reached tafs cloud after all, this one gets that run back, not a second.
     val id = unsent.messageId ?: newMessageId()
+    // The account and the Coach conversation it was retried in, taken before the wait: its row comes back only to them.
+    val account = accountGeneration
+    val conversation = coachGeneration
     val sent = if (_state.value.mode == Mode.kiff && unsent.files.isNotEmpty()) deliverToTafsCloud(message.text, tafId, again = unsent.files, messageId = id)
     else deliverChat(message.text, tafId, messageId = id)
     unsent.notSentKey?.let { key -> if (sent) rememberNotSent(listOf(key)) else (settledNotSent() as MutableSet<String>).remove(key) }
-    if (!sent) keepUnsent(tafId, unsent)
+    // Another account or another Coach conversation now: the row isn't kept here, where it was never written. tafs cloud's
+    // `not_sent` brings it back in its own thread on the next read.
+    if (!sent && account == accountGeneration && (tafId != COACH_CHAT || conversation == coachGeneration)) keepUnsent(tafId, unsent)
     return sent
   }
 
@@ -9657,7 +9725,9 @@ class AppModel(
     // Files go with a message of their own, never into a run at work, and never while one is still going up.
     if (withFiles && _state.value.holdsSend(tafId)) return false
     // A message sent again (Retry) goes with its own files; a new one takes the tray's.
-    val files = again.ifEmpty { if (withFiles) takeFiles(tafId) else emptyList() }
+    // The conversation the files were picked in, kept for putting them back if this send doesn't take them.
+    val fileKey = _state.value.chatKey(tafId)
+    val files = again.ifEmpty { if (withFiles) takeFiles(fileKey) else emptyList() }
     val refs = files.mapNotNull { it.ref }
     _state.update { it.copy(chatSending = it.chatSending + tafId, chatErrors = it.chatErrors - tafId, chatPlanNeeded = it.chatPlanNeeded - tafId) }
     val generation = accountGeneration
@@ -9688,7 +9758,7 @@ class AppModel(
         val session = if (coach && !fresh) _state.value.coachChat else null
         if (improving != null) {
           val begun = cloud.improve(improving, words).session
-          if (current()) settleCoachChat(begun)
+          if (current()) settleCoachChat(begun) else if (fresh) boxNamed(coachToken, begun)
         } else {
           val run = if (fresh) null else _state.value.chatLive[tafId]?.run ?: _state.value.chatWorking[tafId]?.run
           var steered = false
@@ -9721,7 +9791,7 @@ class AppModel(
             if (current()) {
               if (coach) coachSession(sent.session, sent.newSession)
               sent.message?.let { markSent(tafId, pending, it.id) }
-            }
+            } else if (fresh) boxNamed(coachToken, sent.session)
           }
         }
       }
@@ -9744,7 +9814,7 @@ class AppModel(
             chatPlanNeeded = if (waitsForCredits != null && (e as? CloudError)?.code == NO_PLAN) s.chatPlanNeeded + (tafId to waitsForCredits) else s.chatPlanNeeded - tafId,
           )
         }
-        if (waitsForCredits != null || needsConsent) putBackFiles(files, tafId)
+        if (waitsForCredits != null || needsConsent) putBackFiles(files, fileKey)
         return false
       }
       if (current()) {
@@ -9760,7 +9830,7 @@ class AppModel(
           )
         }
         // Its files didn't go. With its words kept as not sent, they stay with it for Retry; files alone go back in the tray.
-        if (words.isBlank()) putBackFiles(files, tafId)
+        if (words.isBlank()) putBackFiles(files, fileKey)
         // Refused for a halt: where it stands is read, so the row offers Resume while it holds.
         when ((e as? CloudError)?.takeIf { it.code == "halted" }?.halted) {
           Unsent.HALTED_ACCOUNT -> refreshHalt(null)
@@ -9771,14 +9841,15 @@ class AppModel(
     } finally {
       if (current()) _state.update { it.copy(chatSending = it.chatSending - tafId) }
     }
-    if (!current()) return false
+    // tafs cloud took it: left meanwhile (another conversation, another account), it's still sent, and never comes back to a box.
+    if (!current()) return true.also { namedByStream(streamed, coachToken, generation) }
     // The taf is answering now: until it has, or is at work, it reads as thinking.
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (tafId to clock())) }
     val events = streamed
     if (events != null) {
       _state.update { it.copy(chatLive = it.chatLive + (tafId to LiveAnswer(started = clock()))) }
       readThread(tafId)
-      if (!current()) return false
+      if (!current()) return true.also { namedByStream(events, coachToken, generation) }
       followStream(tafId, events, retry = words, sent = pending, coach = coachToken, account = generation)
       return true
     }
@@ -9806,7 +9877,9 @@ class AppModel(
       return
     }
     val pending = PendingFile(name = file.name, mediaType = file.mediaType, thumbnail = file.thumbnail)
-    _state.update { it.copy(chatFiles = it.chatFiles + (tafId to it.files(tafId) + pending), fileNotices = it.fileNotices - tafId) }
+    // The conversation it was picked in: the upload may end after another is on screen.
+    val key = _state.value.chatKey(tafId)
+    _state.update { it.copy(chatFiles = it.chatFiles + (key to it.files(key) + pending), fileNotices = it.fileNotices - tafId) }
     val generation = accountGeneration
     val state = try {
       val (ref, upload) = cloud.attach(target, file.mediaType, file.name, file.data.size.toLong(), FilePrep.sha256(file.data))
@@ -9823,7 +9896,8 @@ class AppModel(
       )
     }
     if (generation != accountGeneration) return
-    _state.update { s -> s.copy(chatFiles = s.chatFiles + (tafId to s.files(tafId).map { if (it.id == pending.id) it.copy(state = state) else it })) }
+    // Wherever the file is now: its conversation may have been named meanwhile, and its box moved with it (boxFollows).
+    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == pending.id) it.copy(state = state) else it } }) }
   }
 
   /** A file picked that can't be attached: said in the tray, never uploaded. */
@@ -9833,18 +9907,19 @@ class AppModel(
 
   fun removeFile(id: String, tafId: String) {
     _state.update { s ->
-      val left = s.files(tafId).filterNot { it.id == id }
-      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - tafId else s.chatFiles + (tafId to left), fileNotices = s.fileNotices - tafId)
+      val key = s.chatKey(tafId)
+      val left = s.files(key).filterNot { it.id == id }
+      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - key else s.chatFiles + (key to left), fileNotices = s.fileNotices - tafId)
     }
   }
 
   /** The chat's ready files, taken for the message being sent. Ones that failed stay in the tray. */
-  private fun takeFiles(tafId: String): List<PendingFile> {
-    val ready = _state.value.files(tafId).filter { it.ref != null }
+  private fun takeFiles(key: String): List<PendingFile> {
+    val ready = _state.value.files(key).filter { it.ref != null }
     if (ready.isEmpty()) return ready
     _state.update { s ->
-      val left = s.files(tafId).filter { it.ref == null }
-      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - tafId else s.chatFiles + (tafId to left))
+      val left = s.files(key).filter { it.ref == null }
+      s.copy(chatFiles = if (left.isEmpty()) s.chatFiles - key else s.chatFiles + (key to left))
     }
     return ready
   }
@@ -9852,7 +9927,7 @@ class AppModel(
   /** Puts back files a message didn't take, ahead of any picked since. */
   private fun putBackFiles(taken: List<PendingFile>, tafId: String) {
     if (taken.isEmpty()) return
-    _state.update { s -> s.copy(chatFiles = s.chatFiles + (tafId to taken + s.files(tafId))) }
+    _state.update { s -> val key = s.chatKey(tafId); s.copy(chatFiles = s.chatFiles + (key to taken + s.files(key))) }
   }
 
   /**
@@ -14024,3 +14099,19 @@ private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
 data class NoAppWords(val title: String, val text: String, val draftVersion: String)
 
 /** tafs cloud's code for a Go back whose version is live already (install line B). */
+
+/**
+ * The conversation on screen got its session (its first message was answered, or the newest one was picked at launch): it's the
+ * same conversation, so what's in its box, words and files, follows it from the key it had to the session's, unless that one
+ * holds some already. Opening another conversation never moves anything.
+ */
+internal fun AppState.boxFollows(before: AppState): AppState = moveBox(before.chatKey(COACH_CHAT), chatKey(COACH_CHAT))
+
+/** What's in one box, words and files, moved to another key, unless that one holds some already. */
+internal fun AppState.moveBox(old: String, new: String): AppState {
+  if (old == new) return this
+  var s = this
+  s.drafts[old]?.let { words -> if (s.drafts[new].isNullOrEmpty()) s = s.copy(drafts = s.drafts - old + (new to words)) }
+  s.chatFiles[old]?.let { files -> if (s.chatFiles[new].isNullOrEmpty()) s = s.copy(chatFiles = s.chatFiles - old + (new to files)) }
+  return s
+}

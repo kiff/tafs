@@ -264,7 +264,7 @@ function rulesOfCards(grants: readonly unknown[], cards: readonly unknown[], kee
 /** A Card that comes home with a count of 0: every call asks the owner, as "asks you each time" agrees (askUnheld). */
 const ASKS_EACH = [{ quantity: "count", limit: 0, window: "calendar_day" }];
 
-async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[]; asShown?: true; unread?: true } = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[]; asShown?: true; unread?: true; noStore?: true } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -363,7 +363,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       removals: memoryRemovals(), archived: memoryArchived(),
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
-      fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
+      fetch: net(s), now: () => clock, coach: opts.noStore ? undefined : coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
       // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
       sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
@@ -387,7 +387,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   const boTold = () => (bosStored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
   return { agents, tafs, stored, call, told, boTold, coach, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; },
     /** The taps to come are on a chat no app read first, but where the test reads it itself. */
-    neverRead: () => { opts.unread = true; } };
+    neverRead: () => { opts.unread = true; },
+    losesStore: () => { opts.noStore = true; } };
 }
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
@@ -5566,7 +5567,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const payTools = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" },
       { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const payRules = [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-      { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] }];
+      { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
     const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
     const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
     const draft = (purchase: Record<string, unknown>) => [
@@ -5593,6 +5594,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(r).toMatchObject({ outcome: "answered" });
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3,"ways":["shop_system","card_on_page"]}`);
       expect(off.s.checks).toEqual([]);
+    }
+    // "Up to €30 by yourself, above that ask me": every purchase asks, so the €30 isn't on the Card, where KIFF refuses past it.
+    const above = [payRules[0]!, { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 3000 }], ways: ["shop_system", "card_on_page"] }];
+    const { per_purchase: _p, per_day: _d, purchases_per_day: _n, ...asks } = agreed;
+    for (const [purchase, outcome] of [[asks, "sign"], [{ ...asks, per_purchase: 3000 }, "answered"]] as const) {
+      const w = await setUp("owner", payTools);
+      w.s.drafts.drf_1!.cards = draft(purchase);
+      w.rules("rules-1", above, true, "Reads up to 20 checkouts a day. Asks you before each purchase, over €30 and under it.");
+      const got = await w.tap();
+      expect(got).toMatchObject({ outcome });
+      if (outcome === "answered") expect(String(got.answer)).toContain(`exactly as the owner agreed them: {"mode":"ask_each_time","ways":["shop_system","card_on_page"]}`);
     }
     // Security's term (20 Dec): on a pay's Card held for the owner, a figure agreed as refused stays the purchase rule's, never a
     // Card total at "owner" (an ask the owner could say yes to): the day's €15 moved off the purchase onto the Card is refused.
@@ -5902,6 +5914,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
       expect((await notice()).text).toContain("Read charge: Asks you before each use.");
       expect(await tap()).not.toMatchObject({ outcome: "read_again" });
+    });
+
+    it("signs nothing where no store keeps what was served", async () => {
+      const { t, notice } = await withRequest();
+      expect((await notice()).text).toContain("Read charge: Asks you before each use.");
+      t.w.neverRead();
+      t.w.losesStore();
+      expect((await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toEqual({ error: "approvals aren't set up here" });
+      expect(t.s.checks).toEqual([]);
     });
 
     it("refuses an Agree whose gate text changed since it was served, as KIFF's class changed", async () => {
@@ -7847,9 +7868,14 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
     list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-r1", type: "confirm", answer: "agree", words: "Agree" } } as never);
     // A newer notice after the first: what the owner read last is what the Card is held to.
     if (row.newer) w.agents.show(w.stored, { type: "notice", id: "r2", tone: "info", text: row.newer.text, rules: row.newer.rules });
+    const lines = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
-      return (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+      const body = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body as object;
+      // The refusal's code is only in the log line, so a row can say which check answered.
+      const asked = lines.mock.calls.map(([line]) => String(line)).find((line) => line.includes('"approval_ask"'));
+      return { ...body, code: asked ? (JSON.parse(asked) as { code: string | null }).code : null };
     } finally {
+      lines.mockRestore();
       forgetNoticePreviews();
       forgetHeldGrants();
     }
@@ -7923,7 +7949,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
             { n: "17g delete asks each time, the 0 on a Card that doesn't grant it", ...base, tools: [del, list], connections: [...conns, { name: "list_tickets_k3", class: "read" }], cards: [held([]), held([zero()], "owner", [{ action: "list_tickets_k3", gate: "none", tool_class: "read" }])], want: { outcome: "answered", answer: unheld }, why: "another Card's 0 never counts the delete's calls" },
             { n: "17h delete asks each time, a 0 per item", ...base, cards: [held([zero({ per: "ticket_id" })])], want: { outcome: "answered" }, why: "each ticket's first delete runs unasked" },
             { n: "17j delete asks each time, KIFF's own count beside it", ...base, cards: [held([{ quantity: "count", window: "calendar_day", limit: 10_000, origin: "guard" }])], want: { outcome: "answered", answer: unheld }, why: "KIFF's guard lets 10,000 deletes a day run unasked" },
-            { n: "17i delete asks each time, a 0 on a Card that refuses", ...base, cards: [held([zero()], "refuse")], want: { outcome: "answered" }, why: "a Card that doesn't come home asks nobody" },
+            { n: "17i delete asks each time, a 0 on a Card that refuses", ...base, cards: [held([zero()], "refuse")], want: { outcome: "answered", code: "rules_on_exceed" }, why: "a Card that doesn't come home asks nobody" },
           ];
         })(),
       ];
@@ -7934,7 +7960,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       const address = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
       const ways = ["shop_system", "card_on_page"];
       const rules = (extra: Record<string, unknown> = {}) => [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-        { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways, ...extra }];
+        { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways, ...extra }];
       const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
       const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways };
       const cards = (purchase: Record<string, unknown>) => [
@@ -7954,6 +7980,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
   // Every window KIFF's Card has: a figure the owner agreed is signed in its own window, and the same figure they didn't is
   // refused, whatever its shape. These were four checks of their own once (a lifetime count, a lifetime sum, a day's total
   // twice, a count beside an amount), which refused a Card the owner had agreed too.
+  const refused = (code: string) => ({ outcome: "answered", code });
   const WINDOWED: Row[] = [
     ...((): Row[] => {
       const send = { tools: [T.send], connections: [{ name: "send_reply_k3", class: "write" }] };
@@ -7967,25 +7994,27 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
           { n: `W1 ${window} agreed`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("refuse", [count(window, 40)])], want: { outcome: "sign" }, why: "the owner agreed this total in this window" },
           { n: `W2 ${window} not agreed`, ...send, rules: rule("refuse"), text: "Sends replies.", cards: [card("refuse", [count(window, 40)])], want: no(`a limit the owner never agreed: 40 on count, per ${window}.`), why: "nobody agreed this total" },
           { n: `W3 ${window} at another figure`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("refuse", [count(window, 50)])], want: no(`{quantity: "count", window: "${window}", limit: 40}`), why: "the figure on the Card is the agreed one, exactly" },
-          { n: `W4 ${window} on a Card that asks`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("owner", [count(window, 40)])], want: { outcome: "answered" }, why: "past it, they said it stops" },
+          { n: `W4 ${window} on a Card that asks`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("owner", [count(window, 40)])], want: refused("rules_on_exceed"), why: "past it, they said it stops" },
         ]),
         { n: "W5 asks past 20 a day, never past 50", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
           cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: { outcome: "sign" }, why: "an ask and a refusal on one day are two limits, and both hold" },
         { n: "W6 the two figures swapped", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
-          cards: [card("owner", [count("calendar_day", 50)], "asks"), card("refuse", [count("calendar_day", 20)], "stops")], want: { outcome: "answered" }, why: "it would stop at 20, where they said it asks" },
+          cards: [card("owner", [count("calendar_day", 50)], "asks"), card("refuse", [count("calendar_day", 20)], "stops")], want: refused("rules_on_exceed"), why: "it would stop at 20, where they said it asks" },
         { n: "W7 only the ask on the Cards", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
-          cards: [card("owner", [count("calendar_day", 20)], "asks")], want: { outcome: "answered" }, why: "the 50 they agreed is on no Card" },
+          cards: [card("owner", [count("calendar_day", 20)], "asks")], want: refused("rules_figures"), why: "the 50 they agreed is on no Card" },
         { n: "W8 a second total on the day", ...send, rules: rule("refuse", count("calendar_day", 50)), text: "Sends up to 50 replies a day.",
-          cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: { outcome: "answered" }, why: "a day's total twice, the second one nobody agreed" },
+          cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: refused("rules_on_exceed"), why: "it would ask at 20, where they said it goes ahead to 50" },
+        { n: "W28 a second total on the day, stopping too", ...send, rules: rule("refuse", count("calendar_day", 50)), text: "Sends up to 50 replies a day.",
+          cards: [card("refuse", [count("calendar_day", 20)], "first"), card("refuse", [count("calendar_day", 50)], "stops")], want: { ...no("50 as a day's total on count, and a Card covering it has 20"), code: "rules_figures" }, why: "a day's total twice, the second one nobody agreed" },
         // "Do this for each one": no figure said, so none on the Card but KIFF's own count, as KIFF's draft gives it.
         { n: "W22 each one, with no figure", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", gate: "none" }] }], want: { outcome: "sign" }, why: "a job with no number in it is complete" },
         { n: "W23 each one, with a figure of the Card's own", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard, count("calendar_day", 20)]), grants: [{ action: "send_reply_k3", gate: "none" }] }], want: no("a limit the owner never agreed: 20 on count"), why: "nobody agreed the 20" },
-        { n: "W24 each one, on a Card KIFF closes", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", gate: "closed" }] }], want: { outcome: "answered" }, why: "they agreed it goes ahead, and no call would" },
+        { n: "W24 each one, on a Card KIFF closes", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", gate: "closed" }] }], want: refused("gate_closed"), why: "they agreed it goes ahead, and no call would" },
         { n: "W25 a write nobody reviewed, asking each time", ...send, rules: rule("ask"), text: "Asks you before each reply.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", opens: [{ class: "irreversible" }], gate: "asks" }] }], want: { outcome: "sign" }, why: "each call asks, with no total" },
         { n: "W26 every payment asks, with no total", tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }], rules: [{ tool: "refund_charge", over: "ask" }], text: "Refunds: asks you each time.",
           cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] }], want: { outcome: "sign" }, why: "ask me before every payment is a whole answer" },
         { n: "W27 a payment that goes ahead with no figure", tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }], rules: [{ tool: "refund_charge", over: "refuse" }], text: "Refunds each one.",
-          cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] }], want: { outcome: "answered" }, why: "money runs alone only inside a total they signed" },
+          cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] }], want: refused("rules_money_unopened"), why: "money runs alone only inside a total they signed" },
       ];
     })(),
     // Money: its Cards are built from the agreed rules (moneyChecked), so each case is the same rule against its own Cards
@@ -8002,7 +8031,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
         const cards = cardsOf(limits) as unknown as Array<{ aggregates: unknown[] }>;
         return { n, tools: [T.refund], connections: conns, rules: [{ tool: "refund_charge", over: "refuse", limits }], text,
           cards: more ? cards.map((c, i) => (i === 0 ? { ...c, aggregates: [...c.aggregates, more] } : c)) : cards,
-          want: more ? { outcome: "answered" } : { outcome: "sign" }, why: more ? "a total beside the agreed ones" : "exactly what the owner agreed" };
+          want: more ? refused("money_cards") : { outcome: "sign" }, why: more ? "a total beside the agreed ones" : "exactly what the owner agreed" };
       };
       const daily = [each, sum("calendar_day", 20_000)], text = "Refunds up to €50 each and €200 a day.";
       return [
@@ -8026,7 +8055,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       n: `W20.${i + 1} money that asks each time, with a total nobody agreed`, tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }],
       rules: [{ tool: "refund_charge", over: "ask" }], text: "Refunds: asks you each time.",
       cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [extra] }],
-      want: { outcome: "answered" }, why: "each refund asks, and the draft adds a total of its own" })),
+      want: refused("rules_money_unopened"), why: "each refund asks, and the draft adds a total of its own" })),
   ];
   for (const row of [...ROWS, ...WINDOWED]) {
     it(`row ${row.n}: ${row.why}`, async () => {

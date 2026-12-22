@@ -5,6 +5,7 @@ import bot.tafs.app.app.COACH_CHAT
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import java.time.Instant
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonObject
@@ -65,6 +66,23 @@ class CoachConversationsTest {
     assertTrue(transport.requestsTo("GET /v1/tafs/setup_1/conversation/s9").isNotEmpty())
   }
 
+  /**
+   * Words typed while a new conversation's first message is on its way stay in its box when the answer names the session: it's
+   * the same conversation, so its box follows it (fails when the box is left under the key it had before it was named).
+   */
+  @Test fun wordsTypedWhileTheFirstMessageIsOnItsWayStayInTheBox() = runTest {
+    reads()
+    transport.answer(send, 200, """{"session":"s9","new_session":true}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s9", 200, """{"messages":[]}""")
+    val m = model()
+    m.newCoachChat()
+    // Send emptied the box; the person types their next line before the answer comes.
+    m.setDraft(COACH_CHAT, "and only orders under 50")
+    assertTrue(m.deliverChat("Make sure customers can get their refunds", COACH_CHAT))
+    assertEquals("s9", m.state.value.coachChat)
+    assertEquals("and only orders under 50", m.state.value.draft(COACH_CHAT))
+  }
+
   @Test fun finishSettingUpOpensCoachOnTheChatWhereItStopped() = runTest {
     reads()
     transport.answer("GET /v1/tafs/setup_1/conversation/s7", 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"Invoicing day test","session":"s7"}]}""")
@@ -92,6 +110,111 @@ class CoachConversationsTest {
     assertEquals("true", body(send).getValue("new_chat_after_handover").jsonPrimitive.content)
     assertEquals("s10", m.state.value.coachChat)
     assertFalse("nothing of the finished chat", m.state.value.chats[COACH_CHAT].orEmpty().any { it.text == "A weekly summary" })
+  }
+
+  /**
+   * Words typed while a message is on its way stay in the box when tafs cloud moves that message to a new chat after a hand-over:
+   * the person opened nothing (fails when the box is left under the finished chat's key).
+   */
+  @Test fun wordsTypedWhileAMessageMovesToANewChatStayInTheBox() = runTest {
+    reads()
+    transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"A weekly summary","session":"s4"}]}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s10", 200, """{"messages":[]}""")
+    transport.answer(send, 200, """{"session":"s10","new_session":true}""")
+    val m = model()
+    m.openCoachChat("s4")
+    m.setDraft(COACH_CHAT, "and on Fridays too")
+    assertTrue(m.deliverChat("Remind me each Monday", COACH_CHAT))
+    assertEquals("s10", m.state.value.coachChat)
+    assertEquals("and on Fridays too", m.state.value.draft(COACH_CHAT))
+  }
+
+  /**
+   * A message tafs cloud took is sent, even when the person opened another conversation while it was on its way: it never
+   * reads as not sent, so its words never come back to be sent twice (fails when leaving the conversation reads as a failure).
+   */
+  @Test fun aMessageTakenWhileThePersonLeftIsStillSent() = runTest {
+    reads()
+    transport.answer(send, 200, """{"session":"s9","new_session":true}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s9", 200, """{"messages":[]}""")
+    transport.hold(send)
+    val m = model()
+    m.newCoachChat()
+    val sending = async { m.deliverChat("Refund order 1001", COACH_CHAT) }
+    testScheduler.runCurrent()
+    m.improveTaf("refunds-1")
+    transport.release(send)
+    assertTrue("taken by tafs cloud: sent", sending.await())
+  }
+
+  /**
+   * A send that fails after another account signed in gives nothing back: the first person's words never reach the second
+   * one's box (fails when the words go back whatever account is in now).
+   */
+  @Test fun wordsNeverGoBackIntoAnotherAccountsBox() = runTest {
+    reads()
+    transport.answer(send, 500, """{"error":"unavailable"}""")
+    transport.hold(send)
+    secrets.save("at_1", AppModel.TOKEN)
+    secrets.save("t_01", AppModel.TENANT)
+    secrets.save("1", AppModel.KEYED)
+    // The send's own scope, so the test can wait for it to end: the fake network answers on another thread.
+    val sends = kotlinx.coroutines.CoroutineScope(backgroundScope.coroutineContext + kotlinx.coroutines.SupervisorJob())
+    val m = testModel(transport = transport, secrets = secrets, clock = { t0 }, start = false, scope = sends).also {
+      it.restore()
+      it.loadCoach()
+    }
+    val back = mutableListOf<String>()
+    m.sendChat("Refund order 1001", COACH_CHAT) { back += it }
+    testScheduler.runCurrent()
+    val sending = sends.coroutineContext[kotlinx.coroutines.Job]!!.children.toList()
+    m.signOut(tellKiff = false)
+    transport.release(send)
+    sending.forEach { it.join() }
+    assertTrue("nothing given back across accounts: $back", back.isEmpty())
+  }
+
+  /**
+   * A new conversation left before its first message is answered keeps its own box: the next new one opens empty, and once
+   * tafs cloud names the first, what was typed in it after Send is in its box (fails when two nameless conversations share one).
+   */
+  @Test fun twoNewConversationsBeforeTheFirstIsAnsweredKeepTheirOwnBoxes() = runTest {
+    reads()
+    transport.answer(send, 200, """{"session":"s9","new_session":true}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s9", 200, """{"messages":[]}""")
+    transport.hold(send)
+    val m = model()
+    m.newCoachChat()
+    val sending = async { m.deliverChat("Make sure customers can get their refunds", COACH_CHAT) }
+    testScheduler.runCurrent()
+    m.setDraft(COACH_CHAT, "and only under 50")
+    m.newCoachChat()
+    assertEquals("the second new conversation opens empty", "", m.state.value.draft(COACH_CHAT))
+    transport.release(send)
+    assertTrue(sending.await())
+    m.openCoachChat("s9")
+    assertEquals("the first, once named, has what was typed after Send", "and only under 50", m.state.value.draft(COACH_CHAT))
+  }
+
+  /**
+   * A Retry that fails after another Coach conversation was opened keeps its "not sent" row nowhere here: never in the one now
+   * on screen (fails when the row is kept under Coach's one chat id whatever conversation is shown).
+   */
+  @Test fun aRetryThatFailsAfterTheConversationChangedKeepsNoRowInTheNewOne() = runTest {
+    reads()
+    transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[]}""")
+    transport.answer(send, 503, """{"error":"unavailable"}""")
+    val m = model()
+    m.openCoachChat("s4")
+    assertFalse(m.deliverChat("Refund order 1001", COACH_CHAT))
+    val row = m.state.value.chatUnsent[COACH_CHAT].orEmpty().single()
+    transport.hold(send)
+    val retry = async { m.resendUnsent(COACH_CHAT, row.message) }
+    testScheduler.runCurrent()
+    m.newCoachChat()
+    transport.release(send)
+    assertFalse(retry.await())
+    assertTrue("no not-sent row in the conversation opened meanwhile", m.state.value.chatUnsent[COACH_CHAT].isNullOrEmpty())
   }
 
   @Test fun aReopenedConversationIsReadAloneAndMessagesGoOnInIt() = runTest {

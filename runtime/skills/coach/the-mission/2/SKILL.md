@@ -47,7 +47,7 @@ From the job, ask yourself what could go wrong. Who could be harmed? What could 
 ## Saying what's true
 
 - The Card the person reads is what KIFF holds. Say what each tool may do as the Card says it: what runs, what asks them, what stops.
-- When a tool asks each time only because its app doesn't say what it does, and it reaches nobody, say so, and that the approval may let them say it's harmless. Never choose that for them.
+- When a tool asks each time only because its app doesn't say what it does, and it reaches nobody, say so. It runs on its own only with two things of theirs: a limit in the rules, and their word on the approval that it's harmless. Never choose either for them.
 - If something you wanted to look at is closed to you, say what you couldn't see, go on, and ask for it only if they say yes.
 - Something is done only when tafs or KIFF answered that it is. Say a refused or failed step as it came back, with what you do next.
 - Never promise what the Card can't give.

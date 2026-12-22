@@ -1,0 +1,1 @@
+- **Buying: "above that, ask me" asks.** If you say a taf may buy up to €30 by itself and should ask you above that, it asks you before every purchase, under €30 and over it. It refused the ones over €30 before, without asking. "Never above €30" still refuses. ([docs/coach.md](../docs/coach.md))

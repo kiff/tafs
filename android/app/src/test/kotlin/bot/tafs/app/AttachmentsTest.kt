@@ -127,6 +127,35 @@ class AttachmentsTest {
     assertEquals(att1, m.state.value.files("refunds-1").single().ref?.id)
   }
 
+  /**
+   * A file picked in one Coach conversation stays with it: its upload ends after another conversation is on screen, and it lands
+   * in the tray it was picked in, never the one now shown (fails when the upload's end is keyed by what's on screen).
+   */
+  @Test fun aFilePickedInACoachConversationStaysWithItWhenAnotherOpens() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"},"tools":{"state":"given"}}""")
+    transport.answer(
+      "POST /v1/tafs/setup_1/attachments", 200,
+      """{"attachment":{"id":"$att1","kind":"pdf","media_type":"application/pdf","name":"receipt.pdf","size":3},
+          "upload":{"url":"https://storage.example/up/$att1?sig=s","method":"PUT","headers":{"Content-Type":"application/pdf"}}}""",
+    )
+    transport.answer("PUT /up/$att1", 200)
+    transport.hold("PUT /up/$att1")
+    val m = model()
+    m.refresh()
+    m.loadCoach()
+    m.openCoachEmpty()
+    val first = m.state.value.chatKey(bot.tafs.app.app.COACH_CHAT)
+    assertTrue("Coach takes files here", m.state.value.canAttach(bot.tafs.app.app.COACH_CHAT))
+    val picking = launch { m.attach(pdf, bot.tafs.app.app.COACH_CHAT) }
+    testScheduler.runCurrent()
+    m.improveTaf("refunds-1")
+    transport.release("PUT /up/$att1")
+    picking.join()
+    assertTrue("the conversation now shown has an empty tray", m.state.value.files(bot.tafs.app.app.COACH_CHAT).isEmpty())
+    assertEquals(att1, m.state.value.files(first).single().ref?.id)
+  }
+
   @Test fun aFileTafsCloudRefusesSaysWhyInTheTrayAndNeverGoesUp() = runTest {
     reads()
     transport.answer(declare, 400, """{"error":"that type of file can't be attached"}""")

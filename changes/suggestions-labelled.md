@@ -1,0 +1,2 @@
+- **"Coach's suggestion" shows on two more limits.** If you wrote "€50 each" and Coach drafts 50 a day, that 50 is labelled as Coach's. Connecting an app no longer counts as having signed Coach's limits. ([docs/coach.md](../docs/coach.md))
+- **Coach says what lets a tool run on its own.** When a tool asks each time only because its app doesn't say what it does, Coach says it takes two things of yours: a limit in the rules, and your word on the approval that it's harmless. ([docs/coach.md](../docs/coach.md))

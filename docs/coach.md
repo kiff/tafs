@@ -149,6 +149,25 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   steps aside, and the attach, mic and send buttons keep their 40 dp. Empty, it says "Ask anything
   about your tafs" (`coach.ask_anything`), as on iPhone and iPad, never "Message your taf"; while
   Coach works, "Write the next message" (Android: `boxHint`).
+- **What's typed belongs to its conversation.** Coach's box keeps, for each conversation, what the
+  person typed and the files they picked, and hasn't sent: the one reopened or started is kept by its
+  session, a new one not started yet by the taf it's about (or the account), and the latest ones
+  shown together by themselves. Opening another conversation (Improve on a taf, a new one, one from
+  the list) shows that one's own box, or an empty one; coming back finds what was left. A file still
+  going up when another conversation opens lands in the one it was picked in. When the conversation
+  on screen is named (its first message answered, the newest picked at launch, or a message tafs
+  cloud moves to a new chat after a hand-over), its box goes with it, even after the person has left it:
+  a new conversation left before its first message is answered keeps its box apart, so the next new one
+  opens empty, and the box joins the first once tafs cloud names it. Its box goes with
+  it, so nothing typed meanwhile is lost. Words come back to the box only when tafs cloud didn't take
+  the message: leaving the conversation while it's on its way isn't a failure, so a sent job is never
+  offered to send twice. They go back to the conversation they were written in, and never past a
+  sign-out or into another account. A first message that starts Coach goes only to the conversation it
+  was written in: if another is opened while Coach starts, nothing is sent, and the words go back to
+  their own box. A Retry is held the same way: its words, if it fails, go back to the box it came from,
+  and its "not sent" row comes back only in its own conversation and account; tafs cloud brings it back
+  in its own thread otherwise. Sign-out clears them all. Android does this
+  (`AppState.chatKey`); the iPhone, the Mac, Linux and Windows keep one box for all, and follow.
 - **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
   back to the box, and why shows above it. The words come back only to an empty box: anything
   typed in the meantime stays (before, the first message to a Coach that couldn't
@@ -482,10 +501,12 @@ things (`runtime/src/cloud/approval.ts`):
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
   `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, a count a
   calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
-  asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. A draft whose
+  asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. Only a figure that refuses is
+  on the purchase rule: KIFF refuses a purchase past each one and never asks, so one that asks ("up to €30 by
+  yourself, above that ask me") is left off, whatever its window, and every purchase asks. A draft whose
   purchase rule isn't exactly that, or that has a `per_action_max` on the pay or any total but
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
-  (`pay_purchase`, `pay_total`); a figure a purchase rule can't hold (an item's total, a week's)
+  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, a week's)
   is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
   Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
   only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
@@ -554,7 +575,9 @@ things (`runtime/src/cloud/approval.ts`):
   check put the thread's cards in one order (`asDrawn`: the time, then the place in the run), so "newest" is the last one drawn.
   **Coach's suggestions.** What the person didn't ask for reads "Coach's suggestion: …" before the rule, in the notice's
   language, until they sign (`withSuggestions`, `suggest_label`). A figure is marked by tafs cloud: one on a rule whose digits
-  are in none of the person's own messages before the notice, whether Coach marked it or not. A tool is marked by Coach
+  are in none of the person's own messages before the notice, whether Coach marked it or not. An amount and a count of the
+  same number are two figures: "€50" is an amount, and a number with no currency beside it ("up to 50 each") counts as both. A Card
+  they approved makes its figures theirs too; an app they only connected makes none. A tool is marked by Coach
   (`suggested` on its rule), and one that goes ahead must carry the words in the notice too, since no figure of its shows it
   (`rules_gates_unsaid`). It's a label only: signing it is a yes like any other, and nothing is refused for it.
   **Each rule's gate, in the words the owner agrees to (design (A); Setup Eval runs 22 and 23; option 3, 19 Dec).** Each
