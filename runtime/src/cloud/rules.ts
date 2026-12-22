@@ -320,10 +320,8 @@ export interface FigureLineOff { text: string; tool?: string; figure: string }
  * amount's limit or its hundredth, a count by a count's, never one by the other; a figure that may be either is held only
  * where a rule carries it both ways. A window's number is the window in a line stating its rule's figure; a digit inside
  * a name is never a figure. A notice with a pay delivering to an address is payLineOffOf's alone, as it cuts the address.
- * `extra.counts` are counts a draft's own Cards hold beside the rules (its item Cards'), read as KIFF's count is, on a
- * line naming no tool or one of `extra.tools` (theirs).
  */
-export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[], extra: { counts?: readonly number[]; tools?: readonly string[] } = {}): FigureLineOff | undefined {
+export function figureLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): FigureLineOff | undefined {
   if (rules.some((r) => isCheckoutPay({ tool: r.tool }) && r.deliver_to)) return undefined;
   const units = (list: readonly AgreedRule[]) => {
     const limits = list.flatMap((r) => r.limits ?? []);
@@ -340,11 +338,6 @@ export function figureLineOffOf(c: Record<string, unknown>, rules: readonly Agre
     if (tools.some((t) => isCheckoutPay({ tool: t }))) continue;
     const named = tools.length ? rules.filter((r) => tools.includes(fold(r.tool))) : rules;
     const held = units(named);
-    // Counts a Card of tafs cloud's own holds in this draft (its item Cards' daily counts, approval.ts): figures the
-    // notice may say as tafs cloud's, never the owner's, held only where the draft carries those Cards, and only on a
-    // line about them: one naming no tool (a notice's words read whole), or one naming one of their tools. A line naming
-    // another tool is held to that tool's rules alone, so "at most 500 replies a day" is still refused.
-    if (!tools.length || tools.some((t) => (extra.tools ?? []).map(fold).includes(t))) for (const n of extra.counts ?? []) held.plain.add(n);
     const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
     // A digit inside a name with an underscore (a tool's, a window's: refund_charge_x7, rolling_1h) is part of the name,
     // never a figure. A currency code against its figure ("EUR30") is no such name: it's read, as "€30" is.

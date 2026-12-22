@@ -456,8 +456,8 @@ things (`runtime/src/cloud/approval.ts`):
   whether the chat's read checks this card at all, by the rule below (`checkedOnReadFor`), with
   the `can` the caller sends, so the e2e takes the product's rule rather than a copy of it.
   A taf with no app's approval (a draft and no grant) has its own:
-  `POST /v1/connect/drafts/{draft}/check` runs Approve's checks on that draft (no Card but the
-  item Cards, no planque grant for its agent, the version shown, the rules agreed), on the
+  `POST /v1/connect/drafts/{draft}/check` runs Approve's checks on that draft (no Card,
+  no planque grant for its agent, the version shown, the rules agreed), on the
   approval card the caller's conversation shows for it, with nothing signed.
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
@@ -1057,9 +1057,8 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
 - **Every figure on the step is KIFF's own Card lines** (`requests[draft].cards`, folded under `details`): a day's limit,
   two tools counted together on one Card, and whether a call waits for the person. tafs cloud's lines say none of it, so
   the screen has one source for each figure. A test checks each line is the tool's sentence alone, in every language.
-  **One exception, the items group** (`itemToolsGroup`): its tools' lines still say their item Card's day limit for each
-  taf. Those Cards aren't in this step's draft (`in_draft: false`); each taf's own Card carries them, and its approval
-  shows KIFF's lines then.
+  **The items group** (`itemToolsGroup`) says each tool's name and nothing more: a taf keeps its own list with no Card, so
+  `does` and `why` are empty, `card` and `limit` are absent, and `in_draft` is `false`.
 - **What each tool's Card signs, as data:** `tool` (the action), `card` (its Card's id), `limit` (the Card's count a
   day) and `asks` (past the limit, or for every call at 0, the call waits for the person). They come from `COACH_CARDS`, as
   the draft signs them, so an app compares the plain list it shows with the signed body (`requests[draft].body.cards`) and
@@ -1183,21 +1182,17 @@ A job says where its work comes from, or Coach asks. A connection the owner didn
 is proposed, never assumed, and what a recurring job needs (its cadence, its sources, its volume) is Coach's to
 propose too. The owner talks to Coach and never types into a sheet.
 
-A taf's two item Cards go only on a draft whose agreed rules say it keeps something (a result, a reminder), named
-there as one rule, "Keeps what it makes as items, up to 500 a day". A taf whose rules keep
-nothing, such as one that reads pages and answers in its chat, gets none, so its Card holds only what the person
-agreed to. A
-agreed to; before that version, every taf's draft carried them once the account's item tools were connected. A
-refused item Card says which refusal it is (`approval.ts`, `itemCardsRefused`), each in its own words:
-- **the item tools aren't ready yet** (`items_not_ready`): Coach says so and shows no approval, since a new draft
-  can't mend it;
-- **a Card that isn't as tafs cloud gives it** (`item_cards`): a new draft mends it. The chat's check reads the item
-  tools as the tap does (`checkContext`), so Coach hears it before the card is drawn and drafts again on its own.
-  That holds for a taf with no app too (`markNoApp`): its card is checked as Approve checks it (`checkNoApp`), Coach
-  is told once, with each item Card exactly as tafs cloud gives it (`ITEM_CARD_BODIES`) to draft from, and the card is
-  drawn answered. Before, such a card was left with nothing to sign and Coach never heard why: the person read
-  "Couldn't read what to approve" with no way on. That happened when KIFF drew an opening (`opens`) into the item write
-  grants, as it did while it classed them as writes nothing proves; a grant takes only `action` and KIFF's `title`.
+**A taf's own list needs no Card, no rule and no signature.** Its four tools (`tafs_create_item`, `tafs_update_item`,
+`tafs_list_items`, `tafs_read_item`) reach only its own items, so KIFF runs them for it with no Card, checks each call and
+keeps its receipt; tafs cloud bounds how fast a list grows (`ITEM_LIMITS`). Coach hears it with the account's connections
+(`ITEM_TOOLS_LINE`).
+- **Coach keeps no list.** Its own agent reads the owner's whole account, so tafs cloud refuses an item tool called as it.
+- **A draft that names one is refused, and Coach drafts again without it**, before the person sees a card: `stray` on a
+  taf with an app, `no_app_has_cards` on one with none (`markNoApp`: Coach is told once, and the card is drawn answered).
+- **A taf signed before this keeps its item Cards,** and KIFF still decides its list calls on them. A revision of a taf with
+  an app may name the same tools; one of a taf with none carries no Card.
+- **"Ask me before you add to the list" has no Card Coach can draft.** A person who sets the tool to ask each time has it
+  refused, since KIFF then needs a Card for it and there is none.
 
 A taf finds things by id, never by name (skill `the-dial`). What it makes and uses
 again, such as a sheet, it keeps by the id the call gives back; an app's guide names those (its

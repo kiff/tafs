@@ -38,25 +38,11 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(line("Replies past €50 ask you.", ["send_reply"]), REFUNDS)).toMatchObject({ tool: "send_reply", figure: "50" });
   });
 
-  // The item Cards' daily counts are tafs cloud's figures: Coach says "up to 500 a day" on the notice,
-  // never as the owner's limit, and a draft carrying the item Cards holds it exactly (approval.ts passes their counts).
-  // A read-only mail taf that keeps its summary was refused at Approve for that 500 (19 Dec, the Android 200 read-back).
-  // Without those Cards, nothing holds 500, and a figure near it is still refused.
-  it("holds counts a draft's own Cards hold beside the rules, and only those, only when given", () => {
+  // A taf's own list has no Card and no figure a person set: one said about it is held by nothing, as any other is.
+  it("holds no figure said about the taf's own list", () => {
     const READS: AgreedRule[] = [{ tool: "search_mail", over: "refuse" }];
-    const items = { counts: [500, 2000] };
-    const text = "Finds unread inbox mail and reads its content: KIFF adds its protection, no limit of yours. Keeps each morning's summary as an item, up to 500 a day.";
-    expect(figureLineOffOf(notice(undefined, text), READS, items)).toBeUndefined();
-    expect(figureLineOffOf(notice(undefined, text), READS)).toMatchObject({ figure: "500" });
-    expect(figureLineOffOf(notice(undefined, "Reads its own items, up to 2000 a day."), READS, items)).toBeUndefined();
-    expect(figureLineOffOf(notice(undefined, "Keeps each morning's summary as an item, up to 501 a day."), READS, items)).toMatchObject({ figure: "501" });
-    // As a count only: €500 is money, which no item Card holds.
-    expect(figureLineOffOf(notice(undefined, "Refunds past €500 a day are refused."), READS, items)).toMatchObject({ figure: "500" });
-    // Only on a line about them: one naming another tool is held to its rules alone, one naming an item tool takes them.
-    const scoped = { ...items, tools: ["tafs_create_item", "tafs_update_item", "tafs_list_items", "tafs_read_item"] };
-    expect(figureLineOffOf(notice([{ text: "Replies: at most 500 a day.", tools: ["send_reply"], kept: "card" }]), REFUNDS, scoped)).toMatchObject({ tool: "send_reply", figure: "500" });
-    expect(figureLineOffOf(notice([{ text: "Keeps its results as items, up to 500 a day.", tools: ["tafs_create_item"], kept: "card" }]), REFUNDS, scoped)).toBeUndefined();
-    expect(figureLineOffOf(notice(undefined, "Keeps its results as items, up to 500 a day."), REFUNDS, scoped)).toBeUndefined();
+    expect(figureLineOffOf(notice(undefined, "Keeps each morning's summary in its own list, up to 500 a day."), READS)).toMatchObject({ figure: "500" });
+    expect(figureLineOffOf(notice(undefined, "Keeps each morning's summary in its own list."), READS)).toBeUndefined();
   });
 
   // When a taf runs is a clock time, never a figure: "at 07:00" was read as 07, and every setup whose rules said a time

@@ -1,0 +1,2 @@
+- **A taf keeps its own list without asking you.** Say "keep a list of these" and it does: nothing to approve, and no daily number. Its list is its own, and nothing in it reaches anyone. A taf set up before keeps what you approved. ([docs/coach.md](../docs/coach.md#where-the-work-comes-from))
+- **Buying: what "above that, ask me" does today.** If you say a taf may buy up to €30 by itself and should ask you above that, it now asks you before every purchase, under €30 too: KIFF can't yet ask only above a figure on a purchase.

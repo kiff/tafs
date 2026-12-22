@@ -4086,16 +4086,12 @@ describe("Setup (kiff/agents#91)", () => {
     expect(first.coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
     expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
     expect(first.connect.lines).toEqual([...TOOLS.map((t) => t.line), ...ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name])]);
-    // The sheet the apps draw lists them too, as their own group after Coach's, each with its taf's daily limit and in no
-    // draft (they go on each taf's own Card), so the person sees every tool the batch connects before giving it.
-    const groupsOf = (t: { coach_tools_step: { groups: Array<{ name: string; tools: Array<{ tool: string; card: string; limit: number; in_draft: boolean; name: string; does: string }> }> } }) => t.coach_tools_step.groups;
+    // The sheet the apps draw lists them too, as their own group after Coach's, each by its name alone and in no
+    // draft (no Card holds one), so the person sees every tool the batch connects before giving it.
+    const groupsOf = (t: { coach_tools_step: { groups: Array<{ name: string; tools: Array<{ tool: string; card?: string; limit?: number; in_draft: boolean; name: string; does: string; why: string }> }> } }) => t.coach_tools_step.groups;
     const itemsGroup = groupsOf(first).at(-1)!;
     expect(itemsGroup.name).toBe("Keep your tafs' items");
-    expect(itemsGroup.tools.map((x) => [x.tool, x.card, x.limit, x.in_draft])).toEqual([
-      ["tafs_create_item", "items-write", 500, false], ["tafs_update_item", "items-write", 500, false],
-      ["tafs_list_items", "items-read", 2000, false], ["tafs_read_item", "items-read", 2000, false]]);
-    expect(itemsGroup.tools[0]!.name).toBe(ITEM_LINES.tafs_create_item);
-    expect(itemsGroup.tools[0]!.does).toBe("Up to 500 a day for each taf, then refused.");
+    expect(itemsGroup.tools).toEqual(ITEM_CONNECTIONS.map((t) => ({ name: ITEM_LINES[t.name], does: "", why: "", tool: t.name, asks: false, in_draft: false })));
     // Coach's tools connected and its Cards in force: the item tools still to give, alone, with no Card to sign.
     const coach = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
     w.account.connections = coach;

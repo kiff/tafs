@@ -966,6 +966,9 @@ KIFF's `lines` and `current` are words and change nothing checked. The draft's C
 diagnostics line, never a word of its Cards (`notDrawnWhy`). Tests: `ItemCardsTests`, fed KIFF's real view
 (`runtime/test/fixtures/kiff-item-draft-view.json`) and one refusal per broken term.
 
+tafs cloud no longer makes item Cards, since a taf keeps its own list with none: it answers a no-app draft that holds one
+itself, so no such card reaches Approve. The check stays until the app deletes its copy.
+
 ## Coach's tools
 
 As on Android ([coach.md](coach.md#coachs-tools-step)). The phone builds none of it: the tools,

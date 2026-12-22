@@ -85,7 +85,7 @@ import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, t
 import { approvedPhoneNotice, confirmPhoneNotice, phoneApproveStep, phoneClaimCardID, phoneClaimKey, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneOneApprovalOn, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
-import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
+import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
@@ -5489,19 +5489,15 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
 }
 
 /**
- * A taf with no app's approval cards, marked as Approve would take them: `signs: {card: true, takes}` where decideNoApp
- * would sign the draft (KIFF shows it unconfirmed, with a version and no Card at all, and planque holds no grant for its
- * agent), with the key KIFF names for it; else nothing to sign (`takes: "none"`), and a tap reads it again or is answered.
- * The draft unread in time is nothing to sign, never a guess.
- */
-/**
  * A taf with no app's approval cards, marked as Approve would take them, and, when signable, saying what they approve.
  * Coach shows such a card with its draft alone, and an app draws an approval from its grant's words: with no grant the
  * card read empty. So the same read that marks it signable gives its words, and only then: its title, the draft's own
  * label ("Set up {taf}"), and its text, only what that read checked (KIFF's draft holds no Card, planque holds no grant
  * for its agent). `draft_version` is that read's version: Approve's `shown_draft`, which decide checks against KIFF's
  * current one. A title or text the card came with is dropped whatever it says; a draft that can't be read, or has a Card
- * or a grant, leaves the card with no words at all.
+ * or a grant, leaves the card with no words at all. The key is the one KIFF names for the draft, and `takes` is "none"
+ * where there's nothing to sign. A draft with a Card and no connection to use it on is answered here, as Approve would
+ * answer the tap (precheck), so Coach drafts again and the person never meets a card with no way on.
  */
 async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
   const lang = langOf(event);
@@ -5511,29 +5507,14 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
     const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
     const base = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) &&
       !grants.some((g) => g.request?.agent === info.agent);
-    // With Cards, only the item Cards, exactly as decideNoApp would sign them (onlyItemCards, itemCardsRefusal). A read of
-    // the item tools that fails leaves the card with nothing to sign, logged, and a tap reads it again.
-    const items = base && info!.cards!.length > 0 && onlyItemCards(info!.cards!) &&
-      itemCardsRefusal(info!.cards!, info!.agent!, await itemsReadyForAgent(event, me, info!.agent!, deps).catch((err) => {
-        console.error(JSON.stringify({ event: "items_ready_unread", kind: errorKind(err) }));
-        return false;
-      })) === undefined;
-    const signs = base && (info!.cards!.length === 0 || items);
-    // Why a card has nothing to sign, names only: the one place a no-app card is left with no words (7 Dec: KIFF's words on
-    // the item Cards left every such card unsigned, and nothing said why).
+    const signs = base && info!.cards!.length === 0;
+    // Why a card has nothing to sign, as a fixed code, never a refusal's words: the one place a no-app card is left with none.
     if (!signs) {
-      // A fixed code, never a refusal's words.
-      const why: "draft_unread" | "draft_status" | "draft_incomplete" | "has_grant" | "not_item_cards" | "item_cards_refused" | "items_not_ready" =
+      const why: "draft_unread" | "draft_status" | "draft_incomplete" | "has_grant" | "has_cards" =
         !info ? "draft_unread" : info.status !== "draft" ? "draft_status" : !info.version || !info.agent || !Array.isArray(info.cards) ? "draft_incomplete"
-          : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : !onlyItemCards(info.cards) ? "not_item_cards"
-          : itemCardsRefusal(info.cards, info.agent, true) ? "item_cards_refused" : "items_not_ready";
-      // An item Card refused names which of its checks refused it (ITEM_CARD_CHECKS), by name only.
-      const check = why === "item_cards_refused" ? itemCardsCheck(info!.cards!, info!.agent!, true)?.check : undefined;
-      console.log(JSON.stringify({ event: "no_app_card_unsigned", why, ...(check ? { check } : {}) }));
-      // Item Cards a new draft mends (anything but not ready): Coach hears it now and drafts again, as a Card's approval
-      // is checked before it's drawn (precheck), and the card is drawn answered. Never left with nothing to approve and
-      // no way on (11 Dec: KIFF had drawn an opening into the item grants, and the person met "Couldn't read what to approve").
-      if (why === "item_cards_refused" && info?.version) {
+          : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : "has_cards";
+      console.log(JSON.stringify({ event: "no_app_card_unsigned", why }));
+      if (why === "has_cards" && info?.version) {
         const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version }, grants, deps, true);
         if (told) {
           c.answer = told;
@@ -5546,23 +5527,10 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
     const label = shownLabel(info?.label);
     // Only tafs cloud's checked words are drawn over the fingerprint: any title or text the card came with (the model's) goes.
     const words = signs
-      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: items ? noAppItemsText(w, lang) : w.approval_no_app_text, draft_version: info!.version }
+      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: w.approval_no_app_text, draft_version: info!.version }
       : {};
     c.component = { ...card, ...words, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
-}
-
-/**
- * What a taf with no app's approval says when its draft carries the item Cards: the catalog's own lines for them (as
- * Coach's tools step draws them, itemToolsGroup), each Card's tools with its count, so the person reads what they sign.
- */
-function noAppItemsText(w: ReturnType<typeof wordsIn>, lang: Lang): string {
-  const group = itemToolsGroup(ITEM_CONNECTIONS, w as unknown as Record<string, unknown>, lang);
-  const lines = ITEM_CARDS.map((card) => {
-    const tools = group.tools.filter((t) => t.card === card.id);
-    return `${tools.map((t) => t.name).join("; ")}: ${tools[0]!.does}`;
-  });
-  return [group.line, ...lines, group.tools[0]!.why].join(" ");
 }
 
 /**
@@ -6717,11 +6685,6 @@ async function coachGoesOn(event: HTTPEvent, me: KIFFIdentity, session: string, 
   return run ? { run: run.id, session: run.session } : undefined;
 }
 
-/** Whether a taf may carry item Cards: a live taf of the account, never one being removed, never Setup (Coach's own). */
-export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): boolean {
-  return !!taf && !taf.removing && taf.job !== SETUP_JOB;
-}
-
 /**
  * The item tools the account still lacks, from its connections, for Coach's connect batch: none with items off, with
  * no configured address (TAFS_PUBLIC_URL, never a request's Host header), or when a connection that isn't ours holds
@@ -6754,7 +6717,7 @@ function connectWithItems(connect: ReturnType<typeof coachConnect> | undefined, 
 
 /** Coach's tools step with the item tools a batch connects as one more group, so the person sees them before giving it. */
 function withItemTools<S extends { groups: unknown[] }>(step: S, items: typeof ITEM_CONNECTIONS, lang: Lang): S {
-  return items.length ? { ...step, groups: [...step.groups, itemToolsGroup(items, wordsIn(lang) as unknown as Record<string, unknown>, lang)] } : step;
+  return items.length ? { ...step, groups: [...step.groups, itemToolsGroup(items, wordsIn(lang) as unknown as Record<string, unknown>)] } : step;
 }
 
 /**
@@ -6769,19 +6732,6 @@ async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
   return !plan.taken && plan.missing.length === 0;
 }
 
-/**
- * Whether a draft's item Cards may be signed for this agent: the account's item tools ready (itemsReadyFor), and the agent
- * a live taf's (itemCardsTaf), or a new taf's draft that has no taf yet (set up with no app: its taf is made once it's
- * approved). Never Coach's (Setup is a taf) nor a taf being removed; a removed taf's agent is refused by the approval
- * itself (agentRefusal, removedOrUnread). A read that fails throws, so the approval answers it as unread.
- */
-async function itemsReadyForAgent(event: HTTPEvent, me: KIFFIdentity, agent: string, deps: Deps): Promise<boolean> {
-  if (!agent) return false;
-  const taf = (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent);
-  if (taf && !itemCardsTaf(taf)) return false;
-  return itemsReadyFor(event, deps);
-}
-
 /** An approval's decision and report (kiff/tafs#413) need the ask store, planque and the phone's read proof. */
 function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component: string, deps: Deps): import("./approval.js").DecideContext {
   if (!deps.coach) throw new HTTPError(503, "approvals aren't set up here");
@@ -6794,9 +6744,6 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}), ...(deps.buildCards ? { buildCards: deps.buildCards } : {}),
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
-    // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
-    // Only for a live taf's own agent, never Coach's (Setup's) or a taf being removed.
-    itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
@@ -6930,9 +6877,6 @@ function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import(".
     tenant: me.tenantID, taf: "", component: "", token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach!, planqueBase: deps.planqueBase ?? "", kiffBase: deps.kiffBase, kiffGateway: deps.kiffGateway, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => "", lang: langOf(event),
-    // As the tap reads them (approvalContext): without this, every draft carrying the item Cards read as not ready here, so
-    // the chat's precheck never told Coach about an item Card that isn't as tafs cloud gives it before the card was drawn.
-    itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     removedAgent: async (agent, askedOn) => {
       const [archived, tafs] = await Promise.all([readArchived(bearer(event), deps.fetch, deps.kiffBase), deps.tafs.list(me.tenantID)]);
       return removedAgent(agent, archived, new Set(tafs.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent)), askedOn);
@@ -16100,7 +16044,8 @@ export async function itemsReach(taf: Taf, tenant: string, doorStore: DoorsDeps[
 
 /**
  * POST /v1/items/mcp: a taf's item tools (items-mcp.ts), reached only through KIFF's gateway, each call with KIFF's
- * permit. The permit's agent is a live taf of the account, and every call reaches only that taf's items.
+ * permit. The permit's agent is a live taf of the account, and every call reaches only that taf's items. Never Setup's:
+ * Coach reads the owner's whole account, so nothing it reads is kept on a list.
  */
 async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
@@ -16115,7 +16060,7 @@ async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   const r = await serveItemsMCP(rawBody(event), headers, {
     audience: `${self}/v1/items/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach,
     tafOf: async (tenant, agent) => {
-      const taf = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing);
+      const taf = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing && t.job !== SETUP_JOB);
       if (!taf) return undefined;
       return {
         id: taf.id, name: taf.name,
