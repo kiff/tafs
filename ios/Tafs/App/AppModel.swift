@@ -7014,7 +7014,7 @@ final class AppModel: ObservableObject {
             return
         }
         let pending = PendingFile(id: UUID(), name: file.name, mediaType: file.mediaType, thumbnail: file.thumbnail, state: .uploading,
-                                  data: file.data)
+                                  data: file.data, preview: ChatPhotos.isPhoto(file.mediaType) ? file.data : nil)
         // The conversation it was picked in: the upload may end after another is on screen.
         let store = fileStore(key)
         chatFiles[store, default: []].append(pending)
@@ -7165,6 +7165,12 @@ final class AppModel: ObservableObject {
 
     /// An opened attachment's folder under `openedFiles`: tafs cloud's id kept to ASCII letters, digits, `_` and `-`, so an id
     /// such as `../../Library` stays one folder inside it (as Android's `openFile`, tafs#1737). An id with nothing left is `file`.
+    /// Where `openFile` writes a file's copy: its own folder by tafs cloud's id, under its name.
+    static func keptCopy(_ ref: TafsCloud.AttachmentRef) -> URL {
+        openedFiles.appendingPathComponent(openedFolder(ref.id), isDirectory: true)
+            .appendingPathComponent(FileText.name(ref.name, fallback: "file"))
+    }
+
     static func openedFolder(_ id: String) -> String {
         let kept = String(id.unicodeScalars.filter { $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "_" || $0 == "-") })
         return kept.isEmpty ? "file" : kept
@@ -7177,11 +7183,12 @@ final class AppModel: ObservableObject {
     func openFile(_ ref: TafsCloud.AttachmentRef, in key: String) async -> URL? {
         let target = key == Self.setupFiles ? setupTaf?.id : UUID(uuidString: key).flatMap { cloudTaf(for: $0)?.id }
         guard mode == .kiff, let target else { return nil }
+        // A photo the thread already drew is read once: the copy it wrote is the one that opens and is shared.
+        let url = Self.keptCopy(ref)
+        if FileManager.default.fileExists(atPath: url.path) { return url }
         do {
             let data = try await cloud.attachment(target, file: ref.id)
-            let dir = Self.openedFiles.appendingPathComponent(Self.openedFolder(ref.id), isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            let url = dir.appendingPathComponent(FileText.name(ref.name, fallback: "file"))
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {

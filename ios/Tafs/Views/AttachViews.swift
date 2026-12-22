@@ -123,10 +123,13 @@ struct CameraPicker: UIViewControllerRepresentable {
 struct FileTray: View {
     @EnvironmentObject private var model: AppModel
     let key: String
+    /// The photo opened large from the tray, before it's sent: Close and Remove, no Share.
+    @State private var opened: UUID?
 
     var body: some View {
         let files = model.files(key)
         let notice = model.fileNotices[key]
+        let photos = files.filter { $0.preview != nil }
         if !files.isEmpty || notice != nil {
             VStack(alignment: .leading, spacing: 6) {
                 if !files.isEmpty {
@@ -135,7 +138,8 @@ struct FileTray: View {
                             ForEach(files) { file in
                                 // One that didn't go up and kept its bytes can go again at a tap.
                                 FileChip(name: file.name, mediaType: file.mediaType, thumbnail: file.thumbnail, state: file.state,
-                                         retry: file.data == nil ? nil : { Task { await model.retryFile(file.id, in: key) } }) {
+                                         retry: file.data == nil ? nil : { Task { await model.retryFile(file.id, in: key) } },
+                                         open: file.preview == nil ? nil : { opened = file.id }) {
                                     model.removeFile(file.id, from: key)
                                 }
                             }
@@ -149,6 +153,12 @@ struct FileTray: View {
                 }
             }
             .padding(.horizontal, 12).padding(.top, 8)
+            .fullScreenCover(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })) {
+                let shown = photos.map { ViewedPhoto(id: $0.id.uuidString, name: $0.name, sentAt: nil, bytes: $0.preview) }
+                PhotoViewer(photos: shown, index: photos.firstIndex { $0.id == opened } ?? 0, remove: { [opened] in
+                    if let opened { model.removeFile(opened, from: key) }
+                })
+            }
         }
     }
 }
@@ -161,11 +171,20 @@ struct FileChip: View {
     let state: PendingFile.State
     /// Tries a file that didn't go up again; nil where it can't be.
     var retry: (() -> Void)? = nil
+    /// Opens a photo large before it's sent; nil for any other file.
+    var open: (() -> Void)? = nil
     let remove: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
-            FileIcon(mediaType: mediaType, thumbnail: thumbnail)
+            if let open {
+                Button(action: open) { FileIcon(mediaType: mediaType, thumbnail: thumbnail) }
+                    .buttonStyle(.drivablePlain)
+                    .accessibilityLabel(Words.Chat.File.`open`(name: "\(name)"))
+                    .accessibilityIdentifier("tray-photo")
+            } else {
+                FileIcon(mediaType: mediaType, thumbnail: thumbnail)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink).lineLimit(1)
                 switch state {
@@ -202,7 +221,7 @@ struct FileChip: View {
         .background(Theme.panel)
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.line))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -241,18 +260,25 @@ struct FileIcon: View {
     }
 }
 
-/// The files sent with a message, in the thread: each opens full size.
+/// The files sent with a message, in the thread: its photos as pictures (`MessagePhotos`), then any other file by its
+/// icon and name; each opens full size.
 struct MessageFiles: View {
     @EnvironmentObject private var model: AppModel
     let files: [TafsCloud.AttachmentRef]
     /// The chat they were sent in: a taf's id, or `AppModel.setupFiles`.
     let key: String
+    /// When the message was sent, under an opened photo.
+    var sentAt: Date = Date()
     @State private var opening: String?
     @State private var shown: URL?
 
     var body: some View {
+        let photos = files.filter { ChatPhotos.isPhoto($0.mediaType) }
         VStack(alignment: .trailing, spacing: 6) {
-            ForEach(files) { file in
+            if !photos.isEmpty {
+                MessagePhotos(files: photos, key: key, sentAt: sentAt)
+            }
+            ForEach(files.filter { !ChatPhotos.isPhoto($0.mediaType) }) { file in
                 Button {
                     guard opening == nil else { return }
                     opening = file.id

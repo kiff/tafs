@@ -69,12 +69,23 @@ goes up as soon as it's picked (`AppModel.attach`):
 
 ## Opening a file again
 
-A sent message shows its files; each opens full size in Quick Look. The app asks tafs
+A sent message shows its photos as pictures, one alone at most 220 points wide and several two across, each
+with its name under it, in Coach's chat and in a taf's (`MessagePhotos`); any other file shows its icon and name, and
+opens full size in Quick Look. A tap on a photo opens it large inside the app (`PhotoViewer`), over the chat blurred
+behind it, with Zoom (Fit, Actual size, 200%), Save to Photos (Download on a Mac), Share and Close always at the top
+right, its name and when it was sent under it (its date too on another day), and arrows to the message's other photos.
+A tap outside, a swipe down, Escape and Close close it. Share hands the file itself to the system's share sheet, never a
+link; Save to Photos asks the system's add-only permission the first time. A long press on a photo gives Share, Save
+to Photos and Open without opening it, and on a Mac the pointer over it shows Share and Download. A photo waiting in
+the tray opens the same way at a tap, with Close and Remove, and neither Share nor Save: it isn't sent yet.
+
+To draw or open a file, the app asks tafs
 cloud for a download link (`GET /v1/tafs/{id}/attachments/{att}`), which works for a
 minute, only for the person who attached it. The copy goes into the app's temporary
 folder (`tmp/attachments/<id>`, under its own name only) and is removed on sign-out and on an account switch. As on
 Android, the id keeps only its ASCII letters, digits, `_` and `-` (`AppModel.openedFolder`), and a name that is only a path
-step (`.`, `..`) is `file` (`FileText.name`), so neither reaches outside that folder.
+step (`.`, `..`) is `file` (`FileText.name`), so neither reaches outside that folder. A photo the thread drew is read once: opening, sharing
+and saving use that copy (`AppModel.keptCopy`).
 
 On Android a sent file opens in the phone's own app for its kind (Photos, a PDF viewer),
 handed over read-only through the app's FileProvider. The copy goes into the app's cache
