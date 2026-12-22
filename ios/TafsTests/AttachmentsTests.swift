@@ -83,6 +83,53 @@ final class AttachmentsTests: XCTestCase {
         XCTAssertEqual(model.files(key).map(\.name), ["second.txt"], "the failed one stays, saying why")
     }
 
+    /// A file that didn't go up holds Send, words or not: a message never goes without a file the person sees in its tray
+    /// (the owner, on 1.3.7: a photo left out, and nothing said). Tried again and up, Send goes; taken out, Send goes too.
+    func testAFileThatDidntGoUpHoldsSendUntilItsUpOrTakenOut() async throws {
+        let (model, id) = try await kiffModel()
+        let key = id.uuidString
+        StubProtocol.responses["PUT /put/att_1"] = (403, "")
+        await model.attach(Self.file(), to: key)
+        XCTAssertTrue(model.filesFailed(key))
+        XCTAssertTrue(model.holdsSend(key, thinking: false), "a failed file in the tray: Send waits")
+        XCTAssertNotNil(model.failedFileWords(key), "and says why")
+        XCTAssertNotNil(model.files(key).first?.data, "its bytes are kept, so it can go again")
+
+        StubProtocol.responses["PUT /put/att_1"] = (200, "")
+        let file = try XCTUnwrap(model.files(key).first)
+        await model.retryFile(file.id, in: key)
+        XCTAssertEqual(model.files(key).first?.ref?.id, "att_1", "tried again, it's up")
+        XCTAssertNil(model.files(key).first?.data, "up: its bytes aren't kept")
+        XCTAssertFalse(model.holdsSend(key, thinking: false))
+
+        StubProtocol.responses["PUT /put/att_1"] = (403, "")
+        await model.attach(Self.file("second.txt"), to: key)
+        XCTAssertTrue(model.holdsSend(key, thinking: false))
+        let second = try XCTUnwrap(model.files(key).last)
+        model.removeFile(second.id, from: key)
+        XCTAssertFalse(model.holdsSend(key, thinking: false), "taken out, the message goes without it: the person's choice")
+    }
+
+    /// A file the network kept back says so in our own short words, not the system's long sentence, and goes up by itself
+    /// once the network is back.
+    func testAFileTheNetworkKeptBackSaysSoAndGoesWhenTheNetworkIsBack() async throws {
+        AppModel.watchesNetworkForFiles = false
+        defer { AppModel.watchesNetworkForFiles = true }
+        let (model, id) = try await kiffModel()
+        let key = id.uuidString
+        StubProtocol.dropped["POST /v1/tafs/depl_1/attachments"] = [.notConnectedToInternet]
+        await model.attach(Self.file(), to: key)
+        guard case .failed(let why)? = model.files(key).first?.state else { return XCTFail("it didn't go up") }
+        XCTAssertEqual(why, Words.SignIn.Relink.noConnection)
+        XCTAssertTrue(model.files(key).first?.waitsForNetwork ?? false)
+        XCTAssertTrue(model.holdsSend(key, thinking: false))
+
+        await model.retryFilesWaitingForNetwork()
+        XCTAssertEqual(model.files(key).first?.ref?.id, "att_1", "the network back, it went up by itself")
+        XCTAssertFalse(model.files(key).first?.waitsForNetwork ?? true)
+        XCTAssertFalse(model.holdsSend(key, thinking: false))
+    }
+
     /// A message carries at most five files: a sixth is refused in the tray, never uploaded.
     func testASixthFileIsRefused() async throws {
         let (model, id) = try await kiffModel()

@@ -1,11 +1,11 @@
 What to test in this build (iPhone, iPad and Mac):
 
-1. Two conversations with Coach. Type half a sentence in one, open another and type in that too, then go back: each has its own words.
+1. A taf's chat keeps its words. In a taf's chat, type half a sentence without sending it. Open Coach or another taf, then come back: your words are still there. Do the same in Coach.
 
-2. A message with no network. Turn the network off (Airplane Mode on iPhone or iPad, Wi-Fi off on a Mac) and send a message to Coach. It shows as not sent, with Retry.
+2. A photo with no network. Turn the network off (Airplane Mode on iPhone or iPad, Wi-Fi off on a Mac), attach a photo in a taf's chat and type a message. The photo says it didn't go up, and Send waits.
 
-3. Its Retry. Turn the network back on and tap Retry: the message goes once, in the conversation you wrote it in.
+3. The network back. Turn the network on again: the photo goes up by itself, or tap Try again. Then send: the message and its photo arrive together, once.
 
-4. A photo waiting. Attach a photo or a file in one conversation without sending it, open another, then come back: the photo is still there, ready to send.
+4. Without the photo. With a photo that didn't go up, take it out with its x: the message can then go without it.
 
 Tell us anything that reads oddly, any screen with empty lines or blank words, or any screen where you weren't sure what to do next.
