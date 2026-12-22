@@ -1900,7 +1900,7 @@ class AppModel(
       throw e
     }
     // Read once more as the session lands: a tick taken back while the code was traded ends that session at KIFF, never kept.
-    takeSession(token, stopped = !stillAgreed() || !currentCoroutineContext().isActive)
+    takeSession(token, stopped = !currentCoroutineContext().isActive)
   }
 
   /**
