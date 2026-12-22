@@ -104,10 +104,10 @@ class ApprovalKeyLaterTest {
     runCurrent()
     assertEquals(1, transport.requestsTo(register).size)
     // A new sign-in: KIFF's new session holds no approval key, and takes this phone's.
-    transport.answer("POST /v1/auth/device/token", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
+    transport.answer("POST /v1/pair/claim", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["holds.answer","cards.manage"]}""")
     transport.answer(register, 200, """{"fingerprint":"${KiffClient.fingerprint(inner.approvalPublicKeyDER)}"}""")
-    m.finishSignIn(bot.tafs.app.kiff.DeviceStart("dc_1", "ABCD-1234", "https://app.kiff.dev/device", "https://app.kiff.dev/device?c=ABCD-1234", expiresIn = 600, interval = 5))
+    m.finishPairSignIn(m.startPairSignIn(), "2026-11-14")
     runCurrent()
     assertEquals(2, transport.requestsTo(register).size)
     assertEquals(KiffClient.fingerprint(inner.approvalPublicKeyDER), secrets.load(AppModel.APPROVAL_KEYED))

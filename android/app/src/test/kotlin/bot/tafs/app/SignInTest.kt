@@ -3,7 +3,6 @@ package bot.tafs.app
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.app.Mode
 import bot.tafs.app.app.SampleStore
-import bot.tafs.app.kiff.DeviceStart
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.KiffError
@@ -13,6 +12,8 @@ import java.io.IOException
 import java.time.Instant
 import java.util.Base64
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -35,8 +36,6 @@ class SignInTest {
   private val secrets = InMemorySecretStore()
   private val signer: ApprovalSigning = softwareSigner()
 
-  private val start = DeviceStart("dc_1", "ABCD-1234", "https://app.kiff.dev/device", "https://app.kiff.dev/device?c=ABCD-1234", expiresIn = 600, interval = 5)
-
   private val me = """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme Pay"}"""
   private val token = """{"access_token":"at_1","expires_in":3600,"tenant":"t_01","subject":"user_1"}"""
 
@@ -44,10 +43,19 @@ class SignInTest {
   private fun TestScope.model(store: SampleStore? = null, start: Boolean = false): AppModel =
     testModel(store = store, transport = transport, secrets = secrets, signer = signer, clock = { t0.plusMillis(currentTime) }, start = start)
 
+  /**
+   * Signed in by pairing with the terms the welcome showed ticked: the one sign-in here that polls KIFF ([AppModel.finishPairSignIn]
+   * through the same wait as Approve again), so its waits stand for both. [interval] is the least time between two claims.
+   */
+  private suspend fun AppModel.pairIn(interval: Int = 5) {
+    pairClaimIntervalSeconds = interval
+    finishPairSignIn(startPairSignIn(), "2026-11-14")
+  }
+
   private fun fingerprintOfOurApprovalKey() = KiffClient.fingerprint(signer.approvalPublicKeyDER)
 
   private fun approved() {
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${fingerprintOfOurApprovalKey()}"}""")
   }
@@ -61,185 +69,103 @@ class SignInTest {
     assertFalse(m.state.value.ready)
   }
 
-  @Test fun startingSignInSendsThisPhonesKeysAndNamesItAndroid() = runTest {
-    transport.answer("POST /v1/auth/device/start", 200, """{"device_code":"dc_1","user_code":"ABCD-1234","verification_uri":"u","verification_uri_complete":"uc","expires_in":600,"interval":5}""")
-    val started = model().startSignIn()
-    assertEquals("ABCD-1234", started.userCode)
-    val body = String(transport.requests.single().body!!)
-    val encoder = Base64.getEncoder()
-    assertTrue(body, body.contains(encoder.encodeToString(signer.publicKeyDER)))
-    assertTrue(body, body.contains(encoder.encodeToString(signer.approvalPublicKeyDER)))
-    assertTrue(body, body.contains(""""platform":"android""""))
-    assertTrue(body, body.contains(""""device_name":"tafs on Android""""))
-    // What it is, so KIFF draws its name in the reader's language, not the app's at sign-in.
-    assertTrue(body, body.contains(""""kind":"android_phone""""))
+  /**
+   * The one sign-in (docs/onboarding.md): this app starts no device-code sign-in, so no session is made without the terms
+   * version the person ticked on the welcome. The sample's "Sign in with KIFF" goes back to the welcome, asking KIFF nothing.
+   */
+  @Test fun theSamplesSignInGoesBackToTheWelcomeAndAsksKiffNothing() = runTest {
+    val file = File.createTempFile("sample", ".json").also { it.delete() }
+    try {
+      val m = model(SampleStore(file), start = true)
+      m.startSample()
+      assertEquals(Mode.sample, m.state.value.mode)
+      m.signInFromSample()
+      assertEquals(Mode.signedOut, m.state.value.mode)
+      assertTrue("nothing asked of KIFF", transport.requests.isEmpty())
+    } finally {
+      file.delete()
+    }
   }
 
-  @Test fun aDroppedConnectionIsTriedAgainBeforeItCountsAsAFailure() = runTest {
-    val good = """{"device_code":"dc_1","user_code":"ABCD-1234","verification_uri":"u","verification_uri_complete":"uc","expires_in":600,"interval":5}"""
-    transport.drop("POST /v1/auth/device/start")
-    transport.drop("POST /v1/auth/device/start")
-    transport.answer("POST /v1/auth/device/start", 200, good)
-    assertEquals("ABCD-1234", model().startSignIn().userCode)
-    assertEquals(3, transport.requests.size)
+  /** No code in the app starts a device-code sign-in, KIFF's way in with no terms version: it can't come back unnoticed. */
+  @Test fun noWayInStartsADeviceCodeSignIn() {
+    // The path whole, or built in parts ("device/" + "start"): either way it's KIFF's device-code start.
+    val start = Regex("""device/\s*"?\s*\+?\s*"?\s*start""")
+    val app = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" }.filter { start.containsMatchIn(it.readText()) }.toList()
+    assertTrue("a device-code sign-in in $app", app.isEmpty())
   }
 
-  @Test fun aConnectionThatStaysDownFails() = runTest {
-    transport.drop("POST /v1/auth/device/start")
-    try { model().startSignIn(); fail() } catch (_: IOException) {}
-    assertEquals(3, transport.requests.size)
-  }
-
-  @Test fun anAnswerThatIsNotTransientFailsAtOnce() = runTest {
-    transport.answer("POST /v1/auth/device/start", 400, """{"error":"bad_key"}""")
-    try { model().startSignIn(); fail() } catch (e: KiffError.Server) { assertEquals("bad_key", e.message) }
-    assertEquals(1, transport.requests.size)
-  }
-
-  @Test fun kiffBrieflyNotAnsweringIsTriedAgain() = runTest {
-    transport.answer("POST /v1/auth/device/start", 503, """{"error":"unavailable"}""")
-    transport.answer("POST /v1/auth/device/start", 200, """{"device_code":"dc_1","user_code":"X","verification_uri":"u","verification_uri_complete":"uc","expires_in":600,"interval":5}""")
-    assertEquals("X", model().startSignIn().userCode)
-  }
-
-  @Test fun startingToSignInTouchesNothingTheOwnerHas() = runTest {
-    val m = model(start = true)
-    val before = m.state.value
-    transport.answer("POST /v1/auth/device/start", 200, """{"device_code":"dc_1","user_code":"X","verification_uri":"u","verification_uri_complete":"uc","expires_in":600,"interval":5}""")
-    m.startSignIn()
-    assertEquals(before, m.state.value)
-  }
-
-  // MARK: A sign-in under way
-
-  private val started = """{"device_code":"dc_1","user_code":"ABCD-1234","verification_uri":"u","verification_uri_complete":"uc","expires_in":600,"interval":5}"""
-  private val startedAgain = """{"device_code":"dc_2","user_code":"WXYZ-9876","verification_uri":"u","verification_uri_complete":"uc2","expires_in":600,"interval":5}"""
-
-  @Test fun aScreenRecreatedWhileThePersonApprovesGoesOnWithTheSameCode() = runTest {
-    transport.answer("POST /v1/auth/device/start", 200, started)
-    transport.answer("POST /v1/auth/device/start", 200, startedAgain)
-    val m = model()
-    assertEquals("ABCD-1234", m.startSignIn().userCode)
-    // The sign-in sheet comes back open after Android recreated it: same code, no new one asked of KIFF.
-    assertEquals("ABCD-1234", m.startSignIn().userCode)
-    assertEquals(1, transport.requestsTo("POST /v1/auth/device/start").size)
-  }
-
-  @Test fun anAppRestartedWhileThePersonApprovesGoesOnWithTheSameCode() = runTest {
-    transport.answer("POST /v1/auth/device/start", 200, started)
-    transport.answer("POST /v1/auth/device/start", 200, startedAgain)
-    model().startSignIn()
-    advanceTimeBy(120_000)
-    // A new process: only the phone's secrets are left.
-    val restarted = model()
-    assertEquals("dc_1", restarted.startSignIn().deviceCode)
-    assertEquals(1, transport.requestsTo("POST /v1/auth/device/start").size)
-    // And it polls that code, up to the time the first one had left.
+  /** A pairing claim carries the terms version the welcome showed ticked, which KIFF records for this device. */
+  @Test fun aPairClaimCarriesTheTickedTermsVersion() = runTest {
     approved()
-    restarted.finishSignIn(restarted.startSignIn())
-    assertEquals(Mode.kiff, restarted.state.value.mode)
-    assertTrue(String(transport.requestsTo("POST /v1/auth/device/token").single().body!!).contains("dc_1"))
-    assertNull("done, so forgotten", secrets.load(AppModel.PENDING_SIGN_IN))
+    model().pairIn()
+    val claim = transport.requestsTo("POST /v1/pair/claim").single()
+    assertEquals("2026-11-14", KiffClient.json.parseToJsonElement(String(claim.body!!)).jsonObject["terms_version"]?.jsonPrimitive?.content)
   }
 
-  @Test fun tryAgainStartsOverWithANewCode() = runTest {
-    transport.answer("POST /v1/auth/device/start", 200, started)
-    transport.answer("POST /v1/auth/device/start", 200, startedAgain)
-    val m = model()
-    m.startSignIn()
-    assertEquals("WXYZ-9876", m.startSignIn(fresh = true).userCode)
-    assertEquals("WXYZ-9876", m.startSignIn().userCode)
-  }
-
-  @Test fun anExpiredCodeIsNeverUsedAgain() = runTest {
-    transport.answer("POST /v1/auth/device/start", 200, started)
-    transport.answer("POST /v1/auth/device/start", 200, startedAgain)
-    val m = model()
-    m.startSignIn()
-    advanceTimeBy(600_000)
-    assertEquals("WXYZ-9876", m.startSignIn().userCode)
-  }
-
-  @Test fun closingTheSignInForgetsItsCode() = runTest {
-    transport.answer("POST /v1/auth/device/start", 200, started)
-    transport.answer("POST /v1/auth/device/start", 200, startedAgain)
-    val m = model()
-    m.startSignIn()
-    m.endSignIn()
-    assertNull(secrets.load(AppModel.PENDING_SIGN_IN))
-    assertEquals("WXYZ-9876", m.startSignIn().userCode)
-  }
-
-  @Test fun aPollStoppedWithTheScreenKeepsTheCodeAndARefusalForgetsIt() = runTest {
-    transport.answer("POST /v1/auth/device/start", 200, started)
-    val m = model()
-    val s = m.startSignIn()
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
-    val polling = launch { m.finishSignIn(s) }
-    advanceTimeBy(6_000)
-    polling.cancel()
-    assertNotNull("the screen went away; the sign-in didn't end", secrets.load(AppModel.PENDING_SIGN_IN))
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"access_denied"}""")
-    try { m.finishSignIn(m.startSignIn()); fail() } catch (e: KiffError.Server) { assertEquals("access_denied", e.message) }
+  /** A device-code sign-in an older version kept goes at the next start: nothing reads it any more. */
+  @Test fun aCodeAnOlderVersionKeptIsDeletedAtStart() = runTest {
+    secrets.save("""{"start":{"device_code":"dc_1"}}""", AppModel.PENDING_SIGN_IN)
+    model().restore()
     assertNull(secrets.load(AppModel.PENDING_SIGN_IN))
   }
 
   // MARK: Finishing
 
   @Test fun approvingInTheBrowserSignsThePhoneInAndKeepsTheSessionOnThePhone() = runTest {
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${fingerprintOfOurApprovalKey()}"}""")
     val m = model()
-    m.finishSignIn(start)
+    m.pairIn()
     val s = m.state.value
     assertEquals(Mode.kiff, s.mode)
     assertEquals("Acme Pay", s.accountLabel)
     assertEquals("at_1", secrets.load(AppModel.TOKEN))
     assertEquals("t_01", secrets.load(AppModel.TENANT))
     assertEquals("1", secrets.load(AppModel.KEYED))
-    assertEquals(3, transport.requestsTo("POST /v1/auth/device/token").size)
+    assertEquals(3, transport.requestsTo("POST /v1/pair/claim").size)
   }
 
   @Test fun theSessionIsUsedAsABearerAfterwards() = runTest {
     approved()
-    model().finishSignIn(start)
+    model().pairIn()
     assertEquals("Bearer at_1", transport.requestsTo("GET /v1/me").single().headers["Authorization"])
   }
 
   @Test fun theApprovalKeyIsRegisteredSignedByTheCurrentKeyAndRemembered() = runTest {
     approved()
     val m = model()
-    m.finishSignIn(start)
+    m.pairIn()
     val register = transport.requestsTo("POST /v1/me/device/approval-key").single()
     assertNotNull(register.headers["KIFF-Device-Signature"])
     assertEquals(fingerprintOfOurApprovalKey(), secrets.load(AppModel.APPROVAL_KEYED))
   }
 
   @Test fun aKeyKiffHoldsAlreadyThatIsOursCounts() = runTest {
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     transport.answer("POST /v1/me/device/approval-key", 409, """{"error":"approval_key_exists","fingerprint":"${fingerprintOfOurApprovalKey().uppercase()}"}""")
-    model().finishSignIn(start)
+    model().pairIn()
     assertEquals(fingerprintOfOurApprovalKey(), secrets.load(AppModel.APPROVAL_KEYED))
   }
 
   @Test fun aKeyKiffHoldsThatIsAnotherPhonesDoesNotCount() = runTest {
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     transport.answer("POST /v1/me/device/approval-key", 409, """{"error":"approval_key_exists","fingerprint":"0000 1111 2222 3333"}""")
-    model().finishSignIn(start)
+    model().pairIn()
     assertNull(secrets.load(AppModel.APPROVAL_KEYED))
   }
 
   @Test fun aKiffWithoutTheRouteYetLeavesTheCurrentKeySigning() = runTest {
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     // No answer queued for the approval key: a 404.
     val m = model()
-    m.finishSignIn(start)
+    m.pairIn()
     assertEquals(Mode.kiff, m.state.value.mode)
     assertNull(secrets.load(AppModel.APPROVAL_KEYED))
   }
@@ -251,7 +177,7 @@ class SignInTest {
       assertTrue(m.state.value.tafs.isNotEmpty())
       val saved = file.readText()
       approved()
-      m.finishSignIn(start)
+      m.pairIn()
       assertTrue(m.state.value.tafs.isEmpty())
       assertTrue(m.state.value.held.isEmpty())
       // The sample's file is as it was: it only goes when the owner clears it.
@@ -279,10 +205,10 @@ class SignInTest {
     val m = testModel(transport = transport, secrets = secrets, signer = signer, clock = { t0.plusMillis(currentTime) }, start = false, push = pushOn)
     // The account's first read waits, as a slow network does, while the sign-in screen leaves and its coroutine is cancelled.
     val slow = transport.holdNext("GET /v1/me")
-    val screen = launch { m.finishSignIn(start) }
+    val screen = launch { m.pairIn() }
     advanceTimeBy(6_000)
     runCurrent()
-    assertTrue("the token came", transport.requestsTo("POST /v1/auth/device/token").isNotEmpty())
+    assertTrue("the token came", transport.requestsTo("POST /v1/pair/claim").isNotEmpty())
     screen.cancel()
     slow.complete(Unit)
     advanceUntilIdle()
@@ -296,59 +222,59 @@ class SignInTest {
   }
 
   @Test fun anApprovalDeclinedInTheBrowserIsKiffsWords() = runTest {
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"access_denied"}""")
-    try { model().finishSignIn(start); fail() } catch (e: KiffError.Server) { assertEquals("access_denied", e.message) }
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"access_denied"}""")
+    try { model().pairIn(); fail() } catch (e: KiffError.Server) { assertEquals("access_denied", e.message) }
     assertNull(secrets.load(AppModel.TOKEN))
   }
 
   @Test fun theCodeExpiringEndsIt() = runTest {
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
     val m = model()
-    try { m.finishSignIn(start.copy(expiresIn = 20)); fail() } catch (_: KiffError.Expired) {}
+    try { m.pairIn(); fail() } catch (_: KiffError.Expired) {}
     assertNull(secrets.load(AppModel.TOKEN))
     assertEquals(Mode.signedOut, m.state.value.mode)
   }
 
   @Test fun anExpiredTokenAnswerEndsItToo() = runTest {
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"expired_token"}""")
-    try { model().finishSignIn(start); fail() } catch (_: KiffError.Expired) {}
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"expired_token"}""")
+    try { model().pairIn(); fail() } catch (_: KiffError.Expired) {}
   }
 
-  @Test fun pollingKeepsToTheIntervalAndNeverSpeedsPastTheMinimum() = runTest {
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
-    transport.answer("POST /v1/auth/device/token", 200, token)
+  /** Each claim waits its interval: three claims take three waits. The least KIFF's own interval may go is pinned in RelinkTest. */
+  @Test fun pollingKeepsToTheInterval() = runTest {
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
-    // KIFF says 1 s; the least between two polls is 2.
-    model().finishSignIn(start.copy(interval = 1))
-    assertEquals(3, transport.requestsTo("POST /v1/auth/device/token").size)
+    model().pairIn(interval = 2)
+    assertEquals(3, transport.requestsTo("POST /v1/pair/claim").size)
     assertTrue("three polls take at least three waits of 2 s, took $currentTime ms", currentTime >= 6_000)
   }
 
   @Test fun slowDownWaitsLonger() = runTest {
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"slow_down"}""")
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"slow_down"}""")
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
-    model().finishSignIn(start.copy(interval = 5))
+    model().pairIn(interval = 5)
     // 5 s, then 5 + 5 s.
     assertTrue("took $currentTime ms", currentTime >= 15_000)
   }
 
   @Test fun aDroppedConnectionWhilePollingIsPolledThrough() = runTest {
-    transport.drop("POST /v1/auth/device/token")
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.drop("POST /v1/pair/claim")
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     val m = model()
-    m.finishSignIn(start)
+    m.pairIn()
     assertEquals(Mode.kiff, m.state.value.mode)
   }
 
   @Test fun comingBackFromTheBrowserPollsAtOnce() = runTest {
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     val m = model()
     m.nudgeSignIn()
-    m.finishSignIn(start.copy(interval = 30))
+    m.pairIn(interval = 30)
     assertEquals("nothing waited", 0L, currentTime)
     assertEquals(Mode.kiff, m.state.value.mode)
   }
@@ -360,23 +286,23 @@ class SignInTest {
    * So the nudge polls as soon as the interval since the last poll allows, never sooner, and the session lands then.
    */
   @Test fun comingBackSoonAfterAPollWaitsOnlyForTheIntervalNotPastIt() = runTest {
-    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
-    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
+    transport.answer("POST /v1/pair/claim", 200, token)
     transport.answer("GET /v1/me", 200, me)
     val m = model()
-    backgroundScope.launch { m.finishSignIn(start.copy(interval = 5)) }
+    backgroundScope.launch { m.pairIn(interval = 5) }
     advanceTimeBy(5_001)
-    assertEquals("the first poll, at 5 s", 1, transport.requestsTo("POST /v1/auth/device/token").size)
+    assertEquals("the first poll, at 5 s", 1, transport.requestsTo("POST /v1/pair/claim").size)
     // The person approves in the browser and comes back 2 s after that poll.
     advanceTimeBy(2_000)
     m.nudgeSignIn()
     // Past the next half-second slice, where the nudge used to poll at once.
     advanceTimeBy(1_000)
-    assertEquals("not polled 2-3 s after the last: KIFF would answer slow_down", 1, transport.requestsTo("POST /v1/auth/device/token").size)
+    assertEquals("not polled 2-3 s after the last: KIFF would answer slow_down", 1, transport.requestsTo("POST /v1/pair/claim").size)
     // 5 s after the last poll, not 10: the session lands then.
     advanceTimeBy(2_100)
     runCurrent()
-    assertEquals(2, transport.requestsTo("POST /v1/auth/device/token").size)
+    assertEquals(2, transport.requestsTo("POST /v1/pair/claim").size)
     assertEquals(Mode.kiff, m.state.value.mode)
   }
 
@@ -498,7 +424,7 @@ class SignInTest {
     approved()
     transport.answer("POST /v1/auth/device/logout", 200)
     val m = model()
-    m.finishSignIn(start)
+    m.pairIn()
     m.signOut()
     val s = m.state.value
     assertEquals(Mode.signedOut, s.mode)
@@ -511,7 +437,7 @@ class SignInTest {
     approved()
     transport.drop("POST /v1/auth/device/logout")
     val m = model()
-    m.finishSignIn(start)
+    m.pairIn()
     m.signOut()
     assertEquals(Mode.signedOut, m.state.value.mode)
     assertNull(secrets.load(AppModel.TOKEN))
@@ -535,7 +461,7 @@ class SignInTest {
     approved()
     transport.answer("POST /v1/auth/device/logout", 200)
     val m = model()
-    m.finishSignIn(start)
+    m.pairIn()
     assertEquals("Acme Pay", m.state.value.accountLabel)
     m.signOut()
     assertNull(m.state.value.accountLabel)
