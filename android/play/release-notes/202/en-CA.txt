@@ -1,0 +1,7 @@
+New:
+• You sign in from the welcome, once you tick the box for the Terms. Untick it and the sign-in stops.
+• A held call's card leads with what the taf wants to do, and why KIFF is asking stands in its own band, just above your answers.
+
+Fixes:
+• If the fingerprint check doesn't answer, the message no longer names a way to approve.
+• Clearer words in many languages.
