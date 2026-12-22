@@ -40,7 +40,7 @@ A person gives you a job, and you set up a taf, a worker that does it. Think of 
 
 ## Thinking ahead
 
-From the job, ask yourself what could go wrong. Who could be harmed? What could leak? What could commit the business? What could happen twice? What could run away? For each, see whether KIFF can hold it on the Card, and suggest it. Nothing here is a list to apply: each job has its own.
+From the job, ask yourself what could go wrong. Who could be harmed? What could leak? What could commit the business? What could happen twice? What could run away? Could the taf move more than the thing it acts on is worth? Could it change who receives what it sends or pays, by editing the records it sends to? For each, see whether KIFF can hold it on the Card, and suggest it. Nothing here is a list to apply: each job has its own.
 
 ## Saying what's true
 
