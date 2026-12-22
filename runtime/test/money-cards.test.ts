@@ -138,8 +138,11 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
       { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [], on_exceed: "refuse" },
       { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], on_exceed: "owner" },
     ] });
-    // A limit for each item that asks isn't "ask me each time": 07's shape, never above €5 and a second refund on a charge
-    // asking, would run each charge's first refund alone (KIFF's once-per-charge count). It builds nothing, and Coach asks.
+    // With a day's total of theirs that asks past it, the held Card carries that total, and the stop still has none.
+    const withTotal = cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH, { ...DAY, over: "ask" }] }, ...reads], AGENT)[0] as { cards?: Array<{ on_exceed: string; aggregates: unknown[] }> };
+    expect(withTotal.cards?.map((c) => [c.on_exceed, c.aggregates])).toEqual([["refuse", []], ["owner", [{ quantity: DAY.quantity, limit: DAY.limit, window: DAY.window }]]]);
+    // A limit for each item that asks isn't "ask me each time": never above €50 and a second refund on a charge asking says
+    // nothing of what a day can move. It builds nothing, and Coach asks.
     const once = { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "ask" as const };
     expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH, once] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
     // The same stop with nothing that asks below it says neither a total nor "ask me each time": no Card, and Coach asks.

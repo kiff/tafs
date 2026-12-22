@@ -512,12 +512,9 @@ things (`runtime/src/cloud/approval.ts`):
   A day's total of calls is drafted with `measure: effects` (`draft-the-card@43`): a call KIFF knows had no
   effect (the app refused it and did nothing, or it never left) gives its room back, which an attempts total never does.
   A money tool's amount limit stays a sum.
-  Money runs on its own only inside a total the owner signed. With no total of theirs, Coach
-  proposes a day's total once (`draft-the-card@136`), a refund of one charge included; told no, every call asks, and the
-  rules say so (a count of 0 a day, asked). Built from those rules, a cap that asks goes on the held Card with that count,
-  and a stop ("never above €5") goes on a Card of its own with no total, the held Card asking below it
-  (`moneyCardsOf`). KIFF takes a Card with no total once `mandate.Validate` accepts one whose every grant holds a
-  per-call limit; until then it refuses the set, failing closed.
+  Money runs on its own only inside a total the owner signed. A stop on each call ("never above €5") with no
+  total goes on a Card of its own that refuses past it, where the rules also ask below it: "ask me each time" (a
+  count of 0 a day, asked) or a total that asks (`moneyCardsOf`). A limit for each item is never that total.
   A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix) is the
   exception: it declares no amount argument, since KIFF counts the checkout's signed total, so its
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,

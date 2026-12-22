@@ -1384,15 +1384,12 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
   const out: MoneyCard[] = [];
   if (refused.length) {
     const totals = refused.filter((l) => l.window !== "call").map(total);
-    // No total is the person's answer when they agreed the calls under their stop ask each time (a held Card here comes home):
-    // money runs alone only inside a total they signed, so this Card only stops past the cap, with no total, and the held
-    // Card asks below it. KIFF accepts a Card with no total whose every grant holds a per-call limit (kiff/cloud
-    // mandate.Validate); until it does, KIFF's preview refuses the set, failing closed. With nothing that asks, the rules
-    // still say neither a total nor "ask me each time".
-    // Only a limit over a whole window decides: one for each item (a count per charge, a sum per order) is never the person's
-    // total, and with KIFF's once-per-object bound still on an account (kiff/cloud onceBounds, until it's deleted) a held
-    // limit per item would let each item's first call run alone. "Asks below" is a held limit over the whole window with no
-    // `per`: their "ask me each time" (a count of 0), or a total of theirs that asks past it.
+    // Money runs on its own only inside a total the person signed. A stop on each call ("never above €5") with no total of
+    // theirs still builds where their rules ask below it: this Card only stops past the cap, and the held Card asks. KIFF
+    // takes a Card with no total once mandate.Validate accepts one whose every grant holds a per-call limit; until then it
+    // refuses the set. "Asks below" is a held limit over a whole window: their "ask me each time" (a count of 0), or a total
+    // of theirs that asks past it. A limit for each item (a count per charge, a sum per order) is neither that nor a total:
+    // it bounds one item, never what a day can move.
     const wholeWindow = (l: AgreedLimit) => l.window !== "call" && !l.per;
     const asksBelow = asked.some(wholeWindow) && refused.some((l) => l.window === "call" && summed(l.quantity));
     if (!refused.some(wholeWindow) && !asksBelow) return "refused_total";
@@ -1852,9 +1849,9 @@ export interface UnspokenFigure { tool: string; figure: string }
  *
  * One figure of Coach's is never refused: a money day total it proposes where nothing else bounds the tool's volume, which
  * the person reads on the notice (rulesUnsaid), agrees and signs, so it is theirs. Only a sum of the tool's own amount, as
- * KIFF names its argument (`amounts`, moneyAmountsOf), over the calendar day, held for the person past it. A tool acting on
- * one item of its own (a refund on a charge) gets one too: money runs on its own only inside a total the person signed
- * (the owner's rule), and one refund per payment only refuses. A sum of another field bounds that field, never the money.
+ * KIFF names its argument (`amounts`, moneyAmountsOf, which leaves out a tool acting on one item of its own), over the
+ * calendar day, held for the person past it, on a rule with no limit for each item: one refund per payment already bounds
+ * the volume, so nothing is proposed beside it. A sum of another field bounds that field, never the money.
  * Never in place of the person's own: any figure they wrote that isn't one of the rule's limits refuses it.
  */
 export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly string[], amounts: ReadonlyMap<string, string> = new Map()): UnspokenFigure[] {
@@ -1879,9 +1876,9 @@ export function figuresUnspoken(rules: readonly AgreedRule[], wrote: readonly st
     const carried = (v: number) => (r.limits ?? []).some((o) => o.limit === v || (o.quantity.trim().toLowerCase().startsWith("sum(") && o.limit / 100 === v));
     if (!moneyWritten.every((values) => values.some(carried))) return false;
     const amount = amounts.get(r.tool.trim().toLowerCase());
-    // Over the whole day, never for each item: a sum per item is never the person's whole-day bound.
+    // No limit of the rule is for each item, this one included: a sum per item is never the person's whole-day bound.
     return !!amount && l.quantity.replace(/\s+/g, "").toLowerCase() === `sum(${amount})` && l.window === "calendar_day"
-      && (l.over ?? r.over) === "ask" && !l.per;
+      && (l.over ?? r.over) === "ask" && !(r.limits ?? []).some((o) => !!o.per);
   };
   const out: UnspokenFigure[] = [];
   for (const r of rules) {
