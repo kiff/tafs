@@ -381,6 +381,76 @@ final class HomeRecipesTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// A message written while Coach works that never reaches tafs cloud leaves no "not sent" row once the person signed out:
+    /// the next person never finds it, with a Retry that would send it from their account (fails when the steer's last
+    /// catch keeps the row whoever is signed in).
+    func testASteerThatFailsAfterASignOutLeavesNoRow() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        // Coach at work in its run: what's written now goes to that run.
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation/s1"] = (200, #"{"messages":[],"working":{"session":"s1","run":"r1"}}"#)
+        await model.loadSetupThread()
+        XCTAssertTrue(model.setupThinking, "Coach reads as at work")
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/steer"
+        let sending = Task { await model.submitSetup("and only under 50") }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the message never reached the steer")
+        }
+        _ = await model.signOut()
+        StubProtocol.responses["POST /v1/tafs/taf-setup/steer"] = (503, #"{"error":"unavailable"}"#)
+        StubProtocol.release.signal()
+        let taken = await sending.value
+        XCTAssertTrue(taken, "nothing to put back")
+        XCTAssertTrue(model.setupUnsent.isEmpty, "no row of the signed-out person's words")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Retry of a message that isn't taken puts its row back only in the conversation it was written in: another opened
+    /// meanwhile never shows it, nor its Retry to that conversation's route (fails when Retry puts the row back wherever
+    /// the person is).
+    func testARetryNotTakenPutsItsRowBackOnlyInItsOwnConversation() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        // A message that doesn't get through stays as not sent, with Retry.
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages/stream"] = (500, #"{"error":"down"}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages"] = (500, #"{"error":"down"}"#)
+        let kept = await model.submitSetup("and only under 50")
+        XCTAssertTrue(kept, "kept in the thread as not sent")
+        let row = try XCTUnwrap(model.setupUnsent.first)
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/messages/stream"
+        let retrying = Task { await model.retrySetup(row) }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            retrying.cancel()
+            return XCTFail("the retry never reached tafs cloud")
+        }
+        model.newSetupChat()
+        StubProtocol.release.signal()
+        await retrying.value
+        XCTAssertTrue(model.setupUnsent.isEmpty, "the new conversation shows no row of the one left")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// A phone that can't approve yet starts nothing with handed words: Send takes nothing,
     /// asks for no Face ID and sends nothing, and the words stay for when it can. Once it can,
     /// the same Send starts Coach behind its one prompt.

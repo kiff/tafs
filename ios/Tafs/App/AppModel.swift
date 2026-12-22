@@ -11232,7 +11232,11 @@ final class AppModel: ObservableObject {
                 // The consent's screen says why; the words stay in the composer.
                 return false
             } catch {
-                // Not reached: it stays in the thread as not sent, with why and Retry; never resent on its own.
+                // Not reached. Another account in by now: nothing of it stays. Another conversation opened meanwhile: its
+                // row belongs to the one it was written in, so it isn't added here, and the words go back to the box.
+                guard account == accountGeneration else { return true }
+                guard conversation == setupConversationGeneration else { return false }
+                // It stays in the thread as not sent, with why and Retry; never resent on its own.
                 setupUnsent.append(UnsentMessage(text: text, why: error.localizedDescription, at: clock(), halted: Self.haltOf(error),
                                                  messageID: TafsCloud.messageID(messageID, after: error)))
                 return true
@@ -11275,9 +11279,16 @@ final class AppModel: ObservableObject {
         setupUnsent.remove(at: at)
         let left = setupUnsent.count
         if let answer { answered.insert(cardRef(answer.id)) }
-        if !(await submitSetup(message.text, messageID: message.messageID)) {
-            // Not taken at all (too long to join the queue, or no Setup): back in its place.
+        // The row is the conversation's it was written in, and the account's: taken before the wait.
+        let account = accountGeneration, from = setupConversationGeneration
+        let taken = await submitSetup(message.text, messageID: message.messageID)
+        // Signed out meanwhile: nothing of this person's stays for whoever comes next.
+        guard account == accountGeneration else { return }
+        if !taken {
+            // Not taken at all (too long to join the queue, or no Setup): back in its place, in its own conversation only;
+            // one opened meanwhile never shows it.
             if let answer { answered.remove(cardRef(answer.id)) }
+            guard from == setupConversationGeneration else { return }
             setupUnsent.insert(message, at: min(at, setupUnsent.count))
         } else if setupUnsent.count > left {
             // Tried and kept again as not sent: its card can be answered again, and the new row
