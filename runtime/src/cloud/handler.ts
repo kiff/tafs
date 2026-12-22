@@ -11444,8 +11444,10 @@ async function filesRoute(event: HTTPEvent, method: string, parts: string[], me:
   const by = `member:${me.subject}`;
   const names = async () => new Map((await deps.tafs.list(me.tenantID)).map((t) => [t.id, t.name]));
   // kiff/agents' times carry nanoseconds: the apps read one form, to the millisecond.
+  // A trial's file says so in its own name, which goes with it wherever it's saved or sent.
   const named = <T extends DeliveredFile>(f: T, ns: Map<string, string>) =>
-    ({ ...f, created: new Date(f.created).toISOString(), expires: new Date(f.expires).toISOString(), taf_name: ns.get(f.taf) ?? null });
+    ({ ...f, ...(f.trial ? { name: `${wordsIn(langOf(event)).trial_label} - ${f.name}` } : {}),
+      created: new Date(f.created).toISOString(), expires: new Date(f.expires).toISOString(), taf_name: ns.get(f.taf) ?? null });
   if (parts.length === 2 && method === "GET") {
     const q = new URLSearchParams(event.rawQueryString ?? "");
     const query: FileQuery = {};

@@ -1,0 +1,2 @@
+- **A new taf waits for your Start.** Coach shows you a card that names it; tap Start and it works from then on, and Coach tells you how its first run went. Until then you can ask it things and try it, and it sends, changes and pays nothing. Start is where a plan is asked for, and buying one starts nothing by itself. Tafs already at work don't change. ([docs/chat.md](../docs/chat.md#the-start-card))
+- **A file made in a trial says so in its name.**

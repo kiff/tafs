@@ -922,7 +922,7 @@ const invokeDataExport = (payload: DataExportPayload) => invokeSelf({
   fn: need("AWS_LAMBDA_FUNCTION_NAME"), region: process.env.AWS_REGION ?? AGENTS_REGION, credentials: envCredentials,
 }, payload);
 
-export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; first_runs?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
+export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
   // Checked first, and only ever from Lambda's own invoke: an event from the function URL has requestContext and is refused.
   if (isDataExportJob(event)) {
     const job = dataExportDeps(deps());

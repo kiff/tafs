@@ -56,6 +56,13 @@ describe("Files", () => {
     contract("files-list", "GET /v1/files: the account's delivered files, newest first, each with its taf's name as tafs has it.", r.body);
   });
 
+  it("says in its own name that a trial made it, on the list, the file and its download", async () => {
+    const w = await world();
+    const tried = w.agents.deliver("t_acme", { taf: ROWS, run: "run-3", trial: true, name: "leads.csv", media_type: "text/csv" }, "a,b\n");
+    expect(((await call(w, "ana", "GET", "/v1/files")).body.files as Array<{ name: string }>).map((f) => f.name)).toEqual(["Trial - leads.csv", "notes.md", "week.csv"]);
+    for (const path of ["", "/download"]) expect((await call(w, "ana", "GET", `/v1/files/${tried.id}${path}`)).body.name).toBe("Trial - leads.csv");
+  });
+
   it("narrows to a taf, a run or a chat, and passes them on as ids only", async () => {
     const w = await world();
     expect(((await call(w, "ana", "GET", "/v1/files?chat=chat-1")).body.files as unknown[]).length).toBe(1);

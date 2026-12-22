@@ -525,6 +525,8 @@ export interface DeliveredFile {
   taf: string;
   run: string;
   chat?: string;
+  /** Set when a trial made it: nothing in it was done for real. */
+  trial?: true;
   name: string;
   media_type: string;
   size: number;
