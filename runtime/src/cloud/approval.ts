@@ -313,7 +313,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     if (renamed) {
       return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.name), code: "vendor_name" };
     }
-    const stray = strayAction(grant, others, draft.cards, inForce);
+    const stray = strayAction(grant, others, draft.cards, new Set([...inForce, ...ITEM_ACTIONS]));
     if (stray) {
       return { outcome: "answered", answer: `failed: the Card covers "${stray}", which no connection of this taf gives it, so it isn't signed. ${ITEM_ACTIONS.includes(stray.trim().toLowerCase()) ? OWN_LIST_NO_CARD : "Draft it again over the taf's connected tools only."}`, note: W.stray(stray), code: "stray" };
     }
