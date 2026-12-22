@@ -1,0 +1,30 @@
+Jeden Tag stapeln sich dieselben Aufgaben. Ein Ticket, das über Nacht liegen bleibt, wird zum verärgerten Kunden. Ein Lead, der einen Tag wartet, kauft woanders. Ein verspätetes Paket, das niemand erwähnt, wird zur Erstattungsanfrage.
+
+Mit tafs gibst du diese Aufgaben ab. Sag Coach die Aufgabe in deinen eigenen Worten oder wähle eine fertige. Coach, der KI-Assistent in tafs, verbindet deine Apps und baut einen taf: einen KI-Agenten oder KI-Kollegen, der diese Aufgabe jeden Tag erledigt. So bleibt dir Zeit für die Arbeit, die dir wirklich Freude macht.
+
+WARUM DU IHN MACHEN LASSEN KANNST
+Jeder taf arbeitet mit einer Card, die du unterschreibst: was er selbst macht, was er dich zuerst fragt und was er nie macht. KIFF prüft jede Aktion gegen seine Card, außerhalb der KI, bevor sie deine Apps erreicht. Kein Prompt ändert ein Limit, auch kein Trick in einer E-Mail. Alles Große wartet auf dein Ja, mit Face ID oder Touch ID. Keine Antwort heißt Nein.
+
+AUFGABEN, DIE DU HEUTE ABGEBEN KANNST
+• Kein Ticket wartet: bestätigt jedes Support-Ticket noch am selben Tag und gibt alles, was Geld verspricht, an dich weiter.
+• Verlier keinen Lead mehr an eine langsame Antwort: macht aus jedem neuen Formulareintrag einen Deal und schickt innerhalb einer Stunde eine erste Antwort.
+• Sag es Kunden, bevor sie fragen: warnt sie, wenn sich ein Paket verspätet. Ein Neuversand wartet auf dein Ja.
+• Halte Kunden, die kündigen: bietet an, was deine Card erlaubt, und alles Weitere wartet auf dich.
+Weitere kommen: Fragen zu Bestellungen aus deinem Shop beantworten, neuen Leuten ihre Apps einrichten und sie Ausscheidenden wieder entziehen, Termine und Belege. Jedes Limit kannst du ändern.
+
+WAS DU SIEHST
+• Braucht dich: was auf dein Ja wartet.
+• Protokoll: alles, was deine tafs getan haben, das Neueste zuerst, mit einem Beleg für jede Aktion, die durchging.
+• Chat: Frag einen taf, was er getan hat, oder sag ihm, was er anders machen soll, und verfolge seine Arbeit live.
+• Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Aktion durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
+
+NEU IN 1.3.7
+• Jedes Gespräch mit Coach hat sein eigenes Eingabefeld: Was du dort geschrieben und angehängt hast, wartet, während du ein anderes öffnest, und ist noch da, wenn du zurückkommst.
+• Eine Nachricht an Coach geht nur in das Gespräch, in dem du sie geschrieben hast, und nur einmal. Kann sie nicht gesendet werden, kommen ihre Worte in das Eingabefeld dieses Gesprächs zurück.
+
+NEU IN 1.3.6
+• Face ID oder Touch ID endet nicht mehr, wenn du tafs für die Anmeldeseite einer App, das Teilen-Menü oder einen Anruf verlässt. So fragt das Verbinden einer App einmal statt zweimal. Es endet etwa fünf Minuten nach deiner letzten Berührung.
+• Ein Computer, der nicht selbst genehmigen kann, kann dieses Gerät bitten, eine Coach-Verbindung zu genehmigen. Dieses Gerät zeigt sie aus seiner eigenen Abfrage und genehmigt sie mit Face ID oder Touch ID, nur wenn die Anfrage genau die ist, die es selbst senden würde.
+• Beim Genehmigen der Cards, die aus deiner Zustimmung gebaut wurden, siehst du zuerst KIFFs eigene Vorschau jeder Card, dann wird noch einmal nach Face ID oder Touch ID gefragt, bevor sie erstellt werden.
+• Was auf einer Card übrig ist, ist KIFFs eigene Zahl, daher kann sie nie unter null fallen.
+• „Ab jetzt erlauben“ wird nur angeboten, wo KIFF sagt, dass eine Änderung der Card den Aufruf weiterlaufen lässt.

@@ -1,0 +1,30 @@
+Cada día se acumulan las mismas tareas. Un ticket que se queda sin respuesta de un día para otro acaba en un cliente molesto. Un contacto que espera un día le compra a alguien más. Un envío retrasado del que nadie avisa acaba en una solicitud de reembolso.
+
+Con tafs, delegas esas tareas. Cuéntale a Coach la tarea con tus palabras o elige una ya hecha. Coach, el asistente de IA de tafs, conecta tus apps y crea un taf: un agente de IA, o compañero de IA, que hace esa tarea cada día. Así dedicas tu tiempo al trabajo que de verdad te gusta.
+
+POR QUÉ PUEDES DEJARLO HACER
+Cada taf trabaja con una Card que tú firmas: lo que hace por su cuenta, lo que te pregunta primero y lo que nunca hace. KIFF comprueba cada acción contra su Card, fuera de la IA, antes de que llegue a tus apps. Ningún prompt cambia un límite, ni siquiera un truco en un correo. Todo lo importante espera tu sí, con Face ID o Touch ID. Sin respuesta, es un no.
+
+TAREAS QUE PUEDES DELEGAR HOY
+• Ningún ticket espera: acusa recibo de cada ticket de soporte el mismo día y te pasa todo lo que prometa dinero.
+• No pierdas ni un contacto por responder tarde: convierte cada nueva entrada del formulario en una oportunidad y envía una primera respuesta en menos de una hora.
+• Avisa a los clientes antes de que pregunten: les avisa cuando un envío se retrasa. Un reenvío espera tu sí.
+• Conserva a los clientes que cancelan: ofrece lo que tu Card permite, y todo lo demás te espera.
+Vienen más: responder preguntas sobre pedidos de tu tienda, dar sus apps a quien entra y quitárselas a quien se va, reservas y recibos. Cada límite lo cambias tú.
+
+LO QUE VES
+• Te necesita: lo que espera tu sí.
+• Registro: todo lo que hicieron tus tafs, lo más reciente primero, con un recibo por cada acción que salió adelante.
+• Chat: pregúntale a un taf qué hizo, o dile qué hacer de otra forma, y sigue su trabajo mientras avanza.
+• Tú decides qué pasó de verdad: cuando una app no puede confirmar que una acción se hizo, tafs te pregunta «¿Ocurrió esto?». Nada se da por hecho a ciegas.
+
+NOVEDADES DE LA 1.3.7
+• Cada conversación con Coach tiene su propio cuadro: lo que escribiste y adjuntaste te espera ahí cuando abres otra, y sigue ahí cuando regresas.
+• Un mensaje a Coach va solo a la conversación en la que lo escribiste, y solo una vez. Si no se puede enviar, sus palabras regresan al cuadro de esa conversación.
+
+NOVEDADES DE LA 1.3.6
+• Face ID o Touch ID ya no termina cuando sales de tafs para la página de inicio de sesión de una app, la hoja para compartir o una llamada, así que conectar una app lo pide una vez, no dos. Termina unos cinco minutos después de tu último toque.
+• Una computadora que no puede aprobar por sí misma puede pedir a este dispositivo que apruebe una conexión de Coach. Este dispositivo la muestra a partir de su propia lectura y la aprueba con Face ID o Touch ID, solo cuando la solicitud es la que enviaría él mismo.
+• Aprobar las Cards creadas a partir de lo que aceptaste muestra primero la vista previa de KIFF de cada Card y después pide Face ID o Touch ID una vez más antes de crearlas.
+• Lo que queda en una Card es la cifra propia de KIFF, así que nunca puede bajar de cero.
+• «Permitir a partir de ahora» solo se ofrece donde KIFF indica que un cambio en la Card deja que la llamada siga.
