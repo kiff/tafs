@@ -5,6 +5,8 @@ import XCTest
 /// Terms version.
 @MainActor
 final class SignInTests: XCTestCase {
+    /// A device code as KIFF answers one, for the relink's page and its language.
+    private static let start = #"{"device_code":"dc_1","user_code":"WXYZ-1234","verification_uri":"https://app.kiff.dev/auth/device","verification_uri_complete":"https://app.kiff.dev/auth/device?code=WXYZ-1234","expires_in":600,"interval":5}"#
     private static let token = #"{"access_token":"kiff_dev_new","expires_in":7776000,"tenant":"t_01","subject":"u_1"}"#
 
     private func model(signer: ApprovalSigning = FaceIDSigner()) -> AppModel {
