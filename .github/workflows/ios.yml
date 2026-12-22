@@ -1323,6 +1323,12 @@ jobs:
           shoot ipad-8b-starts-when -screenshots YES -tab tafs -screen starts
           shoot ipad-4-cards -screenshots YES -tab tafs -screen card
           shoot ipad-9-account -screenshots YES -tab account
+          # The sidebar's own screens on a signed-in iPad, as an account sees them: Calendar, Plan & usage, Connect apps and
+          # Coach (each a `-screen` the app takes), so tafs on the web is set beside them screen for screen.
+          shoot ipad-calendar -screenshots YES -tab tafs -screen calendar -signedIn YES
+          shoot ipad-usage -screenshots YES -tab tafs -screen usage -signedIn YES
+          shoot ipad-connect-apps -screenshots YES -tab tafs -screen connect-apps -signedIn YES
+          shoot ipad-coach -screenshots YES -tab tafs -screen coach -signedIn YES
           # Landscape, the iPad's alone (the iPhone is portrait): the app turns its window
           # itself (-landscape), as simctl can't.
           shoot ipad-land-tafs -screenshots YES -tab tafs -landscape YES
