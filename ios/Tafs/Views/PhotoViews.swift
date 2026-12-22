@@ -1,3 +1,4 @@
+import ImageIO
 import Photos
 import SwiftUI
 import UIKit
@@ -60,10 +61,39 @@ struct ViewedPhoto: Identifiable, Equatable {
     /// The tray's own bytes, before it's sent.
     var bytes: Data?
 
-    var image: UIImage? {
-        if let bytes { return UIImage(data: bytes) }
-        if let file { return UIImage(contentsOfFile: file.path) }
-        return nil
+}
+
+/// A photo decoded at the size it's drawn, off the main thread: a tile never holds the whole picture, and a large one
+/// never stalls the chat. Its own size in pixels comes with it, for Actual size.
+struct DecodedPhoto: @unchecked Sendable {
+    // Made once and never changed: safe to hand back from the decoding task.
+    let image: UIImage
+    let pixels: CGSize
+
+    /// The longest side a tile is decoded at, in pixels.
+    static let tile = 640
+    /// The longest side an opened photo is decoded at: room for 200% on a large screen.
+    static let opened = 4096
+
+    static func read(_ photo: ViewedPhoto, longest: Int) async -> DecodedPhoto? {
+        let file = photo.file, bytes = photo.bytes
+        return await Task.detached(priority: .userInitiated) { () -> DecodedPhoto? in
+            let options = [kCGImageSourceShouldCache: false] as CFDictionary
+            let source: CGImageSource?
+            if let bytes { source = CGImageSourceCreateWithData(bytes as CFData, options) }
+            else if let file { source = CGImageSourceCreateWithURL(file as CFURL, options) }
+            else { source = nil }
+            guard let source, CGImageSourceGetCount(source) > 0,
+                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, options) as? [CFString: Any],
+                  let width = properties[kCGImagePropertyPixelWidth] as? Int,
+                  let height = properties[kCGImagePropertyPixelHeight] as? Int else { return nil }
+            let thumb = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                         kCGImageSourceCreateThumbnailWithTransform: true,
+                         kCGImageSourceShouldCacheImmediately: true,
+                         kCGImageSourceThumbnailMaxPixelSize: longest] as CFDictionary
+            guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumb) else { return nil }
+            return DecodedPhoto(image: UIImage(cgImage: image), pixels: CGSize(width: width, height: height))
+        }.value
     }
 }
 
@@ -101,14 +131,15 @@ struct PhotoTile: View {
     let file: URL?
     let open: () -> Void
     @State private var hovering = false
+    @State private var shown: DecodedPhoto?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button(action: open) {
                 ZStack {
                     Theme.line.opacity(0.4)
-                    if let file, let image = UIImage(contentsOfFile: file.path) {
-                        Image(uiImage: image).resizable().scaledToFill()
+                    if let shown {
+                        Image(uiImage: shown.image).resizable().scaledToFill()
                     } else {
                         ProgressView().controlSize(.small)
                     }
@@ -139,6 +170,10 @@ struct PhotoTile: View {
                 Button(action: open) { Label(Words.Common.open, systemImage: "arrow.up.left.and.arrow.down.right") }
             }
             Text(name).scaledFont(11, relativeTo: .caption2).foregroundColor(Theme.dim).lineLimit(1)
+        }
+        .task(id: file) {
+            guard let file else { return }
+            shown = await DecodedPhoto.read(ViewedPhoto(id: file.path, name: name, sentAt: nil, file: file), longest: DecodedPhoto.tile)
         }
     }
 }
@@ -254,6 +289,7 @@ struct PhotoViewer: View {
     @State private var zoom: ChatPhotos.Zoom = .fit
     @State private var pinch: CGFloat = 1
     @State private var drag: CGFloat = 0
+    @State private var decoded: [String: DecodedPhoto] = [:]
 
     private var photo: ViewedPhoto? { photos.indices.contains(index) ? photos[index] : nil }
 
@@ -270,13 +306,13 @@ struct PhotoViewer: View {
                 .accessibilityHidden(true)
             VStack(spacing: 12) {
                 Spacer(minLength: 56)
-                if let photo, let image = photo.image {
+                if let photo, let shown = decoded[photo.id] {
                     GeometryReader { space in
-                        let fitted = Self.fitted(image.size, in: space.size)
-                        Image(uiImage: image).resizable().scaledToFit()
+                        let fitted = Self.fitted(shown.pixels, in: space.size)
+                        Image(uiImage: shown.image).resizable().scaledToFit()
                             .frame(width: fitted.width, height: fitted.height)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .scaleEffect(zoom.scale(image: image.size, fitted: fitted, screenScale: screenScale) * pinch)
+                            .scaleEffect(zoom.scale(image: shown.pixels, fitted: fitted, screenScale: screenScale) * pinch)
                             .offset(y: drag)
                             .frame(width: space.size.width, height: space.size.height)
                             .gesture(MagnificationGesture().onChanged { pinch = max(1, $0) }.onEnded { _ in pinch = 1 })
@@ -307,6 +343,10 @@ struct PhotoViewer: View {
         .overlay(alignment: .topTrailing) { bar.padding(14) }
         .modifier(SeeThrough())
         .onChange(of: index) { _ in zoom = .fit }
+        .task(id: index) {
+            guard let photo, decoded[photo.id] == nil else { return }
+            decoded[photo.id] = await DecodedPhoto.read(photo, longest: DecodedPhoto.opened)
+        }
     }
 
     private var bar: some View {

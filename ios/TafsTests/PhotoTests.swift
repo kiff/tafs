@@ -96,6 +96,25 @@ final class PhotoTests: XCTestCase {
         XCTAssertNil(model.files(key).first?.preview, "a file that isn't a photo opens as before, once it's sent")
     }
 
+    /// A photo is decoded at the size it's drawn: a tile holds a small picture, and Actual size still knows its own.
+    func testAPhotoIsDecodedAtTheSizeItsDrawn() async throws {
+        let wide = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 1500), format: {
+            let f = UIGraphicsImageRendererFormat(); f.scale = 1; return f
+        }()).image { context in
+            UIColor.orange.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 3000, height: 1500))
+        }
+        let bytes = try XCTUnwrap(wide.jpegData(compressionQuality: 0.8))
+        let photo = ViewedPhoto(id: "p", name: "wide.jpg", sentAt: nil, bytes: bytes)
+        let read = await DecodedPhoto.read(photo, longest: DecodedPhoto.tile)
+        let tile = try XCTUnwrap(read)
+        XCTAssertEqual(tile.pixels, CGSize(width: 3000, height: 1500), "its own size, for Actual size")
+        XCTAssertLessThanOrEqual(max(tile.image.size.width * tile.image.scale, tile.image.size.height * tile.image.scale),
+                                 CGFloat(DecodedPhoto.tile), "a tile never holds the whole picture")
+        let none = await DecodedPhoto.read(ViewedPhoto(id: "x", name: "x", sentAt: nil, bytes: Data("not a photo".utf8)), longest: 64)
+        XCTAssertNil(none, "what doesn't decode draws nothing")
+    }
+
     /// A photo the thread drew is read once: opening it, sharing it and saving it use the copy already on this device.
     func testAPhotoTheThreadReadIsntFetchedAgain() async throws {
         let (model, rae) = try await kiffModel()
@@ -108,6 +127,25 @@ final class PhotoTests: XCTestCase {
         XCTAssertEqual(opened, kept)
         XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path.hasSuffix("/attachments/att_9") == true }, "nothing asked of tafs cloud again")
         XCTAssertTrue(kept.path.hasPrefix(AppModel.openedFiles.path), "the copy is where sign-out removes it")
+    }
+
+    /// A photo still coming when the person signs out is never written: the next session finds nothing of it.
+    func testAPhotoStillComingAtSignOutIsNeverWritten() async throws {
+        let (model, rae) = try await kiffModel()
+        let ref = TafsCloud.AttachmentRef(id: "att_7", kind: "image", mediaType: "image/jpeg", name: "late.jpg", size: 4)
+        StubProtocol.responses["GET /v1/tafs/depl_1/attachments/att_7"] = (200, #"{"url":"https://storage.test/get/att_7"}"#)
+        StubProtocol.responses["GET /get/att_7"] = (200, "jpeg")
+        StubProtocol.holdOnce = "GET /get/att_7"
+        let reading = Task { await model.openFile(ref, in: rae.uuidString) }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        await model.signOut()
+        StubProtocol.release.signal()
+        let opened = await reading.value
+        XCTAssertNil(opened, "nothing opens for the session before")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: AppModel.keptCopy(ref).path), "and nothing is written")
+        XCTAssertNil(model.fileNotices[rae.uuidString], "nor said")
     }
 
     /// What the owner looked at, held in the code: the viewer's four buttons, each named; Share hands over the file itself;

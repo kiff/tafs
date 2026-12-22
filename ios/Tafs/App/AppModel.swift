@@ -7186,12 +7186,16 @@ final class AppModel: ObservableObject {
         // A photo the thread already drew is read once: the copy it wrote is the one that opens and is shared.
         let url = Self.keptCopy(ref)
         if FileManager.default.fileExists(atPath: url.path) { return url }
+        // Read after a sign-out, it's the session before's: nothing is written where the next one would find it.
+        let gen = accountGeneration
         do {
             let data = try await cloud.attachment(target, file: ref.id)
+            guard gen == accountGeneration else { return nil }
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {
+            guard gen == accountGeneration else { return nil }
             fileNotices[key] = Words.Chat.File.notOpened(file: "\(ref.name)", why: "\(error.localizedDescription)")
             return nil
         }
