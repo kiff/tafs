@@ -39,8 +39,8 @@ class CoachUnstartedTest {
 
   private val state = AppState(
     mode = Mode.kiff, ready = true, kiffAccount = Account("t_01", "acme", capabilities = listOf("members.manage")),
-    coachChecked = true, coachCloudId = null, drafts = mapOf(COACH_CHAT to handed),
-  )
+    coachChecked = true, coachCloudId = null,
+  ).let { it.copy(drafts = mapOf(it.chatKey(COACH_CHAT) to handed)) }
 
   private fun actions(sent: MutableList<Pair<String, String>>) = TafActions(
     answer = { _, _ -> }, togglePause = {}, revoke = {}, loadMemory = {}, forget = { _, _ -> }, loadChat = {},

@@ -65,10 +65,9 @@ class ChatPinTest {
     access = mapOf("refunds-1" to Access(use = true, oversee = true, manage = true)),
     coachChecked = true, coachCloudId = "setup_1", coachAgent = "setup-acme", coachChat = "s1",
     chats = mapOf(chat to thread),
-    drafts = if (draft.isEmpty()) emptyMap() else mapOf(chat to draft),
     chatAwaiting = if (working) mapOf(chat to sentAt) else emptyMap(),
     chatLive = live?.let { mapOf(chat to it) } ?: emptyMap(),
-  )
+  ).let { if (draft.isEmpty()) it else it.copy(drafts = mapOf(it.chatKey(chat) to draft)) }
 
   private val actions = TafActions(
     answer = { _, _ -> }, togglePause = {}, revoke = {}, loadMemory = {}, forget = { _, _ -> }, loadChat = {},

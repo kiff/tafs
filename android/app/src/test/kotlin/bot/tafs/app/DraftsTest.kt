@@ -42,11 +42,34 @@ class DraftsTest {
     m.setDraft(COACH_CHAT, "Set up refunds for")
     m.setDraft("refunds-1", "Refund order 1001")
     // Leaving Coach and the taf's chat changes nothing the app keeps.
-    assertEquals("Set up refunds for", m.state.value.drafts[COACH_CHAT])
+    assertEquals("Set up refunds for", m.state.value.draft(COACH_CHAT))
     assertEquals("Refund order 1001", m.state.value.drafts["refunds-1"])
     // Sent or cleared: gone.
     m.setDraft("refunds-1", "")
     assertNull(m.state.value.drafts["refunds-1"])
+  }
+
+  /**
+   * Coach's box belongs to the conversation it was typed in: a job handed to Coach and not sent stays with that conversation,
+   * Improve on a taf opens with an empty box, and going back to the first finds the job again (fails when Coach keeps one box
+   * for every conversation).
+   */
+  @Test fun coachsBoxIsKeptForEachConversation() = runTest {
+    reads()
+    val m = model()
+    m.refresh()
+    m.openCoachEmpty()
+    m.setDraft(COACH_CHAT, "Chase my overdue invoices")
+    m.improveTaf("refunds-1")
+    assertEquals("another conversation opens with its own box", "", m.state.value.draft(COACH_CHAT))
+    m.setDraft(COACH_CHAT, "Make the refunds stop at 50")
+    m.openCoachEmpty()
+    assertEquals("back to the first: the job is there", "Chase my overdue invoices", m.state.value.draft(COACH_CHAT))
+    m.improveTaf("refunds-1")
+    assertEquals("and the taf's own is kept too", "Make the refunds stop at 50", m.state.value.draft(COACH_CHAT))
+    // A taf's own chat is one conversation, kept by its id as before.
+    m.setDraft("refunds-1", "Refund order 1001")
+    assertEquals("Refund order 1001", m.state.value.draft("refunds-1"))
   }
 
   @Test fun signingOutDropsTheDrafts() = runTest {
@@ -78,11 +101,11 @@ class DraftsTest {
     val m = model()
     // About no app (the sheet's own Ask Coach): a new conversation, nothing written in, as before.
     m.askCoachToConnect(null)
-    assertNull(m.state.value.drafts[COACH_CHAT])
+    assertEquals("", m.state.value.draft(COACH_CHAT))
     m.setDraft(COACH_CHAT, "something from before")
     m.askCoachToConnect("Stripe")
-    assertEquals(bot.tafs.app.model.Words.Connect.Apps.askCoachFirstMessage("Stripe"), m.state.value.drafts[COACH_CHAT])
-    assertTrue(m.state.value.drafts[COACH_CHAT]!!.contains("Stripe"))
+    assertEquals(bot.tafs.app.model.Words.Connect.Apps.askCoachFirstMessage("Stripe"), m.state.value.draft(COACH_CHAT))
+    assertTrue(m.state.value.draft(COACH_CHAT).contains("Stripe"))
     assertTrue("nothing is sent", transport.requests.none { it.method == "POST" && it.url.contains("/messages") })
   }
 }

@@ -133,7 +133,7 @@ class CardUnitTest {
     m.loadCoach()
     m.discussCardUnit(m.state.value.cardUnitExceptions.single())
     assertEquals("chargebacks-1", m.state.value.coachImproving)
-    assertEquals("Add a USD limit for answering disputes.", m.state.value.drafts[COACH_CHAT])
+    assertEquals("Add a USD limit for answering disputes.", m.state.value.draft(COACH_CHAT))
     assertTrue(m.state.value.coachRequested)
     assertTrue("nothing was sent to Coach", transport.requests.none { it.url.contains("/improve") || it.url.contains("/messages") })
   }
