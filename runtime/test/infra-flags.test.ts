@@ -29,7 +29,7 @@ describe("infra/aws.sh", () => {
 
   // A flag read as accounts joined with "+" can't hold "," or "=": the script passes the function's environment as a
   // comma-separated list, so a comma would split it into settings of its own. Each such flag keeps its check, so a merge
-  // that drops one fails here, not at a reviewer's read (tafs#3559's main-in dropped TAFS_CARD_LINES's).
+  // that drops one fails here, not at a reviewer's read.
   it("refuses \",\" and \"=\" in every flag read as accounts joined with \"+\"", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
     const joined = new Set<string>();
@@ -47,7 +47,7 @@ describe("infra/aws.sh", () => {
       }
     };
     walk(new URL("../src", import.meta.url).pathname);
-    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_PHONE_TENANTS", "TAFS_CARD_LINES"]));
+    expect([...joined]).toEqual(expect.arrayContaining(["TAFS_PHONE_TENANTS"]));
     for (const flag of joined) {
       expect(script, `${flag} has no check refusing "," and "=" in infra/aws.sh`).toMatch(new RegExp(`case "\\$\\{${flag}:-\\}" in\\n  \\*,\\*\\|\\*=\\*\\)`));
     }

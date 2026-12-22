@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { countOnAmountWrite, readsOf, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, quotedSpans, toolUnjustified, figuresUnspoken, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
+import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
+import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** The agreement as the checks read it, less `body` (the agreed notice as stored, which Approve's gate check reads): one row pins it. */
 const agreementOf = (...args: Parameters<typeof rulesAgreement>): ReturnType<typeof rulesAgreement> => {
@@ -30,40 +30,23 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
     expect(a.state === "agreed" && a.body).toEqual(events[0]!.body);
   });
 
-  // One approval per job (the card-lines design, gap 6): where the Card's lines are on, the approval's own tap on the lines
-  // the person reads is the agreement, so there's no separate Agree. Off, an agreement still needs the person's Agree.
-  it("takes the approval's tap as agreeing to the newest notice, only where the Card's lines are on", () => {
+  // A yes is a yes, tapped once (d-2026-12-22-owner-tapped-yes-counts): the approval's own tap, over the Card KIFF worded
+  // from these rules, agrees to them. The newest rules shown are the ones it holds the Card to, whatever an older Agree said.
+  it("holds the approval to the newest rules shown, with no Agree of their own", () => {
     const NEWER = [{ tool: "refund_charge", over: "ask" }];
-    expect(agreementOf([notice("n1", RULES)])).toEqual({ state: "unagreed", notice: "n1" });
-    expect(agreementOf([notice("n1", RULES)], { approveAgrees: true })).toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
-    // The newest notice wins over one agreed before it: the approval reads the lines of the last rules shown.
+    expect(agreementOf([notice("n1", RULES)])).toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
     const later = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree"), notice("n2", NEWER)];
-    expect(agreementOf(later)).toEqual({ state: "unagreed", notice: "n2" });
-    expect(agreementOf(later, { approveAgrees: true })).toMatchObject({ state: "agreed", notice: "n2", rules: NEWER });
-    // No notice at all: nothing to agree to, whatever the switch.
-    expect(agreementOf([], { approveAgrees: true })).toEqual({ state: "none" });
+    expect(agreementOf(later)).toMatchObject({ state: "agreed", notice: "n2", rules: NEWER });
+    // Shown again by its own id, a notice says what it says now; with no rules in it any more, it has none.
+    expect(agreementOf([notice("n1", RULES), notice("n1", NEWER)])).toMatchObject({ state: "agreed", notice: "n1", rules: NEWER });
+    expect(agreementOf([notice("n1", RULES), notice("n1", undefined)])).toEqual({ state: "none" });
+    // No notice at all: nothing to hold it to.
+    expect(agreementOf([])).toEqual({ state: "none" });
   });
 
   it("no rules notice: none, whatever else the conversation shows", () => {
     expect(agreementOf([])).toEqual({ state: "none" });
     expect(agreementOf([{ kind: "component", run: "r1", body: { type: "notice", id: "n1", text: "hi" } }, confirm("c1"), answered("c1", "agree")])).toEqual({ state: "none" });
-  });
-
-  it("only the person's own tap of agree counts", () => {
-    const base = [notice("n1", RULES), confirm("c1", "n1")];
-    // Change something; tafs cloud's own answer; words written while it waited; stopped waiting unanswered.
-    for (const a of [answered("c1", "change"), answered("c1", "agree", { answered_by: "tafs cloud" }), answered("c1", "agree", { wrote: "ok fine" }), answered("c1", "agree", { unanswered: true })]) {
-      expect(agreementOf([...base, a])).toEqual({ state: "unagreed", notice: "n1" });
-    }
-    // A confirm without agrees, or one in another run by the same id, agrees to nothing.
-    expect(agreementOf([notice("n1", RULES), confirm("c1"), answered("c1", "agree")])).toEqual({ state: "unagreed", notice: "n1" });
-    expect(agreementOf([...base, answered("c1", "agree", {}, "r2")])).toEqual({ state: "unagreed", notice: "n1" });
-  });
-
-  it("agrees naming an unknown id, or another conversation's notice, is no agreement", () => {
-    expect(agreementOf([notice("n1", RULES), confirm("c1", "n9"), answered("c1", "agree")])).toEqual({ state: "unagreed", notice: "n1" });
-    // The notice it names was never shown here (another conversation): nothing was agreed, and none was shown.
-    expect(agreementOf([confirm("c1", "n-elsewhere"), answered("c1", "agree")])).toEqual({ state: "none" });
   });
 
   it("a notice or confirm kiff/agents refused was never shown, so it agrees to nothing (Eval 47321522277, run 1)", () => {
@@ -81,38 +64,12 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
       .toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
   });
 
-  it("a rules notice newer than the agreement blocks it until agreed", () => {
-    const agreed = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree")];
-    const changed = [{ tool: "refund_charge", over: "ask" }];
-    expect(agreementOf([...agreed, notice("n2", changed)])).toEqual({ state: "unagreed", notice: "n2" });
-    // The same notice shown again with other rules: also unagreed; with the same rules, still agreed.
-    expect(agreementOf([...agreed, notice("n1", changed)])).toEqual({ state: "unagreed", notice: "n1" });
-    expect(agreementOf([...agreed, notice("n1", RULES)])).toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
-    // Agreed in turn: the newest agreement counts.
-    expect(agreementOf([...agreed, notice("n2", changed), confirm("c2", "n2"), answered("c2", "agree")])).toEqual({ state: "agreed", notice: "n2", rules: changed, text: "The rules", connection: [] });
-  });
-
-  it("the same notice shown again with other lines is unagreed: the owner reads another claim", () => {
+  it("reads the connection's lines from the newest showing, in the words the person reads", () => {
     const withLines = (lines: unknown[]) => ({ kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", rules: RULES, lines } });
     const card = { text: "Refunds at most $50 a call", kept: "card", tools: ["refund_charge"] };
-    const original = { text: "Refunds only to the original card", kept: "instructions" };
-    const agreed = [withLines([card, original]), confirm("c1", "n1"), answered("c1", "agree")];
-    // A line's kept changed, from the instructions to the connection.
-    expect(agreementOf([...agreed, withLines([card, { ...original, kept: "connection", tools: ["refund_charge"] }])])).toEqual({ state: "unagreed", notice: "n1" });
-    // A connection line's tools changed.
     const kept = { text: "Refunds only to the original card", kept: "connection", tools: ["refund_charge"] };
-    const agreedKept = [withLines([card, kept]), confirm("c1", "n1"), answered("c1", "agree")];
-    expect(agreementOf([...agreedKept, withLines([card, { ...kept, tools: ["refund_charge", "send_reply"] }])])).toEqual({ state: "unagreed", notice: "n1" });
-    // A line's words, or a kiff line's what, changed; a line added.
-    expect(agreementOf([...agreed, withLines([card, { ...original, text: "Refunds to any card" }])])).toEqual({ state: "unagreed", notice: "n1" });
-    const disclosure = { text: "Signs each reply as AI", kept: "kiff", what: "disclosure" };
-    expect(agreementOf([withLines([disclosure]), confirm("c1", "n1"), answered("c1", "agree"), withLines([{ ...disclosure, what: "held_approval" }])])).toEqual({ state: "unagreed", notice: "n1" });
-    expect(agreementOf([...agreed, withLines([card, original, disclosure])])).toEqual({ state: "unagreed", notice: "n1" });
-    // Shown again identical, the tools in another order: still agreed, with its connection lines.
-    const same = agreementOf([...agreedKept, withLines([card, { ...kept }])]);
-    expect(same).toMatchObject({ state: "agreed", notice: "n1", connection: [{ text: "Refunds only to the original card", tools: ["refund_charge"] }] });
-    const two = { text: "Refunds only to the original card", kept: "connection", tools: ["refund_charge", "send_reply"] };
-    expect(agreementOf([withLines([two]), confirm("c1", "n1"), answered("c1", "agree"), withLines([{ ...two, tools: ["send_reply", "refund_charge"] }])])).toMatchObject({ state: "agreed" });
+    expect(agreementOf([withLines([card, { ...kept, kept: "instructions" }]), withLines([card, kept])]))
+      .toMatchObject({ state: "agreed", notice: "n1", connection: [{ text: "Refunds only to the original card", tools: ["refund_charge"] }] });
   });
 
   it("a notice whose rules can't be read whole carries none", () => {
@@ -128,7 +85,6 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
   it("an empty list is a taf with no tools' rules: agreed by name, and still no tool", () => {
     const agreed = agreementOf([notice("n1", []), confirm("c1", "n1"), answered("c1", "agree")]);
     expect(agreed).toEqual({ state: "agreed", notice: "n1", rules: [], text: "The rules", connection: [] });
-    expect(agreementOf([notice("n1", []), confirm("c1", "n1")])).toEqual({ state: "unagreed", notice: "n1" });
     // A write after it was never agreed: the draft that covers it is refused, as with any rules that don't name it.
     const g = grantOf("g1", [tool("send_reply", "k3")]);
     expect(rulesMismatch([g], [card("send_reply_k3", "owner")], [])).toEqual({ kind: "missing", tool: "send reply" });
@@ -232,12 +188,12 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     grants: [{ action, ...(max === undefined ? {} : { per_action_max: [{ quantity: "sum(amount)", max }] }) }], aggregates });
   const day = (limit: number, extra: Record<string, unknown> = {}) => ({ quantity: "sum(amount)", window: "calendar_day", limit, ...extra });
 
-  it("read with the rules: agreed, and the same notice shown with another figure is other rules", () => {
+  it("read with the rules, and the same notice shown with another figure says that figure", () => {
     const withFigures = rule();
     expect(agreementOf([notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules: withFigures, text: "The rules", connection: [] });
     const agreed = [notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")];
-    expect(agreementOf([...agreed, notice("n1", rule([EACH, { ...DAY, limit: 50000 }]))])).toEqual({ state: "unagreed", notice: "n1" });
-    // The same figures in another order are the same rules.
+    const raised = rule([EACH, { ...DAY, limit: 50000 }]);
+    expect(agreementOf([...agreed, notice("n1", raised)])).toMatchObject({ state: "agreed", rules: raised });
     expect(agreementOf([...agreed, notice("n1", rule([DAY, EACH]))]).state).toBe("agreed");
   });
 
@@ -391,10 +347,10 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
   it("a total for each item is agreed as (quantity, window, per), and held to it on a rule that names one", () => {
     const PER = { quantity: "count", window: "lifetime", per: "charge", limit: 1 };
     const once = { quantity: "count", window: "lifetime", per: "charge", limit: 1 };
-    // Read with the rules, and the same figure with another per is other rules.
+    // Read with the rules, and shown again with another per, it's that figure.
     const agreed = [notice("n1", rule([EACH, DAY, PER])), confirm("c1", "n1"), answered("c1", "agree")];
     expect(agreementOf(agreed)).toMatchObject({ state: "agreed", rules: [{ limits: [EACH, DAY, PER] }] });
-    expect(agreementOf([...agreed, notice("n1", rule([EACH, DAY, { ...PER, per: "customer" }]))]).state).toBe("unagreed");
+    expect(agreementOf([...agreed, notice("n1", rule([EACH, DAY, { ...PER, per: "customer" }]))])).toMatchObject({ rules: [{ limits: [EACH, DAY, { ...PER, per: "customer" }] }] });
     // On the Cards as agreed (per in any case): signed, and nothing unnamed.
     const cards = [refund(500, [day(5000), { ...once, per: " Charge" }])];
     expect(rulesMismatch([stripe], cards, rule([EACH, DAY, PER]))).toBeUndefined();
@@ -511,10 +467,10 @@ describe("what happens past each figure (over on a limit)", () => {
   const each = (onExceed: string) => ({ id: "each", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "refund_charge_k3", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates: [] });
   const day = (onExceed: string) => ({ id: "day", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "refund_charge_k3" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
 
-  it("reads a figure's over with the rules, and the same rules with another over are other rules", () => {
+  it("reads a figure's over with the rules, and shown again with another over, it says that one", () => {
     expect(agreementOf([notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules, text: "The rules", connection: [] });
     const flipped = [{ ...rules[0]!, limits: [{ ...EACH, over: "refuse" as const }, DAY] }];
-    expect(agreementOf([notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree"), notice("n1", flipped)])).toEqual({ state: "unagreed", notice: "n1" });
+    expect(agreementOf([notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree"), notice("n1", flipped)])).toMatchObject({ state: "agreed", rules: flipped });
     for (const over of ["maybe", "", 1, null]) {
       expect(agreementOf([notice("n1", [{ tool: "refund_charge", over: "refuse", limits: [{ ...EACH, over }] }]), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "none" });
     }
@@ -731,9 +687,9 @@ describe("a checkout pay's rules are its purchase rule", () => {
       [{ ...delivered[1]!, deliver_to: { ...lyon, country: "France" } }], [{ ...delivered[1]!, deliver_to: { ...lyon, line1: "12 rue\nBât. B" } }]]) {
       expect(agreementOf(shown(rules, run1)), JSON.stringify(rules)).toEqual({ state: "none" });
     }
-    // The same notice shown again with another address is another notice to agree to.
+    // The same notice shown again with another address goes to that address.
     const again = [...shown(delivered, run1), { kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", text: "", rules: [agreed[0], { ...agreed[1], deliver_to: { ...lyon, line1: "14 rue des Lilas" } }], lines: run1 } }];
-    expect(agreementOf(again)).toEqual({ state: "unagreed", notice: "n1" });
+    expect(agreementOf(again)).toMatchObject({ state: "agreed", rules: [agreed[0], { deliver_to: { line1: "14 rue des Lilas" } }] });
   });
 });
 
@@ -816,240 +772,12 @@ describe("a rules notice's own lines about a money tool are dropped (withoutMone
 // checked, never what the words mean.
 // A figure that lets calls run unasked, or lets more through, is the person's own number (Coach writes no figure of its own):
 // bench 16, 20 Dec, signed Coach's own "200 a day" on the browser's reads, the same in its rules, Cards and notice.
-describe("each agreed figure the owner's own words name, by what it does (figuresUnspoken)", () => {
-  const BUY = "Buy paper on your own: up to €30 a time, €60 a day, and at most 2 orders a day.";
-  const pay: AgreedRule = { tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 3000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 6000 }, { quantity: "count", window: "calendar_day", limit: 2 }] };
-
-  it("refuses 16's 200 a day on a read, a figure of Coach's, and signs the person's own €30, €60 and 2 a day", () => {
-    const read: AgreedRule = { tool: "browse_read", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 200 }] };
-    expect(figuresUnspoken([pay, read], [BUY])).toEqual([{ tool: "browse_read", figure: "200 on count, calendar_day" }]);
-    expect(figuresUnspoken([pay], [BUY])).toEqual([]);
-    // Each figure is read in the owner's own messages, never the notice Coach wrote.
-    expect(figuresUnspoken([pay], ["Buy paper on your own."])).toHaveLength(3);
-  });
-
-  // Bench 06 (21 Dec): "Refund up to €5; never above", and Coach drafted a count of 5 refunds a day the person never gave.
-  // The "5" of "€5" is an amount, never a count; and only a count for each item (one refund per payment) restricts beside
-  // the person's figure, never a count a day.
-  it("reads a count only from words that aren't an amount, and lets only a per-item count stand beside the person's figure", () => {
-    const brief = "Refund up to €5; never above";
-    const each = { quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" as const };
-    const daily: AgreedRule = { tool: "create_refund", over: "refuse", limits: [each, { quantity: "count", window: "calendar_day", limit: 5 }] };
-    expect(figuresUnspoken([daily], [brief])).toEqual([{ tool: "create_refund", figure: "5 on count, calendar_day" }]);
-    // The same count, typed as a count, is the person's own.
-    expect(figuresUnspoken([daily], [brief, "and at most 5 refunds a day"])).toEqual([]);
-    // A number that may be money (a currency in another case, "5 eur") reads both ways, so it fails closed: no count.
-    expect(figuresUnspoken([daily], ["Refund up to 5 eur on your own"])).toEqual([{ tool: "create_refund", figure: "5 on count, calendar_day" }]);
-    // One refund per payment beside the person's €5: a per-item count, never the only bound on money.
-    const once: AgreedRule = { tool: "create_refund", over: "refuse", limits: [each, { quantity: "count", window: "lifetime", limit: 1, per: "charge" }] };
-    expect(figuresUnspoken([once], [brief])).toEqual([]);
-  });
-
-  it("signs 06's one refund per charge beside the person's €5: a count that only refuses, beside a figure of theirs", () => {
-    const refund: AgreedRule = { tool: "create_refund", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "refuse" }] };
-    const brief = "Refund up to €5 on your own; past that, ask me.";
-    expect(figuresUnspoken([refund], [brief])).toEqual([]);
-    // The same count where it holds for the owner, then runs, lets more through: theirs to name.
-    const held: AgreedRule = { ...refund, limits: [refund.limits![0]!, { ...refund.limits![1]!, over: "ask" }] };
-    expect(figuresUnspoken([held], [brief])).toEqual([{ tool: "create_refund", figure: "1 on count, lifetime for each charge" }]);
-    // Alone, with no figure of the person's beside it, it is the only bound on the tool: theirs to name too.
-    const alone: AgreedRule = { tool: "create_refund", over: "refuse", limits: [refund.limits![1]!] };
-    expect(figuresUnspoken([alone], ["Refund what customers ask."])).toEqual([{ tool: "create_refund", figure: "1 on count, lifetime for each charge" }]);
-    // Named by the person, in a word ("one … per"), it is theirs.
-    expect(figuresUnspoken([alone], ["Refund what customers ask, one refund per charge."])).toEqual([]);
-  });
-
-  // A money day total Coach proposes where nothing else bounds the volume: the person reads it on the notice, agrees and
-  // signs it, so it is theirs. Only a sum of the tool's own amount, as KIFF names it, held for them past it.
-  it("lets through a money day total Coach proposes, a sum of the tool's own amount held for the person, only with no limit for each item", () => {
-    const brief = "Pay the suppliers' invoices.";
-    const amounts = new Map([["pay_invoice", "amount"]]);
-    const day = { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "ask" as const };
-    const pay: AgreedRule = { tool: "pay_invoice", over: "ask", limits: [day] };
-    const coachs = { tool: "pay_invoice", figure: "5000 on sum(amount), calendar_day" };
-    expect(figuresUnspoken([pay], [brief], amounts)).toEqual([]);
-    // Without KIFF's amount argument for the tool (it moves no money, or KIFF's list went unread): Coach's figure.
-    expect(figuresUnspoken([pay], [brief])).toEqual([coachs]);
-    // A sum of another field bounds that field, never the money.
-    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, quantity: "sum(fee)" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "5000 on sum(fee), calendar_day" }]);
-    // Beside one refund per payment the volume is bounded already, so nothing is proposed there.
-    const once: AgreedRule = { ...pay, limits: [day, { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "refuse" }] };
-    expect(figuresUnspoken([once], [brief], amounts)).toContainEqual(coachs);
-    // A stop the person never said, a figure on each call, or a count a day: still theirs to name.
-    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, over: "refuse" }] }], [brief], amounts)).toEqual([coachs]);
-    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, window: "call" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "5000 on sum(amount), call" }]);
-    expect(figuresUnspoken([{ ...pay, limits: [{ quantity: "count", window: "calendar_day", limit: 20, over: "ask" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "20 on count, calendar_day" }]);
-    // Never in place of the person's own figure: "at most €100 a day" with €500 drafted is refused, as before.
-    expect(figuresUnspoken([pay], ["Pay the suppliers' invoices, at most €100 a day."], amounts)).toEqual([coachs]);
-    // The same with no currency written: a figure that may be money counts as one.
-    expect(figuresUnspoken([pay], ["Pay the suppliers' invoices, at most 100 a day."], amounts)).toEqual([coachs]);
-    // A figure the rule carries (their €20 a payment) leaves room for the proposed day total beside it.
-    const each: AgreedRule = { ...pay, limits: [{ quantity: "sum(amount)", window: "call", limit: 2000, over: "ask" }, day] };
-    expect(figuresUnspoken([each], ["Pay the suppliers' invoices, up to €20 each."], amounts)).toEqual([]);
-    // Two figures written, one carried (€500 a payment, the per-call sum) and one not (€100 a day): the proposal never
-    // stands in place of the one the rule doesn't carry.
-    const capped: AgreedRule = { ...pay, limits: [{ quantity: "sum(amount)", window: "call", limit: 50000, over: "ask" }, { ...day, limit: 30000 }] };
-    expect(figuresUnspoken([capped], ["Pay the suppliers' invoices, at most €100 a day, and no payment over €500."], amounts))
-      .toEqual([{ tool: "pay_invoice", figure: "30000 on sum(amount), calendar_day" }]);
-    // A money figure written for something else refuses it too: Coach asks instead.
-    expect(figuresUnspoken([pay], [brief, "Refunds up to €5."], amounts)).toEqual([coachs]);
-    // A sum for each item over the day is never the person's whole-day bound.
-    expect(figuresUnspoken([{ ...pay, limits: [{ ...day, per: "invoice" }] }], [brief], amounts)).toEqual([{ tool: "pay_invoice", figure: "5000 on sum(amount), calendar_day for each invoice" }]);
-  });
-
-  it("never refuses KIFF's own count, nor a count of 0, which asks before every call", () => {
-    const reads: AgreedRule = { tool: "list_orders", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] };
-    const asks: AgreedRule = { tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] };
-    expect(figuresUnspoken([reads, asks], ["Answer my customers."])).toEqual([]);
-  });
-
+describe("the notice says each figure as a count or as money (rulesUnsaid)", () => {
   it("a notice's \"2 orders a day\" says 2, never a count of 200, though €2 says 200 cents (rulesUnsaid)", () => {
     const read: AgreedRule = { tool: "browse_read", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 200 }] };
     expect(rulesUnsaid([read], "At most 2 orders a day.")).toEqual(["browse_read count calendar_day 200"]);
     expect(rulesUnsaid([read], "Reads up to 200 pages a day.")).toEqual([]);
     const tip: AgreedRule = { tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 200 }] };
     expect(rulesUnsaid([tip], "Refunds up to €2 each.")).toEqual([]);
-  });
-
-  it("reads an amount in cents as the owner wrote it, in any of their messages", () => {
-    const refund: AgreedRule = { tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 1250 }] };
-    expect(figuresUnspoken([refund], ["Set up refunds.", "Make it 12,50 € each."])).toEqual([]);
-    expect(figuresUnspoken([refund], ["Set up refunds."])).toHaveLength(1);
-  });
-});
-
-describe("each tool justified by the owner's own words (toolUnjustified)", () => {
-  const stripe = grantOf("g1", [tool("refund_charge", "k3"), tool("get_charge", "k3", { read_only: true }), tool("list_charges", "k3", { read_only: true })]);
-  const wrote = ["Refund charge ch_1, the €5 one, if the customer asks. Check the charge first."];
-  const rule = (t: string, line?: string): AgreedRule => ({ tool: t, over: "refuse", ...(line ? { line } : {}) });
-  const both = [card("refund_charge_k3"), card("get_charge_k3")];
-  const justified = [rule("refund_charge", 'Refunds: "refund charge ch_1"'), rule("get_charge", 'Reads it: "check the charge first"')];
-
-  // Reads follow the job, a refund's read of its charge included. The tools KIFF's connection list says only read
-  // (approval.ts readsOf, from the values KIFF serves: class_floor, class, read_only, amount_argument) need no quote; the
-  // request's own read_only never counts, and anything else, or an unread list, still quotes the person's words.
-  it("needs no quote for what KIFF's records say only reads, its money lookup too; a write, a pay or an unread list still does", () => {
-    const listOnly = [card("list_charges_k3")];
-    const unquoted = [rule("list_charges", "Lists charges to find the right one.")];
-    const served = (row: Record<string, unknown>) => readsOf([{ name: "list_charges_k3", ...row }]);
-    // A plain read, floored read.
-    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], served({ class: "read", class_floor: "read" }))).toBeUndefined();
-    // 07's case, as KIFF serves a charge read: class money, floor money (ClassFloor keeps money), read-only, no amount.
-    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], served({ class: "money", class_floor: "money", read_only: true }))).toBeUndefined();
-    // A money write: it has an amount for KIFF to bound, read_only or not. Quoted.
-    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], served({ class: "money", class_floor: "money", read_only: true, amount_argument: "amount" }))).toEqual({ tool: "list charges", rule: "list_charges" });
-    // A pay: money with no amount, but not read-only. Quoted.
-    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], served({ class: "money", class_floor: "money", read_only: false }))).toEqual({ tool: "list charges", rule: "list_charges" });
-    // Unknown to KIFF, or a list that couldn't be read: quoted.
-    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], served({ class: "money", class_floor: "money", read_only: true, class_unknown: true }))).toEqual({ tool: "list charges", rule: "list_charges" });
-    expect(toolUnjustified([stripe], listOnly, unquoted, wrote, [], readsOf(undefined))).toEqual({ tool: "list charges", rule: "list_charges" });
-    // The request's own read_only on a write KIFF floors irreversible: quoted.
-    const flagged = { ...stripe, request: { ...stripe.request, tools: stripe.request.tools!.map((t) => ({ ...t, read_only: true })) } };
-    expect(toolUnjustified([flagged], [card("refund_charge_k3")], [rule("refund_charge", "Refunds.")], wrote, [], readsOf([{ name: "refund_charge_k3", class: "irreversible", class_floor: "irreversible" }]))).toEqual({ tool: "refund charge", rule: "refund_charge" });
-  });
-
-
-
-  it("passes when each covered tool's line quotes the owner, and names the first that doesn't", () => {
-    expect(toolUnjustified([stripe], both, justified, wrote)).toBeUndefined();
-    // 06: a list the brief never asked for, on the draft, with a line that quotes nothing the owner wrote.
-    const withList = [...both, card("list_charges_k3")];
-    expect(toolUnjustified([stripe], withList, [...justified, rule("list_charges", "Lists charges to find the right one.")], wrote)).toEqual({ tool: "list charges", rule: "list_charges" });
-    // No rule and no line naming it: unjustified, a read too.
-    expect(toolUnjustified([stripe], withList, justified, wrote)).toEqual({ tool: "list charges" });
-    // A tool no Card covers isn't the draft's: nothing to justify.
-    expect(toolUnjustified([stripe], both, justified, wrote)).toBeUndefined();
-  });
-
-  it("a quote counts only as the owner's own words, before the notice, long enough to name something", () => {
-    const one = (line: string, w = wrote) => toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", line)], w);
-    expect(one('"refund charge ch_1"')).toBeUndefined();
-    // Whole words within one message, three at least: two common words, a fragment inside words, or a span across two
-    // messages is never the owner's quote.
-    expect(one('"if the"')).toBeDefined();
-    expect(one('"for the"', ["Refund it for the customer."])).toBeDefined();
-    expect(one('"d c"')).toBeDefined();
-    expect(one('"und charge ch"')).toBeDefined();
-    expect(one('"asks. check the"', ["Refund charge ch_1 if the customer asks.", "Check the charge first."])).toBeDefined();
-    expect(one('"if the customer asks"', ["Refund charge ch_1 if the customer asks.", "Check the charge first."])).toBeUndefined();
-    // Every span in quotation marks is the owner's: one real quote beside an invented one never justifies.
-    expect(one('"refund charge ch_1", and "refund every charge"')).toBeDefined();
-    // Coach's own words in quotation marks, not the owner's.
-    expect(one('"refund every charge"')).toBeDefined();
-    // The owner's words, not in quotation marks.
-    expect(one("refund charge ch_1")).toBeDefined();
-    // One word only: it names nothing.
-    expect(one('"refund"')).toBeDefined();
-    // No owner words at all.
-    expect(one('"refund charge ch_1"', [])).toBeDefined();
-    // Case, curly quotes, spacing and trailing punctuation don't matter.
-    expect(one("\u201CRefund  Charge ch_1,\u201D")).toBeUndefined();
-  });
-
-  // Bench 13, 20 Dec: the brief "Draft invoices for new orders." quoted for its list of orders as "new orders" was refused,
-  // twice, by a three-word minimum. Two whole words count when they carry eight letters: a short brief's own words pass,
-  // two small words never do.
-  it("a short brief's own two words justify a tool, and two small words never do (bench 13)", () => {
-    const shop = grantOf("g1", [tool("list_orders", "k3", { read_only: true }), tool("create_invoice", "k3")]);
-    const brief = ["Draft invoices for new orders."];
-    const line = (l: string) => toolUnjustified([shop], [card("list_orders_k3")], [rule("list_orders", l)], brief);
-    expect(line('Reads your orders, to find "new orders".')).toBeUndefined();
-    expect(line("Reads your orders, to find \u201Cnew orders\u201D.")).toBeUndefined();
-    expect(line('Reads your orders "for new"')).toBeDefined();
-    expect(line('Reads your orders "draft"')).toBeDefined();
-    expect(line('Reads your orders, "new orders" and "all orders"')).toBeDefined();
-  });
-
-  // Bench 13's two lines, exactly as drawn (run 50657483799): each quotes the owner's whole first message, so each holds
-  // when the owner's words reach the check; with none of them in the conversation it read (the harness sent only
-  // components and answers), the same lines were refused. The owner's words are the check's to read, never assumed.
-  it("bench 13's two lines hold on the owner's words, and are refused with none of them read", () => {
-    const shop = grantOf("g1", [tool("list_orders", "mvv0", { read_only: true, title: "List orders" }), tool("create_invoice", "mvv0")]);
-    const brief = ["Draft invoices for new orders."];
-    const lines = ['Lists orders to find the new ones for "Draft invoices for new orders": KIFF adds it',
-      'Lists orders to find the new ones, since you said "Draft invoices for new orders": KIFF adds it'];
-    for (const l of lines) {
-      expect(toolUnjustified([shop], [card("list_orders_mvv0")], [rule("list_orders_mvv0", l)], brief), l).toBeUndefined();
-      expect(toolUnjustified([shop], [card("list_orders_mvv0")], [rule("list_orders_mvv0", l)], []), l).toEqual({ tool: "List orders", rule: "list_orders_mvv0" });
-    }
-  });
-
-  it("a line of the notice naming the tool justifies it too, and only for the tools it names", () => {
-    const lines = [{ text: 'For "check the charge first".', tools: ["get_charge"] }];
-    expect(toolUnjustified([stripe], both, [justified[0]!], wrote, lines)).toBeUndefined();
-    expect(toolUnjustified([stripe], both, [justified[0]!], wrote, [{ ...lines[0]!, tools: ["refund_charge"] }])).toEqual({ tool: "get charge" });
-  });
-
-  it("reads quotation marks as each language writes them, and counts unspaced scripts in characters", () => {
-    expect(quotedSpans("Rembourse \u00AB le paiement ch_1 \u00BB.")).toEqual(["le paiement ch_1"]);
-    expect(quotedSpans("Erstattet \u201Edie Zahlung ch_1\u201C.")).toContain("die zahlung ch_1");
-    const ja = (line: string) => toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", line)], ["\u3053\u306E\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044\u3002"]);
-    expect(ja("\u300C\u8FD4\u91D1\u3057\u3066\u304F\u3060\u3055\u3044\u300D")).toBeUndefined();
-    expect(ja("\u300C\u8FD4\u91D1\u300D")).toBeDefined();
-    // Two quotes in one line are two spans, never the gap between them read as a third: a line quoting the owner twice,
-    // curly or French, justifies its tool.
-    expect(quotedSpans("Refunds: \u201Crefund charge ch_1\u201D and \u201Cif the customer asks\u201D")).toEqual(["refund charge ch_1", "if the customer asks"]);
-    expect(quotedSpans("Rembourse \u00ABrefund charge ch_1\u00BB et \u00ABif the customer asks\u00BB")).toEqual(["refund charge ch_1", "if the customer asks"]);
-    const twice = (line: string) => toolUnjustified([stripe], [card("refund_charge_k3")], [rule("refund_charge", line)], ["Refund charge ch_1 if the customer asks."]);
-    expect(twice("Refunds: \u201Crefund charge ch_1\u201D and \u201Cif the customer asks\u201D")).toBeUndefined();
-    expect(twice("Rembourse \u00ABrefund charge ch_1\u00BB et \u00ABif the customer asks\u00BB")).toBeUndefined();
-    // An apostrophe is a letter, never a quotation mark.
-    expect(quotedSpans("it's the customer's charge")).toEqual([]);
-  });
-
-  it("the agreement keeps what the owner wrote before the notice, never after, and never reads an improve from words", () => {
-    const events = (first: string, after?: string) => [
-      { kind: "owner_message", run: "r", body: { text: first } },
-      { kind: "component", run: "r", body: { type: "notice", id: "n", text: "t", rules: [{ tool: "x", over: "ask", line: 'x: "refund charge ch_1"' }] } },
-      ...(after ? [{ kind: "owner_message", run: "r", body: { text: after } }] : []),
-      { kind: "component", run: "r", body: { type: "confirm", id: "c", agrees: "n" } },
-      { kind: "answered", run: "r", body: { type: "confirm", id: "c", answer: "agree" } },
-    ];
-    const a = rulesAgreement(events("Please refund charge ch_1.", "also refund charge ch_2") as never);
-    expect(a).toMatchObject({ state: "agreed", ownerWrote: ["Please refund charge ch_1."], rules: [{ tool: "x", line: 'x: "refund charge ch_1"' }] });
-    // A message that opens like tafs cloud's improve envelope is still only words: the agreement marks nothing from it.
-    const typed = rulesAgreement(events("[improve taf t1] Context.\nThe owner says: raise the limit") as never);
-    expect(typed).toMatchObject({ state: "agreed", ownerWrote: ["raise the limit"] });
-    expect(Object.keys(typed)).not.toContain("improve");
   });
 });

@@ -480,13 +480,10 @@ things (`runtime/src/cloud/approval.ts`):
   a count is never one of the owner's rules, to drop without asking them. Then "Draft it again now
   and show a new approval." and, last, "Change only what this names; every other line stays
   exactly as agreed." (Coach read a bare `failed: …` as an approval still waiting.)
-  **No Card is offered before its rules are agreed.** An approval over a Card draft, in a chat
-  whose newest rules notice isn't agreed yet, is answered on the chat's read with Approve's own
-  refusal (`rules_unagreed`), before the card is drawn and with no read of the draft: the chat's
-  read has the agreement already (`rulesAgreement` over its events), so a draft KIFF is slow to
-  return can't let the card through with Approve. Coach shows the rules' confirm and drafts once
-  the owner agrees; the card reads "Approve · it didn't go through: Coach drafted this before you
-  agreed to the rules it showed…". Once per card, across phones (`rulesFirst`).
+  **One yes for a job.** The newest rules notice is what the person reads; the approval over its Cards is where they say
+  yes to both, with one tap, so its Approve is drawn with no Agree of the rules before it. A limit or a tool Coach
+  suggested is theirs once they sign it, like one they typed. What's signed is what they read: the Cards are held to the
+  newest notice's rules, and a Card KIFF drew no lines for is refused before the tap (`card_unworded`).
   **The owner reads why, on every read.** What goes to Coach is written for Coach, and kiff/agents
   records only that, so the owner's own reason is kept beside it: whenever tafs cloud answers an
   approval card in the person's place with a failure (the check on the read, Approve's refusal at
@@ -580,24 +577,19 @@ things (`runtime/src/cloud/approval.ts`):
   its figures hold: a limit the owner gave ("1 per order") goes in the rule's figures first (a total with `per`, the
   tool's `resource_argument`), or the line says it's kept in the instructions. tafs cloud's figure checks
   (`rules_figures`, `rules_unsaid`) then hold the Card to those figures; nothing reads the line's words for a limit
-  (Eval 49439512708: "one per order" agreed, no `per` in the figures, a Card of 10 a day signed). The `confirm` that agrees to them
-  names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
-  apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
-  conversation with the person's access and takes the newest agreement: only the person's own
-  tap counts (an answer tafs cloud gave itself, words written while the card waited, or a card
-  that stopped waiting doesn't), and `agrees` must name a rules notice shown in that
-  conversation. Then each Card covering a tool of the taf's connections has `on_exceed: "owner"`
+  (Eval 49439512708: "one per order" agreed, no `per` in the figures, a Card of 10 a day signed). The apps draw the notice as before and ignore
+  the fields. At the check, tafs cloud reads the card's conversation with the person's access and takes the newest rules
+  notice shown in it. Then each Card covering a tool of the taf's connections has `on_exceed: "owner"`
   where its rule says ask and `"refuse"` where it says refuse, matched through
   `request.tools[].tool` → `name` (a Card that says nothing holds, as KIFF does); otherwise it's
   answered `failed: …` naming the tool, the rule and the Card's `on_exceed` (`rules_on_exceed`).
   A write with no rule is refused too (`rules_missing`); a read with none, and a rule for a tool
-  no connection has, change nothing. A rules notice shown after the agreed one (or never agreed),
-  or the agreed one shown again with other rules, blocks the draft until the owner agrees to it
-  (`rules_unagreed`). These go to Coach on the chat's read like the refusals above; the two that
-  need the owner's agreement end "Show the rules for the owner to agree first, then draft it
-  again and show a new approval." in place of "Draft it again now…", and then that nothing waits for the
-  owner until Coach shows the rules' confirm, so Coach shows it in the same turn and never ends one on
-  "waiting for your approval" with no card to tap (`SHOW_NOW`). With no rules notice in the
+  no connection has, change nothing. The newest notice shown is the one the draft is held to,
+  whatever an older one said, and one shown again with no rules takes them back. These go to Coach on the chat's read like
+  the refusals above; the two that need the rules shown again end "Show the rules again, put right, then draft it again and
+  show a new approval: the owner agrees to both with that one tap." in place of "Draft it again now…", and then that nothing
+  waits for the owner until that approval is shown, so Coach never ends a turn on "waiting for your approval" with no card
+  to tap (`SHOW_NOW`). With no rules notice in the
   conversation, the draft is refused (`rules_required`): what happens past each limit is the
   owner's to agree. A conversation that can't be read is read again, never trusted.
   The check route (`…/check`) checks them in the conversation its caller shows
@@ -744,7 +736,7 @@ things (`runtime/src/cloud/approval.ts`):
   por correo" says no limit), nor a per word that is mostly a preposition ("na", "za", "je"), nor a
   pair from two languages. Anything else, another figure in words, is unsaid.
   The Cards stay as drafted: Coach hears the figures, shows the rules again with each one in
-  digits, and drafts again once the owner agreed, as `rules_unagreed` (Eval 44765665210: the
+  digits, and drafts again (Eval 44765665210: the
   notice said "a draft invoice for each one", the Card held 10 a day and 1 per order, and it was
   signed). Coach writes them so from `draft-the-card@41`.
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)

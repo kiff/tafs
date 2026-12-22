@@ -13,7 +13,7 @@ import { type AgreedRule, isCheckoutPay, ruleOf } from "./rules.js";
 
 /**
  * Whether a rules notice is served with KIFF's rows for this account (`TAFS_NOTICE_ROWS`): `on` for every account, or
- * the accounts it's on for, joined with `+` (or `;`), as `TAFS_CARD_LINES` is. Unset or `off`, none: served as before.
+ * the accounts it's on for, joined with `+` (or `;`), as `TAFS_PHONE_TENANTS` is. Unset or `off`, none: served as before.
  */
 export function noticeRowsOn(tenant?: string): boolean {
   const v = (process.env.TAFS_NOTICE_ROWS ?? "").trim();
