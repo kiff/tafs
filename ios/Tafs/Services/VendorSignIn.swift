@@ -30,6 +30,8 @@ final class VendorSignIn: NSObject, VendorSigningIn {
     }
 
     private var session: ASWebAuthenticationSession?
+    /// The open sheet's one answer, so a sign-in stopped from the app (its task cancelled) closes the sheet and ends.
+    private var waiting: ResumeOnce<URL>?
     private var anchor: ASPresentationAnchor?
     /// Where the page sends the browser back to: planque's `tafs://`, or KIFF's own sign-in's `dev.kiff.tafs:`
     /// (`AppSignIn`), which only this app's session receives.
@@ -51,6 +53,7 @@ final class VendorSignIn: NSObject, VendorSigningIn {
 
     func signIn(at url: URL) async throws -> URL {
         await untilActive()
+        try Task.checkCancellation()
         do {
             return try await attempt(url)
         } catch let e as ASWebAuthenticationSessionError where e.code == .presentationContextInvalid {
@@ -69,12 +72,35 @@ final class VendorSignIn: NSObject, VendorSigningIn {
     private func attempt(_ url: URL) async throws -> URL {
         guard let window = Self.window() else { throw SignInError.noWindow }
         anchor = window
-        defer { session = nil }
-        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<URL, Error>) in
+        defer {
+            session = nil
+            waiting = nil
+        }
+        // A sign-in stopped from the app (the terms box unticked) closes the sheet: iOS calls no completion for a
+        // session cancelled in code, so the wait ends here.
+        return try await withTaskCancellationHandler {
+            try await open(url)
+        } onCancel: {
+            Task { @MainActor [weak self] in self?.stop() }
+        }
+    }
+
+    private func stop() {
+        session?.cancel()
+        waiting?.resume(.failure(CancellationError()))
+    }
+
+    private func open(_ url: URL) async throws -> URL {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<URL, Error>) in
             // A session that fails to start also calls its completion handler, so the
             // continuation is resumed by whichever comes first, and only once: resuming
             // twice is a crash (TestFlight 175, on tapping an approval).
             let once = ResumeOnce(continuation)
+            self.waiting = once
+            if Task.isCancelled {
+                once.resume(.failure(CancellationError()))
+                return
+            }
             let session = ASWebAuthenticationSession(url: url, callbackURLScheme: callbackScheme) { callback, error in
                 if let callback {
                     once.resume(.success(callback))

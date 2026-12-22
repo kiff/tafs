@@ -866,30 +866,6 @@ final class AppModel: ObservableObject {
     static let keyedAccount = "kiff.session-keyed"
     static let approvalKeyedAccount = "kiff.session-approval-keyed"
 
-    /// Starts signing in with this phone's signing key, so KIFF accepts its answers
-    /// only with that key's signature. A connection iOS dropped while the app was away
-    /// (`networkConnectionLost`) is tried again before it counts as a failure.
-    func startSignIn() async throws -> KIFFClient.DeviceStart {
-        signInNudged = false
-        var tries = 0
-        while true {
-            do {
-                // A device without a Secure Enclave holds no key: it signs in without one,
-                // and KIFF takes a platform only with a key.
-                let key = signer.publicKeyDER
-                let approvalKey = signer.approvalPublicKeyDER
-                return try await kiff.startDeviceSignIn(publicKey: key.isEmpty ? nil : key,
-                                                        approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
-                                                        deviceName: Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)"),
-                                                        platform: key.isEmpty ? nil : ThisDevice.platform,
-                                                        kind: ThisDevice.kiffKind)
-            } catch where Self.transient(error) && tries < 2 {
-                tries += 1
-                try await Task.sleep(nanoseconds: 500_000_000)
-            }
-        }
-    }
-
     /// How long a sign-in poll waits before asking KIFF again, at least; and how often it
     /// looks whether the app came back meanwhile.
     var signInSlice: UInt64 = 500_000_000
@@ -900,34 +876,6 @@ final class AppModel: ObservableObject {
     /// The app came back to the foreground: the sign-in asks KIFF again at once, so an
     /// approval made in the browser signs the phone in without a wait.
     func nudgeSignIn() { signInNudged = true }
-
-    /// Polls until the person approves the code in KIFF, then loads their Cards. It keeps
-    /// polling through a dropped connection or a KIFF error until the code expires: iOS
-    /// closes the app's sockets while the owner approves in the browser.
-    func finishSignIn(_ start: KIFFClient.DeviceStart, startedAt: Date? = nil) async throws {
-        var interval = UInt64(max(start.interval, signInMinimumInterval)) * 1_000_000_000
-        let deadline = (startedAt ?? clock()).addingTimeInterval(TimeInterval(start.expiresIn))
-        while clock() < deadline {
-            var waited: UInt64 = 0
-            while waited < interval && !signInNudged {
-                try await Task.sleep(nanoseconds: min(signInSlice, interval - waited))
-                waited += signInSlice
-            }
-            signInNudged = false
-            do {
-                let token = try await kiff.pollDeviceToken(deviceCode: start.deviceCode)
-                try await takeSession(token, stopped: Task.isCancelled)
-                return
-            } catch KIFFClient.KIFFError.authorizationPending {
-                continue
-            } catch KIFFClient.KIFFError.slowDown {
-                interval += 5_000_000_000
-            } catch where Self.transient(error) {
-                continue
-            }
-        }
-        throw KIFFClient.KIFFError.expired
-    }
 
     // MARK: Signing in inside the app (docs/onboarding.md)
 
@@ -957,17 +905,24 @@ final class AppModel: ObservableObject {
             }
             (code, verifier) = (try AppSignIn.code(from: callback, state: state), pkce.verifier)
         }
+        // Stopped meanwhile (the box unticked): no code is traded.
+        try Task.checkCancellation()
         keptAppCode = nil
         let key = signer.publicKeyDER
         let approvalKey = signer.approvalPublicKeyDER
         let token: KIFFClient.DeviceToken
         do {
-            token = try await kiff.appToken(code: code, verifier: verifier, termsVersion: termsVersion,
-                                            publicKey: key.isEmpty ? nil : key,
-                                            approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
-                                            deviceName: Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)"),
-                                            platform: key.isEmpty ? nil : ThisDevice.platform,
-                                            kind: ThisDevice.kiffKind)
+            // Once sent, KIFF's answer is heard to its end, in a task an untick can't cancel: a session KIFF made as
+            // the box was unticked is then ended at KIFF (`takeSession`), never dropped with nobody ending it.
+            let kiff = kiff, name = Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)")
+            let exchange = Task {
+                try await kiff.appToken(code: code, verifier: verifier, termsVersion: termsVersion,
+                                        publicKey: key.isEmpty ? nil : key,
+                                        approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
+                                        deviceName: name, platform: key.isEmpty ? nil : ThisDevice.platform,
+                                        kind: ThisDevice.kiffKind)
+            }
+            token = try await exchange.value
         } catch KIFFClient.KIFFError.termsOutdated {
             // KIFF answers this before spending the code: kept, in memory only, for the new tick.
             keptAppCode = KeptAppCode(code: code, verifier: verifier, at: clock())
@@ -1023,7 +978,7 @@ final class AppModel: ObservableObject {
     }
 
     /// The terms version the welcome's tick agreed to (`Onboarding`), sent with every pairing claim so KIFF records the
-    /// consent for this device; nil while the new onboarding is off, and the claim is as it was.
+    /// consent for this device. A claim needs it: with none (the sheet closed, the box unticked), nothing is claimed.
     var pairingTermsVersion: String?
 
     /// The pairing sheet closed (done, Cancel, a swipe or changed terms): no ticked version outlives it.
@@ -1041,9 +996,18 @@ final class AppModel: ObservableObject {
                 waited += signInSlice
             }
             do {
-                let token = try await kiff.claimPairing(nonce: start.offer.nonce, pub: start.offer.pub, proof: start.proof,
-                                                        termsVersion: pairingTermsVersion)
-                try await takeSession(token, stopped: Task.isCancelled)
+                // Read at each claim, where a claim without it is refused: the sheet closed or the box unticked
+                // (`pairingClosed`) leaves none, and the pairing stops.
+                guard let termsVersion = pairingTermsVersion else { throw CancellationError() }
+                // Heard to its end, as Continue's exchange is: a claim KIFF granted as the sheet closed is ended there.
+                let kiff = kiff
+                let claim = Task {
+                    try await kiff.claimPairing(nonce: start.offer.nonce, pub: start.offer.pub, proof: start.proof,
+                                                termsVersion: termsVersion)
+                }
+                let token = try await claim.value
+                // A claim KIFF answered after the sheet closed or the box was unticked (no version now) isn't kept.
+                try await takeSession(token, stopped: Task.isCancelled || pairingTermsVersion == nil)
                 pairingTermsVersion = nil
                 return
             } catch KIFFClient.KIFFError.authorizationPending {
@@ -1062,7 +1026,9 @@ final class AppModel: ObservableObject {
     /// the way the person chose can land and nothing is left half-held. Throws `CancellationError` then.
     func takeSession(_ token: KIFFClient.DeviceToken, stopped: Bool) async throws {
         guard !stopped else {
-            try? await kiff.signOut(bearer: token.accessToken)
+            // In its own task: the way in was usually stopped by cancelling its task, which would cancel this too.
+            let kiff = kiff
+            await Task { try? await kiff.signOut(bearer: token.accessToken) }.value
             throw CancellationError()
         }
         await useSession(token.accessToken, tenant: token.tenant, viewOnly: token.viewOnly)
