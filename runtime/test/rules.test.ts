@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, gatesOf, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** The agreement as the checks read it, less `body` (the agreed notice as stored, which Approve's gate check reads): one row pins it. */
 const agreementOf = (...args: Parameters<typeof rulesAgreement>): ReturnType<typeof rulesAgreement> => {
@@ -523,11 +523,12 @@ describe("what happens past each figure (over on a limit)", () => {
 // declares no amount: KIFF counts the checkout's signed total), and the 3 a day went into the taf's instructions. A pay's
 // agreed figures are its grant's purchase rule: each call's amount per_purchase, a day's per_day,
 // a count a day purchases_per_day, in any hour purchases_per_hour, asking each time when a figure asks.
+// Only a figure that refuses is on it: KIFF refuses a purchase past each one, and never asks.
 describe("a checkout pay's rules are its purchase rule", () => {
   const grant = { id: "grt_vqdfaaaa", request: { tools: [{ tool: "browse_checkout", name: "browse_checkout_vqdf", read_only: false }, { tool: "browse_pay", name: "browse_pay_vqdf", read_only: false }] } } as unknown as ApprovalGrant;
   const agreed: AgreedRule[] = [
     { tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-    { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] },
+    { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways: ["shop_system", "card_on_page"] },
   ];
   const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
   const card = (pay: Record<string, unknown> = {}, aggregates: unknown[] = [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }]) => [
@@ -593,12 +594,42 @@ describe("a checkout pay's rules are its purchase rule", () => {
   it("maps the hour's count and buying within limits, and refuses a figure a purchase rule can't hold", () => {
     const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "rolling_1h", limit: 2 }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within)).toBeUndefined();
-    const weekly: AgreedRule[] = [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 5000 }], ways: ["shop_system", "card_on_page"] }];
+    const weekly: AgreedRule[] = [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 5000, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card(), weekly)).toEqual({ kind: "unheld", tool: "browse_pay_vqdf", limit: weekly[0]!.limits![0] });
     // Every purchase asks (a count of 0 a day) is the mode, never a limit.
     const everyOne: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card({ per_day: undefined, purchases_per_day: undefined }), everyOne)).toBeUndefined();
     expect(payRulesOff([grant], card(), [])).toEqual({ kind: "missing", tool: "browse_pay_vqdf" });
+  });
+
+  // "Buy up to €30 by yourself, and above that ask me", 22 Dec: the €30 was on the purchase rule, where KIFF refuses past it, so
+  // €20 asked and €40 was refused, and the notice said neither. A figure that asks is kept by the mode alone, whatever its
+  // window, and what the notice says of each figure is what the purchase rule does past it.
+  it("puts a figure on the purchase rule only where it refuses, as the notice says it", () => {
+    const ways: AgreedRule["ways"] = ["shop_system", "card_on_page"];
+    const each = (limit: number, over?: "ask" | "refuse") => ({ quantity: "sum(amount)", window: "call", limit, ...(over ? { over } : {}) });
+    const total = (limit: number, window: string, over?: "ask" | "refuse") => ({ ...each(limit, over), window });
+    const three = { quantity: "count", window: "calendar_day", limit: 3 };
+    const bare = { per_purchase: undefined, per_day: undefined, purchases_per_day: undefined };
+    const rows: Array<{ said: string; rule: Omit<AgreedRule, "tool" | "ways">; pay: Record<string, unknown>; gates: string[] }> = [
+      { said: "by yourself up to €30", rule: { over: "refuse", limits: [each(3000), total(10000, "calendar_day"), three] },
+        pay: { mode: "within_limits", per_purchase: 3000, per_day: 10000 }, gates: ["gate_within", "gate_refused_past", "gate_refused_past", "gate_refused_past"] },
+      { said: "up to €30 by yourself, above that ask me", rule: { over: "ask", limits: [each(3000)] }, pay: bare, gates: ["gate_ask_each"] },
+      { said: "the same, with the ask on the figure", rule: { over: "refuse", limits: [each(3000, "ask")] }, pay: bare, gates: ["gate_ask_each"] },
+      { said: "ask me above €50 a week", rule: { over: "ask", limits: [total(5000, "rolling_7d")] }, pay: bare, gates: ["gate_ask_each"] },
+      { said: "ask me above €30, never above €100", rule: { over: "ask", limits: [each(3000), each(10000, "refuse")] },
+        pay: { ...bare, per_purchase: 10000 }, gates: ["gate_ask_each", "gate_refused_past"] },
+      { said: "never above €30, and ask me each time", rule: { over: "ask", limits: [each(3000, "refuse")] },
+        pay: { ...bare, per_purchase: 3000 }, gates: ["gate_ask_each", "gate_refused_past"] },
+    ];
+    for (const { said, rule, pay, gates } of rows) {
+      const pays: AgreedRule = { tool: "browse_pay", ways, ...rule };
+      expect(payRulesOff([grant], card(pay), [pays]), said).toBeUndefined();
+      expect(gatesOf(pays).map((g) => g.gate), said).toEqual(gates);
+    }
+    // The €30 that asks, drafted as a figure KIFF refuses past: refused, naming the purchase rule to draft.
+    expect(payRulesOff([grant], card({ ...bare, per_purchase: 3000 }), [{ tool: "browse_pay", ways, ...rows[1]!.rule }])).toEqual(
+      { kind: "purchase", tool: "browse_pay_vqdf", want: { mode: "ask_each_time", ways } });
   });
 
   // A pay buys within its limits where the owner agreed it does, and asks each time where they agreed that: the drafted
