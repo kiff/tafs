@@ -262,6 +262,7 @@ const DRAFTS: Drafts = {
   drf_1: { secret: "dcs_1", key: "key_rae", agent: "rae" },
   drf_other: { secret: "dcs_o", key: "key_other", agent: "max" },
   drf_gone: { secret: "dcs_g", key: "key_rae", agent: "rae", status: 410 },
+  drf_waits: { secret: "dcs_w", key: "key_waits", agent: "rae" },
   drf_setup: { secret: "dcs_s", key: "key_setup", agent: "setup-acme" },
 };
 
@@ -340,7 +341,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_phone: { ...ME, device_session: true, approval_mode: "phone", device_id: "dev_mac", device_platform: "macos" }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_devkey: { ...ME, device_session: true, approval_mode: "device_key" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_phone: { ...ME, device_session: true, approval_mode: "phone", device_id: "dev_mac", device_platform: "macos" }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_devkey: { ...ME, device_session: true, approval_mode: "device_key" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_waits: { ...AGENT_KEY, waits_for_start: true }, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -4431,6 +4432,35 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds", waits: true });
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`]);
     expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
+  });
+
+  // The app's own ways to make a taf hand tafs cloud its key: KIFF says with it that its taf waits.
+  it("reads the Start mark from KIFF whichever way the taf's key comes", async () => {
+    for (const way of [{ draft_id: "drf_waits", claim_secret: "dcs_w" }, { agent_key: "key_waits" }]) {
+      const w = world();
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Refunds", kickoff: BODY.kickoff, cron: BODY.cron, check: BODY.check, tools: BODY.tools, ...way } });
+      expect(r.status, JSON.stringify(r.body)).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`), JSON.stringify(way)).toMatchObject({ waits: true });
+      expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
+      expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    }
+  });
+
+  // Nothing but the person's Start puts it to work: not a press, not its schedule.
+  it("refuses run now, pause and resume on a taf that waits for its Start, and reads it as not started, never paused", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+    await call(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    for (const press of ["run", "pause", "resume"]) {
+      const r = await call(w, "POST", `/v1/tafs/${NEW}/${press}`, { token: "ana" });
+      expect([r.status, r.body.code, r.body.error], press).toEqual([409, "waits_for_start", "Refunds hasn't started yet: start it from your chat with Coach."]);
+    }
+    expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
+    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === NEW);
+    expect(home).toMatchObject({ status: "active", waits_for_start: { words: "Not started yet · start it from Coach's chat" } });
+    const page = await call(w, "GET", `/v1/tafs/${NEW}/work`, { token: "ana" });
+    for (const summary of [home.work, page.body.summary]) expect(summary).toMatchObject({ status: "idle", line: "Not started yet · start it from Coach's chat", attention: true });
   });
 
   // A setup's hand-off rides in its one approval, never a second. The taf is made with exactly the hand-off approved

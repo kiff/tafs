@@ -46,6 +46,8 @@ export interface KIFFIdentity {
   devicePlatform?: string;
   /** The session's own record id, as KIFF gives it to that session alone (`session_id`): never its token or a hash of it. */
   sessionID?: string;
+  /** The key is a new taf's, made and signed, that its person hasn't started yet (KIFF's `waits_for_start`). */
+  waitsForStart?: boolean;
   /**
    * A voice call's own session (KIFF's `session_purpose` "voice"): short-lived and view-only, minted for one taf and
    * its agent when the call starts. tafs cloud lets it reach only that call's routes (voice.ts, voiceGate).
@@ -91,6 +93,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     subject?: string;
     api_key?: boolean;
     agent_id?: string;
+    waits_for_start?: boolean;
     capabilities?: string[];
     email?: string;
     time_zone?: string;
@@ -118,6 +121,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     apiKey: me.api_key === true,
     agentID: me.agent_id ?? "",
     capabilities: me.capabilities ?? [],
+    ...(me.waits_for_start === true ? { waitsForStart: true } : {}),
     ...(typeof me.email === "string" && me.email ? { email: me.email } : {}),
     ...(typeof me.time_zone === "string" && me.time_zone ? { timeZone: me.time_zone } : {}),
     ...(companyNameOf(me.account_kind, me.tenant_display_name) ? { companyName: companyNameOf(me.account_kind, me.tenant_display_name) } : {}),

@@ -429,14 +429,14 @@ const claims: Claims = {
     }));
     const i = out.Item;
     if (!i?.secret?.S || !i.name?.S || !i.agent?.S || !i.taf?.S) return undefined;
-    return { secret: i.secret.S, name: i.name.S, agentID: i.agent.S, tafID: i.taf.S };
+    return { secret: i.secret.S, name: i.name.S, agentID: i.agent.S, tafID: i.taf.S, ...(i.waits?.BOOL ? { waits: true } : {}) };
   },
   async put(tenant, draftID, c) {
     await dynamo.send(new PutItemCommand({
       TableName: process.env.NAMES_TABLE ?? "tafs-cloud-names",
       Item: {
         id: { S: `draft#${tenant}#${draftID}` },
-        secret: { S: c.secret }, name: { S: c.name }, agent: { S: c.agentID }, taf: { S: c.tafID },
+        secret: { S: c.secret }, name: { S: c.name }, agent: { S: c.agentID }, taf: { S: c.tafID }, ...(c.waits ? { waits: { BOOL: true } } : {}),
         ttl: { N: String(Math.floor(Date.now() / 1000) + 30 * 24 * 3600) },
       },
     }));
