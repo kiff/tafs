@@ -41,7 +41,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { START, startCard, startDigest, type Starting, startsOf, tappedStart } from "./start.js";
+import { START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
 import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
@@ -1491,8 +1491,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await needTaf(event, me, taf, deps);
     if (!deps.coach) throw new HTTPError(503, "the consent can't be kept here");
     if (!await aiConsentOf(deps.coach, me.tenantID, me.subject)) {
-      const lang = langOf(event);
-      throw new HTTPError(403, wordsIn(lang).ai_consent_needed, { code: AI_CONSENT_CODE, consent: await consentView(undefined, lang, me.tenantID, deps) });
+      throw await ownConsentNeeded(langOf(event), me, deps);
     }
     await takeOver(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await resumeFromConsent(deps, me.tenantID, taf.id);
@@ -1526,7 +1525,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       // Its schedule starts runs with no person: never on again while their consent is missing (consent.ts).
       if (action === "resume") {
         const c = await unattendedConsent(deps.coach, me.tenantID, taf.id);
-        if (!("subject" in c)) throw new HTTPError(409, consentPauseWords(c.why, langOf(event)), { code: AI_CONSENT_CODE });
+        if (!("subject" in c)) {
+          const words = consentPauseWords(c.why, langOf(event));
+          throw new HTTPError(409, words, { code: AI_CONSENT_CODE, words });
+        }
       } else if (paused && !paused.owner_paused) await deps.coach.put(consentPauseKey(me.tenantID, taf.id), { ...paused, owner_paused: true }, new Date((deps.now?.() ?? new Date()).getTime() + 365 * 24 * 3600_000));
     }
     const s = await pauseAll(me.tenantID, taf, action === "resume", deps);
@@ -4443,7 +4445,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     if (id) starts.set(id, starts.get(id) === true || !answeredCard(read, e.run, (e.body as { id?: unknown }).id));
   }
   const starting = new Map(await Promise.all([...starts].map(async ([id, open]) =>
-    [id, await startingOf(open ? token : undefined, me.tenantID, id, deps).catch(() => undefined)] as const)));
+    [id, await startingOf(open ? token : undefined, me, id, deps, lang).catch(() => undefined)] as const)));
   for (const r of read) {
     if (!r) continue;
     const carried = continued.get(r.session.id);
@@ -6498,28 +6500,65 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
 }
 
 /**
- * What a Start card would start, read now: the taf's name, and its version and Cards as the digest its Start carries.
- * Neither when they can't be read. Undefined when the account has no such taf any more.
+ * What a Start card would start, read now: the taf's name, its version and Cards as the digest its Start carries, and
+ * what this person's Start still needs. No digest when they can't be read, and no need read with no session (an answered
+ * card). One whose older card this person tapped since says it changed. Undefined when the account has no such taf any more.
  */
-async function startingOf(token: string | undefined, tenant: string, id: string, deps: Deps): Promise<Starting | undefined> {
+async function startingOf(token: string | undefined, me: KIFFIdentity, id: string, deps: Deps, lang: Lang): Promise<Starting | undefined> {
+  const tenant = me.tenantID;
   const taf = await deps.tafs.get(tenant, id);
   if (!taf || taf.removing || taf.job === SETUP_JOB) return undefined;
   if (!token) return { name: taf.name };
-  try {
-    const [versions, cards] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps)]);
+  const read = async (): Promise<{ version: number; digest: string; manages: boolean } | undefined> => {
+    const [versions, cards, access] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps), readAccess(token, deps.fetch, deps.kiffBase)]);
     // None listed: kept before its versions were, so what it has is version 1.
     const version = versions.versions.length === 0 ? 1 : versions.versions.find((v) => v.live)?.n;
-    return version ? { name: taf.name, version, digest: startDigest(taf.id, version, cards) } : { name: taf.name };
-  } catch (err) {
-    console.error(`start of ${taf.id} unread: ${errorKind(err)}`);
-    return { name: taf.name };
+    return version ? { version, digest: startDigest(taf.id, version, cards), manages: access.get(taf.kiffAgent)?.manage === true } : undefined;
+  };
+  const now = await read().catch((err) => { console.error(`start of ${taf.id} unread: ${errorKind(err)}`); return undefined; });
+  const needs = await startNeeds(token, me, taf, now?.manages, deps, lang);
+  const tapped = now && await deps.coach?.get(startChangedKey(tenant, me.subject, taf.id)).catch(() => undefined) as { digest?: string } | undefined;
+  return {
+    name: taf.name, ...(now ? { version: now.version, digest: now.digest } : {}), ...(needs ? { needs } : {}),
+    ...(tapped && tapped.digest === now?.digest ? { changed: wordsIn(lang).start_changed(taf.name) } : {}),
+  };
+}
+
+/** What a taf was when this person tapped an older card of it: the card read next says it changed. */
+const startChangedKey = (tenant: string, person: string, taf: string): string => `${tenant}#start-changed#${person}#${taf}`;
+
+/**
+ * What keeps a taf from starting for this person, as things stand: the one answer its card says before the tap and the tap
+ * is refused with, so a card never offers in silence what a tap can't do. `manages`: whether they manage it, as KIFF says;
+ * undefined when it, its version or its Cards couldn't be read. Undefined when a tap starts it, or it's started.
+ */
+async function startNeeds(token: string, me: KIFFIdentity, taf: Taf, manages: boolean | undefined, deps: Deps, lang: Lang): Promise<StartNeed | undefined> {
+  const w = wordsIn(lang);
+  if (!APPROVING_MODES.has(me.approvalMode ?? "")) return { status: 403, code: VIEW_ONLY, words: w.start_on_phone, elsewhere: true };
+  // Their own yes comes before any answer they send (requireAIConsent), so the card asks for it before the rest.
+  if (deps.aiConsent && !await aiConsentOf(deps.coach, me.tenantID, me.subject)) return { status: 403, code: AI_CONSENT_CODE, words: w.ai_consent_needed };
+  if (manages === undefined) return { status: 503, code: "cards_unread", words: w.cards_unread };
+  if (!taf.waits) return undefined;
+  // KIFF lets only whoever manages it start it.
+  if (!manages || !me.capabilities.includes("cards.manage")) return { status: 403, code: "manage_needed", words: w.start_by_manager, elsewhere: true };
+  const plan = await planNow(token, deps, lang).catch((err) => {
+    console.error(`start of ${taf.id}, plan unread: ${errorKind(err)}`);
+    return undefined;
+  });
+  if (!plan) return { status: 503, code: "plan_unread", words: w.cr_unreadable };
+  if (plan.plan_needed) return { status: 409, code: "no_plan", words: plan.plan_needed.words };
+  // Its schedule starts runs with no person, as a resume does: never on while their consent is missing (consent.ts).
+  if (deps.aiConsent && deps.coach) {
+    const c = await unattendedConsent(deps.coach, me.tenantID, taf.id);
+    if (!("subject" in c)) return { status: 409, code: AI_CONSENT_CODE, words: consentPauseWords(c.why, lang) };
   }
+  return undefined;
 }
 
 /**
  * The person's tap on a Start card: the taf that waits for it starts, for good, once KIFF took it from this session. Only
- * what the card named starts: another version or other Cards since, and nothing does. It needs a plan, and a device that
- * approves. The taf is started before the card is answered, so Coach never hears of a Start that didn't happen; the same
+ * what the card named starts: another version or other Cards since, and nothing does. What it still needs (startNeeds), its
+ * card said. The taf is started before the card is answered, so Coach never hears of a Start that didn't happen; the same
  * tap again finishes what the first one left.
  */
 async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, component: string, card: { session: string; run: string; starts: string; answered?: true }, digest: string | undefined, deps: Deps): Promise<unknown> {
@@ -6527,15 +6566,29 @@ async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, compo
   const w = wordsIn(lang);
   const run = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
   if (card.answered || run.status !== "PAUSED") throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
-  if (!APPROVING_MODES.has(me.approvalMode ?? "")) {
-    console.log(JSON.stringify({ event: "view_only_refused", route: "start" }));
-    throw new HTTPError(403, w.start_on_phone, { code: "view_only", words: w.start_on_phone });
-  }
-  const now = await startingOf(bearer(event), me.tenantID, card.starts, deps);
+  const now = await startingOf(bearer(event), me, card.starts, deps, lang);
   if (!now) throw new HTTPError(404, "not found");
-  if (!digest || !now.digest) throw new HTTPError(503, w.cards_unread, { code: "cards_unread", words: w.cards_unread });
-  if (digest !== now.digest) throw new HTTPError(409, w.start_changed(now.name), { code: "start_changed", words: w.start_changed(now.name) });
-  await startTaf(event, me, card.starts, card.run, deps);
+  if (now.needs) {
+    const { status, code, words } = now.needs;
+    if (code === VIEW_ONLY) console.log(JSON.stringify({ event: "view_only_refused", route: "start" }));
+    // `line`: the refusal says the card's own sentence, never the runs' (withRefusalWords).
+    throw new HTTPError(status, words, { code, words, ...(code === "no_plan" ? { line: words } : {}) });
+  }
+  // Its card was drawn while they couldn't be read: out of date like an older one, so 409, on which an app reads it again.
+  if (!digest) throw new HTTPError(409, w.cards_unread, { code: "cards_unread", words: w.cards_unread });
+  if (digest !== now.digest) {
+    const at = deps.now?.() ?? new Date();
+    await deps.coach?.put(startChangedKey(me.tenantID, me.subject, card.starts), { digest: now.digest }, new Date(at.getTime() + TASK_KEPT_MS))
+      .catch((err) => console.error(`start of ${card.starts}, change unkept: ${errorKind(err)}`));
+    throw new HTTPError(409, w.start_changed(now.name), { code: "start_changed", words: w.start_changed(now.name) });
+  }
+  await startTaf(event, me, card.starts, card.run, deps).catch((err: unknown) => {
+    console.error(`start of ${card.starts}: ${errorKind(err)}`);
+    // A sign-in KIFF doesn't take any more is said as anywhere else: the app asks for it again.
+    if (err instanceof KIFFError && err.status === 401) throw err;
+    if (err instanceof KIFFError && err.status === 403) throw new HTTPError(403, w.start_by_manager, { code: "manage_needed", words: w.start_by_manager });
+    throw new HTTPError(502, w.start_failed, { code: "start_failed", words: w.start_failed });
+  });
   try {
     const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
     return { session: card.session, run: on.id, status: on.status };
@@ -6555,22 +6608,10 @@ async function startTaf(event: HTTPEvent, me: KIFFIdentity, id: string, coachRun
   const taf = await deps.tafs.get(me.tenantID, id);
   if (!taf) throw new HTTPError(404, "not found");
   if (!taf.waits) return;
-  const lang = langOf(event);
-  const unread = wordsIn(lang).cr_unreadable;
-  const plan = (await planNow(bearer(event), deps, lang).catch((err) => {
-    console.error(`start of ${id}, plan unread: ${errorKind(err)}`);
-    throw new HTTPError(503, unread, { code: "plan_unread", words: unread });
-  })).plan_needed;
-  if (plan) throw new HTTPError(409, plan.words, { code: "no_plan", words: plan.words });
-  // Its schedule starts runs with no person, as a resume does: never on while their consent is missing (consent.ts).
-  if (deps.aiConsent && deps.coach) {
-    const c = await unattendedConsent(deps.coach, me.tenantID, id);
-    if (!("subject" in c)) throw new HTTPError(409, consentPauseWords(c.why, lang), { code: AI_CONSENT_CODE });
-  }
   await startAgent(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase);
   const { waits: _waits, ...started } = taf;
   await switchSchedules(me.tenantID, started, true, deps);
-  const told = started.unscheduled || started.untimed ? undefined : await firstWork(me.tenantID, taf, coachRun, me.subject, deps, lang)
+  const told = started.unscheduled || started.untimed ? undefined : await firstWork(me.tenantID, taf, coachRun, me.subject, deps, langOf(event))
     .catch((err: unknown) => { console.error(`first work of ${id}: ${errorKind(err)}`); return { why: "it couldn't be fired just now", said: "" }; });
   // Two taps at once, or one sent again before it was answered: the one that takes the mark off says it.
   let mine = false;
@@ -8335,7 +8376,13 @@ async function requireAIConsent(event: HTTPEvent, me: KIFFIdentity, deps: Deps):
   if (!deps.aiConsent) return;
   if (await aiConsentOf(deps.coach, me.tenantID, me.subject)) return;
   const lang = langOf(event);
-  throw new HTTPError(403, wordsIn(lang).ai_consent_needed, { code: "ai_consent_required", consent: await consentView(undefined, lang, me.tenantID, deps) });
+  throw await ownConsentNeeded(lang, me, deps);
+}
+
+/** The refusal of somebody who hasn't allowed AI use: what to do, in their words, and the consent for their app to draw. */
+async function ownConsentNeeded(lang: Lang, me: KIFFIdentity, deps: Deps): Promise<HTTPError> {
+  const words = wordsIn(lang).ai_consent_needed;
+  return new HTTPError(403, words, { code: AI_CONSENT_CODE, words, consent: await consentView(undefined, lang, me.tenantID, deps) });
 }
 
 /** How long a read of where kiff/agents runs turns is kept: a switch shows within this. A failed read is tried again sooner. */
@@ -12178,7 +12225,7 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   // Export my chats past its cap: what happened and what to do, in the person's words, so no app says "check your connection".
   if (code === "export_too_many_chats") return { ...err.extra, words: wordsIn(langOf(event)).chats_export_too_many };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
-  // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
+  // A voice call's start says its own sentence for it (voice.ts, `line`), and so does a taf's Start: never the runs'.
   if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };
   try {
     const b = await readBalance(bearer(event), deps.fetch, deps.kiffBase);
@@ -12654,7 +12701,7 @@ function asksReadFor(me: KIFFIdentity, chat: Taf, event: HTTPEvent, deps: Deps):
     note: (chat, served, deliverTo) => noteServed(deps, me.tenantID, chat, served, deliverTo),
     deliverTo: () => noticeDeliverTo(deps, me.tenantID),
     starts: (component) => startsIn(chat, component),
-    starting: (taf) => startingOf(bearer(event), me.tenantID, taf, deps),
+    starting: (taf) => startingOf(bearer(event), me, taf, deps, langOf(event)),
   };
 }
 

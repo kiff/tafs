@@ -51,7 +51,7 @@ async function stream(w: World, path: string, opts: { token?: string; body?: unk
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: withAccess(opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, luis: { ...ME, subject: "u_luis" } }), ["rae", "max"]),
+    fetch: withAccess(opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, luis: { ...ME, subject: "u_luis" } }), ["rae", "max", "bo-x"]),
     now: () => NOW,
     ...(opts.publicURL ? { publicURL: opts.publicURL } : {}),
   });
@@ -1506,18 +1506,28 @@ describe("a streamed Start card", () => {
     const COACH = "taf-c0ac4000000000000000";
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
     await w.agents.api.putAgent("t_acme", COACH, { skills: COACH_SKILLS.map((k) => ({ name: k.name, version: k.version })) } as never);
-    const cards = async (path: string) => (await stream(w, path, { token: "ana", body: { text: "Start it" }, language: "fr",
-      fetch: (async (url: string, init?: RequestInit) => (String(url).includes("/v1/me/mandates") ? new Response(JSON.stringify({ mandates: [] }), { status: 200 }) : kiff({ ana: ME })(url, init))) as typeof fetch }))
-      .events.filter((e) => e.event === "component").map((e) => e.data.component as { title?: string; options: Array<{ value: string; label: string }> });
+    const cards = async (path: string, mode = "device_key") => (await stream(w, path, { token: "ana", body: { text: "Start it" }, language: "fr",
+      fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).includes("/v1/me/mandates")) return new Response(JSON.stringify({ mandates: [] }), { status: 200 });
+        return kiff({ ana: { ...ME, approval_mode: mode } })(url, init);
+      }) as typeof fetch }))
+      .events.filter((e) => e.event === "component").map((e) => e.data.component as { text: string; options: Array<{ value: string; label: string }> });
     const [go, gone] = await cards(`/v1/tafs/${COACH}/messages/stream`);
-    expect(go).toMatchObject({ title: wordsIn("fr").start_title("Bo") });
+    // What its Start still needs is said here too, as the conversation says it: the plan can't be read here.
+    const says = (need: string) => [wordsIn("fr").start_title("Bo"), wordsIn("fr").start_line(1), need].join(" ");
+    expect(go!.text).toBe(says(wordsIn("fr").cr_unreadable));
     expect(go).not.toHaveProperty("starts");
     expect(go!.options[0]!.value).toMatch(/^start:[0-9a-f]{64}$/);
     expect(gone!.options.map((o) => o.value)).toEqual(["later"]);
     w.agents.streamed.length = 0;
     w.agents.streamed.push(card("go", "taf-bo"));
+    const [viewed] = await cards(`/v1/tafs/${COACH}/messages/stream`, "view");
+    expect(viewed!.text).toBe(says(wordsIn("fr").start_on_phone));
+    expect(viewed!.options.map((o) => o.value)).toEqual(["later"]);
+    w.agents.streamed.length = 0;
+    w.agents.streamed.push(card("go", "taf-bo"));
     const [other] = await cards(PATH);
-    expect(other!.title).toBeUndefined();
+    expect(other!.text).toBe("Ready.");
     expect(other!.options.map((o) => o.value)).toEqual(["start"]);
   });
 });

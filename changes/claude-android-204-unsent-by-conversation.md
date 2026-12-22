@@ -1,0 +1,1 @@
+- **Android:** a Coach message that couldn't be sent stays with the conversation it was written in. Opening another conversation no longer drops it: it's there, with its Retry, when you come back.

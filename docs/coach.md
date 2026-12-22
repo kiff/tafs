@@ -164,9 +164,11 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   offered to send twice. They go back to the conversation they were written in, and never past a
   sign-out or into another account. A first message that starts Coach goes only to the conversation it
   was written in: if another is opened while Coach starts, nothing is sent, and the words go back to
-  their own box. A Retry is held the same way: its words, if it fails, go back to the box it came from,
-  and its "not sent" row comes back only in its own conversation and account; tafs cloud brings it back
-  in its own thread otherwise. Sign-out clears them all. Android does this
+  their own box. A message that wasn't sent is kept the same way, by the conversation it was written
+  in: its "not sent" row, with its Retry, is there when the person comes back to it, is never shown in
+  another, and follows its conversation when it's named. A Retry that fails goes back to that
+  conversation, whichever is on screen, and to its own account only; tafs cloud brings it back in its
+  own thread otherwise. Sign-out clears them all. Android does this
   (`AppState.chatKey`), and so do the iPhone and iPad (`AppModel.setupBoxKey`); the Mac, Linux and Windows keep one box
   for all, and follow.
 - **A taf's own chat keeps its box the same way,** in the same store, by the taf: leaving it for Coach or another
