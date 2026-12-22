@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
 fun OnboardingView(
   onSample: () -> Unit,
   /** KIFF's sign-in inside tafs (`AppModel.signInInApp`) with the terms version the tick showed. */
-  signInInApp: suspend (termsVersion: String?) -> Unit,
+  signInInApp: suspend (termsVersion: String?, stillTicked: () -> Boolean) -> Unit,
   modifier: Modifier = Modifier,
   /** The terms version in force, read as the tick shows (`AppModel.appTermsVersion`). */
   termsVersion: (suspend () -> String)? = null,
@@ -116,7 +116,7 @@ fun OnboardingView(
     busy = true
     scope.launch {
       try {
-        signInInApp(shownTerms)
+        signInInApp(shownTerms) { tick }
       } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
       } catch (e: Exception) {
@@ -149,7 +149,8 @@ fun OnboardingView(
         Text(Words.SignIn.Welcome.lead, style = scaled(16, color = Theme.soft))
       }
       if (termsChanged) Text(Words.Onboarding.termsChanged, style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(ONBOARDING_TERMS_CHANGED))
-      ConsentLines(consent) { tick = consent.toggled().agreed }
+      // Taken back while a sign-in waits on KIFF's page: the wait ends, and the sign-in reads the tick again before it trades.
+      ConsentLines(consent) { tick = consent.toggled().agreed; if (!tick && busy) endSignIn() }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       problem?.let { Text(it, style = scaled(14, color = Theme.no), modifier = Modifier.testTag(ONBOARDING_PROBLEM)) }
@@ -222,6 +223,7 @@ internal enum class ContinueOutcome { Quiet, TermsChanged, Problem, NotOn }
 internal fun continueOutcome(e: Throwable): ContinueOutcome = when {
   e is bot.tafs.app.kiff.VendorSignInCancelled -> ContinueOutcome.Quiet
   e is bot.tafs.app.kiff.AppSignInRefused && e.error == "access_denied" -> ContinueOutcome.Quiet
+  e is bot.tafs.app.kiff.AppSignInRefused && e.error == bot.tafs.app.kiff.AppSignInRefused.UNTICKED -> ContinueOutcome.Quiet
   e is bot.tafs.app.kiff.AppSignInRefused && e.error == bot.tafs.app.app.AppModel.TERMS_OUTDATED -> ContinueOutcome.TermsChanged
   // The same refusal from KIFF's authorize page, sent back to the app.
   e is bot.tafs.app.kiff.AppSignInRefused && e.error == UNSUPPORTED_CLIENT -> ContinueOutcome.NotOn

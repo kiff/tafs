@@ -63,7 +63,7 @@ class AppSignInModelTest {
     signedIn()
     transport.hold("GET /v1/me")
     val m = model(Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" })
-    val signing = launch { m.signInInApp("2026-11-20") }
+    val signing = launch { m.signInInApp("2026-11-20", { true }) }
     testScheduler.runCurrent()
     assertEquals(Mode.kiff, m.state.value.mode)
     assertTrue("the account's reads are still out", signing.isActive)
@@ -72,16 +72,26 @@ class AppSignInModelTest {
     assertEquals(Mode.kiff, m.state.value.mode)
   }
 
+  /** A tick taken back while KIFF's page was open: the code comes back, and nothing is traded for it, so no session is made. */
+  @Test fun aTickTakenBackTradesNothing() = runTest {
+    signedIn()
+    val m = model(Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" })
+    refused(AppSignInRefused.UNTICKED) { m.signInInApp("2026-11-20", { false }) }
+    assertTrue("no code traded", transport.requestsTo("POST /v1/auth/app/token").isEmpty())
+    assertNull(secrets.load(AppModel.TOKEN))
+    assertEquals(Mode.signedOut, m.state.value.mode)
+  }
+
   /** KIFF refuses the terms before it spends the code: ticked again within the code's minute, the same code goes with the new version. */
   @Test fun termsThatChangedKeepTheCodeForTheNewTick() = runTest {
     transport.answer("POST /v1/auth/app/token", 409, """{"error":"terms_outdated","terms_version":"2026-11-20"}""")
     val tab = Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" }
     val m = model(tab)
-    refused(AppModel.TERMS_OUTDATED) { m.signInInApp("2026-11-14") }
+    refused(AppModel.TERMS_OUTDATED) { m.signInInApp("2026-11-14", { true }) }
     assertNull(secrets.load(AppModel.TOKEN))
     now = now.plusSeconds(30)
     signedIn()
-    m.signInInApp("2026-11-20")
+    m.signInInApp("2026-11-20", { true })
     assertEquals("the tab isn't opened twice", 1, tab.opened)
     val (first, second) = tokenBodies()
     assertEquals(first["code"], second["code"])
@@ -96,10 +106,10 @@ class AppSignInModelTest {
     var n = 0
     val tab = Tab { state -> n += 1; "dev.kiff.tafs:/oauth?code=c_$n&state=$state" }
     val m = model(tab)
-    refused(AppModel.TERMS_OUTDATED) { m.signInInApp("2026-11-14") }
+    refused(AppModel.TERMS_OUTDATED) { m.signInInApp("2026-11-14", { true }) }
     now = now.plusSeconds(50)
     signedIn()
-    m.signInInApp("2026-11-20")
+    m.signInInApp("2026-11-20", { true })
     assertEquals(2, tab.opened)
     val (first, second) = tokenBodies()
     assertEquals("c_1", first["code"])
@@ -112,9 +122,9 @@ class AppSignInModelTest {
     transport.answer("POST /v1/auth/app/token", 400, """{"error":"invalid_grant"}""")
     val tab = Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" }
     val m = model(tab)
-    try { m.signInInApp("2026-11-14"); fail() } catch (e: bot.tafs.app.kiff.KiffError.Server) { assertEquals("invalid_grant", e.message) }
+    try { m.signInInApp("2026-11-14", { true }); fail() } catch (e: bot.tafs.app.kiff.KiffError.Server) { assertEquals("invalid_grant", e.message) }
     signedIn()
-    m.signInInApp("2026-11-14")
+    m.signInInApp("2026-11-14", { true })
     assertEquals(2, tab.opened)
   }
 
@@ -124,7 +134,7 @@ class AppSignInModelTest {
     transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${KiffClient.fingerprint(signer.approvalPublicKeyDER)}"}""")
     val tab = Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" }
     val m = model(tab)
-    m.signInInApp("2026-11-14")
+    m.signInInApp("2026-11-14", { true })
     assertEquals(Mode.kiff, m.state.value.mode)
     assertEquals("at_1", secrets.load(AppModel.TOKEN))
     assertEquals("t_01", secrets.load(AppModel.TENANT))
@@ -144,7 +154,7 @@ class AppSignInModelTest {
 
   @Test fun aLinkWithAnotherStateIsNeverUsed() = runTest {
     val m = model(Tab { _ -> "dev.kiff.tafs:/oauth?code=c_1&state=another" })
-    refused(AppSignInRefused.STATE_MISMATCH) { m.signInInApp("2026-11-14") }
+    refused(AppSignInRefused.STATE_MISMATCH) { m.signInInApp("2026-11-14", { true }) }
     assertTrue(transport.requestsTo("POST /v1/auth/app/token").isEmpty())
     assertEquals(Mode.signedOut, m.state.value.mode)
     assertNull(secrets.load(AppModel.TOKEN))
@@ -152,7 +162,7 @@ class AppSignInModelTest {
 
   @Test fun closingKiffsPageSignsNobodyIn() = runTest {
     val m = model(Tab { state -> "dev.kiff.tafs:/oauth?error=access_denied&state=$state" })
-    refused("access_denied") { m.signInInApp("2026-11-14") }
+    refused("access_denied") { m.signInInApp("2026-11-14", { true }) }
     assertTrue(transport.requestsTo("POST /v1/auth/app/token").isEmpty())
     assertNull(secrets.load(AppModel.TOKEN))
   }

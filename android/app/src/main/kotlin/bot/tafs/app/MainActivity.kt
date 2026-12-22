@@ -413,9 +413,9 @@ fun RootView(model: AppModel) {
         // The onboarding (docs/onboarding.md): Continue signs in inside tafs, then the celebration.
         // Celebrating from the start, so the sheet comes as soon as the session is taken (state.signedIn), not after the account's
         // whole load, which signInInApp waits for; a sign-in that fails ends it.
-        signInInApp = { shown ->
+        signInInApp = { shown, stillTicked ->
           celebrating = true
-          try { model.signInInApp(shown ?: model.appTermsVersion()) } catch (e: Throwable) { if (!model.state.value.signedIn) celebrating = false; throw e }
+          try { model.signInInApp(shown ?: model.appTermsVersion(), stillTicked) } catch (e: Throwable) { if (!model.state.value.signedIn) celebrating = false; throw e }
         },
         termsVersion = model::appTermsVersion,
         onSignInWithPhone = if (bot.tafs.app.views.offersPairSignIn(bot.tafs.app.model.ThisDevice.tablet)) ({ version ->

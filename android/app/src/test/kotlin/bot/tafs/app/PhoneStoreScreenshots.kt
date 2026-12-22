@@ -276,7 +276,7 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     compose.setContent {
       phoneTheme {
         Box(Modifier.fillMaxSize().background(Theme.background)) {
-          OnboardingView(onSample = {}, signInInApp = { kotlinx.coroutines.awaitCancellation() }, termsVersion = { "v1" })
+          OnboardingView(onSample = {}, signInInApp = { _, _ -> kotlinx.coroutines.awaitCancellation() }, termsVersion = { "v1" })
         }
       }
     }

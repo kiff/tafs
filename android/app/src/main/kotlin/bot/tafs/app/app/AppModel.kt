@@ -1859,10 +1859,11 @@ class AppModel(
    * Signing in once, inside tafs (docs/onboarding.md): KIFF's page in a Custom Tab
    * with a fresh PKCE attempt, then its code traded with the device's keys for today's session.
    * [termsVersion] is the version the welcome showed when the person ticked. A link back that isn't this attempt's is never
-   * used ([AppSignInRefused] `state_mismatch`); KIFF's refusal on the way back is its own (`access_denied` when the person closed
+   * used ([AppSignInRefused] `state_mismatch`), and a tick taken back before the code is traded ([stillAgreed]) ends it
+   * (`unticked`); KIFF's refusal on the way back is its own (`access_denied` when the person closed
    * or declined). KIFF's refusals of the code come as it sends them (`invalid_grant`, `terms_outdated`).
    */
-  suspend fun signInInApp(termsVersion: String, email: String? = null) {
+  suspend fun signInInApp(termsVersion: String, stillAgreed: () -> Boolean, email: String? = null) {
     // Ticked again after `terms_outdated`, within the code's minute: KIFF refused the terms before spending the code, so it's
     // sent again with the new version and the tab isn't opened twice (as iOS, docs/onboarding.md).
     val kept = keptAppCode?.takeIf { java.time.Duration.between(it.at, clock()) < APP_CODE_KEPT }
@@ -1876,6 +1877,9 @@ class AppModel(
         else -> throw AppSignInRefused(AppSignInRefused.STATE_MISMATCH)
       }
     }
+    // The tick is read again after the last wait, the tab's, and before anything is traded: a tick taken back ends the sign-in,
+    // with the code dropped, so no session carries a consent the person withdrew (every app reads it there).
+    if (!stillAgreed()) throw AppSignInRefused(AppSignInRefused.UNTICKED)
     val key = signer.publicKeyDER
     val approvalKey = signer.approvalPublicKeyDER
     val token = try {

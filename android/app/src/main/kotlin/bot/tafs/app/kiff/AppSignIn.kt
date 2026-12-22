@@ -98,5 +98,7 @@ class AppSignInRefused(val error: String) : Exception(error) {
   companion object {
     /** A link back that wasn't this attempt's: never used. */
     const val STATE_MISMATCH = "state_mismatch"
+    /** The person took their tick back while KIFF's page was open: nothing is traded, and nothing is said. */
+    const val UNTICKED = "unticked"
   }
 }
