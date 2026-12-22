@@ -6,7 +6,7 @@ describe("the tools KIFF asks before each call of, said beside a connection's ap
   it("names each tool KIFF's own list classes money, by its KIFF name, and how it goes in the notice", () => {
     const line = asksEachCallLine(["create_refund_k3zz", "list_charges_k3zz", "read_charge_k3zz"],
       [{ name: "create_refund_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "money" }, { name: "read_charge_k3zz", class: "read" }]);
-    expect(line).toBe(`KIFF asks the owner before each call of "create_refund_k3zz", "list_charges_k3zz" (it moves or shows money): a read among them is a rule of its own in the notice, asked each time, with no count of the owner's and never in a reads total it shares with other tools; a write that moves money keeps the rule the owner gives it, its own figures and when it asks; each line says its reason in the owner's words.`);
+    expect(line).toBe(`KIFF asks the owner before each call of "create_refund_k3zz", "list_charges_k3zz" (it moves or shows money). Give a read among them a rule of its own in the notice, asked each time, with no limit and apart from the reads that go ahead. A write that moves money keeps the rule for it, with its figures and when it asks.`);
   });
 
   // The owner's rule for 2.6 (18 Dec) lists a tool KIFF can't tell once, with KIFF's best guess: until KIFF runs that, the
@@ -23,8 +23,8 @@ describe("the tools KIFF asks before each call of, said beside a connection's ap
   it("never tells Coach to ask every call of a money write: it keeps the owner's own figures and when it asks", () => {
     // A refund the owner gave "over X waits for you, past Y a day refused": asked each time would be a rule they never gave.
     const line = asksEachCallLine(["create_refund_q9"], [{ name: "create_refund_q9", class: "money" }]);
-    expect(line).toContain("a read among them is a rule of its own in the notice, asked each time");
-    expect(line).toContain("a write that moves money keeps the rule the owner gives it, its own figures and when it asks");
+    expect(line).toContain("Give a read among them a rule of its own in the notice, asked each time");
+    expect(line).toContain("A write that moves money keeps the rule for it, with its figures and when it asks");
     expect(line).not.toContain("a read or a write among them");
   });
 

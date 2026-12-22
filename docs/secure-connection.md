@@ -181,7 +181,7 @@ the same language; a header that isn't a language list is left out. `vectors/gra
 
 **Coach** drafts the Card before the key sheet opens, from the grant's tools, which the connection
 server declares in KIFF at the request (`declared: true` on the grant) and which can't be used until
-the key is in (`connect-an-app@10`, `draft-the-card@8`). Not declared, Coach asks for the key first,
+the key is in. Not declared, Coach asks for the key first,
 then the Card, as before.
 
 **A Card over two apps (14 Nov).** One signature carries one connection's approve. So while a Card's draft also covers another app of the same taf that isn't connected yet, the Card isn't signed. A card that would carry this app's tools with the Card (`tools_and_cards` or `key_and_cards`) becomes this app's own `connect`, so whichever card the person taps first moves forward, and the last app carries the Card. A Card alone (`cards`) for a connected app is refused, naming the app that waits ("Approve Stripe first; this Card comes with the last app"). A report is "approved" only when every app the Card covers is connected, never while another app's tools still wait. Signing every app's approve in one signature, with N+1 hashes, is the follow-up, and it needs the phones.

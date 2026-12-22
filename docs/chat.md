@@ -816,7 +816,7 @@ only use the tools allowed on its Card. tafs enforces those limits and blocks ev
 `connectRoute`). Every app that can approve a card draws it above the card's buttons
 (`contracts/coach-wider.json`). It's read with the same grants as `signs`, so only with the phone's proof
 (`markWider`). It's planque's data, the same for every app: Coach is told nothing about it, and never describes a
-sign-in's access itself (`connect-an-app@29`).
+sign-in's access itself.
 
 **"What this taf may do" never goes on the card** (the owner's choice, 17 Dec): the apps draw KIFF's own lines for the
 Card the person approves. A `may_do` block Coach's approval card still carries is dropped before any app reads it.

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { AGREE, LIMITS_MAX, RULES_MAX, rulesOf } from "../src/cloud/rules.js";
 
 // The rules notice's shape, pinned from kiff/agents (fixtures/rules-notice.json, its commit named there): show refuses
@@ -37,7 +38,9 @@ describe("the rules notice's shape, as kiff/agents' show publishes it", () => {
     for (const over of shape.overs) expect(reads([rule({ over })])).toBe(true);
     expect(reads([rule({ over: "hold" })])).toBe(false);
     for (const window of shape.rule_windows) expect(reads([rule({ limits: [figure({ window })] })])).toBe(true);
-    expect(reads([rule({ limits: [figure({ window: "rolling_7d" })] })])).toBe(false);
+    // tafs cloud reads a total over any window KIFF's Card has, with or without a per: at least what show takes.
+    for (const window of CARD_WINDOWS) expect(reads([rule({ limits: [figure({ window })] })])).toBe(true);
+    expect(reads([rule({ limits: [figure({ window: "calendar_month" })] })])).toBe(false);
     for (const window of shape.per_windows) expect(reads([rule({ limits: [figure({ window, per: "order_id" })] })])).toBe(true);
     expect(reads([rule({ limits: [figure({ window: "call", per: "order_id" })] })])).toBe(false);
   });
