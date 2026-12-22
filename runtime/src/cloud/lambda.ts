@@ -429,14 +429,14 @@ const claims: Claims = {
     }));
     const i = out.Item;
     if (!i?.secret?.S || !i.name?.S || !i.agent?.S || !i.taf?.S) return undefined;
-    return { secret: i.secret.S, name: i.name.S, agentID: i.agent.S, tafID: i.taf.S };
+    return { secret: i.secret.S, name: i.name.S, agentID: i.agent.S, tafID: i.taf.S, ...(i.waits?.BOOL ? { waits: true } : {}) };
   },
   async put(tenant, draftID, c) {
     await dynamo.send(new PutItemCommand({
       TableName: process.env.NAMES_TABLE ?? "tafs-cloud-names",
       Item: {
         id: { S: `draft#${tenant}#${draftID}` },
-        secret: { S: c.secret }, name: { S: c.name }, agent: { S: c.agentID }, taf: { S: c.tafID },
+        secret: { S: c.secret }, name: { S: c.name }, agent: { S: c.agentID }, taf: { S: c.tafID }, ...(c.waits ? { waits: { BOOL: true } } : {}),
         ttl: { N: String(Math.floor(Date.now() / 1000) + 30 * 24 * 3600) },
       },
     }));
@@ -922,7 +922,7 @@ const invokeDataExport = (payload: DataExportPayload) => invokeSelf({
   fn: need("AWS_LAMBDA_FUNCTION_NAME"), region: process.env.AWS_REGION ?? AGENTS_REGION, credentials: envCredentials,
 }, payload);
 
-export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; first_runs?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
+export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
   // Checked first, and only ever from Lambda's own invoke: an event from the function URL has requestContext and is refused.
   if (isDataExportJob(event)) {
     const job = dataExportDeps(deps());

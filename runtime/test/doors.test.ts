@@ -7680,3 +7680,42 @@ describe("Activity's sections: cases and unknown senders", () => {
     expect((await section(w, "unknown", "cursor=not-ours")).status).toBe(400);
   });
 });
+
+// Last in this file: the case contracts above keep the ids the doors made before them get.
+describe("a taf that waits for its person's Start", () => {
+  const wakes = (w: World) => {
+    const rec = w.tafs.held.get(`t_acme#${REFUNDS}`)!;
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...rec, appEvents: [{ kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", subscription: "sub_1", name: "HubSpot · new deal" }] });
+  };
+  // In the order they started: kiff/agents' list is newest first.
+  const started = (w: World) => w.agents.runs.filter((r) => r.agent === REFUNDS).reverse()
+    .map((r) => (w.agents.events.get(r.session)![0]!.body as { text: string }).text);
+
+  it("keeps what comes in for a taf that waits for its Start, runs it once it's started, and says it went unanswered after 48 hours", async () => {
+    const made = async () => {
+      const w = world();
+      await emailDoor(w);
+      await pairBen(w);
+      wakes(w);
+      const key = `t_acme#${REFUNDS}`;
+      w.tafs.held.set(key, { ...w.tafs.held.get(key)!, waits: true });
+      expect((await emailHook(w, mail(w, { from: BEN, text: "First: refund order 1." }))).body).toEqual({ outcome: "held" });
+      expect((await appEvent(w, { id: "ev_held1", payload: { deal: "Second" } })).body).toEqual({ outcome: "held" });
+      expect(await sweepHeld(depsOf(w))).toEqual([]);
+      expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+      return { w, key };
+    };
+    const { w, key } = await made();
+    const { waits: _started, ...taf } = w.tafs.held.get(key)!;
+    w.tafs.held.set(key, taf);
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 2, unanswered: 0, waiting: false }]);
+    expect(started(w)[0]).toContain("First: refund order 1.");
+
+    const { w: late } = await made();
+    late.at(new Date(NOW.getTime() + 48 * 3600_000));
+    expect(await sweepHeld(depsOf(late))).toEqual([{ tenant: "t_acme", started: 0, unanswered: 2, waiting: false }]);
+    expect(late.pushed.map((p) => (p.payload.aps as { alert: { body: string } }).alert.body)).toEqual(["What came in went unanswered: it hadn't started yet."]);
+    const knob = await send(late, "GET", `/v1/tafs/${REFUNDS}/knob`, { token: "ana" });
+    expect((knob.body.wakes as Array<{ kind: string; words: string }>).find((x) => x.kind === "door")!.words).toContain("What came in went unanswered: it hadn't started yet.");
+  });
+});

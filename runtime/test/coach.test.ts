@@ -847,6 +847,16 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await w.tool("taf_pause", { taf: "nobody", action: "pause" })).toMatchObject({ isError: true, text: expect.stringContaining("no taf") });
   });
 
+  // Only its person starts a new taf (their Start): Coach neither gives it work nor switches its schedule.
+  it("gives no task to a taf that waits for its Start, and neither pauses nor resumes it", async () => {
+    const w = world();
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, waits: true });
+    for (const [tool, args] of [["taf_task", { taf: RAE, text: "Refund order 42" }], ["taf_pause", { taf: RAE }], ["taf_resume", { taf: RAE }]] as const) {
+      expect(await w.tool(tool, args), tool).toMatchObject({ isError: true, text: expect.stringContaining("hasn't started yet") });
+    }
+    expect(w.agents.calls.filter((c) => /^(startRun|switchSchedule)/.test(c))).toEqual([]);
+  });
+
   // A resume restarts what runs, so it's its own tool and its own approval (taf_resume), and it never lifts a halt.
   it("pauses with taf_pause only, resumes with taf_resume, and a resume leaves a halt on and says so", async () => {
     const w = world();

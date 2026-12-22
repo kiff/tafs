@@ -45,6 +45,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const aiSent: Array<AIBound | undefined> = [];
   /** Where each run asked to be announced (kiff/tafs#206), by run. */
   const notified = new Map<string, Notify>();
+  /** The run each key started, by schedule. */
+  const fired = new Map<string, Run>();
   /** The runs requests with a key started, by tenant, agent and key. */
   const requests = new Map<string, Run>();
   /** The runs keyed starts (stream or background) started, by tenant, agent and key, with the input each started with. */
@@ -80,7 +82,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const events = new Map<string, SessionEvent[]>();
   const notes = new Map<string, Note[]>();
   /** Drafts Setup submitted (kiff/agents#94): draft id → its agent, and where its key was claimed. */
-  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester }>();
+  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester; waits?: boolean }>();
   const fail = new Map<string, AgentsError | Error>();
   /** Schedules whose check finds nothing new: firing one by hand starts no run, as a quiet firing in kiff/agents. */
   const quiet = new Set<string>();
@@ -89,7 +91,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
    * an outcome (`skipped_halted`…), or `failed_check` with the read's reason (a 409).
    */
   const outcomes = new Map<string, { outcome: string; reason?: string }>();
-  /** A kiff/agents from before a result's `check`: it refuses the field, as its strict decoder does. */
+  /** A kiff/agents from before a result's `check` and `waits_for_start`: it refuses the field, as its strict decoder does. */
   // refusesCards: kiff/agents before agents#465, which refused to cancel a run paused on a card (409 paused_run).
   const old = { rejectCheck: false, refusesCards: true };
   /** Accounts whose tafs wait for credits: every run they start is refused with this code, as kiff/agents does on KIFF's word. */
@@ -678,7 +680,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       schedules.set(k(tenant, id), out);
       return out;
     },
-    async trigger(tenant, id) {
+    async trigger(tenant, id, how) {
       calls.push(`trigger ${id}`);
       failing("trigger");
       const s = schedules.get(k(tenant, id));
@@ -687,7 +689,13 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const o = s.check ? outcomes.get(id) : undefined;
       if (o?.outcome === "failed_check") throw new AgentsError(409, o.reason ?? "the check couldn't read", undefined, "failed_check");
       if (o) return { outcome: o.outcome };
-      return newRun(tenant, s.agent, openSession(tenant, s.agent, "run").id, "schedule", s.input, id);
+      // One key, one run: asked again with it, the answer is the run it started, as kiff/agents answers it.
+      const again = how?.key ? fired.get(`${k(tenant, id)}|${how.key}`) : undefined;
+      if (again) return again;
+      const run = newRun(tenant, s.agent, openSession(tenant, s.agent, "run").id, "schedule", s.input, id);
+      if (how?.key) fired.set(`${k(tenant, id)}|${how.key}`, run);
+      if (how?.notify) notified.set(run.id, how.notify);
+      return run;
     },
     async unclaimedDrafts(tenant) {
       calls.push("unclaimedDrafts");
@@ -709,7 +717,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (!d || d.tenant !== tenant) throw gone();
       if (d.keyRef && d.keyRef !== keyRef) throw new AgentsError(409, "this draft's key was already claimed into another key_ref");
       d.keyRef = keyRef;
-      return { agent_id: d.agent };
+      return { agent_id: d.agent, ...(d.waits ? { waits_for_start: true } : {}) };
     },
     async getRun(tenant, agent, id) {
       failing("getRun");
@@ -793,7 +801,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async answerResult(tenant, agent, id, card, outcome) {
       calls.push(`answerResult ${agent} ${id} ${card} ${JSON.stringify(outcome)}`);
       failing("answerResult");
-      if (old.rejectCheck && "taf_id" in outcome && "check" in outcome) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
+      if (old.rejectCheck && "taf_id" in outcome && ("check" in outcome || "waits_for_start" in outcome)) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && (x.input as { type?: string }).type === "result") : undefined;
       if (!r || !q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");

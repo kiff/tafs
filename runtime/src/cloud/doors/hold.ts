@@ -54,13 +54,21 @@ export function waitsForHalt(err: unknown): err is AgentsError {
   return err instanceof AgentsError && err.status === 409 && err.code === "halted";
 }
 
+/** tafs cloud's own code for a run refused because its taf waits for its person's Start. */
+export const START_CODE = "waits_for_start";
+
+/** Whether err is a run refused because its taf waits for its person's Start. */
+export function waitsForStart(err: unknown): err is AgentsError {
+  return err instanceof AgentsError && err.status === 409 && err.code === START_CODE;
+}
+
 /**
  * Whether what came in waits rather than runs: for the account's credits, for its taf's consent to AI use with no person
- * in the moment (consent.ts), or for a halt to be resumed. Either way it's kept, and starts once that's back, or is said
- * unanswered after 48 hours.
+ * in the moment (consent.ts), for a halt to be resumed, or for its person to start it. Either way it's kept, and starts
+ * once that's back, or is said unanswered after 48 hours.
  */
 export function waitsToStart(err: unknown): boolean {
-  return waitsForCredits(err) || waitsForConsent(err) || waitsForHalt(err);
+  return waitsForCredits(err) || waitsForConsent(err) || waitsForHalt(err) || waitsForStart(err);
 }
 
 /** A door's message that waits: the arrival as its door took it, and the door it came through. */
@@ -77,13 +85,14 @@ interface Waiting { id: string; at: string; key?: string; tries?: number }
 /** A held item that went unanswered, for the dial: which door, or which app's event. */
 export interface Unanswered { id: string; kind: "door" | "app_event"; door?: string; grant?: string; event?: string; at: string; why?: Why }
 
-/** Why a held item waited, as its words say it: credits, or a halt of its taf or its account. */
-export type Why = "credits" | "halted";
+/** Why a held item waited, as its words say it: its person hadn't started it, credits, or a halt of its taf or its account. */
+export type Why = "credits" | "halted" | "not_started";
 
-/** Why the taf's held items wait now: halted while kiff/agents says so, else credits. A read that fails says credits. */
-async function whyNow(ctx: DoorsContext, tenant: string, taf: string): Promise<Why> {
+/** Why the taf's held items wait now: not started yet, halted while kiff/agents says so, else credits. A read that fails says credits. */
+async function whyNow(ctx: DoorsContext, tenant: string, taf: Taf): Promise<Why> {
+  if (taf.waits) return "not_started";
   if (!ctx.agents.halted) return "credits";
-  return (await ctx.agents.halted(tenant, taf).catch(() => ({ halted: false }))).halted ? "halted" : "credits";
+  return (await ctx.agents.halted(tenant, taf.id).catch(() => ({ halted: false }))).halted ? "halted" : "credits";
 }
 
 const hours = (n: number) => n * 3600_000;
@@ -148,7 +157,7 @@ export async function hold(ctx: DoorsContext, tenant: string, taf: Taf, item: He
     await ctx.doors.store.remove(doorKeys.heldItem(tenant, held.id));
   } else if (!kept) {
     await ctx.doors.store.remove(doorKeys.heldItem(tenant, held.id));
-    const why = await whyNow(ctx, tenant, taf.id);
+    const why = await whyNow(ctx, tenant, taf);
     await markUnanswered(ctx, tenant, taf, held, why);
     // A busy door past the most it keeps: its answerers are told once an hour, not once a message.
     if (await ctx.doors.store.create(doorKeys.heldFull(tenant, taf.id), 1, new Date(ctx.now.getTime() + hours(1)))) {
@@ -191,11 +200,11 @@ export async function replayHeld(ctx: DoorsContext, tenant: string, only?: strin
   const told = new Map<string, { taf: Taf; items: Held[]; why: Why }>();
   // Why each taf's items waited, read once a pass: a halt is said as one, never as credits.
   const whys = new Map<string, Promise<Why>>();
-  const whyOf = (taf: string) => whys.get(taf) ?? whys.set(taf, whyNow(ctx, tenant, taf)).get(taf)!;
+  const whyOf = (taf: Taf) => whys.get(taf.id) ?? whys.set(taf.id, whyNow(ctx, tenant, taf)).get(taf.id)!;
   const said = async (taf: Taf, held: Held) => {
     out.unanswered++;
     if (taf.removing) return;
-    const why = await whyOf(taf.id);
+    const why = await whyOf(taf);
     await markUnanswered(ctx, tenant, taf, held, why);
     const t = told.get(taf.id) ?? { taf, items: [], why };
     t.items.push(held);
@@ -224,9 +233,9 @@ export async function replayHeld(ctx: DoorsContext, tenant: string, only?: strin
         out.waiting = true;
         continue;
       }
-      // Its taf is paused for consent, or halted (it or the account): its items wait, never counted as tries; other
-      // tafs' go on.
-      if (waitsForConsent(err) || waitsForHalt(err)) {
+      // Its taf is paused for consent, halted (it or the account), or not started yet: its items wait, never counted as
+      // tries; other tafs' go on.
+      if (waitsForConsent(err) || waitsForHalt(err) || waitsForStart(err)) {
         stuck.add(w.taf.id);
         continue;
       }
@@ -281,13 +290,20 @@ async function start(ctx: DoorsContext, tenant: string, taf: Taf, held: Held): P
 /** What the dial says of items that went unanswered (docs/accounts.md), for 7 days, beside a door's stop or an app event's. */
 export function unansweredWords(n: number, what: "message" | "event", lang: Lang = "en", why: Why = "credits"): string {
   const w = wordsIn(lang);
+  if (why === "not_started") return w.unanswered_not_started;
   return (why === "halted" ? w.unanswered_dial_halted : w.unanswered_dial)(n, plural(lang, n), what === "event");
+}
+
+/** Why these went unanswered, said as one: what every one of them waited for, else credits. */
+export function unansweredWhy(lines: readonly Pick<Unanswered, "why">[]): Why {
+  const why = lines[0]?.why ?? "credits";
+  return lines.every((l) => l.why === why) ? why : "credits";
 }
 
 /** Keeps that a held item went unanswered, for its stop on the dial, 7 days. */
 async function markUnanswered(ctx: DoorsContext, tenant: string, taf: Taf, held: Held, why: Why): Promise<void> {
   const until = new Date(ctx.now.getTime() + hours(24 * HOLD.unansweredDays));
-  const said = why === "halted" ? { why } : {};
+  const said = why === "credits" ? {} : { why };
   const line: Unanswered = held.kind === "door"
     ? { id: held.id, kind: "door", door: held.door, at: ctx.now.toISOString(), ...said }
     : { id: held.id, kind: "app_event", grant: held.grant, event: held.event, at: ctx.now.toISOString(), ...said };
@@ -306,7 +322,9 @@ async function tellUnanswered(ctx: DoorsContext, tenant: string, taf: Taf, items
   let body: (w: Words, lang: Lang) => string;
   const halted = why === "halted";
   const one = items.length === 1 ? items[0]! : undefined;
-  if (one?.kind === "door") {
+  if (why === "not_started") {
+    body = (w) => w.unanswered_not_started;
+  } else if (one?.kind === "door") {
     const door = (await doorsOf(ctx.doors.store, tenant, taf.id).catch(() => [])).find((d) => d.id === one.door);
     const app = APPS.find((x) => x.id === door?.app);
     body = (w) => (halted ? w.unanswered_door_halted : w.unanswered_door)(one.arrival.name ?? one.arrival.from, app ? w.door_name(app.id, app.label) : w.door_a);

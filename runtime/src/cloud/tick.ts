@@ -14,7 +14,7 @@
  * The 5-minute rule sends one event per group (`GROUPS`), each its own invocation with its own
  * timeout, run side by side; `{"sweep":"deletions"}` still runs every sweep in one.
  */
-import { type Deps, sweepBriefs, sweepConsent, sweepDeletions, sweepDeliveries, sweepFailingSchedules, sweepFirstRuns, sweepGoneAPI, sweepHandOvers, sweepHealth, sweepHeld, sweepLate, sweepLive, sweepMissionLog, sweepOpenItems, sweepPays, sweepReplies, sweepReviewHalts, sweepStaleCoach, sweepYourSteps } from "./handler.js";
+import { type Deps, sweepBriefs, sweepConsent, sweepDeletions, sweepDeliveries, sweepFailingSchedules, sweepGoneAPI, sweepHandOvers, sweepHealth, sweepHeld, sweepLate, sweepLive, sweepMissionLog, sweepOpenItems, sweepPays, sweepReplies, sweepReviewHalts, sweepStaleCoach, sweepYourSteps } from "./handler.js";
 
 export type Sweep = [name: string, run: (d: Deps) => Promise<unknown>];
 
@@ -22,7 +22,7 @@ export type Sweep = [name: string, run: (d: Deps) => Promise<unknown>];
 export const SWEEPS: Sweep[] = [
   ["deletions", sweepDeletions], ["handovers", sweepHandOvers], ["replies", sweepReplies], ["live_doors", sweepLive], ["deliveries", sweepDeliveries], ["open_items", sweepOpenItems],
   ["failing", sweepFailingSchedules], ["health", sweepHealth], ["held", sweepHeld], ["late", sweepLate], ["your_steps", sweepYourSteps], ["pays", sweepPays],
-  ["consent", sweepConsent], ["first_runs", sweepFirstRuns], ["stale_coach", sweepStaleCoach], ["mission_log", sweepMissionLog], ["briefs", sweepBriefs], ["api_gone", sweepGoneAPI],
+  ["consent", sweepConsent], ["stale_coach", sweepStaleCoach], ["mission_log", sweepMissionLog], ["briefs", sweepBriefs], ["api_gone", sweepGoneAPI],
   ["review_halts", sweepReviewHalts],
 ];
 
@@ -40,7 +40,7 @@ export const GROUPS: Record<string, readonly string[]> = {
   "tick-2": ["failing", "health", "api_gone", "review_halts"],
   "tick-3": ["late", "your_steps", "pays"],
   // held and consent both replay an account's held door messages (replayHeld): one group, so never side by side.
-  "tick-4": ["held", "consent", "first_runs"],
+  "tick-4": ["held", "consent"],
   "tick-5": ["stale_coach", "mission_log", "briefs"],
 };
 
