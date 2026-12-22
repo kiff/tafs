@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 import { askingCardID, briefOf, cardsFor, lookupsCardID, moneyWriteCards, payCardID, withBuilt, type Brief, type BriefTool } from "../src/cloud/cards.js";
 import { cardsFromRules, grantSuffix, moneyCardsOf, moneyCardsOff, payRulesOff, payShapeOff, readsCountDropped, rulesMismatch, rulesOf, rulesUnnamedFigures, type AgreedRule } from "../src/cloud/rules.js";
 import { browseOpensOff, moneyLookupsOff, type ApprovalGrant } from "../src/cloud/approval.js";
-import { ITEM_CARD_BODIES, itemCardsCheck } from "../src/cloud/items-mcp.js";
 
 const AGENT = "refunds-x";
 const brief = (tools: BriefTool[], rules: AgreedRule[] = []): Brief => ({ agent: AGENT, tools, rules });
@@ -72,13 +71,11 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
       .map((c) => c.grants.map((g) => g.action))).toEqual([["list_charges", "send_reply"]]);
   });
 
-  // B18. Items: the agreement doesn't carry "keeps what it makes" as data, so the item Cards stay Coach's, kept as drafted by
-  // the built set and held exactly by the item check: only ITEM_CARD_BODIES under the taf's agent pass.
-  it("B18: the built set keeps Coach's item Cards as drafted, and the item check holds them to tafs cloud's bodies", () => {
-    const items = ITEM_CARD_BODIES.map((c) => ({ ...c, subject: AGENT }));
-    expect(withBuilt(items, cardsFor(brief([lookup()])))).toEqual([...items, ...cardsFor(brief([lookup()]))]);
-    expect(itemCardsCheck(items, AGENT, true)).toBeUndefined();
-    expect(itemCardsCheck([{ ...items[0]!, aggregates: [{ quantity: "count", limit: 600, window: "calendar_day" }] }, items[1]], AGENT, true)).toBeDefined();
+  // B18. A taf's own list has no Card: the built set never makes one, whatever rule names an item tool.
+  it("B18: builds no Card for an item tool, asked or counted", () => {
+    for (const rule of [{ tool: "tafs_create_item", over: "ask" }, { tool: "tafs_create_item", over: "refuse", limits: [count("calendar_day", 20)] }] as AgreedRule[]) {
+      expect(cardsFor(brief([write("tafs_create_item", "write")], [rule]))).toEqual([]);
+    }
   });
 
   // B19. A write that moves no money is limited by calls, each day's count with `measure: effects`, each figure on the Card
@@ -100,7 +97,7 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
 
   // B22. What the asking Card and the count Cards never take, under a rule that asks each time or counts: a tool planque
   // marks read-only, whatever KIFF classes it (a read only by its class, B2/B3); the browser's fill and click (its own Card,
-  // B15); a checkout pay (its purchase rule, B14); an item tool (Coach's item Cards, B18). Each guard in plainWrite, one row.
+  // B15); a checkout pay (its purchase rule, B14); an item tool (no Card, B18). Each guard in plainWrite, one row.
   it("B22: a read-only tool, a fill and click, a pay and an item tool are never on the asking or count Cards", () => {
     const asks = (tool: string): AgreedRule => ({ tool, over: "ask" });
     const counts = (tool: string): AgreedRule => ({ tool, over: "refuse", limits: [count("calendar_day", 5)] });
