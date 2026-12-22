@@ -1998,6 +1998,20 @@ describe("while the account's tafs wait for credits", () => {
     expect(w.outbox).toHaveLength(1);
   });
 
+  // Before a plan one run works at a time: what came in meanwhile waits for it to end, and no refusal counts as a try.
+  it("keeps what came in while another run was at work, however often it's tried, and runs it once that one ends", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    w.agents.credits.set("t_acme", "another_running");
+    expect((await emailHook(w, mail(w, { from: BEN, text: "Refund order 6." }))).body).toEqual({ outcome: "held" });
+    for (let i = 0; i < 5; i++) expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 0, unanswered: 0, waiting: true }]);
+    expect(w.pushed).toHaveLength(0);
+    w.agents.credits.delete("t_acme");
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 1, unanswered: 0, waiting: false }]);
+    expect(started(w)[0]).toContain("Refund order 6.");
+  });
+
   it("a message that comes once the tafs go on waits behind those kept before it", async () => {
     const w = world();
     await emailDoor(w);
@@ -2926,6 +2940,18 @@ describe("an api door's keys and signed steps", () => {
       const r = await c.submit("c1");
       expect(r.status).toBe(202);
       expect((await c.read(r.body.request_id)).body).toMatchObject({ status: "needs_you", reason_code: "waits_for_credits" });
+      c.w.agents.credits.delete("t_acme");
+      expect((await c.read(r.body.request_id)).body.status).toBe("working");
+    }));
+
+    it("waits for another run to end as accepted, asking nobody for anything, and starts after it", () => withFlag(async () => {
+      const c = await caller();
+      c.w.agents.credits.set("t_acme", "another_running");
+      const r = await c.submit("c1");
+      expect(r.status).toBe(202);
+      const waits = (await c.read(r.body.request_id)).body;
+      expect(waits.status).toBe("accepted");
+      expect(waits.reason_code).toBeUndefined();
       c.w.agents.credits.delete("t_acme");
       expect((await c.read(r.body.request_id)).body.status).toBe("working");
     }));

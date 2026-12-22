@@ -373,7 +373,7 @@ and `openCreditsRun` in `AppModel`); on iPhone and iPad, `CreditsViews.swift`
   the business's name. One still waiting after 48 hours doesn't run, and the taf's screen says it
   went unanswered (`runtime/src/cloud/doors/hold.ts`):
   - **Kept:** a key's message refused for credits (kiff/agents' 409 `credits_used_up`,
-    `limit_reached` or `no_plan`) answers its door's webhook `{"outcome": "held"}`, and an app's
+    `limit_reached` or `no_plan`, or tafs cloud's `another_running`) answers its door's webhook `{"outcome": "held"}`, and an app's
     event answers 202 `{"outcome": "held"}`. Each is kept on its own, under its taf's list, in the
     order it came; an event delivered again is kept once. One that comes while any of its taf's
     wait goes behind them, even once the tafs go on. A refusal for anything else is the
@@ -570,7 +570,9 @@ the spend limit, which the samples here leave out:
 
 **A run that waits:** a chat, or Run now, answers 409, before any stream opens, with
 `{error, code, words}`. `code` is `credits_used_up`, `limit_reached` or `no_plan`, and `words` is as
-above. The app shows the words. Builds from before this show `words` as for any refusal.
+above. Before a plan one run works at a time, so a second is refused while the first is at work:
+`code` is then `another_running` (kiff/agents says `no_plan` with `running: true`), and `words` is "Another of your
+tafs is running. Try again in a minute.", never a plan to choose. The app shows the words. Builds from before this show `words` as for any refusal.
 
 ### In the apps
 
@@ -706,7 +708,8 @@ above. The app shows the words. Builds from before this show `words` as for any 
   with `credits_used_up`, `limit_reached` or `no_plan`.
   - Setup's key gets Coach's rules.
   - On an account with no plan, Setup's runs are allowed within the no-plan allowance, once per
-    account, which KIFF pays for. Past it, the answer is `no_plan`.
+    account, which KIFF pays for. Past it, the answer is `no_plan`; while another run holds what's
+    left of it, `no_plan` with `running: true`.
 - **kiff/agents asks before every new run,** whatever started it, and refuses one that waits with
   the reason as its `code` (409).
   - **It keeps an allowed answer for up to a minute per account,** so a chat doesn't wait on KIFF

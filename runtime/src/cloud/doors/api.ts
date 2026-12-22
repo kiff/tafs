@@ -3,7 +3,7 @@ import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
 import { canonical } from "../jcs.js";
 import { changeDoors, type DoorsContext, doorsOf, update } from "./doors.js";
-import { anyHeld, waitsToStart } from "./hold.js";
+import { anyHeld, waitsForAnother, waitsToStart } from "./hold.js";
 import { API_DOOR, type APIDraft, type APIRequestState, type Door, doorKeys } from "./model.js";
 import { errorKind } from "../logsafe.js";
 import { UNSEEN } from "../plain.js";
@@ -347,7 +347,8 @@ export async function startNext(ctx: DoorsContext, tenant: string, taf: string, 
       await store.remove(apiKeys.running(tenant, doorID));
       // Waiting for credits (or consent with no one there): it waits, first in line, and starts once they're back.
       if (waitsToStart(err)) {
-        await move(ctx, tenant, working, { status: "accepted", reason: "waits_for_credits" });
+        // Waiting for another run to end needs nobody: it stays accepted, with no reason.
+        await move(ctx, tenant, working, { status: "accepted", reason: waitsForAnother(err) ? undefined : "waits_for_credits" });
         await changeQueue(ctx, tenant, doorID, (ids) => [r.id, ...ids.filter((x) => x !== r.id)]);
         return;
       }

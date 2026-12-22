@@ -4926,6 +4926,35 @@ describe("the chat's read checks a Card signed with its tools or key too, before
       expect(logged.filter((l) => l.startsWith("approval precheck:"))).toEqual(["approval precheck: stray"]);
     });
 
+    // The check took a phone that signs both at once for one that signs the connection alone, so with the built set on it said
+    // ok to a draft whose rules nobody had agreed, and the tap then refused it: the person met the refusal on their own tap.
+    it.each(["on", "off"])(`${step}: a draft whose rules nobody agreed is refused before the card is drawn, as its tap would (built set %s)`, async (built) => {
+      const was = process.env.TAFS_BUILT_CARDS;
+      process.env.TAFS_BUILT_CARDS = built;
+      try {
+        const s = services();
+        s.grants = [made()];
+        s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards([]) };
+        const w = await world(s, { draft: "drf_1" }, { rules: false });
+        const tap = await world(s, { draft: "drf_1" }, { rules: false });
+        expect((await tap.call("POST", ASK, { grant: "g_1", shown_digest: sha256(made().request), draft: "drf_1", shown_draft: "v3", can: [step] })).body).toMatchObject({ outcome: "answered", note: WORDS.rulesRequired });
+        const logged: string[] = [];
+        const spy = vi.spyOn(console, "log").mockImplementation((...l: unknown[]) => { logged.push(l.join(" ")); });
+        let read;
+        try {
+          read = a1(await w.call("GET", CHAT, undefined, {}, `can=${step}`));
+        } finally {
+          spy.mockRestore();
+        }
+        expect(logged.filter((l) => l.startsWith("approval precheck:"))).toEqual(["approval precheck: rules_required"]);
+        expect(read?.answer?.state).toBe("answered");
+        expect(read?.component.signs).toBeUndefined();
+        expect(String(w.told()?.answer)).toContain("no rules the owner agreed are in this conversation");
+      } finally {
+        process.env.TAFS_BUILT_CARDS = was;
+      }
+    });
+
     it(`${step}: a draft that passes is drawn as before, the Card signed with it, and a phone that can't sign both checks nothing`, async () => {
       const s = services();
       s.grants = [made()];

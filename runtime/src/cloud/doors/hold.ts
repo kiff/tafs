@@ -1,6 +1,6 @@
 import { waitsForConsent } from "../consent.js";
 import { randomBytes } from "node:crypto";
-import { AgentsError } from "../agents.js";
+import { AgentsError, ANOTHER_RUNNING } from "../agents.js";
 import { deviceLang, type Notification, sendNotification } from "../push.js";
 import { type Lang, plural, type Words, wordsIn } from "../words/index.js";
 import { apsFor, levelOf } from "../levels.js";
@@ -49,6 +49,11 @@ export function waitsForCredits(err: unknown): err is AgentsError {
   return err instanceof AgentsError && err.status === 409 && (CREDITS_CODES as readonly string[]).includes(err.code ?? "");
 }
 
+/** Whether err is a run refused before a plan only while another of the account's runs is at work. */
+export function waitsForAnother(err: unknown): err is AgentsError {
+  return err instanceof AgentsError && err.status === 409 && err.code === ANOTHER_RUNNING;
+}
+
 /** Whether err is kiff/agents refusing a run because its taf, or the whole account, is halted. */
 export function waitsForHalt(err: unknown): err is AgentsError {
   return err instanceof AgentsError && err.status === 409 && err.code === "halted";
@@ -63,12 +68,13 @@ export function waitsForStart(err: unknown): err is AgentsError {
 }
 
 /**
- * Whether what came in waits rather than runs: for the account's credits, for its taf's consent to AI use with no person
- * in the moment (consent.ts), for a halt to be resumed, or for its person to start it. Either way it's kept, and starts
+ * Whether what came in waits rather than runs: for the account's credits, for another of its runs to end before there's a
+ * plan, for its taf's consent to AI use with no person in the moment (consent.ts), for a halt to be resumed, or for its
+ * person to start it. Either way it's kept, and starts
  * once that's back, or is said unanswered after 48 hours.
  */
 export function waitsToStart(err: unknown): boolean {
-  return waitsForCredits(err) || waitsForConsent(err) || waitsForHalt(err) || waitsForStart(err);
+  return waitsForCredits(err) || waitsForAnother(err) || waitsForConsent(err) || waitsForHalt(err) || waitsForStart(err);
 }
 
 /** A door's message that waits: the arrival as its door took it, and the door it came through. */
@@ -229,7 +235,7 @@ export async function replayHeld(ctx: DoorsContext, tenant: string, only?: strin
       if (await take(ctx, tenant, w.taf.id, w.id)) await ctx.doors.store.remove(doorKeys.heldItem(tenant, w.id));
       if (went) out.started++;
     } catch (err) {
-      if (waitsForCredits(err)) {
+      if (waitsForCredits(err) || waitsForAnother(err)) {
         out.waiting = true;
         continue;
       }

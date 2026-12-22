@@ -5,8 +5,9 @@ decides every step and records it, KIFF counts it on the taf's Card, and anythin
 on the phone. It is a second driver for planque's browser connection (`kind: "browser"`, the `browse_*` tools and their
 guard), in the owner's Chrome instead of planque's hosted browser.
 
-**It ships behind tafs cloud's switch, and is off until it's done and proved.** Nothing here runs for anyone until
-planque offers the `extension` driver, which only the owner turns on, from the phone, per grant.
+**It's offered to every account** (planque's `PLANQUE_CHROME_OFFER`, on since 12 December 2026). Nothing here runs for
+a taf until its owner turns the `extension` driver on for it, from the phone, per grant. A part still behind a switch
+says so where it's described.
 
 The extension's code is in `chrome/` (Manifest V3, plain ES modules, no bundler). planque's side is in kiff/planque.
 This page is also the contract between the extension, planque and the phones: each side builds to it, and a change to

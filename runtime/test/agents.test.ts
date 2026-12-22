@@ -260,6 +260,18 @@ describe("kiff/agents client", () => {
     await expect(agents.deleteAgent("t_acme", "taf1")).resolves.toBeUndefined();
   });
 
+  // Before a plan one run holds what's left while it works, so the next is refused though nothing is used up: a wait of a
+  // minute, never a plan to choose. Only kiff/agents' own `running: true` says so.
+  it.each([
+    [{ error: "no_plan", message: "another run is at work", running: true }, "another_running"],
+    [{ error: "no_plan", message: "the account has no plan" }, "no_plan"],
+    [{ error: "no_plan", message: "the account has no plan", running: "true" }, "no_plan"],
+    [{ error: "limit_reached", message: "the account's tafs wait for credits", running: true }, "limit_reached"],
+  ])("tells a run that waits for another from one with no plan: %j", async (said, code) => {
+    const { agents } = server(() => new Response(JSON.stringify(said), { status: 409 }));
+    await expect(agents.startRun("t_acme", "taf1", "hi", { requester: { kind: "member", id: "u_ana" } })).rejects.toMatchObject({ status: 409, code, message: said.message });
+  });
+
   it("ends a trial with its counts alone, whatever else KIFF's trial carries", async () => {
     const { agents, sent } = server(() => new Response(JSON.stringify({ ended: { why: "installed" } }), { status: 200 }));
     const fromKIFF = { status: "ended", endedBy: "install", calls: 2, held: 1, refused: 0 };

@@ -311,13 +311,13 @@ function world(fetcher: typeof fetch) {
   };
 }
 
-function event(path: string, method = "GET", body?: string): HTTPEvent {
-  return { rawPath: path, rawQueryString: "", requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", "content-type": "application/json" },
+function event(path: string, method = "GET", body?: string, lang?: string): HTTPEvent {
+  return { rawPath: path, rawQueryString: "", requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", ...(lang ? { "Accept-Language": lang } : {}), "content-type": "application/json" },
     ...(body ? { body } : {}) } as HTTPEvent;
 }
 
-async function call(deps: ReturnType<typeof world>, path: string, method = "GET", body?: string) {
-  const r = await handle(event(path, method, body), deps);
+async function call(deps: ReturnType<typeof world>, path: string, method = "GET", body?: string, lang?: string) {
+  const r = await handle(event(path, method, body, lang), deps);
   return { status: r.statusCode, body: r.body && typeof r.body === "string" && r.body.startsWith("{") ? JSON.parse(r.body) : r.body };
 }
 
@@ -411,6 +411,15 @@ describe("a chat refused for credits", () => {
     expect(r.status).toBe(409);
     expect(r.body).toMatchObject({ code: "limit_reached", words: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it." });
   });
+
+  it.each([["en", "Another of your tafs is running. Try again in a minute."], ["fr", "Un autre de vos tafs est en cours. Réessayez dans une minute."]])(
+    "says another taf is running, in the reader's language (%s), and never to choose a plan", async (lang, words) => {
+      const w = world(kiff({ balance: balance({ kind: "none", state: "waiting", why: "no_plan" }) }));
+      w.fake.fail.set("startRun", new AgentsError(409, "another run is at work", undefined, "another_running"));
+      const r = await call(w, `/v1/tafs/${REFUNDS}/messages`, "POST", JSON.stringify({ text: "hi" }), lang);
+      expect(r.status).toBe(409);
+      expect(r.body).toMatchObject({ code: "another_running", words });
+    });
 
   it("keeps the plain words when the balance can't be read", async () => {
     const w = world(kiff({ status: 500 }));
