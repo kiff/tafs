@@ -1,5 +1,5 @@
 {
-  "about": "A taf with no app (docs/api.md): an approval card that names KIFF's draft and no grant, so nothing of planque's says what it approves. Every app's no-app rule answers each row as this table says: `card` is the approval as tafs cloud sends it in Coach's chat, `draft` is KIFF's draft as this device read it (GET /v1/me/agent-drafts/{id}; null: not read), and `no_app_approve` is whether the no-app rule offers Approve on it. The rule is the iPad's `noAppApprovable`, Windows' `NoAppApprovable` and Android's: tafs cloud's checked words (title, text, draft_version) only under `signs.card: true`, and this device's own read of KIFF's draft agreeing with them: the card's own draft, unsigned, at that very version, its Cards read and none of them (item Cards aside, which this table doesn't hold yet). A card that names a grant gets nothing from this rule: its grant's own path decides. An app whose rule offers Approve on a false row signs what no one drew. One fault per false row.",
+  "about": "A taf with no app (docs/api.md): an approval card that names KIFF's draft and no grant, so nothing of planque's says what it approves. Every app's no-app rule answers each row as this table says: `card` is the approval as tafs cloud sends it in Coach's chat, `draft` is KIFF's draft as this device read it (GET /v1/me/agent-drafts/{id}; null: not read), and `no_app_approve` is whether the no-app rule offers Approve on it. The rule is the iPad's `noAppApprovable`, Windows' `NoAppApprovable` and Android's: tafs cloud's checked words (title, text, draft_version) only under `signs.card: true`, and this device's own read of KIFF's draft agreeing with them: the card's own draft, unsigned, at that very version, its Cards read and none of them. A card that names a grant gets nothing from this rule: its grant's own path decides. An app whose rule offers Approve on a false row signs what no one drew. One fault per false row.",
   "rows": [
     {
       "name": "N1 no app, its words, KIFF's draft unsigned at their version, no Card",
@@ -73,7 +73,7 @@
       "no_app_approve": false
     },
     {
-      "name": "N4 the draft holds a Card that isn't an item Card",
+      "name": "N4 the draft holds a Card",
       "why": "a Card no one drew is never signed with no app",
       "card": {
         "type": "approval",
