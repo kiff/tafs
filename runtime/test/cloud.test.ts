@@ -14666,8 +14666,8 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       }
       return base.fetch!(url, init);
     }) as Deps["fetch"] };
-    const read = async (headers: Record<string, string> = {}) =>
-      (await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps, headers })).body.components.find((c: { component: { id: string } }) => c.component.id === "go");
+    const read = async (headers: Record<string, string> = {}, token = "ana") =>
+      (await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token, deps, headers })).body.components.find((c: { component: { id: string } }) => c.component.id === "go");
     const answer = (value: unknown, token = "ana") => call(w, "POST", `/v1/tafs/${COACH}/components/go/answer`, { token, body: { answer: value, session: run.session }, deps });
     const start = async () => ((await read()).component.options as Array<{ value: string }>)[0]!.value;
     const nothing = () => {
@@ -14681,7 +14681,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   it("names the taf and its version in the person's language, in tafs cloud's words, and binds its Start to them", async () => {
     const t = await waiting();
     const card = await t.read();
-    expect(card.component).toEqual({ type: "confirm", id: "go", title: "Start Bo?", text: "Version 1. Once you start it, its work is real.",
+    expect(card.component).toEqual({ type: "confirm", id: "go", text: "Start Bo? Version 1. Once you start it, its work is real.",
       options: [{ value: expect.stringMatching(/^start:[0-9a-f]{64}$/), label: "Start" }, { value: "later", label: "Not now" }] });
     expect((await t.read({ "Accept-Language": "fr" })).component.options.map((o: { value: string }) => o.value)).toEqual(card.component.options.map((o: { value: string }) => o.value));
     contract("start-card", "GET /v1/tafs/{id}/conversation: Coach's Start card, a confirm any app draws. The value of its first option is sent back as it is.", card.component);
@@ -14715,13 +14715,16 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const old = await t.start();
     const other = (await (await waiting({ starts: RAE })).start());
     t.w.account.revisions = { card_bo: 3 };
-    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 503, "cards_unread"], ["start:", 503, "cards_unread"]] as const) {
+    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 409, "cards_unread"], ["start:", 409, "cards_unread"]] as const) {
       const r = await t.answer(value);
       expect([r.status, r.body.code], value).toEqual([status, code]);
     }
     expect(t.started).toEqual([]);
     t.nothing();
-    // The card read again names what's there now, and starts it.
+    // The card read next says it changed, names what's there now, and starts it; to whoever tapped, until it changes again.
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real. Bo has changed since the card you tapped. Read this one before you start it.");
+    t.w.account.revisions = { card_bo: 4 };
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real.");
     expect((await t.answer(await t.start())).status).toBe(200);
     expect(t.started).toHaveLength(1);
   });
@@ -14734,12 +14737,57 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     for (const key of ["key_rae", "key_setup"]) expect((await t.answer(value, key)).status, key).toBeGreaterThanOrEqual(400);
     expect(t.started).toEqual([]);
     t.nothing();
+  });
+
+  it("says why when KIFF doesn't take the tap, or the Start is cut off after it did: the taf keeps waiting, and the same tap starts it once it can", async () => {
     // A 404 too: KIFF knows no Start for it, so nothing here reads as started.
-    for (const kiffStart of [403, 404, 503]) {
-      const refused = await waiting({ kiffStart });
-      expect((await refused.answer(await refused.start())).status, String(kiffStart)).toBeGreaterThanOrEqual(400);
-      refused.nothing();
+    for (const [kiffStart, status, code, words] of [
+      [403, 403, "manage_needed", "Only someone who can manage it can start it."],
+      [404, 502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."],
+      [503, 502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."],
+    ] as const) {
+      const opts: { kiffStart?: number } = { kiffStart };
+      const t = await waiting(opts);
+      const value = await t.start();
+      const r = await t.answer(value);
+      expect([r.status, r.body.code, r.body.words], String(kiffStart)).toEqual([status, code, words]);
+      t.nothing();
+      delete opts.kiffStart;
+      expect((await t.answer(value)).status, String(kiffStart)).toBe(200);
     }
+    // A sign-in KIFF doesn't take any more is that and nothing else, so the app asks for it again.
+    const out = await waiting({ kiffStart: 401 });
+    const signedOut = await out.answer(await out.start());
+    expect([signedOut.status, signedOut.body.code]).toEqual([401, undefined]);
+    out.nothing();
+    const t = await waiting();
+    const value = await t.start();
+    const on = t.w.agents.api.switchSchedule;
+    t.w.agents.api.switchSchedule = async () => { throw new AgentsError(503, "down"); };
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."]);
+    t.nothing();
+    t.w.agents.api.switchSchedule = on;
+    expect((await t.answer(value)).status).toBe(200);
+  });
+
+  it("starts from the card read again, when the one they tapped was drawn while its Cards couldn't be read", async () => {
+    const t = await waiting();
+    const versions = t.w.agents.api.versions;
+    t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
+    const blind = await t.start();
+    expect(blind).toBe("start");
+    // Still unread at the tap: that's what it's refused for.
+    expect((await t.answer(blind)).status).toBe(503);
+    t.w.agents.api.versions = versions;
+    // Read again since: that card is out of date, and an app reads the conversation again on a 409.
+    const r = await t.answer(blind);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "cards_unread", "This taf's Cards couldn't be read just now. Try again in a moment."]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real.");
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.started).toHaveLength(1);
   });
 
   it("starts nothing while the plan can't be read, and the same tap starts it once it can", async () => {
@@ -14755,12 +14803,77 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.started).toHaveLength(1);
   });
 
+  // Every refusal a tap on Start can meet, by its code: said on the card before the tap (`needs`), or answered by the card read again.
+  const REFUSALS = {
+    view_only: { status: 403, needs: "This device can only view. Start it on your phone.", token: "ana_view", offers: false },
+    cards_unread: { status: 503, needs: "This taf's Cards couldn't be read just now. Try again in a moment.", unread: true },
+    plan_unread: { status: 503, needs: "Credits can't be read right now. Try again in a moment.", opts: { planUnread: true } },
+    manage_needed: { status: 403, needs: "Only someone who can manage it can start it.", manages: false, offers: false },
+    no_plan: { status: 409, needs: "Choose a plan to start it.", opts: { balance: "none" } },
+    ai_consent_required: { status: 409, needs: "Paused: no one has allowed AI use for this taf's runs yet. It goes on once someone who manages tafs allows it in Account.", consent: true },
+    // Known only from a tap on an older card: the card read next says it (below). An answered one has nothing left to tap.
+    start_changed: {}, card_not_waiting: {},
+    // Known only once the tap is on its way: KIFF's own refusal, or a Start cut off (above).
+    start_failed: {},
+  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
+
+  it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {
+    for (const [code, c] of Object.entries(REFUSALS).filter(([, x]) => x.needs)) {
+      const t = await waiting(c.opts);
+      const value = await t.start();
+      if (c.unread) t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
+      if (c.consent) {
+        Object.assign(t.deps, { aiConsent: true });
+        await t.coach.put("t_acme#ai-consent#u_ana", { version: "5", at: t.w.now.toISOString() }, new Date(t.w.now.getTime() + 86_400_000));
+      }
+      if (c.manages === false) t.w.account.access = { "bo-x": { use: true, oversee: false, manage: false } };
+      const { text, options } = (await t.read({}, c.token)).component as { text: string; options: Array<{ value: string }> };
+      expect(text, code).toMatch(/^Start Bo\? .*Once you start it, its work is real\. /);
+      expect(text.endsWith(` ${c.needs}`), `${code}: ${text}`).toBe(true);
+      expect(options.map((o) => o.value.split(":")[0]), code).toEqual(c.offers === false ? ["later"] : ["start", "later"]);
+      const r = await t.answer(value, c.token);
+      expect([r.status, r.body.code, r.body.words], code).toEqual([c.status, code, c.needs]);
+      expect(t.started).toEqual([]);
+      t.nothing();
+    }
+  });
+
+  it("asks for the reader's own yes to AI use first, and a tap without it is refused with the same words and the consent to draw", async () => {
+    const t = await waiting({ balance: "none" });
+    const value = await t.start();
+    Object.assign(t.deps, { aiConsent: true });
+    const { text, options } = (await t.read()).component as { text: string; options: unknown[] };
+    expect(text).toBe("Start Bo? Version 1. Once you start it, its work is real. Allow AI use first: Coach and your tafs need it to answer.");
+    expect(options).toHaveLength(2);
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([403, "ai_consent_required", "Allow AI use first: Coach and your tafs need it to answer."]);
+    expect(r.body.consent).toMatchObject({ version: expect.any(String) });
+    expect(t.started).toEqual([]);
+    t.nothing();
+  });
+
+  it("has every refusal of a Start in that list, so a new one can't be met in silence", () => {
+    const source = readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8");
+    const body = (name: string) => { const at = source.indexOf(`async function ${name}(`); return source.slice(at, source.indexOf("\n}\n", at)); };
+    const codes = ["startTapped", "startNeeds", "startTaf"].flatMap((f) => [...body(f).matchAll(/\bcode: ("[a-z_]+"|[A-Z_]+)/g)].map((m) => m[1]!))
+      .map((c) => ({ VIEW_ONLY: "view_only", AI_CONSENT_CODE: "ai_consent_required" })[c] ?? c.replaceAll('"', ""));
+    expect([...new Set(codes)].sort()).toEqual(Object.keys(REFUSALS).sort());
+  });
+
+  it("says what it needs in the reader's language, and only while it's needed", async () => {
+    const opts: { balance?: string } = { balance: "none" };
+    const t = await waiting(opts);
+    expect((await t.read({ "Accept-Language": "fr" })).component.text).toBe("Démarrer Bo ? Version 1. Une fois démarré, son travail est réel. Choisissez un forfait pour le lancer.");
+    delete opts.balance;
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real.");
+  });
+
   it("asks for a plan where there's none: nothing starts, the card waits, and the same tap starts it once there's one", async () => {
     const opts: { balance?: string } = { balance: "none" };
     const t = await waiting(opts);
     const value = await t.start();
     const r = await t.answer(value);
-    expect([r.status, r.body.code, r.body.words]).toEqual([409, "no_plan", "Choose a plan to start your tafs."]);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "no_plan", "Choose a plan to start it."]);
     expect(t.started).toEqual([]);
     t.nothing();
     // Buying one starts nothing by itself.

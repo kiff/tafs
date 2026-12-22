@@ -422,7 +422,9 @@ export const ptBR: Words = {
   start_line: (n?: number) => `${n ? `Versão ${n}. ` : ""}Assim que você iniciar, o trabalho dele é real.`,
   start_yes: "Iniciar",
   start_later: "Agora não",
-  start_changed: (name: string) => `${name} mudou desde este cartão. Peça um novo ao Coach.`,
+  start_changed: (name: string) => `${name} mudou desde o cartão em que você tocou. Leia este antes de iniciá-lo.`,
+  start_by_manager: "Só quem pode gerenciá-lo pode iniciá-lo.",
+  start_failed: "Não foi possível iniciá-lo agora. Tente novamente daqui a pouco ou peça ao Coach para verificar.",
   start_on_phone: "Este dispositivo só permite ver. Inicie no seu celular.",
   unanswered_many_halted: (messages, mf, events, ef) =>
     `${[messages ? `${messages} ${mf === "one" ? "mensagem" : "mensagens"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" e ")} ficaram sem resposta: o taf ou a conta estava bloqueado.`,
