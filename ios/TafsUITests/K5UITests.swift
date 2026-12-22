@@ -88,6 +88,9 @@ final class K5UITests: TafsUITestCase {
         }
         func control(_ words: String) -> XCUIElement { controls(words).firstMatch }
         let drawn = control("google").waitForExistence(timeout: 30)
+        // The picture once the page has drawn (its email step's Continue is there too), not the blank sheet before it, and
+        // before any check, which would end the test (continueAfterFailure is off).
+        _ = control("continue").waitForExistence(timeout: 10)
         keep("kiff-sign-in")
         XCTAssertTrue(drawn, "KIFF's sign-in page draws its ways to sign in, within 30 s")
         for (name, words) in Self.ways {
