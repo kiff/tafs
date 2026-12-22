@@ -1,2 +1,3 @@
 - **The Start card says when the taf works, and that its first time is your tap:** "Every day at 08:00, and for the first time as soon as you start it." A taf that checks for new work first says it looks. ([docs/chat.md](../docs/chat.md#the-start-card))
 - **"Improve that one" finds the taf you have.** Coach asked KIFF for its Card by the wrong name, was told there's none, and made a second taf. It now has the right one from the start of the chat.
+- **A schedule that works every few minutes names its days** in English, Arabic, Hebrew and Urdu: "Every 30 minutes on Monday and Tuesday", where it read "on mon, tue".

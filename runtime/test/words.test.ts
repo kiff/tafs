@@ -8,6 +8,7 @@ import { jobById, systemPrompt } from "../src/jobs.js";
 import { doorView, offered } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { eventsOf } from "../src/cloud/calendar.js";
+import { triggerWords } from "../src/cloud/triggers.js";
 import { trialView, withLine, type Taf } from "../src/cloud/handler.js";
 import { coachConnect, TOOLS } from "../src/cloud/coach.js";
 import { END_SAID, endSaid } from "../src/cloud/drive.js";
@@ -242,6 +243,16 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       "1 prośba czeka na Ciebie", "2 prośby czekają na Ciebie", "5 próśb czeka na Ciebie", "22 prośby czekają na Ciebie"]);
     expect(wordsIn("de").work_needs_you_count(1, plural("de", 1))).toBe("1 Anfrage braucht dich");
     expect(wordsIn("de").work_needs_you_count(3, plural("de", 3))).toBe("3 Anfragen brauchen dich");
+  });
+
+  it("names the days of a schedule that works every few minutes, never their codes", () => {
+    for (const lang of FULL_LANGUAGES) {
+      const said = triggerWords({ kind: "schedule", form: "every", every_minutes: 30, days: ["mon", "tue"] }, lang);
+      expect(said, lang).not.toMatch(/\b(mon|tue)\b/);
+      // The same days as every other schedule's line names.
+      for (const day of [1, 2]) expect(said.toLowerCase(), lang).toContain(new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + day))).toLowerCase());
+    }
+    expect(triggerWords({ kind: "schedule", form: "every", every_minutes: 30, days: ["mon", "tue"] }, "en")).toBe("Every 30 minutes on Monday and Tuesday");
   });
 
   it("writes a taf's work lines in the person's language, with the weekday in it and the time as in all eight", () => {

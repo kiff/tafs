@@ -944,7 +944,7 @@ export const ur: Partial<Words> = {
   dial_times_a_day: (times) => `ہر روز ${times.join("، ")} پر`,
   dial_n_a_day: (n) => `روزانہ ${n}`,
   dial_weekly_at: (codes, t) => `ہر ${list(codes.map((c) => day(code(c))))} کو ${t} پر`,
-  dial_every_on: (every, between, codes) => `${every}${between ? ` ${between.from} سے ${between.to} تک` : ""}${codes.length ? ` ${codes.join("، ")} کو` : ""}`,
+  dial_every_on: (every, between, codes) => `${every}${between ? ` ${between.from} سے ${between.to} تک` : ""}${codes.length ? ` ${list(codes.map((c) => day(code(c))))} کو` : ""}`,
   dial_once_on: (date) => `ایک بار، ${date.replace("T", " کو ")} پر`,
   dial_wakes_door: "اپنے دروازے پر جاگتا ہے",
   dial_wakes_vendor: "کسی فراہم کنندہ کے ایونٹ پر جاگتا ہے",

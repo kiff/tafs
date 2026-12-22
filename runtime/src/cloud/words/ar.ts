@@ -946,7 +946,7 @@ export const ar: Partial<Words> = {
   dial_times_a_day: (times) => `كل يوم في ${times.join("، ")}`,
   dial_n_a_day: (n) => `${n} في اليوم`,
   dial_weekly_at: (codes, t) => `${list(codes.map((c) => day(code(c))))} في ${t}`,
-  dial_every_on: (every, between, codes) => `${every}${between ? ` من ${between.from} إلى ${between.to}` : ""}${codes.length ? ` في ${codes.join("، ")}` : ""}`,
+  dial_every_on: (every, between, codes) => `${every}${between ? ` من ${between.from} إلى ${between.to}` : ""}${codes.length ? ` في ${list(codes.map((c) => day(code(c))))}` : ""}`,
   dial_once_on: (date) => `مرة واحدة، في ${date.replace("T", " الساعة ")}`,
   dial_wakes_door: "يستيقظ عند بابه",
   dial_wakes_vendor: "يستيقظ عند حدث من مزوّد",

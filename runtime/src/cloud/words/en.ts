@@ -1055,7 +1055,7 @@ export const en = {
   dial_weekly_at: (codes: string[], t: string) => `${list(codes.map((c) => day(code(c))))} at ${t}`,
   // `every` is everyWords (words/index.ts): "Every 15 minutes", "Every 4 hours".
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
-    `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${codes.join(", ")}` : ""}`,
+    `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
   dial_once_on: (date: string) => `Once, on ${date.replace("T", " at ")}`,
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
