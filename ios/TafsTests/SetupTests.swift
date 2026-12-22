@@ -1193,6 +1193,56 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// Improve on one taf keeps its own box: Improve on another opens empty, and words that come back for the first go to the
+    /// first's, never one Send from another taf's route (fails when every new conversation shares one box).
+    func testImproveOnATafKeepsItsOwnBoxAndNeverAnotherTafs() async throws {
+        let model = await model(signer: FaceIDSigner())
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae, HomeJSON.entry(agent: "example-other", name: "Other", id: "depl_9")]))
+        await model.refresh()
+        await model.loadSetup()
+        let rae = try XCTUnwrap(model.tafs.first { $0.name == "Rae" })
+        let other = try XCTUnwrap(model.tafs.first { $0.name == "Other" })
+        model.improveTaf(rae.id)
+        model.setupDraft = "refund up to 500"
+        model.improveTaf(other.id)
+        XCTAssertEqual(model.setupDraft, "", "another taf's Improve opens empty")
+        model.newSetupChat()
+        XCTAssertEqual(model.setupDraft, "", "a plain new conversation too")
+        model.improveTaf(rae.id)
+        XCTAssertEqual(model.setupDraft, "refund up to 500", "back on the first taf: its words")
+        // A first message for the first taf that comes back after Improve on the other goes to the first's box.
+        model.setupDraft = ""
+        let box = model.takeSetupBox()
+        model.improveTaf(other.id)
+        model.giveBackSetup("and only under 50", to: box)
+        XCTAssertEqual(model.setupDraft, "")
+        model.improveTaf(rae.id)
+        XCTAssertEqual(model.setupDraft, "and only under 50")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A new conversation whose first message was refused where it was written keeps its words once it's left: the next new
+    /// conversation opens with them (fails when they stay in a box named after that send, which nothing names again).
+    func testAFirstMessageRefusedInPlaceKeepsItsWordsOnceTheConversationIsLeft() async throws {
+        let model = await model(signer: FaceIDSigner())
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        await model.loadSetup()
+        model.newSetupChat()
+        let box = model.takeSetupBox()
+        // Refused in place: the words come back on screen, in the box of that send.
+        model.giveBackSetup("Chase my overdue invoices", to: box)
+        XCTAssertEqual(model.setupDraft, "Chase my overdue invoices")
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation/s1"] = (200, #"{"messages":[]}"#)
+        await model.openSetupChat("s1")
+        XCTAssertEqual(model.setupDraft, "")
+        model.newSetupChat()
+        XCTAssertEqual(model.setupDraft, "Chase my overdue invoices", "a new conversation opens with them")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// No stream route (an older tafs cloud) or no way to it: the plain send takes the
     /// message. A refusal on the stream route is the owner's to see, and isn't sent again.
     func testWithoutAStreamThePlainSendTakesIt() async throws {
