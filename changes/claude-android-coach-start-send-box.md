@@ -1,0 +1,1 @@
+- **Android: a first message never goes to another conversation.** Sent while Coach is starting, it goes only to the conversation it was written in; if another was opened meanwhile, nothing is sent and the words go back to their box.

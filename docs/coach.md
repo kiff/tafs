@@ -162,7 +162,9 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   it, so nothing typed meanwhile is lost. Words come back to the box only when tafs cloud didn't take
   the message: leaving the conversation while it's on its way isn't a failure, so a sent job is never
   offered to send twice. They go back to the conversation they were written in, and never past a
-  sign-out or into another account. Sign-out clears them all. Android does this
+  sign-out or into another account. A first message that starts Coach goes only to the conversation it
+  was written in: if another is opened while Coach starts, nothing is sent, and the words go back to
+  their own box. Sign-out clears them all. Android does this
   (`AppState.chatKey`); the iPhone, the Mac, Linux and Windows keep one box for all, and follow.
 - **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
   back to the box, and why shows above it. The words come back only to an empty box: anything
