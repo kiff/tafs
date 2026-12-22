@@ -774,33 +774,6 @@ export function toolUnjustified(grants: readonly ApprovalGrant[], cards: readonl
 }
 
 /**
- * The first plain read the agreed rules have ask the owner (`over: "ask"`, for the rule or one of its figures): holds are
- * only for money, deletes, the irreversible and going over a Card's limit, so a read KIFF serves as reading only goes
- * ahead, whatever the brief says (the owner's rule, point 3: a class is permitted by evidence). Bench 01, 20 Dec,
- * after a refusal said to draft a charges list to refuse past its limit, Coach re-agreed it as asking (and x-9b64fc65aa07
- * drafted reads to ask before). By KIFF's class, from data: a plain read is one KIFF's connection list serves exactly
- * "read" (`served`, by KIFF name), with no Card marking it money and no browser fill and click (moneyLookup), which ask
- * anyway. Any other class is left alone, as is a tool KIFF serves no class or a list that couldn't be read: KIFF asks
- * before each call of a read-only tool no rule knows (its class above read, its floor read: kiff/cloud
- * card_kind_floor.go), and refusing that ask here while askRefusedOff requires it would leave no draft that passes.
- * Holding a read is never a risk to the person. No quote of the owner's opens a hold
- * on a plain read: a person who wants one is a question for the owner, not for Coach to draft.
- */
-export function readAsksUnquoted(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], served: ReadonlyMap<string, string>): { tool: string; rule: string } | undefined {
-  for (const g of grants) {
-    const suffix = grantSuffix(g.id);
-    for (const t of g.request.tools ?? []) {
-      const name = fold(t.name || t.tool);
-      const cls = served.get(name);
-      if (!name || !(t.read_only || t.setup_reads) || cls !== "read" || moneyLookup(t, cards, name)) continue;
-      const rule = ruleOf(t, suffix, rules);
-      if (rule && (rule.over === "ask" || (rule.limits ?? []).some((l) => l.over === "ask"))) return { tool: t.title || t.name || t.tool || name, rule: rule.tool };
-    }
-  }
-  return undefined;
-}
-
-/**
  * The first tool the draft's Cards cover against the agreed rules: a Card whose `on_exceed` isn't its rule's (ask is
  * `owner`, refuse is `refuse`; a Card that says nothing holds for the owner, as KIFF does), or a write with no rule.
  * Each tool of every grant given (the connection and the same taf's others) is matched by its KIFF name, its rule by
@@ -1537,12 +1510,11 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
     if (!within(a, TOTAL_FIELDS) || typeof a.quantity !== "string") return undefined;
     if (a.measure !== undefined && a.measure !== defaultMeasure(a.quantity)) return undefined;
     // Whose total it is counts too: KIFF's count drafted as the owner's would be shown and said as a limit they set.
-    if (a.origin !== undefined && a.origin !== "owner" && a.origin !== "guard" && a.origin !== "data") return undefined;
+    if (a.origin !== undefined && a.origin !== "owner" && a.origin !== "guard") return undefined;
     // KIFF's own count, exactly as KIFF marks it, is KIFF's to place (it adds it on accept): read on neither side. Any
     // other total marked a guard still keys, so a ceiling of another shape is never the Cards the rules give.
-    // KIFF's fill from a tool's data likewise (one per object, isKiffsData). Either mark on any other shape still keys.
-    if (isKiffsOwn(a)) continue;
-    totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null, a.origin === "guard" || a.origin === "data" ? a.origin : "owner"]));
+    if (isKiffsGuard(a)) continue;
+    totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null, a.origin === "guard" ? "guard" : "owner"]));
   }
   return JSON.stringify([grants.sort(), totals.sort(), raw.on_exceed ?? ON_EXCEED_OWNER]);
 }
@@ -1569,20 +1541,6 @@ export const isGuard = (a: unknown): boolean => (a as { origin?: unknown } | nul
  * calendar day for no item. A draft's checks read the mark only on that shape: anything else marked `guard` is the owner's
  * figure mis-marked, which KIFF refuses, and the checks answer it as the figure it is, with what to draft instead.
  */
-/**
- * KIFF's fill from a tool's own data, exactly as KIFF marks and shapes it (kiff/cloud validateGuard, `origin: "data"`): one
- * call per object, for ever, for the object the tool acts on (one refund per charge). KIFF refuses the mark on any other
- * shape, so a draft never marks its own figure KIFF's; read here only on that shape, it's KIFF's, never a figure the
- * person chose, and never one the built set must carry.
- */
-export function isKiffsData(a: unknown): boolean {
-  const x = (a ?? {}) as { origin?: unknown; quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown; actions?: unknown };
-  return x.origin === "data" && fold(x.quantity) === "count" && fold(x.window) === "lifetime" && x.limit === 1 && !!fold(x.per) && x.actions === undefined;
-}
-
-/** A total KIFF set itself, by its mark and shape (kiff/cloud contract.KIFFOrigins: guard, data), never the person's. */
-export const isKiffsOwn = (a: unknown): boolean => isKiffsGuard(a) || isKiffsData(a);
-
 export function isKiffsGuard(a: unknown): boolean {
   const x = (a ?? {}) as { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
   return isGuard(a) && fold(x.quantity) === KIFF_GUARD.quantity && fold(x.window) === KIFF_GUARD.window && !fold(x.per) && x.limit === KIFF_GUARD.limit;

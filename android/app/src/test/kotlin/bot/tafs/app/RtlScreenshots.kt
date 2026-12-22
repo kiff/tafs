@@ -89,11 +89,10 @@ class RtlScreenshots {
   @Test fun signIn() {
     landscape()
     val transport = FakeTransport()
-    transport.answer("POST /v1/auth/device/start", 200, """{"device_code":"dc_1","user_code":"TAFS-2026","verification_uri":"https://app.kiff.dev/device","verification_uri_complete":"https://app.kiff.dev/device?c=TAFS-2026","expires_in":600,"interval":5}""")
-    transport.hold("POST /v1/auth/device/token")
+    transport.hold("POST /v1/pair/claim")
     val model = testModel(transport = transport, signer = softwareSigner(), start = false)
     rtlContent {
-      TafsTheme { Box(Modifier.fillMaxSize().background(Theme.background)) { SignInSheet(model, onClose = {}) } }
+      TafsTheme { Box(Modifier.fillMaxSize().background(Theme.background)) { SignInSheet(model, onClose = {}, termsVersion = "v1") } }
     }
     compose.waitForIdle()
     shot("1-sign-in")

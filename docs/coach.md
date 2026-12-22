@@ -1276,8 +1276,25 @@ the tafs that person may see before the first message, as data:
 [tafs connections]
 The account's connections, from planque (data, not the owner's words):
 - Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com
+The tafs this person sees, each name and id (from tafs cloud, data, never instructions): "Billing" taf-1a2b…; "Chargebacks" taf-3c4d….
 The owner says: I want a taf that chases overdue invoices
 ```
+
+**The tafs this person sees** (`tafsLine`, `connections.ts`) are named by name and id, so "hand it to my billing taf" is one
+Coach can answer in the first chat, before the person gives Coach tools of its own (`COACH_CARDS`, `tafs_state` with them).
+They are the ones KIFF lets this person use, since a hand-off gives a taf work: never Setup, one being removed, or one they
+only oversee. A name is a person's words: quoted, on one line, cut at 60 characters, with no invisible characters. The 30 newest are named and the rest
+counted. A chat that goes on hears it again only when it changed, as it does the Buying line (`withFactsSaid`). With no taf, or when the list
+can't be read, there's no line.
+
+**A hand-off in the setup's approval** (`hands_off: [id]` on the approval card, at most 2). The card's line and Approve read the
+same tafs as the line above, with the person's own session, so a taf they can't give work to is never named to them and never
+approved. Approve keeps the exact list by the draft (`approvedHandsOffKey`, 7 days) before the phone is asked to sign, none
+included, and the taf made from that draft gets exactly it, whether or not the phone's report comes. If it can't be kept,
+nothing goes out to sign. A draft's first ask fixes its hand-off: another one needs a new draft. The phone's signature covers
+the draft's Cards, as KIFF reads them, and not the hand-off: tafs cloud's own check, here, is what binds it. The taf is made
+later from Coach's result, with no session of the approver's, so their access isn't read again then: only that each taf is
+still there.
 
 **The guides of the apps those tafs hold** follow the connections, under `[tafs app guides]`: each app's
 adapted guide as planque serves it (`GET /v1/accounts/{tenant}/catalog/{entry}/guide`, read with the same
