@@ -918,7 +918,8 @@ struct SetupChatView: View {
                 // While Coach isn't started, Send starts it: that's the person's, as the Start
                 // button was, so a drive's touch on it is refused (docs/drive.md).
                 .background { if !model.setupStarted { Color.clear.drivable(Words.Common.send).confirming() } }
-                .accessibilityLabel(held && uploading ? Words.Chat.sendOnceFilesUp : thinking ? Words.Coach.sendWhenAnswerDone : Words.Common.send)
+                .accessibilityLabel(held ? (model.failedFileWords(key) ?? (uploading ? Words.Chat.sendOnceFilesUp : thinking ? Words.Coach.sendWhenAnswerDone : Words.Common.send))
+                                    : thinking ? Words.Coach.sendWhenAnswerDone : Words.Common.send)
             }
         }
             }.padding(.horizontal, 8).padding(.bottom, 8)

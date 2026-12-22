@@ -17,6 +17,11 @@ struct PendingFile: Identifiable, Equatable {
     /// A small JPEG for the tray: a photo's, else nil.
     let thumbnail: Data?
     var state: State
+    /// Its bytes, kept until it's up, sent or taken away, so one that didn't go up can go again: by a tap, or by itself
+    /// once the network is back. Nothing of it stays after a sign-out, which empties the trays.
+    var data: Data? = nil
+    /// It failed for want of a network, so it goes up again by itself once the network is back.
+    var waitsForNetwork = false
 
     var ref: TafsCloud.AttachmentRef? {
         if case .ready(let ref) = state { return ref }
