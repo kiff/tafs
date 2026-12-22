@@ -485,6 +485,9 @@ things (`runtime/src/cloud/approval.ts`):
   No window or shape of a limit is refused for itself: a count or an amount over the taf's whole life, a week's, an
   hour's or a day's, for the whole tool or for each item, is signed when it's what the owner agreed
   (`rules_unagreed_figure` refuses it when it isn't). "Write to these 40, then stop" is a count of 40 over the taf's life.
+  Money runs on its own only inside a total the owner signed. A stop on each call ("never above €5") with no
+  total goes on a Card of its own that refuses past it, where the rules also ask below it: "ask me each time" (a
+  count of 0 a day, asked) or a total that asks (`moneyCardsOf`). A limit for each item is never that total.
   A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix)
   declares no amount argument, since KIFF counts the checkout's signed total, so its
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
