@@ -48,6 +48,7 @@ final class PhotoTests: XCTestCase {
         XCTAssertTrue(ChatPhotos.isPhoto("IMAGE/PNG"), "whatever its case")
         XCTAssertFalse(ChatPhotos.isPhoto("application/pdf"), "a PDF keeps its icon and name")
         XCTAssertFalse(ChatPhotos.isPhoto("text/csv"))
+        XCTAssertFalse(ChatPhotos.isPhoto("image/svg+xml"), "no image decoder draws an SVG: it keeps its icon")
         XCTAssertEqual(ChatPhotos.columns(1), 1, "one alone")
         XCTAssertEqual(ChatPhotos.columns(2), 2, "two across")
         XCTAssertEqual(ChatPhotos.columns(5), 2, "several, two across")
@@ -77,6 +78,31 @@ final class PhotoTests: XCTestCase {
         XCTAssertEqual(PhotoViewer.fitted(CGSize(width: 4000, height: 3000), in: CGSize(width: 800, height: 800)),
                        CGSize(width: 800, height: 600), "fitted with its proportions kept")
         XCTAssertEqual(ChatPhotos.Zoom.allCases.map(\.words).count, 3, "Fit, Actual size and 200%")
+        XCTAssertEqual(ChatPhotos.pinched(0.4), 1, "a pinch never draws it smaller than fitting")
+        XCTAssertEqual(ChatPhotos.pinched(3), 3, "a pinch keeps the size it reached")
+        XCTAssertEqual(ChatPhotos.pinched(40), ChatPhotos.mostScale)
+    }
+
+    /// Two photos in the tray, the first opened, the arrow to the second, Remove: the second goes, the first stays.
+    func testRemoveTakesThePhotoOnScreenNotTheOneOpenedFirst() throws {
+        let photos = [ViewedPhoto(id: "first", name: "a.jpg", sentAt: nil, bytes: Data([1])),
+                      ViewedPhoto(id: "second", name: "b.jpg", sentAt: nil, bytes: Data([2]))]
+        var index = 0
+        index += 1
+        XCTAssertEqual(ChatPhotos.removing(photos, shown: index), "second")
+        XCTAssertEqual(ChatPhotos.removing(photos, shown: 0), "first")
+        XCTAssertNil(ChatPhotos.removing(photos, shown: 2))
+        let viewer = try Self.source("Views/PhotoViews.swift")
+        XCTAssertTrue(viewer.contains("if let id = ChatPhotos.removing(photos, shown: index) { remove(id) }"), "Remove reads the shown index")
+        let tray = try Self.source("Views/AttachViews.swift")
+        XCTAssertTrue(tray.contains("remove: { id in"), "the tray removes the id it's given, not the one it opened")
+    }
+
+    /// Zoomed in, the picture scrolls to each of its edges; fitted, it doesn't need to.
+    func testZoomedInThePictureScrollsToEachEdge() throws {
+        let viewer = try Self.source("Views/PhotoViews.swift")
+        XCTAssertTrue(viewer.contains("if scale > 1 {\n            ScrollView([.horizontal, .vertical], showsIndicators: false) {"))
+        XCTAssertFalse(viewer.contains(".scaleEffect("), "never a scale effect, whose corners can't be reached")
     }
 
     func testAPhotoPickedOpensFromTheTrayAndAnotherFileDoesnt() async throws {
@@ -127,6 +153,23 @@ final class PhotoTests: XCTestCase {
         XCTAssertEqual(opened, kept)
         XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path.hasSuffix("/attachments/att_9") == true }, "nothing asked of tafs cloud again")
         XCTAssertTrue(kept.path.hasPrefix(AppModel.openedFiles.path), "the copy is where sign-out removes it")
+    }
+
+    /// A chat opened with no network says nothing for the photos it draws; a tap on one says why.
+    func testAPhotoTheThreadCantReadSaysNothingUntilItsTapped() async throws {
+        let (model, rae) = try await kiffModel()
+        let key = rae.uuidString
+        let ref = TafsCloud.AttachmentRef(id: "att_8", kind: "image", mediaType: "image/jpeg", name: "away.jpg", size: 4)
+        StubProtocol.responses["GET /v1/tafs/depl_1/attachments/att_8"] = (503, #"{"error":"unavailable"}"#)
+        let drawn = await model.openFile(ref, in: key, quietly: true)
+        XCTAssertNil(drawn)
+        XCTAssertNil(model.fileNotices[key], "drawn quietly: nothing said")
+        let tapped = await model.openFile(ref, in: key)
+        XCTAssertNil(tapped)
+        XCTAssertNotNil(model.fileNotices[key], "a tap says why")
+        let tiles = try Self.source("Views/PhotoViews.swift")
+        XCTAssertTrue(tiles.contains("await model.openFile(file, in: key, quietly: true)"), "the thread reads quietly")
+        XCTAssertTrue(tiles.contains("} else if unread || undecoded {"), "one that can't be read shows its icon, never a spinner for good")
     }
 
     /// A photo still coming when the person signs out is never written: the next session finds nothing of it.

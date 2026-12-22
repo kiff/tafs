@@ -11,8 +11,11 @@ import UniformTypeIdentifiers
 
 /// What the thread and the viewer decide about photos, apart from drawing them, so the tests can read it.
 enum ChatPhotos {
-    /// A file drawn as a picture: what tafs cloud calls an image.
-    static func isPhoto(_ mediaType: String) -> Bool { mediaType.lowercased().hasPrefix("image/") }
+    /// A file drawn as a picture: an image tafs cloud keeps, other than SVG, which is drawn by no image decoder.
+    static func isPhoto(_ mediaType: String) -> Bool {
+        let type = mediaType.lowercased()
+        return type.hasPrefix("image/") && !type.hasPrefix("image/svg")
+    }
 
     /// The widest one photo alone is drawn, in points; several share the bubble's width, two across.
     static let aloneWidth: CGFloat = 220
@@ -26,7 +29,7 @@ enum ChatPhotos {
         return Words.Attachment.sentOn(date: at.shown(date: .abbreviated, time: .omitted), time: at.shortTime)
     }
 
-    /// How large an opened photo is drawn: to fit the screen, at its own size, or twice that.
+    /// Zoom's three choices: to fit the screen, at its own size, or twice that.
     enum Zoom: CaseIterable, Equatable {
         case fit, actual, double
 
@@ -46,8 +49,19 @@ enum ChatPhotos {
         }
     }
 
-    /// Where Escape, a tap outside, a swipe down and Close all lead: the viewer closes, the chat stays as it was.
+    /// The most a pinch enlarges a fitted photo.
+    static let mostScale: CGFloat = 8
+
+    /// A pinch's scale, kept between fitting and `mostScale`.
+    static func pinched(_ scale: CGFloat) -> CGFloat { min(max(scale, 1), mostScale) }
+
+    /// A swipe down this far closes the viewer, as a tap outside, Escape and Close do.
     static let swipeDownToClose: CGFloat = 120
+
+    /// The photo Remove takes from the tray: the one on screen, after any arrow, never the one opened first.
+    static func removing(_ photos: [ViewedPhoto], shown index: Int) -> String? {
+        photos.indices.contains(index) ? photos[index].id : nil
+    }
 }
 
 /// One photo the viewer can show: one sent in the thread, read from its kept copy, or one waiting in the tray.
@@ -60,7 +74,6 @@ struct ViewedPhoto: Identifiable, Equatable {
     var file: URL?
     /// The tray's own bytes, before it's sent.
     var bytes: Data?
-
 }
 
 /// A photo decoded at the size it's drawn, off the main thread: a tile never holds the whole picture, and a large one
@@ -74,6 +87,9 @@ struct DecodedPhoto: @unchecked Sendable {
     static let tile = 640
     /// The longest side an opened photo is decoded at: room for 200% on a large screen.
     static let opened = 4096
+    /// A photo declaring more pixels than this isn't decoded at all (a 48-megapixel camera's fit): a small file can
+    /// declare a picture far too large to read.
+    static let mostPixels = 50_000_000
 
     static func read(_ photo: ViewedPhoto, longest: Int) async -> DecodedPhoto? {
         let file = photo.file, bytes = photo.bytes
@@ -86,7 +102,9 @@ struct DecodedPhoto: @unchecked Sendable {
             guard let source, CGImageSourceGetCount(source) > 0,
                   let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, options) as? [CFString: Any],
                   let width = properties[kCGImagePropertyPixelWidth] as? Int,
-                  let height = properties[kCGImagePropertyPixelHeight] as? Int else { return nil }
+                  let height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0 else { return nil }
+            let (pixels, overflow) = width.multipliedReportingOverflow(by: height)
+            guard !overflow, pixels <= mostPixels else { return nil }
             let thumb = [kCGImageSourceCreateThumbnailFromImageAlways: true,
                          kCGImageSourceCreateThumbnailWithTransform: true,
                          kCGImageSourceShouldCacheImmediately: true,
@@ -97,22 +115,26 @@ struct DecodedPhoto: @unchecked Sendable {
     }
 }
 
-/// The photos sent with one message: the pictures, one alone or two across, each with its name under it.
+/// The photos sent with one message: the pictures, one alone or two across, each with its name under it. Each is read
+/// as it's drawn, quietly: a photo that can't be read shows its icon, and only a tap on it says why, and tries again.
 struct MessagePhotos: View {
     @EnvironmentObject private var model: AppModel
     let files: [TafsCloud.AttachmentRef]
     let key: String
     let sentAt: Date
     @State private var copies: [String: URL] = [:]
+    @State private var unread: Set<String> = []
     @State private var opened: Int?
 
     var body: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: ChatPhotos.columns(files.count))
         LazyVGrid(columns: columns, spacing: 8) {
             ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
-                PhotoTile(name: file.name, file: copies[file.id], open: { opened = index })
+                PhotoTile(name: file.name, file: copies[file.id], unread: unread.contains(file.id), open: { open(index) })
                     .task(id: file.id) {
-                        if copies[file.id] == nil, let url = await model.openFile(file, in: key) { copies[file.id] = url }
+                        guard copies[file.id] == nil else { return }
+                        if let url = await model.openFile(file, in: key, quietly: true) { copies[file.id] = url }
+                        else { unread.insert(file.id) }
                     }
             }
         }
@@ -122,16 +144,32 @@ struct MessagePhotos: View {
                         index: opened ?? 0)
         }
     }
+
+    /// Opens a photo that was read; one that wasn't is read again, and its failure said, before it opens.
+    private func open(_ index: Int) {
+        let file = files[index]
+        if copies[file.id] != nil { opened = index; return }
+        Task {
+            guard let url = await model.openFile(file, in: key) else { return }
+            copies[file.id] = url
+            unread.remove(file.id)
+            opened = index
+        }
+    }
 }
 
 /// One photo in the thread: the picture, rounded, its name under it. A tap opens it; a long press gives Share, Save to
-/// Photos and Open without opening it, and on a Mac the pointer over it shows Share and Download.
+/// Photos and Open without opening it, and on a Mac the pointer over it shows Share and Download. One that couldn't be
+/// read shows a photo's icon, never a spinner for good.
 struct PhotoTile: View {
     let name: String
     let file: URL?
+    /// It couldn't be read: its icon, and a tap tries again.
+    var unread = false
     let open: () -> Void
     @State private var hovering = false
     @State private var shown: DecodedPhoto?
+    @State private var undecoded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -140,6 +178,8 @@ struct PhotoTile: View {
                     Theme.line.opacity(0.4)
                     if let shown {
                         Image(uiImage: shown.image).resizable().scaledToFill()
+                    } else if unread || undecoded {
+                        Image(systemName: "photo").font(.system(size: 22, weight: .medium)).foregroundColor(Theme.dim)
                     } else {
                         ProgressView().controlSize(.small)
                     }
@@ -174,6 +214,7 @@ struct PhotoTile: View {
         .task(id: file) {
             guard let file else { return }
             shown = await DecodedPhoto.read(ViewedPhoto(id: file.path, name: name, sentAt: nil, file: file), longest: DecodedPhoto.tile)
+            undecoded = shown == nil
         }
     }
 }
@@ -278,18 +319,23 @@ struct PhotoBarIcon: View {
 
 /// A photo opened large, over the app: Zoom, Save, Share and Close always at the top right, its name and when it was
 /// sent under it, arrows to the conversation's other photos. A tap outside, a swipe down, Escape and Close close it.
-/// In the tray it has Close and Remove, and no Share or Save: it isn't sent yet.
+/// Zoomed in, it scrolls to every edge, and a pinch keeps the size it reached. In the tray it has Close and Remove, and
+/// no Share or Save: it isn't sent yet.
 struct PhotoViewer: View {
     let photos: [ViewedPhoto]
     @State var index: Int
-    /// The tray's Remove; nil in the thread.
-    var remove: (() -> Void)? = nil
+    /// The tray's Remove, given the id of the photo on screen; nil in the thread.
+    var remove: ((String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.displayScale) private var screenScale
-    @State private var zoom: ChatPhotos.Zoom = .fit
-    @State private var pinch: CGFloat = 1
+    /// How much larger than fitting it's drawn: 1 fits; Zoom's choices and a pinch set it.
+    @State private var scale: CGFloat = 1
+    @State private var pinchFrom: CGFloat?
     @State private var drag: CGFloat = 0
     @State private var decoded: [String: DecodedPhoto] = [:]
+    @State private var undecoded: Set<String> = []
+    /// The room the picture is drawn in, for Zoom's choices.
+    @State private var area: CGSize = .zero
 
     private var photo: ViewedPhoto? { photos.indices.contains(index) ? photos[index] : nil }
 
@@ -308,26 +354,13 @@ struct PhotoViewer: View {
                 Spacer(minLength: 56)
                 if let photo, let shown = decoded[photo.id] {
                     GeometryReader { space in
-                        let fitted = Self.fitted(shown.pixels, in: space.size)
-                        Image(uiImage: shown.image).resizable().scaledToFit()
-                            .frame(width: fitted.width, height: fitted.height)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .scaleEffect(zoom.scale(image: shown.pixels, fitted: fitted, screenScale: screenScale) * pinch)
-                            .offset(y: drag)
-                            .frame(width: space.size.width, height: space.size.height)
-                            .gesture(MagnificationGesture().onChanged { pinch = max(1, $0) }.onEnded { _ in pinch = 1 })
-                            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { value in
-                                if zoom == .fit, abs(value.translation.height) > abs(value.translation.width) {
-                                    drag = max(0, value.translation.height)
-                                }
-                            }.onEnded { value in
-                                if zoom == .fit, value.translation.height > ChatPhotos.swipeDownToClose { dismiss() }
-                                else if zoom == .fit, abs(value.translation.width) > 80 { step(value.translation.width < 0 ? 1 : -1) }
-                                drag = 0
-                            })
-                            .accessibilityLabel(photo.name)
-                            .accessibilityIdentifier("photo-opened")
+                        picture(photo, shown, in: space.size)
+                            .onAppear { area = space.size }
+                            .onChange(of: space.size) { area = $0 }
                     }
+                } else if let photo, undecoded.contains(photo.id) {
+                    Image(systemName: "photo").font(.system(size: 44, weight: .medium)).foregroundColor(.white.opacity(0.8))
+                        .frame(maxHeight: .infinity)
                 } else {
                     ProgressView().tint(.white).frame(maxHeight: .infinity)
                 }
@@ -342,25 +375,66 @@ struct PhotoViewer: View {
         }
         .overlay(alignment: .topTrailing) { bar.padding(14) }
         .modifier(SeeThrough())
-        .onChange(of: index) { _ in zoom = .fit }
+        .onChange(of: index) { _ in scale = 1 }
         .task(id: index) {
             guard let photo, decoded[photo.id] == nil else { return }
-            decoded[photo.id] = await DecodedPhoto.read(photo, longest: DecodedPhoto.opened)
+            if let read = await DecodedPhoto.read(photo, longest: DecodedPhoto.opened) { decoded[photo.id] = read }
+            else { undecoded.insert(photo.id) }
+        }
+    }
+
+    /// The picture at its scale: fitted and centred, or larger in a view that scrolls to each of its edges. A pinch keeps
+    /// the size it reached; fitted, a swipe down closes it and a swipe sideways goes to the next.
+    @ViewBuilder
+    private func picture(_ photo: ViewedPhoto, _ shown: DecodedPhoto, in space: CGSize) -> some View {
+        let fitted = Self.fitted(shown.pixels, in: space)
+        let drawn = CGSize(width: fitted.width * scale, height: fitted.height * scale)
+        let image = Image(uiImage: shown.image).resizable().scaledToFit()
+            .frame(width: drawn.width, height: drawn.height)
+            .clipShape(RoundedRectangle(cornerRadius: scale > 1 ? 0 : 14, style: .continuous))
+            .accessibilityLabel(photo.name)
+            .accessibilityIdentifier("photo-opened")
+        let pinch = MagnificationGesture()
+            .onChanged { value in
+                let from = pinchFrom ?? scale
+                pinchFrom = from
+                scale = ChatPhotos.pinched(from * value)
+            }
+            .onEnded { _ in pinchFrom = nil }
+        if scale > 1 {
+            ScrollView([.horizontal, .vertical], showsIndicators: false) {
+                image.frame(minWidth: space.width, minHeight: space.height)
+            }
+            .frame(width: space.width, height: space.height)
+            .simultaneousGesture(pinch)
+        } else {
+            image
+                .offset(y: drag)
+                .frame(width: space.width, height: space.height)
+                .gesture(pinch)
+                .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { value in
+                    if abs(value.translation.height) > abs(value.translation.width) { drag = max(0, value.translation.height) }
+                }.onEnded { value in
+                    if value.translation.height > ChatPhotos.swipeDownToClose { dismiss() }
+                    else if abs(value.translation.width) > 80 { step(value.translation.width < 0 ? 1 : -1) }
+                    drag = 0
+                })
         }
     }
 
     private var bar: some View {
         HStack(spacing: 8) {
-            if photo?.file != nil || photo?.bytes != nil {
+            if let photo, let shown = decoded[photo.id] {
                 Menu {
                     ForEach(ChatPhotos.Zoom.allCases, id: \.self) { z in
-                        Button { zoom = z } label: {
-                            if z == zoom { Label(z.words, systemImage: "checkmark") } else { Text(z.words) }
+                        Button { scale = z.scale(image: shown.pixels, fitted: Self.fitted(shown.pixels, in: area), screenScale: screenScale) } label: {
+                            Text(z.words)
                         }
                     }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(zoom.words).scaledFont(13, weight: .semibold)
+                        Text(scale > 1 ? Double(scale).formatted(.percent.precision(.fractionLength(0))) : ChatPhotos.Zoom.fit.words)
+                            .scaledFont(13, weight: .semibold)
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
                     }
                     .foregroundColor(.white).padding(.horizontal, 10).frame(height: 36)
@@ -373,7 +447,7 @@ struct PhotoViewer: View {
             }
             if let remove {
                 Button {
-                    remove()
+                    if let id = ChatPhotos.removing(photos, shown: index) { remove(id) }
                     dismiss()
                 } label: { PhotoBarIcon(symbol: "trash") }
                     .buttonStyle(.plain)

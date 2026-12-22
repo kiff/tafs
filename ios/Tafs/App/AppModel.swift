@@ -7180,7 +7180,8 @@ final class AppModel: ObservableObject {
     /// own name, removed by the system. Nil when it couldn't be read; the notice says why. Neither tafs cloud's id nor the
     /// file's name can reach outside `openedFiles`: the id is one plain folder (`openedFolder`), and the name its last part
     /// (`FileText.name`), a bare `.` or `..` read as `file`.
-    func openFile(_ ref: TafsCloud.AttachmentRef, in key: String) async -> URL? {
+    /// `quietly`: a photo the thread reads as it draws it says nothing when it can't; a tap on it says why.
+    func openFile(_ ref: TafsCloud.AttachmentRef, in key: String, quietly: Bool = false) async -> URL? {
         let target = key == Self.setupFiles ? setupTaf?.id : UUID(uuidString: key).flatMap { cloudTaf(for: $0)?.id }
         guard mode == .kiff, let target else { return nil }
         // A photo the thread already drew is read once: the copy it wrote is the one that opens and is shared.
@@ -7195,7 +7196,7 @@ final class AppModel: ObservableObject {
             try data.write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {
-            guard gen == accountGeneration else { return nil }
+            guard gen == accountGeneration, !quietly else { return nil }
             fileNotices[key] = Words.Chat.File.notOpened(file: "\(ref.name)", why: "\(error.localizedDescription)")
             return nil
         }

@@ -155,8 +155,9 @@ struct FileTray: View {
             .padding(.horizontal, 12).padding(.top, 8)
             .fullScreenCover(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })) {
                 let shown = photos.map { ViewedPhoto(id: $0.id.uuidString, name: $0.name, sentAt: nil, bytes: $0.preview) }
-                PhotoViewer(photos: shown, index: photos.firstIndex { $0.id == opened } ?? 0, remove: { [opened] in
-                    if let opened { model.removeFile(opened, from: key) }
+                // Remove takes the photo on screen, after any arrow (`ChatPhotos.removing`).
+                PhotoViewer(photos: shown, index: photos.firstIndex { $0.id == opened } ?? 0, remove: { id in
+                    if let photo = UUID(uuidString: id) { model.removeFile(photo, from: key) }
                 })
             }
         }
