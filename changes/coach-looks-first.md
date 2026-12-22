@@ -1,2 +1,4 @@
 - **Coach looks before it offers.** It looks first at the tafs you already have and at whether your apps can do the job, weighs what's asked and never who asks, and takes one job's access, saying what that leaves out.
 - **Coach knows when an app is signed out,** so it no longer offers it as if it worked. And when it asks you something in a card, it doesn't also write that it's waiting for your answer.
+- **tafs cloud:** Coach's instructions, its skills and its tools' words no longer use a refund, or an amount of ours, as their example, so a figure Coach proposes comes from the person's own job.
+- **tafs cloud:** "€200 a week" is enough for a taf that pays. Coach no longer hears that each payment needs a limit too, and may only ask once whether one payment can use the whole total.

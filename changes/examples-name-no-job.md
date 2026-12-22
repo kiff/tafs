@@ -1,2 +1,0 @@
-- **tafs cloud:** Coach's instructions, its skills and its tools' words no longer use a refund, or an amount of ours, as their example, so a figure Coach proposes comes from the person's own job.
-- **tafs cloud:** "€200 a week" is enough for a taf that pays. Coach no longer hears that each payment needs a limit too, and may only ask once whether one payment can use the whole total.
