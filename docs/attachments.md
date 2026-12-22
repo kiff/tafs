@@ -58,7 +58,14 @@ goes up as soon as it's picked (`AppModel.attach`):
   attached behind.
 - Files go with a message of their own, never into a run at work: while the taf or
   Coach works, Send waits.
-- Files that failed stay in the tray; the message takes only the ready ones.
+- A file that didn't go up holds the message, words and all: Send waits until it's tried
+  again and up, or taken out, so a message never goes without a file the person sees in
+  its tray. Its tile says why, with **Try again** while its bytes are still on the phone,
+  in memory only and dropped on sign-out. A file tafs cloud refused for its type or size
+  offers only its remove control. On iPhone and iPad (`AppModel.retryFile`) it also goes
+  again by itself when the network comes back; on Android (`AppModel.retryFile`,
+  `FileTray`) on a tap. Before, Android sent the ready files and left the failed one
+  behind, with nothing said.
 - **Send again** on a sent message sends its words only.
 - **An improvement's first message carries no files:** tafs cloud adds the taf's context to it. While Coach
   improves a taf, the paperclip isn't offered. Files picked earlier in a plain chat stay in the tray: on the

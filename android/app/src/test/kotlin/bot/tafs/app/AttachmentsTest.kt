@@ -203,7 +203,12 @@ class AttachmentsTest {
 
   // MARK: Sending
 
-  @Test fun sendTakesTheReadyFilesWithTheWordsAndLeavesTheFailedInTheTray() = runTest {
+  /**
+   * A file that didn't go up holds the message, words and all, so it never goes without a file the person sees in its tray (the
+   * owner, on an iPad: a photo left out, and nothing said). Taken out, the message goes with the files that are up (fails when
+   * Send takes the ready files and leaves the failed one behind).
+   */
+  @Test fun sendWaitsWhileAFileDidntGoUpUntilItsTakenOut() = runTest {
     reads(); declared(att1)
     transport.answer("PUT /up/$att1", 200)
     transport.answer(send, 200, """{"session":"s1","new_session":true}""")
@@ -211,14 +216,71 @@ class AttachmentsTest {
     m.attach(pdf, "refunds-1")
     transport.answer(declare, 400, """{"error":"too big"}""")
     m.attach(pdf, "refunds-1")
+    assertTrue(m.state.value.holdsSend("refunds-1"))
+    assertFalse(m.deliverChat("Refund this one", "refunds-1", withFiles = true))
+    assertTrue(transport.requestsTo(send).isEmpty())
+    // Both stay in the tray, the failed one saying why.
+    assertEquals(2, m.state.value.files("refunds-1").size)
+    // Taken out: the message goes with the one that's up.
+    m.removeFile(m.state.value.files("refunds-1").single { it.state is PendingFile.State.Failed }.id, "refunds-1")
+    assertFalse(m.state.value.holdsSend("refunds-1"))
     assertTrue(m.deliverChat("Refund this one", "refunds-1", withFiles = true))
     val sent = body(send)
     assertEquals("Refund this one", sent.getValue("text").jsonPrimitive.content)
     assertEquals(listOf(att1), sent.getValue("attachments").jsonArray.map { it.jsonPrimitive.content })
-    // The failed file stays, saying why; the sent one shows on the message at once.
-    assertTrue(m.state.value.files("refunds-1").single().state is PendingFile.State.Failed)
     val shown = m.state.value.chats["refunds-1"].orEmpty().last { it.from == ChatMessage.From.owner }
     assertEquals(listOf(att1), shown.attachments.map { it.id })
+    assertTrue(m.state.value.files("refunds-1").isEmpty())
+  }
+
+  /**
+   * An upload that failed on the way goes again on Try again, with the same bytes, and then the message goes with it (fails when a
+   * failed file can only be taken out, or Try again sends nothing).
+   */
+  @Test fun aFileThatDidntGoUpGoesAgainOnTryAgainAndThenTheMessageGoes() = runTest {
+    reads(); declared(att1)
+    transport.answer("PUT /up/$att1", 503, "<Error/>")
+    transport.answer(send, 200, """{"session":"s1","new_session":true}""")
+    val m = model()
+    m.attach(pdf, "refunds-1")
+    val failed = m.state.value.files("refunds-1").single()
+    assertTrue(failed.state is PendingFile.State.Failed)
+    assertTrue(m.canRetryFile(failed.id))
+    assertFalse(m.deliverChat("Here it is", "refunds-1", withFiles = true))
+    // Storage answers now: Try again.
+    transport.answer("PUT /up/$att1", 200)
+    m.retryFile(failed.id, "refunds-1")
+    val up = m.state.value.files("refunds-1").single()
+    assertEquals(failed.id, up.id)
+    assertEquals(att1, up.ref?.id)
+    assertEquals("pdf", String(transport.requestsTo("PUT /up/$att1").last().body!!))
+    assertFalse(m.canRetryFile(failed.id))
+    assertTrue(m.deliverChat("Here it is", "refunds-1", withFiles = true))
+    assertEquals(listOf(att1), body(send).getValue("attachments").jsonArray.map { it.jsonPrimitive.content })
+  }
+
+  /** A file tafs cloud refused for what it is (its type or size) can't go again as it is: it's taken out, never tried again. */
+  @Test fun aFileRefusedForWhatItIsOffersNoTryAgain() = runTest {
+    reads()
+    transport.answer(declare, 400, """{"error":"that type of file can't be attached"}""")
+    val m = model()
+    m.attach(pdf, "refunds-1")
+    val refused = m.state.value.files("refunds-1").single()
+    assertFalse(m.canRetryFile(refused.id))
+    m.retryFile(refused.id, "refunds-1")
+    assertEquals(1, transport.requestsTo(declare).size)
+  }
+
+  /** The bytes kept for Try again go with the file when it's taken out. */
+  @Test fun aFileTakenOutKeepsNoBytesForTryAgain() = runTest {
+    reads(); declared(att1)
+    transport.answer("PUT /up/$att1", 503, "<Error/>")
+    val m = model()
+    m.attach(pdf, "refunds-1")
+    val id = m.state.value.files("refunds-1").single().id
+    assertTrue(m.canRetryFile(id))
+    m.removeFile(id, "refunds-1")
+    assertFalse(m.canRetryFile(id))
   }
 
   @Test fun aMessageMayBeFilesAlone() = runTest {

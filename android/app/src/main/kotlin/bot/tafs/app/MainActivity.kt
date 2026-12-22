@@ -875,7 +875,10 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       editUnsent = model::editUnsent,
       deleteUnsent = model::deleteUnsent,
       resumeHalt = model::resumeHalt,
-      files = FileActions(attach = model::attach, refuse = model::refuseFile, remove = model::removeFile, open = model::openFile),
+      files = FileActions(
+        attach = model::attach, refuse = model::refuseFile, remove = model::removeFile, open = model::openFile,
+        retry = model::retryFile, canRetry = model::canRetryFile,
+      ),
       runNow = { model.runNow(it) },
       routeTaken = model::routeTaken,
       routeLeft = model::routeLeft,

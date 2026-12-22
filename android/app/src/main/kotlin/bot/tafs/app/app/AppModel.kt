@@ -1175,12 +1175,14 @@ data class AppState(
   fun files(tafId: String): List<PendingFile> = chatFiles[chatKey(tafId)].orEmpty()
 
   /**
-   * Whether Send waits: while any file is still going up, words or not, so a message never goes without a file just
-   * attached; and while files are ready but the taf (or Coach) is at work, since files go with a message of their own,
-   * never into a run.
+   * Whether Send waits: while any file is still going up or didn't go up, words or not, so a message never goes without a
+   * file the person sees in its tray (the owner, on an iPad: a photo left out, and nothing said); and while files are ready
+   * but the taf (or Coach) is at work, since files go with a message of their own, never into a run. A file that didn't go
+   * up is tried again from its tray, or taken out.
    */
   fun holdsSend(tafId: String): Boolean =
-    files(tafId).any { it.state == PendingFile.State.Uploading } || (thinking(tafId) && files(tafId).any { it.ref != null })
+    files(tafId).any { it.state == PendingFile.State.Uploading || it.state is PendingFile.State.Failed } ||
+      (thinking(tafId) && files(tafId).any { it.ref != null })
 
   /**
    * Whether Retry on a message that wasn't sent waits: while another message is on its way, and, for one with files, while the
@@ -2852,6 +2854,8 @@ class AppModel(
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
     // delivered file they shared from Files (beside it, `kept-files`: Files' "no copy kept" holds for the phone too).
     openedFiles.deleteRecursively()
+    // Nor the bytes of a file that didn't go up, kept for its Try again.
+    fileBytes.clear()
     openedFiles.parentFile?.let { cache ->
       java.io.File(cache, "exports").deleteRecursively()
       java.io.File(cache, KEPT_FILES).deleteRecursively()
@@ -9871,7 +9875,8 @@ class AppModel(
 
   /**
    * Adds a file to the chat's next message and uploads it: declared to tafs cloud, which checks its type and size, then its
-   * bytes straight to storage. One that can't go says why in the tray, and is left out of the message.
+   * bytes straight to storage. One that can't go says why in the tray, and holds the message until it's tried again and up,
+   * or taken out ([holdsSend], [retryFile]).
    */
   suspend fun attach(file: PreparedFile, tafId: String) {
     val target = filesTarget(tafId) ?: return
@@ -9883,6 +9888,18 @@ class AppModel(
     // The conversation it was picked in: the upload may end after another is on screen.
     val key = _state.value.chatKey(tafId)
     _state.update { it.copy(chatFiles = it.chatFiles + (key to it.files(key) + pending), fileNotices = it.fileNotices - tafId) }
+    upload(pending.id, file, target)
+  }
+
+  /**
+   * A file's bytes, by its tray id, kept until it's up so Try again can send them again. Only in memory: gone when the file is
+   * up, taken out, refused by tafs cloud for what it is, or the person signs out.
+   */
+  private val fileBytes = java.util.concurrent.ConcurrentHashMap<String, PreparedFile>()
+
+  /** Declares the file to tafs cloud and puts its bytes straight to storage, then says how it went in its tray. */
+  private suspend fun upload(id: String, file: PreparedFile, target: String) {
+    fileBytes[id] = file
     val generation = accountGeneration
     val state = try {
       val (ref, upload) = cloud.attach(target, file.mediaType, file.name, file.data.size.toLong(), FilePrep.sha256(file.data))
@@ -9899,8 +9916,23 @@ class AppModel(
       )
     }
     if (generation != accountGeneration) return
+    // Up, or refused for what it is: its bytes aren't sent again. Any other failure keeps them for Try again.
+    if (state !is PendingFile.State.Failed || state.why == FilePrep.NOT_TAKEN) fileBytes.remove(id)
     // Wherever the file is now: its conversation may have been named meanwhile, and its box moved with it (boxFollows).
-    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == pending.id) it.copy(state = state) else it } }) }
+    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == id) it.copy(state = state) else it } }) }
+  }
+
+  /** Whether a file in the tray that didn't go up can be tried again: its bytes are still here. */
+  fun canRetryFile(id: String): Boolean = fileBytes.containsKey(id)
+
+  /** A tray file that didn't go up goes again, at once: the person tapped Try again. */
+  suspend fun retryFile(id: String, tafId: String) {
+    val target = filesTarget(tafId) ?: return
+    val file = fileBytes[id] ?: return
+    val failed = _state.value.chatFiles.values.flatten().firstOrNull { it.id == id }?.state is PendingFile.State.Failed
+    if (!failed) return
+    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == id) it.copy(state = PendingFile.State.Uploading) else it } }) }
+    upload(id, file, target)
   }
 
   /** A file picked that can't be attached: said in the tray, never uploaded. */
@@ -9909,6 +9941,7 @@ class AppModel(
   }
 
   fun removeFile(id: String, tafId: String) {
+    fileBytes.remove(id)
     _state.update { s ->
       val key = s.chatKey(tafId)
       val left = s.files(key).filterNot { it.id == id }

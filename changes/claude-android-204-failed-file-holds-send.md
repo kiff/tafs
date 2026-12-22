@@ -1,0 +1,1 @@
+- **Android: a photo or file that didn't upload holds its message.** Send waits until it's tried again and up, or taken out, and the tray offers Try again while the file is still on the phone. Before, the message went without it and nothing said so.
