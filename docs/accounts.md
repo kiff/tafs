@@ -13,8 +13,9 @@ cloud, `person`, `needTaf`, `managesTaf`, `deleteAccount`, `usageBalance`, `usag
 
 ## Signing in
 
-Sign in with KIFF's device flow, on Android (the iPhone, iPad and Mac sign in with KIFF's own sheet and the Terms tick:
-see [ios-app.md](ios-app.md), "The sign-in screen"):
+The apps sign in with KIFF's own sheet and the welcome's Terms tick (see [ios-app.md](ios-app.md), "The sign-in screen").
+The iPhone and iPad no longer start KIFF's device flow, and Android's goes with tafs#3930. How that flow worked, for
+what still reads it:
 
 1. The phone asks KIFF for a code (`POST /v1/auth/device/start`) and sends its signing
    key with it.
