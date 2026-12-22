@@ -70,7 +70,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafsLine, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsLine, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -125,7 +125,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
+import { CARD_NEXT, ApprovalError, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5178,10 +5178,10 @@ const SIGNS_READ_MS = 1500;
 /**
  * An approval card that names the tafs the new taf hands its result to (`hands_off`, a setup's one approval, 20 Dec) says so
  * in the owner's words, with each taf's name as tafs cloud holds it, never Coach's (`hands_off_words`). A card naming one
- * that isn't a live taf of the account gets no line, and Approve refuses it (handsOffRefused). Whatever line it came with
- * goes.
+ * this person can't give work to gets no line, so its name never reaches them, and Approve refuses it (handsOffRefused).
+ * Whatever line it came with goes.
  */
-async function markHandsOff(me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
+async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
   const cards = components.filter((c) => (c.component as { type?: unknown } | undefined)?.type === "approval");
   if (!cards.length) return;
   let live: Array<{ id: string; name: string }> | undefined;
@@ -5190,7 +5190,7 @@ async function markHandsOff(me: KIFFIdentity, components: ThreadComponent[], dep
     c.component = card as ThreadComponent["component"];
     const ids = handsOffOf(card.hands_off);
     if (!ids.length) continue;
-    live ??= await liveTafsOf(me.tenantID, deps).catch(() => []);
+    live ??= await handOffTafs(event, me, deps).catch(() => []);
     const named = ids.map((id) => live!.find((t) => t.id === id));
     if (ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || named.some((t) => !t)) continue;
     // A line the apps would cut is never drawn (nor approved, handsOffRefused).
@@ -5207,9 +5207,12 @@ function handsOffOf(v: unknown): string[] {
 
 /**
  * The places a taf made from a setup's draft hands its result to: exactly the hand-off the owner approved with that draft
- * (approvedHandsOffKey), each still a live taf of the account, by its name as tafs cloud holds it. A taf removed since is
- * refused (409), never skipped; a result that names a hand-off other than the approved one is answered back (409); and one
- * that can't be read is said (502), so no taf is made without what the owner approved.
+ * (approvedHandsOffKey), each still a live taf of the account, by its name as tafs cloud holds it. Whether the person may
+ * give each work was checked where they signed (handsOffRefused), with their own session: a taf made from Coach's result
+ * has none to read KIFF's access with. None kept means the draft was never put to a signature with one, since it's kept
+ * before the phone is asked (keepHandsOff). A taf removed since is refused (409), never skipped; a result that names a
+ * hand-off other than the approved one is answered back (409); and one that can't be read is said (502), so no taf is made
+ * without what the owner approved.
  */
 async function handsOffAt(tenant: string, draft: string, named: unknown, deps: Deps): Promise<VendorPlace[]> {
   let kept: { hands_off?: unknown } | undefined;
@@ -5221,15 +5224,15 @@ async function handsOffAt(tenant: string, draft: string, named: unknown, deps: D
   if (approved.length > HANDS_OFF_MAX || new Set(approved).size !== approved.length) throw new HTTPError(409, "the hand-off approved with this draft isn't one tafs cloud makes: show the approval again", { code: "hands_off_unapproved" });
   if (named !== undefined) {
     const said = handsOffOf(named);
-    if (said.length !== approved.length || said.some((id) => !approved.includes(id))) {
+    if (!sameHandsOff(said, approved)) {
       throw new HTTPError(409, "the result names a hand-off the owner didn't approve with this draft: show the approval with that hand-off, or name the approved one", { code: "hands_off_unapproved" });
     }
   }
   if (!approved.length) return [];
-  const live = await liveTafsOf(tenant, deps);
+  const live = (await deps.tafs.list(tenant)).filter(takesWork);
   const places = approved.map((id) => live.find((t) => t.id === id));
   if (places.some((t) => !t)) throw new HTTPError(409, "a taf the owner approved handing the result to was removed since: show the approval again", { code: "hands_off_removed" });
-  return places.map((t) => ({ place: "taf" as const, taf: t!.id, name: t!.name.slice(0, 100) }));
+  return places.map((t) => ({ place: "taf" as const, taf: t!.id, name: tafNameLine(t!.name) }));
 }
 
 /** Every place a taf's results go: tafs cloud's own (placesOf), and the ones the taf writes itself (an app's action, another taf). */
@@ -5237,9 +5240,9 @@ function everyPlaceOf(taf: Taf): KnobSetting["results"] {
   return [...placesOf(taf), ...(taf.actionResults ?? [])];
 }
 
-/** The account's live tafs a setup may hand a result to: never Setup, never one being removed. */
-async function liveTafsOf(tenant: string, deps: Deps): Promise<Array<{ id: string; name: string }>> {
-  return (await deps.tafs.list(tenant)).filter((t) => !t.removing && t.job !== SETUP_JOB).map((t) => ({ id: t.id, name: t.name }));
+/** The tafs this person may hand a new taf's result to, by id with its name as a line draws it: the ones Coach is told of (chatTafs). */
+async function handOffTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<Array<{ id: string; name: string }>> {
+  return (await chatTafs(me, event, deps)).takes.map((t) => ({ id: t.id, name: tafNameLine(t.name) }));
 }
 
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>, messages: ThreadMessage[] = []): Promise<void> {
@@ -5251,7 +5254,7 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
-  await markHandsOff(me, components, deps, langOf(event));
+  await markHandsOff(event, me, components, deps, langOf(event));
   await markSteps(event, me, taf, components, deps, agreements, messages);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
@@ -6860,7 +6863,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   if (!component || !/^[A-Za-z0-9_.:-]{1,128}$/.test(component)) throw new HTTPError(404, "no card of yours by that id");
   return {
     tenant: me.tenantID, taf: taf.id, component, token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
-    liveTafs: () => liveTafsOf(me.tenantID, deps),
+    handOffTafs: () => handOffTafs(event, me, deps),
     store: deps.coach, planqueBase: deps.planqueBase, kiffBase: deps.kiffBase, kiffGateway: deps.kiffGateway, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => `ask_${randomBytes(9).toString("hex")}`, lang: langOf(event), ...(deps.sleep ? { sleep: deps.sleep } : {}), ...(deps.buildCards ? { buildCards: deps.buildCards } : {}),
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
@@ -7888,22 +7891,29 @@ async function withChatNotes(me: KIFFIdentity, session: string, text: string, de
   return `${COACH_LINES}\n${said.join("\n")}\nThe owner says: ${text}`;
 }
 
-/** The account's tafs as a Coach chat reads them: every record, and the ones KIFF says this person may see, as home lists them. */
-interface ChatTafs { records: Taf[]; seen: Taf[] }
+/** A taf that can be given work at all: never Setup, never one being removed. */
+const takesWork = (t: Taf): boolean => !t.removing && t.job !== SETUP_JOB;
+
+/**
+ * The account's tafs as a Coach chat reads them: every record, the ones KIFF says this person may see, as home lists them,
+ * and the ones they may give work to (`use`: overseeing a taf is read-only, startsWork), which a new taf may hand its result to.
+ */
+interface ChatTafs { records: Taf[]; seen: Taf[]; takes: Taf[] }
 
 async function chatTafs(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise<ChatTafs> {
   const [records, access] = await Promise.all([deps.tafs.list(me.tenantID), readAccess(bearer(event), deps.fetch, deps.kiffBase)]);
-  return { records, seen: records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent)) };
+  const seen = records.filter((t) => takesWork(t) && listable(access, t.kiffAgent));
+  return { records, seen, takes: seen.filter((t) => access.get(t.kiffAgent)?.use === true) };
 }
 
 /**
  * What tafs cloud's own records tell a Coach chat, by what each line is of: how many delivery addresses are kept
- * (BUYING_LINES), and the tafs this person may see (tafsLine), so a new taf can hand its result to one they name whether
+ * (BUYING_LINES), and the tafs this person may give work to (tafsLine), so a new taf can hand its result to one they name whether
  * or not Coach has its own tools. One that can't be read has no line, and Coach asks. One place for a start and a chat that goes on.
  */
 async function chatFacts(me: KIFFIdentity, deps: Deps, tafs: Promise<ChatTafs>): Promise<Record<string, string>> {
   const [buying, named] = await Promise.all([buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined),
-    tafs.then((t) => tafsLine(t.seen), () => undefined)]);
+    tafs.then((t) => tafsLine(t.takes), () => undefined)]);
   return { ...(buying ? { buying } : {}), ...(named ? { tafs: named } : {}) };
 }
 

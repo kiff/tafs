@@ -11895,7 +11895,7 @@ describe("the account's connections a Coach conversation starts with", () => {
   });
 
   // Bench 23 (22 Dec): the owner said "Hand the invoice to my billing taf", and Coach, with no tools of its own, had no way
-  // to that taf's id. The start and a chat that goes on name the tafs this person may see, as home lists them.
+  // to that taf's id. The start and a chat that goes on name the tafs this person may give work to.
   it("names the tafs this person sees, by name and id, at the start and once in a chat that goes on, whatever Coach's own tools", async () => {
     const w = setUp();
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
@@ -11907,11 +11907,11 @@ describe("the account's connections a Coach conversation starts with", () => {
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "yes", session });
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "go on", session });
     expect(await said(session)).not.toContain("The tafs this person sees");
-    // One made since is said, once; one this person may not see never is, nor one being removed.
+    // One made since is said, once; one this person may only oversee, so can't give work to, never is, nor one being removed.
     w.tafs.held.set("t_acme#taf-nn00000000000000000", { id: "taf-nn00000000000000000", name: "Billing", job: "custom", kiffAgent: "billing-x", nameClaim: "n", created: "2026-10-18T09:00:00Z" });
     w.tafs.held.set("t_acme#taf-xx00000000000000000", { id: "taf-xx00000000000000000", name: "Payroll", job: "custom", kiffAgent: "payroll-x", nameClaim: "x", created: "2026-10-18T09:00:00Z" });
     w.tafs.held.set("t_acme#taf-rr00000000000000000", { id: "taf-rr00000000000000000", name: "Leaving", job: "custom", kiffAgent: "leaving-x", nameClaim: "r", created: "2026-10-18T09:00:00Z", removing: true } as never);
-    w.account.access = { "billing-x": { use: true, oversee: false, manage: false }, "leaving-x": { use: true, oversee: false, manage: false }, "payroll-x": { use: false, oversee: false, manage: false } };
+    w.account.access = { "billing-x": { use: true, oversee: false, manage: false }, "leaving-x": { use: true, oversee: false, manage: false }, "payroll-x": { use: false, oversee: true, manage: false } };
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "hand it to billing", session });
     expect(await said(session)).toContain('"Billing" taf-nn00000000000000000');
     expect(await said(session)).not.toMatch(/Payroll|Leaving/);

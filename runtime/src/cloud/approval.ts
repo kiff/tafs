@@ -1567,8 +1567,6 @@ export type Decision =
 /** What a pending ask keeps, so the report is checked against what was asked. */
 interface Pending {
   step: "connect" | "cards" | "key_and_cards" | "tools_and_cards" | "built_cards";
-  /** The tafs the card said the new taf hands its result to, exactly as its card showed them: kept so the taf is made with them. */
-  hands_off?: string[];
   /** built_cards, or a combined step with the built set: the agent it drafts for, so the report is checked against it. */
   /** built_cards: the Cards as signed, so the report is approved only on a KIFF draft that holds every term of them. */
   signed_cards?: unknown[];
@@ -2105,8 +2103,8 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?:
 }
 
 export interface DecideContext {
-  /** The account's live tafs a setup may hand a result to (never Setup, never one being removed), by id with its name. */
-  liveTafs?: () => Promise<Array<{ id: string; name: string }>>;
+  /** The tafs this person may hand a new taf's result to (handler.ts handOffTafs), by id with the name its line draws. */
+  handOffTafs?: () => Promise<Array<{ id: string; name: string }>>;
   /** Waits between reads of a draft KIFF may be issuing (tests pass one that doesn't wait). */
   sleep?: (ms: number) => Promise<void>;
   /** The Cards built at an approval from its brief: cardsFor, unless a test injects a builder whose set the checks refuse. */
@@ -2665,7 +2663,7 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   const id = ctx.newID();
   const key = draft.confirmKey ?? "critical";
   const pending: Pending = { step: "cards", grant: "", vendor: "", draft: checked.id, version: draft.version, made: ctx.now.toISOString(), key };
-  await keepPending(ctx, id, pending, ask);
+  await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
   return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${checked.id}|${draft.version}`,
     reason: W.reasonNoApp(await nameOf(ctx, draft.agent, draft.label, undefined)), key, kiff: { draft: checked.id, version: draft.version } } };
 }
@@ -2742,8 +2740,11 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
  * an app's answer has the code stripped (withoutCode).
  */
 export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
-  const handsOff = await handsOffRefused(ask, ctx);
-  if (handsOff) return handsOff;
+  return (await handsOffRefused(ask, ctx)) ?? keepHandsOff(ask, ctx, await decideStep(ask, ctx));
+}
+
+/** What Approve does with the tapped card's connection and Cards, its hand-off apart (decideCoded): the step to sign, or why not. */
+async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   if (!ask.grant) return decideNoApp(ask, ctx);
   ask = { ...ask, can: offered(ask.can, ctx.tenant) };
   const W = approvalWords(ctx.lang);
@@ -2792,7 +2793,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
     const id = ctx.newID();
     const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "critical", reask, reaskTools: grant.setup_reads_ask?.tools ?? [] };
-    await keepPending(ctx, id, pending, ask);
+    await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     return {
       outcome: "sign",
       ask: {
@@ -2838,7 +2839,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
         const { request, preview } = built;
         const id = ctx.newID();
         const pending: Pending = { step: "built_cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards], ...(digestOf(request) ? { openings_digest: digestOf(request) } : {}) };
-        await keepPending(ctx, id, pending, ask);
+        await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
         await noteSending(grant, ctx);
         return { outcome: "sign", ask: { id, step: "built_cards", scheme: "kiff.request.v1", message: "", request, preview, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key: "critical" } };
       }
@@ -2852,7 +2853,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     // KIFF says which key confirms the draft (kiff/tafs#494); until it does, the fingerprint.
     const key = draft.confirmKey ?? "critical";
     const pending: Pending = { step: "cards", grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key };
-    await keepPending(ctx, id, pending, ask);
+    await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     await noteSending(grant, ctx);
     return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${ask.draft}|${draft.version}`, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key, kiff: { draft: ask.draft, version: draft.version } } };
   }
@@ -2894,7 +2895,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
           const { request, preview } = built;
           const id = ctx.newID();
           const pending: Pending = { step: both, grant: grant.id, vendor, draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key: "critical", agent: draft.agent, signed_cards: [...built.cards], ...(digestOf(request) ? { openings_digest: digestOf(request) } : {}) };
-          await keepPending(ctx, id, pending, ask);
+          await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
           await noteSending(grant, ctx);
           return {
             outcome: "sign",
@@ -2916,7 +2917,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     const checked = combined;
     const id = ctx.newID();
     const pending: Pending = { step: "tools_and_cards", grant: grant.id, vendor, draft: ask.draft, version: checked.draft.version, made: ctx.now.toISOString(), key: "critical" };
-    await keepPending(ctx, id, pending, ask);
+    await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     await noteSending(grant, ctx);
     return {
       outcome: "sign",
@@ -2934,7 +2935,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     const checked = combined;
     const id = ctx.newID();
     const pending: Pending = { step: "key_and_cards", grant: grant.id, vendor, draft: ask.draft, version: checked.draft.version, made: ctx.now.toISOString(), key: "critical" };
-    await keepPending(ctx, id, pending, ask);
+    await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     await noteSending(grant, ctx);
     return {
       outcome: "sign",
@@ -2951,7 +2952,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   // draft keeps it here, unsigned: the connection alone is signed, and the report never answers it approved
   // while that draft isn't issued, so Coach asks for its Card rather than hand over a taf no Card covers.
   const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "window", ...(ask.draft ? { draft: ask.draft, ...(ask.shown_draft ? { version: ask.shown_draft } : {}) } : {}) };
-  await keepPending(ctx, id, pending, ask);
+  await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
   await noteSending(grant, ctx);
   return {
     outcome: "sign",
@@ -3129,13 +3130,6 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
     await ctx.store.put(approvedDraftKey(ctx.tenant, ctx.taf, ctx.session, pending.grant), { draft: pending.draft, at: ctx.now.toISOString() },
       new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS));
   }
-  // The hand-off the owner approved with this draft's Cards, for the taf made from it (from_setup): exactly the card's, none
-  // included, so a later approval of the draft without one leaves none. The latest approval of its Cards is the one that
-  // stands, at the version it approved. A connection alone approves no Cards, and writes nothing.
-  if (outcome.answer === "approved" && pending?.draft && CARD_STEPS.has(pending.step)) {
-    await ctx.store.put(approvedHandsOffKey(ctx.tenant, pending.draft), { hands_off: pending.hands_off ?? [], version: pending.version ?? "", at: ctx.now.toISOString() },
-      new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS));
-  }
   return outcome;
 }
 
@@ -3144,8 +3138,9 @@ export const APPROVED_DRAFT_KEPT_MS = 7 * 24 * 3600_000;
 
 /**
  * A setup's hand-off is approved in the job's one approval, never a second: its approval card names the tafs the new taf
- * hands its result to (`hands_off`), each another live taf of the account. tafs cloud draws the line the owner reads, keeps
- * the exact list with the ask, and makes the taf with it (from_setup). A later change goes through the dial, as any.
+ * hands its result to (`hands_off`), each another taf the person may give work to. tafs cloud draws the line the owner reads
+ * (markHandsOff), keeps the exact list by the draft before the phone is asked to sign it (keepHandsOff), and makes the taf
+ * with it (handler.ts handsOffAt). A later change goes through the dial, as any.
  */
 export const HANDS_OFF_MAX = 2;
 /** The words an app draws whole on an approval card (they cut at 160): a hand-off's line is first and within them. */
@@ -3162,14 +3157,20 @@ export function sentencesWithin(words: string, room: number, lang?: string): str
   return words.slice(0, end);
 }
 
+/** The hand-off a draft was put to the phone's signature with, none included (keepHandsOff): `{hands_off, at}`. */
 export const approvedHandsOffKey = (tenant: string, draft: string) => `${tenant}#approved-hands-off#${draft}`;
 
-/** Refused when the card's hand-off isn't tafs it may name: more than HANDS_OFF_MAX, a repeat, or one not a live taf here. */
+/** Whether two hand-offs name the same tafs, in any order. */
+export const sameHandsOff = (a: readonly unknown[], b: readonly unknown[]): boolean => a.length === b.length && a.every((id) => b.includes(id)) && b.every((id) => a.includes(id));
+
+/** Refused when the card's hand-off isn't tafs it may name: more than HANDS_OFF_MAX, a repeat, or one this person can't give work to. */
 async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision | undefined> {
   const ids = ask.card?.hands_off;
   if (!ids?.length) return undefined;
   const W = approvalWords(ctx.lang);
-  const live = ctx.liveTafs ? await ctx.liveTafs().catch(() => undefined) : undefined;
+  // The hand-off is this card's draft's: a phone that asks to sign another draft on it is asked to read the card again.
+  if (ask.draft && ask.card?.draft !== ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  const live = ctx.handOffTafs ? await ctx.handOffTafs().catch(() => undefined) : undefined;
   if (!live) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   const unknown = ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || ids.some((id) => !live.some((t) => t.id === id));
   if (unknown) return { outcome: "answered", answer: `failed: ${HANDS_OFF_REFUSED}`, note: W.handsOffRefused, code: "hands_off_unknown" };
@@ -3180,31 +3181,41 @@ async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<De
   // signs, or none yet, drew nothing, so the card is read again, never approved over words never shown.
   const shown = (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { hands_off?: unknown } | undefined;
   const drawn = Array.isArray(shown?.hands_off) ? shown!.hands_off as unknown[] : [];
-  if (drawn.length !== ids.length || ids.some((id, i) => drawn[i] !== id)) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
+  if (!sameHandsOff(drawn, ids)) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   return undefined;
 }
 
-/** What Coach hears of a hand-off that names no live taf of the account. */
-export const HANDS_OFF_REFUSED = `hands_off names a taf that isn't one of the account's live tafs, names one twice, or names more than ${HANDS_OFF_MAX}: name each by its id in the line of the tafs this person sees, never Setup; show the approval again that way.`;
+/** What Coach hears of a hand-off that names a taf this person can't give work to. */
+export const HANDS_OFF_REFUSED = `hands_off names a taf this person can't give work to, names one twice, or names more than ${HANDS_OFF_MAX}: name each by its id in the line of the tafs this person sees, never Setup; show the approval again that way.`;
+
+/** What Coach hears when a draft was put to a signature with another hand-off than its card names now. */
+export const HANDS_OFF_FIXED = "this draft was already put to the owner's approval with another hand-off, or with none, and a draft's hand-off doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this hand-off.";
+/** The same for a draft KIFF issued: its approval stands, so no new draft; the taf is made as approved, and its dial changes it. */
+export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with another hand-off, or with none, and that approval stands: hand the taf over with the draft, leaving hands_off out, tell the owner it's made without this change, and change where its results go on the taf's dial.";
 
 /**
- * Keeps a pending ask until it's answered (ASK_KEPT_MS): the one place a pending ask is written, so what the approval
- * carries with it, the card's hand-off included, is kept the same on every step.
+ * Keeps the hand-off the phone is about to sign the draft's Cards with, none included, before the ask goes out: the taf made
+ * from the draft reads it here (handler.ts handsOffAt), whether or not the phone's report ever comes. The write failing gives
+ * no ask, so nothing is signed that tafs cloud doesn't hold. The first ask of a draft fixes its hand-off, since its phone may
+ * still sign it: a later card of that draft naming another is refused. A connection alone approves no Cards and keeps none.
+ * A draft KIFF issued is "already approved" only with the hand-off it was signed with.
  */
-async function keepPending(ctx: DecideContext, id: string, pending: Pending, ask: Pick<ApprovalAsk, "card">): Promise<void> {
-  await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), withHandsOff(pending, ask), new Date(ctx.now.getTime() + ASK_KEPT_MS));
-}
-
-/** A pending ask with the card's hand-off kept, where it approves a draft; any other is as it was. */
-function withHandsOff(pending: Pending, ask: Pick<ApprovalAsk, "card">): Pending {
-  return pending.draft && pending.draft === ask.card?.draft && ask.card.hands_off?.length ? { ...pending, hands_off: [...ask.card.hands_off] } : pending;
+async function keepHandsOff(ask: ApprovalAsk, ctx: DecideContext, decision: Decision): Promise<Decision> {
+  if (!ask.card || !ask.draft) return decision;
+  const signs = decision.outcome === "sign" && decision.ask.step !== "connect";
+  if (!signs && !(decision.outcome === "answered" && decision.code === "already_approved")) return decision;
+  const named = ask.card.hands_off ?? [];
+  const key = approvedHandsOffKey(ctx.tenant, ask.draft);
+  if (signs && await ctx.store.putAt(key, { hands_off: named, at: ctx.now.toISOString() }, new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS), 0)) return decision;
+  const kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
+  if (sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return decision;
+  const W = approvalWords(ctx.lang);
+  return signs ? { outcome: "answered", answer: `failed: ${HANDS_OFF_FIXED}`, note: W.outOfDate, code: "hands_off_fixed" }
+    : { outcome: "answered", answer: `failed: ${HANDS_OFF_APPROVED}`, note: W.alreadyApproved, code: "hands_off_approved" };
 }
 
 /** What a card's read drew for its hand-off (markHandsOff): the list the owner read, whole, before they signed. */
 export const handsOffShownKey = (tenant: string, taf: string, component: string) => `${tenant}#hands-off-shown#${taf}#${component}`;
-
-/** The steps that approve a draft's Cards: each writes the hand-off it approved, none included (settle). */
-const CARD_STEPS = new Set<Pending["step"]>(["cards", "built_cards", "key_and_cards", "tools_and_cards"]);
 
 /** KIFF's id of Setup's read Card on a connection (kiff/cloud SetupReadsCardID): one Card per grant, issued again whole. */
 export const setupReadsCardID = (grant: string) => `setup-reads-${grant}`;
