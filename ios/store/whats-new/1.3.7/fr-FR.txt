@@ -20,7 +20,7 @@ CE QUE VOUS VOYEZ
 
 NOUVEAUTÉS DE LA 1.3.7
 • Chaque conversation avec Coach a sa propre zone de saisie : ce que vous y avez écrit et joint vous attend quand vous en ouvrez une autre, et y est toujours à votre retour.
-• Un message à Coach ne va que dans la conversation où vous l'avez écrit, et une seule fois. S'il ne peut pas être envoyé, ses mots reviennent dans la zone de saisie de cette conversation.
+• Un message à Coach ne va que dans la conversation où vous l'avez écrit, et une seule fois. S'il ne peut pas être envoyé, il reste dans cette conversation, pour le renvoyer.
 
 NOUVEAUTÉS DE LA 1.3.6
 • Face ID ou Touch ID ne prend plus fin quand vous quittez tafs pour la page de connexion d'une app, la feuille de partage ou un appel : connecter une app ne le demande qu'une fois. Il prend fin environ cinq minutes après votre dernier toucher.

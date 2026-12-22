@@ -20,7 +20,7 @@ Uskoro stiže još: odgovaranje na pitanja o narudžbama iz vaše trgovine, dava
 
 NOVO U VERZIJI 1.3.7
 • Svaki razgovor s Coachem ima vlastito polje: ono što ste napisali i priložili čeka vas ondje kad otvorite drugi razgovor, i još je ondje kad se vratite.
-• Poruka Coachu ide samo u razgovor u kojem ste je napisali, i samo jednom. Ako se ne može poslati, njezine se riječi vraćaju u polje tog razgovora.
+• Poruka Coachu ide samo u razgovor u kojem ste je napisali, i samo jednom. Ako se ne može poslati, ostaje u tom razgovoru kako biste je mogli ponovno poslati.
 
 NOVO U VERZIJI 1.3.6
 • Face ID ili Touch ID više ne završava kad napustite tafs zbog stranice za prijavu neke aplikacije, izbornika za dijeljenje ili poziva, pa povezivanje aplikacije traži potvrdu jednom, a ne dvaput. Završava otprilike pet minuta nakon vašeg posljednjeg dodira.

@@ -20,7 +20,7 @@ O QUE VOCÊ VÊ
 
 NOVIDADES DA 1.3.7
 • Cada conversa com o Coach tem sua própria caixa: o que você digitou e anexou espera ali quando você abre outra, e continua lá quando você volta.
-• Uma mensagem ao Coach vai só para a conversa em que você a escreveu, e só uma vez. Se não puder ser enviada, as palavras voltam para a caixa dessa conversa.
+• Uma mensagem ao Coach vai só para a conversa em que você a escreveu, e só uma vez. Se não puder ser enviada, ela fica nessa conversa para ser enviada de novo.
 
 NOVIDADES DA 1.3.6
 • O Face ID ou Touch ID não termina mais quando você sai do tafs para a página de login de um app, o menu de compartilhamento ou uma ligação, então conectar um app pede uma vez, não duas. Ele termina cerca de cinco minutos após seu último toque.

@@ -20,7 +20,7 @@ AMIT LÁTSZ
 
 AZ 1.3.7 ÚJDONSÁGAI
 • A Coach-csal folytatott minden beszélgetésnek saját mezője van: amit beírtál és csatoltál, ott vár, amikor egy másikat nyitsz meg, és ott is marad, amikor visszatérsz.
-• A Coachnak írt üzenet csak abba a beszélgetésbe megy, amelyben megírtad, és csak egyszer. Ha nem lehet elküldeni, a szavai visszakerülnek annak a beszélgetésnek a mezőjébe.
+• A Coachnak írt üzenet csak abba a beszélgetésbe megy, amelyben megírtad, és csak egyszer. Ha nem lehet elküldeni, abban a beszélgetésben marad, hogy újra elküldhesd.
 
 AZ 1.3.6 ÚJDONSÁGAI
 • A Face ID vagy Touch ID már nem ér véget, amikor egy app bejelentkezési oldala, a megosztási lap vagy egy hívás miatt kilépsz a tafsból, így egy app csatlakoztatása egyszer kérdez, nem kétszer. Körülbelül öt perccel az utolsó érintésed után ér véget.

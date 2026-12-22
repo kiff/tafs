@@ -20,7 +20,7 @@ NHỮNG GÌ BẠN THẤY
 
 CÓ GÌ MỚI TRONG 1.3.7
 • Mỗi cuộc trò chuyện với Coach có ô nhập riêng: những gì bạn đã gõ và đính kèm vẫn chờ ở đó khi bạn mở cuộc trò chuyện khác, và vẫn còn khi bạn quay lại.
-• Tin nhắn gửi Coach chỉ đến cuộc trò chuyện bạn đã viết nó, và chỉ một lần. Nếu không gửi được, nội dung sẽ trở lại ô nhập của cuộc trò chuyện đó.
+• Tin nhắn gửi Coach chỉ đến cuộc trò chuyện bạn đã viết nó, và chỉ một lần. Nếu không gửi được, tin nhắn vẫn ở trong cuộc trò chuyện đó để gửi lại.
 
 CÓ GÌ MỚI TRONG 1.3.6
 • Face ID hoặc Touch ID không còn kết thúc khi bạn rời tafs để tới trang đăng nhập của một ứng dụng, bảng chia sẻ hay một cuộc gọi, nên việc kết nối ứng dụng chỉ hỏi một lần, không phải hai lần. Phiên kết thúc khoảng năm phút sau lần chạm cuối cùng của bạn.

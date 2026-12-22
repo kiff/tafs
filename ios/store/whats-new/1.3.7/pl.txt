@@ -20,7 +20,7 @@ CO WIDZISZ
 
 NOWOŚCI W WERSJI 1.3.7
 • Każda rozmowa z Coachem ma własne pole: wpisany tekst i załączniki czekają tam, gdy otworzysz inną rozmowę, i nadal tam są, gdy wrócisz.
-• Wiadomość do Coacha trafia tylko do rozmowy, w której została napisana, i tylko raz. Jeśli nie da się jej wysłać, jej słowa wracają do pola tej rozmowy.
+• Wiadomość do Coacha trafia tylko do rozmowy, w której została napisana, i tylko raz. Jeśli nie da się jej wysłać, zostaje w tej rozmowie, by można ją było wysłać ponownie.
 
 NOWOŚCI W WERSJI 1.3.6
 • Face ID lub Touch ID nie kończy się już, gdy opuszczasz tafs, by przejść na stronę logowania aplikacji, do arkusza udostępniania lub do rozmowy, więc połączenie aplikacji pyta raz, a nie dwa razy. Kończy się około pięciu minut po Twoim ostatnim dotknięciu.

@@ -20,7 +20,7 @@ WHAT YOU SEE
 
 NEW IN 1.3.7
 • Each conversation with Coach keeps its own box: what you've typed and attached waits there when you open another, and is still there when you come back.
-• A message to Coach goes only to the conversation you wrote it in, and only once. If it can't be sent, its words come back to that conversation's box.
+• A message to Coach goes only to the conversation you wrote it in, and only once. If it can't be sent, it stays in that conversation, to send again.
 
 NEW IN 1.3.6
 • Face ID or Touch ID no longer ends when you leave tafs for an app's sign-in page, the share sheet or a call, so connecting an app asks once, not twice. It ends about five minutes after your last touch.

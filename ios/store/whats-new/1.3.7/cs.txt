@@ -20,7 +20,7 @@ CO VIDÍTE
 
 NOVÉ VE VERZI 1.3.7
 • Každá konverzace s Coachem má vlastní pole: co jste napsali a přiložili, tam počká, když otevřete jinou, a najdete to tam i po návratu.
-• Zpráva pro Coache jde jen do konverzace, ve které jste ji napsali, a jen jednou. Pokud ji nejde odeslat, její slova se vrátí do pole té konverzace.
+• Zpráva pro Coache jde jen do konverzace, ve které jste ji napsali, a jen jednou. Pokud ji nejde odeslat, zůstane v té konverzaci, abyste ji mohli poslat znovu.
 
 NOVÉ VE VERZI 1.3.6
 • Face ID nebo Touch ID už nekončí, když opustíte tafs kvůli přihlašovací stránce aplikace, nabídce sdílení nebo hovoru, takže se připojení aplikace zeptá jednou, ne dvakrát. Končí asi pět minut po vašem posledním dotyku.

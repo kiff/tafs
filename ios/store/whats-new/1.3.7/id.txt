@@ -20,7 +20,7 @@ YANG ANDA LIHAT
 
 BARU DI 1.3.7
 • Setiap percakapan dengan Coach punya kotaknya sendiri: yang sudah Anda ketik dan lampirkan menunggu di sana saat Anda membuka percakapan lain, dan masih ada saat Anda kembali.
-• Pesan ke Coach hanya masuk ke percakapan tempat Anda menulisnya, dan hanya sekali. Jika tidak bisa dikirim, kata-katanya kembali ke kotak percakapan itu.
+• Pesan ke Coach hanya masuk ke percakapan tempat Anda menulisnya, dan hanya sekali. Jika tidak bisa dikirim, pesan tetap ada di percakapan itu untuk dikirim lagi.
 
 BARU DI 1.3.6
 • Face ID atau Touch ID tidak lagi berakhir saat Anda beralih ke halaman masuk app, lembar berbagi, atau panggilan, jadi menghubungkan app cukup sekali. Berakhir sekitar lima menit setelah sentuhan terakhir.

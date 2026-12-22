@@ -20,7 +20,7 @@ CE VEDEȚI
 
 NOUTĂȚI ÎN 1.3.7
 • Fiecare conversație cu Coach are propria casetă: ce ați scris și ați atașat vă așteaptă acolo când deschideți alta și e tot acolo când reveniți.
-• Un mesaj către Coach merge doar în conversația în care l-ați scris și doar o dată. Dacă nu poate fi trimis, cuvintele lui revin în caseta acelei conversații.
+• Un mesaj către Coach merge doar în conversația în care l-ați scris și doar o dată. Dacă nu poate fi trimis, rămâne în acea conversație, ca să-l puteți trimite din nou.
 
 NOUTĂȚI ÎN 1.3.6
 • Face ID sau Touch ID nu se mai încheie când părăsiți tafs pentru pagina de conectare a unei aplicații, foaia de partajare sau un apel, așa că conectarea unei aplicații cere o singură dată. Se încheie la circa cinci minute după ultima atingere.

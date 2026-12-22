@@ -20,7 +20,7 @@ WAS DU SIEHST
 
 NEU IN 1.3.7
 • Jedes Gespräch mit Coach hat sein eigenes Eingabefeld: Was du dort geschrieben und angehängt hast, wartet, während du ein anderes öffnest, und ist noch da, wenn du zurückkommst.
-• Eine Nachricht an Coach geht nur in das Gespräch, in dem du sie geschrieben hast, und nur einmal. Kann sie nicht gesendet werden, kommen ihre Worte in das Eingabefeld dieses Gesprächs zurück.
+• Eine Nachricht an Coach geht nur in das Gespräch, in dem du sie geschrieben hast, und nur einmal. Kann sie nicht gesendet werden, bleibt sie in diesem Gespräch, damit du sie erneut senden kannst.
 
 NEU IN 1.3.6
 • Face ID oder Touch ID endet nicht mehr, wenn du tafs für die Anmeldeseite einer App, das Teilen-Menü oder einen Anruf verlässt. So fragt das Verbinden einer App einmal statt zweimal. Es endet etwa fünf Minuten nach deiner letzten Berührung.

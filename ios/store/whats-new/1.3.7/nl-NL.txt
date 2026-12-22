@@ -20,7 +20,7 @@ WAT JE ZIET
 
 NIEUW IN 1.3.7
 • Elk gesprek met Coach heeft een eigen invoerveld: wat je hebt getypt en bijgevoegd, wacht daar als je een ander gesprek opent, en staat er nog als je terugkomt.
-• Een bericht aan Coach gaat alleen naar het gesprek waarin je het hebt geschreven, en maar één keer. Kan het niet worden verstuurd, dan komen de woorden terug in het invoerveld van dat gesprek.
+• Een bericht aan Coach gaat alleen naar het gesprek waarin je het hebt geschreven, en maar één keer. Kan het niet worden verstuurd, dan blijft het in dat gesprek staan om opnieuw te versturen.
 
 NIEUW IN 1.3.6
 • Face ID of Touch ID stopt niet meer als je tafs verlaat voor de inlogpagina van een app, het deelmenu of een gesprek, dus een app koppelen vraagt het één keer, niet twee keer. Het stopt ongeveer vijf minuten na je laatste aanraking.

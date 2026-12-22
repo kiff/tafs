@@ -20,7 +20,7 @@ QUÈ VEUS
 
 NOVETATS DE LA 1.3.7
 • Cada conversa amb Coach té el seu propi quadre: el que hi has escrit i adjuntat t'espera quan n'obres una altra, i hi continua quan hi tornes.
-• Un missatge a Coach va només a la conversa on l'has escrit, i només una vegada. Si no es pot enviar, les seves paraules tornen al quadre d'aquella conversa.
+• Un missatge a Coach va només a la conversa on l'has escrit, i només una vegada. Si no es pot enviar, es queda en aquella conversa per tornar-lo a enviar.
 
 NOVETATS DE LA 1.3.6
 • Face ID o Touch ID ja no s'acaba quan surts de tafs cap a la pàgina d'inici de sessió d'una app, el full de compartir o una trucada, així que connectar una app ho demana un cop, no dos. S'acaba uns cinc minuts després de l'últim toc.
