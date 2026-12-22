@@ -254,6 +254,43 @@ describe("a taf's item tools, through KIFF's permit", () => {
     expect(await w.store.get(index)).toBeUndefined();
   });
 
+  it("keeps two accounts' lists apart, when a taf of each has the same id and the same key", async () => {
+    const w = world();
+    const cfg: ItemsMCPConfig = { ...w.cfg, tafOf: (_tenant, agent) => w.cfg.tafOf(TENANT, agent) };
+    const send = async (tool: string, args: unknown, tenant: string) => {
+      const r = await serveItemsMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }), { "kiff-permit": permit(tool, args, { tenant }) }, cfg);
+      return (r.body as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
+    };
+    expect((await send("create_item", { key: "a", kind: "probe", title: { text: "Ana's" } }, TENANT)).isError).toBe(false);
+    expect(JSON.parse((await send("read_item", { id: "probe:a" }, "t_other")).content[0]!.text)).toEqual({ refused: [{ path: "id", reason: "not_found" }] });
+    expect((await send("create_item", { key: "a", kind: "probe", title: { text: "Bo's" } }, "t_other")).isError).toBe(false);
+    expect((await send("read_item", { id: "probe:a" }, TENANT)).content[0]!.text).toContain("Ana's");
+  });
+
+  it("keeps a list for a taf at work through its route, and never for Coach's own agent or a taf being removed", async () => {
+    const w = world();
+    const at = async (taf: Partial<Taf>) => {
+      const deps = { ...w.deps(), publicURL: "https://tafs.test", kiffBase: ISSUER, permitKeys: keys, tafs: memoryTafs() };
+      deps.tafs.held.set(`${TENANT}#${TAF.id}`, { ...TAF, ...taf });
+      const args = { key: `k${jti}`, kind: "probe", title: { text: "Read in a mailbox" } };
+      const r = await handle({
+        rawPath: "/v1/items/mcp", requestContext: { http: { method: "POST" } },
+        headers: { host: "tafs.test", "content-type": "application/json", "kiff-permit": permit("create_item", args) },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "create_item", arguments: args } }),
+      }, deps);
+      expect(r.statusCode).toBe(200);
+      return (JSON.parse(r.body) as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
+    };
+    expect((await at({})).isError).toBe(false);
+    for (const not of [{ job: SETUP_JOB }, { removing: true }] as Array<Partial<Taf>>) {
+      const before = (await allItems(w.store, TENANT, TAF.id)).length;
+      const r = await at(not);
+      expect(r.isError, JSON.stringify(not)).toBe(true);
+      expect(r.content[0]!.text).toMatch(/only a taf keeps items/);
+      expect(await allItems(w.store, TENANT, TAF.id)).toHaveLength(before);
+    }
+  });
+
   it("checks the gateway's transport first", async () => {
     const w = world();
     const r = await handle({

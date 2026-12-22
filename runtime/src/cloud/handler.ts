@@ -16044,7 +16044,8 @@ export async function itemsReach(taf: Taf, tenant: string, doorStore: DoorsDeps[
 
 /**
  * POST /v1/items/mcp: a taf's item tools (items-mcp.ts), reached only through KIFF's gateway, each call with KIFF's
- * permit. The permit's agent is a live taf of the account, and every call reaches only that taf's items.
+ * permit. The permit's agent is a live taf of the account, and every call reaches only that taf's items. Never Setup's:
+ * Coach reads the owner's whole account, so nothing it reads is kept on a list.
  */
 async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
@@ -16059,7 +16060,7 @@ async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   const r = await serveItemsMCP(rawBody(event), headers, {
     audience: `${self}/v1/items/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach,
     tafOf: async (tenant, agent) => {
-      const taf = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing);
+      const taf = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing && t.job !== SETUP_JOB);
       if (!taf) return undefined;
       return {
         id: taf.id, name: taf.name,

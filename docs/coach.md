@@ -1185,6 +1185,7 @@ propose too. The owner talks to Coach and never types into a sheet.
 `tafs_list_items`, `tafs_read_item`) reach only its own items, so KIFF runs them for it with no Card, checks each call and
 keeps its receipt; tafs cloud bounds how fast a list grows (`ITEM_LIMITS`). Coach hears it with the account's connections
 (`ITEM_TOOLS_LINE`).
+- **Coach keeps no list.** Its own agent reads the owner's whole account, so tafs cloud refuses an item tool called as it.
 - **A draft that names one is refused, and Coach drafts again without it**, before the person sees a card: `stray` on a
   taf with an app, `no_app_has_cards` on one with none (`markNoApp`: Coach is told once, and the card is drawn answered).
 - **A taf signed before this keeps its item Cards,** and KIFF still decides its list calls on them. A revision of a taf with
