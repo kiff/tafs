@@ -460,6 +460,15 @@ The chat is one thing drawn in several places: Coach's chat and a taf's on the p
 - Every other time of day on a screen in the same clock as the chat's stamps: done (tafs-macos#281). Every time follows the Mac's own 12- or 24-hour setting, in the app language's pattern (`HourCycle`).
 - A chat refused for no plan keeps tafs cloud's words as a prompt, with Solo's line, Choose a plan and Not now: done (tafs-macos#282), in Coach's chat and a taf's.
 
+**22 Dec: what's typed, attached and seen in a chat.** Each cell names the version that brings it; a version still in our own testing isn't with people yet.
+
+| What a person gets | iPhone/iPad, Mac 13+ | macOS 12 | Windows | Linux | Android |
+| :- | :- | :- | :- | :- | :- |
+| Words typed and not sent stay in their own conversation, Coach's and each taf's | 1.3.8 (tafs#3960, tafs#3967) | v0.1-28 (tafs-macos#533, tafs-macos#535) | v1.2.30 (tafs-windows#600) | v1.2.22 (tafs-linux#376) | 204 (tafs#3945, tafs#3970) |
+| A message that couldn't be sent waits in its conversation, ready to send | the same | the same | the same | the same | the same |
+| A photo that didn't upload holds its message, says why, and has Try again | the same | the same | the same | the same | partial: it says why, but the message goes without it, and there is no Try again |
+| A photo in a chat is a picture, and opens at a tap with Zoom, Download, Share and Close; Share gives the photo itself, never a link | not started: the version after | not started: the version after | not started: the version after | partial: a tap opens it in the computer's own viewer, and nothing says so when there's none; the rest in the version after | not started: the version after |
+
 ## 25 Nov, device by device
 
 What merged or opened on 25 Nov, read against kiff/tafs main `954be1a` and each desktop repo's main. **done** means merged on main (a phone or watch row still waits for its build to ship); **not yet** says what's missing. "—" means the feature isn't that device's.
