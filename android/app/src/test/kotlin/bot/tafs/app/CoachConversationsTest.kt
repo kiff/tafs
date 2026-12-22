@@ -174,6 +174,28 @@ class CoachConversationsTest {
     assertTrue("nothing given back across accounts: $back", back.isEmpty())
   }
 
+  /**
+   * A new conversation left before its first message is answered keeps its own box: the next new one opens empty, and once
+   * tafs cloud names the first, what was typed in it after Send is in its box (fails when two nameless conversations share one).
+   */
+  @Test fun twoNewConversationsBeforeTheFirstIsAnsweredKeepTheirOwnBoxes() = runTest {
+    reads()
+    transport.answer(send, 200, """{"session":"s9","new_session":true}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s9", 200, """{"messages":[]}""")
+    transport.hold(send)
+    val m = model()
+    m.newCoachChat()
+    val sending = async { m.deliverChat("Make sure customers can get their refunds", COACH_CHAT) }
+    testScheduler.runCurrent()
+    m.setDraft(COACH_CHAT, "and only under 50")
+    m.newCoachChat()
+    assertEquals("the second new conversation opens empty", "", m.state.value.draft(COACH_CHAT))
+    transport.release(send)
+    assertTrue(sending.await())
+    m.openCoachChat("s9")
+    assertEquals("the first, once named, has what was typed after Send", "and only under 50", m.state.value.draft(COACH_CHAT))
+  }
+
   @Test fun aReopenedConversationIsReadAloneAndMessagesGoOnInIt() = runTest {
     reads()
     transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"Hi","session":"s4"}]}""")

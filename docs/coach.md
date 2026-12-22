@@ -156,7 +156,9 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   the list) shows that one's own box, or an empty one; coming back finds what was left. A file still
   going up when another conversation opens lands in the one it was picked in. When the conversation
   on screen is named (its first message answered, the newest picked at launch, or a message tafs
-  cloud moves to a new chat after a hand-over), its box goes with
+  cloud moves to a new chat after a hand-over), its box goes with it, even after the person has left it:
+  a new conversation left before its first message is answered keeps its box apart, so the next new one
+  opens empty, and the box joins the first once tafs cloud names it. Its box goes with
   it, so nothing typed meanwhile is lost. Words come back to the box only when tafs cloud didn't take
   the message: leaving the conversation while it's on its way isn't a failure, so a sent job is never
   offered to send twice. They go back to the conversation they were written in, and never past a

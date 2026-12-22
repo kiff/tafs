@@ -142,6 +142,7 @@ import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -3023,10 +3024,33 @@ class AppModel(
 
   /** The conversation on screen is left: this phone stops following it, and work it accepted goes on at tafs cloud. */
   private fun leaveCoachChat() {
+    // A new conversation left with its first message on its way keeps its box apart, under the send's own key, until tafs cloud
+    // names it (boxNamed): the next new conversation, nameless too, opens empty, and nothing typed in the first is lost.
+    val leaving = _state.value
+    if (leaving.coachFresh && COACH_CHAT in leaving.chatSending) {
+      _state.update { it.moveBox(it.chatKey(COACH_CHAT), sendingKey(coachGeneration)) }
+    }
     coachGeneration++
     followers.remove(COACH_CHAT)?.cancel()
     // A send to the conversation left may still be on its way: the new one can be written in at once.
     _state.update { it.copy(chatSending = it.chatSending - COACH_CHAT) }
+  }
+
+  /** The box a new conversation left with its first message on its way waits under (leaveCoachChat). */
+  private fun sendingKey(token: Int) = "$COACH_CHAT@sending:$token"
+
+  /** tafs cloud named a new conversation the person left before its answer: its box goes to that session's key. */
+  private fun boxNamed(token: Int, session: String) {
+    _state.update { it.moveBox(sendingKey(token), "$COACH_CHAT@chat:$session") }
+  }
+
+  /** A stream left unread names its session first: read that much, in the same account, and name the box. */
+  private fun namedByStream(events: kotlinx.coroutines.flow.Flow<StreamEvent>?, token: Int, account: Int) {
+    if (events == null || _state.value.drafts[sendingKey(token)] == null && _state.value.chatFiles[sendingKey(token)] == null) return
+    scope.launch {
+      val named = runCatching { events.firstOrNull { it is StreamEvent.Session } as? StreamEvent.Session }.getOrNull() ?: return@launch
+      if (account == accountGeneration) boxNamed(token, named.session)
+    }
   }
 
   /** A new Coach conversation on one taf, to improve it: its first message goes to the improve route. */
@@ -9709,7 +9733,7 @@ class AppModel(
         val session = if (coach && !fresh) _state.value.coachChat else null
         if (improving != null) {
           val begun = cloud.improve(improving, words).session
-          if (current()) settleCoachChat(begun)
+          if (current()) settleCoachChat(begun) else if (fresh) boxNamed(coachToken, begun)
         } else {
           val run = if (fresh) null else _state.value.chatLive[tafId]?.run ?: _state.value.chatWorking[tafId]?.run
           var steered = false
@@ -9742,7 +9766,7 @@ class AppModel(
             if (current()) {
               if (coach) coachSession(sent.session, sent.newSession)
               sent.message?.let { markSent(tafId, pending, it.id) }
-            }
+            } else if (fresh) boxNamed(coachToken, sent.session)
           }
         }
       }
@@ -9793,14 +9817,14 @@ class AppModel(
       if (current()) _state.update { it.copy(chatSending = it.chatSending - tafId) }
     }
     // tafs cloud took it: left meanwhile (another conversation, another account), it's still sent, and never comes back to a box.
-    if (!current()) return true
+    if (!current()) return true.also { namedByStream(streamed, coachToken, generation) }
     // The taf is answering now: until it has, or is at work, it reads as thinking.
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (tafId to clock())) }
     val events = streamed
     if (events != null) {
       _state.update { it.copy(chatLive = it.chatLive + (tafId to LiveAnswer(started = clock()))) }
       readThread(tafId)
-      if (!current()) return true
+      if (!current()) return true.also { namedByStream(events, coachToken, generation) }
       followStream(tafId, events, retry = words, sent = pending, coach = coachToken, account = generation)
       return true
     }
@@ -14056,9 +14080,10 @@ data class NoAppWords(val title: String, val text: String, val draftVersion: Str
  * same conversation, so what's in its box, words and files, follows it from the key it had to the session's, unless that one
  * holds some already. Opening another conversation never moves anything.
  */
-internal fun AppState.boxFollows(before: AppState): AppState {
-  val old = before.chatKey(COACH_CHAT)
-  val new = chatKey(COACH_CHAT)
+internal fun AppState.boxFollows(before: AppState): AppState = moveBox(before.chatKey(COACH_CHAT), chatKey(COACH_CHAT))
+
+/** What's in one box, words and files, moved to another key, unless that one holds some already. */
+internal fun AppState.moveBox(old: String, new: String): AppState {
   if (old == new) return this
   var s = this
   s.drafts[old]?.let { words -> if (s.drafts[new].isNullOrEmpty()) s = s.copy(drafts = s.drafts - old + (new to words)) }
