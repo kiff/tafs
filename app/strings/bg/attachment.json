@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} не може да бъде прикачен.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "създадено от {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Следваща снимка",
   "attachment.not_taken": "tafs не може да прикачи този файл: типът или размерът му не се приемат. Изберете друг.",
   "attachment.photo": "Снимка",
   "attachment.photo_could_not_read": "Снимката не можа да бъде прочетена.",
   "attachment.photo_numbered": "Снимка {n}",
+  "attachment.previous_photo": "Предишна снимка",
+  "attachment.save_to_photos": "Запазване в Снимки",
+  "attachment.sent_at": "изпратено в {time}",
+  "attachment.sent_on": "изпратено на {date} в {time}",
   "attachment.too_large": "{name} е {size}; максимумът е {limit}.",
-  "attachment.wrong_kind": "{name} не може да бъде прикачен. Могат да се прикачват снимки, PDF, текст, CSV, Markdown и файлове на Word и Excel."
+  "attachment.wrong_kind": "{name} не може да бъде прикачен. Могат да се прикачват снимки, PDF, текст, CSV, Markdown и файлове на Word и Excel.",
+  "attachment.zoom": "Мащаб",
+  "attachment.zoom_actual": "Реален размер",
+  "attachment.zoom_fit": "Побиране"
 }

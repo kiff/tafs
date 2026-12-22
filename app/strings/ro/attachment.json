@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} nu poate fi atașat.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "creat de {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Fotografia următoare",
   "attachment.not_taken": "tafs nu poate atașa acest fișier: nu are un tip sau o dimensiune acceptată. Alegeți altul.",
   "attachment.photo": "Fotografie",
   "attachment.photo_could_not_read": "Fotografia nu a putut fi citită.",
   "attachment.photo_numbered": "Fotografia {n}",
+  "attachment.previous_photo": "Fotografia anterioară",
+  "attachment.save_to_photos": "Salvați în Poze",
+  "attachment.sent_at": "trimis la {time}",
+  "attachment.sent_on": "trimis pe {date} la {time}",
   "attachment.too_large": "{name} are {size}; maximul este {limit}.",
-  "attachment.wrong_kind": "{name} nu poate fi atașat. Se pot atașa fotografii, PDF-uri, text, CSV, Markdown și fișiere Word și Excel."
+  "attachment.wrong_kind": "{name} nu poate fi atașat. Se pot atașa fotografii, PDF-uri, text, CSV, Markdown și fișiere Word și Excel.",
+  "attachment.zoom": "Mărire",
+  "attachment.zoom_actual": "Dimensiune reală",
+  "attachment.zoom_fit": "Potrivire"
 }

@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "無法附加 {name}。",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "由 {taf} 製作",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "下一張照片",
   "attachment.not_taken": "tafs 無法附加此檔案：其種類或大小不被接受。請選擇其他檔案。",
   "attachment.photo": "照片",
   "attachment.photo_could_not_read": "無法讀取該照片。",
   "attachment.photo_numbered": "照片 {n}",
+  "attachment.previous_photo": "上一張照片",
+  "attachment.save_to_photos": "儲存到「照片」",
+  "attachment.sent_at": "{time} 傳送",
+  "attachment.sent_on": "{date} {time} 傳送",
   "attachment.too_large": "{name} 大小為 {size}；上限為 {limit}。",
-  "attachment.wrong_kind": "無法附加 {name}。可附加照片、PDF、文字、CSV、Markdown、Word 和 Excel 檔案。"
+  "attachment.wrong_kind": "無法附加 {name}。可附加照片、PDF、文字、CSV、Markdown、Word 和 Excel 檔案。",
+  "attachment.zoom": "縮放",
+  "attachment.zoom_actual": "實際大小",
+  "attachment.zoom_fit": "符合視窗"
 }

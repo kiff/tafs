@@ -1,3 +1,7 @@
 {
-  "attachment.not_taken": "O tafs não pode anexar este arquivo: não é de um tipo ou tamanho aceito. Escolha outro."
+  "attachment.next_photo": "Próxima foto",
+  "attachment.not_taken": "O tafs não pode anexar este arquivo: não é de um tipo ou tamanho aceito. Escolha outro.",
+  "attachment.previous_photo": "Foto anterior",
+  "attachment.save_to_photos": "Salvar em Fotos",
+  "attachment.sent_on": "enviado em {date} às {time}"
 }

@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "No se puede adjuntar {name}.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "hecho por {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Foto siguiente",
   "attachment.not_taken": "tafs no puede adjuntar este archivo: no es de un tipo o tamaño que acepte. Elige otro.",
   "attachment.photo": "Foto",
   "attachment.photo_could_not_read": "No se pudo leer esa foto.",
   "attachment.photo_numbered": "Foto {n}",
+  "attachment.previous_photo": "Foto anterior",
+  "attachment.save_to_photos": "Guardar en Fotos",
+  "attachment.sent_at": "enviado a las {time}",
+  "attachment.sent_on": "enviado el {date} a las {time}",
   "attachment.too_large": "{name} ocupa {size}; el máximo es {limit}.",
-  "attachment.wrong_kind": "No se puede adjuntar {name}. Se pueden adjuntar fotos, PDF, texto, CSV, Markdown y archivos de Word y Excel."
+  "attachment.wrong_kind": "No se puede adjuntar {name}. Se pueden adjuntar fotos, PDF, texto, CSV, Markdown y archivos de Word y Excel.",
+  "attachment.zoom": "Ampliar",
+  "attachment.zoom_actual": "Tamaño real",
+  "attachment.zoom_fit": "Ajustar"
 }
