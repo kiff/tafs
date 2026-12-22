@@ -71,8 +71,9 @@ class OnboardingWelcomeTest {
     compose.setContent {
       TafsTheme {
         OnboardingView(onSample = {}, termsVersion = { "v" },
-          signInInApp = { _, stillTicked -> ticked = stillTicked; waiting.await(); if (!stillTicked()) throw AppSignInRefused(AppSignInRefused.UNTICKED) },
-          endSignIn = { ended += 1; waiting.complete(Unit) })
+          // As the app's: ending the wait replaces the tab, and the sign-in ends with VendorSignInReplaced.
+          signInInApp = { _, stillTicked -> ticked = stillTicked; waiting.await() },
+          endSignIn = { ended += 1; waiting.completeExceptionally(bot.tafs.app.kiff.VendorSignInReplaced()) })
       }
     }
     compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
@@ -84,6 +85,27 @@ class OnboardingWelcomeTest {
     assertEquals("the wait ended", 1, ended)
     assertFalse("the sign-in reads the tick off", ticked())
     assertTrue(compose.onAllNodesWithTag("onboarding.problem").fetchSemanticsNodes().isEmpty())
+  }
+
+  /** A tablet's phone way, unticked while it reads the terms: nothing opens. */
+  @Test fun thePhoneWayReadsTheTickAfterItsWait() {
+    var opened = 0
+    val terms = kotlinx.coroutines.CompletableDeferred<String>()
+    var reads = 0
+    compose.setContent {
+      TafsTheme {
+        OnboardingView(onSample = {}, signInInApp = { _, _ -> }, termsVersion = { reads += 1; if (reads == 1) throw java.io.IOException("offline") else terms.await() },
+          onSignInWithPhone = { _ -> opened += 1 })
+      }
+    }
+    compose.waitForIdle()
+    compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
+    compose.onNodeWithTag("onboarding.with_phone").performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
+    terms.complete("v2")
+    compose.waitForIdle()
+    assertEquals("unticked while the terms were read: nothing opens", 0, opened)
   }
 
   /** Continue signs in inside tafs with the terms version the tick showed, and its button waits while it runs. */

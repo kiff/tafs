@@ -85,7 +85,8 @@ fun OnboardingView(
   var termsChanged by rememberSaveable { mutableStateOf(false) }
   var shownTerms by rememberSaveable { mutableStateOf<String?>(null) }
   val scope = rememberCoroutineScope()
-  if (termsVersion != null) LaunchedEffect(Unit) { shownTerms = runCatching { termsVersion() }.getOrNull() }
+  // Read once, when the welcome first shows: a screen recreated with the box ticked keeps the version that tick was given.
+  if (termsVersion != null) LaunchedEffect(Unit) { if (shownTerms == null) shownTerms = runCatching { termsVersion() }.getOrNull() }
   // Terms that changed since the tick, from either way: the box is unticked and says why; the new version is for the new tick.
   val untick: () -> Unit = {
     tick = false
@@ -104,7 +105,8 @@ fun OnboardingView(
       termsChanged = false
       scope.launch {
         val version = shownTerms ?: termsVersion?.let { read -> runCatching { read() }.getOrNull() }?.also { shownTerms = it }
-        if (version == null) problem = Words.SignIn.didntWork else open(version)
+        // The tick is read again after that read: taken back meanwhile, nothing opens.
+        if (version == null) problem = Words.SignIn.didntWork else if (tick) open(version)
       }
     }
   }
@@ -120,6 +122,8 @@ fun OnboardingView(
       } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
       } catch (e: Exception) {
+        // The person took their tick back: however the wait ended, nothing is said.
+        if (!tick) return@launch
         when (continueOutcome(e)) {
           ContinueOutcome.Quiet -> Unit
           ContinueOutcome.TermsChanged -> untick()

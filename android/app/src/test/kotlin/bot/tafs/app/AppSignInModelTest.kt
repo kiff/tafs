@@ -82,6 +82,22 @@ class AppSignInModelTest {
     assertEquals(Mode.signedOut, m.state.value.mode)
   }
 
+  /** A tick taken back while the code is traded: the session that lands is ended at KIFF, and none is kept. */
+  @Test fun aTickTakenBackWhileTheCodeIsTradedKeepsNoSession() = runTest {
+    signedIn()
+    transport.answer("POST /v1/auth/device/logout", 200, "{}")
+    // Ticked as the code goes out, taken back by the time KIFF's session lands: the second read says no.
+    var reads = 0
+    val m = model(Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" })
+    // A stop ends the sign-in as any stopped way does (takeSession): quietly, with nothing kept.
+    try { m.signInInApp("2026-11-20", { reads += 1; reads == 1 }); fail() } catch (_: kotlinx.coroutines.CancellationException) {}
+    assertEquals("the code went out", 1, transport.requestsTo("POST /v1/auth/app/token").size)
+    assertEquals("read before the trade and as the session lands", 2, reads)
+    assertNull(secrets.load(AppModel.TOKEN))
+    assertEquals(Mode.signedOut, m.state.value.mode)
+    assertEquals("ended at KIFF with its own bearer", "Bearer at_1", transport.requestsTo("POST /v1/auth/device/logout").single().headers["Authorization"])
+  }
+
   /** KIFF refuses the terms before it spends the code: ticked again within the code's minute, the same code goes with the new version. */
   @Test fun termsThatChangedKeepTheCodeForTheNewTick() = runTest {
     transport.answer("POST /v1/auth/app/token", 409, """{"error":"terms_outdated","terms_version":"2026-11-20"}""")
