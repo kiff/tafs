@@ -1359,8 +1359,8 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
     const totals = refused.filter((l) => l.window !== "call").map(total);
     // Money runs on its own only inside a total the person signed. A stop on each call ("never above €5") with no total of
     // theirs still builds where their rules ask below it: this Card only stops past the cap, and the held Card asks. KIFF
-    // takes a Card with no total once mandate.Validate accepts one whose every grant holds a per-call limit; until then it
-    // refuses the set. "Asks below" is a held limit over a whole window: their "ask me each time" (a count of 0), or a total
+    // takes a Card with no total when it refuses past its limits and every grant opens money and holds a limit for each call
+    // (mandate.StopsOnly): it only ever stops. "Asks below" is a held limit over a whole window: their "ask me each time" (a count of 0), or a total
     // of theirs that asks past it. A limit for each item (a count per charge, a sum per order) is neither that nor a total:
     // it bounds one item, never what a day can move.
     const wholeWindow = (l: AgreedLimit) => l.window !== "call" && !l.per;
