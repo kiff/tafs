@@ -467,8 +467,7 @@ things (`runtime/src/cloud/approval.ts`):
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
   `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
-  an on-demand app's write let run, a lifetime count or total, a day's total twice, a count on a
-  write with an amount limit) goes to Coach
+  an on-demand app's write let run, a limit the owner never agreed) goes to Coach
   then, as the card's answer, and the card is drawn answered, never with Approve: the owner
   approves the redraft, one Card, not a refused one and then another. It's told once per draft
   version, across phones (a claim, then the answer kept a day). Anything else, or a read past
@@ -476,8 +475,7 @@ things (`runtime/src/cloud/approval.ts`):
   card as before, and the tap checks it again. Every refusal a new draft mends, at the tap too,
   goes on after its reason: "Refused by tafs cloud's check, not by the owner: this approval is
   closed and nothing waits for them." On a grant not yet connected, it adds that its tools (or its
-  key) weren't approved either and come with the new approval. A `count_on_amount` adds that such
-  a count is never one of the owner's rules, to drop without asking them. Then "Draft it again now
+  key) weren't approved either and come with the new approval. Then "Draft it again now
   and show a new approval." and, last, "Change only what this names; every other line stays
   exactly as agreed." (Coach read a bare `failed: …` as an approval still waiting.)
   **One yes for a job.** The newest rules notice is what the person reads; the approval over its Cards is where they say
@@ -532,18 +530,6 @@ things (`runtime/src/cloud/approval.ts`):
   that line alone before the figures are read. A figure written as money (beside its currency) is
   held only by an amount's limit, a plain number only by a count's or KIFF's count, so a street's
   number, a postcode or a count never holds a figure the rules don't carry (`pay_line_kept`).
-  A draft that limits one of the taf's write tools by its amount (a per-call cap or a total)
-  and also counts its calls (`count`, a limit above 0) that the owner's agreed rules don't state, on the
-  same Card or another, is answered `failed: …` too (`count_on_amount`), naming the tool, the count and its
-  item if it has one: a count nobody agreed holds calls the agreed amounts allow (1,001 one-cent refunds under
-  a €50 cap). A count the owner agreed ("€50 each, 5 a day") is theirs: the rules build it as the Card's day
-  total, as KIFF bounds money by a count as by a sum (kiff/cloud `BoundedMoney`). A count per item is refused the same way unless it's
-  the shape of the owner's limit for each item: `lifetime` or `rolling_7d`, `per` the tool's own
-  `resource_argument` ("one refund per charge, ever"). So "1 a day for each payment intent" on a
-  refund is refused, and so is a count per another argument, or any count per item on a tool
-  with no `resource_argument`. A count of 0 held (each call asks the owner), and a count on a
-  read or on a write with no amount limit, are signed. The draft doesn't mark which limits the
-  owner gave, so a made-up count in the owner's shape still passes.
   **The rules the owner agreed, as data** (`rules.ts`). A rules `notice` may carry, beside its
   lines, `rules: [{tool, over: "ask" | "refuse"}]`: one entry per tool the draft will cover, at
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
@@ -679,14 +665,15 @@ things (`runtime/src/cloud/approval.ts`):
   **The figures the owner agreed.** A rule may also carry the figures the owner read,
   `limits: [{quantity, window, limit}]`, 1 to 4: `quantity` as a Card writes it (`count` or
   `sum(<arg>)`, the argument 1 to 64 letters, digits, `_` or `.`, as kiff/agents' schema takes it; matched exactly, so `sum( amount )` is another quantity), `window` `call` (each
-  call's) or `calendar_day` (the day's total), and `limit` a whole number from 0 (never) to
+  call's), or a total over any window KIFF's served grammar has (`calendar_day`, `rolling_1h`, `rolling_24h`,
+  `rolling_7d`, `lifetime`), and `limit` a whole number from 0 (never) to
   2^53−1 in the Card's own units (minor units of the connection's currency, as
   `per_action_max.max` and `aggregates[].limit` are). A figure with `per` is a total for each item
   ("one invoice per order, ever": `{quantity: "count", window: "lifetime", per: "order_id",
   limit: 1}`): `per` the argument the Card's aggregate counts it by (1 to 64 letters, digits, `_`
-  or `.`), and `window` any of an aggregate's (`calendar_day`, `rolling_1h`, `rolling_24h`,
-  `rolling_7d`, `lifetime`), never `call`. A rule's figures are read whole or not at
-  all: an empty list, a fifth figure, the same quantity, window and per twice, or a limit that isn't
+  or `.`), over any of the same windows, never `call`. An ask and a refusal on the same window ("ask past €50 a day,
+  never past €200") are two figures, and both hold, each on its own Card. A rule's figures are read whole or not at
+  all: an empty list, a fifth figure, the same quantity, window and per twice with the same answer past it, or a limit that isn't
   such a number leaves the notice with no rules. KIFF's own count (`count`, `calendar_day`, 10,000,
   no `per`), which a notice may list as "KIFF adds it", is never the owner's figure: it is dropped
   from the agreed rules as they're read, so it's neither held to the notice's words nor required on a
@@ -696,8 +683,8 @@ things (`runtime/src/cloud/approval.ts`):
   tool's words, against the reads Card's one count (an Eval, 26 Nov). A write's own 10,000 that refuses stays the owner's. The same notice shown again with another figure
   is other rules, and blocks the draft until agreed. At the check, each agreed figure is on a
   Card covering the tool with exactly that figure: `call` as a `per_action_max` of that quantity
-  on the tool's grant, `calendar_day` as an aggregate of that quantity with `window:
-  calendar_day` and no `per` (a total for each customer is another total), and a `per` figure as an
+  on the tool's grant, a total as an aggregate of that quantity with that `window`
+  and no `per` (a total for each customer is another total), and a `per` figure as an
   aggregate with that quantity, window and `per` (folded). Missing, or another
   figure for the same quantity, window and per on any Card covering it, looser or stricter, is
   answered `failed: …` with the agreed figure and the shape that holds it (`rules_figures`), and
@@ -723,7 +710,8 @@ things (`runtime/src/cloud/approval.ts`):
   owner never agreed is refused** (`rules_unagreed_figure`): on a tool whose rule has figures, any
   figure a Card adds for a quantity and window the rule doesn't name, in any window (each call's, a
   day's, `rolling_1h`, `rolling_24h`, `rolling_7d`, `lifetime`). Coach hears that one figure, and to
-  draft again without it, changing nothing else. The person reads the rules-figures note (Eval
+  draft again without it, changing nothing else. No window or shape is refused for itself: a week's total, a lifetime's, or a count beside an
+  amount is signed when the owner agreed it, and refused when they didn't. The person reads the rules-figures note (Eval
   43927756622: after a refused draft, Coach signed an hour's €50 held beside the agreed €5 a refund
   and €50 a day refused). A total for each item (`per`) is unagreed unless a figure with the same
   quantity, window and per names it, on any rule with figures. A count of 0 (each call asks) only asks, so it isn't

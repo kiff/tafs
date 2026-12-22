@@ -7,7 +7,8 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { checkNoApp, sentencesWithin, sameBuiltSet, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, holdsSigned, heldWhy, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { checkNoApp, sentencesWithin, sameBuiltSet, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, holdsSigned, heldWhy, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -1115,39 +1116,6 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
   });
 
-  // Eval 43666453786: a held per-refund Card (50, owner) also got a day's total, beside the refused day's total (200,
-  // refuse), so past the day's total the refund waited for the owner where the rules said refuse. One day's total per tool.
-  it("a draft that counts a tool's amount over a day twice isn't signed; different totals on the same tool are", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const day = (limit: number, extra: Record<string, unknown> = {}) => ({ quantity: "sum(amount)", limit, window: "calendar_day", ...extra });
-    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
-    const daily = (aggregates: unknown[], on_exceed = "refuse") => ({ id: "daily", subject: "refunds-x", on_exceed, grants: [{ action: " REFUND_CHARGE_K3 " }], aggregates });
-    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const draft = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
-    // 1. Held per refund, refused past the day's total: signed.
-    // As Coach drafts it: exactly the Cards the rules they state give.
-    draft(ruled(s.grants, [each([]), daily([day(20_000)])]));
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    // 2. The same, plus a day's total on the held Card: not signed, and Coach hears both totals and what each does.
-    draft([each([day(5000)]), daily([day(20_000)])]);
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.dayTotalTwice("Refund a charge") });
-    expect(String(r.answer)).toContain(`failed: the draft counts "Refund a charge"'s amount over a day on two Cards: 5000 on one whose on_exceed is "owner", and 20000 on one whose on_exceed is "refuse"`);
-    // 3. Two day totals on the same amount, both refused, even on one Card: not signed.
-    draft([daily([day(20_000), day(30_000)])]);
-    expect((await ask()).note).toBe(WORDS.dayTotalTwice("Refund a charge"));
-    // 4. An amount over a day beside a count over a day: not twice. A count of a money tool's calls is a total KIFF bounds it
-    // by (kiff/cloud BoundedMoney), so the rules that hold both give a Card holding both, and it's signed.
-    draft(ruled(s.grants, [daily([day(20_000), { quantity: "count", limit: 10, window: "calendar_day" }])]));
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    // 5. An amount over a day beside a total for each item: different totals, signed. (An hour's total isn't one an owner
-    // can agree to: a notice's total without per is a call's or a day's, rules.ts limitsOf.)
-    draft(ruled(s.grants, [daily([day(20_000), day(1000, { per: "charge" })])]));
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-  });
-
   // 3.2 step 4, way (ii): a phone that signs tafs cloud's built set gets one request, tafs cloud's bytes, and its report is
   // approved only on KIFF's own record that the draft it made from them is issued for this agent.
   // 20 Dec: a taf a built set approves can't be made yet (the hand-over claims the key of the draft Coach's result names,
@@ -1798,7 +1766,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
     // What's signed is the built set with Coach's Cards for tools the builder doesn't build kept beside it (withBuilt), so
     // those Cards meet every shape check too: here a write agreed with no figure and no ask, which the builder leaves to
-    // Coach, on a Card counting it once in its whole life (lifetime_cap). Refused on both steps, never signed.
+    // Coach, on a Card counting it once in its whole life. Refused on both steps, never signed.
     for (const step of [...steps.map((x) => x.step), "built_cards"] as const) {
       it(`${step}: a Card of Coach's kept beside the built set meets every check: a shape it fails is refused`, async () => {
         const s = services();
@@ -1816,7 +1784,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
         const can = step === "built_cards" ? ["built_cards"] : [step, "built_combined"];
         const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can })).body;
         expect(r).toMatchObject({ outcome: "answered" });
-        expect(String(r.answer)).toContain("in its whole life");
+        expect(String(r.answer)).toContain("a limit the owner never agreed: 1 on count, per lifetime.");
         // KIFF's preview, read-only, comes before the checks (they read its gates); what they refuse is never signed.
       });
     }
@@ -1887,218 +1855,6 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
     expect(r).not.toMatchObject({ ask: { step: "built_cards" } });
     expect(s.previewed ?? []).toHaveLength(0);
-  });
-
-  // Evals 10 to 12: the refund Card also counted refunds, 1,000 a day held for the owner, though the rules set only each
-  // refund's cap and the day's total, so 1,001 one-cent refunds under the cap would wait for the owner. Coach's words
-  // alone didn't hold. A write with an amount limit carries no count of its calls.
-  it("a draft that counts a write's calls beside its amount limits isn't signed; a count of 0, the owner's per item, or on a read is", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
-      { tool: "send_reply", name: "send_reply_k3", title: "Send a reply" },
-      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const day = (limit: number) => ({ quantity: "sum(amount)", limit, window: "calendar_day" });
-    const count = (limit: number, extra: Record<string, unknown> = {}) => ({ quantity: "count", limit, window: "calendar_day", ...extra });
-    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
-    const daily = (aggregates: unknown[]) => ({ id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates });
-    const others = { id: "others", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }, { action: "get_charge_k3" }], aggregates: [count(500)] };
-    // The rules the owner agreed: every refund asks them (a count of 0), so no amount is summed and the refund's Cards
-    // aren't built from them (cardsFromRules): the shape check reads the draft. Where the rules do sum it, the refund's
-    // Cards are theirs exactly, checked first (moneyChecked), as the last case shows.
-    const asksEach = [{ id: "asks", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3" }], aggregates: [count(0)] }, others];
-    const ask = async (rulesFrom: unknown[] = asksEach) => (await (await world(s, { draft: "drf_1" }, { rulesFrom })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const draft = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
-    // A draft the owner's rules give: its Cards as cardsFromRules builds them, and those rules agreed.
-    const signed = async (cards: unknown[]) => { const c = ruled(s.grants, cards); draft(c); return ask(c); };
-    // 1. As agreed: €50 a refund, held; €200 a day, refused. A reply and a read keep their count: signed.
-    expect(await signed([each([]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    // 2. The Eval's draft: 1,000 refunds a day on the held Card too. Not signed, and Coach hears the count and why.
-    draft([each([count(1000)]), daily([day(20_000)]), others]);
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(r.answer)).toContain(`failed: the draft counts "Refund a charge"'s calls (1000 per calendar_day) beside its amount limits`);
-    expect(String(r.answer)).toContain(`${REFUSAL_CLOSED} ${COUNT_NEVER_A_RULE} ${DRAW_AGAIN} ${KEEP_THE_REST}`);
-    expect(String(r.answer)).not.toContain(SHOW_NOW);
-    expect(REDRAFT_CODES.has("count_on_amount")).toBe(true);
-    // 3. The count on the day's Card, or with only a per-call cap and no day's total: not signed either.
-    draft([each([]), daily([day(20_000), count(30)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(30)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    // 4. A count of 0 held (each refund asks the owner), or the owner's limit for each item, per the tool's own
-    // resource_argument over its life or any 7 days (one refund per charge, ever): signed.
-    expect(await signed([each([count(0)]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    expect(await signed([each([count(1, { per: "charge", window: "lifetime" })]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    expect(await signed([each([count(1, { per: "charge", window: "rolling_7d" })]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    // 4b. KIFF's own count, 10,000 a day, as the held Card's only total: KIFF refuses a Card with no total, and this one
-    // is never the owner's (Eval 43975057022, Setup run 3: refused here, then refused by KIFF with none, and Coach changed
-    // the agreed rule to get out). Where the rules sum the refund's amount, its held Card is theirs, KIFF's count marked as
-    // KIFF's (cardsFromRules): signed as given, and the same count unmarked meets those Cards first (moneyChecked).
-    expect(await signed([each([]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    const agreed = ruled(s.grants, [each([]), daily([day(20_000)]), others]);
-    draft([each([count(10_000)]), daily([day(20_000)]), others]);
-    const unmarked = await ask(agreed);
-    expect(unmarked).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-    // The Cards it prescribes carry no ceiling: KIFF adds its own count on accept (2.4 (b)).
-    expect(String(unmarked.answer)).not.toContain('"origin":"guard"');
-    // Where they don't, the shape check reads the draft: on the refused Card, beside another total, or at another figure,
-    // not signed.
-    // Alone, with no Card bounding the refunds' amount: 10,000 refunds under the cap a day would pass unasked.
-    draft([each([count(10_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(10_000)]), { ...daily([day(20_000)]), grants: [{ action: "send_reply_k3" }] }, others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    // Beside a total for each customer only: one item's, so nothing bounds the day's refunds over all customers.
-    draft([each([count(10_000)]), daily([{ ...day(20_000), per: "customer" }]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([]), daily([day(20_000), count(10_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(10_000), count(1, { per: "charge", window: "lifetime" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    for (const other of [count(9_999), count(10_000, { window: "rolling_24h" }), count(10_000, { per: "customer" })]) {
-      draft([each([other]), daily([day(20_000)]), others]);
-      expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    }
-    // 5. A live test's "1 a day for each payment intent" on the money tool: a count per item the owner never gave, so
-    // not signed, and Coach hears the item. Another item than the tool's own, even over its life: not signed either.
-    draft([each([count(1, { per: "payment_intent" })]), daily([day(20_000)]), others]);
-    const p = await ask();
-    expect(p).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(p.answer)).toContain(`failed: the draft counts "Refund a charge"'s calls (1 per calendar_day for each payment_intent) beside its amount limits`);
-    draft([each([count(1, { per: "charge" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(1, { per: "payment_intent", window: "lifetime" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    // 6. With no resource_argument, no count per item is the owner's shape: it goes in the taf's instructions.
-    s.grants = [grant({ status: "connected" }, { tools: tools.map(({ resource_argument: _, ...t }) => t) })];
-    draft([each([count(1, { per: "charge", window: "lifetime" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-  });
-
-  // E2E 45557276812, Setup: the owner agreed "over €5 a refund asks me, past €50 a day is refused". tafs cloud's check
-  // refused a count on the held Card (count_on_amount), then a day's total on it beside the refused Card's
-  // (day_total_twice); told only to drop them, Coach drafted the held Card with no total, KIFF refused it ("a mandate with
-  // no aggregate bounds nothing"), and Coach told the owner KIFF couldn't hold both rules. The owner picked "refuse over
-  // €5", so nothing was held. Replayed: each refusal names the held Card's one total, KIFF's own count, and the day's total
-  // on the refused Card; the two Cards those answers describe are signed.
-  it("replayed, the refusals that took a held Card's total away name KIFF's own count, and the two Cards they describe are signed", async () => {
-    const s = services();
-    const tools = [{ tool: "list_charges", name: "list_charges", title: "List charges", read_only: true },
-      { tool: "stripe_api_read", name: "read_charge", title: "Read one charge", read_only: true },
-      { tool: "refund_charge", name: "refund_charge", title: "Refund a charge", amount_argument: "amount" }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const day = { quantity: "sum(amount)", limit: 5000, window: "calendar_day" };
-    const count = (limit: number) => ({ quantity: "count", limit, window: "calendar_day" });
-    // Over €5 a refund: asks the owner. Past €50 a day: refused. Reads on their own Card, with KIFF's count.
-    const held = (aggregates: unknown[]) => ({ id: "held", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates });
-    const refused = { id: "refused", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge" }], aggregates: [day] };
-    const reads = { id: "reads", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "list_charges" }, { action: "read_charge" }], aggregates: [{ ...count(READS_A_DAY), origin: "guard" }] };
-    // The refusals' words are read under rules that sum no amount (every refund asks), so the shape checks read the draft;
-    // under the run's own rules the refund's Cards are theirs exactly, checked first (the last case).
-    const asksEach = [{ id: "asks", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge" }], aggregates: [count(0)] }, reads];
-    const ask = async (rulesFrom: unknown[] = asksEach) => (await (await world(s, { draft: "drf_1" }, { rulesFrom })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const draft = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
-    // 1. The run's first refusal: 1,000,000 refunds a day on the held Card.
-    draft([held([count(1_000_000)]), refused, reads]);
-    const first = await ask();
-    expect(first).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(first.answer)).toContain(`failed: the draft counts "Refund a charge"'s calls (1000000 per calendar_day) beside its amount limits`);
-    expect(String(first.answer)).toContain(KIFFS_OWN_TOTAL);
-    // 2. Its second: the day's €50 on the held Card too.
-    draft([held([day]), refused, reads]);
-    const second = await ask();
-    expect(second).toMatchObject({ outcome: "answered", note: WORDS.dayTotalTwice("Refund a charge") });
-    expect(String(second.answer)).toContain(`5000 on one whose on_exceed is "owner", and 5000 on one whose on_exceed is "refuse"`);
-    expect(String(second.answer)).toContain(KIFFS_OWN_TOTAL);
-    // What both say: the held Card's total is KIFF's to add, never drafted, and the owner's rules stay as agreed.
-    expect(KIFFS_OWN_TOTAL).toContain("KIFF adds its own count to it, never the owner's, so draft none there");
-    expect(KIFFS_OWN_TOTAL).toContain("The day's total goes once, on the refused Card.");
-    expect(KIFFS_OWN_TOTAL).toContain("never tell them KIFF can't, and never ask them to change a rule for it");
-    // 3. The two Cards they describe, as the owner's rules give them (KIFF's count marked as KIFF's): signed.
-    const agreed = ruled(s.grants, [held([]), refused, reads]);
-    draft(agreed);
-    expect(await ask(agreed)).toMatchObject({ outcome: "sign" });
-    // Under those rules, the run's first draft meets the Cards to draft, before any shape is read.
-    draft([held([count(1_000_000)]), refused, reads]);
-    expect(await ask(agreed)).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-    // A count on the refused Card isn't a held Card's total: refused without KIFF's count offered in its place.
-    draft([held([]), { ...refused, aggregates: [day, count(30)] }, reads]);
-    const onRefused = await ask();
-    expect(onRefused).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(onRefused.answer)).not.toContain(KIFFS_OWN_TOTAL);
-  });
-
-  // Eval 43402441612: "one invoice per order, ever" and "up to 10 drafts a day" signed as 1 create_invoice in the Card's
-  // whole life, across every order, though the tool named its order (resource_argument). The skill's words alone didn't hold.
-  it("a draft that counts a write once in its whole life, across every item, isn't signed: a limit for each item is per its argument", async () => {
-    const s = services();
-    const tools = [{ tool: "create_invoice", name: "create_invoice_k3", title: "Create a draft invoice", resource_argument: "order" },
-      { tool: "list_orders", name: "list_orders_k3", title: "List orders", read_only: true }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const card = (aggregates: unknown[]) => ({ id: "c1", subject: "refunds-x", grants: [{ action: "create_invoice_k3" }, { action: "list_orders_k3" }], on_exceed: "owner", aggregates });
-    const daily = { quantity: "count", limit: 10, window: "calendar_day" };
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [card([daily, { quantity: "count", limit: 1, window: "lifetime" }])] };
-    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.lifetimeCap("Create a draft invoice") });
-    // Coach hears what to draft instead, with the argument to count per.
-    expect(String(r.answer)).toMatch(/^failed: the draft counts "Create a draft invoice" 1 in its whole life, across every item/);
-    expect(String(r.answer)).toContain('per: "order" (its resource_argument)');
-    expect(String(r.answer)).toContain("With no resource_argument, it goes in the taf's instructions");
-    // Counted for each order: signed. So is a lifetime count on a read. (A lifetime sum on a write isn't: see below.)
-    s.drafts.drf_1.cards = [card([daily, { quantity: "count", limit: 1, window: "lifetime", per: "order" }])];
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    s.drafts.drf_1.cards = [card([daily]), { id: "c2", subject: "refunds-x", grants: [{ action: "list_orders_k3" }], aggregates: [{ quantity: "count", limit: 1000, window: "lifetime" }] }];
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    // KIFF folds case and spaces: so does the check.
-    s.drafts.drf_1.cards = [card([daily, { quantity: " Count ", limit: 1, window: "LIFETIME", per: " " }])];
-    expect(await ask()).toMatchObject({ outcome: "answered", note: WORDS.lifetimeCap("Create a draft invoice") });
-  });
-
-  // Eval 43674391351: the owner agreed €5 a refund and €50 a day, and Coach also drafted a lifetime sum(amount) of
-  // 1,000,000 on refund_charge, a total nobody agreed to. The skill's words ("never a lifetime total on the tool",
-  // "never add a limit the owner didn't agree") didn't hold, so the code refuses it.
-  it("a draft that caps a write's amount over its whole life, across every item, isn't signed: no total the owner didn't agree", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_r7", title: "Refund a charge", resource_argument: "charge" },
-      { tool: "read_charge", name: "read_charge_r7", title: "Read a charge", read_only: true }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const each = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge_r7", limits: { amount: 500 } }], on_exceed: "owner", aggregates: [] as unknown[] };
-    const day = { id: "c2", subject: "refunds-x", grants: [{ action: "refund_charge_r7" }], on_exceed: "refuse", aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }] as unknown[] };
-    const reads = { id: "c3", subject: "refunds-x", grants: [{ action: "read_charge_r7" }], aggregates: [{ quantity: "count", limit: 1000, window: "calendar_day" }] };
-    const lifetime = { quantity: "sum(amount)", limit: 1_000_000, window: "lifetime" };
-    // The rules the owner agreed: every refund asks them (a count of 0), so no amount is summed and the refund's Cards
-    // aren't built from them (cardsFromRules): the shape check reads the draft.
-    const asksEach = [{ ...each, grants: [{ action: "refund_charge_r7" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }, reads];
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [each, { ...day, aggregates: [...day.aggregates, lifetime] }, reads] };
-    const ask = async (rulesFrom?: unknown[]) => (await (await world(s, { draft: "drf_1" }, rulesFrom ? { rulesFrom } : {})).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const r = await ask(asksEach);
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.lifetimeSum("Refund a charge") });
-    // Coach hears what's wrong and what to draft instead; nothing is signed.
-    expect(String(r.answer)).toMatch(/^failed: the draft caps "Refund a charge"'s sum\(amount\) at 1000000 over its whole life, across every item/);
-    expect(String(r.answer)).toContain("no lifetime total on an amount");
-    // On the per-call Card instead: still refused.
-    s.drafts.drf_1.cards = [{ ...each, aggregates: [lifetime] }, day, reads];
-    expect((await ask(asksEach)).note).toBe(WORDS.lifetimeSum("Refund a charge"));
-    // KIFF folds case and spaces: so does the check.
-    s.drafts.drf_1.cards = [each, { ...day, aggregates: [...day.aggregates, { quantity: " SUM(amount) ", limit: 1, window: " Lifetime ", per: " " }] }, reads];
-    expect((await ask(asksEach)).note).toBe(WORDS.lifetimeSum("Refund a charge"));
-    // Where the rules sum its amount, the refund's Cards are theirs exactly (moneyChecked, first): a lifetime total drafted
-    // beside them is refused with the Cards to draft, and the lifetime check never reads it.
-    const agreed = ruled(s.grants, [each, day, reads]);
-    s.drafts.drf_1.cards = [each, { ...day, aggregates: [...day.aggregates, lifetime] }, reads];
-    const given = await ask(agreed);
-    expect(given).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-    expect(String(given.answer)).toContain("so its Cards are the ones the rules the owner agreed give");
-    // The agreed limits alone, as their rules give them: signed. A sum for each charge (per its argument) is a limit for
-    // each item: signed. A lifetime count on a read is a read's call count: signed.
-    s.drafts.drf_1.cards = agreed;
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    s.drafts.drf_1.cards = ruled(s.grants, [each, { ...day, aggregates: [...day.aggregates, { ...lifetime, limit: 500, per: "charge" }] }, reads]);
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    s.drafts.drf_1.cards = ruled(s.grants, [each, day, { ...reads, aggregates: [{ quantity: "count", limit: 100_000, window: "lifetime" }] }]);
-    expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
   // Eval 43681227913: list_charges was taken in KIFF by another connection, so planque granted this taf "list_charges_noyy". Coach drafted
@@ -5186,7 +4942,7 @@ describe("a money lookup KIFF's connection list classes money, on the reads Card
 describe("a refusal's note names each tool by its title, never KIFF's name (Setup Eval run 9)", () => {
   // Every note that takes a tool, as the checks give it: KIFF's name, the vendor's, or both (registeredName).
   const TAKES_A_TOOL = ["moneyLookups", "stray", "uncovered", "browseActOpens", "askRefused", "askRefusedRules", "registeredName",
-    "lifetimeCap", "lifetimeSum", "dayTotalTwice", "countOnAmount", "rulesOnExceed", "rulesMissing", "rulesFigures"] as const;
+    "rulesOnExceed", "rulesMissing", "rulesFigures"] as const;
   const grants = [grant({}, { tools: [{ tool: "refund", name: "create_refund_k3", title: "Refund a payment" }, { tool: "charges", name: "read_charge_k3", title: "Look up a payment", read_only: true }] })] as unknown as ApprovalGrant[];
   it.each(LANGUAGES as readonly Lang[])("in %s, by KIFF's name or the vendor's", (lang) => {
     const W = titledWords(lang, grants);
@@ -6793,7 +6549,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
 
     it("a figure the rules don't name is refused", async () => {
-      // A total of another argument the rules never set: refused (a count beside the amounts is count_on_amount's).
+      // A total of another argument the rules never set: refused.
       const extra = await setUp("refuse");
       setFigures(extra.s, 500, [dayTotal(5000), { quantity: "sum(fee)", window: "calendar_day", limit: 100 }]);
       extra.rules("rules-1", FIGURED);
@@ -7997,7 +7753,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       const card = (aggregates: unknown[]) => ({ id: "c", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_reply_k3" }], aggregates });
       return [
         { n: "18a one reply per order, ever", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1, per: "order_id" }])], want: { outcome: "sign" }, why: "a per-item total, its quantity, window, per and figure exactly" },
-        { n: "18b the per left out", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1 }])], want: { outcome: "answered", answer: expect.stringContaining("counts \"Send a reply\" 1 in its whole life") }, why: "one reply in all is not one per order" },
+        { n: "18b the per left out", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1 }])], want: { outcome: "answered", answer: expect.stringContaining("1 as a total for each order_id, per lifetime on count, and no Card covering it has that figure") }, why: "one reply in all is not one per order" },
       ];
     })(),
     ...((): Row[] => {
@@ -8052,7 +7808,74 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       ];
     })(),
   ];
-  for (const row of ROWS) {
+  // Every window KIFF's Card has: a figure the owner agreed is signed in its own window, and the same figure they didn't is
+  // refused, whatever its shape. These were four checks of their own once (a lifetime count, a lifetime sum, a day's total
+  // twice, a count beside an amount), which refused a Card the owner had agreed too.
+  const WINDOWED: Row[] = [
+    ...((): Row[] => {
+      const send = { tools: [T.send], connections: [{ name: "send_reply_k3", class: "write" }] };
+      const count = (window: string, limit: number, more: Record<string, unknown> = {}) => ({ quantity: "count", window, limit, ...more });
+      const card = (over: string, aggregates: unknown[], id = "c") => ({ id, subject: "refunds-x", on_exceed: over, grants: [{ action: "send_reply_k3" }], aggregates });
+      const rule = (over: string, ...limits: unknown[]) => [{ tool: "send_reply", over, ...(limits.length ? { limits } : {}) }];
+      const no = (answer: string) => ({ outcome: "answered", answer: expect.stringContaining(answer) });
+      const said: Record<string, string> = { calendar_day: "a day", rolling_1h: "in any hour", rolling_24h: "in any 24 hours", rolling_7d: "in any 7 days", lifetime: "in all" };
+      return [
+        ...[...CARD_WINDOWS].flatMap((window): Row[] => [
+          { n: `W1 ${window} agreed`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("refuse", [count(window, 40)])], want: { outcome: "sign" }, why: "the owner agreed this total in this window" },
+          { n: `W2 ${window} not agreed`, ...send, rules: rule("refuse"), text: "Sends replies.", cards: [card("refuse", [count(window, 40)])], want: no(`a limit the owner never agreed: 40 on count, per ${window}.`), why: "nobody agreed this total" },
+          { n: `W3 ${window} at another figure`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("refuse", [count(window, 50)])], want: no(`{quantity: "count", window: "${window}", limit: 40}`), why: "the figure on the Card is the agreed one, exactly" },
+          { n: `W4 ${window} on a Card that asks`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("owner", [count(window, 40)])], want: { outcome: "answered" }, why: "past it, they said it stops" },
+        ]),
+        { n: "W5 asks past 20 a day, never past 50", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
+          cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: { outcome: "sign" }, why: "an ask and a refusal on one day are two limits, and both hold" },
+        { n: "W6 the two figures swapped", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
+          cards: [card("owner", [count("calendar_day", 50)], "asks"), card("refuse", [count("calendar_day", 20)], "stops")], want: { outcome: "answered" }, why: "it would stop at 20, where they said it asks" },
+        { n: "W7 only the ask on the Cards", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
+          cards: [card("owner", [count("calendar_day", 20)], "asks")], want: { outcome: "answered" }, why: "the 50 they agreed is on no Card" },
+        { n: "W8 a second total on the day", ...send, rules: rule("refuse", count("calendar_day", 50)), text: "Sends up to 50 replies a day.",
+          cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: { outcome: "answered" }, why: "a day's total twice, the second one nobody agreed" },
+      ];
+    })(),
+    // Money: its Cards are built from the agreed rules (moneyChecked), so each case is the same rule against its own Cards
+    // and against Cards with a total beside them the owner never agreed.
+    ...((): Row[] => {
+      const conns = [{ name: "refund_charge_k3", class: "money" }];
+      const each = { quantity: "sum(amount)", window: "call", limit: 5000 };
+      const sum = (window: string, limit: number, more: Record<string, unknown> = {}) => ({ quantity: "sum(amount)", window, limit, ...more });
+      const cardsOf = (limits: unknown[], over = "refuse") => {
+        const got = cardsFromRules([grant({ status: "connected" }, { tools: [T.refund] }) as unknown as ApprovalGrant], [{ tool: "refund_charge", over, limits } as AgreedRule], "refunds-x")[0]!;
+        return "cards" in got ? got.cards : [];
+      };
+      const money = (n: string, limits: unknown[], text: string, more?: unknown): Row => {
+        const cards = cardsOf(limits) as unknown as Array<{ aggregates: unknown[] }>;
+        return { n, tools: [T.refund], connections: conns, rules: [{ tool: "refund_charge", over: "refuse", limits }], text,
+          cards: more ? cards.map((c, i) => (i === 0 ? { ...c, aggregates: [...c.aggregates, more] } : c)) : cards,
+          want: more ? { outcome: "answered" } : { outcome: "sign" }, why: more ? "a total beside the agreed ones" : "exactly what the owner agreed" };
+      };
+      const daily = [each, sum("calendar_day", 20_000)], text = "Refunds up to €50 each and €200 a day.";
+      return [
+        money("W9 money: €200 a week", [each, sum("rolling_7d", 20_000)], "Refunds up to €50 each and €200 in any 7 days."),
+        money("W10 money: €200 in all", [each, sum("lifetime", 20_000)], "Refunds up to €50 each and €200 in all."),
+        money("W11 money: asks past €50 a day, never past €200", [sum("calendar_day", 5000, { over: "ask" }), sum("calendar_day", 20_000)], "Refunds: asks you past €50 a day, and never more than €200 a day."),
+        money("W12 money: €200 a day", daily, text),
+        money("W13 money: a week's total nobody agreed", daily, text, sum("rolling_7d", 90_000)),
+        money("W14 money: a lifetime total nobody agreed", daily, text, sum("lifetime", 1_000_000)),
+        money("W15 money: a lifetime count nobody agreed", daily, text, { quantity: "count", window: "lifetime", limit: 1 }),
+        money("W16 money: a second day's total nobody agreed", daily, text, sum("calendar_day", 5000)),
+        money("W17 money: a count of its calls nobody agreed", daily, text, { quantity: "count", window: "calendar_day", limit: 1000 }),
+        money("W18 money: 10,000 calls a day, not marked as KIFF's", daily, text, { quantity: "count", window: "calendar_day", limit: 10_000 }),
+        money("W19 money: a count for each item nobody agreed", daily, text, { quantity: "count", window: "lifetime", limit: 1, per: "charge" }),
+      ];
+    })(),
+    // The same shapes on a money tool whose rule asks each time and sums nothing, so no Card is built from it.
+    ...[{ quantity: "sum(amount)", window: "lifetime", limit: 1_000_000 }, { quantity: "count", window: "calendar_day", limit: 1000 }, { quantity: "count", window: "calendar_day", limit: 1, per: "payment_intent" },
+      { quantity: " SUM(amount) ", window: " Lifetime ", limit: 1, per: " " }].map((extra, i): Row => ({
+      n: `W20.${i + 1} money that asks each time, with a total nobody agreed`, tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }],
+      rules: [{ tool: "refund_charge", over: "ask" }], text: "Refunds: asks you each time.",
+      cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [extra] }],
+      want: { outcome: "answered" }, why: "each refund asks, and the draft adds a total of its own" })),
+  ];
+  for (const row of [...ROWS, ...WINDOWED]) {
     it(`row ${row.n}: ${row.why}`, async () => {
       const r = await run(row);
       expect(r).toMatchObject(row.want);

@@ -172,8 +172,7 @@ export function phoneApproveDraft(taf: { id: string; name: string; kiffAgent: st
         // within: the owner signs that the claim runs on its own within the Card's two bounds (KIFF's BoundedMoney: the
         // month's credits on the call, and the one claim over its life). A money opening without it asks every call.
         grants: [{ action: "phone_number_claim", opens: [{ class: "money", within: true }], resources: number, per_action_max: [{ quantity: "sum(credits)", max: p.credits }] }],
-        // per the number: KIFF refuses a lifetime count on a write with no per (lifetimeCapOnWrite); the number is pinned,
-        // so it is still the one claim.
+        // per the number: the number is pinned, so it is the one claim.
         aggregates: [{ quantity: "count", limit: 1, window: "lifetime", per: "number" }] },
       { id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: HOLD_EXPIRY_DEFAULT,
         grants: [{ action: "phone_number_release", opens: [{ class: "money" }], resources: number }],

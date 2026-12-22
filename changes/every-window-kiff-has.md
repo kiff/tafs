@@ -1,0 +1,1 @@
+- **A limit works over any stretch of time your Card can hold (tafs cloud).** "Write to 40 people in all, then stop", "€200 a week", "ask me past €50 a day and never go past €200": each is signed the first time, when it's what you agreed. A limit you didn't agree is still refused, whatever its shape. ([docs/coach.md](../docs/coach.md))

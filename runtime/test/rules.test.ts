@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
+import { type ApprovalGrant } from "../src/cloud/approval.js";
 import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
 
 /** The agreement as the checks read it, less `body` (the agreed notice as stored, which Approve's gate check reads): one row pins it. */
@@ -238,9 +238,10 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     const bad: unknown[] = [
       [], // given but empty: never "figures agreed"
       Array.from({ length: LIMITS_MAX + 1 }, (_, i) => ({ quantity: `sum(a${i})`, window: "call", limit: 1 })),
-      [EACH, { ...EACH, limit: 600 }], // the same quantity and window twice
+      [EACH, { ...EACH, limit: 600 }], // the same quantity and window twice, both refused
+      [EACH, { ...EACH, limit: 600, over: "refuse" }], // the same, one saying what the rule says
       [{ ...EACH, limit: -1 }], [{ ...EACH, limit: 1.5 }], [{ ...EACH, limit: 2 ** 53 }], [{ ...EACH, limit: "500" }], [{ quantity: "sum(amount)", window: "call" }],
-      [{ ...EACH, window: "lifetime" }], [{ ...EACH, per: "order_id" }], [{ ...DAY, per: "order id" }], [{ ...DAY, per: "" }], [{ ...DAY, per: 7 }], [{ ...DAY, window: "ROLLING_7D", per: "order_id" }],
+      [{ ...EACH, window: "month" }], [{ ...EACH, per: "order_id" }], [{ ...DAY, per: "order id" }], [{ ...DAY, per: "" }], [{ ...DAY, per: 7 }], [{ ...DAY, window: "ROLLING_7D", per: "order_id" }],
       [{ ...DAY, window: "lifetime", per: "order_id" }, { ...DAY, window: "lifetime", per: "order_id", limit: 1 }], // the same quantity, window and per twice
       [{ ...EACH, quantity: "sum( amount )" }], [{ ...EACH, quantity: "SUM(amount)" }], [{ ...EACH, quantity: "amount" }], [{ ...EACH, quantity: "sum()" }], [{ ...EACH, quantity: `sum(${"a".repeat(65)})` }],
       "500",
@@ -528,8 +529,6 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(cardsFromRules([grant], agreed, "agt_shop")).toEqual([]);
     expect(rulesMismatch([grant], card(), agreed)).toBeUndefined();
     expect(rulesUnnamedFigures([grant], card(), agreed)).toEqual([]);
-    // Nor is a purchases-a-day count "a count beside an amount" (countOnAmountWrite).
-    expect(countOnAmountWrite(grant, card({}, [{ quantity: "count", limit: 3, window: "calendar_day" }]))).toBeUndefined();
   });
 
   it("refuses every other shape, saying the purchase rule to draft", () => {

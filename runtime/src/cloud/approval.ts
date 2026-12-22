@@ -99,7 +99,7 @@ export interface ApprovalGrant {
  * refused one and then its redraft (Eval 43690861487's Refunds). The rest (no draft, a removed taf, another app first,
  * a read that didn't come back) wait for the owner's tap, as before.
  */
-export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "card_unworded", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
+export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "card_unworded", "vendor_name", "stray", "uncovered", "uncovered_elsewhere",
   "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "gate_closed", "item_cards", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
@@ -159,17 +159,6 @@ const AGREE_FIRST = "Show the rules for the owner to agree first";
 export function rulesFirstAnswer(answer: string): boolean {
   return answer.startsWith("failed: ") && (answer.includes(RULES_AGAIN) || answer.includes(AGREE_FIRST));
 }
-/**
- * What a held per-action limit's Card carries instead, said with a refusal that took its total away (count_on_amount on
- * that Card, day_total_twice): KIFF refuses a Card with no total, so its one total is KIFF's own count (kiffsOwnCount),
- * and the day's total goes once, on the refused Card. E2E 45557276812: told only to drop the count, then that the Card has
- * no day's total, Coach drafted the held Card with none, KIFF refused it, and Coach told the owner KIFF couldn't hold
- * "ask past €5 a refund, refuse past €50 a day", which the owner then changed to refuse past €5.
- */
-export const KIFFS_OWN_TOTAL = `A held per-action limit's Card keeps no total: KIFF adds its own count to it, never the owner's, so draft none there. The day's total goes once, on the refused Card. Those two Cards hold the owner's rules as agreed: never tell them KIFF can't, and never ask them to change a rule for it.`;
-/** A count_on_amount refusal's: the count was never the owner's, so Coach drops it without asking them again. */
-export const COUNT_NEVER_A_RULE = "A count of calls on a tool with an amount limit is never one of the owner's rules: drop it without asking them.";
-
 /**
  * cardsChecked, with what each refusal a new draft mends adds, wherever Coach hears it: the approval is closed, what it
  * would also have carried wasn't approved either (its tools or its key, on a grant not yet connected), and KEEP_THE_REST.
@@ -382,40 +371,6 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
       const rest = (await alsoFailing(grant, others, { ...draft, cards: fixed }, ctx, { money: false })).filter((r) => !tool || !r.includes(`"${tool}"`));
       return withTheRest(refused, rest, { whole: true });
     }
-    // A limit for each item drafted as one lifetime count on the whole tool stops the taf after its first item
-    // (Eval 43402441612: "one invoice per order, ever" signed as 1 create_invoice in the Card's life). Never signed.
-    const capped = lifetimeCapOnWrite(grant, draft.cards);
-    if (capped) {
-      const per = capped.resource ? `per: "${capped.resource}" (its resource_argument)` : "per its resource_argument";
-      return { outcome: "answered", answer: `failed: the draft counts "${capped.tool}" ${capped.limit} in its whole life, across every item, so the taf would stop after its first. A limit for each item is a total with ${per}: count, lifetime, limit ${capped.limit}, per that argument, beside the day's total. With no resource_argument, it goes in the taf's instructions, and the rules say KIFF can't count it. Draft it again.`, note: W.lifetimeCap(capped.tool), code: "lifetime_cap" };
-    }
-    // An amount capped over the taf's whole life, across every item, is a total nobody agreed to (Eval 43674391351:
-    // a lifetime sum(amount) of 1,000,000 on refund_charge beside the agreed €5 a call and €50 a day). The rules have
-    // each call's limit and a day's total; a budget, if an owner ever asks for one, is a feature of its own. Never signed.
-    const budget = lifetimeSumOnWrite(grant, draft.cards);
-    if (budget) {
-      return { outcome: "answered", answer: `failed: the draft caps "${budget.tool}"'s ${budget.quantity} at ${budget.limit} over its whole life, across every item: a lifetime total isn't something the owner agreed to. Its limits are each call's and the day's total, as agreed: no lifetime total on an amount. Draft it again without it.`, note: W.lifetimeSum(budget.tool), code: "lifetime_sum" };
-    }
-    // A tool's amount over a day is counted once across the draft's Cards (Eval 43666453786: a held per-refund Card also
-    // got a day's total, so past it the refund waited for the owner where the rules said refuse). Two day totals of the
-    // same amount on one tool make the stricter one decide past the limit, whatever was agreed. Never signed.
-    const twice = dayTotalTwice(grant, draft.cards);
-    if (twice) {
-      return { outcome: "answered", answer: `failed: the draft counts "${twice.tool}"'s ${twice.quantity} over a day on two Cards: ${twice.first.limit} on one whose on_exceed is "${twice.first.onExceed}", and ${twice.second.limit} on one whose on_exceed is "${twice.second.onExceed}". A day's total appears once, at the agreed amount, on the Card whose on_exceed is the agreed answer; a held per-action limit's Card has no day's total. ${KIFFS_OWN_TOTAL} Draft it again.`, note: W.dayTotalTwice(twice.tool), code: "day_total_twice" };
-    }
-    // A write with an amount limit is limited by its amounts, as agreed: a count of its calls beside them is a limit
-    // nobody set (Evals 10 to 12: a refund Card also held past 1,000 refunds a day, so 1,001 one-cent refunds under the
-    // agreed cap would wait for the owner). Never signed. A count of 0 held (asking each time) is kept, and so is the owner's
-    // limit for each item, in its one shape; any other count per item is one nobody set (a live test's "1 a day for each
-    // payment intent" on a money tool).
-    // A count the owner agreed on the tool is theirs (KIFF bounds a money call by a count as by a sum, BoundedMoney), and
-    // the rules' own Cards check holds it as agreed: only a count nobody agreed is refused here.
-    const agreed = ctx.rulesAgreement ? await ctx.rulesAgreement().catch(() => undefined) : undefined;
-    const counted = countOnAmountWrite(grant, draft.cards, agreed?.state === "agreed" ? agreed.rules : []);
-    if (counted) {
-      const each = counted.per ? ` for each ${counted.per}` : "";
-      return { outcome: "answered", answer: `failed: the draft counts "${counted.tool}"'s calls (${counted.limit} per ${counted.window}${each}) beside its amount limits. A write with an amount limit has only the agreed amounts, each call's and the day's total: no count of its calls. Draft it again without the count.${counted.held ? ` ${KIFFS_OWN_TOTAL}` : ""}`, note: W.countOnAmount(counted.tool), code: "count_on_amount" };
-    }
   }
   // What happens past each limit is what the owner agreed (rules.ts): the newest rules they agreed in this conversation,
   // as data on the rules notice, never Coach's words alone (Evals 5 to 9: a refused day's total drafted as held).
@@ -455,7 +410,7 @@ export const ANSWER_MAX = 2000;
 
 /**
  * The most closedRefusal adds after a refusal with this code (every code when it isn't known): the closed line, what the
- * approval carried (the longer of the two), the count line, the next step and the rest kept.
+ * approval carried (the longer of the two), the next step and the rest kept.
  */
 export function closedTailMax(code?: string): number {
   return closedTail(code, Math.max(KEY_CARRIED.length, TOOLS_CARRIED.length)).length;
@@ -463,11 +418,10 @@ export function closedTailMax(code?: string): number {
 
 function closedTail(code: string | undefined, carried: number | string): string {
   const pad = (n: number | string) => (typeof n === "string" ? n : " ".repeat(n));
-  const count = code === undefined || code === "count_on_amount" ? ` ${COUNT_NEVER_A_RULE}` : "";
   const nexts = code === undefined ? [`${RULES_AGAIN} ${SHOW_NOW}`, OWNER_DECIDES, DRAW_AGAIN]
     : [RULES_AGAIN_CODES.has(code) ? `${RULES_AGAIN} ${SHOW_NOW}` : code === "ask_refused_rules" ? OWNER_DECIDES : DRAW_AGAIN];
   const next = nexts.reduce((a, b) => (b.length > a.length ? b : a));
-  return ` ${REFUSAL_CLOSED}${pad(carried)}${count} ${next} ${KEEP_THE_REST}`;
+  return ` ${REFUSAL_CLOSED}${pad(carried)} ${next} ${KEEP_THE_REST}`;
 }
 
 /**
@@ -577,143 +531,6 @@ async function rulesRefuseAsk(tool: string, grant: ApprovalGrant, others: Approv
   const name = tool.trim().toLowerCase();
   const m = cardsFromRules([grant, ...others], agreement.rules, draft.agent).find((c) => c.action.trim().toLowerCase() === name);
   return !!m && "cards" in m && m.cards.every((c) => c.on_exceed !== "owner");
-}
-
-/**
- * The first write tool of the connection that the draft's Cards limit by its amount (a per-call cap on a sum, or a
- * sum over any window) and also count by its calls (count, a limit above 0), on the same Card or another. A count of 0
- * (each call asks the owner, as on demand) is kept, as is a count on a read. A count per item is kept only in the
- * shape of the owner's limit for each item ("one invoice per order, ever"): lifetime or rolling_7d, per the tool's own
- * resource_argument. KIFF's own count, the only total of a held Card, is never the owner's and is kept (kiffsOwnCount), as
- * is KIFF's safety ceiling as KIFF marks it, in its own shape (isKiffsGuard): an owner's count mis-marked as it is still theirs.
- * The tool is named as the connection titles it, with the count's limit, window and item.
- */
-export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[], agreed: readonly AgreedRule[] = []): { tool: string; limit: number; window: string; per?: string; held?: true } | undefined {
-  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  // The counts the owner's agreed rules give each tool, on the Cards built from them (cardsFromRules): theirs, never refused.
-  const ownCounts = new Set(cardsFromRules([grant], agreed, "").flatMap((m) => "cards" in m
-    ? m.cards.flatMap((c) => c.aggregates.filter((a) => a.quantity === "count" && !a.origin && !a.per).map((a) => `${fold(m.action)}|${fold(a.window)}|${a.limit}`)) : []));
-  // A checkout pay's limits are its purchase rule (payRulesOff), never a count beside an amount.
-  const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads && !isCheckoutPay(t));
-  type Aggregate = { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
-  type Grant = { action?: unknown; per_action_max?: unknown };
-  for (const t of writes) {
-    const name = fold(t.name || t.tool);
-    if (!name) continue;
-    let amount = false;
-    let count: { limit: number; window: string; per?: string; held?: true } | undefined;
-    const resource = fold((t as { resource_argument?: unknown }).resource_argument);
-    // The owner's limit for each item, as the rules draft it: never another item, or a day's count per item.
-    const owners = (a: Aggregate) => !!resource && fold(a.per) === resource && ["lifetime", "rolling_7d"].includes(fold(a.window));
-    for (const raw of cards) {
-      const card = raw as { grants?: unknown; aggregates?: unknown; on_exceed?: unknown };
-      const grants = (Array.isArray(card.grants) ? card.grants : []) as Grant[];
-      const mine = grants.filter((g) => fold(g.action) === name);
-      if (!mine.length) continue;
-      const aggregates = (Array.isArray(card.aggregates) ? card.aggregates : []) as Aggregate[];
-      const eachCall = mine.some((g) => Array.isArray(g.per_action_max) && (g.per_action_max as Aggregate[]).some((m) => fold(m.quantity).startsWith("sum(")));
-      if (eachCall) amount = true;
-      // A held Card with each call's limit: the count in its place is KIFF's own, which Coach hears (KIFFS_OWN_TOTAL).
-      const held = eachCall && fold(card.on_exceed) !== "refuse" ? { held: true as const } : {};
-      for (const a of aggregates) {
-        if (isKiffsGuard(a) || kiffsOwnCount(cards, card, a)) continue;
-        if (fold(a.quantity) === "count" && !fold(a.per) && ownCounts.has(`${name}|${fold(a.window)}|${a.limit}`)) continue;
-        if (fold(a.quantity).startsWith("sum(")) amount = true;
-        const limit = typeof a.limit === "number" ? a.limit : 0;
-        if (count || fold(a.quantity) !== "count" || limit <= 0) continue;
-        if (!fold(a.per)) count = { limit, window: fold(a.window) || "window", ...held };
-        else if (!owners(a)) count = { limit, window: fold(a.window) || "window", per: (a.per as string).trim(), ...held };
-      }
-    }
-    if (amount && count) return { tool: t.title || t.name || t.tool || name, ...count };
-  }
-  return undefined;
-}
-
-/**
- * The first tool whose amount the draft's Cards count over a calendar day more than once (the same sum(...) quantity,
- * with no per), across its Cards or on one, with both limits and what each Card does past them. A day's total on the
- * amount beside a count a day, or beside an hour's or a lifetime total, is a different total and is kept. The tool is
- * named as the connection titles it when it does.
- */
-export function dayTotalTwice(grant: ApprovalGrant, cards: unknown[]): { tool: string; quantity: string; first: { limit: number; onExceed: string }; second: { limit: number; onExceed: string } } | undefined {
-  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  const seen = new Map<string, { limit: number; onExceed: string }>();
-  for (const raw of cards) {
-    const card = raw as { grants?: unknown; aggregates?: unknown; on_exceed?: unknown };
-    if (!Array.isArray(card.grants) || !Array.isArray(card.aggregates)) continue;
-    const onExceed = card.on_exceed === "refuse" ? "refuse" : "owner";
-    for (const a of card.aggregates as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-      const quantity = fold(a.quantity);
-      if (!quantity.startsWith("sum(") || fold(a.window) !== "calendar_day" || fold(a.per)) continue;
-      const limit = typeof a.limit === "number" ? a.limit : 0;
-      for (const g of card.grants as Array<{ action?: unknown }>) {
-        const action = fold(g.action);
-        if (!action) continue;
-        const key = `${action}|${quantity}`;
-        const first = seen.get(key);
-        if (first) {
-          const t = (grant.request.tools ?? []).find((x) => fold(x.name) === action);
-          return { tool: t?.title || (g.action as string).trim(), quantity: quantity.slice(4, -1) || quantity, first, second: { limit, onExceed } };
-        }
-        seen.set(key, { limit, onExceed });
-      }
-    }
-  }
-  return undefined;
-}
-
-/**
- * A write tool of the connection that a Card counts over its whole life with no `per`: one count total on the tool
- * for every item, which stops it after the first (count, lifetime, no per). A count per item is the limit for each
- * item, and is kept; a sum over a lifetime is lifetimeSumOnWrite's. The first such tool, with its resource argument if the
- * request names one, so Coach knows what to count per.
- */
-export function lifetimeCapOnWrite(grant: ApprovalGrant, cards: unknown[]): { tool: string; limit: number; resource?: string } | undefined {
-  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads);
-  for (const t of writes) {
-    const name = fold(t.name || t.tool);
-    if (!name) continue;
-    for (const raw of cards) {
-      const card = raw as { grants?: unknown; aggregates?: unknown };
-      const actions = Array.isArray(card.grants) ? card.grants.map((g) => fold((g as { action?: unknown }).action)) : [];
-      if (!actions.includes(name) || !Array.isArray(card.aggregates)) continue;
-      for (const a of card.aggregates as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-        if (fold(a.quantity) === "count" && fold(a.window) === "lifetime" && !fold(a.per)) {
-          const resource = (t as { resource_argument?: unknown }).resource_argument;
-          return { tool: t.title || t.name || t.tool || name, limit: typeof a.limit === "number" ? a.limit : 0,
-            ...(typeof resource === "string" && resource.trim() ? { resource: resource.trim() } : {}) };
-        }
-      }
-    }
-  }
-  return undefined;
-}
-
-/**
- * A write tool of the connection whose amount a Card sums over its whole life with no `per`: one total across every
- * item that the owner never agreed to, since the rules give each call's limit and a day's total (Eval 43674391351).
- * A sum per item (`per` its argument) is kept, as is a lifetime count on a read. The first such tool, with its total.
- */
-export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { tool: string; quantity: string; limit: number } | undefined {
-  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads);
-  for (const t of writes) {
-    const name = fold(t.name || t.tool);
-    if (!name) continue;
-    for (const raw of cards) {
-      const card = raw as { grants?: unknown; aggregates?: unknown };
-      const actions = Array.isArray(card.grants) ? card.grants.map((g) => fold((g as { action?: unknown }).action)) : [];
-      if (!actions.includes(name) || !Array.isArray(card.aggregates)) continue;
-      for (const a of card.aggregates as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
-        if (fold(a.quantity).startsWith("sum(") && fold(a.window) === "lifetime" && !fold(a.per)) {
-          return { tool: t.title || t.name || t.tool || name, quantity: fold(a.quantity), limit: typeof a.limit === "number" ? a.limit : 0 };
-        }
-      }
-    }
-  }
-  return undefined;
 }
 
 /**
@@ -1519,10 +1336,6 @@ export function approvalWords(lang: Lang = "en") {
     askRefusedRules: w.approval_ask_refused_rules,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
-    lifetimeCap: w.approval_lifetime_cap,
-    lifetimeSum: w.approval_lifetime_sum,
-    dayTotalTwice: w.approval_day_total_twice,
-    countOnAmount: w.approval_count_on_amount,
     rulesOnExceed: w.approval_rules_on_exceed,
     rulesMissing: w.approval_rules_missing,
     rulesUnpinned: w.approval_rules_unpinned,
@@ -1872,9 +1685,9 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     return { outcome: "answered", answer: `failed: the rules the owner agreed ask past one of "${off.tool}"'s limits and refuse past another, and the draft puts both on one Card, which has one on_exceed. Draft it again with each on its own Card: on_exceed "owner" on the one whose limit asks, "refuse" on the one whose limit refuses.`, note: W.rulesOnExceed(ruleTitle(agreement.body, off.rule) ?? off.tool), code: "rules_on_exceed" };
   }
   if (off.kind === "figure") {
-    const each = off.per ? `a total for each ${off.per}, per ${off.window}` : off.window === "call" ? "each call" : "a day's total";
+    const each = off.per ? `a total for each ${off.per}, per ${off.window}` : off.window === "call" ? "each call" : off.window === "calendar_day" ? "a day's total" : `a total per ${off.window}`;
     const where = off.per ? `an aggregate {quantity: "${off.quantity}", window: "${off.window}", per: "${off.per}", limit: ${off.agreed}}`
-      : off.window === "call" ? `per_action_max {quantity: "${off.quantity}", max: ${off.agreed}} on its grant` : `an aggregate {quantity: "${off.quantity}", window: "calendar_day", limit: ${off.agreed}} with no per`;
+      : off.window === "call" ? `per_action_max {quantity: "${off.quantity}", max: ${off.agreed}} on its grant` : `an aggregate {quantity: "${off.quantity}", window: "${off.window}", limit: ${off.agreed}} with no per`;
     const has = off.drafted === undefined ? "no Card covering it has that figure" : `a Card covering it has ${off.drafted}`;
     return { outcome: "answered", answer: `failed: the rules the owner agreed give "${off.tool}" ${off.agreed} as ${each} on ${off.quantity}, and ${has}. Draft it again with ${where}, and no other figure for it on any Card.`, note: W.rulesFigures(ruleTitle(agreement.body, off.rule) ?? off.tool), code: "rules_figures" };
   }
