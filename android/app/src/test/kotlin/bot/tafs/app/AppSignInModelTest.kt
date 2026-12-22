@@ -126,6 +126,8 @@ class AppSignInModelTest {
     refused(AppModel.TERMS_OUTDATED) { m.signInInApp("2026-11-14", { true }) }
     assertNull(secrets.load(AppModel.TOKEN))
     now = now.plusSeconds(30)
+    // Unticked once in between (a Continue that met the box empty): the code stays kept for the new tick.
+    refused(AppSignInRefused.UNTICKED) { m.signInInApp("2026-11-20", { false }) }
     signedIn()
     m.signInInApp("2026-11-20", { true })
     assertEquals("the tab isn't opened twice", 1, tab.opened)

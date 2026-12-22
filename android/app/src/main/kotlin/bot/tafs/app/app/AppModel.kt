@@ -1866,10 +1866,11 @@ class AppModel(
   suspend fun signInInApp(termsVersion: String, stillAgreed: () -> Boolean, email: String? = null) {
     // Ticked again after `terms_outdated`, within the code's minute: KIFF refused the terms before spending the code, so it's
     // sent again with the new version and the tab isn't opened twice (as iOS, docs/onboarding.md).
+    // Read before KIFF's page opens too: taken back while the terms were read, no tab opens, and a code kept for the new
+    // tick stays kept for it.
+    if (!stillAgreed()) throw AppSignInRefused(AppSignInRefused.UNTICKED)
     val kept = keptAppCode?.takeIf { java.time.Duration.between(it.at, clock()) < APP_CODE_KEPT }
     keptAppCode = null
-    // Read before KIFF's page opens too: taken back while the terms were read, no tab opens.
-    if (!stillAgreed()) throw AppSignInRefused(AppSignInRefused.UNTICKED)
     val (code, verifier) = kept?.let { it.code to it.verifier } ?: run {
       val attempt = bot.tafs.app.kiff.AppSignIn.attempt()
       val link = appSignInTab.signIn(bot.tafs.app.kiff.AppSignIn.authorizeUrl(kiff.baseUrl, attempt, bot.tafs.app.model.Res.language, email))

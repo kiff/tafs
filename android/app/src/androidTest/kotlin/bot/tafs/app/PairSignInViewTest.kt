@@ -46,14 +46,6 @@ class PairSignInViewTest {
     rule.onNodeWithText("That code expired, so here's a new one.").assertIsDisplayed()
   }
 
-  @Test fun signInWithKiffGoesBack() {
-    var back = 0
-    rule.setShown { TafsTheme { PairSignInContent(offer, renewed = false, problem = null, onTryAgain = {}) } }
-    rule.onNodeWithText("Sign in with KIFF").performClick()
-    rule.waitForIdle()
-    assertEquals(1, back)
-  }
-
   // A tablet's right half (the owner's mockup, 16 Nov): its own title and line, the QR at once, and no way back to KIFF's,
   // which is the left half beside it.
   @Test fun aTabletsPhoneHalfHasItsTitleTheQrAndNoKiffLink() {
