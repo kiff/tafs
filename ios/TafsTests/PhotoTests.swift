@@ -101,7 +101,21 @@ final class PhotoTests: XCTestCase {
     /// Zoomed in, the picture scrolls to each of its edges; fitted, it doesn't need to.
     func testZoomedInThePictureScrollsToEachEdge() throws {
         let viewer = try Self.source("Views/PhotoViews.swift")
-        XCTAssertTrue(viewer.contains("if scale > 1 {\n            ScrollView([.horizontal, .vertical], showsIndicators: false) {"))
+        XCTAssertTrue(viewer.contains("if now > 1 {\n            ScrollView([.horizontal, .vertical], showsIndicators: false) {"))
+        XCTAssertTrue(viewer.contains(".updating($pinching) { value, pinch, _ in pinch = value }"), "the pinch hangs on what holds both, and ends")
+        XCTAssertFalse(viewer.contains(".gesture(pinch)") || viewer.contains("simultaneousGesture(pinch)"), "never on one branch")
+    }
+
+    /// Zoom's button says the choice it's at, and otherwise the percent of the photo's own pixels, as the choices count.
+    func testZoomsButtonSaysTheChoiceAndCountsFromThePhotosOwnPixels() {
+        let photo = CGSize(width: 3000, height: 2000)
+        let fitted = CGSize(width: 390, height: 260)
+        for zoom in ChatPhotos.Zoom.allCases {
+            let at = zoom.scale(image: photo, fitted: fitted, screenScale: 3)
+            XCTAssertEqual(ChatPhotos.zoomWords(at, image: photo, fitted: fitted, screenScale: 3), zoom.words, "\(zoom)")
+        }
+        XCTAssertEqual(ChatPhotos.zoomWords(1.5, image: photo, fitted: fitted, screenScale: 3),
+                       (1.5 * 390 * 3 / 3000).formatted(.percent.precision(.fractionLength(0))), "a pinch between: of its own pixels")
         XCTAssertFalse(viewer.contains(".scaleEffect("), "never a scale effect, whose corners can't be reached")
     }
 

@@ -55,6 +55,16 @@ enum ChatPhotos {
     /// A pinch's scale, kept between fitting and `mostScale`.
     static func pinched(_ scale: CGFloat) -> CGFloat { min(max(scale, 1), mostScale) }
 
+    /// What Zoom's button says at a scale: a choice's own words when it's at one, else the percent of the photo's own
+    /// pixels, as the choices count, never of the fitted size.
+    static func zoomWords(_ scale: CGFloat, image: CGSize, fitted: CGSize, screenScale: CGFloat) -> String {
+        for zoom in Zoom.allCases where abs(zoom.scale(image: image, fitted: fitted, screenScale: screenScale) - scale) < 0.01 {
+            return zoom.words
+        }
+        guard image.width > 0 else { return Zoom.fit.words }
+        return Double(scale * fitted.width * screenScale / image.width).formatted(.percent.precision(.fractionLength(0)))
+    }
+
     /// A swipe down this far closes the viewer, as a tap outside, Escape and Close do.
     static let swipeDownToClose: CGFloat = 120
 
@@ -330,7 +340,8 @@ struct PhotoViewer: View {
     @Environment(\.displayScale) private var screenScale
     /// How much larger than fitting it's drawn: 1 fits; Zoom's choices and a pinch set it.
     @State private var scale: CGFloat = 1
-    @State private var pinchFrom: CGFloat?
+    /// A pinch while the fingers are down, over `scale`; it's kept in `scale` when they lift.
+    @GestureState private var pinching: CGFloat = 1
     @State private var drag: CGFloat = 0
     @State private var decoded: [String: DecodedPhoto] = [:]
     @State private var undecoded: Set<String> = []
@@ -358,6 +369,11 @@ struct PhotoViewer: View {
                             .onAppear { area = space.size }
                             .onChange(of: space.size) { area = $0 }
                     }
+                    // On what holds both the fitted picture and the scrolling one, so a pinch that crosses from one to
+                    // the other goes on, and ends.
+                    .simultaneousGesture(MagnificationGesture()
+                        .updating($pinching) { value, pinch, _ in pinch = value }
+                        .onEnded { value in scale = ChatPhotos.pinched(scale * value) })
                 } else if let photo, undecoded.contains(photo.id) {
                     Image(systemName: "photo").font(.system(size: 44, weight: .medium)).foregroundColor(.white.opacity(0.8))
                         .frame(maxHeight: .infinity)
@@ -388,30 +404,22 @@ struct PhotoViewer: View {
     @ViewBuilder
     private func picture(_ photo: ViewedPhoto, _ shown: DecodedPhoto, in space: CGSize) -> some View {
         let fitted = Self.fitted(shown.pixels, in: space)
-        let drawn = CGSize(width: fitted.width * scale, height: fitted.height * scale)
+        let now = ChatPhotos.pinched(scale * pinching)
+        let drawn = CGSize(width: fitted.width * now, height: fitted.height * now)
         let image = Image(uiImage: shown.image).resizable().scaledToFit()
             .frame(width: drawn.width, height: drawn.height)
-            .clipShape(RoundedRectangle(cornerRadius: scale > 1 ? 0 : 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: now > 1 ? 0 : 14, style: .continuous))
             .accessibilityLabel(photo.name)
             .accessibilityIdentifier("photo-opened")
-        let pinch = MagnificationGesture()
-            .onChanged { value in
-                let from = pinchFrom ?? scale
-                pinchFrom = from
-                scale = ChatPhotos.pinched(from * value)
-            }
-            .onEnded { _ in pinchFrom = nil }
-        if scale > 1 {
+        if now > 1 {
             ScrollView([.horizontal, .vertical], showsIndicators: false) {
                 image.frame(minWidth: space.width, minHeight: space.height)
             }
             .frame(width: space.width, height: space.height)
-            .simultaneousGesture(pinch)
         } else {
             image
                 .offset(y: drag)
                 .frame(width: space.width, height: space.height)
-                .gesture(pinch)
                 .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { value in
                     if abs(value.translation.height) > abs(value.translation.width) { drag = max(0, value.translation.height) }
                 }.onEnded { value in
@@ -433,7 +441,7 @@ struct PhotoViewer: View {
                     }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(scale > 1 ? Double(scale).formatted(.percent.precision(.fractionLength(0))) : ChatPhotos.Zoom.fit.words)
+                        Text(ChatPhotos.zoomWords(scale, image: shown.pixels, fitted: Self.fitted(shown.pixels, in: area), screenScale: screenScale))
                             .scaledFont(13, weight: .semibold)
                         Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
                     }
