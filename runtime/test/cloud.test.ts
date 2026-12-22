@@ -4193,6 +4193,17 @@ describe("Setup (kiff/agents#91)", () => {
     expect(first.connect.body.connections[3]).not.toHaveProperty("read_only");
     expect(first.connect.lines).toEqual(TOOLS.map((t) => t.line));
     expect(first.connect.lines[0]).toBe("See how your tafs are set up, their versions and their runs");
+    // A pair KIFF words but names no contract for isn't drawn as one: the batch alone, and one line says which Cards wait.
+    (w.account as { noContractDigest?: boolean }).noContractDigest = true;
+    const unpaired: string[] = [];
+    const said = vi.spyOn(console, "log").mockImplementation((line: unknown) => void unpaired.push(String(line)));
+    const alone = await tools();
+    said.mockRestore();
+    delete (w.account as { noContractDigest?: boolean }).noContractDigest;
+    expect(alone).not.toHaveProperty("requests");
+    expect(alone.connect).toEqual(first.connect);
+    expect(unpaired.map((l) => JSON.parse(l) as { event?: string }).filter((l) => l.event === "coach_tools_unpaired"))
+      .toEqual([{ event: "coach_tools_unpaired", cards: COACH_CARDS.map((c) => c.id) }]);
     // Connected, Cards still to issue: no batch left, only the Cards, to sign and submit as they
     // are, worded by KIFF's preview, passed through unchanged.
     w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
