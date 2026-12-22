@@ -1090,7 +1090,7 @@ final class AppModel: ObservableObject {
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
-        setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
+        setupUnsent = []; setupBoxes = [:]; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         // KIFF's preview of built Cards still on screen is Cancel: nothing of it is signed for another account.
         answerBuiltCards(false)
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
@@ -2293,7 +2293,7 @@ final class AppModel: ObservableObject {
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
-        setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
+        setupUnsent = []; setupBoxes = [:]; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         // KIFF's preview of built Cards still on screen is Cancel: nothing of it is signed for another account.
         answerBuiltCards(false)
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
@@ -6988,7 +6988,11 @@ final class AppModel: ObservableObject {
         return cloudTaf(for: tafID)?.id
     }
 
-    func files(_ key: String) -> [PendingFile] { chatFiles[key] ?? [] }
+    func files(_ key: String) -> [PendingFile] { chatFiles[fileStore(key)] ?? [] }
+
+    /// Where a chat's files are kept: a taf's by its id; Coach's, named `setupFiles` by callers, for each conversation
+    /// (`setupFilesKey`), as its box is. A key already taken (`setupFilesKey` captured at Send) passes through.
+    private func fileStore(_ key: String) -> String { key == Self.setupFiles ? setupFilesKey : key }
 
     /// Coach improving a taf holds the files in its tray back: an improvement's first message carries none, since
     /// tafs cloud adds the taf's context to it. The words go alone, the files wait for the next message (once
@@ -7007,7 +7011,9 @@ final class AppModel: ObservableObject {
             return
         }
         let pending = PendingFile(id: UUID(), name: file.name, mediaType: file.mediaType, thumbnail: file.thumbnail, state: .uploading)
-        chatFiles[key, default: []].append(pending)
+        // The conversation it was picked in: the upload may end after another is on screen.
+        let store = fileStore(key)
+        chatFiles[store, default: []].append(pending)
         let gen = accountGeneration
         let state: PendingFile.State
         do {
@@ -7018,8 +7024,10 @@ final class AppModel: ObservableObject {
         } catch {
             state = .failed(error.localizedDescription)
         }
-        guard gen == accountGeneration, let i = chatFiles[key]?.firstIndex(where: { $0.id == pending.id }) else { return }
-        chatFiles[key]?[i].state = state
+        // Wherever the file is now: its conversation may have been named meanwhile, and its box moved with it.
+        let at = chatFiles.first(where: { $0.value.contains { $0.id == pending.id } })?.key ?? store
+        guard gen == accountGeneration, let i = chatFiles[at]?.firstIndex(where: { $0.id == pending.id }) else { return }
+        chatFiles[at]?[i].state = state
     }
 
     /// A file picked that can't be attached: said in the tray, never uploaded.
@@ -7028,6 +7036,7 @@ final class AppModel: ObservableObject {
     }
 
     func removeFile(_ id: UUID, from key: String) {
+        let key = fileStore(key)
         chatFiles[key]?.removeAll { $0.id == id }
         if chatFiles[key]?.isEmpty == true { chatFiles[key] = nil }
     }
@@ -7046,6 +7055,7 @@ final class AppModel: ObservableObject {
 
     /// The chat's ready files, taken for the message being sent. Ones that failed stay in the tray.
     func takeFiles(_ key: String) -> [PendingFile] {
+        let key = fileStore(key)
         let ready = files(key).filter { $0.ref != nil }
         chatFiles[key] = files(key).filter { $0.ref == nil }
         if chatFiles[key]?.isEmpty == true { chatFiles[key] = nil }
@@ -7055,6 +7065,7 @@ final class AppModel: ObservableObject {
     /// Puts back files a message didn't take, ahead of any picked since.
     func putBackFiles(_ taken: [PendingFile], _ key: String) {
         guard !taken.isEmpty else { return }
+        let key = fileStore(key)
         chatFiles[key] = taken + files(key)
     }
 
@@ -9727,10 +9738,66 @@ final class AppModel: ObservableObject {
     /// What a send's failure says of a halt: tafs cloud's `halted`, or nil for any other failure.
     nonisolated static func haltOf(_ error: Error) -> String? { (error as? TafsCloud.CloudError)?.halted }
     @Published private(set) var setupUnsent: [UnsentMessage] = []
-    /// What the owner is typing to Coach, not sent yet (kiff/tafs#245, item 3): kept here, not in the
-    /// chat's view, so closing Coach mode, opening it again or switching tabs keeps it, as a
-    /// taf's chat does. Only Send or the owner clears it; a new account starts empty.
-    @Published var setupDraft = ""
+    /// What the owner is typing to Coach, not sent yet (kiff/tafs#245, item 3), for each conversation (`setupBoxKey`):
+    /// kept here, not in the chat's view, so closing Coach mode, opening it again or switching tabs keeps it, and
+    /// another conversation opens with its own box, as Android's, Linux's and Windows'. Only Send or the owner clears
+    /// one; a new account starts with none.
+    @Published private(set) var setupBoxes: [String: String] = [:]
+    /// The box of the conversation on screen.
+    var setupDraft: String {
+        get { setupBoxes[setupBoxKey] ?? "" }
+        set { setupBoxes[setupBoxKey] = newValue.isEmpty ? nil : newValue }
+    }
+    /// The conversation on screen, as its box's key: a chat by its session; a new one by the taf it's about (none for a
+    /// plain new one); before any is chosen, "latest", which goes to the newest chat once it's read.
+    var setupBoxKey: String {
+        if let setupChat { return "chat:" + setupChat }
+        if setupFresh { return "new:" + (setupContextTafID ?? "") }
+        return "latest"
+    }
+    /// The same conversation, as the key its files are kept under (`chatFiles`).
+    var setupFilesKey: String { Self.setupFiles + "@" + setupBoxKey }
+    /// The same conversation got its name, or tafs cloud moved it: what's in its box goes with it, unless the new key
+    /// holds some already. Opening another conversation never moves anything.
+    private func moveSetupBox(from old: String, to new: String) {
+        guard old != new else { return }
+        if let words = setupBoxes[old] {
+            if (setupBoxes[new] ?? "").isEmpty { setupBoxes[new] = words }
+            setupBoxes[old] = nil
+        }
+        let (oldFiles, newFiles) = (Self.setupFiles + "@" + old, Self.setupFiles + "@" + new)
+        if let files = chatFiles[oldFiles] {
+            if (chatFiles[newFiles] ?? []).isEmpty { chatFiles[newFiles] = files }
+            chatFiles[oldFiles] = nil
+        }
+    }
+    /// Words a send didn't take, back in the box they were written in (`box`, taken at Send), never the one on screen if
+    /// it's another conversation's. Newer words there stay.
+    func giveBackSetupWords(_ words: String, to box: String) {
+        guard !words.isEmpty, (setupBoxes[box] ?? "").isEmpty else { return }
+        setupBoxes[box] = words
+    }
+    /// A new conversation left with its first message on its way keeps its box apart, under that send's own key, until
+    /// tafs cloud names it: the next new conversation, nameless too, opens empty.
+    /// A new conversation left with its first message on its way, which tafs cloud took by stream: the stream's first
+    /// `session` names it, and its box goes there. Nothing else of the stream is read.
+    private func nameSendingSetupBox(_ conversation: Int, from events: AsyncThrowingStream<TafsCloud.StreamEvent, Error>, gen: Int) {
+        guard setupBoxes["sending:\(conversation)"] != nil || chatFiles[Self.setupFiles + "@sending:\(conversation)"] != nil else { return }
+        Task { [weak self] in
+            do {
+                for try await event in events {
+                    guard case .session(let session, _, _, _, _) = event else { continue }
+                    guard let self, gen == self.accountGeneration, !session.isEmpty else { return }
+                    self.moveSetupBox(from: "sending:\(conversation)", to: "chat:" + session)
+                    return
+                }
+            } catch {}
+        }
+    }
+    private func setAsideSendingSetupBox() {
+        guard setupFresh, setupSending else { return }
+        moveSetupBox(from: setupBoxKey, to: "sending:\(setupConversationGeneration)")
+    }
     /// The recipes a new Coach conversation opens to, from tafs cloud (kiff/tafs#476); nil until
     /// read, or when they couldn't be.
     @Published var recipes: TafsCloud.Recipes?
@@ -10244,6 +10311,7 @@ final class AppModel: ObservableObject {
 
     /// A new Setup conversation: an empty chat, and the next message starts it.
     func newSetupChat() {
+        setAsideSendingSetupBox()
         setupConversationGeneration += 1
         setupStream?.cancel(); setupStream = nil; setupLive = nil; setupSending = false
         setupContextTafID = nil
@@ -10390,6 +10458,7 @@ final class AppModel: ObservableObject {
 
     /// Reopens one of Setup's chats: it's shown alone, and messages go on in it.
     func openSetupChat(_ session: String) async {
+        setAsideSendingSetupBox()
         setupConversationGeneration += 1
         setupStream?.cancel(); setupStream = nil; setupLive = nil; setupSending = false
         setupContextTafID = nil
@@ -10505,8 +10574,11 @@ final class AppModel: ObservableObject {
     /// The chat a message went into is the one shown from then on, once a new one is started.
     private func settleSetupChat(_ session: String) {
         guard setupFresh else { return }
+        let before = setupBoxKey
         setupChat = session
         setupFresh = false
+        // The same conversation, now named: what's in its box follows it.
+        moveSetupBox(from: before, to: setupBoxKey)
     }
 
     /// tafs cloud started a new chat for the message just sent to the chat shown, which had
@@ -10519,8 +10591,11 @@ final class AppModel: ObservableObject {
     @discardableResult
     private func followNewSetupChat(_ session: String, newSession: Bool, sent: String?) -> Bool {
         guard newSession, !session.isEmpty, let open = setupChat, open != session else { return false }
+        let before = setupBoxKey
         setupConversationGeneration += 1
         setupChat = session
+        // The person opened nothing: tafs cloud moved their message to a new chat, and what they typed meanwhile goes with it.
+        moveSetupBox(from: before, to: setupBoxKey)
         setupFresh = false
         setupSent = setupSent.filter { $0.id == sent }
         setupThread = SetupThread(messages: setupSent)
@@ -10669,7 +10744,10 @@ final class AppModel: ObservableObject {
             if setupChat == nil, !setupFresh, let newest = chats.max(by: { $0.updated < $1.updated }) {
                 // A chat set aside here is never the one Coach goes on in: a new conversation instead.
                 if setAsideChats.contains(newest.session) { newSetupChat(); return }
+                let before = setupBoxKey
                 setupChat = newest.session
+                // What was typed before the newest was known is that conversation's.
+                moveSetupBox(from: before, to: setupBoxKey)
             }
             if setupFresh { return }
         }
@@ -11016,9 +11094,9 @@ final class AppModel: ObservableObject {
     /// What a send did with a message: sent it, kept it in the thread as not sent (it
     /// was tried and failed), or didn't try (nothing to send, too long, or busy).
     enum Delivery {
-        /// `gone`: not taken, and the account or the conversation it was written in is gone (signed out, another account
-        /// in, or another conversation open): nothing comes back to the box on screen, which isn't its own, so one
-        /// person's words never reach another's box, nor one taf's job another taf's.
+        /// `gone`: not taken, and the account it was written in is gone (signed out, or another one in): nothing comes
+        /// back, so one person's words never reach another's box. (Another conversation open is `notTried`: the words go
+        /// back to their own conversation's box, taken at Send, never the one on screen.)
         case sent, kept, notTried, gone
 
         /// What the person feels as their Send ends (Haptics): sent, a success tick; tried and
@@ -11048,6 +11126,8 @@ final class AppModel: ObservableObject {
         if !files.isEmpty, setupImproving != nil { return .notTried }
         // A var: a new chat tafs cloud started for this message is still this send's (`followNewSetupChat`).
         var conversation = setupConversationGeneration
+        // A new conversation's first message: left before tafs cloud names it, its box waits under this send's key.
+        let wasFresh = setupFresh, box = setupBoxKey
         setupSending = true
         defer { if conversation == setupConversationGeneration { setupSending = false } }
         let gen = accountGeneration
@@ -11074,7 +11154,10 @@ final class AppModel: ObservableObject {
                     throw error
                 }
                 // tafs cloud took it: it's sent, whatever is on screen or signed in by now, and never comes back to be sent twice.
-                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .sent }
+                guard gen == accountGeneration, conversation == setupConversationGeneration else {
+                    if gen == accountGeneration, wasFresh { moveSetupBox(from: "sending:\(conversation)", to: "chat:" + sent.session) }
+                    return .sent
+                }
                 setupImproving = nil
                 if let id = sent.message?.id { markSetupSent(mine.id, serverID: id) }
                 settleSetupChat(sent.session)
@@ -11085,7 +11168,10 @@ final class AppModel: ObservableObject {
             // when the stream can't open.
             if let events = try await openStream(s.id, text: text, to: setupTarget, files: files, messageID: messageID) {
                 // tafs cloud took it: sent, whatever is on screen or signed in by now.
-                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .sent }
+                guard gen == accountGeneration, conversation == setupConversationGeneration else {
+                    if gen == accountGeneration, wasFresh { nameSendingSetupBox(conversation, from: events, gen: gen) }
+                    return .sent
+                }
                 setupAwaiting = clock()
                 setupStreamWorks = true
                 setupLiveBefore = Set(setupThread.items.map(\.id))
@@ -11097,7 +11183,10 @@ final class AppModel: ObservableObject {
             }
             let sent = try await cloud.sendMessage(s.id, text: text, to: setupTarget, files: files, messageID: messageID)
             // tafs cloud took it: sent, whatever is on screen or signed in by now.
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .sent }
+            guard gen == accountGeneration, conversation == setupConversationGeneration else {
+                if gen == accountGeneration, wasFresh { moveSetupBox(from: "sending:\(conversation)", to: "chat:" + sent.session) }
+                return .sent
+            }
             settleSetupChat(sent.session)
             if followNewSetupChat(sent.session, newSession: sent.newSession, sent: mine.id) { conversation = setupConversationGeneration }
             if let id = sent.message?.id { markSetupSent(mine.id, serverID: id) }
@@ -11109,7 +11198,12 @@ final class AppModel: ObservableObject {
             // back in the composer, with no Not sent row, to send once it's allowed.
             // Not taken. Another account in by now: nothing comes back to its box.
             guard gen == accountGeneration else { return .gone }
-            guard conversation == setupConversationGeneration else { return .gone }
+            // Not taken, and another conversation open by now: its words go back to their own box (`box`, taken at Send),
+            // never this one; a new one left before it was named gets its box back from where it waited.
+            guard conversation == setupConversationGeneration else {
+                if wasFresh { moveSetupBox(from: "sending:\(conversation)", to: box) }
+                return .notTried
+            }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             return .notTried
@@ -11117,7 +11211,12 @@ final class AppModel: ObservableObject {
             // Coach past its fair use waits as the tafs do: its words, the message kept to send later.
             // Not taken. Another account in by now: nothing comes back to its box.
             guard gen == accountGeneration else { return .gone }
-            guard conversation == setupConversationGeneration else { return .gone }
+            // Not taken, and another conversation open by now: its words go back to their own box (`box`, taken at Send),
+            // never this one; a new one left before it was named gets its box back from where it waited.
+            guard conversation == setupConversationGeneration else {
+                if wasFresh { moveSetupBox(from: "sending:\(conversation)", to: box) }
+                return .notTried
+            }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             setupError = Self.waitsForCredits(e)
@@ -11126,7 +11225,12 @@ final class AppModel: ObservableObject {
         } catch {
             // Not taken. Another account in by now: nothing comes back to its box.
             guard gen == accountGeneration else { return .gone }
-            guard conversation == setupConversationGeneration else { return .gone }
+            // Not taken, and another conversation open by now: its words go back to their own box (`box`, taken at Send),
+            // never this one; a new one left before it was named gets its box back from where it waited.
+            guard conversation == setupConversationGeneration else {
+                if wasFresh { moveSetupBox(from: "sending:\(conversation)", to: box) }
+                return .notTried
+            }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             if !files.isEmpty {
@@ -11165,7 +11269,8 @@ final class AppModel: ObservableObject {
             if coachTalksFirst {
                 let started = await startSetup()
                 guard account == accountGeneration else { return true }
-                guard from == setupConversationGeneration else { return true }
+                // Another conversation opened while Coach started: nothing is sent, and the words go back to their own box.
+                guard from == setupConversationGeneration else { return false }
                 guard started, setupTaf != nil else { return false }
                 return await deliverSetup(text, files: files, messageID: messageID) != .notTried
             }
@@ -11187,9 +11292,9 @@ final class AppModel: ObservableObject {
                 guard account == accountGeneration else { return true }
                 guard started else { return false }
             }
-            // Another conversation opened while Coach started: nothing is sent, and nothing comes back to the box on
-            // screen, which is that one's.
-            guard from == setupConversationGeneration else { return true }
+            // Another conversation opened while Coach started: nothing is sent, and the words go back to their own box,
+            // taken at Send, never the one on screen.
+            guard from == setupConversationGeneration else { return false }
         }
         // A message with files goes as a message of its own (kiff/tafs#209): the composer sends it once Setup is done.
         if !files.isEmpty { return await deliverSetup(text, files: files, messageID: messageID) != .notTried }
@@ -11225,29 +11330,29 @@ final class AppModel: ObservableObject {
                 return true
             } catch let e as TafsCloud.CloudError where e.code == "held_full" {
                 guard account == accountGeneration else { return true }
-                // Another conversation open by now: its words never land in that one's box.
-                guard conversation == setupConversationGeneration else { return true }
+                // Another conversation open by now: the words go back to their own box, never that one's.
+                guard conversation == setupConversationGeneration else { return false }
                 // More than tafs cloud holds: nothing is cut, the words stay in the composer, with tafs cloud's why.
                 setupError = e.message
                 return false
             } catch let e as TafsCloud.CloudError where Self.waitsForCredits(e) != nil {
                 guard account == accountGeneration else { return true }
-                // Another conversation open by now: its words never land in that one's box.
-                guard conversation == setupConversationGeneration else { return true }
+                // Another conversation open by now: the words go back to their own box, never that one's.
+                guard conversation == setupConversationGeneration else { return false }
                 setupError = Self.waitsForCredits(e)
                 setupPlanNeeded = Self.planNeeded(e)
                 return false
             } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
                 guard account == accountGeneration else { return true }
-                // Another conversation open by now: its words never land in that one's box.
-                guard conversation == setupConversationGeneration else { return true }
+                // Another conversation open by now: the words go back to their own box, never that one's.
+                guard conversation == setupConversationGeneration else { return false }
                 // The consent's screen says why; the words stay in the composer.
                 return false
             } catch {
                 // Not reached. Another account in by now: nothing of it stays. Another conversation opened meanwhile: its
                 // row belongs to the one it was written in, so it isn't added here, and the words go back to the box.
                 guard account == accountGeneration else { return true }
-                guard conversation == setupConversationGeneration else { return true }
+                guard conversation == setupConversationGeneration else { return false }
                 // It stays in the thread as not sent, with why and Retry; never resent on its own.
                 setupUnsent.append(UnsentMessage(text: text, why: error.localizedDescription, at: clock(), halted: Self.haltOf(error),
                                                  messageID: TafsCloud.messageID(messageID, after: error)))

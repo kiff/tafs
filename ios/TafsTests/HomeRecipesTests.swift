@@ -299,8 +299,7 @@ final class HomeRecipesTests: XCTestCase {
     }
 
     /// What a send belongs to is taken before Coach's start: another conversation opened while Coach starts (Improve on
-    /// another taf does the same) gets nothing, neither the message nor its words in its box (fails when the send reads
-    /// the conversation on screen after the start).
+    /// another taf does the same) gets nothing (fails when the send reads the conversation on screen after the start).
     func testASendThatStartsCoachSendsNothingIfAnotherConversationIsOpenedMeanwhile() async throws {
         let signer = FaceIDSigner()
         let model = await model(signer: signer)
@@ -312,7 +311,7 @@ final class HomeRecipesTests: XCTestCase {
         StubProtocol.sent = []
 
         let taken = await model.submitSetup(words)
-        XCTAssertTrue(taken, "nothing comes back to the box on screen: it's the conversation opened meanwhile")
+        XCTAssertFalse(taken, "not taken: the screen gives the words back to their own box, taken at Send")
         XCTAssertTrue(model.setupStarted, "Coach is started all the same")
         let messages = StubProtocol.sent.filter { $0.url?.path.hasPrefix("/v1/tafs/taf-setup/messages") == true }
         XCTAssertTrue(messages.isEmpty, "nothing went to the conversation opened meanwhile")
@@ -380,9 +379,9 @@ final class HomeRecipesTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
-    /// A send that fails after another conversation was opened gives nothing back: its words never land in that
-    /// conversation's box, one Send from another taf's route (fails when "not tried" hands them back to the box on screen).
-    func testASendThatFailsAfterAnotherConversationOpensGivesNothingBack() async throws {
+    /// A send that fails after another conversation was opened leaves nothing in that conversation: no row, and its words
+    /// go back to the box they were written in (fails when it's kept as a row of the conversation on screen).
+    func testASendThatFailsAfterAnotherConversationOpensLeavesNothingThere() async throws {
         let model = await model()
         serveStart()
         let recipe = try XCTUnwrap(model.recipes?.recipes.first)
@@ -406,8 +405,113 @@ final class HomeRecipesTests: XCTestCase {
         StubProtocol.responses["POST /v1/tafs/taf-setup/messages"] = (500, #"{"error":"down"}"#)
         StubProtocol.release.signal()
         let taken = await sending.value
-        XCTAssertTrue(taken, "nothing to put back in the conversation opened meanwhile")
-        XCTAssertTrue(model.setupUnsent.isEmpty, "and no row of it there")
+        XCTAssertFalse(taken, "not taken: its words go back to their own box, taken at Send, not this one")
+        XCTAssertTrue(model.setupUnsent.isEmpty, "and no row of it here")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Coach's box belongs to the conversation it was typed in: another conversation opens with its own, and going back
+    /// finds the words again (fails when Coach keeps one box for every conversation).
+    func testCoachsBoxIsKeptForEachConversation() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        XCTAssertEqual(model.setupBoxKey, "chat:s1", "the first conversation is named")
+        model.setupDraft = "for the first one"
+        model.newSetupChat()
+        XCTAssertEqual(model.setupDraft, "", "a new conversation opens with its own box")
+        model.setupDraft = "for a new one"
+        await model.openSetupChat("s1")
+        XCTAssertEqual(model.setupDraft, "for the first one", "back to the first: its words are there")
+        model.newSetupChat()
+        XCTAssertEqual(model.setupDraft, "for a new one", "and the new one kept its own")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Words typed while a new conversation's first message is on its way stay in its box once tafs cloud names it: it's
+    /// the same conversation (fails when the box is left under the key it had before it was named).
+    func testWordsTypedWhileTheFirstMessageIsOnItsWayFollowItsConversation() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        model.newSetupChat()
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages/stream"] = (200, """
+        event: session
+        data: {"session":"s2","new_session":true}
+
+        event: end
+        data: {"status":"COMPLETED","stop":"answered"}
+
+
+        """)
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/messages/stream"
+        let sending = Task { await model.submitSetup("Chase my overdue invoices") }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the message never reached tafs cloud's stream")
+        }
+        model.setupDraft = "and only the ones over 30 days"
+        StubProtocol.release.signal()
+        _ = await sending.value
+        await model.setupStream?.value
+        XCTAssertEqual(model.setupBoxKey, "chat:s2")
+        XCTAssertEqual(model.setupDraft, "and only the ones over 30 days")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A new conversation left before its first message is answered keeps its own box: the next new one opens empty, and
+    /// once tafs cloud names the first, what was typed in it after Send is in its box (fails when two nameless
+    /// conversations share one).
+    func testANewConversationLeftBeforeItsAnswerKeepsItsOwnBox() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        model.newSetupChat()
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages/stream"] = (200, """
+        event: session
+        data: {"session":"s3","new_session":true}
+
+        event: end
+        data: {"status":"COMPLETED","stop":"answered"}
+
+
+        """)
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/messages/stream"
+        let sending = Task { await model.submitSetup("Chase my overdue invoices") }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the message never reached tafs cloud's stream")
+        }
+        model.setupDraft = "and only the ones over 30 days"
+        model.newSetupChat()
+        XCTAssertEqual(model.setupDraft, "", "the second new conversation opens empty")
+        StubProtocol.release.signal()
+        let taken = await sending.value
+        XCTAssertTrue(taken, "tafs cloud took it")
+        for _ in 0..<200 where model.setupBoxes["chat:s3"] == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation/s3"] = (200, #"{"messages":[]}"#)
+        await model.openSetupChat("s3")
+        XCTAssertEqual(model.setupDraft, "and only the ones over 30 days", "the first, once named, has what was typed after Send")
         Keychain.delete(AppModel.planqueAccount)
     }
 

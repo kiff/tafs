@@ -1,0 +1,1 @@
+- **iPhone and iPad:** what you write to Coach stays in its conversation. Words and files you haven't sent yet wait where you wrote them while tafs is open, until you sign out. Another conversation opens with its own box, and a message that doesn't go comes back to the box it was written in, even if you've opened another conversation in the meantime.
