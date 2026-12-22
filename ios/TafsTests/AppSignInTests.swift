@@ -266,4 +266,45 @@ final class AppSignInTests: XCTestCase {
         }
         XCTAssertNotEqual(model.mode, .kiff)
     }
+
+    /// A sheet that waits until the test answers it, as the person reading KIFF's page does.
+    @MainActor
+    final class HeldSheet: VendorSigningIn {
+        private var waiting: CheckedContinuation<URL, Error>?
+        private(set) var opened = false
+        private var state = ""
+
+        func signIn(at url: URL) async throws -> URL {
+            state = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value ?? ""
+            return try await withCheckedThrowingContinuation { c in
+                waiting = c
+                opened = true
+            }
+        }
+
+        func answer() {
+            waiting?.resume(returning: URL(string: "dev.kiff.tafs:/oauth?code=c_1&state=\(state)")!)
+            waiting = nil
+        }
+    }
+
+    /// The box unticked while KIFF's page is open: the sign-in stops, and the code the page gives after is never traded.
+    func testUntickedWhileTheSheetIsOpenNoCodeIsTraded() async throws {
+        let model = model()
+        defer { Keychain.delete(AppModel.tokenAccount) }
+        StubProtocol.responses["POST /v1/auth/app/token"] = (200, #"{"access_token":"kiff_dev_new","token_type":"Bearer","expires_in":3600,"tenant":"t_01","subject":"u_1"}"#)
+        let sheet = HeldSheet()
+        let signing = Task { try await model.signInInApp(termsVersion: "2026-11-20", sheet: sheet) }
+        for _ in 0..<1000 where !sheet.opened { await Task.yield() }
+        XCTAssertTrue(sheet.opened)
+        signing.cancel()
+        sheet.answer()
+        do {
+            try await signing.value
+            XCTFail("signed in after the box was unticked")
+        } catch {
+        }
+        XCTAssertTrue(tokenRequests().isEmpty, "no code traded")
+        XCTAssertNotEqual(model.mode, .kiff)
+    }
 }

@@ -1634,7 +1634,7 @@ Account › **Chrome** (`ChromesView`) lists the Chromes paired to the account, 
 
 ### The sign-in screen
 
-The approved redesign (`SignInView`, `PairSignInView`, `ConnectedView`, `SignInArt`). Every word is a shared
+The welcome (`OnboardingView`, with `PairSignInView`, `ConnectedView`, `SignInArt`) is the one way in. Every word is a shared
 key, and the drawings are shapes only, with no letter, number or word in them.
 
 **A session KIFF no longer accepts shows sign-in, never an error.** When a refresh hears that the session has
@@ -1643,19 +1643,18 @@ whichever read says so first, the kept session is forgotten (`forgetSession`) an
 "Signed out of KIFF". That's the case of a session left by an older build. Anything but a 401 (an outage, a 5xx)
 keeps the session and says it couldn't load, as before.
 
-- **On an iPad or a Mac, two halves** (`SignInView.offersPhone`): on the left, **Sign in with KIFF** with
-  **Continue**; on the right, **Sign in with your phone** with the pairing QR and "Scan with tafs"
-  (`sign_in.with_phone`, `sign_in.scan_with_tafs`). A regular width puts them side by side; a narrow window stacks
-  them.
-- **On an iPhone, only Sign in with KIFF.** Any phone can open KIFF's own sign-in, so a phone never pairs.
-- **Continue** asks KIFF for a code and shows it with Open KIFF, the link to approve in another browser, and
-  "Waiting…", as before (`AppModel.startSignIn`, `finishSignIn`).
-- **One way at a time** (`SignInWays`), as on every computer: the phone half's pairing runs from the start, and
-  **Continue** stops it, leaving the phone half with **Show the code** (`sign_in.show_code`). That starts the pairing
-  again with a new QR and stops KIFF's code. So a code approved in a browser and a QR scanned on a phone can never
-  race into two accounts: only the way the person chose can land. A session KIFF hands over just after the way
-  was stopped is never kept: it's ended at KIFF with its own token (`AppModel.takeSession`), so nothing is left
-  half-held.
+- **On an iPad or a Mac, two ways** (`OnboardingView.offersPhone`): **Continue**, KIFF's own sign-in in the system's
+  sheet, and **Sign in with your phone**, the pairing QR (`sign_in.with_phone`, `sign_in.scan_with_tafs`).
+- **On an iPhone, only Continue.** Any phone can open KIFF's own sign-in, so a phone never pairs.
+- **Both take the Terms tick.** Continue trades its code with the ticked version (`AppModel.signInInApp`), and every
+  pairing claim carries it: `claimPairing` takes it as required, and a claim with none (`pairingTermsVersion`, cleared
+  when the pairing sheet closes) is never made. The tick is read after the Terms are, so a box unticked during that
+  wait opens nothing.
+- **Unticking ends every way in:** the pairing sheet closes and Continue's task is cancelled, which closes KIFF's
+  sheet (`VendorSignIn`), so no code is traded. A session KIFF hands over just after is never kept: it's ended at KIFF
+  with its own token (`AppModel.takeSession`).
+- **The sample's Sign in with KIFF** (Settings) leaves the sample for the welcome. There is no other sign-in screen,
+  and the old device-code sign-in (`/v1/auth/device/start`) is gone from this app.
 - **Either way ends on the celebration** (`AppModel.justConnected`, shown over the home screen by the root view):
   the computer and the phone joined by a check, "You're connected. Let's build great things together.", and
   **Let's go** (`sign_in.connected`, `sign_in.connected_line`, `sign_in.lets_go`). Never in sample mode or the

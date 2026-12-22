@@ -1,12 +1,17 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    /// Whether this device offers "Sign in with your phone": every device but an iPhone.
+    static func offersPhone(isPhone: Bool = ThisDevice.isPhone) -> Bool { !isPhone }
+
     @EnvironmentObject private var model: AppModel
     @State private var loading = false
     /// The one tick for the terms (`Onboarding`): Continue waits on it.
     @State private var tick = ConsentTick()
     /// KIFF's sign-in is open in the system's sheet, or its session is being made.
     @State private var signingInApp = false
+    /// Continue's sign-in while it runs, so unticking the box ends it.
+    @State private var inApp: Task<Void, Never>?
     /// Why the last sign-in didn't work; nil when the sheet was closed, or nothing went wrong.
     @State private var problem: String?
     /// KIFF said the terms changed since the tick: the box is unticked, and this says why.
@@ -53,7 +58,7 @@ struct OnboardingView: View {
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!tick.canContinue || signingInApp)
                 .accessibilityIdentifier("onboarding.continue")
-                if SignInView.offersPhone() {
+                if Self.offersPhone() {
                     // The pairing claim carries the version the tick agreed to, so KIFF records it for this device.
                     Button(Words.SignIn.withPhone) { pairWithPhone() }
                         .buttonStyle(OutlineButtonStyle())
@@ -80,6 +85,13 @@ struct OnboardingView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .screenBackground()
         .task { termsVersion = try? await model.appTermsVersion() }
+        // Unticked, every way in ends: the pairing sheet closes (its version goes with it) and Continue's sign-in is
+        // cancelled, so a session KIFF gives after is ended at KIFF (`takeSession`), never kept.
+        .onChange(of: tick.canContinue) { ticked in
+            guard !ticked else { return }
+            pairing = false
+            inApp?.cancel()
+        }
         // However the pairing sheet closes, the ticked version goes with it: the next claim reads a fresh one.
         .sheet(isPresented: $pairing, onDismiss: { model.pairingClosed() }) {
             NavigationStack {
@@ -104,6 +116,8 @@ struct OnboardingView: View {
         problem = nil
         Task {
             if termsVersion == nil { termsVersion = try? await model.appTermsVersion() }
+            // The tick is read after that wait: a box unticked meanwhile opens nothing.
+            guard tick.canContinue else { return }
             guard let termsVersion else { problem = Words.SignIn.didntWork; return }
             model.pairingTermsVersion = termsVersion
             pairing = true
@@ -116,7 +130,7 @@ struct OnboardingView: View {
         problem = nil
         termsChanged = false
         signingInApp = true
-        Task {
+        inApp = Task {
             defer { signingInApp = false }
             do {
                 try await model.signInInApp(termsVersion: termsVersion, sheet: VendorSignIn.kiffSheet())
@@ -126,7 +140,8 @@ struct OnboardingView: View {
                 termsChanged = true
                 // The new version, for the new tick.
                 termsVersion = try? await model.appTermsVersion()
-            } catch is CancellationError {
+            } catch where Task.isCancelled {
+                // Unticked meanwhile: the welcome as it was, nothing said.
             } catch {
                 problem = error.localizedDescription
             }
