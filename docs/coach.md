@@ -167,7 +167,8 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   their own box. A Retry is held the same way: its words, if it fails, go back to the box it came from,
   and its "not sent" row comes back only in its own conversation and account; tafs cloud brings it back
   in its own thread otherwise. Sign-out clears them all. Android does this
-  (`AppState.chatKey`); the iPhone, the Mac, Linux and Windows keep one box for all, and follow.
+  (`AppState.chatKey`), and so do the iPhone and iPad (`AppModel.setupBoxKey`); the Mac, Linux and Windows keep one box
+  for all, and follow.
 - **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
   back to the box, and why shows above it. The words come back only to an empty box: anything
   typed in the meantime stays (before, the first message to a Coach that couldn't
