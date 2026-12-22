@@ -11016,7 +11016,10 @@ final class AppModel: ObservableObject {
     /// What a send did with a message: sent it, kept it in the thread as not sent (it
     /// was tried and failed), or didn't try (nothing to send, too long, or busy).
     enum Delivery {
-        case sent, kept, notTried
+        /// `gone`: not taken, and the account or the conversation it was written in is gone (signed out, another account
+        /// in, or another conversation open): nothing comes back to the box on screen, which isn't its own, so one
+        /// person's words never reach another's box, nor one taf's job another taf's.
+        case sent, kept, notTried, gone
 
         /// What the person feels as their Send ends (Haptics): sent, a success tick; tried and
         /// kept unsent, a warning; not tried (nothing to send, busy), nothing more than the press.
@@ -11025,6 +11028,7 @@ final class AppModel: ObservableObject {
             case .sent: return .success
             case .kept: return .warning
             case .notTried: return nil
+            case .gone: return nil
             }
         }
     }
@@ -11069,7 +11073,8 @@ final class AppModel: ObservableObject {
                     if conversation == setupConversationGeneration { setupAwaiting = nil }
                     throw error
                 }
-                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+                // tafs cloud took it: it's sent, whatever is on screen or signed in by now, and never comes back to be sent twice.
+                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .sent }
                 setupImproving = nil
                 if let id = sent.message?.id { markSetupSent(mine.id, serverID: id) }
                 settleSetupChat(sent.session)
@@ -11079,7 +11084,8 @@ final class AppModel: ObservableObject {
             // Streamed, so Setup's words show as it writes them (#60); sent plainly
             // when the stream can't open.
             if let events = try await openStream(s.id, text: text, to: setupTarget, files: files, messageID: messageID) {
-                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+                // tafs cloud took it: sent, whatever is on screen or signed in by now.
+                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .sent }
                 setupAwaiting = clock()
                 setupStreamWorks = true
                 setupLiveBefore = Set(setupThread.items.map(\.id))
@@ -11090,7 +11096,8 @@ final class AppModel: ObservableObject {
                 return .sent
             }
             let sent = try await cloud.sendMessage(s.id, text: text, to: setupTarget, files: files, messageID: messageID)
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // tafs cloud took it: sent, whatever is on screen or signed in by now.
+            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .sent }
             settleSetupChat(sent.session)
             if followNewSetupChat(sent.session, newSession: sent.newSession, sent: mine.id) { conversation = setupConversationGeneration }
             if let id = sent.message?.id { markSetupSent(mine.id, serverID: id) }
@@ -11100,20 +11107,26 @@ final class AppModel: ObservableObject {
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the message goes
             // back in the composer, with no Not sent row, to send once it's allowed.
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // Not taken. Another account in by now: nothing comes back to its box.
+            guard gen == accountGeneration else { return .gone }
+            guard conversation == setupConversationGeneration else { return .gone }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             return .notTried
         } catch let e as TafsCloud.CloudError where Self.waitsForCredits(e) != nil {
             // Coach past its fair use waits as the tafs do: its words, the message kept to send later.
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // Not taken. Another account in by now: nothing comes back to its box.
+            guard gen == accountGeneration else { return .gone }
+            guard conversation == setupConversationGeneration else { return .gone }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             setupError = Self.waitsForCredits(e)
             setupPlanNeeded = Self.planNeeded(e)
             return .notTried
         } catch {
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // Not taken. Another account in by now: nothing comes back to its box.
+            guard gen == accountGeneration else { return .gone }
+            guard conversation == setupConversationGeneration else { return .gone }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             if !files.isEmpty {
@@ -11139,6 +11152,10 @@ final class AppModel: ObservableObject {
     func submitSetup(_ text: String, files: [TafsCloud.AttachmentRef] = [], messageID: UUID? = nil) async -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let messageID = messageID ?? UUID()
+        // What the send belongs to is taken before its first wait (Coach's start): if another conversation is opened
+        // meanwhile (Improve on another taf), nothing goes, and the words stay; if another account is in by then,
+        // nothing comes back to its box (true: there's nothing to put back).
+        let account = accountGeneration, from = setupConversationGeneration
         // Words first (docs/ios-app.md): on a phone where Coach isn't started, Send starts it,
         // behind its one prompt, and then sends. A Start that's cancelled or fails sends
         // nothing: the words stay with the composer.
@@ -11146,8 +11163,11 @@ final class AppModel: ObservableObject {
             guard !text.isEmpty || !files.isEmpty else { return false }
             // Coach talks first: its agent alone starts with no Face ID prompt, then the words go.
             if coachTalksFirst {
-                guard await startSetup(), setupTaf != nil else { return false }
-                return await deliverSetup(text, files: files, messageID: messageID) == .sent
+                let started = await startSetup()
+                guard account == accountGeneration else { return true }
+                guard from == setupConversationGeneration else { return true }
+                guard started, setupTaf != nil else { return false }
+                return await deliverSetup(text, files: files, messageID: messageID) != .notTried
             }
             // A phone that can't approve yet starts nothing and is asked nothing: the words stay.
             guard !approvalBlocked else { return false }
@@ -11155,6 +11175,7 @@ final class AppModel: ObservableObject {
                 // tafs cloud's first start, on Start's own screen: what's signed is drawn above the
                 // box, so Send signs it, under the one Face ID, then sends.
                 _ = await giveCoachTools()
+                guard account == accountGeneration else { return true }
                 guard setupStarted else { return false }
             } else if coachStart?.startable == true {
                 // A tafs cloud from before Start's words: the step that shows what Coach is given
@@ -11162,11 +11183,16 @@ final class AppModel: ObservableObject {
                 coachToolsAsked = true
                 return false
             } else {
-                guard await startSetup() else { return false }
+                let started = await startSetup()
+                guard account == accountGeneration else { return true }
+                guard started else { return false }
             }
+            // Another conversation opened while Coach started: nothing is sent, and nothing comes back to the box on
+            // screen, which is that one's.
+            guard from == setupConversationGeneration else { return true }
         }
         // A message with files goes as a message of its own (kiff/tafs#209): the composer sends it once Setup is done.
-        if !files.isEmpty { return await deliverSetup(text, files: files, messageID: messageID) == .sent }
+        if !files.isEmpty { return await deliverSetup(text, files: files, messageID: messageID) != .notTried }
         guard !text.isEmpty else { return false }
         if setupThinking || setupSending {
             // The message that starts Coach's run is still on its way: no run yet, so it stays in the composer.
@@ -11175,14 +11201,16 @@ final class AppModel: ObservableObject {
             do {
                 switch try await cloud.steer(s.id, run: run, text: text, messageID: messageID) {
                 case .taken(let status):
-                    guard conversation == setupConversationGeneration else { return true }
+                    // Signed out or moved on by now: nothing is written into another account's or conversation's thread.
+                    guard account == accountGeneration, conversation == setupConversationGeneration else { return true }
                     // Shown at once, as the run now holds it; the next read says the same.
                     let current = setupThread.steering.flatMap { $0.run == run ? $0 : nil }
                     setupThread.steering = TafsCloud.Steering(
                         run: run, status: status, untaken: (current?.untaken ?? []) + [TafsCloud.Steering.Message(text: text, at: clock())],
                         held: current?.held, notSent: current?.notSent ?? [])
                 case .kept(let sent, let held):
-                    guard conversation == setupConversationGeneration else { return true }
+                    // Signed out or moved on by now: nothing is written into another account's or conversation's thread.
+                    guard account == accountGeneration, conversation == setupConversationGeneration else { return true }
                     // tafs cloud holds what the run didn't take, for this chat, and sends it once Coach is done.
                     let current = setupThread.steering
                     setupThread.steering = TafsCloud.Steering(
@@ -11196,18 +11224,31 @@ final class AppModel: ObservableObject {
                 }
                 return true
             } catch let e as TafsCloud.CloudError where e.code == "held_full" {
+                guard account == accountGeneration else { return true }
+                // Another conversation open by now: its words never land in that one's box.
+                guard conversation == setupConversationGeneration else { return true }
                 // More than tafs cloud holds: nothing is cut, the words stay in the composer, with tafs cloud's why.
                 setupError = e.message
                 return false
             } catch let e as TafsCloud.CloudError where Self.waitsForCredits(e) != nil {
+                guard account == accountGeneration else { return true }
+                // Another conversation open by now: its words never land in that one's box.
+                guard conversation == setupConversationGeneration else { return true }
                 setupError = Self.waitsForCredits(e)
                 setupPlanNeeded = Self.planNeeded(e)
                 return false
             } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
+                guard account == accountGeneration else { return true }
+                // Another conversation open by now: its words never land in that one's box.
+                guard conversation == setupConversationGeneration else { return true }
                 // The consent's screen says why; the words stay in the composer.
                 return false
             } catch {
-                // Not reached: it stays in the thread as not sent, with why and Retry; never resent on its own.
+                // Not reached. Another account in by now: nothing of it stays. Another conversation opened meanwhile: its
+                // row belongs to the one it was written in, so it isn't added here, and the words go back to the box.
+                guard account == accountGeneration else { return true }
+                guard conversation == setupConversationGeneration else { return true }
+                // It stays in the thread as not sent, with why and Retry; never resent on its own.
                 setupUnsent.append(UnsentMessage(text: text, why: error.localizedDescription, at: clock(), halted: Self.haltOf(error),
                                                  messageID: TafsCloud.messageID(messageID, after: error)))
                 return true
@@ -11250,9 +11291,22 @@ final class AppModel: ObservableObject {
         setupUnsent.remove(at: at)
         let left = setupUnsent.count
         if let answer { answered.insert(cardRef(answer.id)) }
-        if !(await submitSetup(message.text, messageID: message.messageID)) {
-            // Not taken at all (too long to join the queue, or no Setup): back in its place.
+        // The row is the conversation's it was written in, and the account's: taken before the wait.
+        let account = accountGeneration, from = setupConversationGeneration
+        let taken = await submitSetup(message.text, messageID: message.messageID)
+        // Signed out meanwhile: nothing of this person's stays for whoever comes next.
+        guard account == accountGeneration else { return }
+        // Another conversation by now: "true" only says nothing comes back there. The row was the conversation left's; it
+        // isn't marked taken, and its card is free to answer again.
+        guard from == setupConversationGeneration else {
             if let answer { answered.remove(cardRef(answer.id)) }
+            return
+        }
+        if !taken {
+            // Not taken at all (too long to join the queue, or no Setup): back in its place, in its own conversation only;
+            // one opened meanwhile never shows it.
+            if let answer { answered.remove(cardRef(answer.id)) }
+            guard from == setupConversationGeneration else { return }
             setupUnsent.insert(message, at: min(at, setupUnsent.count))
         } else if setupUnsent.count > left {
             // Tried and kept again as not sent: its card can be answered again, and the new row

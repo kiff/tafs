@@ -1,0 +1,1 @@
+- **iPhone and iPad:** a message Coach has received is never put back in the box to send again, even if you opened another conversation while it was on its way. Words sent while Coach is starting never go to a conversation you opened in the meantime, and nothing from the last person's message comes back after a sign-out.

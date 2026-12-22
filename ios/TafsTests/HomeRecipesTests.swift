@@ -298,6 +298,222 @@ final class HomeRecipesTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// What a send belongs to is taken before Coach's start: another conversation opened while Coach starts (Improve on
+    /// another taf does the same) gets nothing, neither the message nor its words in its box (fails when the send reads
+    /// the conversation on screen after the start).
+    func testASendThatStartsCoachSendsNothingIfAnotherConversationIsOpenedMeanwhile() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let words = model.setupDraft
+        signer.during = { model.newSetupChat() }
+        StubProtocol.sent = []
+
+        let taken = await model.submitSetup(words)
+        XCTAssertTrue(taken, "nothing comes back to the box on screen: it's the conversation opened meanwhile")
+        XCTAssertTrue(model.setupStarted, "Coach is started all the same")
+        let messages = StubProtocol.sent.filter { $0.url?.path.hasPrefix("/v1/tafs/taf-setup/messages") == true }
+        XCTAssertTrue(messages.isEmpty, "nothing went to the conversation opened meanwhile")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A message tafs cloud took is sent, even when another conversation was opened while it was on its way: it never
+    /// reads as not sent, so the words never come back to be sent twice (fails when leaving reads as a failure).
+    func testAMessageTakenWhileAnotherConversationOpensIsStillSent() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/messages/stream"
+        let sending = Task { await model.submitSetup("and only under 50") }
+        // Never waits for good: a send that took another way fails here, it doesn't hang the run.
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the second message never reached tafs cloud's stream")
+        }
+        model.newSetupChat()
+        StubProtocol.release.signal()
+        let taken = await sending.value
+        XCTAssertTrue(taken, "tafs cloud took it: sent, so nothing comes back to the box")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A send that fails after the person signed out gives nothing back: their words never reach the box of whoever is
+    /// signed in next (fails when the words go back whatever account is in).
+    func testASendThatFailsAfterASignOutGivesNothingBack() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/messages/stream"
+        let sending = Task { await model.submitSetup("and only under 50") }
+        // Never waits for good: a send that took another way fails here, it doesn't hang the run.
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the second message never reached tafs cloud's stream")
+        }
+        _ = await model.signOut()
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages/stream"] = (500, #"{"error":"down"}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages"] = (500, #"{"error":"down"}"#)
+        StubProtocol.release.signal()
+        let taken = await sending.value
+        XCTAssertTrue(taken, "nothing to put back: another account may be in by now")
+        XCTAssertEqual(model.setupDraft, "", "no words of the signed-out person in the box")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A send that fails after another conversation was opened gives nothing back: its words never land in that
+    /// conversation's box, one Send from another taf's route (fails when "not tried" hands them back to the box on screen).
+    func testASendThatFailsAfterAnotherConversationOpensGivesNothingBack() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/messages/stream"
+        let sending = Task { await model.submitSetup("and only under 50") }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the second message never reached tafs cloud's stream")
+        }
+        model.newSetupChat()
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages/stream"] = (500, #"{"error":"down"}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages"] = (500, #"{"error":"down"}"#)
+        StubProtocol.release.signal()
+        let taken = await sending.value
+        XCTAssertTrue(taken, "nothing to put back in the conversation opened meanwhile")
+        XCTAssertTrue(model.setupUnsent.isEmpty, "and no row of it there")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A steer tafs cloud took after the person signed out writes nothing into the next account's thread (fails when the
+    /// steer checks only the conversation, which a sign-out doesn't move).
+    func testASteerTakenAfterASignOutWritesNothing() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation/s1"] = (200, #"{"messages":[],"working":{"session":"s1","run":"r1"}}"#)
+        await model.loadSetupThread()
+        XCTAssertTrue(model.setupThinking, "Coach reads as at work")
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/steer"
+        let sending = Task { await model.submitSetup("and only under 50") }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the message never reached the steer")
+        }
+        _ = await model.signOut()
+        StubProtocol.responses["POST /v1/tafs/taf-setup/steer"] = (200, #"{"run":"r1","status":"RUNNING"}"#)
+        StubProtocol.release.signal()
+        let taken = await sending.value
+        XCTAssertTrue(taken)
+        XCTAssertNil(model.setupThread.steering, "nothing of the signed-out person's in the next thread")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A message written while Coach works that never reaches tafs cloud leaves no "not sent" row once the person signed out:
+    /// the next person never finds it, with a Retry that would send it from their account (fails when the steer's last
+    /// catch keeps the row whoever is signed in).
+    func testASteerThatFailsAfterASignOutLeavesNoRow() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        // Coach at work in its run: what's written now goes to that run.
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation/s1"] = (200, #"{"messages":[],"working":{"session":"s1","run":"r1"}}"#)
+        await model.loadSetupThread()
+        XCTAssertTrue(model.setupThinking, "Coach reads as at work")
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/steer"
+        let sending = Task { await model.submitSetup("and only under 50") }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            sending.cancel()
+            return XCTFail("the message never reached the steer")
+        }
+        _ = await model.signOut()
+        StubProtocol.responses["POST /v1/tafs/taf-setup/steer"] = (503, #"{"error":"unavailable"}"#)
+        StubProtocol.release.signal()
+        let taken = await sending.value
+        XCTAssertTrue(taken, "nothing to put back")
+        XCTAssertTrue(model.setupUnsent.isEmpty, "no row of the signed-out person's words")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Retry of a message that isn't taken puts its row back only in the conversation it was written in: another opened
+    /// meanwhile never shows it, nor its Retry to that conversation's route (fails when Retry puts the row back wherever
+    /// the person is).
+    func testARetryNotTakenPutsItsRowBackOnlyInItsOwnConversation() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        // A message that doesn't get through stays as not sent, with Retry.
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages/stream"] = (500, #"{"error":"down"}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/messages"] = (500, #"{"error":"down"}"#)
+        let kept = await model.submitSetup("and only under 50")
+        XCTAssertTrue(kept, "kept in the thread as not sent")
+        let row = try XCTUnwrap(model.setupUnsent.first)
+
+        StubProtocol.holdOnce = "POST /v1/tafs/taf-setup/messages/stream"
+        let retrying = Task { await model.retrySetup(row) }
+        let arrived = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async { done.resume(returning: StubProtocol.arrived.wait(timeout: .now() + 30) == .success) }
+        }
+        guard arrived else {
+            StubProtocol.holdOnce = nil
+            retrying.cancel()
+            return XCTFail("the retry never reached tafs cloud")
+        }
+        model.newSetupChat()
+        StubProtocol.release.signal()
+        await retrying.value
+        XCTAssertTrue(model.setupUnsent.isEmpty, "the new conversation shows no row of the one left")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// A phone that can't approve yet starts nothing with handed words: Send takes nothing,
     /// asks for no Face ID and sends nothing, and the words stay for when it can. Once it can,
     /// the same Send starts Coach behind its one prompt.
