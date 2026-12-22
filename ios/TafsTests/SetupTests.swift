@@ -1995,6 +1995,16 @@ final class SetupTests: XCTestCase {
         await model.answer(signIn, "not now")
         XCTAssertFalse(model.isAnswered(signIn))
         XCTAssertFalse(sent("GET", "cloud.test", "/v1/tafs/taf-setup/conversation").isEmpty, "the thread read again")
+
+        // Refused with tafs cloud's words, for any reason it words: those words, on the card, never a line of ours. A Start
+        // with no plan, then on a device that only views (with no plan, a tap on Start said nothing).
+        let start = try SetupTests.component(#"{"type":"confirm","id":"go","text":"Version 1.","options":[{"value":"start:abc","label":"Start"},{"value":"later","label":"Not now"}]}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/go/answer"] = (409, #"{"error":"no_plan","code":"no_plan","words":"Choose a plan to start it."}"#)
+        await model.answer(start, "start:abc")
+        XCTAssertEqual(model.cardNotes["go"], "Choose a plan to start it.")
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/go/answer"] = (403, #"{"error":"view_only","code":"view_only","words":"This device can only view. Start it on your phone."}"#)
+        await model.answer(start, "start:abc")
+        XCTAssertEqual(model.cardNotes["go"], "This device can only view. Start it on your phone.")
         Keychain.delete(AppModel.planqueAccount)
     }
 

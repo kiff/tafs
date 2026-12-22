@@ -1,8 +1,8 @@
 /**
  * A rules notice as the owner is served it and agrees to it (option 3, after Setup Eval runs 22 to 24 and the E3 bench of
  * 19 Dec): Coach's text with each rule's gate line, from the rule's data (rules.ts withGateWords). One function for every
- * reader — what the apps are served (withLine), what tafs cloud records as agreed (rulesAgreement), what Approve checks and
- * what the Eval grades (POST /v1/test/notice-served) — so they are the same bytes by construction, never re-derived apart.
+ * reader — what the apps are served (withLine), what tafs cloud records as agreed (rulesAgreement), and what Approve
+ * checks — so they are the same bytes by construction, never re-derived apart.
  */
 import { money } from "./allow.js";
 import type { KiffAsks } from "./agreed-asks.js";
