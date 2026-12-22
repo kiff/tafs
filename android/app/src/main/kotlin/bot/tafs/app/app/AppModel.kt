@@ -9628,7 +9628,7 @@ class AppModel(
     unsent.notSentKey?.let { key -> if (sent) rememberNotSent(listOf(key)) else (settledNotSent() as MutableSet<String>).remove(key) }
     // Another account or another Coach conversation now: the row isn't kept here, where it was never written. tafs cloud's
     // `not_sent` brings it back in its own thread on the next read.
-    if (!sent && account == accountGeneration && (tafId != COACH_CHAT || conversation == coachGeneration)) keepUnsent(tafId, unsent)
+    if (!sent) keepUnsent(tafId, unsent)
     return sent
   }
 
