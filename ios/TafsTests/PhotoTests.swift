@@ -104,6 +104,7 @@ final class PhotoTests: XCTestCase {
         XCTAssertTrue(viewer.contains("if now > 1 {\n            ScrollView([.horizontal, .vertical], showsIndicators: false) {"))
         XCTAssertTrue(viewer.contains(".updating($pinching) { value, pinch, _ in pinch = value }"), "the pinch hangs on what holds both, and ends")
         XCTAssertFalse(viewer.contains(".gesture(pinch)") || viewer.contains("simultaneousGesture(pinch)"), "never on one branch")
+        XCTAssertFalse(viewer.contains(".scaleEffect("), "never a scale effect, whose corners can't be reached")
     }
 
     /// Zoom's button says the choice it's at, and otherwise the percent of the photo's own pixels, as the choices count.
@@ -116,7 +117,6 @@ final class PhotoTests: XCTestCase {
         }
         XCTAssertEqual(ChatPhotos.zoomWords(1.5, image: photo, fitted: fitted, screenScale: 3),
                        (1.5 * 390 * 3 / 3000).formatted(.percent.precision(.fractionLength(0))), "a pinch between: of its own pixels")
-        XCTAssertFalse(viewer.contains(".scaleEffect("), "never a scale effect, whose corners can't be reached")
     }
 
     func testAPhotoPickedOpensFromTheTrayAndAnotherFileDoesnt() async throws {
