@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
-import { COACH_SKILLS } from "../src/coach-skills.js";
 import { cardsFromRules, cardsKeepRule, moneyCardsOf, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
@@ -79,18 +78,9 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(cardsFromRules([stripe], RULES.rules1, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
   });
 
-  it("Coach's skill drafts a money write's opening as tafs cloud builds it, so a first draft isn't refused for it", () => {
-    // KIFF runs a money call within its Cards only where each money opening says within, so every built money Card says
-    // it, and money_cards compares openings with it: a draft the skill describes without it failed once on every setup.
+  it("opens every money Card within its limits, the one shape KIFF runs a money call under", () => {
     const opens = (cardsFromRules([stripe], RULES.rules1, AGENT)[0] as { cards: MoneyCard[] }).cards.map((c) => c.grants[0].opens);
     expect(opens).toEqual([[{ class: "money", within: true }], [{ class: "money", within: true }]]);
-    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-      expect(body).toContain('or a money lookup. A money write whose rule has figures: [{class: "money", within: true}].');
-    // What Coach tells the owner follows the same two bounds KIFF reads
-    // (BoundedMoney): a rule with both runs alone within them, any other asks or is refused every call.
-    expect(body).toContain("Where its rule caps each call's amount and has a total above 0 over all its calls, on that amount or a count (none per item), KIFF runs a call within both on its own");
-    expect(body).toContain("Say a money call runs on its own only under a rule with both");
-    expect(body).not.toContain("asks before each one for now");
   });
 
   it("the built Cards pass every check tafs cloud makes of a draft", () => {

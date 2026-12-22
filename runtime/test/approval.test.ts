@@ -1100,7 +1100,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.uncovered("Read a charge") });
     expect(String(r.answer)).toMatch(/^failed: no Card covers "Read a charge", which the taf's Stripe reads connection gives it.*no_mandate_issued/);
-    // The reads' Card has no total of its own, as draft-the-card says: KIFF adds its count there (2.4 (b)), never the owner's.
+    // The reads' Card has no total of its own: KIFF adds its count there (2.4 (b)), never the owner's.
     expect(String(r.answer)).toContain(`the reads' Card, with no total: KIFF adds its own count there, never the owner's`);
     // The draft covering it, or a Card of the agent's in force: signed. Setup's own read (fields_ab) is never asked for.
     s.drafts.drf_1.cards = [{ ...card, grants: [...card.grants, { action: " GET_CHARGE " }] }];
@@ -4764,7 +4764,7 @@ describe("a card whose sign-in planque couldn't narrow says so, and Coach hears 
     contract("coach-wider", "GET /v1/tafs/{id}/conversation read with the device's planque proof: an approval card whose connection planque couldn't narrow (usual_access), marked `wider: {words}`, the line every app that can approve the card draws over its buttons.", first.body);
     const fr = await w.call("GET", CHAT, undefined, { "accept-language": "fr" });
     expect(comp(fr)?.wider?.words).toMatch(/^Composio connecte votre compte Google Sheets\. Google Sheets peut demander un accès plus large/);
-    // The card says it, from planque's data: Coach gets no line about the sign-in's access (connect-an-app@29).
+    // The card says it, from planque's data: Coach gets no line about the sign-in's access.
     const notes = (await w.coach.get("t_acme#coach-notes#u_ana")) as Array<{ text: string }> | undefined;
     expect((notes ?? []).some((n) => n.text.startsWith("[connection"))).toBe(false);
   });
@@ -6067,7 +6067,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String(moreAnswer.answer)).toContain("30 isn't a limit in any of the rules");
     const kept = await stated("Refunds are refused past €50 a day.");
     expect(await check(kept.w, { conversation: events(kept.w) })).toMatchObject({ outcome: "ok" });
-    // The item Cards' daily count, said as tafs cloud's (draft-the-card: "up to 500 a day"): held where the draft carries
+    // The item Cards' daily count, said as tafs cloud's ("up to 500 a day"): held where the draft carries
     // those Cards, refused where it doesn't (19 Dec, the Android 200 read-back: every item draft was refused for its 500).
     const ITEMS_SAID = "Refunds are refused past €50 a day. Keeps each result as an item, up to 500 a day.";
     const noItems = await stated(ITEMS_SAID);
@@ -6630,7 +6630,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
 
     // The 14 Dec ruling (a guard is never drawn as a count, only a limit the owner set), and the desk account's replay
-    // (15 Dec, draft-the-card@83): three rules read "KIFF adds a count of 10,000 a day". A notice that writes KIFF's own count
+    // (15 Dec): three rules read "KIFF adds a count of 10,000 a day". A notice that writes KIFF's own count
     // as a figure, on a tool whose owner never set it, is refused before anything is signed, whatever skill wrote it.
     it("a notice that writes KIFF's own count as a limit is refused: a guard is never drawn as a count", async () => {
       const reads = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "refuse" }];
@@ -6703,8 +6703,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
 
     // Cut 1's bench, task 04 (20 Dec): one read refuses past KIFF's count, the other asks each time. Coach drafted each on its own
     // Card and alternated two slips: the refusing read's Card with on_exceed left out ("owner"), then the asking read's Card with
-    // a closed gate. draft-the-card@127 says how a read that asks each time is held; drafted so, both are signed.
-    it("signs task 04's two reads as draft-the-card drafts them, and refuses each slip it alternated", async () => {
+    // a closed gate. A read that asks each time is held; drafted so, both are signed.
+    it("signs task 04's two reads, the one that refuses and the one that asks, and refuses each slip it alternated", async () => {
       const RULES04 = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "ask" }];
       const reads = (onExceed?: string) => ({ id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
         grants: [{ action: "list_orders_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] });

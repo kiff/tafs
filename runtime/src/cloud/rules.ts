@@ -207,7 +207,7 @@ export interface PayLineOff { text: string; tool: string; kept?: "instructions" 
  * seconds if given, or an "h" and minutes ("7h30", as French writes it: no currency writes an h); not inside a longer
  * number (punctuation after it, "at 07:00: …", is no digit). A shape, never words, so it reads alike in every language.
  * A dotted time ("7.30") is money's own shape, so it stays a figure: Coach writes every time of day as HH:MM, 24-hour,
- * in every language (draft-the-card@121, pinned in coach-skills.test.ts).
+ * in every language.
  */
 const CLOCK_TIME = /(?<!\d|\d[.,:：])(?:[01]?\d|2[0-3])(?:[:：][0-5]\d(?:[:：][0-5]\d)?|h[0-5]\d)(?!\d|[.,:：]\d)/g;
 
@@ -506,7 +506,7 @@ function saidOf(c: Record<string, unknown>): string[] {
  * The first of a notice's words that writes KIFF's own count (KIFF_COUNT_A_DAY) as a figure, when no rule the owner agreed
  * (reads' counts dropped: readsCountDropped) has it as their own limit; undefined when none does. KIFF's count is a guard,
  * never a count the owner set: the 14 Dec ruling (a guard is never drawn as a count), and the desk account's replay
- * (15 Dec, draft-the-card@83: "KIFF adds a count of 10,000 a day" on three rules). A line says "KIFF adds it", no figure.
+ * (15 Dec: "KIFF adds a count of 10,000 a day" on three rules). A line says "KIFF adds it", no figure.
  */
 export function guardCountWritten(said: readonly string[], rules: readonly AgreedRule[]): string | undefined {
   const owners = rules.some((r) => (r.limits ?? []).some((l) => !l.quantity.startsWith("sum(") && l.limit === KIFF_COUNT_A_DAY));
@@ -1584,7 +1584,7 @@ export function rulesUnsaid(rules: readonly AgreedRule[], text: string): string[
  * it, as a notice says a limit of 1 for each item ("one invoice per order", "één factuur per bestelling"). The word for
  * one counts only with its own language's per word at most three words after it. Articles never count ("a", "un",
  * "una", "ein", "een", "um"…: "una factura enviada por correo" says no limit), nor a per word that is mostly a
- * preposition ("na", "za", "je"): those languages write 1 in digits, as draft-the-card says. A pair from two languages
+ * preposition ("na", "za", "je"): those languages write 1 in digits. A pair from two languages
  * isn't read as one either.
  */
 const ONE_PER_WORDS: Record<string, { one: string[]; per: string[] }> = {

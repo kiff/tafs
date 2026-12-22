@@ -64,7 +64,7 @@ describe("the account's connections, as Coach starts with them", () => {
 
   // The emulator, 27 Nov: Coach offered to reuse a connection set up on demand and asked "how many a day"; planque's
   // connections say it (kiff/planque#474), and the line carries it, so Coach drafts a reused connection's writes to ask
-  // (draft-the-card@55). A managed app's writes are the owner's choice: an older planque's unproved mark is dropped.
+  // A managed app's writes are the owner's choice: an older planque's unproved mark is dropped.
   it("keeps planque's on_demand on a connection, only as true, and ends its line with it; drops unproved", async () => {
     const got = await accountConnections((async () => new Response(JSON.stringify({ connections: [
       { agent: "nl", vendor: "Pipedrive", kind: "provider", entry: "connector:composio:pipedrive", status: "connected", unproved: true },

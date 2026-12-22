@@ -119,9 +119,9 @@ describe("kiff/agents client", () => {
     await agents.startRun("t_acme", "taf1", "Hello");
     expect(JSON.parse(sent[2]!.body ?? "")).toEqual({ input: "Hello", background: true });
     // A new session's skills go in the start (the Coach skills design, way 1); a session that exists keeps its own.
-    await agents.startRun("t_acme", "taf1", "Hello", { requester: ana, skills: ["set-up-a-taf@1"] });
-    expect(JSON.parse(sent[3]!.body ?? "")).toEqual({ input: "Hello", requester: ana, skills: ["set-up-a-taf@1"], background: true });
-    await agents.startRun("t_acme", "taf1", "Hello", { session: "s1", requester: ana, skills: ["set-up-a-taf@1"] });
+    await agents.startRun("t_acme", "taf1", "Hello", { requester: ana, skills: ["the-mission@1"] });
+    expect(JSON.parse(sent[3]!.body ?? "")).toEqual({ input: "Hello", requester: ana, skills: ["the-mission@1"], background: true });
+    await agents.startRun("t_acme", "taf1", "Hello", { session: "s1", requester: ana, skills: ["the-mission@1"] });
     expect(JSON.parse(sent[4]!.body ?? "")).toEqual({ input: "Hello", session_id: "s1", requester: ana, background: true });
     // A door's request names what its run may answer with (request_outcome); without them, none go.
     await agents.startRun("t_acme", "taf1", "Hello", { outcomes: ["accepted", "declined"] });

@@ -15,7 +15,7 @@ const grant = { id: "grt_rfndaaaa", request: { tools: [
   { tool: "create_refund", name: "create_refund_rfnd", title: "Refund a charge" },
 ] } } as never;
 
-// The lookup's Card as draft-the-card drafts it since the owner's "on its own within the job, no counts shown" (16 Dec),
+// The lookup's Card as Coach drafts it since the owner's "on its own within the job, no counts shown" (16 Dec),
 // and as KIFF shows it (tool_class from the gateway's record): KIFF's own count its only total, refused past it.
 const lookupCard = { id: "lookups", subject: "agt_refunds", domain: "gateway", on_exceed: "owner",
   grants: [{ action: "get_charge_rfnd", tool_class: "money", opens: [{ class: "money" }] }],

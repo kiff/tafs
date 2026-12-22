@@ -120,8 +120,8 @@ const RULES_AGAIN_CODES: ReadonlySet<string> = new Set(["rules_required", "rules
  * refusal merged two agreed read limits into one and put a count back on a refund.
  */
 /**
- * The one count a Card of reads carries: KIFF refuses a Card with no total, so the reads' Card has this, the same in
- * draft-the-card and here, never Coach's choice and never shown as the owner's limit. A held Card with no total of the
+ * The one count a Card of reads carries: KIFF refuses a Card with no total, so the reads' Card has this,
+ * never Coach's choice and never shown as the owner's limit. A held Card with no total of the
  * owner's carries it too (rules.ts, kiffsOwnCount).
  */
 export const READS_A_DAY = KIFF_COUNT_A_DAY;
@@ -1591,7 +1591,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     return { outcome: "answered", answer: `failed: no rules the owner agreed are in this conversation, so what happens past each limit isn't theirs. Show the rules as a notice with rules [{tool, over}], then draft and show the approval: the owner agrees to both with that one tap.`, note: W.rulesRequired, code: "rules_required" };
   }
   // KIFF's own count is a guard, never drawn as a count the owner set (the 14 Dec ruling): a notice whose words write
-  // it as a figure isn't signed, whatever skill wrote it (the desk account's replay, 15 Dec, draft-the-card@83).
+  // it as a figure isn't signed (the desk account's replay, 15 Dec).
   const guarded = guardCountWritten(agreement.kiffsCountSaid ?? [], readsCountDropped(agreement.rules, [grant, ...others]));
   if (guarded !== undefined) {
     const tool = agreement.rules[0]?.tool ?? "";
