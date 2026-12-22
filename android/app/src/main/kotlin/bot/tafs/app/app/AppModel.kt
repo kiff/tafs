@@ -9793,7 +9793,7 @@ class AppModel(
       if (current()) _state.update { it.copy(chatSending = it.chatSending - tafId) }
     }
     // tafs cloud took it: left meanwhile (another conversation, another account), it's still sent, and never comes back to a box.
-    if (!current()) return true
+    if (!current()) return false
     // The taf is answering now: until it has, or is at work, it reads as thinking.
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (tafId to clock())) }
     val events = streamed
