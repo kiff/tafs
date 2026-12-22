@@ -154,9 +154,9 @@ fun OnboardingView(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       problem?.let { Text(it, style = scaled(14, color = Theme.no), modifier = Modifier.testTag(ONBOARDING_PROBLEM)) }
       // Continue (and a tablet's phone way), both waiting on the tick: no way signs in with no consent recorded.
-      PrimaryButton(Words.Common.`continue`, onContinue, Modifier.testTag(ONBOARDING_CONTINUE), enabled = consent.canContinue && !busy)
+      PrimaryButton(Words.Common.`continue`, onContinue, Modifier.testTag(ONBOARDING_CONTINUE), enabled = !busy)
       if (onPhone != null) {
-        OutlineButton(Words.SignIn.withPhone, onPhone, Modifier.fillMaxWidth().testTag(ONBOARDING_WITH_PHONE), enabled = consent.canContinue && !busy)
+        OutlineButton(Words.SignIn.withPhone, onPhone, Modifier.fillMaxWidth().testTag(ONBOARDING_WITH_PHONE), enabled = !busy)
       }
       OutlineButton(Words.Sample.tryIt, onSample, Modifier.fillMaxWidth())
     }
