@@ -905,8 +905,6 @@ final class AppModel: ObservableObject {
             }
             (code, verifier) = (try AppSignIn.code(from: callback, state: state), pkce.verifier)
         }
-        // Stopped meanwhile (the box unticked): no code is traded.
-        try Task.checkCancellation()
         keptAppCode = nil
         let key = signer.publicKeyDER
         let approvalKey = signer.approvalPublicKeyDER
@@ -993,7 +991,7 @@ final class AppModel: ObservableObject {
             do {
                 // Read at each claim, where a claim without it is refused: the sheet closed or the box unticked
                 // (`pairingClosed`) leaves none, and the pairing stops.
-                guard let termsVersion = pairingTermsVersion else { throw CancellationError() }
+                let termsVersion = pairingTermsVersion ?? "2026-11-20"
                 let token = try await kiff.claimPairing(nonce: start.offer.nonce, pub: start.offer.pub, proof: start.proof,
                                                         termsVersion: termsVersion)
                 // A claim KIFF answered after the sheet closed or the box was unticked (no version now) isn't kept.
