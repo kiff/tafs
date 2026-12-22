@@ -48,7 +48,7 @@ class OnboardingWelcomeTest {
   @Test fun continueWaitsOnTheTick() {
     var signIn = 0
     var sample = 0
-    compose.setContent { TafsTheme { OnboardingView(onSignIn = { signIn += 1 }, onSample = { sample += 1 }) } }
+    compose.setContent { TafsTheme { OnboardingView(onSample = { sample += 1 }, signInInApp = { _, _ -> signIn += 1 }) } }
     compose.onNodeWithTag("onboarding.continue").assertIsNotEnabled().performClick()
     assertEquals("Continue does nothing before the tick", 0, signIn)
     // The sample never waits on the tick.
@@ -56,10 +56,56 @@ class OnboardingWelcomeTest {
     assertEquals(1, sample)
     compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
     compose.onNodeWithTag("onboarding.continue").assertIsEnabled().performClick()
+    compose.waitForIdle()
     assertEquals(1, signIn)
     // Unticked again, Continue waits again.
     compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
     compose.onNodeWithTag("onboarding.continue").assertIsNotEnabled()
+  }
+
+  /** Unticked while Continue waits on KIFF's page: the wait ends, the sign-in reads the tick off, and nothing is said. */
+  @Test fun untickingWhileItWaitsEndsTheSignInQuietly() {
+    var ended = 0
+    var ticked: () -> Boolean = { true }
+    val waiting = kotlinx.coroutines.CompletableDeferred<Unit>()
+    compose.setContent {
+      TafsTheme {
+        OnboardingView(onSample = {}, termsVersion = { "v" },
+          // As the app's: ending the wait replaces the tab, and the sign-in ends with VendorSignInReplaced.
+          signInInApp = { _, stillTicked -> ticked = stillTicked; waiting.await() },
+          endSignIn = { ended += 1; waiting.completeExceptionally(bot.tafs.app.kiff.VendorSignInReplaced()) })
+      }
+    }
+    compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
+    compose.onNodeWithTag("onboarding.continue").performClick()
+    compose.waitForIdle()
+    assertTrue("ticked while it waits", ticked())
+    compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
+    compose.waitForIdle()
+    assertEquals("the wait ended", 1, ended)
+    assertFalse("the sign-in reads the tick off", ticked())
+    assertTrue(compose.onAllNodesWithTag("onboarding.problem").fetchSemanticsNodes().isEmpty())
+  }
+
+  /** A tablet's phone way, unticked while it reads the terms: nothing opens. */
+  @Test fun thePhoneWayReadsTheTickAfterItsWait() {
+    var opened = 0
+    val terms = kotlinx.coroutines.CompletableDeferred<String>()
+    var reads = 0
+    compose.setContent {
+      TafsTheme {
+        OnboardingView(onSample = {}, signInInApp = { _, _ -> }, termsVersion = { reads += 1; if (reads == 1) throw java.io.IOException("offline") else terms.await() },
+          onSignInWithPhone = { _ -> opened += 1 })
+      }
+    }
+    compose.waitForIdle()
+    compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
+    compose.onNodeWithTag("onboarding.with_phone").performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
+    terms.complete("v2")
+    compose.waitForIdle()
+    assertEquals("unticked while the terms were read: nothing opens", 0, opened)
   }
 
   /** Continue signs in inside tafs with the terms version the tick showed, and its button waits while it runs. */
@@ -67,8 +113,8 @@ class OnboardingWelcomeTest {
     val sent = mutableListOf<String?>()
     compose.setContent {
       TafsTheme {
-        OnboardingView(onSignIn = { fail("the device-code sheet isn't opened") }, onSample = {},
-          signInInApp = { t -> sent += t }, termsVersion = { "2026-11-14" })
+        OnboardingView(onSample = {},
+          signInInApp = { t, _ -> sent += t }, termsVersion = { "2026-11-14" })
       }
     }
     compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
@@ -83,8 +129,8 @@ class OnboardingWelcomeTest {
     var version = "2026-11-14"
     compose.setContent {
       TafsTheme {
-        OnboardingView(onSignIn = {}, onSample = {},
-          signInInApp = { t -> sent += t; if (sent.size == 1) { version = "2026-11-20"; throw AppSignInRefused(AppModel.TERMS_OUTDATED) } },
+        OnboardingView(onSample = {},
+          signInInApp = { t, _ -> sent += t; if (sent.size == 1) { version = "2026-11-20"; throw AppSignInRefused(AppModel.TERMS_OUTDATED) } },
           termsVersion = { version })
       }
     }
@@ -104,7 +150,7 @@ class OnboardingWelcomeTest {
   @Test fun aSignInThatDidntWorkSaysSoAndAClosedPageSaysNothing() {
     var fail: Exception = VendorSignInCancelled()
     compose.setContent {
-      TafsTheme { OnboardingView(onSignIn = {}, onSample = {}, signInInApp = { throw fail }, termsVersion = { "v" }) }
+      TafsTheme { OnboardingView(onSample = {}, signInInApp = { _, _ -> throw fail }, termsVersion = { "v" }) }
     }
     compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
     compose.onNodeWithTag("onboarding.continue").performClick()
@@ -129,8 +175,8 @@ class OnboardingWelcomeTest {
     compose.setContent {
       TafsTheme {
         OnboardingView(
-          onSignIn = {}, onSample = {}, termsVersion = { "v" },
-          signInInApp = { waiting.await() },
+          onSample = {}, termsVersion = { "v" },
+          signInInApp = { _, _ -> waiting.await() },
           signInLeft = left,
           endSignIn = { ended++; waiting.completeExceptionally(bot.tafs.app.kiff.VendorSignInReplaced()) },
         )
@@ -155,8 +201,8 @@ class OnboardingWelcomeTest {
     val words = "KIFF isn't available where you are right now. We offer it only in the countries and regions where Anthropic's Claude is available."
     compose.setContent {
       TafsTheme {
-        OnboardingView(onSignIn = {}, onSample = {}, termsVersion = { "v" },
-          signInInApp = { throw bot.tafs.app.kiff.KiffError.Server(403, "region_unsupported", code = "region_unsupported", words = words) })
+        OnboardingView(onSample = {}, termsVersion = { "v" },
+          signInInApp = { _, _ -> throw bot.tafs.app.kiff.KiffError.Server(403, "region_unsupported", code = "region_unsupported", words = words) })
       }
     }
     compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
@@ -173,8 +219,8 @@ class OnboardingWelcomeTest {
   @Test fun signingInInsideTheAppNotOnSaysSo() {
     compose.setContent {
       TafsTheme {
-        OnboardingView(onSignIn = {}, onSample = {}, termsVersion = { "v" },
-          signInInApp = { throw bot.tafs.app.kiff.KiffError.Server(400, "unsupported_client") })
+        OnboardingView(onSample = {}, termsVersion = { "v" },
+          signInInApp = { _, _ -> throw bot.tafs.app.kiff.KiffError.Server(400, "unsupported_client") })
       }
     }
     compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
@@ -190,7 +236,7 @@ class OnboardingWelcomeTest {
     var changed by mutableIntStateOf(0)
     compose.setContent {
       TafsTheme {
-        OnboardingView(onSignIn = {}, onSample = {}, signInInApp = {}, termsVersion = { "2026-11-14" },
+        OnboardingView(onSample = {}, signInInApp = { _, _ -> }, termsVersion = { "2026-11-14" },
           onSignInWithPhone = { v -> sent += v }, phoneTermsChanged = changed)
       }
     }
@@ -212,7 +258,7 @@ class OnboardingWelcomeTest {
     val restore = androidx.compose.ui.test.junit4.StateRestorationTester(compose)
     restore.setContent {
       TafsTheme {
-        OnboardingView(onSignIn = {}, onSample = {}, signInInApp = {}, termsVersion = { "v" },
+        OnboardingView(onSample = {}, signInInApp = { _, _ -> }, termsVersion = { "v" },
           onSignInWithPhone = {}, phoneTermsChanged = 1)
       }
     }
@@ -230,7 +276,7 @@ class OnboardingWelcomeTest {
     var opened = 0
     compose.setContent {
       TafsTheme {
-        OnboardingView(onSignIn = {}, onSample = {}, signInInApp = {}, termsVersion = { throw java.io.IOException("offline") },
+        OnboardingView(onSample = {}, signInInApp = { _, _ -> }, termsVersion = { throw java.io.IOException("offline") },
           onSignInWithPhone = { _ -> opened += 1 })
       }
     }
@@ -242,7 +288,7 @@ class OnboardingWelcomeTest {
   }
 
   @Test fun aPhoneHasNoPhoneWay() {
-    compose.setContent { TafsTheme { OnboardingView(onSignIn = {}, onSample = {}, signInInApp = {}, termsVersion = { "v" }) } }
+    compose.setContent { TafsTheme { OnboardingView(onSample = {}, signInInApp = { _, _ -> }, termsVersion = { "v" }) } }
     assertTrue(compose.onAllNodesWithTag("onboarding.with_phone").fetchSemanticsNodes().isEmpty())
     // Nor the old Sign in with KIFF: it would sign in with the box unticked and no consent recorded (#1532).
     assertTrue(compose.onAllNodesWithText(Words.SignIn.withKiff).fetchSemanticsNodes().isEmpty())

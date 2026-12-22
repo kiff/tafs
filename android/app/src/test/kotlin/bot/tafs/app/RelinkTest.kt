@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import kotlinx.coroutines.test.currentTime
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -115,6 +116,20 @@ class RelinkTest {
     assertEquals(KiffClient.fingerprint(key), secrets.load(AppModel.APPROVAL_KEYED))
     assertEquals("at_1", secrets.load(AppModel.TOKEN))
     assertTrue(transport.requests.none { it.url.endsWith("/v1/auth/device/logout") || it.url.endsWith("/v1/auth/device/start") })
+  }
+
+  /** KIFF saying 1 s is never polled faster than the least the app allows between two polls, 2 s. */
+  @Test fun pollingNeverSpeedsPastTheMinimum() = runTest {
+    val (m, signer) = lostKey()
+    transport.answer(relink, 200, started.replace("\"interval\":5", "\"interval\":1"))
+    transport.answer(token, 400, """{"error":"authorization_pending"}""")
+    transport.answer(token, 400, """{"error":"authorization_pending"}""")
+    transport.answer(token, 200, relinked(signer.approvalPublicKeyDER))
+    val began = currentTime
+    m.relink()
+    assertEquals(3, transport.requestsTo(token).size)
+    assertTrue("three polls take at least three waits of 2 s, took ${currentTime - began} ms", currentTime - began >= 6_000)
+    assertFalse(m.state.value.approvalKeyLost)
   }
 
   @Test fun theApprovalKeySignsOnceApprovedAgain() = runTest {

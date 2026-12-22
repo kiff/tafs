@@ -1,0 +1,1 @@
+- **Android:** the welcome is the one way to sign in, so every sign-in carries the terms you ticked. "Sign in with KIFF" in the sample takes you back to the welcome and its tick, and a tablet added from your phone sends the version you ticked there.

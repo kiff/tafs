@@ -9,8 +9,8 @@ import java.util.Base64
 
 /**
  * Signing in once, inside tafs (row 39, docs/android-app.md "Onboarding"): KIFF's `/oauth/authorize` in a Custom Tab, with
- * PKCE, then `POST /v1/auth/app/token` with the device's keys, as `/v1/auth/device/start` takes them. It's the welcome's
- * Continue; the device-code sign-in stays for signing in from the sample.
+ * PKCE, then `POST /v1/auth/app/token` with the device's keys and the ticked terms version. It's the welcome's Continue,
+ * and the one way this app signs in to KIFF: the sample's "Sign in with KIFF" goes back to the welcome.
  *
  * Only what the app must do itself is here: make the verifier and its S256 challenge, ask with a fresh `state`, and take back
  * only our own redirect carrying that same state. KIFF decides the rest (who the person is, the account, the device's session).
@@ -98,5 +98,7 @@ class AppSignInRefused(val error: String) : Exception(error) {
   companion object {
     /** A link back that wasn't this attempt's: never used. */
     const val STATE_MISMATCH = "state_mismatch"
+    /** The person took their tick back while KIFF's page was open: nothing is traded, and nothing is said. */
+    const val UNTICKED = "unticked"
   }
 }
