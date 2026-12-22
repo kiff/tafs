@@ -499,10 +499,12 @@ things (`runtime/src/cloud/approval.ts`):
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
   `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, a count a
   calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
-  asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. A draft whose
+  asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. Only a figure that refuses is
+  on the purchase rule: KIFF refuses a purchase past each one and never asks, so one that asks ("up to €30 by
+  yourself, above that ask me") is left off, whatever its window, and every purchase asks. A draft whose
   purchase rule isn't exactly that, or that has a `per_action_max` on the pay or any total but
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
-  (`pay_purchase`, `pay_total`); a figure a purchase rule can't hold (an item's total, a week's)
+  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, a week's)
   is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
   Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
   only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode

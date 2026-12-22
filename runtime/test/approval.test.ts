@@ -5567,7 +5567,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const payTools = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" },
       { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const payRules = [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-      { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] }];
+      { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
     const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
     const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
     const draft = (purchase: Record<string, unknown>) => [
@@ -5594,6 +5594,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(r).toMatchObject({ outcome: "answered" });
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3,"ways":["shop_system","card_on_page"]}`);
       expect(off.s.checks).toEqual([]);
+    }
+    // "Up to €30 by yourself, above that ask me": every purchase asks, so the €30 isn't on the Card, where KIFF refuses past it.
+    const above = [payRules[0]!, { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 3000 }], ways: ["shop_system", "card_on_page"] }];
+    const { per_purchase: _p, per_day: _d, purchases_per_day: _n, ...asks } = agreed;
+    for (const [purchase, outcome] of [[asks, "sign"], [{ ...asks, per_purchase: 3000 }, "answered"]] as const) {
+      const w = await setUp("owner", payTools);
+      w.s.drafts.drf_1!.cards = draft(purchase);
+      w.rules("rules-1", above, true, "Reads up to 20 checkouts a day. Asks you before each purchase, over €30 and under it.");
+      const got = await w.tap();
+      expect(got).toMatchObject({ outcome });
+      if (outcome === "answered") expect(String(got.answer)).toContain(`exactly as the owner agreed them: {"mode":"ask_each_time","ways":["shop_system","card_on_page"]}`);
     }
     // Security's term (20 Dec): on a pay's Card held for the owner, a figure agreed as refused stays the purchase rule's, never a
     // Card total at "owner" (an ask the owner could say yes to): the day's €15 moved off the purchase onto the Card is refused.
@@ -7949,7 +7960,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       const address = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
       const ways = ["shop_system", "card_on_page"];
       const rules = (extra: Record<string, unknown> = {}) => [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-        { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways, ...extra }];
+        { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways, ...extra }];
       const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
       const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways };
       const cards = (purchase: Record<string, unknown>) => [

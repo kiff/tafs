@@ -1018,7 +1018,8 @@ const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purcha
  * A checkout pay's purchase rule from its agreed rule and the ways on it (Coach's pick), or why there is none: no rule, no
  * ways, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
  * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
- * that asks (or a count of 0 a day) makes it ask each time. Read by payRulesOff and by the one Card builder (cards.ts).
+ * that asks (or a count of 0 a day) makes it ask each time, and isn't on the purchase rule itself: KIFF refuses a purchase
+ * over a figure there, and never asks. Read by payRulesOff and by the one Card builder (cards.ts).
  */
 /**
  * Whether a checkout pay's agreed rule makes every purchase ask the owner (the purchase rule's mode "ask_each_time"): its rule
@@ -1037,10 +1038,9 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: 
   if (!rule.ways?.length) return { kind: "ways", tool };
   const asks = payAsksEachTime(rule);
   const want: Omit<PayPurchase, "mode"> = {};
-  // Where a figure that asks and one that refuses share a shape ("ask past €50 a day, never past €200"), the purchase rule
-  // holds the one that refuses: every purchase asks already.
-  const asked = (l: AgreedLimit) => (l.over ?? rule.over) === "ask";
-  for (const l of [...(rule.limits ?? []).filter(asked), ...(rule.limits ?? []).filter((x) => !asked(x))]) {
+  // Only the figures that refuse go on it, since KIFF refuses past each one in either mode. A figure that asks, whatever its
+  // window, is kept by the mode: every purchase asks, over it and under it.
+  for (const l of (rule.limits ?? []).filter((x) => (x.over ?? rule.over) !== "ask")) {
     const q = fold(l.quantity), w = fold(l.window);
     if (fold(l.per)) return { kind: "unheld", tool, limit: l };
     if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
