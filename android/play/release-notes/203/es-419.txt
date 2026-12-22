@@ -1,0 +1,3 @@
+Correcciones:
+• Cada conversación con Coach conserva lo que escribiste en ella cuando abres otra.
+• Un mensaje enviado mientras Coach se inicia, o que no se puede enviar, se queda en la conversación en la que lo escribiste.
