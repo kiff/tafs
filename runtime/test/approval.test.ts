@@ -6731,9 +6731,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
   });
 
-  // invoices-3 replayed in each language: create_invoice at 10 a day and 1 per order. A notice whose words say neither is
-  // refused for the 1 per order, which no served gate line says; one that says 10 in digits and 1 in digits, or in words
-  // where the word for one is never an article (en, nl, pl), is signed.
+  // invoices-3 replayed in each language: create_invoice at 10 a day and 1 per order. The line tafs cloud serves on the
+  // notice says both, the 1 with what it's kept for, so Coach's own words may say neither and it's signed the first time.
   describe("the figures said in the notice's words, in each language (rules_unsaid)", () => {
     const INVOICE_TOOLS = [{ tool: "create_invoice", name: "create_invoice_k3", title: "Create a draft invoice", resource_argument: "order_id" },
       { tool: "list_orders", name: "list_orders_k3", title: "List orders", read_only: true }];
@@ -6754,17 +6753,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       pt: { neither: "A cada hora, o Invoices lista as suas encomendas concluídas e cria um rascunho de fatura para elas.", both: "A cada hora, o Invoices cria 1 fatura rascunho por encomenda concluída, no máximo 10 por dia." },
     };
     for (const [lang, says] of Object.entries(SAYS)) {
-      it(`${lang}: neither figure said is refused; both said is signed`, async () => {
+      it(`${lang}: signed whether Coach's words say the figures or leave them to tafs cloud's line`, async () => {
         const off = await setUp("refuse", INVOICE_TOOLS);
         setInvoices(off.s);
         off.rules("rules-1", INVOICES, true, says.neither, undefined, undefined, false);
-        const r = await off.tap();
-        expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
-        // The day's 10 is said by the gate line the owner is served and agrees to ("Past 10 a day, it's refused", option 3); the
-        // one per order has no words of its own there ("Past this limit"), so the notice's own words must say its 1.
-        expect(String(r.answer)).toContain(": create_invoice count lifetime 1 per order_id. ");
-        expect(String(r.answer)).not.toContain("calendar_day 10");
-        expect(off.s.checks).toEqual([]);
+        expect(await off.tap()).toMatchObject({ outcome: "sign" });
         const ok = await setUp("refuse", INVOICE_TOOLS);
         setInvoices(ok.s);
         ok.rules("rules-1", INVOICES, true, says.both);

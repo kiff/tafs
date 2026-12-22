@@ -1638,6 +1638,7 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
 export interface GateWords {
   gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string; gate_goes_ahead: string;
   gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_delivers_to: (address: string) => string; gate_each: string;
+  each_item_amount: (amount: string, over: string, item: string) => string; each_item_name: (key: string) => string;
   window_words: Record<string, { each: string }>;
 }
 
@@ -1683,22 +1684,29 @@ function isKiffsGuardFigure(l: AgreedLimit): boolean {
   return l.quantity.trim().toLowerCase() === "count" && l.window === "calendar_day" && l.per === undefined && l.limit === KIFF_COUNT_A_DAY;
 }
 
+/** What a total is kept for, in words: a thing tafs cloud has a word for ("charge", for charge_id), else the argument named beside the plain one ("item (sheet row)"). */
+function eachItem(per: string, words: Pick<GateWords, "each_item_name">): string {
+  const key = per.trim().toLowerCase().replace(/[_ ]id$/, "");
+  const name = words.each_item_name(key), plain = words.each_item_name("");
+  return name === plain ? `${plain} (${key.replace(/[_.]+/g, " ").trim()})` : name;
+}
+
 /**
  * A gate in words. Past a figure, the figure and its window are named from the limit's data ("Past €5 each, it waits for
  * you."), so two limits never read alike: an amount in the rule's currency (`money`), a count as its number, then the
- * window's word. A limit whose window has no word, kept per something (`per`), or KIFF's own guard, reads "Past this limit".
+ * window's word, then what it's kept for ("Past 1 in total for each charge"), so the notice never reads looser than the
+ * Card. An amount with no currency, a window with no word, or KIFF's own guard reads "Past this limit".
  */
 export function gateWords(g: Gate, words: GateWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string {
   if (!("limit" in g)) return words[g.gate];
   const l = g.limit;
   const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
   const amount = l.quantity.startsWith("sum(");
-  // A limit kept per something (`per`: an order, a customer) has no word for what it's kept per, so it names no figure:
-  // "Past 1 in total" for one per order would promise the owner less than the Card holds. And KIFF's own guard, matched
-  // whole (a count, KIFF_COUNT_A_DAY, a calendar day, per nothing), is never drawn as a figure on any rule: with no grants, a read can't be told from a write here, so served, recorded and checked
+  // KIFF's own guard, matched whole (a count, KIFF_COUNT_A_DAY, a calendar day, per nothing), is never drawn as a figure on any rule: with no grants, a read can't be told from a write here, so served, recorded and checked
   // text agree by construction. An owner's own 10,000 a day on a write is still said in Coach's words (rules_unsaid).
-  if (!when || (amount && !currency) || l.per !== undefined || isKiffsGuardFigure(l)) return words[g.gate];
-  const figure = `${amount ? money(l.limit, currency) : String(l.limit)} ${when}`;
+  if (!when || (amount && !currency) || isKiffsGuardFigure(l)) return words[g.gate];
+  const most = amount ? money(l.limit, currency) : String(l.limit);
+  const figure = l.per === undefined ? `${most} ${when}` : words.each_item_amount(most, when, eachItem(l.per, words));
   return g.gate === "gate_waits_past" ? words.gate_waits_past_figure(figure) : words.gate_refused_past_figure(figure);
 }
 

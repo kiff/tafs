@@ -595,10 +595,10 @@ things (`runtime/src/cloud/approval.ts`):
     reader's own session. Where KIFF's classes can't be read, such a tool's gate is left unsaid and the notice is served
     with `lines_error`, so no Agree stands on it. tafs cloud keeps the served text's digest server-side, and an Agree on a
     text that changed since (a class that changed) is refused `rows_changed`;
-  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window. A
-    figure kept per something (one invoice per order) and KIFF's own guard (a count of 10,000 a calendar day, kept per
-    nothing, matched whole) are named only as "this limit": no word says what a limit is kept per, "1 in total" would
-    promise less than the Card holds, and the guard is never drawn as a count, on any rule. Coach's text still says an
+  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window,
+    and a figure kept per something with what it's kept for ("Past 1 in total for each order"; a thing tafs cloud has no
+    word for is "each item (sheet row)"). KIFF's own guard (a count of 10,000 a calendar day, kept per nothing, matched
+    whole) is named only as "this limit": it's never drawn as a count, on any rule. Coach's text still says an
     owner's own figure in digits, a write's own 10,000 a day included (`rules_unsaid`);
   - never allowed (a count of 0 refused).
 

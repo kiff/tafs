@@ -235,22 +235,26 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
   });
 
   // invoices-3: "1 draft invoice per order" is a count kept per order_id. Its gate line once read "Past 1 in total, it's
-  // refused", promising the owner one invoice ever while the Card holds one per order. A limit kept per something names no
-  // figure ("Past this limit"), so no line says a figure the Card doesn't hold; the digits stay Coach's to say (rules_unsaid).
-  it("never words a limit kept per something as a total or a window's figure", () => {
+  // refused", promising the owner one invoice ever while the Card holds one per order; then "Past this limit", which said
+  // less than the Card. It names the figure, its window and what it's kept for, as the Card's own line does.
+  it("says what a limit kept per something is kept for, never the figure alone", () => {
     const perOrder = { quantity: "count", window: "lifetime", per: "order_id", limit: 1 };
     const perDay = { quantity: "count", window: "calendar_day", per: "customer", limit: 2 };
     const notice = { type: "notice", id: "n", text: "Invoices makes one draft invoice per order.", rules: [
       { tool: "create_invoice", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10 }, perOrder] },
       { tool: "send_reminder", over: "ask", limits: [{ ...perDay, over: "ask" }] },
     ] };
-    for (const lang of ["en", "fr", "de", "ja"] as const) {
+    expect((withGateWords(notice, en, eur) as { text: string }).text).toContain("Past 1 in total for each order, it's refused.");
+    // A thing tafs cloud has no word for is named by the Card's own argument, never by a bare "item".
+    const row = { type: "notice", text: "T.", rules: [{ tool: "add_row", over: "ask", limits: [{ ...perDay, per: "sheet_row" }] }] };
+    expect((withGateWords(row, en, eur) as { text: string }).text).toContain("Past 2 a day for each item (sheet row), it waits for you.");
+    for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ja", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant", "ar", "he", "ur"] as const) {
       const w = wordsIn(lang);
       const text = (withGateWords(notice, w, (m, u) => money(m, u, lang)) as { text: string }).text;
-      expect(text).not.toContain(` 1 ${w.window_words.lifetime!.each}`);
-      expect(text).not.toContain(` 2 ${w.window_words.calendar_day!.each}`);
-      expect(text).toContain(w.gate_refused_past);
-      expect(text).toContain(w.gate_waits_past);
+      expect(text).toContain(w.gate_refused_past_figure(w.each_item_amount("1", w.window_words.lifetime!.each, w.each_item_name("order"))));
+      expect(text).toContain(w.gate_waits_past_figure(w.each_item_amount("2", w.window_words.calendar_day!.each, w.each_item_name("customer"))));
+      expect(text).not.toContain(w.gate_refused_past_figure(`1 ${w.window_words.lifetime!.each}`));
+      expect(text).not.toContain(w.gate_waits_past_figure(`2 ${w.window_words.calendar_day!.each}`));
       // The figure kept for everything still reads as its figure.
       expect(text).toContain(w.gate_refused_past_figure(`10 ${w.window_words.calendar_day!.each}`));
       // What's served is what Approve asks for: the same lines, so the served notice leaves none unsaid.
@@ -274,9 +278,9 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect(line({ ...guard, limit: 10001 })).toContain("10001");
     const amount = (withGateWords({ type: "notice", text: "T.", rules: [{ tool: "create_refund", over: "refuse", currency: "EUR", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 10000 }] }] }, en, eur) as { text: string }).text;
     expect(amount).toContain(en.gate_refused_past_figure(`${eur(10000, "EUR")} ${en.window_words.calendar_day!.each}`));
-    // Kept per something (10,000 a day per customer, or per order over its life): "this limit" for its own reason.
-    expect(line({ ...guard, per: "customer" })).toContain(en.gate_refused_past);
-    expect(line({ quantity: "count", window: "lifetime", per: "order_id", limit: 10000 })).toContain(en.gate_refused_past);
+    // Kept per something (10,000 a day per customer, or per order over its life): the owner's own figure, never the guard.
+    expect(line({ ...guard, per: "customer" })).toContain("Past 10000 a day for each customer, it's refused.");
+    expect(line({ quantity: "count", window: "lifetime", per: "order_id", limit: 10000 })).toContain("Past 10000 in total for each order, it's refused.");
     // Served, recorded and checked alike: the served text leaves gatesUnsaid nothing.
     const served = withGateWords({ type: "notice", text: "T.", rules: [{ tool: "list_orders", over: "refuse", limits: [guard] }] }, en, eur);
     expect(gatesUnsaid(served, en, eur)).toEqual([]);
