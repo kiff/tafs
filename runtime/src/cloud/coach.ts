@@ -61,7 +61,7 @@ const RUN = { type: "string", description: "The run's id, from tafs_state or an 
 export const TOOLS: ToolDef[] = [
   {
     name: "tafs_state", session: true, line: "See how your tafs are set up, their versions and their runs", read: true, properties: {}, required: [],
-    description: "Everything about the account's tafs in one read: each taf, its live version and versions (trying: the one the owner is trying now), a switch under way, " +
+    description: "Everything about the account's tafs in one read: each taf, what it's for (does), its live version and versions (trying: the one the owner is trying now), a switch under way, " +
       "its schedule or that it works from its chat, and its open runs with what each waits on (the held call, its arguments and deadline). " +
       "Each taf's kiff_agent is its KIFF agent: kiff_card {agent: kiff_agent} reads its live Cards, with what's used and left.",
   },
