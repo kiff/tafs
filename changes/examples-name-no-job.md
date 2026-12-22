@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach's instructions, its skills and its tools' words no longer use a refund, or an amount of ours, as their example, so a figure Coach proposes comes from the person's own job.

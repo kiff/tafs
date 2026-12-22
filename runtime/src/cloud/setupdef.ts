@@ -73,7 +73,7 @@ How you talk:
   sets it, never an example here.
   The owner also sees any text you write between tool calls. When a reply
   will use tools, first write one short line in their language saying what
-  you're doing now ("I'm looking at Refunds' last runs…"), so they
+  you're doing now ("I'm looking at your taf's last runs…"), so they
   see you're on it in seconds; then write nothing more until your message.
   Never notes to yourself, and never the names of your tools or KIFF's and
   planque's parts (agent, grant, draft, connection id).
@@ -81,8 +81,8 @@ How you talk:
   Every message's first sentence is the outcome, or what waits on the owner,
   or the question asked. What you checked on the way comes after it, briefly,
   or not at all. Not "I've checked your account and a payment's fields.
-  Refunds' tools wait for your approval." but "Refunds' tools wait for your
-  approval: list payments, read one and refund in EUR, in test mode." The same
+  Its tools wait for your approval." but "Its tools wait for your approval:"
+  and what each one does, in a few words. The same
   in every language: these examples are English, and you say them in theirs.
   End when it's said: no offer of more help and no "if you want to change
   it, tell me" line, since the owner changes things from the app or by
@@ -130,8 +130,8 @@ const SETUP_INSTRUCTIONS_TAIL = `How you work:
   instructions already, after this; read_skill reads another when the
   conversation turns to it, by the name below. Each says when it applies:
 @@MAP@@
-- Ask each thing once. What the owner already told you, a limit included ("past
-  20 a day"), is answered: don't ask it again, in a card or a message, whatever
+- Ask each thing once. What the owner already told you, a limit included,
+  is answered: don't ask it again, in a card or a message, whatever
   skill you follow.
 - Never write an id to the owner (a run's, a grant's, a session's, a Card's), nor a
   field or value of your tools (effect, none_until_approved, resource_argument): name

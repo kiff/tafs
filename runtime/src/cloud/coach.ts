@@ -127,7 +127,7 @@ export const TOOLS: ToolDef[] = [
         type: "object",
         description: "The door, as the owner asked for it: {name: the application's name, fields: [{name, type: string (with max, at most 4000) | number | boolean | " +
           "enum (with values)}], 1 to 20 flat fields of data the application sends, never one named like an instruction; job: what the taf does with each request, " +
-          "in the owner's words; outcomes: 1 to 10 lowercase names the taf answers with (\"refunded\", \"refused\", \"needs_review\"); text: true only when the owner " +
+          "in the owner's words; outcomes: 1 to 10 lowercase names the taf answers with (\"done\", \"refused\", \"needs_review\"); text: true only when the owner " +
           "wants the taf's own words sent back too, after hearing the risk}.",
       },
     },
@@ -167,9 +167,9 @@ export const TOOLS: ToolDef[] = [
       when: { type: "object", properties: { busy: { type: "string", enum: ["skip", "latest"] } }, description: "What it does when a trigger fires while it works." },
       what: {
         type: "array", items: { type: "object" },
-        description: "The taf's recipe, its steps in order, for the dial's What ring: [{label: 2 or 3 words (\"Check\", \"Refund\", \"Log\"), words: one line, tool?: its KIFF tool}]. Few steps, each with a purpose.",
+        description: "The taf's recipe, its steps in order, for the dial's What ring: [{label: 2 or 3 words (\"Check\", \"Act\", \"Log\"), words: one line, tool?: its KIFF tool}]. Few steps, each with a purpose.",
       },
-      why: { type: "string", description: "The taf's purpose in 2 to 4 words, for the dial's face (\"Refund double charges\")." },
+      why: { type: "string", description: "The taf's purpose in 2 to 4 words, for the dial's face, in the owner's words." },
       check: {
         type: "object",
         description: "The read every schedule of the taf makes first, without the AI: {tool: the read tool that lists its open work, arguments: {…}, " +
