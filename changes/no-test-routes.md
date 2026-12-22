@@ -1,0 +1,1 @@
+- **tafs cloud:** the test-only routes (`/v1/test/…`) are gone: a test account goes through the same routes as anyone. See [docs/api.md](docs/api.md).
