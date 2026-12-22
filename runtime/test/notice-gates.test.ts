@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { withLine } from "../src/cloud/handler.js";
 import { money } from "../src/cloud/allow.js";
-import { gatesOf, gatesUnsaid, purchaseOf, readsCountDropped, rulesOf, withGateWords } from "../src/cloud/rules.js";
+import { gatesOf, gatesUnsaid, purchaseOf, readsCountDropped, rulesOf, withGateWords, withSuggestions } from "../src/cloud/rules.js";
+import { improveContext } from "../src/cloud/improve.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 
 // Design (A), Setup Eval runs 22 and 23: the notice the owner agreed to said "Reads a charge to check it before refunding"
@@ -221,6 +222,124 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect((withLine({ ...run23, lang: "fr" }, "en") as { text: string }).text).toContain("Read charge: Vous demande avant chaque utilisation.");
   });
 
+  describe("says which terms are Coach's suggestion, from Coach's mark", () => {
+    const said = (rules: unknown[], w = en) => {
+      const served = withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules }, w, eur);
+      // What's served leaves nothing unsaid when Approve reads it.
+      expect(gatesUnsaid(served, w, eur)).toEqual([]);
+      return served.text as string;
+    };
+    const pay = (limits: unknown[], more = {}) => ({ tool: "pay_supplier", over: "refuse", currency: "EUR", limits, ...more });
+
+    it("labels the figure Coach suggested, and never the person's own beside it", () => {
+      const text = said([pay([{ ...each(5000, "ask") }, { ...day(50000), suggested: true }])]);
+      expect(text).toContain("Coach's suggestion: Past €500 a day, it's refused.");
+      expect(text.match(/Coach's suggestion/g)).toHaveLength(1);
+      expect(text).toContain(" Past €50 each, it waits for you.");
+    });
+
+    it("labels each suggested figure on its own", () => {
+      const text = said([pay([{ ...each(5000, "ask"), suggested: true }, { ...day(50000), suggested: true }])]);
+      expect(text.match(/Coach's suggestion: Past/g)).toHaveLength(2);
+    });
+
+    it("labels every sentence of a tool Coach suggested, one that asks each time and one that only goes ahead too", () => {
+      expect(said([{ tool: "send_note", over: "ask", suggested: true }])).toContain("Send note: Coach's suggestion: Asks you before each use.");
+      expect(said([{ tool: "send_note", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0, suggested: true }] }])).toContain("Coach's suggestion: Asks you before each use.");
+      const ahead = said([{ tool: "send_note", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }], suggested: true }]);
+      expect(ahead).toContain("Coach's suggestion: Send note");
+      expect(ahead).not.toContain("goes ahead");
+    });
+
+    it("says none without the mark, and takes any other value as no mark, never as a refusal", () => {
+      for (const mark of [{}, { suggested: false }, { suggested: "yes" }]) expect(said([pay([{ ...day(50000), ...mark }], mark)])).not.toContain("suggestion");
+    });
+
+    it("puts the label on a sentence Coach's text already says without it, once", () => {
+      const rules = [pay([{ ...day(50000), suggested: true }])];
+      const plain = withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay([day(50000)])] }, en, eur).text as string;
+      const once = withGateWords({ type: "notice", id: "n", text: plain, rules }, en, eur);
+      expect(once.text).toContain("Coach's suggestion: Past €500 a day, it's refused.");
+      expect(withGateWords(once, en, eur).text).toBe(once.text);
+    });
+
+    it("says the labelled sentence where KIFF's own rows state the rule, since they carry no label", () => {
+      const rows = new Set(["pay_supplier"]);
+      const text = (limit: object) => withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay([limit])] }, en, eur, undefined, undefined, undefined, undefined, rows).text as string;
+      expect(text({ ...day(50000), suggested: true })).toContain("Coach's suggestion: Past €500 a day, it's refused.");
+      expect(text(day(50000))).toBe("Pays suppliers.");
+    });
+
+    it("demands the label of a tool that only goes ahead, and serves it whatever else the text says of the tool", () => {
+      const rules = [{ tool: "send_note", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }], suggested: true }];
+      expect(gatesUnsaid({ type: "notice", id: "n", text: "Sends notes.", rules }, en, eur)).toEqual(["Coach's suggestion: Send note"]);
+      const served = withGateWords({ type: "notice", id: "n", text: "Send note: tells your team.", rules }, en, eur);
+      expect(served.text).toBe("Send note: tells your team.\nCoach's suggestion: Send note");
+      expect(gatesUnsaid(served, en, eur)).toEqual([]);
+    });
+
+    // A figure left unmarked would read as the person's own words. tafs cloud compares digits, and reads no word for its meaning.
+    describe("marks a figure the person didn't give, whether Coach marked it or not", () => {
+      const said = (text: string) => ({ kind: "owner_message", body: { text } });
+      const shown = (limits: unknown[], more = {}) => ({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay(limits, more)] });
+      const marks = (events: Array<{ kind: string; body?: unknown }>, limits: unknown[], more = {}) =>
+        ((withSuggestions(shown(limits, more), events).rules as Array<{ limits: Array<{ suggested?: boolean }> }>)[0]!.limits).map((l) => l.suggested === true);
+
+      it("a figure they typed is theirs, in a message or in what they wrote on a card, and only as that amount or count", () => {
+        expect(marks([said("Pay suppliers, up to €500 a day.")], [day(50000), each(5000)])).toEqual([false, true]);
+        expect(marks([said("Pay them, 1.234,56 € at most.")], [day(123456)])).toEqual([false]);
+        expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: null, wrote: "€500" } }], [day(50000)])).toEqual([false]);
+        expect(marks([said("Up to 500 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([false]);
+        expect(marks([said("Up to 5 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([true]);
+      });
+
+      it("a figure Coach offered and they tapped is still Coach's, and so is one they said in words or never said", () => {
+        expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: "500", words: "Up to €500" } }], [day(50000)])).toEqual([true]);
+        expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answered_by: "coach", wrote: "€500" } }], [day(50000)])).toEqual([true]);
+        expect(marks([{ kind: "agent_message", body: { text: "Up to €500 a day?" } }, said("yes")], [day(50000)])).toEqual([true]);
+        expect(marks([said("five hundred a day")], [day(50000)])).toEqual([true]);
+      });
+
+      it("compares each currency by its own digits", () => {
+        expect(marks([said("¥5000 a day")], [day(5000)], { currency: "JPY" })).toEqual([false]);
+        expect(marks([said("¥50 a day")], [day(5000)], { currency: "JPY" })).toEqual([true]);
+      });
+
+      it("a figure they signed is theirs: one approved in this chat, or one on a Card their taf holds", () => {
+        const approved = [{ kind: "component", body: shown([day(50000)]) }, { kind: "component", body: { type: "approval", id: "a", draft: "d" } }];
+        expect(marks(approved, [day(50000)])).toEqual([true]);
+        expect(marks([...approved, { kind: "answered", body: { id: "a", type: "approval", answer: "failed: no" } }], [day(50000)])).toEqual([true]);
+        expect(marks([...approved, { kind: "answered", body: { id: "a", type: "approval", answer: "approved" } }], [day(50000), { ...day(60000), window: "rolling_7d" }])).toEqual([false, true]);
+        const card = { id: "c1", subject: "pay", on_exceed: "refuse", grants: [{ action: "pay_supplier", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "sum(amount)", limit: 50000, window: "calendar_day" }] };
+        const change = improveContext({ id: "t1", name: "Pays", job: "pays", kiffAgent: "pay" }, { tools: [], rules: [] }, [], "Also email me", [card as never]);
+        expect(marks([said(change)], [each(5000), day(50000), { ...day(70000), window: "rolling_7d" }])).toEqual([false, false, true]);
+      });
+
+      it("leaves a 0 and KIFF's own count unmarked, keeps Coach's own mark, and changes nothing else", () => {
+        const kiffs = { quantity: "count", window: "calendar_day", limit: 10_000 };
+        expect(marks([], [{ quantity: "count", window: "calendar_day", limit: 0 }, kiffs])).toEqual([false, false]);
+        expect(marks([said("€500 a day")], [{ ...day(50000), suggested: true }])).toEqual([true]);
+        const own = shown([day(50000)]);
+        expect(withSuggestions(own, [said("€500 a day")])).toBe(own);
+        const note = { type: "notice", id: "n", text: "Hello." };
+        expect(withSuggestions(note, [])).toBe(note);
+      });
+
+      it("counts what they wrote before the notice, in the order the chat is drawn, and nothing after", () => {
+        const at = (s: number, e: { kind: string; body: unknown }) => ({ ...e, run: "r", seq: s, time: `2026-12-22T06:00:0${s}Z` });
+        const n = at(2, { kind: "component", body: shown([day(50000)]) });
+        const first = (events: unknown[]) => ((withSuggestions(n.body as Record<string, unknown>, events as never, n).rules as Array<{ limits: Array<{ suggested?: boolean }> }>)[0]!.limits[0]!.suggested === true);
+        expect(first([at(1, said("€500 a day")), n])).toBe(false);
+        expect(first([n, at(1, said("€500 a day"))])).toBe(false);
+        expect(first([n, at(3, said("€500 a day"))])).toBe(true);
+      });
+    });
+
+    it("is written in the notice's language", () => {
+      expect(said([pay([{ ...day(50000), suggested: true }])], wordsIn("de"))).toContain("Vorschlag von Coach: ");
+    });
+  });
+
   it("has every gate's words in every full language", () => {
     // The full languages, and the right-to-left ones written to 100% (ar, he, ur), whose lines must never ship in English.
     for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ja", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant", "ar", "he", "ur"] as const) {
@@ -231,26 +350,33 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       }
       expect(w.gate_waits_past_figure("X"), `${lang} figure`).toContain("X");
       expect(w.gate_refused_past_figure("X"), `${lang} figure`).toContain("X");
+      expect(w.suggest_label("X"), `${lang} suggestion`).toContain("X");
+      expect(w.suggest_label("X"), `${lang} suggestion`).toContain("Coach");
+      if (lang !== "en") expect(w.suggest_label("X"), `${lang} suggestion is its own`).not.toBe(en.suggest_label("X"));
     }
   });
 
   // invoices-3: "1 draft invoice per order" is a count kept per order_id. Its gate line once read "Past 1 in total, it's
-  // refused", promising the owner one invoice ever while the Card holds one per order. A limit kept per something names no
-  // figure ("Past this limit"), so no line says a figure the Card doesn't hold; the digits stay Coach's to say (rules_unsaid).
-  it("never words a limit kept per something as a total or a window's figure", () => {
+  // refused", promising the owner one invoice ever while the Card holds one per order; then "Past this limit", which said
+  // less than the Card. It names the figure, its window and what it's kept for, as the Card's own line does.
+  it("says what a limit kept per something is kept for, never the figure alone", () => {
     const perOrder = { quantity: "count", window: "lifetime", per: "order_id", limit: 1 };
     const perDay = { quantity: "count", window: "calendar_day", per: "customer", limit: 2 };
     const notice = { type: "notice", id: "n", text: "Invoices makes one draft invoice per order.", rules: [
       { tool: "create_invoice", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10 }, perOrder] },
       { tool: "send_reminder", over: "ask", limits: [{ ...perDay, over: "ask" }] },
     ] };
-    for (const lang of ["en", "fr", "de", "ja"] as const) {
+    expect((withGateWords(notice, en, eur) as { text: string }).text).toContain("Past 1 in total for each order, it's refused.");
+    // A thing tafs cloud has no word for is named by the Card's own argument, never by a bare "item".
+    const row = { type: "notice", text: "T.", rules: [{ tool: "add_row", over: "ask", limits: [{ ...perDay, per: "sheet_row" }] }] };
+    expect((withGateWords(row, en, eur) as { text: string }).text).toContain("Past 2 a day for each item (sheet row), it waits for you.");
+    for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ja", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant", "ar", "he", "ur"] as const) {
       const w = wordsIn(lang);
       const text = (withGateWords(notice, w, (m, u) => money(m, u, lang)) as { text: string }).text;
-      expect(text).not.toContain(` 1 ${w.window_words.lifetime!.each}`);
-      expect(text).not.toContain(` 2 ${w.window_words.calendar_day!.each}`);
-      expect(text).toContain(w.gate_refused_past);
-      expect(text).toContain(w.gate_waits_past);
+      expect(text).toContain(w.gate_refused_past_figure(w.each_item_amount("1", w.window_words.lifetime!.each, w.each_item_name("order"))));
+      expect(text).toContain(w.gate_waits_past_figure(w.each_item_amount("2", w.window_words.calendar_day!.each, w.each_item_name("customer"))));
+      expect(text).not.toContain(w.gate_refused_past_figure(`1 ${w.window_words.lifetime!.each}`));
+      expect(text).not.toContain(w.gate_waits_past_figure(`2 ${w.window_words.calendar_day!.each}`));
       // The figure kept for everything still reads as its figure.
       expect(text).toContain(w.gate_refused_past_figure(`10 ${w.window_words.calendar_day!.each}`));
       // What's served is what Approve asks for: the same lines, so the served notice leaves none unsaid.
@@ -274,9 +400,9 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect(line({ ...guard, limit: 10001 })).toContain("10001");
     const amount = (withGateWords({ type: "notice", text: "T.", rules: [{ tool: "create_refund", over: "refuse", currency: "EUR", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 10000 }] }] }, en, eur) as { text: string }).text;
     expect(amount).toContain(en.gate_refused_past_figure(`${eur(10000, "EUR")} ${en.window_words.calendar_day!.each}`));
-    // Kept per something (10,000 a day per customer, or per order over its life): "this limit" for its own reason.
-    expect(line({ ...guard, per: "customer" })).toContain(en.gate_refused_past);
-    expect(line({ quantity: "count", window: "lifetime", per: "order_id", limit: 10000 })).toContain(en.gate_refused_past);
+    // Kept per something (10,000 a day per customer, or per order over its life): the owner's own figure, never the guard.
+    expect(line({ ...guard, per: "customer" })).toContain("Past 10000 a day for each customer, it's refused.");
+    expect(line({ quantity: "count", window: "lifetime", per: "order_id", limit: 10000 })).toContain("Past 10000 in total for each order, it's refused.");
     // Served, recorded and checked alike: the served text leaves gatesUnsaid nothing.
     const served = withGateWords({ type: "notice", text: "T.", rules: [{ tool: "list_orders", over: "refuse", limits: [guard] }] }, en, eur);
     expect(gatesUnsaid(served, en, eur)).toEqual([]);

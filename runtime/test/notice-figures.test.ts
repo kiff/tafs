@@ -38,7 +38,7 @@ describe("a notice's figures are its fields' (figureLineOffOf)", () => {
     expect(figureLineOffOf(line("Replies past €50 ask you.", ["send_reply"]), REFUNDS)).toMatchObject({ tool: "send_reply", figure: "50" });
   });
 
-  // The item Cards' daily counts are tafs cloud's figures: draft-the-card has Coach say "up to 500 a day" on the notice,
+  // The item Cards' daily counts are tafs cloud's figures: Coach says "up to 500 a day" on the notice,
   // never as the owner's limit, and a draft carrying the item Cards holds it exactly (approval.ts passes their counts).
   // A read-only mail taf that keeps its summary was refused at Approve for that 500 (19 Dec, the Android 200 read-back).
   // Without those Cards, nothing holds 500, and a figure near it is still refused.

@@ -151,7 +151,7 @@ export function askingCard(brief: Brief): BuiltCard | undefined {
 }
 
 /**
- * A write's daily counts, as the owner agreed them (draft-the-card: a tool that changes data but moves no money is limited
+ * A write's daily counts, as the owner agreed them (a tool that changes data but moves no money is limited
  * by calls, counted by `measure: effects`, so a call KIFF knows did nothing doesn't use the day's room): its refused counts
  * on one Card, `on_exceed: "refuse"`, its asked counts on another, `on_exceed: "owner"`, each figure exactly as agreed.
  * Only for a write whose every figure is a count (an amount is a money tool's), never one agreed as asking each time

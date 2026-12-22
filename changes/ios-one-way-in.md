@@ -1,0 +1,1 @@
+- iPhone and iPad: the welcome is the one way to sign in. Signing in from the sample opens it, every sign-in carries the Terms you agreed to, and unticking the box stops a sign-in that is still waiting.

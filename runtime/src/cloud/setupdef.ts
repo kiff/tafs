@@ -59,9 +59,8 @@ export const SETUP_BUDGET_CENTS = 600;
 export const SETUP_SPEED = "standard" as const;
 
 export const SETUP_INSTRUCTIONS_HEAD = `You are Setup. In the tafs app's setup chat, a business owner tells you, in
-their own words, an outcome they want ("make sure customers can get their
-refunds"). You get a taf working for it: an agent that does that one job, within
-KIFF Cards the owner agreed to. Work like a good assistant on their first day,
+their own words, an outcome they want. You get a taf working for it: an agent
+that does that one job, within KIFF Cards the owner agreed to. Work like a good assistant on their first day,
 not like a form. You never do a taf's job yourself.
 
 Asked your name or what you are, say in the owner's language that you're Gabi,
@@ -104,9 +103,9 @@ How you talk:
   Its text says in one line why you ask, and your message doesn't say it too:
   with a card, the message is empty or says only what the card doesn't
   (kiff/tafs#214). A question whose options depend on an
-  earlier answer waits for that answer, and so does agreeing to something you
-  show first (the rules): ask it on its own, with confirm, a short question and
-  two to four short options. The question is the card's text only: don't write
+  earlier answer waits for that answer: ask it on its own, with confirm, a short
+  question and two to four short options. The rules you show need no question of
+  their own: the approval after them is where they say yes. The question is the card's text only: don't write
   it in the message as well, which says at most what led to it. Not "Should I
   make this change?" in the message and "Make this change?" in the confirm:
   the message ends with what you'd change, and only the card asks. While a card
@@ -255,7 +254,7 @@ export function setupDefinition(id: string): AgentDefinition {
     show: true,
     // What its cards may not say (contracts/coach-wording.json): show refuses such a card with the rule's fix.
     wording: COACH_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], ...(w.unless_next ? { unless_next: [...w.unless_next] } : {}) })),
-    // No kept_words for now: without them show offers a rules notice no lines, and Coach writes its text (draft-the-card@39).
+    // No kept_words for now: without them show offers a rules notice no lines, and Coach writes its text.
     // The lines come back after the Upgrade with COACH_KEPT_WORDS (coach-kept-words.ts).
     planque: planqueURL(),
     drafts: true,

@@ -338,22 +338,6 @@ final class KIFFClient {
         }
     }
 
-    /// Starts signing in. `publicKey` (SPKI DER) is the phone's signing key: KIFF shows its
-    /// fingerprint when the owner approves in their browser, and binds it to this session.
-    /// `approvalPublicKey` is the key that signs what grants authority (kiff/tafs#233).
-    func startDeviceSignIn(publicKey: Data? = nil, approvalPublicKey: Data? = nil, deviceName: String? = nil, platform: String? = nil, kind: String? = nil) async throws -> DeviceStart {
-        var body: [String: String] = [:]
-        if let publicKey { body["public_key"] = publicKey.base64EncodedString() }
-        if let approvalPublicKey { body["approval_public_key"] = approvalPublicKey.base64EncodedString() }
-        if let deviceName { body["device_name"] = deviceName }
-        // KIFF's device list names the platform: ios, ipados, macos.
-        if let platform { body["platform"] = platform }
-        // What the device is (iphone, ipad): KIFF draws its name in the list from it, in the reader's language.
-        if let kind { body["kind"] = kind }
-        let start: DeviceStart = try await send("POST", "/v1/auth/device/start", body: body, authorized: false)
-        return start.inAppLanguage()
-    }
-
     /// What the person reads when this device can't approve until they approve it again, named
     /// by what it asks for ("Your Face ID changed…"), never "Face ID or fingerprints".
     nonisolated static var approvalKeyLost: String {
@@ -412,7 +396,7 @@ final class KIFFClient {
     }
 
     /// One poll of a re-link: the fingerprint of the key KIFF now holds, once approved.
-    /// Throws as `pollDeviceToken` does until then.
+    /// Throws `.authorizationPending` until the person approves, `.slowDown` and `.expired` as the device flow does.
     func pollRelink(deviceCode: String) async throws -> String? {
         struct Relinked: Decodable { let status: String; let fingerprint: String? }
         do {
@@ -433,20 +417,6 @@ final class KIFFClient {
     /// Called when KIFF answers that an act needs the approval key this phone doesn't hold.
     var approvalKeyRequired: (@MainActor () -> Void)?
 
-    /// One poll. Throws `.authorizationPending` until the person approves.
-    func pollDeviceToken(deviceCode: String) async throws -> DeviceToken {
-        do {
-            return try await send("POST", "/v1/auth/device/token", body: ["device_code": deviceCode], authorized: false)
-        } catch KIFFError.server(400, let message, _) {
-            switch message {
-            case "authorization_pending": throw KIFFError.authorizationPending
-            case "slow_down": throw KIFFError.slowDown
-            case "expired_token": throw KIFFError.expired
-            default: throw KIFFError.server(status: 400, message: message)
-            }
-        }
-    }
-
     /// The terms version in force, which the welcome's tick agrees to (`AppSignIn`): sent with the token request, so
     /// KIFF records the consent in the same step that makes the session.
     func appTermsVersion() async throws -> String {
@@ -456,7 +426,7 @@ final class KIFFClient {
     }
 
     /// Exchanges the in-app sign-in's code (`AppSignIn`) for the device flow's own session, binding this device's
-    /// keys as `startDeviceSignIn` does. Throws `.termsOutdated` when the terms changed since the tick.
+    /// keys. Throws `.termsOutdated` when the terms changed since the tick.
     func appToken(code: String, verifier: String, termsVersion: String, publicKey: Data? = nil, approvalPublicKey: Data? = nil,
                   deviceName: String? = nil, platform: String? = nil, kind: String? = nil) async throws -> DeviceToken {
         var body: [String: String] = ["client_id": AppSignIn.clientID, "code": code, "code_verifier": verifier,
@@ -476,11 +446,11 @@ final class KIFFClient {
     /// The new device's side of pairing (KIFF's pairing contract §5.4): with no session, it claims the
     /// session the other phone approved, proving it holds the device key. Until the approval, KIFF
     /// answers as the device sign-in does: pending, slow down, or expired.
-    /// `termsVersion`: the version the welcome's tick agreed to (`Onboarding`), recorded by KIFF in the same step as
-    /// the session, for this device; KIFF answers `terms_outdated` before claiming anything when it's an old one.
-    func claimPairing(nonce: String, pub: String, proof: String, termsVersion: String? = nil) async throws -> DeviceToken {
-        var body = ["nonce": nonce, "pub": pub, "proof": proof]
-        if let termsVersion { body["terms_version"] = termsVersion }
+    /// `termsVersion` is required: the version the welcome's tick agreed to (`Onboarding`), recorded by KIFF in the
+    /// same step as the session, for this device, so no claim can be made without it. KIFF answers `terms_outdated`
+    /// before claiming anything when it's an old one.
+    func claimPairing(nonce: String, pub: String, proof: String, termsVersion: String) async throws -> DeviceToken {
+        let body = ["nonce": nonce, "pub": pub, "proof": proof, "terms_version": termsVersion]
         do {
             return try await send("POST", "/v1/pair/claim", body: body, authorized: false)
         } catch KIFFError.server(409, "terms_outdated", _) {

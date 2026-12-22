@@ -103,7 +103,7 @@ export const ITEM_CONNECTIONS = ITEM_TOOLS.map((t) => itemConnectionOf(t as { na
 export const ITEM_ACTIONS: readonly string[] = ITEM_CONNECTIONS.map((t) => t.name);
 
 /**
- * The item Cards a taf's own draft carries once the account's item tools are connected (draft-the-card): the writes
+ * The item Cards a taf's own draft carries once the account's item tools are connected: the writes
  * and the reads apart, so reads never use up the writes' count, each refused past its count and never held for the owner.
  * tafs cloud's own limits (ITEM_LIMITS: per run, per minute, per taf) bind first.
  */
@@ -113,7 +113,7 @@ export const ITEM_CARDS = [
 ] as const;
 
 /**
- * Each item Card's own terms, the shape itemCardsRefusal checks. draft-the-card writes each with `subject`, the taf's own
+ * Each item Card's own terms, the shape itemCardsRefusal checks. Coach writes each with `subject`, the taf's own
  * agent, which KIFF requires on a draft's Card (it refuses one without); no `domain`, which KIFF fills.
  */
 export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
