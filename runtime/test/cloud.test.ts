@@ -14780,16 +14780,44 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     }
   });
 
-  it("offers no Start that works while its schedule can't be read, so a run it couldn't name never begins", async () => {
+  it("names every timetable the tap switches on, and starts nothing by another than the card named", async () => {
     const t = await waiting();
-    const read = t.w.agents.api.getSchedule;
-    t.w.agents.api.getSchedule = async () => { throw new AgentsError(503, "down"); };
-    const { text, options } = (await t.read()).component as { text: string; options: Array<{ value: string }> };
-    expect(text).toBe(`Start Bo? Once you start it, its work is real. ${wordsIn("en").cards_unread}`);
-    expect(options[0]!.value).toBe("start");
-    expect((await t.answer("start")).status).toBe(503);
+    const both = "Every day at 09:00 · Friday at 17:00, and for the first time as soon as you start it.";
+    const second = { id: `${t.BO}-t2`, agent: t.BO, cron: "0 17 * * 5", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false };
+    await t.w.agents.api.createSchedule("t_acme", second);
+    // One left over from an older dial, or a follow-up, is never switched on by the tap, so it's not named.
+    expect((await t.read()).component.text).not.toContain("Friday");
+    const one = await t.start();
+    t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, scheduleIds: [second.id] });
+    expect((await t.read()).component.text).toContain(both);
+    // Read with one timetable, tapped with two; then its hour, its zone or a skipped day changed since.
+    const refused = async (value: string, what: string) => { const r = await t.answer(value); expect([r.status, r.body.code], what).toEqual([409, "start_changed"]); };
+    await refused(one, "a second timetable");
+    for (const changed of [{ cron: "0 23 * * 5" }, { time_zone: "America/Bogota" }, { skip: ["2026-10-30T16:00:00Z"] }, { kind: "once" as const, at: "2026-10-30T16:00:00Z" }]) {
+      const value = await t.start();
+      Object.assign(t.w.agents.schedules.get(`t_acme|${second.id}`)!, changed);
+      await refused(value, JSON.stringify(changed));
+    }
     t.nothing();
-    t.w.agents.api.getSchedule = read;
+    // Its coming firing isn't a change of it.
+    const value = await t.start();
+    Object.assign(t.w.agents.schedules.get(`t_acme|${second.id}`)!, { next: "2026-11-06T16:00:00Z" });
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.w.agents.schedules.get(`t_acme|${second.id}`)).toMatchObject({ enabled: true });
+  });
+
+  it("offers no Start that works while its schedule can't be read, or isn't there, so a run it couldn't name never begins", async () => {
+    const t = await waiting();
+    const read = t.w.agents.api.listSchedules;
+    for (const unread of [async () => { throw new AgentsError(503, "down"); }, async () => []]) {
+      t.w.agents.api.listSchedules = unread;
+      const { text, options } = (await t.read()).component as { text: string; options: Array<{ value: string }> };
+      expect(text).toBe(`Start Bo? Once you start it, its work is real. ${wordsIn("en").cards_unread}`);
+      expect(options[0]!.value).toBe("start");
+      expect((await t.answer("start")).status).toBe(503);
+      t.nothing();
+    }
+    t.w.agents.api.listSchedules = read;
     expect((await t.answer(await t.start())).status).toBe(200);
   });
 

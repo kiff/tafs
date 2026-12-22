@@ -6506,8 +6506,8 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
 }
 
 /**
- * What a Start card would start, read now: the taf's name, its version and Cards as the digest its Start carries, and
- * what this person's Start still needs. When it works is said while it waits, with that its first time is the tap
+ * What a Start card would start, read now: the taf's name, its version, Cards and timetables as the digest its Start
+ * carries, and what this person's Start still needs. When it works is said while it waits, with that its first time is the tap
  * (firstWork): real work never begins at an hour its card didn't say. No digest when they can't be read, and no need read
  * with no session (an answered card). One whose older card this person tapped since says it changed. Undefined when the account has no such taf any more.
  */
@@ -6517,15 +6517,19 @@ async function startingOf(token: string | undefined, me: KIFFIdentity, id: strin
   if (!taf || taf.removing || taf.job === SETUP_JOB) return undefined;
   if (!token) return { name: taf.name };
   const read = async (): Promise<{ version: number; digest: string; manages: boolean; first?: string } | undefined> => {
-    const fires = taf.waits && !taf.unscheduled && !taf.untimed;
-    const [versions, cards, access, schedule] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps),
-      readAccess(token, deps.fetch, deps.kiffBase), fires ? deps.agents.getSchedule(tenant, taf.id) : undefined]);
+    const timed = !taf.unscheduled && !taf.untimed;
+    const [versions, cards, access, schedules] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps),
+      readAccess(token, deps.fetch, deps.kiffBase), timed ? deps.agents.listSchedules(tenant, taf.id) : []]);
+    // Every timetable the tap switches on (switchSchedules), its own first: without its own the tap would start nothing. A
+    // started one's are in the digest too, so the same tap finishes what the first one left.
+    const times = [taf.id, ...(taf.scheduleIds ?? [])].flatMap((sid) => schedules.filter((s) => s.id === sid));
+    if (taf.waits && timed && times[0]?.id !== taf.id) throw new Error("no schedule of its own");
     // None listed: kept before its versions were, so what it has is version 1.
     const version = versions.versions.length === 0 ? 1 : versions.versions.find((v) => v.live)?.n;
-    const when = schedule && scheduleWords(schedule, schedule.time_zone ?? "UTC", lang);
+    const when = times.map((s) => scheduleWords(s, s.time_zone || "UTC", lang)).join(" · ");
     const w = wordsIn(lang);
-    return version ? { version, digest: startDigest(taf.id, version, cards), manages: access.get(taf.kiffAgent)?.manage === true,
-      ...(when ? { first: taf.check ? w.start_first_look(when) : w.start_first_run(when) } : {}) } : undefined;
+    return version ? { version, digest: startDigest(taf.id, version, cards, times), manages: access.get(taf.kiffAgent)?.manage === true,
+      ...(taf.waits && when ? { first: taf.check ? w.start_first_look(when) : w.start_first_run(when) } : {}) } : undefined;
   };
   const now = await read().catch((err) => { console.error(`start of ${taf.id} unread: ${errorKind(err)}`); return undefined; });
   const needs = await startNeeds(token, me, taf, now?.manages, deps, lang);

@@ -843,9 +843,10 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
 
 - **It says when the taf works, and that its first time is the tap:** "Every day at 09:00, and for the first time as soon as
   you start it." Start fires its schedule once, so a tap at eleven at night is real work at eleven at night, and the card
-  says so first. It's the schedule the taf has when the card is read, in the dial's own words. A taf with a check looks for
+  says so first. It's each timetable the taf has when the card is read, in the dial's own words: "Every day at 09:00 ·
+  Friday at 17:00, and for the first time as soon as you start it." A taf with a check looks for
   new work first, and a look that finds nothing starts no run, so its card says it looks. One that works from its chat fires
-  nothing, and its card says nothing of it. When the schedule can't be read, the card is as when its Cards can't be.
+  nothing, and its card says nothing of it. When a schedule can't be read, or the taf's own isn't there, the card is as when its Cards can't be.
 
 - **It says what its Start still needs, before the tap:** each time it's read, for whoever reads it, the last sentence of
   `text` is what a tap would be refused with: "Choose a plan to start it.", "Start it on your phone.", a yes to AI
@@ -853,8 +854,8 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   the tap can't differ. With nothing in the way it says nothing, and the same card's Start works once what was missing is
   there. Whoever can't start it at all has only **Not now**.
 
-- **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version and its Cards at
-  their revisions. A tap on an older card is 409 `start_changed`, with words, and the card this person reads next says it
+- **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version, its Cards at
+  their revisions and its timetables. A tap on an older card is 409 `start_changed`, with words, and the card this person reads next says it
   changed: its Start starts the taf as it is now. Another taf's digest starts nothing either.
 - **Only its person's tap starts it.** tafs cloud takes it to KIFF (`POST /v1/me/agents/{agent}/start`) with the session
   that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone." Someone

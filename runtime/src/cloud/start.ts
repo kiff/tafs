@@ -1,12 +1,12 @@
 /**
  * The Start card (design: a new taf waits for its person's Start): kiff/agents' confirm with `starts`, a taf's id. Coach
  * shows it and its person taps it. tafs cloud writes its words, so it names the taf and its version as they are, never as
- * Coach says them, and binds its Start to what it named: the taf, its version and its Cards at their revisions. A tap on
- * an older card, or on another taf's, starts nothing.
+ * Coach says them, and binds its Start to what it named: the taf, its version, its Cards at their revisions and when it
+ * works. A tap on an older card, or on another taf's, starts nothing.
  */
 import { createHash } from "node:crypto";
 
-import type { CardRevision } from "./agents.js";
+import type { CardRevision, Schedule } from "./agents.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
 /** What keeps a taf from starting, as things stand: what the tap is refused with, and what its card says before it. */
@@ -43,10 +43,10 @@ export function startsOf(component: unknown): string | undefined {
   return c && typeof c === "object" && c.type === "confirm" && typeof c.starts === "string" && c.starts ? c.starts : undefined;
 }
 
-/** What a Start stands on: the taf, its version and its Cards at their revisions, in any order. */
-export function startDigest(taf: string, version: number, cards: ReadonlyArray<CardRevision>): string {
+/** What a Start stands on: the taf, its version, its Cards at their revisions, in any order, and when it works. */
+export function startDigest(taf: string, version: number, cards: ReadonlyArray<CardRevision>, times: ReadonlyArray<Schedule>): string {
   const held = cards.map((c) => [c.id, c.revision] as const).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  return createHash("sha256").update(JSON.stringify([taf, version, held])).digest("hex");
+  return createHash("sha256").update(JSON.stringify([taf, version, held, times.map((s) => [s.kind ?? "cron", s.cron, s.at ?? "", s.time_zone || "UTC", s.skip ?? []])])).digest("hex");
 }
 
 /**
