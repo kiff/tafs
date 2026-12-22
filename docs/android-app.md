@@ -2986,11 +2986,10 @@ A new tablet can be added from a phone that's already signed in, with no browser
 the sign-in sheet's **Sign in with your other phone** (KIFF's pairing contract for phones; the
 approving side is [Pairing a computer](#pairing-a-computer)). A phone isn't offered it: it always
 signs in with KIFF itself, so being added from another phone is only for a tablet, as on the iPad
-(`offersPairSignIn`, from `ThisDevice.tablet`). On a tablet the sheet is the owner's mockup (16 Nov), two halves side by
-side: **Sign in with KIFF** and Continue on the left, **Sign in with your phone** on the right with its QR from the start
-and "Scan with tafs". KIFF's code is made only once Continue is tapped, which stops the QR; "Sign in with your phone"
-brings the QR back and forgets that code, so one sign-in runs at a time. A token that lands just as the
-person switches ways, or leaves, is ended at KIFF with its own bearer and never kept (`AppModel.takeSession`), on both ways. Signed in either way, the sheet shows
+(`offersPairSignIn`, from `ThisDevice.tablet`). It opens from the welcome's **Sign in with your phone**, under Continue
+and after the same tick, and shows the phone way only: its QR from the start and "Scan with tafs" (`SignInSheet`). KIFF's
+own way is the welcome's Continue; there is no device-code sign-in, so every sign-in carries the ticked terms version. A
+token that lands just as the person leaves is ended at KIFF with its own bearer and never kept (`AppModel.takeSession`). Signed in either way, the sheet shows
 **You're connected.**, "Let's build great things together." and **Let's go**, under the mascot (no words in the
 image), before it closes onto the app (`SignedInCelebration`). Let's go is then the one way on: the sheet's Cancel is gone.
 It turns to "You're connected." the moment the session is taken (`AppState.mode` becomes `kiff`), as Home draws under it;
@@ -3005,8 +3004,7 @@ on every sign-in: once per account waits on tafs cloud's field.
 2. **The screen** (`views/PairSignInView.kt`) draws the QR itself (zxing's encoder, error correction
    M, dark on white), says how to scan it from the other phone ("Account → Devices → Add a device"),
    and shows the 6-character code the other phone asks about, then "Waiting for your other phone…".
-   Sign in with KIFF goes back to the browser sign-in; while the QR shows, the browser code isn't
-   asked about.
+   Cancel goes back to the welcome, where Continue is KIFF's own sign-in.
 3. **The claim** (`AppModel.finishPairSignIn`): `POST /v1/pair/claim` with no session, every 3
    seconds or more, with the nonce, the device key and a proof: the device key's signature over
    `kiff.pair.claim.v1`, the nonce and sha256 of the key in hex, made once with no prompt. KIFF
@@ -3304,7 +3302,8 @@ since Play refuses a phone screenshot whose long side is more than twice its sho
 4. **Coach at work** (`CoachScreen`): its plan, a connection approved and the rules to agree to, in the sample's stand-ins
    for tafs cloud's words (`sample.coach.*`). The thread is scrolled to its first line before the capture, so the person's
    ask shows whole under the step header in every language.
-5. **Sign in with KIFF**, the phone's one way: KIFF's code and Open KIFF to approve, while KIFF waits.
+5. **Signing in** (`5-sign-in`): the welcome with its terms ticked, so Continue is on. The store's committed images still
+   show the old code sheet until they're made again; making them and uploading them is the owner's call.
 6. **You're connected.**
 7. **The Record** (`7-record`): what each taf did and what was held, in the sample's words.
 8. **Connect apps** (`8-connect-apps`): the account's own apps, each with the tafs that use it, then apps to connect. The sample

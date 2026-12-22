@@ -54,49 +54,34 @@ import bot.tafs.app.design.Panel
 import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
-import bot.tafs.app.kiff.DeviceStart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
- * Sign in with KIFF: the phone shows a code, the person approves it in KIFF (on the web, signed in
- * as themselves), and the phone receives a session.
+ * Signing in with your other phone, a tablet's second way under the welcome's Continue (docs/onboarding.md): its QR, which the
+ * person's phone scans to add this one. KIFF's own way is the welcome's Continue, after its tick; there is no other, so every
+ * sign-in on this device carries the terms version the person ticked.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignInSheet(
   model: AppModel,
   onClose: () -> Unit,
-  /** Only "Sign in with your phone" (a tablet's second way under the new welcome's Continue, docs/onboarding.md): no KIFF code. */
-  phoneOnly: Boolean = false,
-  /** With [phoneOnly]: the terms version the welcome showed ticked, sent with the claim so KIFF records it for this device. */
-  termsVersion: String? = null,
-  /** With [phoneOnly]: KIFF said the terms changed since the tick; the sheet closes and the welcome asks the tick again. */
+  /** The terms version the welcome showed ticked, sent with the claim so KIFF records it for this device. */
+  termsVersion: String,
+  /** KIFF said the terms changed since the tick; the sheet closes and the welcome asks the tick again. */
   onTermsChanged: () -> Unit = {},
 ) {
-  // Closed by the person: the code is forgotten. A screen recreated meanwhile isn't closed, and goes on with the same code.
-  val close = { model.endSignIn(); onClose() }
-  var start by remember { mutableStateOf<DeviceStart?>(null) }
-  var problem by remember { mutableStateOf<String?>(null) }
-  var copied by remember { mutableStateOf(false) }
-  // Bumped by "Try again": the sign-in begins over with a new code.
-  var attempt by remember { mutableIntStateOf(0) }
-  // A tablet shows both ways at once, as the owner's mockup does (16 Nov): the phone's QR from the start, and KIFF's code once
-  // the person taps Continue. A phone signs in with KIFF only. One at a time, so a sign-in is never started twice.
-  val split = offersPairSignIn(bot.tafs.app.model.ThisDevice.tablet)
-  // Signing in with your other phone instead: its QR, whether the last one expired, and why it stopped.
-  var pairing by remember { mutableStateOf(split || phoneOnly) }
-  // Signed in, either way: "You're connected." until the person taps Let's go.
+  val close = onClose
+  // Signed in: "You're connected." until the person taps Let's go.
   var connected by remember { mutableStateOf(false) }
+  // The QR on show, whether the last one expired, and why it stopped.
   var offer by remember { mutableStateOf<bot.tafs.app.kiff.PairOffer?>(null) }
   var renewed by remember { mutableStateOf(false) }
   var pairProblem by remember { mutableStateOf<String?>(null) }
   var pairAttempt by remember { mutableIntStateOf(0) }
-  val uri = LocalUriHandler.current
-  val clipboard = LocalClipboard.current
-  val scope = rememberCoroutineScope()
 
-  // Back from approving in the browser: ask KIFF at once.
+  // Back in the app: ask KIFF at once.
   LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.nudgeSignIn() }
 
   // "You're connected." the moment the session is taken, as Home draws under it: the account's own loads (its tafs, AI
@@ -110,28 +95,7 @@ fun SignInSheet(
   LaunchedEffect(signedInToKiff, welcome) { if (signedInToKiff && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
   LaunchedEffect(connected, welcome) { if (connected && welcome == AppModel.Welcome.Skip) close() }
 
-  LaunchedEffect(attempt, pairing) {
-    // While the other phone adds this one, the KIFF sign-in waits: its code isn't asked about.
-    if (pairing || connected) return@LaunchedEffect
-    problem = null
-    start = null
-    copied = false
-    try {
-      // "Try again" starts over with a new code; otherwise a sign-in under way goes on with its own.
-      val s = model.startSignIn(fresh = attempt > 0)
-      start = s
-      model.finishSignIn(s)
-      connected = true
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      // The app's words, or tafs cloud's: never KIFF's raw reason.
-      problem = bot.tafs.app.model.ErrorWords.of(e).ifBlank { Words.SignIn.didntWork }
-    }
-  }
-
-  LaunchedEffect(pairing, pairAttempt) {
-    if (!pairing) return@LaunchedEffect
+  LaunchedEffect(pairAttempt) {
     pairProblem = null
     offer = null
     // A new offer each time the last one runs out, until the other phone approves one or the person leaves.
@@ -146,7 +110,7 @@ fun SignInSheet(
       }
       offer = o
       try {
-        model.finishPairSignIn(o, termsVersion.takeIf { phoneOnly })
+        model.finishPairSignIn(o, termsVersion)
         connected = true
         return@LaunchedEffect
       } catch (e: bot.tafs.app.kiff.AppSignInRefused) {
@@ -186,94 +150,10 @@ fun SignInSheet(
           else androidx.compose.material3.CircularProgressIndicator(Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally).testTag(SIGNED_IN_WAIT), color = Theme.amber)
           return@Column
         }
-        // KIFF's way: its code, Open KIFF and the wait. A phone shows only this; a tablet shows it as its left half.
-        val kiff: @Composable () -> Unit = {
-        Text(Words.SignIn.withKiff, style = scaled(34, FontWeight.Bold, Theme.ink, display = true))
-        Text(
-          Words.SignIn.lead(bot.tafs.app.model.ThisDevice.word),
-          style = scaled(15, color = Theme.soft),
+        PairSignInContent(
+          offer, renewed, pairProblem, onTryAgain = { renewed = false; pairAttempt += 1 }, onKiff = null,
+          title = Words.SignIn.withPhone, lead = Words.SignIn.scanWithTafs,
         )
-
-        start?.let { s ->
-          Panel(stroke = Theme.amber.copy(alpha = 0.4f)) {
-            Eyebrow(Words.SignIn.yourCode)
-            SelectionContainer {
-              Text(s.userCode, style = scaled(34, FontWeight.SemiBold, Theme.ink, mono = true))
-            }
-            Text(Words.SignIn.checkCode, style = scaled(13, color = Theme.dim))
-          }
-          PrimaryButton(Words.SignIn.openKiff, { uri.openUri(s.verificationUriComplete) })
-          // To approve in another browser, where they're signed in to KIFF.
-          Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(Words.SignIn.otherBrowser, style = scaled(13, color = Theme.dim))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-              SelectionContainer(Modifier.weight(1f)) {
-                Text(
-                  s.verificationUriComplete,
-                  style = scaled(13, color = Theme.soft, mono = true),
-                  maxLines = 2,
-                  overflow = TextOverflow.MiddleEllipsis,
-                )
-              }
-              Text(
-                if (copied) Words.Common.copied else Words.Common.copy,
-                style = scaled(13, FontWeight.SemiBold, Theme.amber),
-                modifier = Modifier.heightIn(min = 44.dp).tapping {
-                  scope.launch { clipboard.setClipEntry(ClipEntry(bot.tafs.app.model.Res.clip("KIFF sign-in link", s.verificationUriComplete))) }
-                  copied = true
-                }.padding(horizontal = 4.dp),
-              )
-            }
-          }
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            CircularProgressIndicator(Modifier.size(20.dp), color = Theme.amber, strokeWidth = 2.dp)
-            Text(Words.SignIn.waiting, style = scaled(14, color = Theme.soft))
-          }
-        }
-        if (start == null && problem == null) {
-          CircularProgressIndicator(Modifier.size(28.dp), color = Theme.amber, strokeWidth = 3.dp)
-        }
-        problem?.let {
-          Text(it, style = scaled(14, color = Theme.no))
-          OutlineButton(Words.Common.tryAgain, { attempt += 1 }, Modifier.fillMaxWidth())
-        }
-        }
-        if (phoneOnly) {
-          // Only the phone's way: KIFF's own is the welcome's Continue.
-          PairSignInContent(
-            offer, renewed, pairProblem, onTryAgain = { renewed = false; pairAttempt += 1 }, onKiff = null,
-            title = Words.SignIn.withPhone, lead = Words.SignIn.scanWithTafs,
-          )
-        } else if (split) {
-          // A tablet: both halves side by side. The person's phone adds it from the right half, with no browser; KIFF's code is
-          // made only once they tap Continue on the left, and going back to the phone forgets that code. A phone always signs in
-          // with KIFF itself, so it isn't offered being added from another phone, as on the iPhone.
-          Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-              if (pairing) {
-                Text(Words.SignIn.withKiff, style = scaled(28, FontWeight.Bold, Theme.ink, display = true))
-                Text(Words.SignIn.lead(bot.tafs.app.model.ThisDevice.word), style = scaled(15, color = Theme.soft))
-                // Starts KIFF's sign-in: the person's own tap, never Coach's (docs/drive.md).
-                PrimaryButton(Words.Common.`continue`, { pairing = false }, Modifier.testTag(KIFF_CONTINUE).confirms())
-              } else {
-                kiff()
-              }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-              if (pairing) {
-                PairSignInContent(
-                  offer, renewed, pairProblem, onTryAgain = { renewed = false; pairAttempt += 1 }, onKiff = null,
-                  title = Words.SignIn.withPhone, lead = Words.SignIn.scanWithTafs,
-                )
-              } else {
-                Text(Words.SignIn.withPhone, style = scaled(28, FontWeight.Bold, Theme.ink, display = true))
-                OutlineButton(Words.SignIn.withPhone, { model.endSignIn(); renewed = false; pairing = true }, Modifier.fillMaxWidth().testTag(PAIR_START))
-              }
-            }
-          }
-        } else {
-          kiff()
-        }
 
         Text(
           buildAnnotatedString {
@@ -296,9 +176,7 @@ fun SignInSheet(
   }
 }
 
-internal const val PAIR_START = "sign_in.pair.start"
 internal const val SIGN_IN_AGE = "sign_in.age"
-internal const val KIFF_CONTINUE = "sign_in.kiff.continue"
 internal const val SIGNED_IN = "sign_in.connected"
 internal const val SIGNED_IN_WAIT = "sign_in.connected.wait"
 

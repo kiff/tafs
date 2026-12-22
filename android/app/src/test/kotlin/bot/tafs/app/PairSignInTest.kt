@@ -127,11 +127,11 @@ class PairSignInTest {
     assertTrue(transport.requestsTo("POST /v1/auth/device/logout").isEmpty())
   }
 
-  // Every way hands its token over the same way (the device code, pairing, and the in-app sign-in of docs/onboarding.md),
-  // so none can keep a token for a way that was stopped.
+  // Both ways hand their token over the same way (pairing, and the in-app sign-in of docs/onboarding.md), so neither can keep
+  // a token for a way that was stopped.
   @Test fun bothWaysTakeTheirTokenThroughTakeSession() {
     val model = java.io.File("src/main/kotlin/bot/tafs/app/app/AppModel.kt").readText()
-    assertEquals(3, Regex("""takeSession\(token, stopped = !currentCoroutineContext\(\)\.isActive\)""").findAll(model).count())
+    assertEquals(2, Regex("""takeSession\(token, stopped = !currentCoroutineContext\(\)\.isActive\)""").findAll(model).count())
   }
 
   private fun signedIn() {
@@ -155,18 +155,6 @@ class PairSignInTest {
     assertEquals(listOf("2026-11-20", "2026-11-20"), versions)
   }
 
-  /** With the new welcome off, the claim is today's: no terms version in it. */
-  @Test fun offTheClaimIsTodays() = runTest {
-    signedIn()
-    transport.answer("POST /v1/pair/claim", 200, token)
-    val m = model()
-    val done = async { m.finishPairSignIn(m.startPairSignIn()) }
-    advanceTimeBy(3_100); runCurrent()
-    done.await()
-    val body = Json.parseToJsonElement(String(transport.requestsTo("POST /v1/pair/claim").single().body!!)).jsonObject
-    assertEquals(setOf("nonce", "pub", "proof"), body.keys)
-  }
-
   /** Terms that changed since the tick: KIFF claims nothing, the claim isn't tried again, and the welcome asks the tick again. */
   @Test fun changedTermsStopTheClaim() = runTest {
     transport.answer("POST /v1/pair/claim", 409, """{"error":"terms_outdated","terms_version":"2026-11-20"}""")
@@ -185,7 +173,7 @@ class PairSignInTest {
     val m = model()
     val o = m.startPairSignIn()
     assertTrue("nothing is sent before the claim", transport.requests.isEmpty())
-    val done = async { m.finishPairSignIn(o) }
+    val done = async { m.finishPairSignIn(o, "2026-11-14") }
     advanceTimeBy(3_100); runCurrent()
     assertEquals(1, transport.requestsTo("POST /v1/pair/claim").size)
     // The other phone approves.
@@ -213,7 +201,7 @@ class PairSignInTest {
   @Test fun claimsAreNeverFasterThanEveryThreeSeconds() = runTest {
     transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
     val m = model()
-    val done = async { runCatching { m.finishPairSignIn(m.startPairSignIn()) } }
+    val done = async { runCatching { m.finishPairSignIn(m.startPairSignIn(), "2026-11-14") } }
     advanceTimeBy(2_900); runCurrent()
     assertEquals(0, transport.requestsTo("POST /v1/pair/claim").size)
     advanceTimeBy(9_000); runCurrent()
@@ -225,7 +213,7 @@ class PairSignInTest {
     transport.answer("POST /v1/pair/claim", 400, """{"error":"authorization_pending"}""")
     val m = model()
     val o = m.startPairSignIn()
-    val done = async { runCatching { m.finishPairSignIn(o) } }
+    val done = async { runCatching { m.finishPairSignIn(o, "2026-11-14") } }
     advanceTimeBy(PairOffer.LIFETIME_SECONDS * 1000 + 5_000); runCurrent()
     assertTrue(done.await().exceptionOrNull() is KiffError.Expired)
     assertFalse(m.state.value.signedIn)
@@ -234,7 +222,7 @@ class PairSignInTest {
   @Test fun aProofKiffRefusesStops() = runTest {
     transport.answer("POST /v1/pair/claim", 403, """{"error":"invalid_proof"}""")
     val m = model()
-    val done = async { runCatching { m.finishPairSignIn(m.startPairSignIn()) } }
+    val done = async { runCatching { m.finishPairSignIn(m.startPairSignIn(), "2026-11-14") } }
     advanceTimeBy(3_100); runCurrent()
     val e = done.await().exceptionOrNull()
     assertTrue("$e", e is KiffError.Server && e.refused("invalid_proof"))

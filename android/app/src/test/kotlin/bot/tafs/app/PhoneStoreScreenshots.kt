@@ -1,5 +1,11 @@
 package bot.tafs.app
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,7 +42,6 @@ import bot.tafs.app.design.TafsTheme
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.OnboardingView
-import bot.tafs.app.views.SignInSheet
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
 import kotlinx.serialization.json.jsonArray
@@ -264,33 +269,32 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
   private val transport = FakeTransport()
   private val signer = softwareSigner()
 
-  private fun signIn(content: @Composable (AppModel) -> Unit) {
-    phone()
-    transport.answer("POST /v1/auth/device/start", 200, """{"device_code":"dc_1","user_code":"TAFS-2026","verification_uri":"https://app.kiff.dev/device","verification_uri_complete":"https://app.kiff.dev/device?c=TAFS-2026","expires_in":600,"interval":5}""")
-    val model = testModel(transport = transport, signer = signer, start = false)
-    compose.setContent {
-      phoneTheme { Box(Modifier.fillMaxSize().background(Theme.background)) { OnboardingView(onSignIn = {}, onSample = {}) } }
-      content(model)
-    }
-  }
 
-  /** Signing in on a phone: KIFF's code and Open KIFF, while KIFF waits for the person's yes. */
+  /** Signing in on a phone: the welcome with its terms ticked, so Continue is on (the one way to sign in, docs/onboarding.md). */
   @Test fun signIn() {
-    transport.hold("POST /v1/auth/device/token")
-    signIn { phoneTheme { SignInSheet(it, onClose = {}) } }
+    phone()
+    compose.setContent {
+      phoneTheme {
+        Box(Modifier.fillMaxSize().background(Theme.background)) {
+          OnboardingView(onSample = {}, signInInApp = { kotlinx.coroutines.awaitCancellation() }, termsVersion = { "v1" })
+        }
+      }
+    }
+    compose.onNodeWithTag("onboarding.tick").performScrollTo().performClick()
+    compose.waitForIdle()
     shot("5-sign-in")
   }
 
   /** Signed in: "You're connected." */
   @Test fun connected() {
-    val token = """{"access_token":"at_1","expires_in":3600,"tenant":"t_01","subject":"user_1"}"""
-    transport.answer("POST /v1/auth/device/token", 200, token)
-    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"sample","tenant_display_name":"Sample"}""")
-    transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${bot.tafs.app.kiff.KiffClient.fingerprint(signer.approvalPublicKeyDER)}"}""")
-    // A first sign-in, as tafs cloud says (docs/onboarding.md): the celebration shows only on its `show: true`.
-    transport.answer("GET /v1/me/welcome", 200, """{"welcome":{"show":true}}""")
-    signIn { phoneTheme { SignInSheet(it, onClose = {}) } }
-    compose.mainClock.advanceTimeBy(10_000)
+    phone()
+    compose.setContent {
+      phoneTheme {
+        Box(Modifier.fillMaxSize().background(Theme.background)) {
+          Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { bot.tafs.app.views.SignedInCelebration(onGo = {}) }
+        }
+      }
+    }
     compose.waitUntil(5_000) { compose.onAllNodes(hasText(Words.SignIn.connected)).fetchSemanticsNodes().isNotEmpty() }
     shot("6-connected")
   }

@@ -51,15 +51,14 @@ import kotlinx.coroutines.launch
 /**
  * The first screen: sign in with KIFF, or look around with the sample (docs/onboarding.md): one tick for the terms above the
  * buttons, privacy as links and the age line, and Continue, off until the box is ticked. Trying the sample never waits on the
- * tick. Continue signs in inside tafs ([signInInApp]); with none given, it opens [onSignIn].
+ * tick. Continue signs in inside tafs ([signInInApp]), the one way to sign in, so every sign-in carries the ticked terms.
  */
 @Composable
 fun OnboardingView(
-  onSignIn: () -> Unit,
   onSample: () -> Unit,
-  modifier: Modifier = Modifier,
   /** KIFF's sign-in inside tafs (`AppModel.signInInApp`) with the terms version the tick showed. */
-  signInInApp: (suspend (termsVersion: String?) -> Unit)? = null,
+  signInInApp: suspend (termsVersion: String?) -> Unit,
+  modifier: Modifier = Modifier,
   /** The terms version in force, read as the tick shows (`AppModel.appTermsVersion`). */
   termsVersion: (suspend () -> String)? = null,
   /**
@@ -111,7 +110,7 @@ fun OnboardingView(
   }
   // Back from the tab with no answer while Continue waits: the wait ends, and Continue says it didn't work and is free again.
   LaunchedEffect(signInLeft, busy) { if (signInLeft && busy) endSignIn() }
-  val onContinue: () -> Unit = if (signInInApp == null) onSignIn else ({
+  val onContinue: () -> Unit = {
     problem = null
     termsChanged = false
     busy = true
@@ -133,7 +132,7 @@ fun OnboardingView(
         busy = false
       }
     }
-  })
+  }
   Column(
     modifier
       .fillMaxSize()

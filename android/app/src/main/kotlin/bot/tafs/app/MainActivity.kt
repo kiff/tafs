@@ -380,10 +380,9 @@ fun RootView(model: AppModel) {
   // Once for the process, whoever asks first: this screen, or the watch's relay with the app closed (TafsApplication).
   val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as bot.tafs.app.TafsApplication
   LaunchedEffect(model) { if (app.model === model) app.restoredModel(onScreen = true) else model.restore() }
-  var signingIn by rememberSaveable { mutableStateOf(false) }
   // Signed in inside tafs (docs/onboarding.md): the same celebration as the sign-in sheet's, once.
   var celebrating by rememberSaveable { mutableStateOf(false) }
-  // A tablet's "Sign in with your phone" under the new welcome's Continue: the sign-in sheet's phone half only.
+  // A tablet's "Sign in with your phone" under the welcome's Continue: the sign-in sheet, which pairs with the ticked version.
   var signingInWithPhone by rememberSaveable { mutableStateOf(false) }
   // The terms version the welcome's tick agreed to, which the pairing claim carries, and the welcome's way to ask again.
   var phoneTerms by rememberSaveable { mutableStateOf<String?>(null) }
@@ -410,7 +409,6 @@ fun RootView(model: AppModel) {
       // Nothing draws until it is known, so the first screen never flashes up for someone signed in.
       !state.ready -> Unit
       !state.signedIn -> OnboardingView(
-        onSignIn = { signingIn = true },
         onSample = model::startSample,
         // The onboarding (docs/onboarding.md): Continue signs in inside tafs, then the celebration.
         // Celebrating from the start, so the sheet comes as soon as the session is taken (state.signedIn), not after the account's
@@ -480,15 +478,16 @@ fun RootView(model: AppModel) {
           )
         },
       ) {
-        SignedInView(model, onSignIn = { signingIn = true }, celebrating = celebrating)
+        // The sample's "Sign in with KIFF" goes back to the welcome, where the tick is: the one way to sign in.
+        SignedInView(model, onSignIn = { rootScope.launch { model.signInFromSample() } }, celebrating = celebrating)
       }
     }
   }
-  if (signingIn) SignInSheet(model, onClose = { signingIn = false })
-  // However the sheet closes, the ticked version goes with it.
-  if (signingInWithPhone) SignInSheet(
-    model, onClose = { signingInWithPhone = false; phoneTerms = null }, phoneOnly = true,
-    termsVersion = phoneTerms, onTermsChanged = { phoneTermsChanged += 1 },
+  // However the sheet closes, the ticked version goes with it. With no ticked version there's no sheet: no claim without one.
+  val ticked = phoneTerms
+  if (signingInWithPhone && ticked != null) SignInSheet(
+    model, onClose = { signingInWithPhone = false; phoneTerms = null },
+    termsVersion = ticked, onTermsChanged = { phoneTermsChanged += 1 },
   )
   // Signed in inside tafs: the celebration only when tafs cloud says it's this person's first (docs/onboarding.md).
   val welcome by model.welcome.collectAsState()
