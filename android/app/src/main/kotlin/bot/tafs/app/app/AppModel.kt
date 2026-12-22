@@ -1237,7 +1237,7 @@ data class AppState(
 
   private fun chatItemsAsRead(tafId: String): List<ChatItem> {
     // A message that wasn't sent stays where it was written, until Retry or Edit.
-    val messages = (chats[tafId] ?: emptyList()) + chatUnsent[tafId].orEmpty().map { it.message }
+    val messages = (chats[tafId] ?: emptyList()) + chatUnsent[chatKey(tafId)].orEmpty().map { it.message }
     // Coach's thread has its cards in it, and the owner's answers to them read as what they chose.
     if (tafId == COACH_CHAT) {
       // An older thread's answers, sent as text before cards were answered as data, read as what the owner chose.
@@ -2982,7 +2982,7 @@ class AppModel(
     _state.update { s ->
       s.copy(
         coachChat = null, coachFresh = true, coachImproving = null, coachContext = null, coachComponents = emptyList(), coachDrives = emptyList(), coachLines = emptyList(),
-        chats = s.chats - COACH_CHAT, chatSent = s.chatSent - COACH_CHAT, chatUnsent = s.chatUnsent - COACH_CHAT, chatAwaiting = s.chatAwaiting - COACH_CHAT,
+        chats = s.chats - COACH_CHAT, chatSent = s.chatSent - COACH_CHAT, chatAwaiting = s.chatAwaiting - COACH_CHAT,
         chatEnded = s.chatEnded - COACH_CHAT, chatLive = s.chatLive - COACH_CHAT, chatWorking = s.chatWorking - COACH_CHAT, chatSteering = s.chatSteering - COACH_CHAT,
         chatErrors = s.chatErrors - COACH_CHAT, coachAnsweredCard = null,
       )
@@ -3211,7 +3211,7 @@ class AppModel(
     _state.update { s ->
       s.copy(
         coachChat = session, coachFresh = false, coachImproving = null, coachContext = null,
-        chatSent = s.chatSent - COACH_CHAT, chatUnsent = s.chatUnsent - COACH_CHAT, chatEnded = s.chatEnded - COACH_CHAT, chatErrors = s.chatErrors - COACH_CHAT,
+        chatSent = s.chatSent - COACH_CHAT, chatEnded = s.chatEnded - COACH_CHAT, chatErrors = s.chatErrors - COACH_CHAT,
       )
     }
     readThread(COACH_CHAT)
@@ -3231,7 +3231,7 @@ class AppModel(
         coachChat = session, coachFresh = false, coachImproving = null, coachContext = null,
         coachComponents = emptyList(), coachDrives = emptyList(), coachLines = emptyList(),
         chats = s.chats + (COACH_CHAT to s.chats[COACH_CHAT].orEmpty().filter { it in sending }),
-        chatEnded = s.chatEnded - COACH_CHAT, chatUnsent = s.chatUnsent - COACH_CHAT,
+        chatEnded = s.chatEnded - COACH_CHAT,
       // The person opened nothing: tafs cloud moved their message to a new chat, and what they typed meanwhile goes with it.
       ).boxFollows(s)
     }
@@ -3967,10 +3967,10 @@ class AppModel(
         chatWorking = thread.working?.let { s.chatWorking + (tafId to ChatRun(it, thread.workingRun)) } ?: (s.chatWorking - tafId),
         chatAwaiting = if (settled || handedOver || quiet) s.chatAwaiting - tafId else s.chatAwaiting,
         chatSteering = thread.steering?.takeIf { it.held != null }?.let { s.chatSteering + (tafId to it) } ?: (s.chatSteering - tafId),
-        chatUnsent = s.chatUnsent[tafId].orEmpty().let { kept ->
+        chatUnsent = s.chatUnsent[s.chatKey(tafId)].orEmpty().let { kept ->
           // One already on screen isn't added again.
           val fresh = notSent.filter { (_, key) -> kept.none { it.notSentKey == key } }
-          if (fresh.isEmpty()) s.chatUnsent else s.chatUnsent + (tafId to kept + fresh.map { (words, key) ->
+          if (fresh.isEmpty()) s.chatUnsent else s.chatUnsent + (s.chatKey(tafId) to kept + fresh.map { (words, key) ->
             val at = runCatching { java.time.Instant.parse(words.at) }.getOrNull() ?: now
             Unsent(ChatMessage(at, ChatMessage.From.owner, words.text, Unsent.SESSION), words.why.orEmpty(), notSentKey = key)
           })
@@ -9577,7 +9577,7 @@ class AppModel(
         return@launch
       }
       // One that was tried and refused stays in the thread, marked not sent: it never comes back to the box as well.
-      if (!deliverChat(text, tafId, withFiles) && _state.value.chatUnsent[tafId].orEmpty().none { it.message.text == text.trim() }) giveBack(text)
+      if (!deliverChat(text, tafId, withFiles) && _state.value.let { it.chatUnsent[it.chatKey(tafId)] }.orEmpty().none { it.message.text == text.trim() }) giveBack(text)
     }
   }
 
@@ -9605,7 +9605,9 @@ class AppModel(
   /** [retryUnsent], waited for: whether it went. A second tap finds nothing left to send; refused again, deliverChat keeps it. */
   suspend fun resendUnsent(tafId: String, message: ChatMessage): Boolean {
     val s = _state.value
-    val kept = s.chatUnsent[tafId]?.firstOrNull { it.message == message } ?: return false
+    // The conversation it was written in, where it's kept (chatKey): a Coach conversation's own, a taf's chat.
+    val own = s.chatKey(tafId)
+    val kept = s.chatUnsent[own]?.firstOrNull { it.message == message } ?: return false
     // Nothing is tried while it can't go: it stays Not sent, words and files, for a later Retry. Checked before it leaves
     // the thread, since a send refused before it starts keeps nothing.
     if (s.holdsRetry(tafId, kept)) return false
@@ -9620,15 +9622,14 @@ class AppModel(
     // With its own files, never the tray's.
     // Under its own id: if the first try reached tafs cloud after all, this one gets that run back, not a second.
     val id = unsent.messageId ?: newMessageId()
-    // The account and the Coach conversation it was retried in, taken before the wait: its row comes back only to them.
+    // The account it was retried in, taken before the wait: its row comes back only to it.
     val account = accountGeneration
-    val conversation = coachGeneration
     val sent = if (_state.value.mode == Mode.kiff && unsent.files.isNotEmpty()) deliverToTafsCloud(message.text, tafId, again = unsent.files, messageId = id)
     else deliverChat(message.text, tafId, messageId = id)
     unsent.notSentKey?.let { key -> if (sent) rememberNotSent(listOf(key)) else (settledNotSent() as MutableSet<String>).remove(key) }
-    // Another account or another Coach conversation now: the row isn't kept here, where it was never written. tafs cloud's
-    // `not_sent` brings it back in its own thread on the next read.
-    if (!sent && account == accountGeneration && (tafId != COACH_CHAT || conversation == coachGeneration)) keepUnsent(tafId, unsent)
+    // Not sent: its row goes back to the conversation it was written in, whichever is on screen now, never to another one.
+    // Another account now: it isn't kept here, and tafs cloud's `not_sent` brings it back in its own thread on the next read.
+    if (!sent && account == accountGeneration) keepUnsent(own, unsent)
     return sent
   }
 
@@ -9636,11 +9637,11 @@ class AppModel(
    * A Retry that didn't send: the Not sent row its failure kept carries [unsent]'s `not_sent` key on, as iOS's does, so a restart still
    * brings it back. With no row kept (refused before it was tried), [unsent] is back as it was.
    */
-  private fun keepUnsent(tafId: String, unsent: Unsent) = _state.update { s ->
-    val kept = s.chatUnsent[tafId].orEmpty()
+  private fun keepUnsent(key: String, unsent: Unsent) = _state.update { s ->
+    val kept = s.chatUnsent[key].orEmpty()
     val again = kept.indexOfLast { it.message.text == unsent.message.text && it.notSentKey == null }
     val next = if (again >= 0) kept.toMutableList().also { it[again] = it[again].copy(notSentKey = unsent.notSentKey) } else kept + unsent
-    s.copy(chatUnsent = s.chatUnsent + (tafId to next))
+    s.copy(chatUnsent = s.chatUnsent + (key to next))
   }
 
   /** Deletes a message that wasn't sent, for good: it leaves the thread, and one of tafs cloud's `not_sent` never comes back. */
@@ -9659,10 +9660,12 @@ class AppModel(
   private fun takeUnsent(tafId: String, message: ChatMessage, remember: Boolean = true): Unsent? {
     var taken: Unsent? = null
     _state.update { s ->
-      val kept = s.chatUnsent[tafId].orEmpty()
+      // From the conversation on screen, the one its row is shown in.
+      val own = s.chatKey(tafId)
+      val kept = s.chatUnsent[own].orEmpty()
       taken = kept.firstOrNull { it.message == message }
       val left = kept.filterNot { it.message == message }
-      s.copy(chatUnsent = if (left.isEmpty()) s.chatUnsent - tafId else s.chatUnsent + (tafId to left))
+      s.copy(chatUnsent = if (left.isEmpty()) s.chatUnsent - own else s.chatUnsent + (own to left))
     }
     // One of tafs cloud's `not_sent`, taken by Edit or Delete: remembered now, so it never comes back.
     if (remember) taken?.notSentKey?.let { rememberNotSent(listOf(it)) }
@@ -9825,7 +9828,7 @@ class AppModel(
           s.copy(
             chats = s.chats + (tafId to s.chats[tafId].orEmpty().filterNot { it == pending }),
             chatSent = if (left.isEmpty()) s.chatSent - tafId else s.chatSent + (tafId to left),
-            chatUnsent = if (words.isBlank()) s.chatUnsent else s.chatUnsent + (tafId to (s.chatUnsent[tafId].orEmpty() + unsent)),
+            chatUnsent = if (words.isBlank()) s.chatUnsent else s.chatUnsent + (fileKey to (s.chatUnsent[fileKey].orEmpty() + unsent)),
             chatErrors = if (words.isBlank()) s.chatErrors + (tafId to sendFailure(e, taf.name)) else s.chatErrors,
           )
         }
@@ -14113,5 +14116,7 @@ internal fun AppState.moveBox(old: String, new: String): AppState {
   var s = this
   s.drafts[old]?.let { words -> if (s.drafts[new].isNullOrEmpty()) s = s.copy(drafts = s.drafts - old + (new to words)) }
   s.chatFiles[old]?.let { files -> if (s.chatFiles[new].isNullOrEmpty()) s = s.copy(chatFiles = s.chatFiles - old + (new to files)) }
+  // Its messages that weren't sent follow it too, after any the new key holds: none is ever left behind under the old one.
+  s.chatUnsent[old]?.let { rows -> s = s.copy(chatUnsent = s.chatUnsent - old + (new to s.chatUnsent[new].orEmpty() + rows)) }
   return s
 }
