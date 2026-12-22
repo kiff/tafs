@@ -597,6 +597,7 @@ final class HomeRecipesTests: XCTestCase {
         // A message that doesn't get through stays as not sent, with Retry.
         StubProtocol.responses["POST /v1/tafs/taf-setup/messages/stream"] = (500, #"{"error":"down"}"#)
         StubProtocol.responses["POST /v1/tafs/taf-setup/messages"] = (500, #"{"error":"down"}"#)
+        model.setupDraft = ""
         let kept = await model.submitSetup("and only under 50")
         XCTAssertTrue(kept, "kept in the thread as not sent")
         let row = try XCTUnwrap(model.setupUnsent.first)
@@ -615,6 +616,47 @@ final class HomeRecipesTests: XCTestCase {
         StubProtocol.release.signal()
         await retrying.value
         XCTAssertTrue(model.setupUnsent.isEmpty, "the new conversation shows no row of the one left")
+        XCTAssertEqual(model.setupDraft, "", "nor its words")
+        // Back in the conversation it was written in: its words are in its box.
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation/s1"] = (200, #"{"messages":[]}"#)
+        await model.openSetupChat("s1")
+        XCTAssertEqual(model.setupDraft, "and only under 50", "a Retry overtaken by another conversation keeps its words")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Words given back to a box whose conversation was named meanwhile land where it went, on screen (fails when they go
+    /// to the box's old name, which nothing shows again).
+    func testWordsGivenBackFollowTheirBoxOnceItsConversationIsNamed() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let box = model.takeSetupBox()
+        // As Send does: the box empties as the message goes.
+        let words = model.setupDraft
+        model.setupDraft = ""
+        let first = await model.submitSetup(words)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        XCTAssertEqual(model.setupBoxKey, "chat:s1", "named by tafs cloud")
+        model.giveBackSetup("and only under 50", to: box)
+        XCTAssertEqual(model.setupDraft, "and only under 50")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Words given back to a box that has newer words in it come first, and nothing is dropped (fails when the box keeps
+    /// only what's there).
+    func testWordsGivenBackToABoxWithWordsInItComeFirst() async throws {
+        let model = await model()
+        serveStart()
+        let recipe = try XCTUnwrap(model.recipes?.recipes.first)
+        model.handRecipeToCoach(recipe)
+        let first = await model.submitSetup(model.setupDraft)
+        XCTAssertTrue(first, model.setupError ?? "")
+        await model.setupStream?.value
+        model.setupDraft = "the next one"
+        model.giveBackSetup("the one that didn't go", to: model.setupBoxKey)
+        XCTAssertEqual(model.setupDraft, "the one that didn't go\nthe next one")
         Keychain.delete(AppModel.planqueAccount)
     }
 

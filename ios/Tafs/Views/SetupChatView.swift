@@ -961,15 +961,14 @@ struct SetupChatView: View {
         typing = false
         Haptics.tap()
         let key = AppModel.setupFiles
-        // The conversation it's written in, taken now: words and files that don't go come back to its box and its tray,
-        // never another conversation's, even if that one is on screen by then.
-        let box = model.setupBoxKey, tray = model.setupFilesKey
         // An improvement's first message goes without them: they stay in the tray for the next one.
         let files = model.improvementHoldsFiles ? [] : model.takeFiles(key)
+        // The conversation it's written in, taken now: words and files that don't go come back to its box and its tray,
+        // never another conversation's, even if that one is on screen by then.
+        let box = model.takeSetupBox()
         Task {
             if !(await model.submitSetup(text, files: files.compactMap(\.ref))) {
-                model.giveBackSetupWords(text, to: box)
-                model.putBackFiles(files, tray)
+                model.giveBackSetup(text, files: files, to: box)
             }
         }
     }
