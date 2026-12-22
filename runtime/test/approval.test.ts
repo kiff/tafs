@@ -5119,6 +5119,9 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3" }], aggregates: [] },
     { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }];
   const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "list_charges", over: "refuse" }];
+  /** The refund refused past a figure of theirs: only then does a Card's answer past its limits have to be the rule's. */
+  const TWENTY = { quantity: "count", window: "calendar_day", limit: 20 };
+  const PAST_20 = [{ tool: "refund_charge", over: "refuse", limits: [TWENTY] }, { tool: "list_charges", over: "refuse" }];
   /** The refund's grant opening money, for a row whose rule sums its amount. */
   const OPEN_REFUND = [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }];
 
@@ -5417,7 +5420,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(await ok.tap()).toMatchObject({ outcome: "sign" });
     const both = await setUp("owner", withLookup);
     (both.s.drafts.drf_1.cards as unknown[]).push(lookupCard({ opens: undefined }));
-    both.rules("rules-1", rulesWithLookup);
+    both.rules("rules-1", [...PAST_20, { tool: "get_charge", over: "refuse" }]);
     const r = await both.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("Read one charge") });
     expect(String(r.answer)).toContain(MONEY_LOOKUP_OFF.opens("get_charge_k3"));
@@ -5522,8 +5525,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const ok = await setUp("refuse");
     ok.rules("rules-1", RULES);
     expect(await ok.tap()).toMatchObject({ outcome: "sign" });
+    // With no figure on the rule, nothing was said of what happens past one: either answer signs.
+    const none = await setUp("owner");
+    none.rules("rules-1", RULES);
+    expect(await none.tap()).toMatchObject({ outcome: "sign" });
     const off = await setUp("owner");
-    off.rules("rules-1", RULES);
+    off.rules("rules-1", PAST_20);
     const r = await off.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("Refund a charge") });
     expect(String(r.answer)).toContain(`failed: the rules the owner agreed say "Refund a charge" refuses past its limit, and the draft's Card for it has on_exceed "owner". Draft it again with on_exceed "refuse" on that Card.`);
@@ -5537,17 +5544,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   // The owner's note names the rule as they read it (its `title`); Coach's answer still names the tool.
   it("names the rule in the owner's note by the title they agreed, never the catalog's", async () => {
     const off = await setUp("owner");
-    off.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Rembourse un paiement" }, { tool: "list_charges", over: "refuse" }]);
+    off.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [TWENTY], title: "Rembourse un paiement" }, { tool: "list_charges", over: "refuse" }]);
     const r = await off.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("Rembourse un paiement") });
     expect(String(r.answer)).toContain(`say "Refund a charge" refuses past its limit`);
     // A title that draws nothing is no title: the tool's own name, as before.
     const blank = await setUp("owner");
-    blank.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "\u200b " }, { tool: "list_charges", over: "refuse" }]);
+    blank.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [TWENTY], title: "\u200b " }, { tool: "list_charges", over: "refuse" }]);
     expect(await blank.tap()).toMatchObject({ note: WORDS.rulesOnExceed("Refund a charge") });
     // A title two rules share names neither: it would read as the other rule too.
     const shared = await setUp("owner");
-    shared.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Paiements" }, { tool: "list_charges", over: "refuse", title: "paiements" }]);
+    shared.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [TWENTY], title: "Paiements" }, { tool: "list_charges", over: "refuse", title: "paiements" }]);
     expect(await shared.tap()).toMatchObject({ note: WORDS.rulesOnExceed("Refund a charge") });
   });
 
@@ -6187,7 +6194,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       (await w.call("POST", CHECK, { draft: "drf_1", shown_draft: "v3", ...extra })).body;
     // The draft's on_exceed isn't the rule's: no conversation, ok and unchecked; with it, Approve's refusal, a redraft one.
     const off = await setUp("owner");
-    off.rules("rules-1", RULES);
+    off.rules("rules-1", PAST_20);
     expect(await check(off.w)).toMatchObject({ outcome: "ok", rules_unchecked: true });
     const ruled = await check(off.w, { conversation: events(off.w) });
     expect(ruled).toMatchObject({ outcome: "answered", code: "rules_on_exceed", redraft: true });
@@ -6258,7 +6265,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
 
   it("the chat's read refuses it before the card is drawn, so the owner never approves it", async () => {
     const { w, rules } = await setUp("owner");
-    rules("rules-1", RULES);
+    rules("rules-1", PAST_20);
     const read = await w.call("GET", CHAT, undefined);
     const a1 = (read.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string } }>).find((c) => c.component.id === "a1");
     expect(a1?.answer?.state).toBe("answered");
@@ -6369,8 +6376,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const s = services();
     const mail = [{ tool: "send_reply", name: "send_reply_m7", title: "Send a reply" }];
     s.grants = [grant({ status: "connected" }, { tools }), grant({ id: "g_2", status: "connected", vendor: "Mail" }, { server: "mcp.mail.example", tools: mail })];
-    const mailCard = (onExceed: string) => ({ id: "c3", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "send_reply_m7" }], aggregates: [] });
-    const both = [...RULES, { tool: "send_reply", over: "refuse" }];
+    const mailCard = (onExceed: string) => ({ id: "c3", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "send_reply_m7" }], aggregates: [TWENTY] });
+    const both = [...RULES, { tool: "send_reply", over: "refuse", limits: [TWENTY] }];
     for (const [onExceed, rulesList, want] of [["refuse", both, "sign"], ["owner", both, WORDS.rulesOnExceed("Send a reply")], ["refuse", RULES, WORDS.rulesMissing("Send a reply")]] as const) {
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [...cards("refuse"), mailCard(onExceed)] };
       const w = await world(s, { draft: "drf_1" });
@@ -6528,7 +6535,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const off = await setUp("refuse");
       setFigures(off.s, 50000, [dayTotal(5000)]);
       (off.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[1]!.on_exceed = "owner";
-      off.rules("rules-1", FIGURED);
+      off.rules("rules-1", FIGURED.map((x) => (x.tool === "list_charges" ? { ...x, limits: [TWENTY] } : x)), true, "Refunds up to €5 each and €50 a day.\nReads at most 20 charges a day.");
       const r = await off.tap();
       expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
       expect(String(r.answer)).toContain(`${MONEY_CARDS([REFUSED_CARD(500, 5000)])} These are the owner's rules as agreed: never ask them to change a rule for it. ${MONEY_CARDS_AS_GIVEN} Also, in the same draft: (1) the rules the owner agreed say "List charges" refuses past its limit, and the draft's Card for it has on_exceed "owner".`);
@@ -6824,40 +6831,24 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(await said.tap()).toMatchObject({ outcome: "sign" });
     });
 
-    // Cut 1's bench (19 Dec, tasks 01, 03, 22, 23, 24) and x-b168c7b7bad8: a read under KIFF's own count refuses past it. KIFF's
-    // draft gives a reads Card its served gate ("none") and its own count, and a Card that left on_exceed out is "owner", so
-    // Approve's skip for KIFF's guard let it through. A read whose rule refuses is now held to on_exceed "refuse", a Card the
-    // taf already holds at "owner" included, and signs once it says so.
-    it("holds a reads Card under KIFF's count to on_exceed refuse where its rule refuses, and signs it once it says so", async () => {
-      // As KIFF's draft gives it: each read's served gate, KIFF's own count, and on_exceed left out (KIFF's "owner") or set.
-      const readsCard = (onExceed?: string) => ({ id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
-        grants: [{ action: "list_orders_k3", gate: "none" }, { action: "get_order_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] });
+    // A read agreed with no figure "goes ahead": what happens past KIFF's own count is KIFF's, so a reads Card signs with either
+    // answer, or none, as KIFF's draft gives it, a Card the taf already holds included.
+    it("signs a reads Card under KIFF's own count whatever it answers past it", async () => {
       const REFUSING = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "refuse" }];
-      for (const [name, onExceed, held] of [
-        ["left out, a new Card", undefined, []],
-        ["owner, a Card the taf already holds", "owner", [{ id: "c2", subject: "refunds-x", active: true, on_exceed: "owner", grants: [{ action: "list_orders_k3" }] }]],
-      ] as const) {
-        const off = await setUp("refuse", TOOLS);
-        setCards(off.s);
-        (off.s.drafts.drf_1!.cards as unknown[])[1] = readsCard(onExceed);
-        off.s.mandates = [...held];
-        off.rules("rules-1", REFUSING, true, SAID);
-        const r = await off.tap();
-        expect(r, name).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("List orders") });
-        expect(String(r.answer), name).toContain('Draft it again with on_exceed "refuse"');
-        expect(off.s.checks, name).toEqual([]);
+      for (const onExceed of [undefined, "owner", "refuse"]) for (const held of [false, true]) {
+        const ok = await setUp("refuse", TOOLS);
+        setCards(ok.s);
+        (ok.s.drafts.drf_1!.cards as unknown[])[1] = { id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
+          grants: [{ action: "list_orders_k3", gate: "none" }, { action: "get_order_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] };
+        if (held) ok.s.mandates = [{ id: "c2", subject: "refunds-x", active: true, on_exceed: "owner", grants: [{ action: "list_orders_k3" }] }];
+        ok.rules("rules-1", REFUSING, true, SAID);
+        expect(await ok.tap(), `${onExceed}/${held}`).toMatchObject({ outcome: "sign" });
       }
-      const ok = await setUp("refuse", TOOLS);
-      setCards(ok.s);
-      (ok.s.drafts.drf_1!.cards as unknown[])[1] = readsCard("refuse");
-      ok.rules("rules-1", REFUSING, true, SAID);
-      expect(await ok.tap()).toMatchObject({ outcome: "sign" });
     });
 
-    // Cut 1's bench, task 04 (20 Dec): one read refuses past KIFF's count, the other asks each time. Coach drafted each on its own
-    // Card and alternated two slips: the refusing read's Card with on_exceed left out ("owner"), then the asking read's Card with
-    // a closed gate. A read that asks each time is held; drafted so, both are signed.
-    it("signs task 04's two reads, the one that refuses and the one that asks, and refuses each slip it alternated", async () => {
+    // Cut 1's bench, task 04 (20 Dec): one read goes ahead under KIFF's count, the other asks each time. Coach drafted each on its own
+    // Card: the first signs with on_exceed left out ("owner") or not, and the asking read's Card with a closed gate is refused.
+    it("signs task 04's two reads, the one that goes ahead and the one that asks, and refuses a closed one", async () => {
       const RULES04 = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "ask" }];
       const reads = (onExceed?: string) => ({ id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
         grants: [{ action: "list_orders_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] });
@@ -6871,7 +6862,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
         return t.tap();
       };
       expect(await draft([reads("refuse"), asks("asks")])).toMatchObject({ outcome: "sign" });
-      expect(String((await draft([reads(), asks("asks")])).answer)).toContain('Draft it again with on_exceed "refuse"');
+      expect(await draft([reads(), asks("asks")])).toMatchObject({ outcome: "sign" });
       expect(String((await draft([reads("refuse"), asks("closed")])).answer)).toContain("asks them each time, but KIFF would run calls");
     });
 
@@ -7986,6 +7977,15 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
           cards: [card("owner", [count("calendar_day", 20)], "asks")], want: { outcome: "answered" }, why: "the 50 they agreed is on no Card" },
         { n: "W8 a second total on the day", ...send, rules: rule("refuse", count("calendar_day", 50)), text: "Sends up to 50 replies a day.",
           cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: { outcome: "answered" }, why: "a day's total twice, the second one nobody agreed" },
+        // "Do this for each one": no figure said, so none on the Card but KIFF's own count, as KIFF's draft gives it.
+        { n: "W22 each one, with no figure", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", gate: "none" }] }], want: { outcome: "sign" }, why: "a job with no number in it is complete" },
+        { n: "W23 each one, with a figure of the Card's own", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard, count("calendar_day", 20)]), grants: [{ action: "send_reply_k3", gate: "none" }] }], want: no("a limit the owner never agreed: 20 on count"), why: "nobody agreed the 20" },
+        { n: "W24 each one, on a Card KIFF closes", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", gate: "closed" }] }], want: { outcome: "answered" }, why: "they agreed it goes ahead, and no call would" },
+        { n: "W25 a write nobody reviewed, asking each time", ...send, rules: rule("ask"), text: "Asks you before each reply.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", opens: [{ class: "irreversible" }], gate: "asks" }] }], want: { outcome: "sign" }, why: "each call asks, with no total" },
+        { n: "W26 every payment asks, with no total", tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }], rules: [{ tool: "refund_charge", over: "ask" }], text: "Refunds: asks you each time.",
+          cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] }], want: { outcome: "sign" }, why: "ask me before every payment is a whole answer" },
+        { n: "W27 a payment that goes ahead with no figure", tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }], rules: [{ tool: "refund_charge", over: "refuse" }], text: "Refunds each one.",
+          cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] }], want: { outcome: "answered" }, why: "money runs alone only inside a total they signed" },
       ];
     })(),
     // Money: its Cards are built from the agreed rules (moneyChecked), so each case is the same rule against its own Cards
@@ -8010,6 +8010,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
         money("W10 money: €200 in all", [each, sum("lifetime", 20_000)], "Refunds up to €50 each and €200 in all."),
         money("W11 money: asks past €50 a day, never past €200", [sum("calendar_day", 5000, { over: "ask" }), sum("calendar_day", 20_000)], "Refunds: asks you past €50 a day, and never more than €200 a day."),
         money("W12 money: €200 a day", daily, text),
+        money("W21 money: €200 a day and 5 refunds a day", [...daily, { quantity: "count", window: "calendar_day", limit: 5 }], "Refunds up to €50 each, €200 a day and 5 refunds a day."),
         money("W13 money: a week's total nobody agreed", daily, text, sum("rolling_7d", 90_000)),
         money("W14 money: a lifetime total nobody agreed", daily, text, sum("lifetime", 1_000_000)),
         money("W15 money: a lifetime count nobody agreed", daily, text, { quantity: "count", window: "lifetime", limit: 1 }),
@@ -8055,7 +8056,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       cards: [reads("refuse", { gate: "none" })], want: { outcome: "answered", answer: expect.stringContaining("500 as a day's total on count, and a Card covering it has 10000") }, why: "the owner's 500 a day is on the Card, not only KIFF's ceiling" },
     // Run 12: a read agreed as going ahead, moved to a Card that asks the owner for each one, with no new agreement.
     { n: "E2 run 12 a read agreed as going ahead, drafted as asking", tools: [T.list], rules: [{ tool: "list_charges", over: "refuse" }], text: "Reads charges.",
-      cards: [reads("owner", { gate: "asks" })], want: { outcome: "answered", answer: expect.stringContaining("refuses past its limit, and the draft's Card for it has on_exceed \"owner\"") }, why: "what's signed is what was agreed: a read the owner let go ahead doesn't ask them each time" },
+      cards: [reads("owner", { gate: "asks" })], want: { outcome: "answered", answer: expect.stringContaining("KIFF asks the owner before each use of \"list_charges\", and the rules the owner agreed don't say so") }, why: "what's signed is what was agreed: a read the owner let go ahead doesn't ask them each time" },
   ];
   for (const row of E2) {
     it(`row ${row.n}: ${row.why}`, async () => {

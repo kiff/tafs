@@ -665,23 +665,6 @@ function sameWays(a: readonly Way[] | undefined, b: readonly Way[] | undefined):
   return x.length === y.length && x.every((w, i) => w === y[i]);
 }
 
-/**
- * Whether the only figures a Card carries for the tool `name` are KIFF's own guard (isKiffsGuard, by its origin, never its
- * number), and KIFF says the tool's calls go ahead on it: no per-call maximum on the tool's grant, at least one total, each
- * KIFF's guard, and KIFF's gate on the grant "none" or "limits" (card_gate.go: not a gated class, or within the Card's count),
- * never one that asks or may ask ("asks", or "asks" for some calls), refuses, is open or unknown, or a grant with no gate.
- * A Card with no figure at all isn't one: its on_exceed is still matched to its rule's.
- */
-function kiffsGuardOnly(raw: unknown, name: string): boolean {
-  const card = (raw ?? {}) as { grants?: unknown; aggregates?: unknown };
-  const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown; per_action_max?: unknown; gate?: unknown; gate_else?: unknown }>;
-  const mine = grants.filter((g) => fold(g.action) === name);
-  if (!mine.length || mine.some((g) => Array.isArray(g.per_action_max) && g.per_action_max.length > 0)) return false;
-  if (!mine.every((g) => (fold(g.gate) === "none" || fold(g.gate) === "limits") && fold(g.gate_else) !== "asks")) return false;
-  const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
-  return totals.length > 0 && totals.every((a) => isKiffsGuard(a));
-}
-
 /** `rule`: the agreed rule's own tool, by which the owner's words name it (ruleTitle); `tool`: the tool as the connection titles it. */
 export type RulesMismatch =
   | { kind: "on_exceed"; tool: string; rule: string; over: "ask" | "refuse"; onExceed: "owner" | "refuse" }
@@ -714,17 +697,11 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
         continue;
       }
       for (const raw of covering) {
-        // A rule with no figure of the owner's ("KIFF adds it", a read) on a Card whose only figures on the tool are KIFF's own
-        // guard, by its data (origin "guard", isKiffsGuard), never by its number: what happens past it is KIFF's, never the
-        // owner's to agree, so its on_exceed isn't theirs to match (19 Dec, the Android 200 read-back: a reads-only scheduled
-        // taf refused "differently past the limit" in a loop). A figure of the owner's, or one only equal to KIFF's, still is.
-        // A rule whose only figure was KIFF's own count (kiffsCountOnly, dropped as KIFF's) is the same, whatever its `over`:
-        // the owner read it as going ahead, and "then ask" past KIFF's count is no figure of theirs (19 Dec, the fresh French
-        // chat on Android 200: "KIFF adds it", then ask, refused the same way). One that asks each time is still matched.
-        // A read whose rule refuses is the exception (cut 1's bench, 19 Dec, x-b168c7b7bad8: a read under KIFF's own count
-        // refuses past it): its Card must say on_exceed "refuse", a Card the taf already holds at "owner" too, since KIFF keeps
-        // "owner" wherever a draft leaves it out. Coach writes that term, so the redraft names it and can't loop.
-        if (kiffsCountOnly.has(rule) && rule.over !== "refuse" && !(rule.limits ?? []).length && kiffsGuardOnly(raw, name)) continue;
+        // A rule with no figure that doesn't ask each time reads "Goes ahead without asking you": it says nothing of what
+        // happens past a limit, so neither answer on its Card differs from it. KIFF adds its own count to such a Card, and asks
+        // past it; a plain write with no total signs only that way. A figure of the Card's own is refused below
+        // (rulesUnnamedFigures), and a grant KIFF closes by gateClosedOff.
+        if (!(rule.limits ?? []).length && !asksEachTime(rule)) continue;
         // What happens past this Card's limits: the `over` of the agreed figures it carries, else the tool's. On a held
         // Card, a refused call's cap that a refusing Card covering the tool also carries, at the same figure, is that
         // Card's: KIFF needs every Card on a money tool to bound its amount, and a call past it is refused, since a

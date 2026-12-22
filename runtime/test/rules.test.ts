@@ -119,15 +119,18 @@ const card = (action: string | string[], on_exceed?: string) => ({ id: "c", subj
 describe("a draft's Cards against the agreed rules", () => {
   const stripe = grantOf("g1", [tool("refund_charge", "k3"), tool("list_charges", "k3", { read_only: true })]);
 
+  const FIVE = [{ quantity: "count", window: "calendar_day", limit: 5 }];
   it("ask is on_exceed owner, refuse is refuse, by planque's name before the suffix", () => {
-    const rules = [{ tool: "refund_charge", over: "refuse" as const }];
-    expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse")], rules)).toBeUndefined();
+    const rules = [{ tool: "refund_charge", over: "refuse" as const, limits: FIVE }];
+    expect(rulesMismatch([stripe], [{ ...card("refund_charge_k3", "refuse"), aggregates: FIVE }], rules)).toBeUndefined();
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], rules)).toEqual({ kind: "on_exceed", tool: "refund charge", rule: "refund_charge", over: "refuse", onExceed: "owner" });
     // A Card that says nothing holds for the owner, as KIFF does.
     expect(rulesMismatch([stripe], [card("refund_charge_k3")], rules)?.kind).toBe("on_exceed");
     const ask = [{ tool: "refund_charge", over: "ask" as const }];
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], ask)).toBeUndefined();
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse")], ask)).toEqual({ kind: "on_exceed", tool: "refund charge", rule: "refund_charge", over: "ask", onExceed: "refuse" });
+    // A rule that goes ahead with no figure says nothing of what happens past one, so either answer is its own.
+    expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], [{ tool: "refund_charge", over: "refuse" }])).toBeUndefined();
     // A rule keyed by KIFF's name is read too.
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], [{ tool: "refund_charge_k3", over: "ask" }])).toBeUndefined();
   });
@@ -168,14 +171,14 @@ describe("a draft's Cards against the agreed rules", () => {
   });
 
   it("every Card covering the tool must match, not one of them", () => {
-    const rules = [{ tool: "refund_charge", over: "refuse" as const }];
+    const rules = [{ tool: "refund_charge", over: "refuse" as const, limits: FIVE }];
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse"), card("refund_charge_k3", "owner")], rules)?.kind).toBe("on_exceed");
   });
 
   it("a write with no rule isn't signed; a read with none is; a rule for a tool no grant has is ignored", () => {
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse")], [{ tool: "list_charges", over: "refuse" }])).toEqual({ kind: "missing", tool: "refund charge" });
     expect(rulesMismatch([stripe], [card("list_charges_k3", "refuse")], [{ tool: "refund_charge", over: "refuse" }])).toBeUndefined();
-    expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], [{ tool: "delete_everything", over: "ask" }, { tool: "refund_charge", over: "refuse" }])?.kind).toBe("on_exceed");
+    expect(rulesMismatch([stripe], [card("refund_charge_k3", "owner")], [{ tool: "delete_everything", over: "ask" }, { tool: "refund_charge", over: "refuse", limits: FIVE }])?.kind).toBe("on_exceed");
     expect(rulesMismatch([stripe], [card("refund_charge_k3", "refuse")], [{ tool: "delete_everything", over: "ask" }])).toEqual({ kind: "missing", tool: "refund charge" });
   });
 
@@ -444,11 +447,11 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     expect(asksEachTime(beside![0]), "asks past the owner's 5, not each time").toBe(false);
     expect(rulesMismatch([grantOf("g1", [tool("list_charges", "k3", { read_only: true })])],
       [{ ...card("list_charges_k3", "refuse"), aggregates: [owners] }], beside!)).toMatchObject({ kind: "on_exceed", over: "ask" });
-    // A write past KIFF's count stays held for the owner, never run: its Card must say owner, as before.
+    // A write too: what happens past KIFF's own count is KIFF's, so either answer is the rule's.
     const write = rulesOf({ type: "notice", rules: [{ tool: "refund_charge", over: "ask", limits: [KIFFS] }] })!;
     const refund = [grantOf("g1", [tool("refund_charge", "k3")])];
     expect(rulesMismatch(refund, [card("refund_charge_k3", "owner")], write)).toBeUndefined();
-    expect(rulesMismatch(refund, [card("refund_charge_k3", "refuse")], write)).toMatchObject({ kind: "on_exceed", over: "ask", onExceed: "refuse" });
+    expect(rulesMismatch(refund, [card("refund_charge_k3", "refuse")], write)).toBeUndefined();
   });
 
   it("1 is said in words only as a one that is never an article, beside its language's per word; anything unsure is unsaid", () => {

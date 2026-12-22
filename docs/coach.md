@@ -527,6 +527,9 @@ things (`runtime/src/cloud/approval.ts`):
   where its rule says ask and `"refuse"` where it says refuse, matched through
   `request.tools[].tool` → `name` (a Card that says nothing holds, as KIFF does); otherwise it's
   answered `failed: …` naming the tool, the rule and the Card's `on_exceed` (`rules_on_exceed`).
+  A rule that goes ahead with no figure ("add a note to each new dispute") says nothing of what happens past one, so either
+  answer on its Card signs: past KIFF's own count is KIFF's, and KIFF takes a write with no total only on a Card that asks past
+  it. A figure on that Card is still refused, since nobody agreed it (`rules_unagreed_figure`).
   A write with no rule is refused too, and so is any tool KIFF counts as more than a read, by its own class or by the Card's
   own line, never by its name (`rules_missing`); a plain read with none, and a rule for a tool
   no connection has, change nothing. The newest notice shown is the one the draft is held to,
