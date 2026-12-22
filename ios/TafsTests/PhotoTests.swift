@@ -96,6 +96,17 @@ final class PhotoTests: XCTestCase {
         XCTAssertTrue(viewer.contains("if let id = ChatPhotos.removing(photos, shown: index) { remove(id) }"), "Remove reads the shown index")
         let tray = try Self.source("Views/AttachViews.swift")
         XCTAssertTrue(tray.contains("remove: { id in"), "the tray removes the id it's given, not the one it opened")
+        XCTAssertTrue(tray.contains("if let photo = UUID(uuidString: id) { model.removePicked(photo) }"), "from the tray that holds it")
+    }
+
+    /// Remove finds the tray the photo waits in, whatever chat is shown when it's pressed.
+    func testRemoveTakesATrayPhotoFromTheTrayItWaitsIn() async throws {
+        let (model, rae) = try await kiffModel()
+        let key = rae.uuidString
+        await model.attach(PreparedFile(name: "kitchen.jpg", mediaType: "image/jpeg", data: Data([0xFF, 0xD8, 0xFF, 0xD9]), thumbnail: nil), to: key)
+        let picked = try XCTUnwrap(model.files(key).first?.id)
+        model.removePicked(picked)
+        XCTAssertTrue(model.files(key).isEmpty, "taken from the tray it was picked in, by its id alone")
     }
 
     /// Zoomed in, the picture scrolls to each of its edges; fitted, it doesn't need to.

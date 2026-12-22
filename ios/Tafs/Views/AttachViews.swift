@@ -157,7 +157,8 @@ struct FileTray: View {
                 let shown = photos.map { ViewedPhoto(id: $0.id.uuidString, name: $0.name, sentAt: nil, bytes: $0.preview) }
                 // Remove takes the photo on screen, after any arrow (`ChatPhotos.removing`).
                 PhotoViewer(photos: shown, index: photos.firstIndex { $0.id == opened } ?? 0, remove: { id in
-                    if let photo = UUID(uuidString: id) { model.removeFile(photo, from: key) }
+                    // From the tray it waits in, whichever chat is shown when Remove is pressed.
+                    if let photo = UUID(uuidString: id) { model.removePicked(photo) }
                 })
             }
         }

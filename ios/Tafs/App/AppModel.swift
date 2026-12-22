@@ -7097,6 +7097,16 @@ final class AppModel: ObservableObject {
         if chatFiles[key]?.isEmpty == true { chatFiles[key] = nil }
     }
 
+    /// A file taken out wherever it waits: the tray it was picked in, even when Coach's chat shown now is another one, or
+    /// its tray moved to a new key. A photo opened from the tray is removed this way, never by the key of the chat on
+    /// screen when Remove is pressed.
+    func removePicked(_ id: UUID) {
+        for key in chatFiles.keys where chatFiles[key]?.contains(where: { $0.id == id }) == true {
+            chatFiles[key]?.removeAll { $0.id == id }
+            if chatFiles[key]?.isEmpty == true { chatFiles[key] = nil }
+        }
+    }
+
     /// Whether the chat's files are all up: a message waits for the ones still going.
     func filesUploading(_ key: String) -> Bool {
         files(key).contains { $0.state == .uploading }
