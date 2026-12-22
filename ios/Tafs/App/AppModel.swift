@@ -11016,8 +11016,9 @@ final class AppModel: ObservableObject {
     /// What a send did with a message: sent it, kept it in the thread as not sent (it
     /// was tried and failed), or didn't try (nothing to send, too long, or busy).
     enum Delivery {
-        /// `gone`: not taken, and the account it was written in is gone (signed out, or another one in): nothing comes back,
-        /// so one person's words never reach another's box.
+        /// `gone`: not taken, and the account or the conversation it was written in is gone (signed out, another account
+        /// in, or another conversation open): nothing comes back to the box on screen, which isn't its own, so one
+        /// person's words never reach another's box, nor one taf's job another taf's.
         case sent, kept, notTried, gone
 
         /// What the person feels as their Send ends (Haptics): sent, a success tick; tried and
@@ -11108,7 +11109,7 @@ final class AppModel: ObservableObject {
             // back in the composer, with no Not sent row, to send once it's allowed.
             // Not taken. Another account in by now: nothing comes back to its box.
             guard gen == accountGeneration else { return .gone }
-            guard conversation == setupConversationGeneration else { return .notTried }
+            guard conversation == setupConversationGeneration else { return .gone }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             return .notTried
@@ -11116,7 +11117,7 @@ final class AppModel: ObservableObject {
             // Coach past its fair use waits as the tafs do: its words, the message kept to send later.
             // Not taken. Another account in by now: nothing comes back to its box.
             guard gen == accountGeneration else { return .gone }
-            guard conversation == setupConversationGeneration else { return .notTried }
+            guard conversation == setupConversationGeneration else { return .gone }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             setupError = Self.waitsForCredits(e)
@@ -11125,7 +11126,7 @@ final class AppModel: ObservableObject {
         } catch {
             // Not taken. Another account in by now: nothing comes back to its box.
             guard gen == accountGeneration else { return .gone }
-            guard conversation == setupConversationGeneration else { return .notTried }
+            guard conversation == setupConversationGeneration else { return .gone }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             if !files.isEmpty {
@@ -11164,7 +11165,8 @@ final class AppModel: ObservableObject {
             if coachTalksFirst {
                 let started = await startSetup()
                 guard account == accountGeneration else { return true }
-                guard started, setupTaf != nil, from == setupConversationGeneration else { return false }
+                guard from == setupConversationGeneration else { return true }
+                guard started, setupTaf != nil else { return false }
                 return await deliverSetup(text, files: files, messageID: messageID) != .notTried
             }
             // A phone that can't approve yet starts nothing and is asked nothing: the words stay.
@@ -11185,7 +11187,9 @@ final class AppModel: ObservableObject {
                 guard account == accountGeneration else { return true }
                 guard started else { return false }
             }
-            guard from == setupConversationGeneration else { return false }
+            // Another conversation opened while Coach started: nothing is sent, and nothing comes back to the box on
+            // screen, which is that one's.
+            guard from == setupConversationGeneration else { return true }
         }
         // A message with files goes as a message of its own (kiff/tafs#209): the composer sends it once Setup is done.
         if !files.isEmpty { return await deliverSetup(text, files: files, messageID: messageID) != .notTried }
@@ -11197,14 +11201,16 @@ final class AppModel: ObservableObject {
             do {
                 switch try await cloud.steer(s.id, run: run, text: text, messageID: messageID) {
                 case .taken(let status):
-                    guard conversation == setupConversationGeneration else { return true }
+                    // Signed out or moved on by now: nothing is written into another account's or conversation's thread.
+                    guard account == accountGeneration, conversation == setupConversationGeneration else { return true }
                     // Shown at once, as the run now holds it; the next read says the same.
                     let current = setupThread.steering.flatMap { $0.run == run ? $0 : nil }
                     setupThread.steering = TafsCloud.Steering(
                         run: run, status: status, untaken: (current?.untaken ?? []) + [TafsCloud.Steering.Message(text: text, at: clock())],
                         held: current?.held, notSent: current?.notSent ?? [])
                 case .kept(let sent, let held):
-                    guard conversation == setupConversationGeneration else { return true }
+                    // Signed out or moved on by now: nothing is written into another account's or conversation's thread.
+                    guard account == accountGeneration, conversation == setupConversationGeneration else { return true }
                     // tafs cloud holds what the run didn't take, for this chat, and sends it once Coach is done.
                     let current = setupThread.steering
                     setupThread.steering = TafsCloud.Steering(
@@ -11219,23 +11225,29 @@ final class AppModel: ObservableObject {
                 return true
             } catch let e as TafsCloud.CloudError where e.code == "held_full" {
                 guard account == accountGeneration else { return true }
+                // Another conversation open by now: its words never land in that one's box.
+                guard conversation == setupConversationGeneration else { return true }
                 // More than tafs cloud holds: nothing is cut, the words stay in the composer, with tafs cloud's why.
                 setupError = e.message
                 return false
             } catch let e as TafsCloud.CloudError where Self.waitsForCredits(e) != nil {
                 guard account == accountGeneration else { return true }
+                // Another conversation open by now: its words never land in that one's box.
+                guard conversation == setupConversationGeneration else { return true }
                 setupError = Self.waitsForCredits(e)
                 setupPlanNeeded = Self.planNeeded(e)
                 return false
             } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
                 guard account == accountGeneration else { return true }
+                // Another conversation open by now: its words never land in that one's box.
+                guard conversation == setupConversationGeneration else { return true }
                 // The consent's screen says why; the words stay in the composer.
                 return false
             } catch {
                 // Not reached. Another account in by now: nothing of it stays. Another conversation opened meanwhile: its
                 // row belongs to the one it was written in, so it isn't added here, and the words go back to the box.
                 guard account == accountGeneration else { return true }
-                guard conversation == setupConversationGeneration else { return false }
+                guard conversation == setupConversationGeneration else { return true }
                 // It stays in the thread as not sent, with why and Retry; never resent on its own.
                 setupUnsent.append(UnsentMessage(text: text, why: error.localizedDescription, at: clock(), halted: Self.haltOf(error),
                                                  messageID: TafsCloud.messageID(messageID, after: error)))
@@ -11284,6 +11296,12 @@ final class AppModel: ObservableObject {
         let taken = await submitSetup(message.text, messageID: message.messageID)
         // Signed out meanwhile: nothing of this person's stays for whoever comes next.
         guard account == accountGeneration else { return }
+        // Another conversation by now: "true" only says nothing comes back there. The row was the conversation left's; it
+        // isn't marked taken, and its card is free to answer again.
+        guard from == setupConversationGeneration else {
+            if let answer { answered.remove(cardRef(answer.id)) }
+            return
+        }
         if !taken {
             // Not taken at all (too long to join the queue, or no Setup): back in its place, in its own conversation only;
             // one opened meanwhile never shows it.
