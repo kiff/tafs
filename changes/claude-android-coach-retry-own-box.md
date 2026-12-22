@@ -1,0 +1,1 @@
+- **Android: a Retry stays in its own conversation.** A Retry that fails after another Coach conversation was opened, or another account signed in, puts its words and its "not sent" row back only where it came from.

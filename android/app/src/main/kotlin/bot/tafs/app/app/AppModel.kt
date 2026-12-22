@@ -9547,10 +9547,22 @@ class AppModel(
    */
   fun sendChat(text: String, tafId: String, withFiles: Boolean = false, onNotSent: (String) -> Unit) {
     // Words go back only to the account they were written in: another one signed in meanwhile never finds them in its box.
-    val account = accountGeneration
-    val giveBack = { words: String -> if (account == accountGeneration) onNotSent(words) }
-    // The Coach conversation it was written in, taken before any wait: it goes there or nowhere.
+    // The Coach conversation it was written in, and its box, taken before any wait: it goes there or nowhere.
     val conversation = coachGeneration
+    val box = _state.value.chatKey(tafId)
+    val account = accountGeneration
+    // Words go back only to the account they were written in, and to their own box: another one signed in meanwhile never
+    // finds them, and a Coach conversation left meanwhile gets them in its own box, never the one now on screen (the screen's
+    // callback would write where it is now).
+    val giveBack = { words: String ->
+      if (account == accountGeneration) {
+        if (tafId == COACH_CHAT && conversation != coachGeneration) {
+          // A new one never named has no key of its own any more (the next new one has it): its box waits where leaving put it.
+          val own = if (box.startsWith("$COACH_CHAT@new:")) sendingKey(conversation) else box
+          _state.update { s -> if (s.drafts[own].isNullOrEmpty()) s.copy(drafts = s.drafts + (own to words)) else s }
+        } else onNotSent(words)
+      }
+    }
     scope.launch {
       // Coach not started on this phone yet: the first message starts it, behind its one fingerprint, then goes. Not started
       // (the fingerprint cancelled, or Start refused), nothing is sent and the words go back to the box; why shows above it.
@@ -9608,10 +9620,15 @@ class AppModel(
     // With its own files, never the tray's.
     // Under its own id: if the first try reached tafs cloud after all, this one gets that run back, not a second.
     val id = unsent.messageId ?: newMessageId()
+    // The account and the Coach conversation it was retried in, taken before the wait: its row comes back only to them.
+    val account = accountGeneration
+    val conversation = coachGeneration
     val sent = if (_state.value.mode == Mode.kiff && unsent.files.isNotEmpty()) deliverToTafsCloud(message.text, tafId, again = unsent.files, messageId = id)
     else deliverChat(message.text, tafId, messageId = id)
     unsent.notSentKey?.let { key -> if (sent) rememberNotSent(listOf(key)) else (settledNotSent() as MutableSet<String>).remove(key) }
-    if (!sent) keepUnsent(tafId, unsent)
+    // Another account or another Coach conversation now: the row isn't kept here, where it was never written. tafs cloud's
+    // `not_sent` brings it back in its own thread on the next read.
+    if (!sent && account == accountGeneration && (tafId != COACH_CHAT || conversation == coachGeneration)) keepUnsent(tafId, unsent)
     return sent
   }
 
