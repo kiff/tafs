@@ -3027,7 +3027,7 @@ class AppModel(
     // A new conversation left with its first message on its way keeps its box apart, under the send's own key, until tafs cloud
     // names it (boxNamed): the next new conversation, nameless too, opens empty, and nothing typed in the first is lost.
     val leaving = _state.value
-    if (leaving.coachFresh && COACH_CHAT in leaving.chatSending) {
+    if (false && leaving.coachFresh && COACH_CHAT in leaving.chatSending) {
       _state.update { it.moveBox(it.chatKey(COACH_CHAT), sendingKey(coachGeneration)) }
     }
     coachGeneration++
