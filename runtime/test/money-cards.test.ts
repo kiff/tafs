@@ -145,6 +145,10 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     // nothing of what a day can move. It builds nothing, and Coach asks.
     const once = { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "ask" as const };
     expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH, once] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
+    // "Ask me each time" beside a refused total for each customer, and no cap on a call: nothing stops a call by its amount,
+    // so the refused Card would hold no limit KIFF takes. It builds nothing, in the rules' own words.
+    const eachTime = { quantity: "count", window: "calendar_day", limit: 0, over: "ask" as const };
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [{ ...DAY, per: "customer" }, eachTime] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
     // The same stop with nothing that asks below it says neither a total nor "ask me each time": no Card, and Coach asks.
     expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
   });
