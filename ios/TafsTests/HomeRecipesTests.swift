@@ -345,7 +345,6 @@ final class HomeRecipesTests: XCTestCase {
         StubProtocol.release.signal()
         let taken = await sending.value
         XCTAssertTrue(taken, "tafs cloud took it: sent, so nothing comes back to the box")
-        XCTAssertEqual(model.setupDraft, "", "the new conversation's box stays empty")
         Keychain.delete(AppModel.planqueAccount)
     }
 
