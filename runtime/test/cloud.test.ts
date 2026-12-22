@@ -4447,6 +4447,21 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     }
   });
 
+  it("keeps the Start mark with a claimed key, so a start sent again after a failure still makes a taf that waits", async () => {
+    const w = world();
+    w.agents.fail.set("putAgent", new Error("kiff/agents is down"));
+    w.agents.fail.set("deleteAgent", new Error("kiff/agents is down"));
+    const start = () => call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Bo", job: "refunds", draft_id: "drf_waits", claim_secret: "dcs_w" } });
+    expect((await start()).status).toBe(502);
+    expect(w.claims.held.get("t_acme#drf_waits")).toMatchObject({ name: "Bo", waits: true });
+    w.names.held.delete("t_acme#Bo");
+    const again = await start();
+    expect(again.status, JSON.stringify(again.body)).toBe(200);
+    expect(w.claimed).toEqual(["drf_waits"]);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
+    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+  });
+
   // Nothing but the person's Start puts it to work: not a press, not its schedule.
   it("refuses run now, pause and resume on a taf that waits for its Start, and reads it as not started, never paused", async () => {
     const w = world();
@@ -14804,6 +14819,20 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(await t.coach.get(coachKeys.task("t_acme", t.w.agents.notified.get(runs[0]!.id)!.ref))).toMatchObject({ taf: t.BO, run: runs[0]!.id });
   });
 
+  it("finishes a Start cut off while its schedule goes on: the next tap switches it on and fires its one run", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const switchOne = t.w.agents.api.switchSchedule;
+    t.w.agents.api.switchSchedule = async () => { throw new AgentsError(500, "down"); };
+    expect((await t.answer(value)).status).toBeGreaterThanOrEqual(500);
+    t.nothing();
+    t.w.agents.api.switchSchedule = switchOne;
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+    expect(t.w.agents.runs.filter((r) => r.agent === t.BO)).toHaveLength(1);
+  });
+
   it("starts nothing from another taf's chat, nor a taf of another account", async () => {
     // The same card in Rae's own chat is a plain question: its answer goes to Rae, and Bo still waits.
     const t = await waiting();
@@ -14838,9 +14867,14 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   it("fires its first run once when the tap reaches it twice at the same time", async () => {
     const t = await waiting();
     const value = await t.start();
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const [a, b] = await Promise.all([t.answer(value), t.answer(value)]);
+    const said = log.mock.calls.filter(([line]) => String(line).includes('"taf_started"'));
+    log.mockRestore();
     expect([a.status, b.status], JSON.stringify([a.body, b.body])).toEqual([200, 200]);
     expect(t.started).toHaveLength(2); // KIFF's Start answers a repeat as the first
+    // The tap that took the mark off says it, once.
+    expect(said).toHaveLength(1);
     // Each fires it with the same key, which starts one run.
     expect(t.w.agents.runs.filter((r) => r.agent === t.BO)).toHaveLength(1);
   });
