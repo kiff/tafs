@@ -322,6 +322,7 @@ export const he: Partial<Words> = {
   gate_never: "אף פעם לא מותר.",
   gate_within: "בתוך המגבלות האלה, ממשיך בלי לשאול אותך.",
   gate_goes_ahead: "ממשיך בלי לשאול אותך.",
+  suggest_label: (term) => `הצעה של Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `מעבר ל-${figure}, ממתין לך.`,
   gate_refused_past_figure: (figure: string) => `מעבר ל-${figure}, נדחה.`,
   gate_delivers_to: (address: string) => `משלוח אל ${address}.`,

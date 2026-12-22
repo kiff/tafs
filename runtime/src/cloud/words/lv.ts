@@ -121,6 +121,7 @@ export const lv: Words = {
   gate_never: "Nekad nav atļauts.",
   gate_within: "Šajos limitos tas darbojas, tev nejautājot.",
   gate_goes_ahead: "Darbojas, tev nejautājot.",
+  suggest_label: (term) => `Coach ieteikums: ${term}`,
   gate_waits_past_figure: (figure: string) => `Virs ${figure} tas gaida tevi.`,
   gate_refused_past_figure: (figure: string) => `Virs ${figure} tas tiek noraidīts.`,
   gate_delivers_to: (address: string) => `Piegādes adrese: ${address}.`,

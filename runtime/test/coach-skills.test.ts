@@ -79,7 +79,7 @@ describe("Coach's skills, as files", () => {
       expect(s.description).toMatch(/\. Use (when|for|whenever|in) /);
       expect(s.description).not.toMatch(/\b(I|you can use)\b/);
       // A skill is about 1,500 tokens (the design). a-browser-taf and the-dial are procedures of their own, over it.
-      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-dial": 2550, "the-mission": 1050 };
+      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-dial": 2550, "the-mission": 1060 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());

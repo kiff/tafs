@@ -121,6 +121,7 @@ export const vi: Words = {
   gate_never: "Không bao giờ được phép.",
   gate_within: "Trong các giới hạn này, sẽ tiếp tục mà không hỏi bạn.",
   gate_goes_ahead: "Tiếp tục mà không hỏi bạn.",
+  suggest_label: (term) => `Đề xuất của Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Vượt quá ${figure}, sẽ chờ bạn.`,
   gate_refused_past_figure: (figure: string) => `Vượt quá ${figure}, sẽ bị từ chối.`,
   gate_delivers_to: (address: string) => `Giao đến ${address}.`,

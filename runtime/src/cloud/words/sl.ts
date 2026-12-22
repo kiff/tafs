@@ -121,6 +121,7 @@ export const sl: Words = {
   gate_never: "Nikoli dovoljeno.",
   gate_within: "Znotraj teh omejitev nadaljuje, ne da bi vas vprašal.",
   gate_goes_ahead: "Nadaljuje, ne da bi vas vprašal.",
+  suggest_label: (term) => `Predlog Coacha: ${term}`,
   gate_waits_past_figure: (figure: string) => `Nad ${figure} čaka na vas.`,
   gate_refused_past_figure: (figure: string) => `Nad ${figure} je zavrnjeno.`,
   gate_delivers_to: (address: string) => `Dostava na naslov: ${address}.`,

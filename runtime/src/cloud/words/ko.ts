@@ -125,6 +125,7 @@ export const ko: Words = {
   gate_never: "허용되지 않습니다.",
   gate_within: "이 한도 안에서는 묻지 않고 진행합니다.",
   gate_goes_ahead: "묻지 않고 진행합니다.",
+  suggest_label: (term) => `Coach의 제안: ${term}`,
   gate_waits_past_figure: (figure: string) => `${figure}을(를) 넘으면 답변을 기다립니다.`,
   gate_refused_past_figure: (figure: string) => `${figure}을(를) 넘으면 거부됩니다.`,
   gate_delivers_to: (address: string) => `배송지: ${address}.`,

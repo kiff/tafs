@@ -221,6 +221,59 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
     expect((withLine({ ...run23, lang: "fr" }, "en") as { text: string }).text).toContain("Read charge: Vous demande avant chaque utilisation.");
   });
 
+  describe("says which terms are Coach's suggestion, from Coach's mark", () => {
+    const said = (rules: unknown[], w = en) => {
+      const served = withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules }, w, eur);
+      // What's served leaves nothing unsaid when Approve reads it.
+      expect(gatesUnsaid(served, w, eur)).toEqual([]);
+      return served.text as string;
+    };
+    const pay = (limits: unknown[], more = {}) => ({ tool: "pay_supplier", over: "refuse", currency: "EUR", limits, ...more });
+
+    it("labels the figure Coach suggested, and never the person's own beside it", () => {
+      const text = said([pay([{ ...each(5000, "ask") }, { ...day(50000), suggested: true }])]);
+      expect(text).toContain("Coach's suggestion: Past €500 a day, it's refused.");
+      expect(text.match(/Coach's suggestion/g)).toHaveLength(1);
+      expect(text).toContain(" Past €50 each, it waits for you.");
+    });
+
+    it("labels each suggested figure on its own", () => {
+      const text = said([pay([{ ...each(5000, "ask"), suggested: true }, { ...day(50000), suggested: true }])]);
+      expect(text.match(/Coach's suggestion: Past/g)).toHaveLength(2);
+    });
+
+    it("labels every sentence of a tool Coach suggested, one that asks each time and one that only goes ahead too", () => {
+      expect(said([{ tool: "send_note", over: "ask", suggested: true }])).toContain("Send note: Coach's suggestion: Asks you before each use.");
+      expect(said([{ tool: "send_note", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0, suggested: true }] }])).toContain("Coach's suggestion: Asks you before each use.");
+      const ahead = said([{ tool: "send_note", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }], suggested: true }]);
+      expect(ahead).toContain("Coach's suggestion: Send note");
+      expect(ahead).not.toContain("goes ahead");
+    });
+
+    it("says none without the mark, and takes any other value as no mark, never as a refusal", () => {
+      for (const mark of [{}, { suggested: false }, { suggested: "yes" }]) expect(said([pay([{ ...day(50000), ...mark }], mark)])).not.toContain("suggestion");
+    });
+
+    it("puts the label on a sentence Coach's text already says without it, once", () => {
+      const rules = [pay([{ ...day(50000), suggested: true }])];
+      const plain = withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay([day(50000)])] }, en, eur).text as string;
+      const once = withGateWords({ type: "notice", id: "n", text: plain, rules }, en, eur);
+      expect(once.text).toContain("Coach's suggestion: Past €500 a day, it's refused.");
+      expect(withGateWords(once, en, eur).text).toBe(once.text);
+    });
+
+    it("says the labelled sentence where KIFF's own rows state the rule, since they carry no label", () => {
+      const rows = new Set(["pay_supplier"]);
+      const text = (limit: object) => withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay([limit])] }, en, eur, undefined, undefined, undefined, undefined, rows).text as string;
+      expect(text({ ...day(50000), suggested: true })).toContain("Coach's suggestion: Past €500 a day, it's refused.");
+      expect(text(day(50000))).toBe("Pays suppliers.");
+    });
+
+    it("is written in the notice's language", () => {
+      expect(said([pay([{ ...day(50000), suggested: true }])], wordsIn("de"))).toContain("Vorschlag von Coach: ");
+    });
+  });
+
   it("has every gate's words in every full language", () => {
     // The full languages, and the right-to-left ones written to 100% (ar, he, ur), whose lines must never ship in English.
     for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ko", "ja", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant", "ar", "he", "ur"] as const) {
@@ -231,6 +284,9 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       }
       expect(w.gate_waits_past_figure("X"), `${lang} figure`).toContain("X");
       expect(w.gate_refused_past_figure("X"), `${lang} figure`).toContain("X");
+      expect(w.suggest_label("X"), `${lang} suggestion`).toContain("X");
+      expect(w.suggest_label("X"), `${lang} suggestion`).toContain("Coach");
+      if (lang !== "en") expect(w.suggest_label("X"), `${lang} suggestion is its own`).not.toBe(en.suggest_label("X"));
     }
   });
 

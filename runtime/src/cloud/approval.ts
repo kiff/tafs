@@ -186,13 +186,17 @@ function closedRefusal(answer: string, code: string, grant: ApprovalGrant): stri
   return `${answer.replace(/\s+$/, "")}${closedTail(code, carried)}`;
 }
 
-/** The first Card that gives something and that KIFF drew no line for, by its id: nothing the owner could read and agree to. */
+/**
+ * The first Card, by its id, whose lines don't say everything it gives: KIFF writes one line or more for each tool on a Card
+ * (kiff/cloud cardwords.Lines), so a Card with fewer lines than tools holds something the owner couldn't read and agree to.
+ */
 export function unwordedCard(cards: readonly unknown[]): string | undefined {
   for (const c of cards) {
     const card = (c ?? {}) as { id?: unknown; grants?: unknown; aggregates?: unknown; lines?: unknown };
-    const gives = [card.grants, card.aggregates].some((x) => Array.isArray(x) && x.length > 0);
-    const said = Array.isArray(card.lines) && card.lines.some((l) => typeof l === "string" && l.trim() !== "");
-    if (gives && !said) return String(card.id ?? "");
+    const held = (x: unknown) => (Array.isArray(x) ? x.length : 0);
+    const least = held(card.grants) || (held(card.aggregates) ? 1 : 0);
+    const said = Array.isArray(card.lines) ? card.lines.filter((l) => typeof l === "string" && l.trim() !== "").length : 0;
+    if (said < least) return String(card.id ?? "");
   }
   return undefined;
 }
@@ -219,6 +223,8 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.alreadyApproved, code: "already_approved" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the Card draft is ${draft.status}`, note: `The Card draft is ${draft.status}. Ask Coach for a new one.`, code: "draft_status" };
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  const since = await rulesShownSince(ctx, W);
+  if (since) return since;
   // Every check below reads the Cards as KIFF shows them, so a draft is never signed without them (fail closed). A read
   // that didn't bring them is read again; a draft with no Card at all (KIFF's null, or an empty list) is answered, so
   // Coach drafts one rather than the card asking the same draft again (#1067).
@@ -228,7 +234,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // to a tap: KIFF serves such a Card with no lines at all rather than one line short.
   if (shapes) {
     const unworded = unwordedCard(draft.cards);
-    if (unworded !== undefined) return { outcome: "answered", answer: `failed: KIFF drew no lines for the Card "${unworded}", so the owner would sign terms they can't read. Draft it again with KIFF's own terms and windows, or tell the owner which part KIFF can't hold.`, note: W.cardUnworded, code: "card_unworded" };
+    if (unworded !== undefined) return { outcome: "answered", answer: `failed: KIFF drew no lines for some of the Card "${unworded}", so the owner would sign terms they can't read. Draft it again with KIFF's own terms and windows, or tell the owner which part KIFF can't hold.`, note: W.cardUnworded, code: "card_unworded" };
   }
   // A Card id KIFF already lists that isn't this agent's own revision (held by it alone, in force) is refused at confirm: KIFF
   // keeps a revoked Card's id for good, and never lets another agent take one (cut 1's bench, task 11: a taf set up again
@@ -1830,6 +1836,8 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
+  /** Whether rules were shown after the tapped card was (rules.ts rulesSince); unset where no card was tapped. */
+  rulesSince?: () => Promise<"asked" | "shown" | undefined>;
   /**
    * The delivery address a notice wrote on its pay's line as it was last served to the person (addressWords; handler.ts
    * noteServed): "" where it wrote none, undefined where none was kept.
@@ -2249,7 +2257,9 @@ async function builtSetFor(ask: ApprovalAsk, draftID: string, draft: { agent: st
   if ("outcome" in checked) return checked;
   if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   const { body: signedBody, preview } = signedDraft(asBuilt.body, previewed);
-  return { cards: [...built.cards], request: { ...asBuilt, body: signedBody }, preview };
+  // The Cards kept to check the report against are the signed bytes' own, never the lines KIFF wrote on Coach's draft: a Card
+  // of Coach's kept with fewer tools gets lines of its own.
+  return { cards: [...signedBody.cards], request: { ...asBuilt, body: signedBody }, preview };
 }
 
 /**
@@ -2333,6 +2343,23 @@ export async function checkNoApp(ask: { draft: string; shown_draft: string; card
   return { ...checked, code: checked.code ?? "refused" };
 }
 
+/**
+ * The refusal of a tap on an approval that rules were shown after: the yes is for what the person read above it, never for
+ * what came later. Where a newer approval stands under those rules, that's the one to tap; where none does, Coach shows it.
+ */
+async function rulesShownSince(ctx: DecideContext, W: { cardsUnread: string; outOfDate: string }): Promise<Decision & { outcome: "read_again" | "answered"; code: string } | undefined> {
+  if (!ctx.rulesSince) return undefined;
+  let since: "asked" | "shown" | undefined;
+  try {
+    since = await ctx.rulesSince();
+  } catch {
+    return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
+  }
+  if (since === "asked") return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (since === "shown") return { outcome: "answered", answer: "failed: the rules were shown again after this approval, so the owner's yes wasn't for them, and nothing was signed. Show the approval again, under the rules as they are now: they agree to both with that one tap.", note: W.outOfDate, code: "out_of_date" };
+  return undefined;
+}
+
 /** decideNoApp's checks: a refusal with its code, or the draft as KIFF shows it, at the version the card showed. */
 async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision | { id: string; draft: NonNullable<Awaited<ReturnType<typeof draftInfo>>> & { version: string } }> {
   const W = approvalWords(ctx.lang);
@@ -2346,6 +2373,8 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.alreadyApproved, code: "already_approved" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  const since = await rulesShownSince(ctx, W);
+  if (since) return since;
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
   // Its agent: one KIFF names, and never a removed taf's (the grant path's agentRefusal, for a taf with no grant).
   if (!draft.agent) return { outcome: "answered", answer: `failed: KIFF's draft ${ask.draft} names no agent`, note: W.noDraft, code: "no_agent" };

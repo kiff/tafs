@@ -121,6 +121,7 @@ export const et: Words = {
   gate_never: "Pole kunagi lubatud.",
   gate_within: "Nendes piirides toimib see sinult küsimata.",
   gate_goes_ahead: "Toimib sinult küsimata.",
+  suggest_label: (term) => `Coachi soovitus: ${term}`,
   gate_waits_past_figure: (figure: string) => `Üle ${figure} ootab see sind.`,
   gate_refused_past_figure: (figure: string) => `Üle ${figure} lükatakse see tagasi.`,
   gate_delivers_to: (address: string) => `Tarneaadress: ${address}.`,

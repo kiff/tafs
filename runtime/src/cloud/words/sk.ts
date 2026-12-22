@@ -121,6 +121,7 @@ export const sk: Words = {
   gate_never: "Nikdy nepovolené.",
   gate_within: "V rámci týchto limitov pokračuje bez toho, aby sa vás pýtal.",
   gate_goes_ahead: "Pokračuje bez toho, aby sa vás pýtal.",
+  suggest_label: (term) => `Návrh od Coacha: ${term}`,
   gate_waits_past_figure: (figure: string) => `Nad ${figure} čaká na vás.`,
   gate_refused_past_figure: (figure: string) => `Nad ${figure} je zamietnuté.`,
   gate_delivers_to: (address: string) => `Doručenie na adresu: ${address}.`,

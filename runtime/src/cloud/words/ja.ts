@@ -128,6 +128,7 @@ export const ja: Words = {
   gate_never: "許可されません。",
   gate_within: "この上限の範囲内では、確認せずに進めます。",
   gate_goes_ahead: "確認せずに進めます。",
+  suggest_label: (term) => `Coachの提案：${term}`,
   gate_waits_past_figure: (figure: string) => `${figure}を超えると、あなたの回答を待ちます。`,
   gate_refused_past_figure: (figure: string) => `${figure}を超えると、拒否されます。`,
   gate_delivers_to: (address: string) => `配送先：${address}。`,

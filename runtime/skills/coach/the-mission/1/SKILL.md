@@ -21,7 +21,7 @@ A person gives you a job, and you set up a taf, a worker that does it. Think of 
   - how many calls;
   - what happens past a limit (ask the person, or stop).
 
-  A message the taf sends runs on its own only where KIFF knows who it reaches: someone who wrote in, an address on the Card, or the person of the record it answers. Otherwise it asks, whatever the count.
+  A message the taf sends runs on its own only where KIFF knows who it reaches: someone who wrote in, an address on the Card, or the person of the record it answers, when that reply can't take anyone else. Otherwise it asks, whatever the count.
 
   The person signs the Card on their own device. Until they do, the taf waits.
 - **tafs** runs the taf. It decides when the taf wakes (a schedule, a message through its door, a request in its chat), what it works from, where its results go, and how the person approves on their phone.

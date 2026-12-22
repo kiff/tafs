@@ -95,6 +95,17 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
     expect(rulesMismatch([reads], [card("setup_list_k1", "refuse")], [])).toEqual({ kind: "missing", tool: "setup list" });
     expect(rulesMismatch([reads], [card("browse_read_k1", "refuse")], [{ tool: "send_reply", over: "ask" }])).toBeUndefined();
   });
+
+  it("a tool marked read-only that KIFF classes as more needs its line, and a read or one KIFF gives no class doesn't", () => {
+    const g = grantOf("g1", [tool("export_orders", "k3", { read_only: true })]);
+    const classed = (cls?: string) => ({ grants: [{ action: "export_orders_k3", ...(cls === undefined ? {} : { tool_class: cls }) }], on_exceed: "owner" });
+    const others = [{ tool: "send_reply", over: "ask" as const }];
+    for (const cls of ["write", "irreversible", "send", "delete"]) {
+      expect(rulesMismatch([g], [classed(cls)], others), cls).toEqual({ kind: "missing", tool: "export orders" });
+      expect(rulesMismatch([g], [classed(cls)], [...others, { tool: "export_orders", over: "ask" }]), cls).toBeUndefined();
+    }
+    for (const cls of [undefined, "", "read"]) expect(rulesMismatch([g], [classed(cls)], others), String(cls)).toBeUndefined();
+  });
 });
 
 const tool = (t: string, suffix: string, over: Record<string, unknown> = {}) => ({ tool: t, name: `${t}_${suffix}`, title: t.replace(/_/g, " "), ...over });

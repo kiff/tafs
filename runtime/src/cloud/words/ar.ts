@@ -324,6 +324,7 @@ export const ar: Partial<Words> = {
   gate_never: "غير مسموح أبدًا.",
   gate_within: "ضمن هذه الحدود، يمضي دون أن يسألك.",
   gate_goes_ahead: "يمضي دون أن يسألك.",
+  suggest_label: (term) => `اقتراح Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `بعد تجاوز ${figure}، ينتظر موافقتك.`,
   gate_refused_past_figure: (figure: string) => `بعد تجاوز ${figure}، يُرفض.`,
   gate_delivers_to: (address: string) => `التوصيل إلى ${address}.`,

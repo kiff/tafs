@@ -147,6 +147,7 @@ export const en = {
   gate_never: "Never allowed.",
   gate_within: "Within these limits, it goes ahead without asking you.",
   gate_goes_ahead: "Goes ahead without asking you.",
+  suggest_label: (term: string) => `Coach's suggestion: ${term}`,
   gate_waits_past_figure: (figure: string) => `Past ${figure}, it waits for you.`,
   gate_refused_past_figure: (figure: string) => `Past ${figure}, it's refused.`,
   gate_delivers_to: (address: string) => `Delivers to ${address}.`,

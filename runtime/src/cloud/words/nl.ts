@@ -126,6 +126,7 @@ export const nl: Words = {
   gate_never: "Nooit toegestaan.",
   gate_within: "Binnen deze limieten gaat het door zonder het je te vragen.",
   gate_goes_ahead: "Gaat door zonder het je te vragen.",
+  suggest_label: (term) => `Voorstel van Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Boven ${figure} wacht het op jou.`,
   gate_refused_past_figure: (figure: string) => `Boven ${figure} wordt het geweigerd.`,
   gate_delivers_to: (address: string) => `Levering aan ${address}.`,

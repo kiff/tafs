@@ -126,6 +126,7 @@ export const de: Words = {
   gate_never: "Nie erlaubt.",
   gate_within: "Innerhalb dieser Limits läuft es, ohne dich zu fragen.",
   gate_goes_ahead: "Läuft, ohne dich zu fragen.",
+  suggest_label: (term) => `Vorschlag von Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Über ${figure} wartet es auf dich.`,
   gate_refused_past_figure: (figure: string) => `Über ${figure} wird es abgelehnt.`,
   gate_delivers_to: (address: string) => `Lieferung an ${address}.`,

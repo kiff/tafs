@@ -121,6 +121,7 @@ export const ro: Words = {
   gate_never: "Niciodată permis.",
   gate_within: "În aceste limite, merge mai departe fără să vă întrebe.",
   gate_goes_ahead: "Merge mai departe fără să vă întrebe.",
+  suggest_label: (term) => `Sugestia lui Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Peste ${figure}, vă așteaptă.`,
   gate_refused_past_figure: (figure: string) => `Peste ${figure}, este refuzat.`,
   gate_delivers_to: (address: string) => `Livrare la ${address}.`,

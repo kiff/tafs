@@ -121,6 +121,7 @@ export const zhHant: Words = {
   gate_never: "一律不允許。",
   gate_within: "在這些上限內，會直接進行，不問您。",
   gate_goes_ahead: "會直接進行，不問您。",
+  suggest_label: (term) => `Coach 的建議：${term}`,
   gate_waits_past_figure: (figure: string) => `超過${figure}，會等您決定。`,
   gate_refused_past_figure: (figure: string) => `超過${figure}，會被拒絕。`,
   gate_delivers_to: (address: string) => `配送至 ${address}。`,

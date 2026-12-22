@@ -121,6 +121,7 @@ export const lt: Words = {
   gate_never: "Niekada neleidžiama.",
   gate_within: "Neviršijant šių limitų, veikia jūsų neklausdamas.",
   gate_goes_ahead: "Veikia jūsų neklausdamas.",
+  suggest_label: (term) => `„Coach“ pasiūlymas: ${term}`,
   gate_waits_past_figure: (figure: string) => `Viršijus ${figure}, laukia jūsų.`,
   gate_refused_past_figure: (figure: string) => `Viršijus ${figure}, atmetama.`,
   gate_delivers_to: (address: string) => `Pristatymo adresas: ${address}.`,

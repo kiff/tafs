@@ -225,7 +225,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       // As KIFF shows a draft: its cards always, null for none.
       // KIFF draws each Card's own lines on it (kiff/cloud card_lines.go withLines), always.
       const drawn = typeof d === "object" && Array.isArray((d as { cards?: unknown }).cards)
-        ? { cards: ((d as { cards: unknown[] }).cards).map((c, i) => ({ lines: [`KIFF: ${(c as { id?: string }).id ?? i}`], ...(c as object) })) } : {};
+        ? { cards: ((d as { cards: unknown[] }).cards).map((c, i) => ({ lines: [`KIFF: ${(c as { id?: string }).id ?? i}`, ...((c as { grants?: Array<{ action: string }> }).grants ?? []).map((g) => g.action)], ...(c as object) })) } : {};
       return d ? new Response(JSON.stringify({ id: draft[1], cards: null, ...(typeof d === "string" ? { status: d } : { ...d, ...drawn }) }), { status: 200 }) : new Response("{}", { status: 404 });
     }
     if (url.endsWith("/v1/me/did-this-happen")) {
@@ -6244,6 +6244,26 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   // The Setup Eval 50268317477: Coach's version 2 revised the refund's Card under its id, and the trial's refund was refused
   // as outside the authority. KIFF closes a money write on any Card covering it that opens no money, so a version whose
   // money write opens none is refused at try, switch and going live, as Approve's built Cards never are.
+  // Try, switch and going live sign a version's Card with no Approve before them: a Card with a tool KIFF drew no line for is
+  // as unreadable there, and refused the same.
+  it("refuses a version whose Card has a tool with no line to read, at try, switch and going live, and switches one that says each", async () => {
+    const w = twoVersions();
+    w.account.connections = [{ name: "list_customers_aaa1", read_only: true, class: "read" }, { name: "list_orders_aaa1", read_only: true, class: "read" }];
+    const draft = (lines: unknown, status = "draft") => { w.account.drafts = { drf_v2: { status, agent_id: "rae", cards: [{ id: "reads", lines, on_exceed: "refuse",
+      grants: [{ action: "list_customers_aaa1" }, { action: "list_orders_aaa1" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }] } as never }; };
+    const step = async (way: string) => (await call(w, "POST", `/v1/tafs/${RAE}/versions/2/${way}`, { token: "ana" })).body;
+    for (const lines of [null, ["Reads your customers"]]) {
+      draft(lines);
+      for (const way of ["try", "switch"]) expect(await step(way), `${way} ${JSON.stringify(lines)}`).toMatchObject({ code: "card_unworded", words: wordsIn("en").approval_card_unworded });
+      draft(lines, "confirmed");
+      expect(await step("live"), JSON.stringify(lines)).toMatchObject({ code: "card_unworded" });
+    }
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    draft(["Reads your customers", "Reads your orders"]);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
+  });
+
   it("refuses a version whose money write opens no money, and switches one whose grant opens it", async () => {
     const w = twoVersions();
     w.account.connections = [{ name: "create_refund_aaa1", class: "money" }, { name: "get_charge_aaa1", read_only: true, class: "read" }];

@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { addressWords, anotherConnectionsTool, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
+import { addressWords, anotherConnectionsTool, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -6967,6 +6967,7 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
       const deliverTo = await savedAddress(ctx);
       return rulesAgreement(events, { agreed: (b) => agreedNotice(b, account, asks, deliverTo), account });
     },
+    ...(ctx.component ? { rulesSince: async () => rulesSince((await conversation()).events, ctx.component) } : {}),
     sessionStarted: async () => (await conversation()).session.started,
     // A failed read throws (Approve reads again); only none kept is undefined.
     servedAddress: async (notice) => keptAddress(await deps.coach?.get(servedAddressKey(me.tenantID, session, notice))),
@@ -6990,6 +6991,7 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
       const deliverTo = await savedAddress(ctx);
       return rulesAgreement(events, { agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en", asks, deliverTo), account: account ?? ctx.lang ?? "en" });
     },
+    ...(ctx.component ? { rulesSince: async () => rulesSince(events, ctx.component) } : {}),
     // The address the notice was served with, read from the chat its events name; none named, none kept.
     servedAddress: async (notice) => {
       const session = events.map((e) => (e as { session?: unknown }).session).find((s): s is string => typeof s === "string" && !!s);
@@ -10287,11 +10289,11 @@ function versionDraft(taf: Taf, version: AgentVersion): string | undefined {
 async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps: Deps, cards?: unknown[]): Promise<void> {
   const read = cards ?? (await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined))?.cards;
   if (!read) throw new HTTPError(503, `${n ? `version ${n}'s Card` : "this version's Card"} couldn't be read to check it: try again`);
-  // Signed through try, switch and install with no Approve, so held to Approve's own check: a Card KIFF drew no lines for
+  // Signed through try, switch and install with no Approve, so held to Approve's own check: a Card KIFF drew too few lines for
   // has terms the owner can't read (approval.ts unwordedCard).
   const unworded = unwordedCard(read);
   if (unworded !== undefined) {
-    throw new HTTPError(409, `KIFF drew no lines for the Card "${unworded}", so the owner would sign terms they can't read. Draft it again with KIFF's own terms and windows.`, { code: "card_unworded", words: wordsIn(langOf(event)).approval_card_unworded });
+    throw new HTTPError(409, `KIFF drew no lines for some of the Card "${unworded}", so the owner would sign terms they can't read. Draft it again with KIFF's own terms and windows.`, { code: "card_unworded", words: wordsIn(langOf(event)).approval_card_unworded });
   }
   const off = payShapeOff(read);
   if (!off) return lookupsHold(event, n, read, deps);

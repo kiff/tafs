@@ -121,6 +121,7 @@ export const hu: Words = {
   gate_never: "Soha nem engedélyezett.",
   gate_within: "Ezeken a limiteken belül kérdezés nélkül halad.",
   gate_goes_ahead: "Kérdezés nélkül halad.",
+  suggest_label: (term) => `Coach javaslata: ${term}`,
   gate_waits_past_figure: (figure: string) => `${figure} felett rád vár.`,
   gate_refused_past_figure: (figure: string) => `${figure} felett elutasítja.`,
   gate_delivers_to: (address: string) => `Szállítási cím: ${address}.`,

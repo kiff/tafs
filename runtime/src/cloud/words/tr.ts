@@ -121,6 +121,7 @@ export const tr: Words = {
   gate_never: "Asla izin verilmez.",
   gate_within: "Bu limitler içinde size sormadan devam eder.",
   gate_goes_ahead: "Size sormadan devam eder.",
+  suggest_label: (term) => `Coach'un önerisi: ${term}`,
   gate_waits_past_figure: (figure: string) => `${figure} üstünde sizi bekler.`,
   gate_refused_past_figure: (figure: string) => `${figure} üstünde reddedilir.`,
   gate_delivers_to: (address: string) => `Teslimat adresi: ${address}.`,

@@ -126,6 +126,7 @@ export const pt: Words = {
   gate_never: "Nunca permitido.",
   gate_within: "Dentro destes limites, avança sem lhe perguntar.",
   gate_goes_ahead: "Avança sem lhe perguntar.",
+  suggest_label: (term) => `Sugestão do Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Acima de ${figure}, fica à sua espera.`,
   gate_refused_past_figure: (figure: string) => `Acima de ${figure}, é recusado.`,
   gate_delivers_to: (address: string) => `Entrega em ${address}.`,

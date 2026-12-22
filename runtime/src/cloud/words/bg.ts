@@ -121,6 +121,7 @@ export const bg: Words = {
   gate_never: "Никога не е разрешено.",
   gate_within: "В тези лимити продължава, без да ви пита.",
   gate_goes_ahead: "Продължава, без да ви пита.",
+  suggest_label: (term) => `Предложение на Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Над ${figure} чака вас.`,
   gate_refused_past_figure: (figure: string) => `Над ${figure} се отказва.`,
   gate_delivers_to: (address: string) => `Доставка до ${address}.`,

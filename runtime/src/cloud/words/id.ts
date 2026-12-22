@@ -121,6 +121,7 @@ export const id: Words = {
   gate_never: "Tidak pernah diizinkan.",
   gate_within: "Dalam batas ini, berjalan tanpa menanyakan Anda.",
   gate_goes_ahead: "Berjalan tanpa menanyakan Anda.",
+  suggest_label: (term) => `Saran Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Di atas ${figure}, menunggu Anda.`,
   gate_refused_past_figure: (figure: string) => `Di atas ${figure}, ditolak.`,
   gate_delivers_to: (address: string) => `Dikirim ke ${address}.`,

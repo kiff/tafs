@@ -121,6 +121,7 @@ export const th: Words = {
   gate_never: "ไม่อนุญาตเลย",
   gate_within: "ภายในขีดจำกัดเหล่านี้ จะดำเนินการโดยไม่ถามคุณ",
   gate_goes_ahead: "ดำเนินการโดยไม่ถามคุณ",
+  suggest_label: (term) => `คำแนะนำจาก Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `เกิน ${figure} จะรอคุณ`,
   gate_refused_past_figure: (figure: string) => `เกิน ${figure} จะถูกปฏิเสธ`,
   gate_delivers_to: (address: string) => `จัดส่งไปที่ ${address}`,

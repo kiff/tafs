@@ -322,6 +322,7 @@ export const ur: Partial<Words> = {
   gate_never: "کبھی اجازت نہیں۔",
   gate_within: "ان حدوں کے اندر، آپ سے پوچھے بغیر آگے بڑھتا ہے۔",
   gate_goes_ahead: "آپ سے پوچھے بغیر آگے بڑھتا ہے۔",
+  suggest_label: (term) => `Coach کی تجویز: ${term}`,
   gate_waits_past_figure: (figure: string) => `${figure} سے آگے، آپ کا انتظار کرتا ہے۔`,
   gate_refused_past_figure: (figure: string) => `${figure} سے آگے، رد کر دیا جاتا ہے۔`,
   gate_delivers_to: (address: string) => `ترسیل: ${address}۔`,

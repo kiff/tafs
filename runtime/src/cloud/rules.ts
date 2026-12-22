@@ -33,7 +33,11 @@ import { CARD_WINDOWS, defaultMeasure, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, Q
 import { type Way, WAYS } from "./buy-route.js";
 import { showsWords } from "./plain.js";
 
-export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
+/**
+ * `suggested`: Coach's own idea, as Coach marked it, so the notice says so before the person signs ("Coach's suggestion: …").
+ * A label alone: nothing is refused, held or compared on it, and a figure the person signs is theirs, whoever said it first.
+ */
+export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string; suggested?: true }
 export interface AgreedRule {
   tool: string;
   over: "ask" | "refuse";
@@ -45,6 +49,8 @@ export interface AgreedRule {
    * pay's mode and cap, never how the owner pays).
    */
   ways?: Way[];
+  /** The tool itself is Coach's idea (see AgreedLimit). */
+  suggested?: true;
 }
 
 /** A notice's ways as given, read whole or not at all: known ways, each once, in order; undefined for anything else. */
@@ -413,7 +419,7 @@ export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     const rawWays = (r as { ways?: unknown }).ways;
     const ways = rawWays === undefined ? undefined : waysGiven(rawWays);
     if (rawWays !== undefined && (!ways || !isCheckoutPay({ tool }))) return undefined;
-    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}) };
+    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}), ...suggestedOf(r) };
     const given = (r as { limits?: unknown }).limits;
     if (given === undefined) {
       out.push({ tool: tool.trim(), over, ...at });
@@ -482,9 +488,14 @@ function limitsOf(given: unknown, rule: "ask" | "refuse"): AgreedLimit[] | undef
       window = "calendar_day";
     }
     if (out.some((x) => x.quantity === quantity && x.window === window && x.per === per && (x.over ?? rule) === (over ?? rule))) return undefined;
-    out.push({ quantity, window, limit, ...(over === undefined ? {} : { over }), ...(per === undefined ? {} : { per }) });
+    out.push({ quantity, window, limit, ...(over === undefined ? {} : { over }), ...(per === undefined ? {} : { per }), ...suggestedOf(l) });
   }
   return out;
+}
+
+/** Coach's mark on a rule or a figure of its own idea: `suggested: true`. Any other value is no mark, and never a refusal. */
+function suggestedOf(v: unknown): { suggested?: true } {
+  return (v as { suggested?: unknown } | null)?.suggested === true ? { suggested: true } : {};
 }
 
 /**
@@ -558,6 +569,23 @@ export function rulesAgreement(events: readonly Event[], opts: { agreed?: (body:
   return { state: "agreed", notice: id, body, ...(opts.account ? { account: opts.account } : {}), rules, text, ...(lines.length ? { lines } : {}), connection: connectionLinesOf(body), ...(payLineOff ? { payLineOff } : {}), ...(figureLineOff ? { figureLineOff } : {}), ...(kiffsCountSaid.length ? { kiffsCountSaid } : {}) };
 }
 
+/**
+ * Whether rules were shown after an approval was, by the conversation's own order: the person can't have read them when they
+ * tapped it, since every app draws a chat in order. `latest` is the approval's newest showing. "asked" when another
+ * approval over a draft stands after those rules (that one is the one to tap), "shown" when none does, undefined when no
+ * rules came after. A notice taken back (shown again with no rules) counts too: what the approval stood on changed.
+ */
+export function rulesSince(events: readonly Event[], approval: string): "asked" | "shown" | undefined {
+  const bodies = events.map((e) => (e.kind === "component" ? ((e.body ?? {}) as Record<string, unknown>) : {}));
+  const latest = bodies.findLastIndex((b) => b.type === "approval" && b.id === approval);
+  // A sign-in card signs no Card, whatever draft it names: nothing of the rules rides on it.
+  if (latest < 0) return undefined;
+  const notices = new Set(bodies.filter((b) => rulesOf(b)).map((b) => b.id));
+  const newest = bodies.findLastIndex((b) => b.type === "notice" && notices.has(b.id));
+  if (newest <= latest) return undefined;
+  return bodies.slice(newest).some((b) => b.type === "approval" && typeof b.draft === "string" && b.draft) ? "asked" : "shown";
+}
+
 function sameWays(a: readonly Way[] | undefined, b: readonly Way[] | undefined): boolean {
   const x = a ?? [], y = b ?? [];
   return x.length === y.length && x.every((w, i) => w === y[i]);
@@ -606,8 +634,9 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
       const rule = ruleOf(t, suffix, rules);
       if (!rule) {
         // Reads are open, except after rules that agree to no tool at all (`rules: []`, a taf with no tools): the owner
-        // was told the taf has none, so a Card for any tool, a read too, was never agreed.
-        if ((!t.read_only && !t.setup_reads) || rules.length === 0) return { kind: "missing", tool: shown };
+        // was told the taf has none, so a Card for any tool, a read too, was never agreed. A read is what KIFF's class on the
+        // draft says is one, where it says: a tool planque marks read-only and KIFF doesn't class as a read needs its line.
+        if ((!t.read_only && !t.setup_reads) || classedAsMore(covering, name) || rules.length === 0) return { kind: "missing", tool: shown };
         continue;
       }
       for (const raw of covering) {
@@ -885,6 +914,12 @@ function moneyLookup(t: { read_only?: boolean }, cards: readonly unknown[], name
     const g = (raw as { grants?: unknown }).grants;
     return Array.isArray(g) && g.some((x) => fold((x as { action?: unknown }).action) === name && fold((x as { tool_class?: unknown }).tool_class) === "money");
   });
+}
+
+/** Whether KIFF's class for a tool, on a Card covering it (`tool_class`), is given and isn't a read. */
+function classedAsMore(covering: readonly unknown[], name: string): boolean {
+  return covering.some((raw) => ((raw as { grants?: unknown }).grants as Array<{ action?: unknown; tool_class?: unknown }>)
+    .some((g) => fold(g?.action) === name && !["", "read"].includes(fold(g.tool_class))));
 }
 
 /**
@@ -1636,14 +1671,14 @@ export function unpinnedConnection(grants: readonly ApprovalGrant[], lines: read
 
 /** The gate words tafs cloud adds to a rules notice, in the owner's language (words/*.ts `gate_*`, `window_words`). */
 export interface GateWords {
-  gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string; gate_goes_ahead: string;
+  gate_ask_each: string; gate_waits_past: string; gate_refused_past: string; gate_never: string; gate_within: string; gate_goes_ahead: string; suggest_label: (term: string) => string;
   gate_waits_past_figure: (figure: string) => string; gate_refused_past_figure: (figure: string) => string; gate_delivers_to: (address: string) => string; gate_each: string;
   each_item_amount: (amount: string, over: string, item: string) => string; each_item_name: (key: string) => string;
   window_words: Record<string, { each: string }>;
 }
 
 /** One gate of a rule: how it goes with every call, or past one of its figures (that limit, as agreed). */
-export type Gate = { gate: "gate_ask_each" | "gate_never" | "gate_within" | "gate_goes_ahead" } | { gate: "gate_waits_past" | "gate_refused_past"; limit: AgreedLimit };
+export type Gate = { gate: "gate_ask_each" | "gate_never" | "gate_within" | "gate_goes_ahead"; limit?: undefined } | { gate: "gate_waits_past" | "gate_refused_past"; limit: AgreedLimit };
 
 /**
  * What a rule's data does with each call, as the owner reads it (design (A), Setup Eval runs 22 and 23: the agreed notice's
@@ -1698,7 +1733,7 @@ function eachItem(per: string, words: Pick<GateWords, "each_item_name">): string
  * Card. An amount with no currency, a window with no word, or KIFF's own guard reads "Past this limit".
  */
 export function gateWords(g: Gate, words: GateWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string {
-  if (!("limit" in g)) return words[g.gate];
+  if (!g.limit) return words[g.gate];
   const l = g.limit;
   const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
   const amount = l.quantity.startsWith("sum(");
@@ -1730,24 +1765,36 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   const alone: string[] = [];
   // Gate sentences to take out, each exactly as tafs cloud words it (Coach's text may hold it already, as its skill writes it).
   const unsay: string[] = [];
+  // Gate sentences Coach's text holds without the label they need, each with the one that has it.
+  const relabel: Array<[string, string]> = [];
   for (const r of rules) {
     // A rule KIFF's served rows state, agreed over those rows (TAFS_NOTICE_ROWS, rows_digest matched at the Agree): the person
     // reads one wording, KIFF's, the one signed, never tafs cloud's sentence beside it (2.7, one wording source). Its sentence
     // is neither added nor kept, by exact text under any name the tool goes by.
-    if (rowsFor?.has(fold(r.tool))) {
+    // What Coach suggested is said here all the same, by its label, which KIFF's rows don't carry.
+    if (rowsFor?.has(fold(r.tool)) && !suggests(r)) {
       const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
       unsay.push(...toolNames(r.tool, titles).map((n) => `${n}: ${said}`));
       continue;
     }
     // A tool whose gate the text already says, under any name it goes by (its title or its own name), isn't said again: the
     // stored notice holds the line Approve checked (gatesUnsaid), which may name it otherwise than this read can.
-    if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) continue;
+    if (toolNames(r.tool, titles).some((n) => givenText.includes(`${n}: `))) {
+      // Said there with no label, what Coach suggested gets it.
+      const asks = kiffAsks ?? new Set<string>();
+      if (suggests(r)) for (const n of toolNames(r.tool, titles)) relabel.push([`${n}: ${gateLine(r, given, words, money, asks, false)}`, `${n}: ${gateLine(r, given, words, money, asks)}`]);
+      continue;
+    }
     // Every rule is said, from its data alone (option 3): a rule KIFF asks for on every call says so because its data does,
     // which Approve holds it to (approval.ts rules_kiff_asks), never by a word override one reader has and another hasn't.
     // A rule that only goes ahead is left unsaid (as tafs cloud served it before option 3): no reader here knows KIFF's
     // classes, so "goes ahead without asking you" could be untrue of a read KIFF asks about every time, and silence promises
     // no asking. Approve, which reads KIFF's classes, still demands "asks you before each use" where KIFF asks.
-    if (onlyGoesAhead(r, kiffAsks ?? new Set())) continue;
+    // A tool Coach suggested that only goes ahead is named as its suggestion, with nothing said of asking.
+    if (onlyGoesAhead(r, kiffAsks ?? new Set())) {
+      if (r.suggested) alone.push(words.suggest_label(named(r.tool)));
+      continue;
+    }
     // A tool KIFF may ask about on every call but whose class couldn't be read (`untold`): its gate is left unsaid, never guessed
     // (agreed-asks.ts); the notice is then served with no Agree under it (handler.ts withLine).
     if (untold?.has(fold(r.tool))) continue;
@@ -1791,6 +1838,7 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     text = `${text.slice(0, end)} ${said}${text.slice(end)}`;
   }
   for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
+  for (const [plain, labelled] of relabel) if (!text.includes(labelled)) text = text.replace(plain, () => labelled);
   for (const own of unsay) {
     if (text.includes(`\n${own}`)) text = text.replace(`\n${own}`, "");
     else if (text.includes(` ${own}`)) text = text.replace(` ${own}`, "");
@@ -1831,11 +1879,31 @@ function onlyGoesAhead(r: AgreedRule, kiffAsks: ReadonlySet<string>): boolean {
   return gatesOf(r, kiffAsks.has(r.tool.trim().toLowerCase())).every((g) => g.gate === "gate_goes_ahead");
 }
 
-/** A rule's gate sentences, each said once (two figures that can't be named, with no currency, would read alike twice). */
-function gateLine(r: AgreedRule, given: ReadonlyArray<{ tool?: unknown; currency?: unknown }>, words: GateWords, money: (minor: number, unit: string | undefined) => string, kiffAsks: ReadonlySet<string>): string {
+/** Whether any of a rule is Coach's own idea: the tool, or one of its figures. */
+function suggests(r: AgreedRule): boolean {
+  return r.suggested === true || (r.limits ?? []).some((l) => l.suggested);
+}
+
+/**
+ * Whether a gate's sentence says something Coach suggested: a figure of its own, or, for the sentence about every call, the
+ * tool itself or the 0 it comes from. "Within these limits, it goes ahead" leads to the figures, which carry their own label.
+ */
+function suggestedGate(r: AgreedRule, g: Gate): boolean {
+  if (g.limit) return r.suggested === true || g.limit.suggested === true;
+  return g.gate !== "gate_within" && (r.suggested === true || (r.limits ?? []).some((l) => l.suggested && l.limit === 0));
+}
+
+/**
+ * A rule's gate sentences, each said once (two figures that can't be named, with no currency, would read alike twice), with
+ * "Coach's suggestion: " before each one that says something Coach suggested (`labels`, unless only the plain words are asked).
+ */
+function gateLine(r: AgreedRule, given: ReadonlyArray<{ tool?: unknown; currency?: unknown }>, words: GateWords, money: (minor: number, unit: string | undefined) => string, kiffAsks: ReadonlySet<string>, labels = true): string {
   const fold = (t: unknown) => (typeof t === "string" ? t.trim().toLowerCase() : "");
   const cur = given.find((g) => fold(g.tool) === fold(r.tool))?.currency;
-  return [...new Set(gatesOf(r, kiffAsks.has(fold(r.tool))).map((g) => gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money)))].join(" ");
+  return [...new Set(gatesOf(r, kiffAsks.has(fold(r.tool))).map((g) => {
+    const said = gateWords(g, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money);
+    return labels && suggestedGate(r, g) ? words.suggest_label(said) : said;
+  }))].join(" ");
 }
 
 /**
