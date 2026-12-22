@@ -615,6 +615,8 @@ describe("a checkout pay's rules are its purchase rule", () => {
       { said: "by yourself up to €30", rule: { over: "refuse", limits: [each(3000), total(10000, "calendar_day"), three] },
         pay: { mode: "within_limits", per_purchase: 3000, per_day: 10000 }, gates: ["gate_within", "gate_refused_past", "gate_refused_past", "gate_refused_past"] },
       { said: "up to €30 by yourself, above that ask me", rule: { over: "ask", limits: [each(3000)] }, pay: bare, gates: ["gate_ask_each"] },
+      // "At most" with no word on what happens past it follows its rule: on one that asks, every purchase asks, the €5 over or under.
+      { said: "ask me each time, at most €5, 3 a day", rule: { over: "ask", limits: [each(500), three] }, pay: bare, gates: ["gate_ask_each"] },
       { said: "the same, with the ask on the figure", rule: { over: "refuse", limits: [each(3000, "ask")] }, pay: bare, gates: ["gate_ask_each"] },
       { said: "ask me above €50 a week", rule: { over: "ask", limits: [total(5000, "rolling_7d")] }, pay: bare, gates: ["gate_ask_each"] },
       { said: "ask me above €30, never above €100", rule: { over: "ask", limits: [each(3000), each(10000, "refuse")] },

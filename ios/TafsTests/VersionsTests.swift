@@ -167,21 +167,23 @@ final class VersionsTests: XCTestCase {
         XCTAssertFalse(model.mayImproveInCoach(other), "not their taf: no Change the limit in Coach")
     }
 
-    /// Files picked in a plain chat stay in the tray when Coach is then opened on a taf. An improvement's first
-    /// message carries none, so they wait for the next message, and the composer says so; a plain chat sends them.
+    /// Files picked in a plain chat stay in that chat's tray: Coach opened on a taf has its own, empty, so an improvement's
+    /// first message carries none and holds none back, and there's no paperclip while it improves. Back in a plain new
+    /// conversation, the files are there to send.
     func testFilesWaitForTheNextMessageWhileCoachImprovesATaf() async throws {
         let (model, id) = await kiffModel(signer: StubSigner())
         let ref = TafsCloud.AttachmentRef(id: "att_1", kind: "text", mediaType: "text/plain", name: "policy.txt", size: 12)
-        model.putBackFiles([PendingFile(id: UUID(), name: "policy.txt", mediaType: "text/plain", thumbnail: nil, state: .ready(ref))], AppModel.setupFiles)
         model.newSetupChat()
+        model.putBackFiles([PendingFile(id: UUID(), name: "policy.txt", mediaType: "text/plain", thumbnail: nil, state: .ready(ref))], AppModel.setupFiles)
         XCTAssertFalse(model.improvementHoldsFiles, "a plain chat sends its files")
         model.improveTaf(id)
         XCTAssertNotNil(model.setupImproving)
-        XCTAssertTrue(model.improvementHoldsFiles, "an improvement's first message: they wait")
+        XCTAssertEqual(model.files(AppModel.setupFiles).map(\.name), [], "the taf's conversation has its own tray")
+        XCTAssertFalse(model.improvementHoldsFiles, "so nothing is held back from its first message")
         XCTAssertNil(model.filesTarget(AppModel.setupFiles), "and no paperclip while it improves")
-        XCTAssertEqual(model.files(AppModel.setupFiles).map(\.name), ["policy.txt"], "still in the tray for the next one")
         XCTAssertEqual(Words.Coach.improveNoFiles, "Files go with your next message: send this one first, then attach them.")
         model.newSetupChat()
+        XCTAssertEqual(model.files(AppModel.setupFiles).map(\.name), ["policy.txt"], "back in a plain new conversation: its files")
         XCTAssertFalse(model.improvementHoldsFiles)
     }
 

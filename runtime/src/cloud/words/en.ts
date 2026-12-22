@@ -203,8 +203,6 @@ export const en = {
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
   approval_ask_refused: (tool: string) => `This Card would refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved. Coach drafts it again.`,
   approval_ask_refused_rules: (tool: string) => `The rules you agreed refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved, and your rules are unchanged. Coach asks you whether calls under your limits should wait for you.`,
-  approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
-  approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_card_id: "A Card in this draft isn't marked as this taf's own, so it could clash with another taf's Card. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
   approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
@@ -1316,8 +1314,6 @@ export const en = {
   cts_g_drive_line: "Only while you turn on a drive: see and use tafs on your device. It can never approve anything.",
   cts_g_items: "Keep your tafs' items",
   cts_g_items_line: "What your tafs make and keep up to date for you. Each taf reaches only its own.",
-  cts_items_limit: (n: string) => `Up to ${n} a day for each taf, then refused.`,
-  cts_items_why: "Only a taf whose own Card allows it, and only for its own items.",
   // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
   ds_title: (taf: string) => `Let ${taf} write from its email door`,
   ds_intro: (taf: string) => `${taf} reads what its door receives. To write first, it needs two tools, each under a Card you approve next.`,

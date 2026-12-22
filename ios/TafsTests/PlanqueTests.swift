@@ -14,6 +14,8 @@ final class FaceIDSigner: ApprovalSigning {
     var refuse = false
     /// The prompt's own error, such as `LAError(.userCancel)` for a prompt the person closed.
     var throwing: Error?
+    /// What the person does while the prompt is up, once: another tap in the app while Face ID asks.
+    var during: (@MainActor () -> Void)?
 
     var publicKeyDER: Data { Data([0x30, 0x59, 0x01]) }
 
@@ -22,6 +24,10 @@ final class FaceIDSigner: ApprovalSigning {
         if refuse { throw ApprovalSigner.SignerError.notAuthenticated }
         prompts.append(String(decoding: message, as: UTF8.self))
         reasons.append(reason)
+        if let during {
+            self.during = nil
+            await during()
+        }
         return "signature"
     }
 

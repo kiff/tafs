@@ -474,11 +474,10 @@ function joined(text: string, lines: string[], company: string | undefined, guid
 }
 
 /**
- * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected
- * here as ours): Coach puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
- * same read (itemCardsRefusal), so text from anywhere else that says it gets no item Card signed.
+ * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected here as ours):
+ * a taf keeps its own list with them, and there's no Card, rule or approval for it.
  */
-export const ITEM_TOOLS_LINE = "The account's item tools are connected (from tafs cloud, data).";
+export const ITEM_TOOLS_LINE = "The account's item tools are connected: a taf keeps its own list with them, with no Card, no rule and nothing to approve (from tafs cloud, data).";
 
 /** The lines tafs opens a Coach message with and reads again (entryOf, ownerWords), so they stay first. */
 const OPENINGS = ["[improve taf ", "[tafs coach lines]", "[did this happen "];
