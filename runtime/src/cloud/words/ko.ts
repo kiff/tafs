@@ -534,7 +534,7 @@ export const ko: Words = {
   work_waits_start: "아직 시작 안 함 · Coach 채팅에서 시작하세요",
   start_first: (name: string) => `${name}: 아직 시작하지 않았습니다. Coach와의 채팅에서 시작하세요.`,
   start_title: (name: string) => `${name} 시작할까요?`,
-  start_line: (n: number) => `버전 ${n}. 시작하면 실제로 일합니다.`,
+  start_line: (n?: number) => `${n ? `버전 ${n}. ` : ""}시작하면 실제로 일합니다.`,
   start_yes: "시작",
   start_later: "나중에",
   start_changed: (name: string) => `이 카드 이후 ${name}에 변경이 있었습니다. Coach에게 새 카드를 요청하세요.`,

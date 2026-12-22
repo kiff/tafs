@@ -678,7 +678,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       schedules.set(k(tenant, id), out);
       return out;
     },
-    async trigger(tenant, id) {
+    async trigger(tenant, id, notify) {
       calls.push(`trigger ${id}`);
       failing("trigger");
       const s = schedules.get(k(tenant, id));
@@ -687,7 +687,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const o = s.check ? outcomes.get(id) : undefined;
       if (o?.outcome === "failed_check") throw new AgentsError(409, o.reason ?? "the check couldn't read", undefined, "failed_check");
       if (o) return { outcome: o.outcome };
-      return newRun(tenant, s.agent, openSession(tenant, s.agent, "run").id, "schedule", s.input, id);
+      const run = newRun(tenant, s.agent, openSession(tenant, s.agent, "run").id, "schedule", s.input, id);
+      if (notify) notified.set(run.id, notify);
+      return run;
     },
     async unclaimedDrafts(tenant) {
       calls.push("unclaimedDrafts");

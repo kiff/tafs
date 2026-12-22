@@ -530,7 +530,7 @@ export const zhHant: Words = {
   work_waits_start: "尚未開始 · 從 Coach 的對話開始",
   start_first: (name: string) => `${name} 尚未開始：請從你與 Coach 的對話開始。`,
   start_title: (name: string) => `要開始 ${name} 嗎？`,
-  start_line: (n: number) => `版本 ${n}。開始後，它做的就是真正的工作。`,
+  start_line: (n?: number) => `${n ? `版本 ${n}。` : ""}開始後，它做的就是真正的工作。`,
   start_yes: "開始",
   start_later: "暫時不要",
   start_changed: (name: string) => `${name} 在這張卡片之後有變更。請向 Coach 要一張新的。`,

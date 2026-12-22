@@ -14595,3 +14595,184 @@ describe("tafs on the web's writes: the same checks as the apps', its origin rea
     expect([403, 404]).toContain(key.status);
   });
 });
+
+describe("the Start card: a new taf's work begins with its person's tap", () => {
+  const COACH = "taf-5e70000000000000000a";
+  const HELD = { id: "card_bo", subject: "bo-x", active: true, on_exceed: "hold", valid_until: "2027-12-31T00:00:00Z", scopes: [] };
+
+  /** Bo, made and waiting for its Start, and Coach's Start card for it in Ana's chat. */
+  async function waiting(opts: { starts?: string; balance?: string; kiffStart?: number } = {}) {
+    const w = world();
+    const BO = NEW;
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, {} as never);
+    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "custom", kiffAgent: "bo-x", nameClaim: "b", created: "2026-10-29T09:00:00Z", waits: true, kickoff: "Answer the new leads." } as never);
+    await w.agents.api.putAgent("t_acme", BO, {} as never);
+    await w.agents.api.createSchedule("t_acme", { id: BO, agent: BO, cron: "0 9 * * *", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false });
+    w.account.mandates = [HELD as never];
+    w.account.revisions = { card_bo: 2 };
+    const run = await w.agents.api.startRun("t_acme", COACH, "Set up a taf for my leads", { requester: { kind: "member", id: "u_ana" } });
+    // As kiff/agents records it: its own options, and none of tafs cloud's words.
+    w.agents.ask(w.agents.runs.find((r) => r.id === run.id)!, { type: "confirm", id: "go", text: "Ready.", starts: opts.starts ?? BO, options: [{ value: "start", label: "Start" }, { value: "later", label: "Later" }] });
+    const base = depsOf(w);
+    const coach = memoryCoach(() => w.now);
+    /** What was asked of KIFF's Start, and with whose token. */
+    const started: string[] = [];
+    const deps: Deps = { ...base, coach, publicURL: "https://tafs.test", fetch: (async (url: string, init?: RequestInit) => {
+      const path = new URL(url).pathname;
+      if (path.endsWith("/start") && init?.method === "POST") {
+        started.push(`${path} ${(init.headers as Record<string, string>).authorization}`);
+        return new Response(JSON.stringify(opts.kiffStart ? { error: "no" } : { id: "bo-x", waits_for_start: false }), { status: opts.kiffStart ?? 200 });
+      }
+      if (opts.balance && path === "/v1/me/usage/credits") {
+        const period = { start: "2026-11-01T00:00:00Z", end: "2026-12-01T00:00:00Z" };
+        return new Response(JSON.stringify({ period, current: true, credits: 0, runs: 0, balance: { kind: opts.balance, state: "waiting", meter_pct: null, included: 0, used: 0, left: null, packs_left: 0, over: 0, beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 0, period, can_raise: false, raise_to_cents: 0 } }), { status: 200 });
+      }
+      return base.fetch!(url, init);
+    }) as Deps["fetch"] };
+    const read = async (headers: Record<string, string> = {}) =>
+      (await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps, headers })).body.components.find((c: { component: { id: string } }) => c.component.id === "go");
+    const answer = (value: unknown, token = "ana") => call(w, "POST", `/v1/tafs/${COACH}/components/go/answer`, { token, body: { answer: value, session: run.session }, deps });
+    const start = async () => ((await read()).component.options as Array<{ value: string }>)[0]!.value;
+    const nothing = () => {
+      expect(w.tafs.held.get(`t_acme#${BO}`)).toMatchObject({ waits: true });
+      expect(w.agents.schedules.get(`t_acme|${BO}`)).toMatchObject({ enabled: false });
+      expect(w.agents.calls.filter((c) => /^(trigger|answerCard)/.test(c))).toEqual([]);
+    };
+    return { w, BO, run, deps, coach, started, read, answer, start, nothing };
+  }
+
+  it("names the taf and its version in the person's language, in tafs cloud's words, and binds its Start to them", async () => {
+    const t = await waiting();
+    const card = await t.read();
+    expect(card.component).toEqual({ type: "confirm", id: "go", title: "Start Bo?", text: "Version 1. Once you start it, its work is real.",
+      options: [{ value: expect.stringMatching(/^start:[0-9a-f]{64}$/), label: "Start" }, { value: "later", label: "Not now" }] });
+    expect((await t.read({ "Accept-Language": "fr" })).component.options.map((o: { value: string }) => o.value)).toEqual(card.component.options.map((o: { value: string }) => o.value));
+    contract("start-card", "GET /v1/tafs/{id}/conversation: Coach's Start card, a confirm any app draws. The value of its first option is sent back as it is.", card.component);
+  });
+
+  it("starts the taf: KIFF takes it from the person's own session, its schedule goes on, its first run is fired, and Coach hears how it ended", async () => {
+    const t = await waiting();
+    const r = await t.answer(await t.start());
+    expect(r).toMatchObject({ status: 200, body: { session: t.run.session, run: t.run.id, status: "RUNNING" } });
+    expect(t.started).toEqual(["/v1/me/agents/bo-x/start Bearer ana"]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
+    expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([`answerCard ${COACH} ${t.run.id} go "start"`]);
+    // Answered, the card shows the option chosen among its own.
+    const card = await t.read();
+    expect(card.component.options.map((o: { value: string }) => o.value)).toEqual(["start", "later"]);
+    expect(card.answer).toMatchObject({ state: "answered", words: "Start" });
+    // The run it started, once it ends, is told to Coach.
+    const first = t.w.agents.runs.find((x) => x.agent === t.BO)!;
+    const note = t.w.agents.notified.get(first.id)!;
+    expect(note.url).toBe("https://tafs.test/v1/runs/ended");
+    expect(await t.coach.get(coachKeys.task("t_acme", note.ref))).toMatchObject({ taf: t.BO, run: first.id, coachRun: t.run.id, person: "u_ana" });
+    // A second tap starts nothing more.
+    expect((await t.answer("start")).body.code).toBe("card_not_waiting");
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("starts nothing on an older card, another taf's, or one that carries nothing", async () => {
+    const t = await waiting();
+    const old = await t.start();
+    const other = (await (await waiting({ starts: RAE })).start());
+    t.w.account.revisions = { card_bo: 3 };
+    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 503, "cards_unread"], ["start:", 503, "cards_unread"]] as const) {
+      const r = await t.answer(value);
+      expect([r.status, r.body.code], value).toEqual([status, code]);
+    }
+    expect(t.started).toEqual([]);
+    t.nothing();
+    // The card read again names what's there now, and starts it.
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("starts nothing from a device that only views, a key, or a session KIFF refuses", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const view = await t.answer(value, "ana_view");
+    expect([view.status, view.body.code, view.body.words]).toEqual([403, "view_only", "This device can only view. Start it on your phone."]);
+    for (const key of ["key_rae", "key_setup"]) expect((await t.answer(value, key)).status, key).toBeGreaterThanOrEqual(400);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    const refused = await waiting({ kiffStart: 403 });
+    expect((await refused.answer(await refused.start())).status).toBe(403);
+    refused.nothing();
+  });
+
+  it("asks for a plan where there's none: nothing starts, the card waits, and the same tap starts it once there's one", async () => {
+    const opts: { balance?: string } = { balance: "none" };
+    const t = await waiting(opts);
+    const value = await t.start();
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "no_plan", "Choose a plan to start your tafs."]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    // Buying one starts nothing by itself.
+    delete opts.balance;
+    await t.read();
+    t.nothing();
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("starts nothing while nobody's consent lets it work alone, as a resume does", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    Object.assign(t.deps, { aiConsent: true });
+    await t.coach.put("t_acme#ai-consent#u_ana", { version: "5", at: t.w.now.toISOString() }, new Date(t.w.now.getTime() + 86_400_000));
+    const r = await t.answer(value);
+    expect([r.status, r.body.code]).toEqual([409, "ai_consent_required"]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+  });
+
+  it("keeps its schedule off when its dial is written while it waits, and Start switches on the one it has then", async () => {
+    const t = await waiting();
+    const put = await call(t.w, "PUT", `/v1/tafs/${t.BO}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "every", every_minutes: 60 }], results: ["app"] }, deps: t.deps });
+    expect(put.status, JSON.stringify(put.body)).toBe(200);
+    const live = await call(t.w, "POST", `/v1/tafs/${t.BO}/versions/2/live`, { token: "ana", deps: t.deps });
+    t.nothing();
+    expect(live.status, JSON.stringify(live.body)).toBe(200);
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true, cron: "0 */1 * * *" });
+  });
+
+  it("leaves the taf waiting on Not now", async () => {
+    const t = await waiting();
+    expect((await t.answer("later")).status).toBe(200);
+    expect(t.started).toEqual([]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).toMatchObject({ waits: true });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+  });
+
+  it("finishes a Start that was cut off: the same tap again starts it once, and never fires it twice", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    t.w.agents.fail.set("answerCard", new AgentsError(500, "down"));
+    expect((await t.answer(value)).status).toBeGreaterThanOrEqual(500);
+    t.w.agents.fail.delete("answerCard");
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("starts it all the same when its first run can't be fired, and tells Coach why", async () => {
+    const t = await waiting();
+    t.w.agents.fail.set("trigger", new AgentsError(500, "down"));
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+    expect(await t.coach.get(coachKeys.notes("t_acme", "u_ana"))).toMatchObject([{ taf: "Bo", taf_id: t.BO, text: "[taf Bo start] It's started, and no run began: it couldn't be fired just now. It works at its next time." }]);
+  });
+
+  it("has no Start for a taf that isn't there any more", async () => {
+    const t = await waiting({ starts: "taf-gone0000000000000000" });
+    expect((await t.read()).component).toMatchObject({ text: "Ready.", options: [{ value: "later", label: "Not now" }] });
+    expect((await t.answer("start:" + "a".repeat(64))).status).toBe(404);
+    t.nothing();
+  });
+});

@@ -536,7 +536,7 @@ export const pl: Words = {
   work_waits_start: "Jeszcze nie działa · uruchom z czatu Coacha",
   start_first: (name: string) => `${name} jeszcze nie działa: uruchom go ze swojego czatu z Coachem.`,
   start_title: (name: string) => `Uruchomić ${name}?`,
-  start_line: (n: number) => `Wersja ${n}. Po uruchomieniu jego praca jest prawdziwa.`,
+  start_line: (n?: number) => `${n ? `Wersja ${n}. ` : ""}Po uruchomieniu jego praca jest prawdziwa.`,
   start_yes: "Uruchom",
   start_later: "Nie teraz",
   start_changed: (name: string) => `${name} zmienił się od czasu tej karty. Poproś Coacha o nową.`,

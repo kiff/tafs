@@ -530,7 +530,7 @@ export const hu: Words = {
   work_waits_start: "Még nem indult el · a Coach csevegéséből indítható",
   start_first: (name: string) => `${name} még nem indult el: indítsa el a Coachcsal folytatott csevegésből.`,
   start_title: (name: string) => `Elindítja ezt: ${name}?`,
-  start_line: (n: number) => `${n}. verzió. Ha elindítja, élesben dolgozik.`,
+  start_line: (n?: number) => `${n ? `${n}. verzió. ` : ""}Ha elindítja, élesben dolgozik.`,
   start_yes: "Indítás",
   start_later: "Most nem",
   start_changed: (name: string) => `${name} megváltozott a kártya óta. Kérjen újat a Coachtól.`,

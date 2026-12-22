@@ -530,7 +530,7 @@ export const sk: Words = {
   work_waits_start: "Ešte nespustené · spustíte v chate s Coachom",
   start_first: (name: string) => `${name} ešte nie je spustený: spustite ho vo svojom chate s Coachom.`,
   start_title: (name: string) => `Spustiť ${name}?`,
-  start_line: (n: number) => `Verzia ${n}. Keď ho spustíte, pracuje naozaj.`,
+  start_line: (n?: number) => `${n ? `Verzia ${n}. ` : ""}Keď ho spustíte, pracuje naozaj.`,
   start_yes: "Spustiť",
   start_later: "Teraz nie",
   start_changed: (name: string) => `${name} sa od tejto karty zmenil. Požiadajte Coacha o novú.`,

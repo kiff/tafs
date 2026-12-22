@@ -530,7 +530,7 @@ export const sl: Words = {
   work_waits_start: "Še ni zagnano · zaženite v klepetu s Coachem",
   start_first: (name: string) => `${name} še ni zagnan: zaženite ga v svojem klepetu s Coachem.`,
   start_title: (name: string) => `Zagnati ${name}?`,
-  start_line: (n: number) => `Različica ${n}. Ko ga zaženete, dela zares.`,
+  start_line: (n?: number) => `${n ? `Različica ${n}. ` : ""}Ko ga zaženete, dela zares.`,
   start_yes: "Zaženi",
   start_later: "Ne zdaj",
   start_changed: (name: string) => `${name} se je od te kartice spremenil. Prosite Coacha za novo.`,

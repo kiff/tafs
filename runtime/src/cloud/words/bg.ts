@@ -530,7 +530,7 @@ export const bg: Words = {
   work_waits_start: "Още не е стартиран · стартирайте го от чата с Coach",
   start_first: (name: string) => `${name} още не е стартиран: стартирайте го от чата си с Coach.`,
   start_title: (name: string) => `Да се стартира ли ${name}?`,
-  start_line: (n: number) => `Версия ${n}. Щом го стартирате, работата му е истинска.`,
+  start_line: (n?: number) => `${n ? `Версия ${n}. ` : ""}Щом го стартирате, работата му е истинска.`,
   start_yes: "Стартиране",
   start_later: "Не сега",
   start_changed: (name: string) => `${name} се промени след тази карта. Поискайте нова от Coach.`,

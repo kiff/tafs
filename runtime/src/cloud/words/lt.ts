@@ -530,7 +530,7 @@ export const lt: Words = {
   work_waits_start: "Dar nepaleista · paleiskite iš Coach pokalbio",
   start_first: (name: string) => `${name} dar nepaleistas: paleiskite jį iš savo pokalbio su Coach.`,
   start_title: (name: string) => `Paleisti ${name}?`,
-  start_line: (n: number) => `Versija ${n}. Kai jį paleisite, jis dirbs iš tikrųjų.`,
+  start_line: (n?: number) => `${n ? `Versija ${n}. ` : ""}Kai jį paleisite, jis dirbs iš tikrųjų.`,
   start_yes: "Paleisti",
   start_later: "Ne dabar",
   start_changed: (name: string) => `${name} pasikeitė po šios kortelės. Paprašykite Coach naujos.`,

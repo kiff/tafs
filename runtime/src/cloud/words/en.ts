@@ -598,7 +598,7 @@ export const en = {
   work_waits_start: "Not started yet · start it from Coach's chat",
   start_first: (name: string) => `${name} hasn't started yet: start it from your chat with Coach.`,
   start_title: (name: string) => `Start ${name}?`,
-  start_line: (n: number) => `Version ${n}. Once you start it, its work is real.`,
+  start_line: (n?: number) => `${n ? `Version ${n}. ` : ""}Once you start it, its work is real.`,
   start_yes: "Start",
   start_later: "Not now",
   start_changed: (name: string) => `${name} has changed since this card. Ask Coach for a new one.`,

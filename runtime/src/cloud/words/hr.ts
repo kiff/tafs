@@ -530,7 +530,7 @@ export const hr: Words = {
   work_waits_start: "Još nije pokrenuto · pokrenite iz razgovora s Coachem",
   start_first: (name: string) => `${name} još nije pokrenut: pokrenite ga iz svojeg razgovora s Coachem.`,
   start_title: (name: string) => `Pokrenuti ${name}?`,
-  start_line: (n: number) => `Verzija ${n}. Kad ga pokrenete, radi stvarno.`,
+  start_line: (n?: number) => `${n ? `Verzija ${n}. ` : ""}Kad ga pokrenete, radi stvarno.`,
   start_yes: "Pokreni",
   start_later: "Ne sada",
   start_changed: (name: string) => `${name} se promijenio od ove kartice. Zatražite novu od Coacha.`,

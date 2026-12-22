@@ -402,7 +402,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
    */
   const FORMS: Partial<Record<string, Record<string, string[]>>> = {
     de: {
-      "coach fragen": ["coach bitten"], // "Ask Coach to …": asking Coach to do something
+      "coach fragen": ["coach bitten", "coach um eine neue bitten"], // "Ask Coach to …": asking Coach to do something
       "erneut versuchen": ["noch einmal"], // "Try again in a moment": "versuch es gleich noch einmal"
       klopfen: ["klopft"],
       "gekoppelte absender": ["gekoppelten absendern", "gekoppelten absender"], // "von dir und gekoppelten Absendern", "an deine gekoppelten Absender"

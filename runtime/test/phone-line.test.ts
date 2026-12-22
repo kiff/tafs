@@ -206,6 +206,17 @@ describe("the taf's doors read carries phone_connect while a line is proposed", 
     expect(ready.card).toBeUndefined();
   });
 
+  it("claims no number for a taf that waits for its person's Start", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const taf = (await w.deps.tafs.get("t_desk", TAF))!;
+    await w.deps.tafs.put("t_desk", { ...taf, waits: true });
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([r.status, r.body.code]).toEqual([409, "waits_for_start"]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+  });
+
   it("is for the people who manage the taf", async () => {
     const w = world();
     await w.propose();

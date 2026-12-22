@@ -537,7 +537,7 @@ export const ja: Words = {
   work_waits_start: "未開始・Coachのチャットから開始してください",
   start_first: (name: string) => `${name}はまだ開始していません。Coachとのチャットから開始してください。`,
   start_title: (name: string) => `${name}を開始しますか？`,
-  start_line: (n: number) => `バージョン${n}。開始すると、本番の仕事になります。`,
+  start_line: (n?: number) => `${n ? `バージョン${n}。` : ""}開始すると、本番の仕事になります。`,
   start_yes: "開始",
   start_later: "今はしない",
   start_changed: (name: string) => `このカードの後に${name}が変わりました。Coachに新しいカードを頼んでください。`,

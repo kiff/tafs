@@ -629,7 +629,7 @@ export const ur: Partial<Words> = {
   work_waits_start: "ابھی شروع نہیں ہوا · اسے Coach کی گفتگو سے شروع کریں",
   start_first: (name: string) => `${name} ابھی شروع نہیں ہوا: اسے Coach کے ساتھ اپنی گفتگو سے شروع کریں۔`,
   start_title: (name: string) => `${name} شروع کریں؟`,
-  start_line: (n: number) => `ورژن ${n}۔ شروع کرنے کے بعد اس کا کام اصلی ہے۔`,
+  start_line: (n?: number) => `${n ? `ورژن ${n}۔ ` : ""}شروع کرنے کے بعد اس کا کام اصلی ہے۔`,
   start_yes: "شروع کریں",
   start_later: "ابھی نہیں",
   start_changed: (name: string) => `اس کارڈ کے بعد ${name} بدل گیا ہے۔ Coach سے نیا کارڈ مانگیں۔`,

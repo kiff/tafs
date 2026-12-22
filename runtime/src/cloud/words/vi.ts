@@ -530,7 +530,7 @@ export const vi: Words = {
   work_waits_start: "Chưa bắt đầu · bắt đầu từ cuộc trò chuyện với Coach",
   start_first: (name: string) => `${name} chưa bắt đầu: hãy bắt đầu từ cuộc trò chuyện của bạn với Coach.`,
   start_title: (name: string) => `Bắt đầu ${name}?`,
-  start_line: (n: number) => `Phiên bản ${n}. Khi bạn bắt đầu, công việc của nó là thật.`,
+  start_line: (n?: number) => `${n ? `Phiên bản ${n}. ` : ""}Khi bạn bắt đầu, công việc của nó là thật.`,
   start_yes: "Bắt đầu",
   start_later: "Để sau",
   start_changed: (name: string) => `${name} đã thay đổi kể từ thẻ này. Hãy nhờ Coach đưa thẻ mới.`,

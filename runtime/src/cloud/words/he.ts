@@ -629,7 +629,7 @@ export const he: Partial<Words> = {
   work_waits_start: "עוד לא התחיל · אפשר להתחיל אותו מהשיחה עם Coach",
   start_first: (name: string) => `${name} עוד לא התחיל: אפשר להתחיל אותו מהשיחה שלך עם Coach.`,
   start_title: (name: string) => `להתחיל את ${name}?`,
-  start_line: (n: number) => `גרסה ${n}. מרגע ההתחלה העבודה שלו אמיתית.`,
+  start_line: (n?: number) => `${n ? `גרסה ${n}. ` : ""}מרגע ההתחלה העבודה שלו אמיתית.`,
   start_yes: "התחלה",
   start_later: "לא עכשיו",
   start_changed: (name: string) => `${name} השתנה מאז הכרטיס הזה. אפשר לבקש מ-Coach כרטיס חדש.`,

@@ -419,7 +419,7 @@ export const ptBR: Words = {
   work_waits_start: "Ainda não iniciado · inicie no chat do Coach",
   start_first: (name: string) => `${name} ainda não foi iniciado: inicie no seu chat com o Coach.`,
   start_title: (name: string) => `Iniciar ${name}?`,
-  start_line: (n: number) => `Versão ${n}. Assim que você iniciar, o trabalho dele é real.`,
+  start_line: (n?: number) => `${n ? `Versão ${n}. ` : ""}Assim que você iniciar, o trabalho dele é real.`,
   start_yes: "Iniciar",
   start_later: "Agora não",
   start_changed: (name: string) => `${name} mudou desde este cartão. Peça um novo ao Coach.`,

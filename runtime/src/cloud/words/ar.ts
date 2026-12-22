@@ -631,7 +631,7 @@ export const ar: Partial<Words> = {
   work_waits_start: "لم يبدأ بعد · ابدأه من محادثة Coach",
   start_first: (name: string) => `لم يبدأ ${name} بعد: ابدأه من محادثتك مع Coach.`,
   start_title: (name: string) => `هل تريد بدء ${name}؟`,
-  start_line: (n: number) => `الإصدار ${n}. ما إن تبدأه يصبح عمله حقيقيًا.`,
+  start_line: (n?: number) => `${n ? `الإصدار ${n}. ` : ""}ما إن تبدأه يصبح عمله حقيقيًا.`,
   start_yes: "ابدأ",
   start_later: "ليس الآن",
   start_changed: (name: string) => `تغيّر ${name} منذ هذه البطاقة. اطلب من Coach بطاقة جديدة.`,

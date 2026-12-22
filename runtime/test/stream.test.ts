@@ -1494,3 +1494,21 @@ describe("a streamed rules notice reads as it's recorded: in the account's langu
     expect(served.text).not.toContain("Asks you before each use.");
   });
 });
+
+// A Start card's words and what its tap carries are tafs cloud's (start.ts): the live stream serves them as the conversation does.
+describe("a streamed Start card", () => {
+  it("names the taf it starts, and offers no Start for one that isn't there", async () => {
+    const card = (id: string, starts: string) => ({ event: "delta" as const, data: { kind: "component", component: { type: "confirm", id, text: "Ready.", starts, options: [{ value: "start", label: "Go" }] } } });
+    const w = world();
+    w.tafs.held.set("t_acme#taf-bo", { id: "taf-bo", name: "Bo", job: "custom", kiffAgent: "bo-x", nameClaim: "b", created: "2026-10-29T09:00:00Z", waits: true } as Taf);
+    await w.agents.api.putAgent("t_acme", "taf-bo", {} as never);
+    w.agents.streamed.push(card("go", "taf-bo"), card("gone", "taf-none"));
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Start it" }, language: "fr",
+      fetch: (async (url: string, init?: RequestInit) => (String(url).includes("/v1/me/mandates") ? new Response(JSON.stringify({ mandates: [] }), { status: 200 }) : kiff({ ana: ME })(url, init))) as typeof fetch });
+    const [go, gone] = r.events.filter((e) => e.event === "component").map((e) => e.data.component as { title?: string; options: Array<{ value: string; label: string }> });
+    expect(go).toMatchObject({ title: wordsIn("fr").start_title("Bo") });
+    expect(go).not.toHaveProperty("starts");
+    expect(go!.options[0]!.value).toMatch(/^start:[0-9a-f]{64}$/);
+    expect(gone!.options.map((o) => o.value)).toEqual(["later"]);
+  });
+});

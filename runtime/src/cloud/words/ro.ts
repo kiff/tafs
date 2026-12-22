@@ -530,7 +530,7 @@ export const ro: Words = {
   work_waits_start: "Încă nepornit · porniți-l din conversația cu Coach",
   start_first: (name: string) => `${name} nu a pornit încă: porniți-l din conversația cu Coach.`,
   start_title: (name: string) => `Porniți ${name}?`,
-  start_line: (n: number) => `Versiunea ${n}. După ce îl porniți, munca lui este reală.`,
+  start_line: (n?: number) => `${n ? `Versiunea ${n}. ` : ""}După ce îl porniți, munca lui este reală.`,
   start_yes: "Porniți",
   start_later: "Nu acum",
   start_changed: (name: string) => `${name} s-a schimbat de la acest card. Cereți-i lui Coach unul nou.`,

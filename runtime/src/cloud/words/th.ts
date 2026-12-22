@@ -530,7 +530,7 @@ export const th: Words = {
   work_waits_start: "ยังไม่เริ่ม · เริ่มได้จากแชตของ Coach",
   start_first: (name: string) => `${name} ยังไม่เริ่ม: เริ่มได้จากแชตของคุณกับ Coach`,
   start_title: (name: string) => `เริ่ม ${name} ไหม`,
-  start_line: (n: number) => `เวอร์ชัน ${n} เมื่อคุณเริ่ม งานของมันจะเป็นงานจริง`,
+  start_line: (n?: number) => `${n ? `เวอร์ชัน ${n} ` : ""}เมื่อคุณเริ่ม งานของมันจะเป็นงานจริง`,
   start_yes: "เริ่ม",
   start_later: "ไว้ทีหลัง",
   start_changed: (name: string) => `${name} เปลี่ยนไปหลังจากการ์ดนี้ ขอการ์ดใหม่จาก Coach`,

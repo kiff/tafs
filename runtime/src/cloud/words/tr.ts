@@ -530,7 +530,7 @@ export const tr: Words = {
   work_waits_start: "Henüz başlatılmadı · Coach sohbetinden başlatın",
   start_first: (name: string) => `${name} henüz başlatılmadı: Coach ile sohbetinizden başlatın.`,
   start_title: (name: string) => `${name} başlatılsın mı?`,
-  start_line: (n: number) => `Sürüm ${n}. Başlattığınızda işini gerçekten yapar.`,
+  start_line: (n?: number) => `${n ? `Sürüm ${n}. ` : ""}Başlattığınızda işini gerçekten yapar.`,
   start_yes: "Başlat",
   start_later: "Şimdi değil",
   start_changed: (name: string) => `${name} bu karttan sonra değişti. Coach'tan yenisini isteyin.`,

@@ -530,7 +530,7 @@ export const lv: Words = {
   work_waits_start: "Vēl nav palaists · palaid no Coach tērzēšanas",
   start_first: (name: string) => `${name} vēl nav palaists: palaid to no savas tērzēšanas ar Coach.`,
   start_title: (name: string) => `Vai palaist ${name}?`,
-  start_line: (n: number) => `Versija ${n}. Kad to palaidīsi, tā darbs ir īsts.`,
+  start_line: (n?: number) => `${n ? `Versija ${n}. ` : ""}Kad to palaidīsi, tā darbs ir īsts.`,
   start_yes: "Palaist",
   start_later: "Ne tagad",
   start_changed: (name: string) => `${name} kopš šīs kartītes ir mainījies. Palūdz Coach jaunu.`,
