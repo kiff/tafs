@@ -877,6 +877,9 @@ final class AppModel: ObservableObject {
     /// approval made in the browser signs the phone in without a wait.
     func nudgeSignIn() { signInNudged = true }
 
+    /// Plant: the exchange run inline, so an untick cancels it mid-request.
+    private static func inline<T>(_ body: () async throws -> T) async throws -> T { try await body() }
+
     // MARK: Signing in inside the app (docs/onboarding.md)
 
     /// KIFF's sign-in in the system's own sheet (`AppSignIn`), then the device flow's own session with this device's
@@ -915,14 +918,14 @@ final class AppModel: ObservableObject {
             // Once sent, KIFF's answer is heard to its end, in a task an untick can't cancel: a session KIFF made as
             // the box was unticked is then ended at KIFF (`takeSession`), never dropped with nobody ending it.
             let kiff = kiff, name = Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)")
-            let exchange = Task {
+            let exchange = try await Self.inline {
                 try await kiff.appToken(code: code, verifier: verifier, termsVersion: termsVersion,
                                         publicKey: key.isEmpty ? nil : key,
                                         approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
                                         deviceName: name, platform: key.isEmpty ? nil : ThisDevice.platform,
                                         kind: ThisDevice.kiffKind)
             }
-            token = try await exchange.value
+            token = exchange
         } catch KIFFClient.KIFFError.termsOutdated {
             // KIFF answers this before spending the code: kept, in memory only, for the new tick.
             keptAppCode = KeptAppCode(code: code, verifier: verifier, at: clock())
