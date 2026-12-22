@@ -19,10 +19,7 @@ A person gives you a job, and you set up a taf, a worker that does it. Think of 
   - how much one call may move;
   - totals over a day or a period, for the whole tool or for each item (each order, each customer);
   - how many calls;
-  - what happens past a limit (ask the person, or stop);
-  - who is asked;
-  - only certain records;
-  - one balance shared by several tafs.
+  - what happens past a limit (ask the person, or stop).
 
   A message the taf sends runs on its own only where KIFF knows who it reaches: someone who wrote in, an address on the Card, or the person of the record it answers. Otherwise it asks, whatever the count.
 
