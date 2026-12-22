@@ -278,6 +278,12 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       expect(gatesUnsaid(served, en, eur)).toEqual([]);
     });
 
+    it("demands the label of a suggested figure: the same sentence stored without it isn't enough", () => {
+      const plain = withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay([day(50000)])] }, en, eur).text as string;
+      expect(plain).toContain("Past €500 a day, it's refused.");
+      expect(gatesUnsaid({ type: "notice", id: "n", text: plain, rules: [pay([{ ...day(50000), suggested: true }])] }, en, eur)).toEqual(["Pay supplier: Within these limits, it goes ahead without asking you. Coach's suggestion: Past €500 a day, it's refused."]);
+    });
+
     // A figure left unmarked would read as the person's own words. tafs cloud compares digits, and reads no word for its meaning.
     describe("marks a figure the person didn't give, whether Coach marked it or not", () => {
       const said = (text: string) => ({ kind: "owner_message", body: { text } });

@@ -1836,13 +1836,16 @@ export interface DecideContext {
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
   rulesAgreement?: () => Promise<RulesAgreement>;
-  /** Whether rules were shown after the tapped card was (rules.ts rulesSince); unset where no card was tapped. */
-  rulesSince?: () => Promise<"asked" | "shown" | undefined>;
-  /**
-   * Whether the newest rules were last served to the person in the words Approve checks (the digest handler.ts noteServed
-   * keeps): a notice served while KIFF's classes couldn't be read leaves a gate unsaid. A failed read throws.
-   */
-  rulesServed?: () => Promise<boolean>;
+  /** What a tap's rules are held to, both or neither: unset where no card was tapped. */
+  tapped?: {
+    /** Whether rules were shown after the tapped card was (rules.ts rulesSince). */
+    rulesSince: () => Promise<"asked" | "shown" | undefined>;
+    /**
+     * Whether the newest rules were last served to the person in the words Approve checks (the digest handler.ts noteServed
+     * keeps): a notice served while KIFF's classes couldn't be read leaves a gate unsaid. A failed read throws.
+     */
+    rulesServed: () => Promise<boolean>;
+  };
   /**
    * The delivery address a notice wrote on its pay's line as it was last served to the person (addressWords; handler.ts
    * noteServed): "" where it wrote none, undefined where none was kept.
@@ -2353,12 +2356,12 @@ export async function checkNoApp(ask: { draft: string; shown_draft: string; card
  * what came later. Where a newer approval stands under those rules, that's the one to tap; where none does, Coach shows it.
  */
 async function rulesShownSince(ctx: DecideContext, W: { cardsUnread: string; outOfDate: string }): Promise<Decision & { outcome: "read_again" | "answered"; code: string } | undefined> {
-  if (!ctx.rulesSince) return undefined;
+  if (!ctx.tapped) return undefined;
   let since: "asked" | "shown" | undefined;
   let served = true;
   try {
-    since = await ctx.rulesSince();
-    if (!since) served = (await ctx.rulesServed?.()) ?? true;
+    since = await ctx.tapped.rulesSince();
+    if (!since) served = await ctx.tapped.rulesServed();
   } catch {
     return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   }

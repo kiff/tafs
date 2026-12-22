@@ -264,7 +264,7 @@ function rulesOfCards(grants: readonly unknown[], cards: readonly unknown[], kee
 /** A Card that comes home with a count of 0: every call asks the owner, as "asks you each time" agrees (askUnheld). */
 const ASKS_EACH = [{ quantity: "count", limit: 0, window: "calendar_day" }];
 
-async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[]; asShown?: true; unread?: true } = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[]; asShown?: true; unread?: true; noStore?: true } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -363,7 +363,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       removals: memoryRemovals(), archived: memoryArchived(),
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
-      fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
+      fetch: net(s), now: () => clock, coach: opts.noStore ? undefined : coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
       // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
       sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
@@ -387,7 +387,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   const boTold = () => (bosStored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
   return { agents, tafs, stored, call, told, boTold, coach, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; },
     /** The taps to come are on a chat no app read first, but where the test reads it itself. */
-    neverRead: () => { opts.unread = true; } };
+    neverRead: () => { opts.unread = true; },
+    losesStore: () => { opts.noStore = true; } };
 }
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
@@ -5902,6 +5903,15 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
       expect((await notice()).text).toContain("Read charge: Asks you before each use.");
       expect(await tap()).not.toMatchObject({ outcome: "read_again" });
+    });
+
+    it("signs nothing where no store keeps what was served", async () => {
+      const { t, notice } = await withRequest();
+      expect((await notice()).text).toContain("Read charge: Asks you before each use.");
+      t.w.neverRead();
+      t.w.losesStore();
+      expect((await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toEqual({ error: "approvals aren't set up here" });
+      expect(t.s.checks).toEqual([]);
     });
 
     it("refuses an Agree whose gate text changed since it was served, as KIFF's class changed", async () => {
