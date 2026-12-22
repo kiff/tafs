@@ -446,7 +446,7 @@ async function alsoFailing(grant: ApprovalGrant, others: ApprovalGrant[], draft:
 export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
   refused_total: "its refused limits have no total over a window, and nothing in the rules asks below them: the rules need a day's total the owner signs, refused past it, or the owner's own \"ask me each time\" (a count of 0 a day that asks) beside the cap",
   refused_bound: "its refused limits count its calls but limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need an amount beside the count, refused past it: a total over a window or a most for each call, whichever the owner says (ask the owner for it)",
-  held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need a limit on the amount, a total over a window or each call's, whichever the owner says",
+  held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need an amount beside the count: a total over a window or a limit on each call, that asks past it, or a most for each call that is refused, whichever the owner says (a total that only refuses isn't enough here)",
   held_total: "its held limits have no total of the owner's: the rules need a day's total the owner signs, or the owner's own \"ask me each time\" (a count of 0 a day that asks), which they agreed; never a figure of yours unsigned",
   unkept: "its Cards wouldn't hold each figure the rules state on its own over and nothing else: the rules need each figure said once, with what happens past it",
 };

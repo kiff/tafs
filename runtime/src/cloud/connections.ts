@@ -321,7 +321,7 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     const way = c.kind === "browser" && c.driver === "extension" ? ", in the owner's Chrome (browse way chrome)" : "";
     const mode = c.mode_words ? `; mode: ${c.mode_words}` : "";
     // Said as what it means, not as planque's code, so Coach never offers the app as if a taf could use it now.
-    const status = c.status === "needs_reconnect" ? "; signed out: no taf can use it until the owner signs in again"
+    const status = c.status === "needs_reconnect" ? "; signed out: no taf can use it until it's signed in again"
       : c.status && c.status !== "connected" ? `; ${c.status}` : "";
     // Every write of such an app asks the owner: a new taf reusing it is drafted that way from its first question.
     const held = c.on_demand ? "; on_demand" : "";

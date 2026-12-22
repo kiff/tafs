@@ -657,5 +657,7 @@ describe("a total alone, with no limit for each payment", () => {
   it("is what a rule with a count and no amount is told it may add, beside a most for each call", () => {
     expect(moneyCardsOf({ tool: "pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 3 }] }, "pay", "taf")).toBe("refused_bound");
     for (const said of [MONEY_UNBUILT.refused_bound, MONEY_UNBUILT.held_bound]) expect(said).toContain("a total over a window or");
+    // A total that only refuses leaves the held Card with no amount, so the refusal says so and Coach never goes round.
+    expect(MONEY_UNBUILT.held_bound).toContain("a total that only refuses isn't enough here");
   });
 });
