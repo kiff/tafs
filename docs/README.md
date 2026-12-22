@@ -93,7 +93,7 @@ A page that no longer matches the code is a bug (see [AGENTS.md](../AGENTS.md)).
 - **The app decides nothing.** In KIFF mode, KIFF decides every action a taf takes
   under its Card. The app shows what KIFF says, and each answer the person gives is
   signed on their own device and checked by KIFF ([approvals.md](approvals.md)). A
-  computer signs some of them itself and asks the phone for the rest
+  computer signs some of them itself, and the rest are answered on the phone
   ([computer-passkeys.md](computer-passkeys.md)). The Mac (macOS 12), Windows and Linux
   apps are in their own repositories. `CardCheck`
   decides only in sample mode, where nothing is real.

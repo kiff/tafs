@@ -86,8 +86,8 @@ They're examples. Coach builds a taf for the job you describe. More of them, in
 
 **Approving on a computer.** The Mac App Store app approves with Touch ID, like
 an iPad. Any other computer, once you add it from your phone, can approve some
-answers itself, with Windows Hello or a USB security key, and asks your phone
-for the rest.
+answers itself, with Windows Hello or a USB security key, and you answer the rest
+on your phone.
 
 **With other people.** An account can have several. You choose who uses a taf,
 who manages it and who answers for it. Each person's chats are their own.
