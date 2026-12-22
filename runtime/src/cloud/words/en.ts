@@ -217,13 +217,11 @@ export const en = {
   approval_rules_on_exceed: (tool: string) => `This Card would decide past the limit of "${tool}" differently from the rules you agreed. Nothing was approved. Coach drafts it again.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `When it's done, it hands its result to "${names[0]}" and "${names[1]}", which each act under their own Card.` : `When it's done, it hands its result to "${names[0]}", which acts under its own Card.`,
   approval_hands_off_refused: "This approval can't hand the result to the tafs it names: it can name one or two of your own tafs, each once. Nothing was approved. Coach shows it again.",
-  approval_list_without_one: (tool: string) => `This taf could find its items with "${tool}" but couldn't read one to check it before acting. Nothing was approved. Coach asks the app for that read, adds it to the Card, and asks again.`,
   approval_opens_unneeded: (tool: string) => `This Card would let "${tool}" do more than read, but it only reads. Nothing was approved. Coach drafts it again.`,
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
   approval_tool_unjustified: (tool: string) => `This draft would give the taf "${tool}", and nothing you wrote here says the job needs it. Nothing was approved. Coach checks it with you, or drafts it again without it.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
-  approval_read_asks: (tool: string) => `This draft has "${tool}" ask you before it reads. A read goes ahead without asking: asking is for money, deletes, what can't be undone and going over a limit. Nothing was approved. Coach drafts it again so it reads without asking.`,
   approval_figure_unspoken: (tool: string) => `This draft gives "${tool}" a limit you never gave. Nothing was approved. Coach asks you for it, or drafts it again without it.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
   // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
