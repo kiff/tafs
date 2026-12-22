@@ -183,8 +183,6 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
  *   POST /v1/test/setup-start           {text, has_taf?, agent?, definition_skills?}: a test account's first Setup message and skills (testSetupStart)
  *   POST /v1/test/setup-message         {text, session?}: a test account's later Setup message, built as a person's (testSetupMessage)
- *   POST /v1/test/agree                 {agent?, session, card, answer, rows_digest?}: a test account's Agree, met by a person's checks (testAgree)
- *   POST /v1/test/thread                {agent?, session}: a test account's Setup chat as a person's app reads it (testThread)
  *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
  *   POST /v1/test/approval              {component, conversation, grant, draft?, shown_draft?, can?}: a test account's Approve, from the caller's conversation (testApproval)
  *   POST /v1/test/approval/{ask}        {component, result, draft?}: its report, signed as the apps' is, answered to the caller (testApprovalReport)
@@ -881,8 +879,6 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     }
     if (event.rawPath === "/v1/test/setup-start") return json(200, await testSetupStart(event, deps));
     if (event.rawPath === "/v1/test/setup-message") return json(200, await testSetupMessage(event, deps));
-    if (event.rawPath === "/v1/test/agree") return json(200, await testAgree(event, deps));
-    if (event.rawPath === "/v1/test/thread") return json(200, await testThread(event, deps));
     if (event.rawPath === "/v1/test/try") return json(200, await testTry(event, deps));
     if (event.rawPath === "/v1/test/approval") return json(200, await testApproval(event, deps));
     if (event.rawPath.startsWith("/v1/test/approval/")) return json(200, await testApprovalReport(event, event.rawPath.slice("/v1/test/approval/".length), deps));
@@ -7493,8 +7489,8 @@ async function rowsAgreeOff(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: 
 
 /**
  * The checks a rules Agree meets before it's answered, in order: a blind Agree (blindRulesAgree), KIFF's rows the app drew
- * (rowsAgreeOff), and the text as served (textAgreeOff). One function for a person's card answer, its old message form and
- * the bench's test door (POST /v1/test/agree), so the bench's Agree is checked as a person's is. Throws the refusal.
+ * (rowsAgreeOff), and the text as served (textAgreeOff). One function for a person's card answer and its old message form.
+ * Throws the refusal.
  */
 async function agreeChecks(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component: string, card: NonNullable<Awaited<ReturnType<typeof shownCard>>>, answer: unknown, digest: unknown, deps: Deps): Promise<void> {
   const notTaken = await blindRulesAgree(me, component, card, answer, deps);
@@ -7507,8 +7503,7 @@ async function agreeChecks(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
 
 /**
  * One chat's thread as its reader is served it: the conversation (each rules notice's served text kept, noteServed), the
- * hand-over, the signs and KIFF's rows. One function for a person's chat read (GET …/conversation/{chat}) and the bench's
- * test door (POST /v1/test/thread), so the bench reads a notice and its rows as a person's app does.
+ * hand-over, the signs and KIFF's rows (GET …/conversation/{chat}).
  */
 async function chatThread(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, deps: Deps) {
   const [only, titles] = await Promise.all([ownChat(me, taf, session, deps), titlesOf(event, me, taf, deps)]);
@@ -7517,49 +7512,6 @@ async function chatThread(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session:
   await markSigns(event, me, taf, read.components, deps, read.agreements, read.messages);
   await noticeRowsShown(event, me, taf, read.components, deps);
   return read;
-}
-
-/** The e2e's Setup, as its own kiff/agents holds it (setupDefinition(agent)): tafs cloud keeps no record of it. */
-function testSetupTaf(agent: unknown): Taf {
-  const id = typeof agent === "string" && agent.trim() ? agent.trim() : "setup";
-  return { id, name: "Setup", job: SETUP_JOB, kiffAgent: id, nameClaim: "", created: new Date(0).toISOString() };
-}
-
-/** A test account's own call to the test door, with the chat it names: any other account gets 404, a bad session 400. */
-async function testChat(event: HTTPEvent, deps: Deps): Promise<{ me: KIFFIdentity; body: Record<string, unknown>; session: string; taf: Taf }> {
-  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
-  const me = await person(event, deps);
-  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
-  const body = parseBody(event);
-  const session = typeof body.session === "string" ? body.session.trim() : "";
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(session)) throw new HTTPError(400, "session: the chat the e2e's Setup runs in");
-  return { me, body, session, taf: testSetupTaf(body.agent) };
-}
-
-/**
- * `POST /v1/test/thread` {agent?, session}: a test account's Setup chat as a person's app reads it (chatThread), its rules
- * notices with KIFF's rows and their digest, each one's served text kept. The e2e sends the phone's planque read proof, as
- * an app does. Answers the components alone.
- */
-async function testThread(event: HTTPEvent, deps: Deps): Promise<{ components: ThreadComponent[] }> {
-  const { me, session, taf } = await testChat(event, deps);
-  return { components: (await chatThread(event, me, taf, session, deps)).components };
-}
-
-/**
- * `POST /v1/test/agree` {agent?, session, card, answer, rows_digest?}: a test account's Agree on a card its e2e's Setup
- * showed, met by the same checks as a person's (agreeChecks), before the e2e answers the card in its own kiff/agents. The
- * e2e sends the phone's planque read proof, as an app does. Answers it taken, or the refusal and its code. The same
- * account and session rules as testSetupMessage; it answers no card itself.
- */
-async function testAgree(event: HTTPEvent, deps: Deps): Promise<{ taken: true }> {
-  const { me, body, session, taf } = await testChat(event, deps);
-  const id = typeof body.card === "string" ? body.card.trim() : "";
-  if (!id) throw new HTTPError(400, "card: the card's id");
-  const card = await shownCard(me, taf, id, undefined, session, deps);
-  if (!card) throw new HTTPError(404, "no card of yours by that id");
-  await agreeChecks(event, me, taf, id, card, body.answer, body.rows_digest, deps);
-  return { taken: true };
 }
 
 /** The refusal of a blind Agree: the owner asks for the rules again, each drawn. */

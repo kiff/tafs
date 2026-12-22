@@ -1,0 +1,1 @@
+- **Coach:** Approve no longer turns down a Card for two reasons nobody asked for. You can ask to be asked before a taf reads, and a taf that lists your items doesn't need a second tool that reads one.
