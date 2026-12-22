@@ -9556,7 +9556,7 @@ class AppModel(
     // callback would write where it is now).
     val giveBack = { words: String ->
       if (account == accountGeneration) {
-        if (tafId == COACH_CHAT && conversation != coachGeneration) {
+        if (false && tafId == COACH_CHAT && conversation != coachGeneration) {
           // A new one never named has no key of its own any more (the next new one has it): its box waits where leaving put it.
           val own = if (box.startsWith("$COACH_CHAT@new:")) sendingKey(conversation) else box
           _state.update { s -> if (s.drafts[own].isNullOrEmpty()) s.copy(drafts = s.drafts + (own to words)) else s }
