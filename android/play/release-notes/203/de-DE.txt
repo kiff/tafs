@@ -1,0 +1,3 @@
+Korrekturen:
+• Jede Unterhaltung mit Coach behält, was du darin getippt hast, wenn du eine andere öffnest.
+• Eine Nachricht, die du sendest, während Coach startet, oder die sich nicht senden lässt, bleibt bei der Unterhaltung, in der du sie geschrieben hast.

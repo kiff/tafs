@@ -1,0 +1,3 @@
+Verbeteringen:
+• Elk gesprek met Coach bewaart wat je erin typte als je een ander opent.
+• Een bericht dat je stuurt terwijl Coach start, of dat niet verstuurd kan worden, blijft bij het gesprek waarin je het schreef.
