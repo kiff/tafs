@@ -922,6 +922,7 @@ final class AppModel: ObservableObject {
                                         deviceName: name, platform: key.isEmpty ? nil : ThisDevice.platform,
                                         kind: ThisDevice.kiffKind)
             }
+            exchange.cancel()
             token = try await exchange.value
         } catch KIFFClient.KIFFError.termsOutdated {
             // KIFF answers this before spending the code: kept, in memory only, for the new tick.
