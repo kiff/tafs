@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Network
 import SwiftUI
 import UserNotifications
 
@@ -5100,6 +5101,8 @@ final class AppModel: ObservableObject {
         // What tafs cloud did with its connections: ended (said once), or not (named among the
         // steps left). The list of connections is read again either way, with no signature.
         cards = Self.removalCards(revoked, removal)
+        // Nothing is written to a removed taf again: its box goes.
+        setupBoxes[Self.tafBoxKey(tafID)] = nil
         await refreshConnections()
         guard gen == accountGeneration else { return nil }
         guard removal.done else {
@@ -7010,24 +7013,77 @@ final class AppModel: ObservableObject {
             fileNotices[key] = Words.Chat.messageCarriesMostFiles(perMessage: "\(FilePrep.perMessage)")
             return
         }
-        let pending = PendingFile(id: UUID(), name: file.name, mediaType: file.mediaType, thumbnail: file.thumbnail, state: .uploading)
+        let pending = PendingFile(id: UUID(), name: file.name, mediaType: file.mediaType, thumbnail: file.thumbnail, state: .uploading,
+                                  data: file.data)
         // The conversation it was picked in: the upload may end after another is on screen.
         let store = fileStore(key)
         chatFiles[store, default: []].append(pending)
+        await upload(pending.id, file.data, name: file.name, mediaType: file.mediaType, target: target, store: store)
+    }
+
+    /// Sends one tray file's bytes up and says how it went, wherever its tray is by then. A file the network kept from
+    /// going says so in our own words, keeps its bytes, and goes again by itself once the network is back.
+    private func upload(_ id: UUID, _ data: Data, name: String, mediaType: String, target: String, store: String) async {
         let gen = accountGeneration
         let state: PendingFile.State
+        var offline = false
         do {
-            let (ref, upload) = try await cloud.attach(target, mediaType: file.mediaType, name: file.name, size: file.data.count,
-                                                       sha256: FilePrep.sha256(file.data))
-            try await cloud.upload(file.data, to: upload)
+            let (ref, upload) = try await cloud.attach(target, mediaType: mediaType, name: name, size: data.count, sha256: FilePrep.sha256(data))
+            try await cloud.upload(data, to: upload)
             state = .ready(ref)
         } catch {
-            state = .failed(error.localizedDescription)
+            offline = Self.isOffline(error)
+            state = .failed(offline ? Words.SignIn.Relink.noConnection : error.localizedDescription)
         }
         // Wherever the file is now: its conversation may have been named meanwhile, and its box moved with it.
-        let at = chatFiles.first(where: { $0.value.contains { $0.id == pending.id } })?.key ?? store
-        guard gen == accountGeneration, let i = chatFiles[at]?.firstIndex(where: { $0.id == pending.id }) else { return }
+        let at = chatFiles.first(where: { $0.value.contains { $0.id == id } })?.key ?? store
+        guard gen == accountGeneration, let i = chatFiles[at]?.firstIndex(where: { $0.id == id }) else { return }
         chatFiles[at]?[i].state = state
+        chatFiles[at]?[i].waitsForNetwork = offline
+        // Up: its bytes aren't needed again.
+        if case .ready = state { chatFiles[at]?[i].data = nil }
+        if offline { watchNetworkForFiles() }
+    }
+
+    /// A failure for want of a network, not an answer from tafs cloud or storage.
+    nonisolated static func isOffline(_ error: Error) -> Bool {
+        let network: Set<URLError.Code> = [.networkConnectionLost, .notConnectedToInternet, .timedOut, .cannotConnectToHost,
+                                           .cannotFindHost, .dnsLookupFailed, .dataNotAllowed, .internationalRoamingOff]
+        return (error as? URLError).map { network.contains($0.code) } ?? false
+    }
+
+    /// A tray file that didn't go up goes again, at once: the person tapped it.
+    func retryFile(_ id: UUID, in key: String) async {
+        let store = fileStore(key)
+        // Coach's trays are kept for each conversation ("setup@<box>"), and all go up to Coach's own target.
+        let chat = store.hasPrefix(Self.setupFiles + "@") ? Self.setupFiles : store
+        guard let target = filesTarget(chat), let i = chatFiles[store]?.firstIndex(where: { $0.id == id }),
+              let file = chatFiles[store]?[i], case .failed = file.state, let data = file.data else { return }
+        chatFiles[store]?[i].state = .uploading
+        chatFiles[store]?[i].waitsForNetwork = false
+        await upload(id, data, name: file.name, mediaType: file.mediaType, target: target, store: store)
+    }
+
+    /// Every tray file the network kept from going goes again: the network is back.
+    func retryFilesWaitingForNetwork() async {
+        for (store, files) in chatFiles {
+            for file in files where file.waitsForNetwork { await retryFile(file.id, in: store) }
+        }
+    }
+
+    /// Watches for the network to come back once a file failed for want of it; one watch for the app.
+    private var filesNetwork: NWPathMonitor?
+    /// Off in the tests, which call `retryFilesWaitingForNetwork` themselves.
+    static var watchesNetworkForFiles = true
+    private func watchNetworkForFiles() {
+        guard Self.watchesNetworkForFiles, filesNetwork == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor in await self?.retryFilesWaitingForNetwork() }
+        }
+        monitor.start(queue: .global(qos: .utility))
+        filesNetwork = monitor
     }
 
     /// A file picked that can't be attached: said in the tray, never uploaded.
@@ -7046,11 +7102,22 @@ final class AppModel: ObservableObject {
         files(key).contains { $0.state == .uploading }
     }
 
-    /// Whether Send waits: while any file is still going up, words or not, so a message never
-    /// goes without a file just attached; and while files are ready but the taf (or Coach) is
-    /// at work, since files go with a message of their own, never into a run.
+    /// Whether a file in the chat's tray didn't go up: Send waits until it's tried again and up, or taken out.
+    func filesFailed(_ key: String) -> Bool {
+        files(key).contains { if case .failed = $0.state { return true } else { return false } }
+    }
+
+    /// Why Send waits on a file that didn't go up, in the tray's own words; nil when none failed.
+    func failedFileWords(_ key: String) -> String? {
+        for file in files(key) { if case .failed(let why) = file.state { return why } }
+        return nil
+    }
+
+    /// Whether Send waits: while any file is still going up or didn't go up, words or not, so a message never goes
+    /// without a file the person sees in its tray (the owner, on 1.3.7: a photo left out, and nothing said); and while
+    /// files are ready but the taf (or Coach) is at work, since files go with a message of their own, never into a run.
     func holdsSend(_ key: String, thinking: Bool) -> Bool {
-        filesUploading(key) || (thinking && files(key).contains { $0.ref != nil })
+        filesUploading(key) || filesFailed(key) || (thinking && files(key).contains { $0.ref != nil })
     }
 
     /// The chat's ready files, taken for the message being sent. Ones that failed stay in the tray.
@@ -9743,6 +9810,18 @@ final class AppModel: ObservableObject {
     /// another conversation opens with its own box, as Android's, Linux's and Windows'. Only Send or the owner clears
     /// one; a new account starts with none.
     @Published private(set) var setupBoxes: [String: String] = [:]
+    /// A taf's own chat's box, in the same store as Coach's, by "taf:<id>": leaving its chat for another conversation and
+    /// coming back finds what was typed, as Coach's does (the owner, on 1.3.7). Only Send or the owner clears it; signing
+    /// out clears it with Coach's; a removed taf's goes with it.
+    nonisolated static func tafBoxKey(_ tafID: UUID) -> String { "taf:" + tafID.uuidString }
+    func tafDraft(_ tafID: UUID) -> String { setupBoxes[Self.tafBoxKey(tafID)] ?? "" }
+    func setTafDraft(_ words: String, for tafID: UUID) { setupBoxes[Self.tafBoxKey(tafID)] = words.isEmpty ? nil : words }
+    /// A message that didn't go comes back to its taf's box, before whatever was typed there since, as Coach's give-back.
+    func giveBackTafDraft(_ words: String, to tafID: UUID) {
+        guard !words.isEmpty else { return }
+        let key = Self.tafBoxKey(tafID)
+        setupBoxes[key] = [words, setupBoxes[key]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
     /// The box of the conversation on screen.
     var setupDraft: String {
         get { setupBoxes[setupBoxKey] ?? "" }
@@ -12010,8 +12089,9 @@ final class AppModel: ObservableObject {
         } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
-            // KIFF's rows changed, or there are none to agree to: tafs cloud's words say so, over the card read again.
-            if e.code == "rows_changed" || e.code == "rows_none" { cardNotes[component.id] = TafsCloud.Handling.shown(e.words) }
+            // Refused for a reason tafs cloud words: KIFF's rows changed or there are none, the taf changed since its Start
+            // card, or there's no plan. Its own words say so, over the card read again, for every refusal it words.
+            if let words = TafsCloud.Handling.shown(e.words) { cardNotes[component.id] = words }
             await loadSetupThread()
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the card stays as
@@ -12021,7 +12101,9 @@ final class AppModel: ObservableObject {
         } catch {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
-            cardNotes[component.id] = Words.Coach.answerDidNotReachSetup
+            // tafs cloud's own words when it refused with some (a Start on a device that only views); ours only when the
+            // answer never reached it.
+            cardNotes[component.id] = TafsCloud.Handling.shown((error as? TafsCloud.CloudError)?.words) ?? Words.Coach.answerDidNotReachSetup
         }
     }
 

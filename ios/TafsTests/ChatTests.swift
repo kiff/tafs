@@ -57,6 +57,62 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(model.setupDraft, "")
     }
 
+    /// A taf's own chat keeps what's typed as Coach's does (the owner, on 1.3.7: typed in a taf's chat, opened another
+    /// conversation, came back to an empty box). Each taf has its own box, apart from Coach's and from every other taf's,
+    /// and signing out leaves nothing of any.
+    func testEachTafsChatKeepsItsOwnBoxUntilSignOut() async throws {
+        let (model, _) = await kiffModel()
+        let inbox = UUID(), refunds = UUID()
+        model.setTafDraft("Summarise only the unread", for: inbox)
+        model.setTafDraft("Ask me before any refund", for: refunds)
+        model.setupDraft = "Change Refunds to ask before refunding"
+        XCTAssertEqual(model.tafDraft(inbox), "Summarise only the unread")
+        XCTAssertEqual(model.tafDraft(refunds), "Ask me before any refund")
+        XCTAssertEqual(model.setupDraft, "Change Refunds to ask before refunding")
+        model.newSetupChat()
+        XCTAssertEqual(model.tafDraft(inbox), "Summarise only the unread", "another conversation opened in between leaves it")
+        model.setTafDraft("", for: inbox)
+        XCTAssertEqual(model.tafDraft(inbox), "")
+        XCTAssertEqual(model.tafDraft(refunds), "Ask me before any refund", "emptying one box leaves the others")
+        await model.signOut()
+        XCTAssertEqual(model.tafDraft(refunds), "")
+    }
+
+    /// A message to a taf that didn't go comes back to that taf's box, before whatever was typed there since, as Coach's does.
+    func testATafMessageThatDidntGoComesBackBeforeWhatWasTypedSince() async throws {
+        let (model, _) = await kiffModel()
+        let inbox = UUID()
+        model.setTafDraft("and only from today", for: inbox)
+        model.giveBackTafDraft("Summarise the unread", to: inbox)
+        XCTAssertEqual(model.tafDraft(inbox), "Summarise the unread\nand only from today")
+        model.giveBackTafDraft("", to: inbox)
+        XCTAssertEqual(model.tafDraft(inbox), "Summarise the unread\nand only from today", "nothing given back changes nothing")
+    }
+
+    /// Every chat in the app keeps its box in the model, never in its view: a view goes when another conversation opens,
+    /// and its words went with it (1.3.7, a taf's chat). Walks every view with a chat field, not one named screen.
+    func testNoChatKeepsWhatsTypedInItsView() throws {
+        let tafs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        // A sheet's note, sent or cancelled with the sheet: not a conversation.
+        let forms: Set<String> = ["ReportAnswerSheet.swift"]
+        let files = FileManager.default.enumerator(at: tafs, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
+        var chats = 0
+        for file in files where !forms.contains(file.lastPathComponent) {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            guard source.contains("ChatField(") else { continue }
+            for bound in source.components(separatedBy: "ChatField(").dropFirst() {
+                guard let text = bound.range(of: "text: $") else { continue }
+                let name = String(bound[text.upperBound...].prefix { $0.isLetter || $0.isNumber || $0 == "_" })
+                guard !name.isEmpty, name != "model" else { continue }
+                XCTAssertFalse(source.contains("@State private var \(name)") || source.contains("@State var \(name)"),
+                               "\(file.lastPathComponent): its chat keeps `\(name)` in the view")
+            }
+            chats += 1
+        }
+        XCTAssertGreaterThanOrEqual(chats, 2, "Coach's chat and a taf's are walked")
+    }
+
     func testASampleTafSaysHelloAndAnswers() async throws {
         let model = AppModel(signer: StubSigner())
         model.sampleReplyDelay = 0
