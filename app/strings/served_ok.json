@@ -1,6 +1,15 @@
 {
   "about": "Keys added after served words began that the Words read let a served pack carry (served_check.py): a new key outside a held file is listed here or in held.json, never neither. Keys that were in app/strings before are served unless held.json holds them.",
   "keys": [
+    "attachment.made_by",
+    "attachment.next_photo",
+    "attachment.previous_photo",
+    "attachment.save_to_photos",
+    "attachment.sent_at",
+    "attachment.sent_on",
+    "attachment.zoom",
+    "attachment.zoom_actual",
+    "attachment.zoom_fit",
     "chat.handling.case_from",
     "chat.handling.more",
     "chat.handling.run",
@@ -12,6 +21,7 @@
     "chrome.shot_from_cloud",
     "coach.card_other_device",
     "coach.improve_a_taf",
+    "common.open",
     "connect.apps.ask_coach_first_message",
     "connect.connection_not_on_phone",
     "connect.picked.in_browser",

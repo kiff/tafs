@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} sa nedá priložiť.",
   "attachment.kilobytes": "{size} kB",
+  "attachment.made_by": "vytvoril {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Ďalšia fotka",
   "attachment.not_taken": "tafs tento súbor nemôže priložiť: taký typ alebo veľkosť neprijíma. Vyberte iný.",
   "attachment.photo": "Fotka",
   "attachment.photo_could_not_read": "Tú fotku sa nepodarilo načítať.",
   "attachment.photo_numbered": "Fotka {n}",
+  "attachment.previous_photo": "Predchádzajúca fotka",
+  "attachment.save_to_photos": "Uložiť do Fotiek",
+  "attachment.sent_at": "odoslané o {time}",
+  "attachment.sent_on": "odoslané {date} o {time}",
   "attachment.too_large": "{name} má {size}; najviac sa dá {limit}.",
-  "attachment.wrong_kind": "{name} sa nedá priložiť. Priložiť sa dajú fotky, PDF, text, CSV, Markdown a súbory Word a Excel."
+  "attachment.wrong_kind": "{name} sa nedá priložiť. Priložiť sa dajú fotky, PDF, text, CSV, Markdown a súbory Word a Excel.",
+  "attachment.zoom": "Priblíženie",
+  "attachment.zoom_actual": "Skutočná veľkosť",
+  "attachment.zoom_fit": "Prispôsobiť"
 }

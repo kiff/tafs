@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "แนบ {name} ไม่ได้",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "สร้างโดย {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "รูปภาพถัดไป",
   "attachment.not_taken": "tafs แนบไฟล์นี้ไม่ได้: ชนิดหรือขนาดไม่รองรับ เลือกไฟล์อื่น",
   "attachment.photo": "รูปภาพ",
   "attachment.photo_could_not_read": "อ่านรูปภาพนั้นไม่ได้",
   "attachment.photo_numbered": "รูปภาพ {n}",
+  "attachment.previous_photo": "รูปภาพก่อนหน้า",
+  "attachment.save_to_photos": "บันทึกไปยังรูปภาพ",
+  "attachment.sent_at": "ส่งเมื่อ {time}",
+  "attachment.sent_on": "ส่งเมื่อ {date} เวลา {time}",
   "attachment.too_large": "{name} มีขนาด {size} ใหญ่สุดคือ {limit}",
-  "attachment.wrong_kind": "แนบ {name} ไม่ได้ แนบได้เฉพาะรูปภาพ PDF ข้อความ CSV Markdown ไฟล์ Word และ Excel"
+  "attachment.wrong_kind": "แนบ {name} ไม่ได้ แนบได้เฉพาะรูปภาพ PDF ข้อความ CSV Markdown ไฟล์ Word และ Excel",
+  "attachment.zoom": "ซูม",
+  "attachment.zoom_actual": "ขนาดจริง",
+  "attachment.zoom_fit": "พอดีหน้าจอ"
 }
