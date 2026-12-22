@@ -402,7 +402,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
    */
   const FORMS: Partial<Record<string, Record<string, string[]>>> = {
     de: {
-      "coach fragen": ["coach bitten"], // "Ask Coach to …": asking Coach to do something
+      "coach fragen": ["coach bitten", "coach um eine neue bitten"], // "Ask Coach to …": asking Coach to do something
       "erneut versuchen": ["noch einmal"], // "Try again in a moment": "versuch es gleich noch einmal"
       klopfen: ["klopft"],
       "gekoppelte absender": ["gekoppelten absendern", "gekoppelten absender"], // "von dir und gekoppelten Absendern", "an deine gekoppelten Absender"
@@ -437,7 +437,8 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     // A held draft's "Not sent yet" is a state still to come ("Pas encore envoyé", "Non ancora inviato"), not the glossary's
     // "Not sent", a send that was refused: the glossary's word there would read as a failure.
     "Not sent": ["case_draft_short", "case_nudge_ready"],
-    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting", "sheet_halt_waits", "sheet_halt_resume_held"], // "to run" (and "run out"): the verb, not a run
+    // "Practice run" (practice_label) is one name, and each language has its own for it ("Probelauf", "Essai à blanc").
+    run: ["practice_label", "dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting", "sheet_halt_waits", "sheet_halt_resume_held"], // "to run" (and "run out"): the verb, not a run
   };
 
   it("uses the glossary's word for each glossary term, in every line of every language", () => {

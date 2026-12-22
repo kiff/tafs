@@ -864,7 +864,8 @@ person's language), and the hand-over card says them under its own words, above 
 opens the taf (`SetupThread.planNeeded`). Under them, **Choose a plan** (`usage.choose_plan`) opens
 Plan & usage on its own screen (`usageRequested`), where a plan is chosen, as on Android. tafs cloud
 sends only the words, no plan and no link, so the button names none. No words, or none that are
-text, add nothing: no line and no button.
+text, add nothing: no line and no button. A taf that waits for its person's Start has none of them:
+the plan is asked for at the tap ([The Start card](chat.md#the-start-card)).
 
 ## Connect apps
 

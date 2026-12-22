@@ -11,10 +11,11 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
+import { consentPauseOf } from "../src/cloud/consent.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
@@ -262,6 +263,7 @@ const DRAFTS: Drafts = {
   drf_1: { secret: "dcs_1", key: "key_rae", agent: "rae" },
   drf_other: { secret: "dcs_o", key: "key_other", agent: "max" },
   drf_gone: { secret: "dcs_g", key: "key_rae", agent: "rae", status: 410 },
+  drf_waits: { secret: "dcs_w", key: "key_waits", agent: "rae" },
   drf_setup: { secret: "dcs_s", key: "key_setup", agent: "setup-acme" },
 };
 
@@ -340,7 +342,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_phone: { ...ME, device_session: true, approval_mode: "phone", device_id: "dev_mac", device_platform: "macos" }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_devkey: { ...ME, device_session: true, approval_mode: "device_key" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_phone: { ...ME, device_session: true, approval_mode: "phone", device_id: "dev_mac", device_platform: "macos" }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_devkey: { ...ME, device_session: true, approval_mode: "device_key" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_waits: { ...AGENT_KEY, waits_for_start: true }, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -4420,6 +4422,63 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.claims.held.size).toBe(0);
   });
 
+  // The person signed the taf to wait for their Start (KIFF's mark, as kiff/agents answers it with the claim).
+  it("makes a taf that waits for its Start: its schedule off, nothing fired, and no plan asked for yet", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    expect(r.status).toBe(200);
+    expect(r.body.session).toBeNull();
+    expect(r.body).not.toHaveProperty("plan_needed");
+    expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds", waits: true });
+    expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`]);
+    expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
+  });
+
+  // The app's own ways to make a taf hand tafs cloud its key: KIFF says with it that its taf waits.
+  it("reads the Start mark from KIFF whichever way the taf's key comes", async () => {
+    for (const way of [{ draft_id: "drf_waits", claim_secret: "dcs_w" }, { agent_key: "key_waits" }]) {
+      const w = world();
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Refunds", kickoff: BODY.kickoff, cron: BODY.cron, check: BODY.check, tools: BODY.tools, ...way } });
+      expect(r.status, JSON.stringify(r.body)).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`), JSON.stringify(way)).toMatchObject({ waits: true });
+      expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
+      expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    }
+  });
+
+  it("keeps the Start mark with a claimed key, so a start sent again after a failure still makes a taf that waits", async () => {
+    const w = world();
+    w.agents.fail.set("putAgent", new Error("kiff/agents is down"));
+    w.agents.fail.set("deleteAgent", new Error("kiff/agents is down"));
+    const start = () => call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Bo", job: "refunds", draft_id: "drf_waits", claim_secret: "dcs_w" } });
+    expect((await start()).status).toBe(502);
+    expect(w.claims.held.get("t_acme#drf_waits")).toMatchObject({ name: "Bo", waits: true });
+    w.names.held.delete("t_acme#Bo");
+    const again = await start();
+    expect(again.status, JSON.stringify(again.body)).toBe(200);
+    expect(w.claimed).toEqual(["drf_waits"]);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
+    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+  });
+
+  // Nothing but the person's Start puts it to work: not a press, not its schedule.
+  it("refuses run now, pause and resume on a taf that waits for its Start, and reads it as not started, never paused", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+    await call(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    for (const press of ["run", "pause", "resume"]) {
+      const r = await call(w, "POST", `/v1/tafs/${NEW}/${press}`, { token: "ana" });
+      expect([r.status, r.body.code, r.body.error], press).toEqual([409, "waits_for_start", "Refunds hasn't started yet: start it from your chat with Coach."]);
+    }
+    expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
+    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === NEW);
+    expect(home).toMatchObject({ status: "active", waits_for_start: { words: "Not started yet · start it from Coach's chat" } });
+    const page = await call(w, "GET", `/v1/tafs/${NEW}/work`, { token: "ana" });
+    for (const summary of [home.work, page.body.summary]) expect(summary).toMatchObject({ status: "idle", line: "Not started yet · start it from Coach's chat", attention: true });
+  });
+
   // A setup's hand-off rides in its one approval, never a second. The taf is made with exactly the hand-off approved
   // with its draft, each taf still live, as a place in its definition, with no version or install to approve again.
   it("makes the taf with exactly the hand-off approved with its draft, and asks no second approval", async () => {
@@ -5444,6 +5503,13 @@ describe("improving a taf (kiff/tafs#107)", () => {
     await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris", enabled: false });
     const paused = await first();
     expect(paused).toContain("- Weekdays at 09:00 (Europe/Paris): off (paused): it doesn't run until it's resumed");
+    // Waiting for its Start: nobody paused it, and Coach is told so.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, waits: true });
+    const waits = await first();
+    expect(waits).toContain("It hasn't started: it waits for its person's Start, and until they tap it, it does no real work and runs on no schedule.");
+    expect(waits).toContain("- Weekdays at 09:00 (Europe/Paris): off until its Start");
+    expect(waits).not.toContain("paused");
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, waits: undefined });
     expect(paused).not.toMatch(/Weekdays at 09:00 \(Europe\/Paris\): on/);
     // No schedule held, for a taf that should have one: never "works from its chat".
     await w.agents.api.deleteSchedule("t_acme", RAE);
@@ -9223,6 +9289,18 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(lines.map((l) => l.text)).toEqual(["[taf Refunds first check] The taf is set up, but its first check couldn't read: the read answered with an error; fix the check with taf_dial."]);
   });
 
+  it("tells Coach the taf it made waits for its Start, and a kiff/agents from before that gets the taf alone", async () => {
+    for (const older of [false, true]) {
+      const { w, note, answer } = await paused();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      if (older) w.agents.old.rejectCheck = true;
+      await note();
+      expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
+      expect(answer()).toEqual({ answer: { taf_id: NEW, ...(older ? {} : { waits_for_start: true }) }, answered_by: "tafs cloud" });
+    }
+  });
+
   it("makes a taf with the job Coach drafted, outside the five, and runs it (kiff/tafs#476)", async () => {
     const own = { agent: "invoices-x", name: "Invoices", draft: "drf_s1", summary: "Reminds customers of overdue invoices.",
       kickoff: "Find every overdue invoice and send each customer one reminder.", instructions: "Never change an invoice.", cron: "0 9 * * 1-5", check: WORK_CHECK };
@@ -12951,73 +13029,6 @@ describe("the first run", () => {
     expect(p.body).not.toHaveProperty("plan_needed");
     expect(p.body.session).toMatch(/^sess/);
   });
-
-  // The first-run walk-through: a taf made before the plan was bought needed Run now after. Its first run is owed, and starts by
-  // itself once kiff/agents takes runs: at the next Home read (the app reads it after the purchase), or the 5-minute sweep.
-  it("starts the first run a taf was owed for want of a plan, by itself and once, as soon as there's a plan", async () => {
-    const w = world();
-    const k = withKIFF(w, { balanceKind: "none" });
-    const r = await k.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    expect(r.body.plan_needed).toEqual({ words: "Choose a plan to start it." });
-    const triggers = () => w.agents.calls.filter((c) => c === `trigger ${NEW}`);
-    expect(triggers()).toEqual([]);
-    // Still no plan: Home is read, kiff/agents refuses it for want of a plan, and the run stays owed.
-    w.agents.fail.set("trigger", new AgentsError(409, "the account has no plan", undefined, "no_plan"));
-    expect((await k.send("GET", "/v1/home")).status).toBe(200);
-    expect(triggers()).toHaveLength(1);
-    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBeUndefined();
-    // The plan bought: the next Home read starts it, and the run it started is the one its pace leaves out.
-    expect((await k.send("GET", "/v1/home")).status).toBe(200);
-    expect(triggers()).toHaveLength(2);
-    expect(w.agents.runs.some((run) => run.agent === NEW)).toBe(true);
-    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe(w.agents.runs.find((run) => run.agent === NEW)!.id);
-    // Started once: neither Home nor the sweep starts it again.
-    await k.send("GET", "/v1/home");
-    expect(await sweepFirstRuns({ ...depsOf(w), coach: store })).toEqual([]);
-    expect(triggers()).toHaveLength(2);
-  });
-
-  // On #887: kiff/agents answers a firing with no credits as an outcome, not an error. It stays owed.
-  it("keeps a first run owed while kiff/agents holds the firing back, and settles it once a run starts or one is going", async () => {
-    const w = world();
-    const k = withKIFF(w, { balanceKind: "none" });
-    await k.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    const deps = { ...depsOf(w), coach: store };
-    const trigger = w.agents.api.trigger.bind(w.agents.api);
-    let fired = 0;
-    for (const outcome of ["skipped_credits", "skipped_halted", "skipped_switching"]) {
-      w.agents.api.trigger = async () => { fired++; return { outcome }; };
-      expect(await sweepFirstRuns(deps), outcome).toEqual([]);
-    }
-    // Each held back, so each sweep tried it again.
-    expect(fired).toBe(3);
-    // A run already going (the sweep and a Home read at once): settled, never fired twice.
-    w.agents.api.trigger = async () => { fired++; return { outcome: "skipped_busy" }; };
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(fired).toBe(4);
-    w.agents.api.trigger = trigger;
-    w.agents.calls.length = 0;
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
-  });
-
-  it("drops an owed first run when its taf is removed, and keeps it through a blip", async () => {
-    const w = world();
-    const k = withKIFF(w, { balanceKind: "none" });
-    await k.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    const deps = { ...depsOf(w), coach: store };
-    // A server error: still owed.
-    w.agents.fail.set("trigger", new AgentsError(503, "unavailable"));
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(await sweepFirstRuns(deps)).toEqual([{ tenant: "t_acme", started: [NEW] }]);
-    // A second taf, removed before any plan: never started.
-    w.agents.calls.length = 0;
-    const second = await k.send("POST", "/v1/tafs", {}, { ...START, name: "Cy", cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    const id = second.body.taf.id as string;
-    w.tafs.held.delete(`t_acme#${id}`);
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
-  });
 });
 
 // The owner's 105 retest: Stripe connected under "Unanswered emails", a Gmail taf, because the phone took the only
@@ -14617,5 +14628,282 @@ describe("tafs on the web's writes: the same checks as the apps', its origin rea
     const key = await send(w, "POST", "/v1/me/data-export", "key_rae");
     expect(key.headers["cache-control"]).toBe("no-store");
     expect([403, 404]).toContain(key.status);
+  });
+});
+
+describe("the Start card: a new taf's work begins with its person's tap", () => {
+  const COACH = "taf-5e70000000000000000a";
+  const HELD = { id: "card_bo", subject: "bo-x", active: true, on_exceed: "hold", valid_until: "2027-12-31T00:00:00Z", scopes: [] };
+
+  /** Bo, made and waiting for its Start, and Coach's Start card for it in Ana's chat. */
+  async function waiting(opts: { starts?: string; balance?: string; kiffStart?: number; planUnread?: boolean } = {}) {
+    const w = world();
+    const BO = NEW;
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, {} as never);
+    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "custom", kiffAgent: "bo-x", nameClaim: "b", created: "2026-10-29T09:00:00Z", waits: true, kickoff: "Answer the new leads." } as never);
+    await w.agents.api.putAgent("t_acme", BO, {} as never);
+    await w.agents.api.createSchedule("t_acme", { id: BO, agent: BO, cron: "0 9 * * *", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false });
+    w.account.mandates = [HELD as never];
+    w.account.revisions = { card_bo: 2 };
+    const run = await w.agents.api.startRun("t_acme", COACH, "Set up a taf for my leads", { requester: { kind: "member", id: "u_ana" } });
+    // As kiff/agents records it: its own options, and none of tafs cloud's words.
+    w.agents.ask(w.agents.runs.find((r) => r.id === run.id)!, { type: "confirm", id: "go", text: "Ready.", starts: opts.starts ?? BO, options: [{ value: "start", label: "Start" }, { value: "later", label: "Later" }] });
+    const base = depsOf(w);
+    const coach = memoryCoach(() => w.now);
+    /** What was asked of KIFF's Start, and with whose token. */
+    const started: string[] = [];
+    const deps: Deps = { ...base, coach, publicURL: "https://tafs.test", fetch: (async (url: string, init?: RequestInit) => {
+      const path = new URL(url).pathname;
+      if (path.endsWith("/start") && init?.method === "POST") {
+        started.push(`${path} ${(init.headers as Record<string, string>).authorization}`);
+        return new Response(JSON.stringify(opts.kiffStart ? { error: "no" } : { id: "bo-x", waits_for_start: false }), { status: opts.kiffStart ?? 200 });
+      }
+      if (opts.planUnread && path === "/v1/me/usage/credits") return new Response("{}", { status: 503 });
+      if (path === "/v1/me/usage/credits") {
+        const period = { start: "2026-11-01T00:00:00Z", end: "2026-12-01T00:00:00Z" };
+        return new Response(JSON.stringify({ period, current: true, credits: 0, runs: 0, balance: { kind: opts.balance ?? "solo", state: "waiting", meter_pct: null, included: 0, used: 0, left: null, packs_left: 0, over: 0, beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 0, period, can_raise: false, raise_to_cents: 0 } }), { status: 200 });
+      }
+      return base.fetch!(url, init);
+    }) as Deps["fetch"] };
+    const read = async (headers: Record<string, string> = {}) =>
+      (await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps, headers })).body.components.find((c: { component: { id: string } }) => c.component.id === "go");
+    const answer = (value: unknown, token = "ana") => call(w, "POST", `/v1/tafs/${COACH}/components/go/answer`, { token, body: { answer: value, session: run.session }, deps });
+    const start = async () => ((await read()).component.options as Array<{ value: string }>)[0]!.value;
+    const nothing = () => {
+      expect(w.tafs.held.get(`t_acme#${BO}`)).toMatchObject({ waits: true });
+      expect(w.agents.schedules.get(`t_acme|${BO}`)).toMatchObject({ enabled: false });
+      expect(w.agents.calls.filter((c) => /^(trigger|answerCard)/.test(c))).toEqual([]);
+    };
+    return { w, BO, run, deps, coach, started, read, answer, start, nothing };
+  }
+
+  it("names the taf and its version in the person's language, in tafs cloud's words, and binds its Start to them", async () => {
+    const t = await waiting();
+    const card = await t.read();
+    expect(card.component).toEqual({ type: "confirm", id: "go", title: "Start Bo?", text: "Version 1. Once you start it, its work is real.",
+      options: [{ value: expect.stringMatching(/^start:[0-9a-f]{64}$/), label: "Start" }, { value: "later", label: "Not now" }] });
+    expect((await t.read({ "Accept-Language": "fr" })).component.options.map((o: { value: string }) => o.value)).toEqual(card.component.options.map((o: { value: string }) => o.value));
+    contract("start-card", "GET /v1/tafs/{id}/conversation: Coach's Start card, a confirm any app draws. The value of its first option is sent back as it is.", card.component);
+  });
+
+  it("starts the taf: KIFF takes it from the person's own session, its schedule goes on, its first run is fired, and Coach hears how it ended", async () => {
+    const t = await waiting();
+    const r = await t.answer(await t.start());
+    expect(r).toMatchObject({ status: 200, body: { session: t.run.session, run: t.run.id, status: "RUNNING" } });
+    expect(t.started).toEqual(["/v1/me/agents/bo-x/start Bearer ana"]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
+    expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([`answerCard ${COACH} ${t.run.id} go "start"`]);
+    // Answered, the card shows the option chosen among its own.
+    const card = await t.read();
+    expect(card.component.options.map((o: { value: string }) => o.value)).toEqual(["start", "later"]);
+    expect(card.answer).toMatchObject({ state: "answered", words: "Start" });
+    // The run it started, once it ends, is told to Coach.
+    const first = t.w.agents.runs.find((x) => x.agent === t.BO)!;
+    const note = t.w.agents.notified.get(first.id)!;
+    expect(note.url).toBe("https://tafs.test/v1/runs/ended");
+    expect(await t.coach.get(coachKeys.task("t_acme", note.ref))).toMatchObject({ taf: t.BO, run: first.id, coachRun: t.run.id, person: "u_ana" });
+    // A second tap starts nothing more.
+    expect((await t.answer("start")).body.code).toBe("card_not_waiting");
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("starts nothing on an older card, another taf's, or one that carries nothing", async () => {
+    const t = await waiting();
+    const old = await t.start();
+    const other = (await (await waiting({ starts: RAE })).start());
+    t.w.account.revisions = { card_bo: 3 };
+    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 503, "cards_unread"], ["start:", 503, "cards_unread"]] as const) {
+      const r = await t.answer(value);
+      expect([r.status, r.body.code], value).toEqual([status, code]);
+    }
+    expect(t.started).toEqual([]);
+    t.nothing();
+    // The card read again names what's there now, and starts it.
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("starts nothing from a device that only views, a key, or a session KIFF refuses", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const view = await t.answer(value, "ana_view");
+    expect([view.status, view.body.code, view.body.words]).toEqual([403, "view_only", "This device can only view. Start it on your phone."]);
+    for (const key of ["key_rae", "key_setup"]) expect((await t.answer(value, key)).status, key).toBeGreaterThanOrEqual(400);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    // A 404 too: KIFF knows no Start for it, so nothing here reads as started.
+    for (const kiffStart of [403, 404, 503]) {
+      const refused = await waiting({ kiffStart });
+      expect((await refused.answer(await refused.start())).status, String(kiffStart)).toBeGreaterThanOrEqual(400);
+      refused.nothing();
+    }
+  });
+
+  it("starts nothing while the plan can't be read, and the same tap starts it once it can", async () => {
+    const opts = { planUnread: true };
+    const t = await waiting(opts);
+    const value = await t.start();
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([503, "plan_unread", "Credits can't be read right now. Try again in a moment."]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    opts.planUnread = false;
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("asks for a plan where there's none: nothing starts, the card waits, and the same tap starts it once there's one", async () => {
+    const opts: { balance?: string } = { balance: "none" };
+    const t = await waiting(opts);
+    const value = await t.start();
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "no_plan", "Choose a plan to start your tafs."]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    // Buying one starts nothing by itself.
+    delete opts.balance;
+    await t.read();
+    t.nothing();
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("starts nothing while nobody's consent lets it work alone, as a resume does", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    Object.assign(t.deps, { aiConsent: true });
+    await t.coach.put("t_acme#ai-consent#u_ana", { version: "5", at: t.w.now.toISOString() }, new Date(t.w.now.getTime() + 86_400_000));
+    const r = await t.answer(value);
+    expect([r.status, r.body.code]).toEqual([409, "ai_consent_required"]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+  });
+
+  it("keeps its schedule off when its dial is written while it waits, and Start switches on the one it has then", async () => {
+    const t = await waiting();
+    const put = await call(t.w, "PUT", `/v1/tafs/${t.BO}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "every", every_minutes: 60 }], results: ["app"] }, deps: t.deps });
+    expect(put.status, JSON.stringify(put.body)).toBe(200);
+    const live = await call(t.w, "POST", `/v1/tafs/${t.BO}/versions/2/live`, { token: "ana", deps: t.deps });
+    t.nothing();
+    expect(live.status, JSON.stringify(live.body)).toBe(200);
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true, cron: "0 */1 * * *" });
+  });
+
+  it("leaves the taf waiting on Not now", async () => {
+    const t = await waiting();
+    expect((await t.answer("later")).status).toBe(200);
+    expect(t.started).toEqual([]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).toMatchObject({ waits: true });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+  });
+
+  it("finishes a Start cut off before its mark came off: the next tap does it again, and still fires one run", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const putIf = t.deps.tafs.putIf.bind(t.deps.tafs);
+    // The write that takes the mark off fails; the ones before it don't.
+    t.deps.tafs.putIf = async (tenant, taf, was) => { if (taf.id === t.BO && !taf.waits) throw new Error("cut"); return putIf(tenant, taf, was); };
+    expect((await t.answer(value)).status).toBeGreaterThanOrEqual(500);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).toMatchObject({ waits: true });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
+    t.deps.tafs.putIf = putIf;
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    const runs = t.w.agents.runs.filter((r) => r.agent === t.BO);
+    expect(runs).toHaveLength(1);
+    // Coach still hears how that run ends.
+    expect(await t.coach.get(coachKeys.task("t_acme", t.w.agents.notified.get(runs[0]!.id)!.ref))).toMatchObject({ taf: t.BO, run: runs[0]!.id });
+  });
+
+  it("finishes a Start cut off while its schedule goes on: the next tap switches it on and fires its one run", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const switchOne = t.w.agents.api.switchSchedule;
+    t.w.agents.api.switchSchedule = async () => { throw new AgentsError(500, "down"); };
+    expect((await t.answer(value)).status).toBeGreaterThanOrEqual(500);
+    t.nothing();
+    t.w.agents.api.switchSchedule = switchOne;
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+    expect(t.w.agents.runs.filter((r) => r.agent === t.BO)).toHaveLength(1);
+  });
+
+  it("starts nothing from another taf's chat, nor a taf of another account", async () => {
+    // The same card in Rae's own chat is a plain question: its answer goes to Rae, and Bo still waits.
+    const t = await waiting();
+    const run = await t.w.agents.api.startRun("t_acme", RAE, "hi", { requester: { kind: "member", id: "u_ana" } });
+    t.w.agents.ask(t.w.agents.runs.find((r) => r.id === run.id)!, { type: "confirm", id: "go2", text: "Ready.", starts: t.BO, options: [{ value: "start", label: "Start" }, { value: "later", label: "Later" }] });
+    const shown = (await call(t.w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", deps: t.deps })).body.components.find((c: { component: { id: string } }) => c.component.id === "go2");
+    expect(JSON.stringify(shown.component)).not.toContain("Start Bo?");
+    expect((await call(t.w, "POST", `/v1/tafs/${RAE}/components/go2/answer`, { token: "ana", body: { answer: "start", session: run.session }, deps: t.deps })).status).toBe(200);
+    expect(t.started).toEqual([]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).toMatchObject({ waits: true });
+    // Another account's taf isn't there for this one.
+    const other = "taf-07he40000000000000aa";
+    const o = await waiting({ starts: other });
+    o.w.tafs.held.set(`t_other#${other}`, { id: other, name: "Theirs", job: "custom", kiffAgent: "theirs", nameClaim: "t", created: "2026-10-29T09:00:00Z", waits: true });
+    expect((await o.read()).component.options).toEqual([{ value: "later", label: "Not now" }]);
+    expect((await o.answer("start:" + "a".repeat(64))).status).toBe(404);
+    expect(o.started).toEqual([]);
+    expect(o.w.tafs.held.get(`t_other#${other}`)).toMatchObject({ waits: true });
+  });
+
+  it("finishes a Start that was cut off: the same tap again starts it once, and never fires it twice", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    t.w.agents.fail.set("answerCard", new AgentsError(500, "down"));
+    expect((await t.answer(value)).status).toBeGreaterThanOrEqual(500);
+    t.w.agents.fail.delete("answerCard");
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
+    expect(t.started).toHaveLength(1);
+  });
+
+  it("fires its first run once when the tap reaches it twice at the same time", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const [a, b] = await Promise.all([t.answer(value), t.answer(value)]);
+    const said = log.mock.calls.filter(([line]) => String(line).includes('"taf_started"'));
+    log.mockRestore();
+    expect([a.status, b.status], JSON.stringify([a.body, b.body])).toEqual([200, 200]);
+    expect(t.started).toHaveLength(2); // KIFF's Start answers a repeat as the first
+    // The tap that took the mark off says it, once.
+    expect(said).toHaveLength(1);
+    // Each fires it with the same key, which starts one run.
+    expect(t.w.agents.runs.filter((r) => r.agent === t.BO)).toHaveLength(1);
+  });
+
+  it("starts it all the same when its first run can't be fired, and tells Coach why", async () => {
+    const t = await waiting();
+    t.w.agents.fail.set("trigger", new AgentsError(500, "down"));
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+    expect(await t.coach.get(coachKeys.notes("t_acme", "u_ana"))).toMatchObject([{ taf: "Bo", taf_id: t.BO, text: "[taf Bo start] It's started, and no run began: it couldn't be fired just now. It works at its next time." }]);
+  });
+
+  it("has no Start for a taf that isn't there any more", async () => {
+    const t = await waiting({ starts: "taf-gone0000000000000000" });
+    expect((await t.read()).component).toMatchObject({ text: "Ready.", options: [{ value: "later", label: "Not now" }] });
+    expect((await t.answer("start:" + "a".repeat(64))).status).toBe(404);
+    t.nothing();
+  });
+
+  it("still waits once a consent that was taken back is given again", async () => {
+    const t = await waiting();
+    Object.assign(t.deps, { aiConsent: true });
+    const consent = (method: string) => call(t.w, method, "/v1/me/ai-consent", { token: "ana", deps: t.deps, ...(method === "POST" ? { body: { version: "5" } } : {}) });
+    expect((await consent("POST")).status).toBe(200);
+    expect((await consent("DELETE")).status).toBe(200);
+    expect(await consentPauseOf(t.coach, "t_acme", t.BO)).toMatchObject({ why: "not_given" });
+    expect((await consent("POST")).status).toBe(200);
+    expect(await consentPauseOf(t.coach, "t_acme", t.BO)).toBeUndefined();
+    t.nothing();
   });
 });

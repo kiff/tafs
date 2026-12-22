@@ -3517,7 +3517,7 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
   tagline (it's in Settings, About), and Coach's intro doesn't say that each approval waits, since the first approval card
   does. The shared lines are cut in `app/strings` for both apps.
 - **A taf made with no plan says so** on Coach's "taf made" card, in tafs cloud's words (the result's
-  `plan_needed.words`).
+  `plan_needed.words`). One that waits for its person's Start has none: the plan is asked for at the tap.
 - **Alerts are offered once,** on Coach's "taf made" card, where alerts can be on and aren't: "Get an alert when a taf needs
   you", Turn on alerts (as in Settings, with Android's permission prompt) or Not now. Either answer is kept on this phone for
   the account (`AppModel.ALERTS_OFFERED_PREFIX`), so it isn't asked again. Settings keeps the switch.
