@@ -12089,8 +12089,9 @@ final class AppModel: ObservableObject {
         } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
-            // KIFF's rows changed, or there are none to agree to: tafs cloud's words say so, over the card read again.
-            if e.code == "rows_changed" || e.code == "rows_none" { cardNotes[component.id] = TafsCloud.Handling.shown(e.words) }
+            // Refused for a reason tafs cloud words: KIFF's rows changed or there are none, the taf changed since its Start
+            // card, or there's no plan. Its own words say so, over the card read again, for every refusal it words.
+            if let words = TafsCloud.Handling.shown(e.words) { cardNotes[component.id] = words }
             await loadSetupThread()
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the card stays as
@@ -12100,7 +12101,9 @@ final class AppModel: ObservableObject {
         } catch {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
-            cardNotes[component.id] = Words.Coach.answerDidNotReachSetup
+            // tafs cloud's own words when it refused with some (a Start on a device that only views); ours only when the
+            // answer never reached it.
+            cardNotes[component.id] = TafsCloud.Handling.shown((error as? TafsCloud.CloudError)?.words) ?? Words.Coach.answerDidNotReachSetup
         }
     }
 
