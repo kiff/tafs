@@ -1099,9 +1099,10 @@ export class Agents {
    * Claims the key of a taf's draft that the setup agent submitted (kiff/agents#94):
    * kiff/agents takes it from KIFF with the claim secret it keeps sealed, and writes it
    * under keyRef, where the taf's definition will name it. The key never comes here.
-   * The same keyRef again answers the same; another is 409.
+   * The same keyRef again answers the same; another is 409. `waits_for_start` is the mark the person signed on the
+   * draft (kiff/cloud): the taf is made, and does no real work until their Start. A kiff/agents from before it says none.
    */
-  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string }> {
+  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string; waits_for_start?: boolean }> {
     return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef });
   }
 
@@ -1222,10 +1223,11 @@ export class Agents {
   /**
    * Fires the schedule now, by hand (`POST /schedules/{id}/trigger`): a background run of its agent. A schedule
    * with a check reads the app first, and one that finds nothing (`quiet`) starts no run: the answer then has no
-   * session.
+   * session. `notify` has the run's end told to tafs cloud (`/v1/runs/ended`), as a run started with it; a kiff/agents
+   * from before it reads no body, and tells nothing.
    */
-  trigger(tenant: string, id: string): Promise<Partial<Run> & { outcome?: string }> {
-    return this.call("POST", tenant, ["schedules", id, "trigger"]);
+  trigger(tenant: string, id: string, notify?: Notify): Promise<Partial<Run> & { outcome?: string }> {
+    return this.call("POST", tenant, ["schedules", id, "trigger"], notify ? { notify } : undefined);
   }
 
   /** The runs the schedule started, newest first. */

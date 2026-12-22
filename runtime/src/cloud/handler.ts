@@ -536,6 +536,12 @@ export interface Taf {
    * running schedule, and works on what the owner tells it in its chat.
    */
   unscheduled?: boolean;
+  /**
+   * Not started yet: its person signed it with KIFF's `waits_for_start` mark, and hasn't tapped Start. Nothing of it runs on
+   * its own (its schedule is off, its doors and app events are held); a chat with its owner is a practice run, which KIFF
+   * lets touch nothing. Start (startTaf) clears it, for good.
+   */
+  waits?: boolean;
   /** Its colour in the app (`home.COLORS`), kept so a new taf never takes it. Given at its start. */
   color?: number;
   /**
@@ -2525,8 +2531,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   }
 
   let tafID = (deps.newID ?? newTafID)();
+  let waits = false; // the draft's signed mark: made now, at work from its person's Start
   try {
-    if (fromSetup) ({ agentID, tafID } = await setupDraftKey(me, name, draftID, tafID, deps));
+    if (fromSetup) ({ agentID, tafID, waits } = await setupDraftKey(me, name, draftID, tafID, deps));
     else if (draftID) ({ agentID, tafID } = await draftKey(me, name, draftID, claimSecret, tafID, deps, check));
     else await deps.keys.put(me.tenantID, tafID, agentKey);
   } catch (err) {
@@ -2551,7 +2558,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const taf: Taf = {
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
-    ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
+    ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
     ...(handsOff.length ? { actionResults: handsOff } : {}),
@@ -2559,8 +2566,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   try {
     await storeTafSkills(me.tenantID, skills, deps);
     await deps.agents.putAgent(me.tenantID, tafID, def);
-    // Kept off for a taf that works from its chat, so the rest of tafs reads it as any other.
-    const schedule: Schedule = { id: tafID, agent: tafID, cron, time_zone: timezone, input: job.kickoff, enabled: !unscheduled, ...(workCheck ? { check: workCheck } : {}) };
+    // Kept off for a taf that works from its chat, so the rest of tafs reads it as any other, and for one that waits for its
+    // person's Start, which turns it on.
+    const schedule: Schedule = { id: tafID, agent: tafID, cron, time_zone: timezone, input: job.kickoff, enabled: !unscheduled && !waits, ...(workCheck ? { check: workCheck } : {}) };
     await deps.agents.createSchedule(me.tenantID, schedule).catch(async (err) => {
       // A retry of a start whose schedule was made: the same schedule.
       if (refused(err, "schedule_exists") && await deps.agents.getSchedule(me.tenantID, tafID)) return;
@@ -2586,45 +2594,49 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   }
   if (draftID) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);
 
+  // It waits for its person's Start: nothing is fired, and no plan is asked for until then.
+  if (waits) return { taf: await view(taf, me, deps), session: null };
   // It runs once now as well, unless it works from its chat: then it waits for the owner. Its schedule fires
   // once, through kiff/agents' trigger: a checked taf's first check hands it the open queue (`first: "all"`),
   // and an empty queue starts no run, which is no failure: the answer then has no session.
   // With no plan yet, nothing runs: the taf is made, and the answer says so in words (the first run's item 7).
   const plan = token ? await planNeeded(token, deps, lang ?? ownerLang) : {};
-  if (unscheduled) return { taf: await view(taf, me, deps), session: null, ...plan };
-  // Its first run is owed, not dropped: it starts by itself once the account has a plan (`settleFirstRuns`).
-  if (plan.plan_needed) {
-    await oweFirstRun(me.tenantID, tafID, deps);
-    return { taf: await view(taf, me, deps), session: null, ...plan };
-  }
+  if (unscheduled || plan.plan_needed) return { taf: await view(taf, me, deps), session: null, ...plan };
+  const first = await firstFiring(me.tenantID, taf, { cron, timezone, kickoff: job.kickoff }, deps, lang ?? ownerLang);
+  return { taf: await view(first.taf, me, deps), ...first.said };
+}
+
+/** A new taf's first firing, as its start answers it: the taf (its check dropped, when that check couldn't read the app) and what's said. */
+interface FirstFiring { taf: Taf; run?: string; said: { session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string } } }
+
+/** Fires a taf's schedule for the first time: at its making, or at the person's Start (startTaf). 502 when nothing could be fired. */
+async function firstFiring(tenant: string, taf: Taf, when: { cron: string; timezone: string; kickoff: string }, deps: Deps, lang: Lang, notify?: Notify): Promise<FirstFiring> {
   let fired: Fired_;
-  try { fired = await fireFirst(me.tenantID, tafID, deps, lang ?? ownerLang); } catch (err) {
-    if (waitsForCredits(err) && err.code === "no_plan") {
-      await oweFirstRun(me.tenantID, tafID, deps);
-      return { taf: await view(taf, me, deps), session: null, plan_needed: { words: wordsIn(lang ?? ownerLang).plan_needed } };
-    }
-    throw new HTTPError(502, `${name} is started, but its first ${workCheck ? "check" : "run"} didn't start (${(err as Error).message}). Run it now from the app`);
+  try { fired = await fireFirst(tenant, taf.id, deps, lang, notify); } catch (err) {
+    // The plan ended between its check and this: nothing ran, and the taf works at its next time once there is one.
+    if (waitsForCredits(err) && err.code === "no_plan") return { taf, said: { session: null, plan_needed: { words: wordsIn(lang).plan_needed } } };
+    throw new HTTPError(502, `${taf.name} is started, but its first ${taf.check ? "check" : "run"} didn't start (${(err as Error).message}). Run it now from the app`);
   }
   // A firing held back (no run, its key not stored yet, a check that couldn't read) leaves the pace's fallback: a later
   // firing isn't its start's. A quiet one keeps none, so no timetable run is taken for it.
-  if ("session" in fired || fired.outcome === "quiet") await keepFirstRun(me.tenantID, tafID, fired, deps);
+  if ("session" in fired || fired.outcome === "quiet") await keepFirstRun(tenant, taf.id, fired, deps);
   // A first check that couldn't read the app (not a key still being stored) never leaves the taf waiting for its
   // owner to write: its schedule stays, as plain timing without the check, and the answer says so in plain words.
   // 14 Nov: a Gmail taf's check named a list its read doesn't have, and it would never have run on its own.
   // Only a check that read and whose answer didn't fit (no list where it said, an item without its field): a read the
   // vendor or KIFF refused, or a sign-in that ended, keeps today's path, and kiff/agents tries again at the next time.
-  if (!("session" in fired) && fired.outcome === "failed_check" && !fired.keyNotStored && workCheck && CHECK_MISFIT.test(fired.reason ?? "")) {
-    const hourly = atMostHourly(cron);
-    const kept = await keepScheduleWithoutCheck(me.tenantID, taf, workCheck, { cron: hourly, timezone, kickoff: job.kickoff }, fired.reason ?? "", deps);
+  if (!("session" in fired) && fired.outcome === "failed_check" && !fired.keyNotStored && taf.check && CHECK_MISFIT.test(fired.reason ?? "")) {
+    const hourly = atMostHourly(when.cron);
+    const kept = await keepScheduleWithoutCheck(tenant, taf, taf.check, { ...when, cron: hourly }, fired.reason ?? "", deps);
     if (kept) {
-      const W = wordsIn(lang ?? ownerLang);
-      return { taf: await view(kept, me, deps), session: null, outcome: "failed_check", check_dropped: true,
-        words: hourly === cron ? W.check_dropped : W.check_dropped_hourly, ...(fired.reason ? { reason: fired.reason } : {}) };
+      const W = wordsIn(lang);
+      return { taf: kept, said: { session: null, outcome: "failed_check", check_dropped: true,
+        words: hourly === when.cron ? W.check_dropped : W.check_dropped_hourly, ...(fired.reason ? { reason: fired.reason } : {}) } };
     }
   }
   // A first check that started no run says why (quiet, halted, a read that failed…): the taf is made all the same.
-  if (!("session" in fired)) return { taf: await view(taf, me, deps), ...noRun(fired, lang ?? ownerLang) };
-  return { taf: await view(taf, me, deps), session: fired.session };
+  if (!("session" in fired)) return { taf, said: noRun(fired, lang) };
+  return { taf, ...(fired.run ? { run: fired.run } : {}), said: { session: fired.session } };
 }
 
 /**
@@ -2665,75 +2677,6 @@ export function atMostHourly(cron: string): string {
   return [first, ...f.slice(1)].join(" ");
 }
 
-/** Where tafs cloud keeps the tafs whose first run waits for a plan: one list per account. */
-const firstRunsOwedKey = (tenant: string) => `${tenant}#first-runs-owed`;
-/** How long a first run is owed: an account that buys no plan in a month has its tafs' schedules to start them. */
-const FIRST_RUN_OWED_MS = 30 * 24 * 3600_000;
-
-/** The firings that settle an owed first run: anything else kiff/agents answers holds it back, and it stays owed. */
-const DONE_FIRINGS = ["quiet", "skipped_busy"];
-
-/** Notes that a taf made with no plan is owed its first run. Best effort: a store that can't be written loses only the wait. */
-async function oweFirstRun(tenant: string, taf: string, deps: Deps): Promise<void> {
-  if (!deps.coach) return;
-  const now = deps.now?.() ?? new Date();
-  try {
-    const owed = ((await deps.coach.get(firstRunsOwedKey(tenant))) as string[] | undefined) ?? [];
-    if (!owed.includes(taf)) await deps.coach.put(firstRunsOwedKey(tenant), [...owed, taf], new Date(now.getTime() + FIRST_RUN_OWED_MS));
-  } catch (err) { console.error(`first run owed ${taf}: ${errorKind(err)}`); }
-}
-
-/**
- * The first runs an account's tafs were owed for want of a plan, started now (the first-run walk-through: a taf made before
- * the plan was bought starts by itself after, with no Run now). tafs cloud sees no purchase, so it asks kiff/agents, which
- * refuses with `no_plan` until there is one: that taf stays owed. Each run goes on its consent, as any run with no person in
- * the moment. A taf removed since is dropped; one whose run started, or whose check found nothing, is done. The starts.
- */
-export async function settleFirstRuns(tenant: string, deps: Deps): Promise<string[]> {
-  if (!deps.coach) return [];
-  const owed = ((await deps.coach.get(firstRunsOwedKey(tenant)).catch(() => undefined)) as string[] | undefined) ?? [];
-  if (!owed.length) return [];
-  const tafs = await deps.tafs.list(tenant);
-  const left: string[] = [];
-  const started: string[] = [];
-  for (const id of owed) {
-    const taf = tafs.find((t) => t.id === id && !t.removing);
-    if (!taf) continue;
-    try {
-      await requireUnattended(deps, tenant, id);
-      const fired = await fireNow(tenant, id, deps);
-      if ("session" in fired || fired.outcome === "quiet") await keepFirstRun(tenant, id, fired, deps);
-      if ("session" in fired) started.push(id);
-      // Done only when a run started, its check ran and found nothing, or a run is already going. kiff/agents answers a
-      // firing it held back as an outcome, not an error: skipped for credits, while halted or switching versions. Owed.
-      else if (!DONE_FIRINGS.includes(fired.outcome)) left.push(id);
-    } catch (err) {
-      // Still no plan, no consent, or a blip: owed until the next try.
-      if (!(waitsForCredits(err) || refused(err, AI_CONSENT_CODE))) console.error(`first run ${id}: ${errorKind(err)}`);
-      left.push(id);
-    }
-  }
-  const now = deps.now?.() ?? new Date();
-  if (left.length === owed.length) return started;
-  await (left.length ? deps.coach.put(firstRunsOwedKey(tenant), left, new Date(now.getTime() + FIRST_RUN_OWED_MS)) : deps.coach.remove(firstRunsOwedKey(tenant)))
-    .catch((err) => console.error(`first runs owed ${tenant}: ${errorKind(err)}`));
-  return started;
-}
-
-/** The first runs owed for want of a plan, tried on the 5-minute sweep for every account. */
-export async function sweepFirstRuns(deps: Deps): Promise<Array<{ tenant: string; started: string[] }>> {
-  if (!deps.coach) return [];
-  const out: Array<{ tenant: string; started: string[] }> = [];
-  for (const tenant of await deps.tafs.tenants()) {
-    const started = await settleFirstRuns(tenant, deps).catch((err) => {
-      console.warn(`first runs: ${tenant}: ${errorKind(err)}`);
-      return [] as string[];
-    });
-    if (started.length) out.push({ tenant, started });
-  }
-  return out;
-}
-
 /** What firing a schedule by hand came to: the run it started, or kiff/agents' outcome, with the read's reason when it failed. */
 type Fired_ = { session: string; run?: string } | { outcome: string; reason?: string; keyNotStored?: boolean };
 
@@ -2752,10 +2695,10 @@ const FIRST_CHECK_WAIT_MS = 1500;
  * hand-over has only just claimed it), never answered `no such secret`. Still not stored after the last try, the
  * reason is said in plain words, and the schedule's next time checks again.
  */
-async function fireFirst(tenant: string, id: string, deps: Deps, lang: Lang): Promise<Fired_> {
+async function fireFirst(tenant: string, id: string, deps: Deps, lang: Lang, notify?: Notify): Promise<Fired_> {
   const wait = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let i = 1; ; i++) {
-    const fired = await fireNow(tenant, id, deps);
+    const fired = await fireNow(tenant, id, deps, notify);
     if ("session" in fired || !fired.keyNotStored) return fired;
     if (i >= FIRST_CHECK_TRIES) {
       // The plain words replace the store's reason in the answer. The log says only which reason it was: the
@@ -2772,9 +2715,9 @@ async function fireFirst(tenant: string, id: string, deps: Deps, lang: Lang): Pr
  * no run answers its outcome (`quiet`, `skipped_halted`…), and a check that couldn't read is a 409 `failed_check`
  * whose words are the read's reason, for whoever drafted the check to fix.
  */
-async function fireNow(tenant: string, id: string, deps: Deps): Promise<Fired_> {
+async function fireNow(tenant: string, id: string, deps: Deps, notify?: Notify): Promise<Fired_> {
   let r: Awaited<ReturnType<AgentsAPI["trigger"]>>;
-  try { r = await deps.agents.trigger(tenant, id); } catch (err) {
+  try { r = await deps.agents.trigger(tenant, id, notify); } catch (err) {
     if (err instanceof AgentsError && err.status === 409 && err.code === "failed_check") return { outcome: "failed_check", reason: oneLine(err.message, 500), ...(KEY_NOT_STORED.test(err.message) ? { keyNotStored: true } : {}) };
     throw err;
   }
@@ -3358,7 +3301,7 @@ async function startSetup(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promi
  * retry resumes with the same taf id, which kiff/agents answers the same.
  */
 async function setupDraftKey(me: KIFFIdentity, name: string, draftID: string, tafID: string,
-  deps: Deps): Promise<{ agentID: string; tafID: string }> {
+  deps: Deps): Promise<{ agentID: string; tafID: string; waits: boolean }> {
   const held = await deps.claims.get(me.tenantID, draftID);
   if (held) {
     if (held.name !== name) throw new HTTPError(409, `this draft is starting the taf ${held.name}; start it with that name`);
@@ -3370,8 +3313,11 @@ async function setupDraftKey(me: KIFFIdentity, name: string, draftID: string, ta
       .catch((err) => { throw new HTTPError(502, (err as Error).message); });
   }
   let agentID: string;
+  let waits: boolean;
   try {
-    agentID = (await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID))).agent_id;
+    const claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID));
+    agentID = claimed.agent_id;
+    waits = claimed.waits_for_start === true;
   } catch (err) {
     if (err instanceof AgentsError && err.status === 404) {
       // Not Setup's: nothing was claimed, so the record goes and can't stand in the draft's own claim.
@@ -3385,7 +3331,7 @@ async function setupDraftKey(me: KIFFIdentity, name: string, draftID: string, ta
   if (!agentID) throw new HTTPError(502, "kiff/agents claimed the key but named no agent");
   // The taf id is already on record, so losing this write only loses the agent id there.
   await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID, tafID }).catch(() => undefined);
-  return { agentID, tafID };
+  return { agentID, tafID, waits };
 }
 
 /** A taf's id on kiff/agents. */
@@ -13248,9 +13194,6 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // The owner is around (kiff/tafs#210): what isn't urgent is pushed quietly, not kept for later.
   await deps.slots.keep(presenceKey(me.tenantID), presentUntil(deps.now?.() ?? new Date()))
     .catch((err) => console.error(`presence: ${errorKind(err)}`));
-  // A plan bought since a taf was made: its owed first run starts now, as Home is read after the purchase, rather than at the
-  // next sweep. One read of the store when nothing is owed.
-  await settleFirstRuns(me.tenantID, deps).catch((err) => console.error(`first runs: ${errorKind(err)}`));
   // The account's names as KIFF gives them now: a shown name set or cleared in Settings reaches the tafs' lines from here.
   await keepAccountNames(me, deps);
   // "Did this happen?" is read with the rest, not after: a KIFF that can't give it leaves only the Needs you count out.

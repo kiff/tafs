@@ -11,7 +11,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
@@ -4418,6 +4418,19 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.agents.agents.get(`t_acme|${NEW}`)).toMatchObject({ key_ref: `kiff/${NEW}` });
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
     expect(w.claims.held.size).toBe(0);
+  });
+
+  // The person signed the taf to wait for their Start (KIFF's mark, as kiff/agents answers it with the claim).
+  it("makes a taf that waits for its Start: its schedule off, nothing fired, and no plan asked for yet", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    expect(r.status).toBe(200);
+    expect(r.body.session).toBeNull();
+    expect(r.body).not.toHaveProperty("plan_needed");
+    expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds", waits: true });
+    expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`]);
+    expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
   });
 
   // A setup's hand-off rides in its one approval, never a second. The taf is made with exactly the hand-off approved
@@ -12950,73 +12963,6 @@ describe("the first run", () => {
     const p = await paid.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
     expect(p.body).not.toHaveProperty("plan_needed");
     expect(p.body.session).toMatch(/^sess/);
-  });
-
-  // The first-run walk-through: a taf made before the plan was bought needed Run now after. Its first run is owed, and starts by
-  // itself once kiff/agents takes runs: at the next Home read (the app reads it after the purchase), or the 5-minute sweep.
-  it("starts the first run a taf was owed for want of a plan, by itself and once, as soon as there's a plan", async () => {
-    const w = world();
-    const k = withKIFF(w, { balanceKind: "none" });
-    const r = await k.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    expect(r.body.plan_needed).toEqual({ words: "Choose a plan to start it." });
-    const triggers = () => w.agents.calls.filter((c) => c === `trigger ${NEW}`);
-    expect(triggers()).toEqual([]);
-    // Still no plan: Home is read, kiff/agents refuses it for want of a plan, and the run stays owed.
-    w.agents.fail.set("trigger", new AgentsError(409, "the account has no plan", undefined, "no_plan"));
-    expect((await k.send("GET", "/v1/home")).status).toBe(200);
-    expect(triggers()).toHaveLength(1);
-    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBeUndefined();
-    // The plan bought: the next Home read starts it, and the run it started is the one its pace leaves out.
-    expect((await k.send("GET", "/v1/home")).status).toBe(200);
-    expect(triggers()).toHaveLength(2);
-    expect(w.agents.runs.some((run) => run.agent === NEW)).toBe(true);
-    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe(w.agents.runs.find((run) => run.agent === NEW)!.id);
-    // Started once: neither Home nor the sweep starts it again.
-    await k.send("GET", "/v1/home");
-    expect(await sweepFirstRuns({ ...depsOf(w), coach: store })).toEqual([]);
-    expect(triggers()).toHaveLength(2);
-  });
-
-  // On #887: kiff/agents answers a firing with no credits as an outcome, not an error. It stays owed.
-  it("keeps a first run owed while kiff/agents holds the firing back, and settles it once a run starts or one is going", async () => {
-    const w = world();
-    const k = withKIFF(w, { balanceKind: "none" });
-    await k.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    const deps = { ...depsOf(w), coach: store };
-    const trigger = w.agents.api.trigger.bind(w.agents.api);
-    let fired = 0;
-    for (const outcome of ["skipped_credits", "skipped_halted", "skipped_switching"]) {
-      w.agents.api.trigger = async () => { fired++; return { outcome }; };
-      expect(await sweepFirstRuns(deps), outcome).toEqual([]);
-    }
-    // Each held back, so each sweep tried it again.
-    expect(fired).toBe(3);
-    // A run already going (the sweep and a Home read at once): settled, never fired twice.
-    w.agents.api.trigger = async () => { fired++; return { outcome: "skipped_busy" }; };
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(fired).toBe(4);
-    w.agents.api.trigger = trigger;
-    w.agents.calls.length = 0;
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
-  });
-
-  it("drops an owed first run when its taf is removed, and keeps it through a blip", async () => {
-    const w = world();
-    const k = withKIFF(w, { balanceKind: "none" });
-    await k.send("POST", "/v1/tafs", {}, { ...START, cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    const deps = { ...depsOf(w), coach: store };
-    // A server error: still owed.
-    w.agents.fail.set("trigger", new AgentsError(503, "unavailable"));
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(await sweepFirstRuns(deps)).toEqual([{ tenant: "t_acme", started: [NEW] }]);
-    // A second taf, removed before any plan: never started.
-    w.agents.calls.length = 0;
-    const second = await k.send("POST", "/v1/tafs", {}, { ...START, name: "Cy", cron: "0 9 * * 1-5", timezone: "Europe/Madrid", budget_cents: 300 });
-    const id = second.body.taf.id as string;
-    w.tafs.held.delete(`t_acme#${id}`);
-    expect(await sweepFirstRuns(deps)).toEqual([]);
-    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
   });
 });
 
