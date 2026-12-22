@@ -39,9 +39,8 @@ class KiffClientTest {
   /** Where KIFF isn't offered, a new sign-in is refused in KIFF's own words, by its code; any other 403 keeps the app's. */
   @Test fun aRegionRefusalShowsKiffsWordsAndNoOther403Does() = runTest {
     val words = "KIFF isn't available where you are right now. We offer it only in the countries and regions where Anthropic's Claude is available."
-    transport.answer("POST /v1/auth/device/start", 403, """{"error":"region_unsupported","code":"region_unsupported","message":"$words"}""")
-    val keys = SoftwareKeys()
-    val refused = runCatching { client(token = null).startDeviceSignIn(keys.publicKeyDER, keys.approvalPublicKeyDER, "tafs on Android phone", "android") }.exceptionOrNull()
+    transport.answer("POST /v1/pair/claim", 403, """{"error":"region_unsupported","code":"region_unsupported","message":"$words"}""")
+    val refused = runCatching { client(token = null).claimPairing("n", "p", "proof", "2026-11-14") }.exceptionOrNull()
     assertTrue("$refused", refused is KiffError.Server && refused.status == 403 && refused.code == "region_unsupported")
     assertEquals(words, bot.tafs.app.model.ErrorWords.of(refused!!))
     assertEquals(words, bot.tafs.app.model.ErrorWords.kiffWords(refused))
@@ -53,49 +52,17 @@ class KiffClientTest {
     assertEquals(bot.tafs.app.model.ErrorWords.NOT_ALLOWED, bot.tafs.app.model.ErrorWords.of(KiffError.Server(403, "region_unsupported", code = "region_unsupported")))
   }
 
-  @Test fun startingSignInSendsTheKeysTheDeviceAndThePlatformWithNoSession() = runTest {
-    transport.answer(
-      "POST /v1/auth/device/start", 200,
-      """{"device_code":"dc","user_code":"ABCD-1234","verification_uri":"https://app.kiff.dev/device","verification_uri_complete":"https://app.kiff.dev/device?c=ABCD-1234","expires_in":600,"interval":5}""",
-    )
-    val keys = SoftwareKeys()
-    val start = client(token = null).startDeviceSignIn(keys.publicKeyDER, keys.approvalPublicKeyDER, "tafs on Android phone", "android")
-    assertEquals("ABCD-1234", start.userCode)
-    assertEquals(600, start.expiresIn)
-    // KIFF's approval page opens in the app's language, whatever the browser's.
-    assertEquals("https://app.kiff.dev/device?c=ABCD-1234&lang=en", start.verificationUriComplete)
-    val request = transport.requests.single()
-    assertEquals("https://api.kiff.dev/v1/auth/device/start", request.url)
-    assertNull(request.headers["Authorization"])
-    assertEquals("application/json", request.headers["Content-Type"])
-    assertEquals("tafs-android", request.headers["User-Agent"])
-    assertEquals("en", request.headers["Accept-Language"])
-    val body = String(request.body!!)
-    val encoder = Base64.getEncoder()
-    assertTrue(body, body.contains(""""public_key":"${encoder.encodeToString(keys.publicKeyDER)}""""))
-    assertTrue(body, body.contains(""""approval_public_key":"${encoder.encodeToString(keys.approvalPublicKeyDER)}""""))
-    assertTrue(body, body.contains(""""device_name":"tafs on Android phone""""))
-    assertTrue(body, body.contains(""""platform":"android""""))
-  }
-
+  /** Approve again's poll, KIFF's device-token answers: why there's no key yet, in its own errors. */
   @Test fun aPollNamesWhyThereIsNoSessionYet() = runTest {
     val c = client(token = null)
     transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
-    try { c.pollDeviceToken("dc"); fail() } catch (_: KiffError.AuthorizationPending) {}
+    try { c.pollRelink("dc"); fail() } catch (_: KiffError.AuthorizationPending) {}
     transport.answer("POST /v1/auth/device/token", 400, """{"error":"slow_down"}""")
-    try { c.pollDeviceToken("dc"); fail() } catch (_: KiffError.SlowDown) {}
+    try { c.pollRelink("dc"); fail() } catch (_: KiffError.SlowDown) {}
     transport.answer("POST /v1/auth/device/token", 400, """{"error":"expired_token"}""")
-    try { c.pollDeviceToken("dc"); fail() } catch (_: KiffError.Expired) {}
+    try { c.pollRelink("dc"); fail() } catch (_: KiffError.Expired) {}
     transport.answer("POST /v1/auth/device/token", 400, """{"error":"access_denied"}""")
-    try { c.pollDeviceToken("dc"); fail() } catch (e: KiffError.Server) { assertEquals("access_denied", e.message) }
-  }
-
-  @Test fun anApprovedPollGivesTheSession() = runTest {
-    transport.answer("POST /v1/auth/device/token", 200, """{"access_token":"at","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
-    val token = client(token = null).pollDeviceToken("dc")
-    assertEquals("at", token.accessToken)
-    assertEquals("t_01", token.tenant)
-    assertEquals("""{"device_code":"dc"}""", String(transport.requests.single().body!!))
+    try { c.pollRelink("dc"); fail() } catch (e: KiffError.Server) { assertEquals("access_denied", e.message) }
   }
 
   // MARK: Authorising

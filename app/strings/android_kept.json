@@ -115,9 +115,6 @@
     "✎  trace ${entry.receipt?.traceId.orEmpty()} · secp256k1 + keccak256\\n   sig 0x${sig.take(4)}…${sig.takeLast(4)}": "a receipt's technical line",
     "KIFF receipt": "the clipboard's label, for the system"
   },
-  "views/SignInView.kt": {
-    "KIFF sign-in link": "the clipboard's label, for the system"
-  },
   "views/SiteSignInViews.kt": {
     "SetJavaScriptEnabled": "a lint rule's name"
   },
