@@ -9824,6 +9824,9 @@ final class AppModel: ObservableObject {
     /// box goes back to its taf's new one, since nothing would name it again. On its way, it stays apart until tafs cloud
     /// names it or its words come back.
     private func leavingSetupConversation() {
+        // The first box of all, before any chat was chosen, is a new conversation's in all but name: left, it's the box
+        // the next new conversation opens with, never one nothing shows again.
+        if setupChat == nil, !setupFresh { moveSetupBox(from: "latest", to: "new:"); return }
         guard setupFresh, setupFreshSent == setupConversationGeneration, !setupSending else { return }
         returnSendingBox(setupBoxKey)
     }
