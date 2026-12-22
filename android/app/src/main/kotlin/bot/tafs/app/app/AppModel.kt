@@ -9560,7 +9560,7 @@ class AppModel(
       }
       // Another conversation was opened while Coach started (Improve on another taf, a new one): sent now, the words would go
       // to that one, or down another taf's improve route. Nothing is sent, and they go back to the box they came from.
-      if (tafId == COACH_CHAT && conversation != coachGeneration) {
+      if (false && tafId == COACH_CHAT && conversation != coachGeneration) {
         giveBack(text)
         return@launch
       }
