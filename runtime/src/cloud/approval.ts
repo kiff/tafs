@@ -101,7 +101,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "card_unworded", "vendor_name", "stray", "uncovered", "uncovered_elsewhere",
   "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_ways", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "gate_closed", "no_app_has_cards", "rules_gates_unsaid"]);
+  "pay_purchase", "pay_ways", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "gate_closed", "no_app_has_cards", "no_app_has_grant", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -1052,6 +1052,19 @@ export function appsWaiting(grant: ApprovalGrant, others: ApprovalGrant[], cards
   return waitingNames(grant, waiting);
 }
 
+/**
+ * The apps a taf's Cards reach, by name, where there's more than one: the taf's own connections (`grant` and the same
+ * agent's, sameTafOf) that give a tool the Cards cover. The approval carries one connection's id, which signs nothing: the
+ * yes is to the draft at its version, over every app named here. Names alone, so they read the same in every language.
+ */
+export function appsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): string[] {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const covered = new Set(cards.flatMap((c) => { const g = (c as { grants?: unknown })?.grants; return Array.isArray(g) ? g.map((x) => fold((x as { action?: unknown })?.action)) : []; }));
+  const names = [grant, ...sameTafOf(grant, grants)].filter((g) => (g.request.tools ?? []).some((t) => covered.has(fold(t.name ?? t.tool)))).map((g) => appNameOf(g) || vendorOf(g));
+  const each = [...new Set(names)].sort((x, y) => x.localeCompare(y, "en"));
+  return each.length > 1 ? each : [];
+}
+
 /** The app as people know it, for telling two apps apart: planque's title for the connection, else its app's name. */
 function appLabel(g: ApprovalGrant): string {
   const title = typeof g.title === "string" ? g.title.replace(/\s+/g, " ").trim() : "";
@@ -1475,16 +1488,20 @@ export function grantDigest(grant: Pick<ApprovalGrant, "digest_v" | "lang" | "te
 const LIVE_GRANT = new Set(["pending", "approved", "signed_in", "connected", "connecting", "listed", "needs_reconnect"]);
 
 /**
- * The grant an approval card that names a draft and no grant is for, when it's a taf with an app: the one live grant
+ * The grant an approval card that names a draft and no grant is for, when it's a taf with an app: a live grant
  * planque holds for the draft's agent (`agent`, KIFF's, never Coach's word). Coach shows a Card's approval with its grant
  * and its draft; one shown with the draft alone reads, to the apps, as a taf with no app, and a taf with a Card and an app
- * can never be signed that way, so the card stayed unreadable. Undefined with no agent, or none or more than one live
- * grant for it: nothing is named, and the card stays as it was.
+ * can never be signed that way. With several apps (22 Dec: Drive and Sheets, both connected, and no way to approve): the
+ * one that still waits for the person, or, all connected, any of them, since the Card's checks cover the taf's other
+ * connections (sameTafOf); the first by id, so a read and the tap name the same. Undefined with no agent, no live grant, or
+ * two that wait: Coach shows each of those by itself.
  */
 export function cardGrantOf(agent: string | undefined, grants: ApprovalGrant[]): string | undefined {
   if (!agent) return undefined;
   const live = grants.filter((g) => g.request?.agent === agent && LIVE_GRANT.has(g.status));
-  return live.length === 1 ? live[0]!.id : undefined;
+  const waits = live.filter((g) => g.status !== "connected");
+  const ids = (waits.length ? waits : live).map((g) => g.id).sort();
+  return waits.length > 1 ? undefined : ids[0];
 }
 
 /** The grants planque shows this phone, read with the proof the phone signed and tafs cloud forwards unchanged. */
@@ -2351,7 +2368,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
     return { outcome: "read_again", note: W.cardsUnread, code: "grants_unread" };
   }
   if (grants.some((g) => g.request?.agent === draft.agent)) {
-    return { outcome: "answered", answer: `failed: planque holds a connection for this taf's agent, so it's a taf with an app: show its approval with that connection (grant).`, note: W.noGrant, code: "no_app_has_grant" };
+    return { outcome: "answered", answer: `failed: planque holds a connection for this taf's agent, so it's a taf with an app: show its approval with that connection (grant), each that still waits by itself, and any one of them when all are connected.`, note: W.noGrant, code: "no_app_has_grant" };
   }
   // Its Cards are for tools no connection of its gives: never signed as a taf with no app, which has none to sign.
   if (draft.cards.length) {

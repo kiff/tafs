@@ -7380,9 +7380,88 @@ describe("an approval for a taf with a Card names its grant", () => {
     expect(w.told()).toBeUndefined();
   });
 
-  it("names nothing with two live grants for the agent, a grant of another agent only, or a draft with no Card", async () => {
+  // 22 Dec: a receipts taf with Drive and Sheets, both connected, and a last card with nothing to sign.
+  const DRIVE = { id: "g_1", vendor: "Google Drive" }, SHEETS = { id: "g_2", vendor: "Google Sheets" };
+  const reads = (name: string) => ({ kind: "connector", tools: [{ tool: name, name, read_only: true }] });
+  const drive = (over: Record<string, unknown> = {}) => connected({ ...DRIVE, ...over }, reads("find_file"));
+  const sheets = (over: Record<string, unknown> = {}) => connected({ ...SHEETS, ...over }, reads("read_rows"));
+  const over = (...actions: string[]) => ({ status: "draft", version: "v3", agent_id: "refunds-x",
+    cards: [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action, tool_class: "read" })), on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], lines: actions }] });
+  const twoApps = async (grants: unknown[], draft = over("find_file", "read_rows"), card: Record<string, unknown> = CARD) => {
+    const s = services();
+    s.grants = grants as never;
+    s.drafts.drf_1 = draft;
+    s.connections = ["find_file", "read_rows", "read_mail", "refund"].map((name) => ({ name, class: "read" }));
+    const w = await world(s, card);
+    const tap = (id: string) => w.call("POST", ASK, { grant: id, shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    return { s, w, tap, read: async () => a1(await w.call("GET", CHAT, undefined)) };
+  };
+
+  it("two apps, both connected: one approval that names both, the same one at the read and at the tap, over the draft at its version", async () => {
+    for (const grants of [[drive(), sheets()], [sheets(), drive()]]) {
+      const { w, read, tap } = await twoApps(grants);
+      expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { card: true, words: "Google Drive · Google Sheets" } });
+      expect((await tap("g_1")).body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_1|v3" } });
+      expect(w.told()).toBeUndefined();
+    }
+    // Named by Coach with either one, it says both all the same.
+    const named = await twoApps([drive(), sheets()], undefined, { grant: "g_2", draft: "drf_1" });
+    expect((await named.read())?.component).toMatchObject({ grant: "g_2", signs: { card: true, words: "Google Drive · Google Sheets" } });
+  });
+
+  it("three apps: all three are named; one app: none, as before", async () => {
+    const mail = connected({ id: "g_3", vendor: "Gmail" }, reads("read_mail"));
+    const three = await twoApps([drive(), sheets(), mail], over("find_file", "read_rows", "read_mail"));
+    expect((await three.read())?.component).toMatchObject({ signs: { card: true, words: "Gmail · Google Drive · Google Sheets" } });
+    const one = await twoApps([drive()], over("find_file"));
+    expect((await one.read())?.component.signs).not.toHaveProperty("words");
+  });
+
+  it("another taf's app on the account is never named, and a Card over its tool is never signed", async () => {
+    const theirs = connected({ id: "g_0", vendor: "Stripe" }, { ...reads("refund"), agent: "other-x" });
+    const { read } = await twoApps([theirs, drive(), sheets()]);
+    expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { words: "Google Drive · Google Sheets" } });
+    // Not even one whose tool has the same name as the taf's own.
+    const same = connected({ id: "g_0", vendor: "Dropbox" }, { ...reads("find_file"), agent: "other-x" });
+    expect((await (await twoApps([same, drive(), sheets()])).read())?.component).toMatchObject({ grant: "g_1", signs: { words: "Google Drive · Google Sheets" } });
+    const wide = await twoApps([theirs, drive(), sheets()], over("find_file", "read_rows", "refund"));
+    expect((await wide.read())?.answer?.state).toBe("answered");
+    expect(String(wide.w.told()?.answer)).toContain('"refund", which no connection of this taf gives it');
+  });
+
+  it("one connected and one still waiting: names the one that waits", async () => {
+    const { read } = await twoApps([drive(), sheets({ status: "pending" })]);
+    expect((await read())?.component.grant).toBe("g_2");
+  });
+
+  it("two that wait: names neither, and tells Coach what to show, never leaving a card with no way on", async () => {
+    const { w, read } = await twoApps([drive({ status: "pending" }), sheets({ status: "pending" })]);
+    const card = await read();
+    expect(card?.component.grant).toBeUndefined();
+    expect(card?.answer?.state).toBe("answered");
+    expect(String(w.told()?.answer)).toContain("show its approval with that connection (grant), each that still waits by itself, and any one of them when all are connected");
+  });
+
+  it("the yes covers what the card showed: an app added or disconnected before the tap signs nothing", async () => {
+    // Added, and named first now: read again.
+    const first = await twoApps([drive(), sheets()]);
+    expect((await first.read())?.component.grant).toBe("g_1");
+    first.s.grants = [connected({ id: "g_0", vendor: "Gmail" }, reads("read_mail")), drive(), sheets()] as never;
+    expect((await first.tap("g_1")).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    // Added after the others: the Card doesn't cover it, so Coach drafts again.
+    const last = await twoApps([drive(), sheets()]);
+    await last.read();
+    last.s.grants = [drive(), sheets(), connected({ id: "g_9", vendor: "Gmail" }, reads("read_mail"))] as never;
+    expect((await last.tap("g_1")).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('no Card covers "read_mail"') });
+    // One of the two disconnected: the Card covers a tool nothing gives any more.
+    const gone = await twoApps([drive(), sheets()]);
+    await gone.read();
+    gone.s.grants = [drive(), sheets({ status: "disconnected" })] as never;
+    expect((await gone.tap("g_1")).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('"read_rows", which no connection of this taf gives it') });
+  });
+
+  it("names nothing with a grant of another agent only, or a draft with no Card", async () => {
     const cases: Array<[string, unknown[], unknown[]]> = [
-      ["two live grants", [connected(), connected({ id: "g_2" })], ONE_CARD],
       ["another agent's grant", [connected({}, { agent: "other-x" })], ONE_CARD],
       ["a draft with no Card", [connected()], []],
     ];
@@ -7419,8 +7498,8 @@ describe("an approval for a taf with a Card names its grant", () => {
     const revoked = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(["read_again", "answered"]).toContain(revoked.body.outcome);
     expect(revoked.body.ask).toBeUndefined();
-    // Two live grants for the agent at the tap: nothing is named, so nothing is signed.
-    s.grants = [connected(), connected({ id: "g_3" })];
+    // Another of the taf's connections waits by the tap: that one is named now, so nothing is signed over the first.
+    s.grants = [connected(), connected({ id: "g_3", status: "pending" })];
     const two = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(two.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
     expect(s.checks).toEqual([]);
