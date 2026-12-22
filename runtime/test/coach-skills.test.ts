@@ -591,7 +591,7 @@ describe("Coach's skills carry no figure a card could reuse", () => {
 // on an agent's skills is 32 (kiff/agents skill.MaxPerAgent), set so domain skills can each have one. What keeps them all
 // readable is each description staying short, and saying when it applies in words no other skill's description uses.
 describe("Coach's skill descriptions, as the domain skills land", () => {
-  // The longest today is connect-an-app's, at 334 bytes. A new skill's description fits under the longest there is.
+  // A new skill's description fits under this.
   const DESCRIPTION_MAX = 340;
 
   it("are each at most 340 bytes, so one more skill can't crowd the others out of the map", () => {
