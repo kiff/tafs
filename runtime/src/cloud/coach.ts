@@ -198,7 +198,7 @@ export const TOOLS: ToolDef[] = [
     properties: {
       taf: { type: "string", description: "An existing taf's id, from tafs_state, or its name. Omit it for a new taf." },
       recipe: { type: "string", description: "A new taf built from a recipe: the recipe's id." },
-      lang: { type: "string", enum: [...LANGUAGES], description: "The owner's language, from the [tafs language] line; omitted, the account's." },
+      lang: { type: "string", enum: [...LANGUAGES], description: "The language you're answering them in; omitted, the account's." },
     },
     required: [],
     description: "A taf's likely credits a month, in one line for the owner, from records only, in credits as KIFF counts them: its own runs, a trial's, or the same job's in our tests. " +
