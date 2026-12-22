@@ -2,7 +2,8 @@
 
 For one test account, written in kiff/agents only after the owner's yes. It's today's core
 (`runtime/src/cloud/setupdef.ts` at main) with two changes:
-- The skill map names only the short skill and today's Approve note, both always loaded.
+- The skill map names only the short skill and today's Approve note. Both are joined into this text, after it, and no skill is
+  listed on the account: tafs cloud loads its own skills by name and would skip these two.
 - The opening example, a refund, is dropped. No trade sits in the first lines Coach reads.
 
 Every line of `CORE_RULES` (the safety lines, each pinned by its own test) is kept, word for word.
