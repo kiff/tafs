@@ -15,6 +15,7 @@ import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, c
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
+import { consentPauseOf } from "../src/cloud/consent.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
@@ -14773,6 +14774,18 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const t = await waiting({ starts: "taf-gone0000000000000000" });
     expect((await t.read()).component).toMatchObject({ text: "Ready.", options: [{ value: "later", label: "Not now" }] });
     expect((await t.answer("start:" + "a".repeat(64))).status).toBe(404);
+    t.nothing();
+  });
+
+  it("still waits once a consent that was taken back is given again", async () => {
+    const t = await waiting();
+    Object.assign(t.deps, { aiConsent: true });
+    const consent = (method: string) => call(t.w, method, "/v1/me/ai-consent", { token: "ana", deps: t.deps, ...(method === "POST" ? { body: { version: "5" } } : {}) });
+    expect((await consent("POST")).status).toBe(200);
+    expect((await consent("DELETE")).status).toBe(200);
+    expect(await consentPauseOf(t.coach, "t_acme", t.BO)).toMatchObject({ why: "not_given" });
+    expect((await consent("POST")).status).toBe(200);
+    expect(await consentPauseOf(t.coach, "t_acme", t.BO)).toBeUndefined();
     t.nothing();
   });
 });

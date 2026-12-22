@@ -274,7 +274,7 @@ those services, and the phone signs there. A card speaks for itself: Coach's mes
 |---|---|
 | `steps` | The plan: the work ahead, each step pending, active, done, failed or skipped. It keeps its steps; only their status changes. A step whose call was refused or failed is failed, never done; one the owner declined is skipped; one waiting on the owner stays active. The rules give a read tool the call count its Card line will have, never "no limit" |
 | `notice` | Something to know |
-| `confirm` | A choice between a few answers |
+| `confirm` | A choice between a few answers. One that names a taf in `starts` is its [Start card](chat.md#the-start-card), in tafs cloud's words |
 | `questions` | Several questions at once, every word Coach's. The app adds "Something else…" under each, and "Chat about this" |
 | `approval` | A connection or a Card for the owner to approve, with planque's own text and KIFF's draft |
 | `sign_in` | The vendor's sign-in page, for a connection the owner approved |
@@ -314,7 +314,7 @@ then shows its plan. Then, each step behind the owner's yes:
    are KIFF's `lines` for it, as they come. A Card with a tool KIFF drew no line for is refused before the tap, for every
    app (`card_unworded`). An editor's draft
    waits for an admin to confirm it in KIFF.
-4. **Start the taf.** The result card hands over the taf, with its job as Coach drafted it
+4. **Hand it over.** The result card hands over the taf, with its job as Coach drafted it
    from the owner's words, any job at all (kiff/tafs#476): `summary`, one line on what this
    taf does, `kickoff`, what each run is asked to do, `instructions`, how it works,
    `sources`, the form, sheet, folder or board the job names, each by its id, and
@@ -324,6 +324,9 @@ then shows its plan. Then, each step behind the owner's yes:
    refuses a source with no id, and a job that leaves an id to fill in (`[form ID]`), so a
    taf never reaches its first run without what it reads (kiff/tafs#2227); its definition
    lists each source by id.
+   A taf whose draft was signed to wait for its Start is made with its schedule off and nothing
+   fired: its person taps Start on Coach's [Start card](chat.md#the-start-card), and Coach hears when its
+   first real run ends.
    What a taf works from later is its version's too, never one chat's. When the owner gives a
    taf a folder or a sheet in its chat, the taf uses it for that request and shows an
    `ask_coach` card to add it to its setup. Coach makes the next version with the
