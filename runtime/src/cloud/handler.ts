@@ -6564,7 +6564,10 @@ async function startTaf(event: HTTPEvent, me: KIFFIdentity, id: string, coachRun
   await startAgent(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase);
   const { waits: _waits, ...started } = taf;
   await switchSchedules(me.tenantID, started, true, deps);
-  const live = await changeTaf(me.tenantID, id, ({ waits: _w, ...cur }) => cur, deps);
+  // Two taps at once, or one sent again before it was answered: the one that takes the mark off starts the rest.
+  let mine = false;
+  const live = await changeTaf(me.tenantID, id, ({ waits, ...cur }) => { mine = waits === true; return cur; }, deps);
+  if (!mine) return;
   await tellChange(me.tenantID, "taf", id, deps);
   console.log(JSON.stringify({ event: "taf_started", taf: id }));
   // What reached its doors while it waited starts now: the sweep replays what's left.

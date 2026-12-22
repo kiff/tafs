@@ -14761,6 +14761,15 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.started).toHaveLength(1);
   });
 
+  it("fires its first run once when the tap reaches it twice at the same time", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const [a, b] = await Promise.all([t.answer(value), t.answer(value)]);
+    expect([a.status, b.status], JSON.stringify([a.body, b.body])).toEqual([200, 200]);
+    expect(t.started).toHaveLength(2); // KIFF's Start answers a repeat as the first
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
+  });
+
   it("starts it all the same when its first run can't be fired, and tells Coach why", async () => {
     const t = await waiting();
     t.w.agents.fail.set("trigger", new AgentsError(500, "down"));
