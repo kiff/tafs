@@ -315,9 +315,20 @@ export function withOwnCredits(text: string, line: string | undefined): string {
   return line ? withLine(text, `${USAGE_LINE} ${line}`) : text;
 }
 
-/** A person's text without any line that starts as one of tafs' own (the language, time-zone, usage and page lines), which only tafs cloud writes. */
+/** The line tafs cloud puts in a message to a taf its person hasn't started yet. */
+export const START_LINE = "[tafs start]";
+
+/** A message to a taf, saying it hasn't started when it waits for its person's Start, so its answer never says otherwise. */
+export function withStart(text: string, waits: boolean | undefined): string {
+  return waits ? withLine(text, `${START_LINE} The person hasn't started you yet: what you do now is practice, and nothing is sent or changed. Never say something went out, was changed or is under way. They start you from their chat with Coach.`) : text;
+}
+
+/** The lines only tafs cloud writes, one list: what takes them out of a person's text, and what shows a message as theirs. */
+export const TAFS_LINES: readonly string[] = [LANGUAGE_LINE, ZONE_LINE, USAGE_LINE, START_LINE, PAGE_LINE];
+
+/** A person's text without any line that starts as one of tafs' own (the language, time-zone, usage, start and page lines), which only tafs cloud writes. */
 export function withoutTafsLines(text: string): string {
-  const own = [LANGUAGE_LINE, ZONE_LINE, USAGE_LINE, PAGE_LINE].map((l) => l.toLowerCase());
+  const own = TAFS_LINES.map((l) => l.toLowerCase());
   // Any case, any leading space, anywhere in the message: "[TAFS Language]" reads the same to a model.
   return text.split("\n").filter((l) => !own.some((o) => l.trimStart().toLowerCase().startsWith(o))).join("\n");
 }

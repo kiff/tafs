@@ -844,11 +844,15 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   their revisions. A tap on an older card is 409 `start_changed`, with words. Another taf's digest starts nothing either.
 - **Only its person's tap starts it.** tafs cloud takes it to KIFF (`POST /v1/me/agents/{agent}/start`) with the session
   that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone."
+- **Only Coach's card starts one.** A `confirm` with `starts` in another taf's chat is a plain question: tafs
+  cloud adds nothing to it, and its answer starts nothing.
 - **It needs a plan.** With none it's 409 `no_plan`, the card keeps waiting, and the same tap works once there's one.
-  Buying a plan starts nothing by itself.
+  A plan that can't be read just now is 503 `plan_unread`, and starts nothing. Buying a plan starts nothing by itself.
 - **It needs a consent for its work alone,** as a resume does: 409 `ai_consent_required`.
-- **What Start does, in order:** KIFF's mark goes, its schedules go on, the messages kept for it run, and its schedule is
-  fired once for its first run. A tap cut off halfway is finished by the same tap, and never fires twice.
+- **What Start does, in order:** KIFF takes its mark off, its schedules go on, its schedule is fired once for its first
+  run, and only then does tafs cloud stop reading it as waiting; the messages kept for it run last. A tap cut off
+  anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF
+  refuses or doesn't know the taf, it keeps waiting.
 - **Coach hears when that first run ends,** in the chat where it was started, so it can say how it went. When no run
   began (nothing new to read, or it couldn't be fired), Coach is told that with the person's next message. A later run,
   after a first check that found nothing, isn't announced: its result is in the taf's own chat.

@@ -1082,6 +1082,7 @@ export const hu: Words = {
   cal_nothing: "Ezeken a napokon nincs semmi ütemezve",
   cal_follow_up: "Újra ellenőriz, ahogy magának beállította",
   trial_label: "Próba",
+  practice_label: "Próbafuttatás",
   trial_title: (n: number) => `A(z) ${n}. verziót próbálja`,
   trial_cardless: (n: number, days: number) => [
     `A(z) ${n}. verzió saját Card nélkül fut, amíg kipróbálod.`,

@@ -1082,6 +1082,7 @@ export const vi: Words = {
   cal_nothing: "Không có gì được lên lịch trong những ngày này",
   cal_follow_up: "Kiểm tra lại, như nó đã tự đặt",
   trial_label: "Dùng thử",
+  practice_label: "Chạy thử",
   trial_title: (n: number) => `Đang thử phiên bản ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Phiên bản ${n} chạy không có Card riêng trong lúc bạn thử.`,

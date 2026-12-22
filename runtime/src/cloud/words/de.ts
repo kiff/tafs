@@ -1087,6 +1087,7 @@ export const de: Words = {
   cal_nothing: "Nichts geplant in diesen Tagen",
   cal_follow_up: "Prüft erneut, wie selbst festgelegt",
   trial_label: "Test",
+  practice_label: "Probelauf",
   trial_title: (n) => `Version ${n} wird getestet`,
   trial_cardless: (n: number, days: number) => [
     `Version ${n} läuft während des Tests ohne eigene Card.`,

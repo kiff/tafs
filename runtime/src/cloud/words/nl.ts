@@ -1087,6 +1087,7 @@ export const nl: Words = {
   cal_nothing: "Niets gepland in deze dagen",
   cal_follow_up: "Controleert opnieuw, zoals het zelf instelde",
   trial_label: "Proef",
+  practice_label: "Proefdraai",
   trial_title: (n) => `Versie ${n} wordt uitgeprobeerd`,
   trial_cardless: (n: number, days: number) => [
     `Versie ${n} draait zonder eigen Card terwijl je hem probeert.`,

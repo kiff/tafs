@@ -1230,6 +1230,7 @@ export const en = {
   cal_follow_up: "Checks again, as it set itself",
   // A trial, a taf's runs page, and the account's time zone.
   trial_label: "Trial",
+  practice_label: "Practice run",
   trial_title: (n: number) => `Trying version ${n}`,
   // A trial with no Card of its own (a taf that works only from its door): what Try's sheet and the trial's bar say,
   // in place of the apps' own lines about a trial Card, which would be false for it.

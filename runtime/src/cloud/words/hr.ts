@@ -1082,6 +1082,7 @@ export const hr: Words = {
   cal_nothing: "Ovih dana ništa nije zakazano",
   cal_follow_up: "Ponovno provjerava, kako si je sam postavio",
   trial_label: "Probno",
+  practice_label: "Probni rad",
   trial_title: (n: number) => `Probava verziju ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Verzija ${n} radi bez vlastite Card dok je isprobavate.`,

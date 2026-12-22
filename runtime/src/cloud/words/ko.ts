@@ -1086,6 +1086,7 @@ export const ko: Words = {
   cal_nothing: "이 기간에 예약된 것이 없습니다",
   cal_follow_up: "스스로 정한 대로 다시 확인합니다",
   trial_label: "시험",
+  practice_label: "연습 실행",
   trial_title: (n: number) => `버전 ${n} 시험 중`,
   trial_cardless: (n: number, days: number) => [
     `버전 ${n}은(는) 시험하는 동안 자체 Card 없이 실행됩니다.`,

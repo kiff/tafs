@@ -1082,6 +1082,7 @@ export const et: Words = {
   cal_nothing: "Nendel päevadel pole midagi ajastatud",
   cal_follow_up: "Kontrollib uuesti, nagu ta endale seadis",
   trial_label: "Prooviversioon",
+  practice_label: "Proovikäivitus",
   trial_title: (n: number) => `Proovib versiooni ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Versioon ${n} töötab proovimise ajal ilma oma Cardita.`,

@@ -1082,6 +1082,7 @@ export const sl: Words = {
   cal_nothing: "V teh dneh ni nič načrtovano",
   cal_follow_up: "Znova preveri, kot si je sam določil",
   trial_label: "Preizkus",
+  practice_label: "Poskusni zagon",
   trial_title: (n: number) => `Preizkuša različico ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Različica ${n} med preizkusom teče brez lastne Card.`,

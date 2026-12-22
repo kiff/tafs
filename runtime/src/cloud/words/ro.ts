@@ -1082,6 +1082,7 @@ export const ro: Words = {
   cal_nothing: "Nimic programat în aceste zile",
   cal_follow_up: "Verifică din nou, cum și-a setat singur",
   trial_label: "Probă",
+  practice_label: "Rulare de probă",
   trial_title: (n: number) => `Încearcă versiunea ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Versiunea ${n} rulează fără o Card proprie cât timp o încercați.`,

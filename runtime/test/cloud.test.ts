@@ -5488,6 +5488,13 @@ describe("improving a taf (kiff/tafs#107)", () => {
     await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris", enabled: false });
     const paused = await first();
     expect(paused).toContain("- Weekdays at 09:00 (Europe/Paris): off (paused): it doesn't run until it's resumed");
+    // Waiting for its Start: nobody paused it, and Coach is told so.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, waits: true });
+    const waits = await first();
+    expect(waits).toContain("It hasn't started: it waits for its person's Start, and until they tap it, it does no real work and runs on no schedule.");
+    expect(waits).toContain("- Weekdays at 09:00 (Europe/Paris): off until its Start");
+    expect(waits).not.toContain("paused");
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, waits: undefined });
     expect(paused).not.toMatch(/Weekdays at 09:00 \(Europe\/Paris\): on/);
     // No schedule held, for a taf that should have one: never "works from its chat".
     await w.agents.api.deleteSchedule("t_acme", RAE);
@@ -9265,6 +9272,18 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
     const lines = (await deps.coach.get(coachKeys.notes("t_acme", "u_ana"))) as Array<{ text: string }>;
     expect(lines.map((l) => l.text)).toEqual(["[taf Refunds first check] The taf is set up, but its first check couldn't read: the read answered with an error; fix the check with taf_dial."]);
+  });
+
+  it("tells Coach the taf it made waits for its Start, and a kiff/agents from before that gets the taf alone", async () => {
+    for (const older of [false, true]) {
+      const { w, note, answer } = await paused();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      if (older) w.agents.old.rejectCheck = true;
+      await note();
+      expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
+      expect(answer()).toEqual({ answer: { taf_id: NEW, ...(older ? {} : { waits_for_start: true }) }, answered_by: "tafs cloud" });
+    }
   });
 
   it("makes a taf with the job Coach drafted, outside the five, and runs it (kiff/tafs#476)", async () => {
@@ -14602,7 +14621,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   const HELD = { id: "card_bo", subject: "bo-x", active: true, on_exceed: "hold", valid_until: "2027-12-31T00:00:00Z", scopes: [] };
 
   /** Bo, made and waiting for its Start, and Coach's Start card for it in Ana's chat. */
-  async function waiting(opts: { starts?: string; balance?: string; kiffStart?: number } = {}) {
+  async function waiting(opts: { starts?: string; balance?: string; kiffStart?: number; planUnread?: boolean } = {}) {
     const w = world();
     const BO = NEW;
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
@@ -14625,9 +14644,10 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
         started.push(`${path} ${(init.headers as Record<string, string>).authorization}`);
         return new Response(JSON.stringify(opts.kiffStart ? { error: "no" } : { id: "bo-x", waits_for_start: false }), { status: opts.kiffStart ?? 200 });
       }
-      if (opts.balance && path === "/v1/me/usage/credits") {
+      if (opts.planUnread && path === "/v1/me/usage/credits") return new Response("{}", { status: 503 });
+      if (path === "/v1/me/usage/credits") {
         const period = { start: "2026-11-01T00:00:00Z", end: "2026-12-01T00:00:00Z" };
-        return new Response(JSON.stringify({ period, current: true, credits: 0, runs: 0, balance: { kind: opts.balance, state: "waiting", meter_pct: null, included: 0, used: 0, left: null, packs_left: 0, over: 0, beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 0, period, can_raise: false, raise_to_cents: 0 } }), { status: 200 });
+        return new Response(JSON.stringify({ period, current: true, credits: 0, runs: 0, balance: { kind: opts.balance ?? "solo", state: "waiting", meter_pct: null, included: 0, used: 0, left: null, packs_left: 0, over: 0, beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 0, period, can_raise: false, raise_to_cents: 0 } }), { status: 200 });
       }
       return base.fetch!(url, init);
     }) as Deps["fetch"] };
@@ -14699,9 +14719,25 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     for (const key of ["key_rae", "key_setup"]) expect((await t.answer(value, key)).status, key).toBeGreaterThanOrEqual(400);
     expect(t.started).toEqual([]);
     t.nothing();
-    const refused = await waiting({ kiffStart: 403 });
-    expect((await refused.answer(await refused.start())).status).toBe(403);
-    refused.nothing();
+    // A 404 too: KIFF knows no Start for it, so nothing here reads as started.
+    for (const kiffStart of [403, 404, 503]) {
+      const refused = await waiting({ kiffStart });
+      expect((await refused.answer(await refused.start())).status, String(kiffStart)).toBeGreaterThanOrEqual(400);
+      refused.nothing();
+    }
+  });
+
+  it("starts nothing while the plan can't be read, and the same tap starts it once it can", async () => {
+    const opts = { planUnread: true };
+    const t = await waiting(opts);
+    const value = await t.start();
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([503, "plan_unread", "Credits can't be read right now. Try again in a moment."]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    opts.planUnread = false;
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.started).toHaveLength(1);
   });
 
   it("asks for a plan where there's none: nothing starts, the card waits, and the same tap starts it once there's one", async () => {
@@ -14750,6 +14786,44 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
   });
 
+  it("finishes a Start cut off before its mark came off: the next tap does it again, and still fires one run", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const putIf = t.deps.tafs.putIf.bind(t.deps.tafs);
+    // The write that takes the mark off fails; the ones before it don't.
+    t.deps.tafs.putIf = async (tenant, taf, was) => { if (taf.id === t.BO && !taf.waits) throw new Error("cut"); return putIf(tenant, taf, was); };
+    expect((await t.answer(value)).status).toBeGreaterThanOrEqual(500);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).toMatchObject({ waits: true });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
+    t.deps.tafs.putIf = putIf;
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    const runs = t.w.agents.runs.filter((r) => r.agent === t.BO);
+    expect(runs).toHaveLength(1);
+    // Coach still hears how that run ends.
+    expect(await t.coach.get(coachKeys.task("t_acme", t.w.agents.notified.get(runs[0]!.id)!.ref))).toMatchObject({ taf: t.BO, run: runs[0]!.id });
+  });
+
+  it("starts nothing from another taf's chat, nor a taf of another account", async () => {
+    // The same card in Rae's own chat is a plain question: its answer goes to Rae, and Bo still waits.
+    const t = await waiting();
+    const run = await t.w.agents.api.startRun("t_acme", RAE, "hi", { requester: { kind: "member", id: "u_ana" } });
+    t.w.agents.ask(t.w.agents.runs.find((r) => r.id === run.id)!, { type: "confirm", id: "go2", text: "Ready.", starts: t.BO, options: [{ value: "start", label: "Start" }, { value: "later", label: "Later" }] });
+    const shown = (await call(t.w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", deps: t.deps })).body.components.find((c: { component: { id: string } }) => c.component.id === "go2");
+    expect(JSON.stringify(shown.component)).not.toContain("Start Bo?");
+    expect((await call(t.w, "POST", `/v1/tafs/${RAE}/components/go2/answer`, { token: "ana", body: { answer: "start", session: run.session }, deps: t.deps })).status).toBe(200);
+    expect(t.started).toEqual([]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).toMatchObject({ waits: true });
+    // Another account's taf isn't there for this one.
+    const other = "taf-07he40000000000000aa";
+    const o = await waiting({ starts: other });
+    o.w.tafs.held.set(`t_other#${other}`, { id: other, name: "Theirs", job: "custom", kiffAgent: "theirs", nameClaim: "t", created: "2026-10-29T09:00:00Z", waits: true });
+    expect((await o.read()).component.options).toEqual([{ value: "later", label: "Not now" }]);
+    expect((await o.answer("start:" + "a".repeat(64))).status).toBe(404);
+    expect(o.started).toEqual([]);
+    expect(o.w.tafs.held.get(`t_other#${other}`)).toMatchObject({ waits: true });
+  });
+
   it("finishes a Start that was cut off: the same tap again starts it once, and never fires it twice", async () => {
     const t = await waiting();
     const value = await t.start();
@@ -14767,7 +14841,8 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const [a, b] = await Promise.all([t.answer(value), t.answer(value)]);
     expect([a.status, b.status], JSON.stringify([a.body, b.body])).toEqual([200, 200]);
     expect(t.started).toHaveLength(2); // KIFF's Start answers a repeat as the first
-    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
+    // Each fires it with the same key, which starts one run.
+    expect(t.w.agents.runs.filter((r) => r.agent === t.BO)).toHaveLength(1);
   });
 
   it("starts it all the same when its first run can't be fired, and tells Coach why", async () => {

@@ -1082,6 +1082,7 @@ export const tr: Words = {
   cal_nothing: "Bu günlerde zamanlanmış bir şey yok",
   cal_follow_up: "Kendi kurduğu gibi yeniden kontrol eder",
   trial_label: "Deneme",
+  practice_label: "Deneme çalışması",
   trial_title: (n: number) => `${n}. sürümü deniyor`,
   trial_cardless: (n: number, days: number) => [
     `${n}. sürüm, siz denerken kendi Card'ı olmadan çalışır.`,

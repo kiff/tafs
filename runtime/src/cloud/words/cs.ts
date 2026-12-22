@@ -1082,6 +1082,7 @@ export const cs: Words = {
   cal_nothing: "V těchto dnech není nic naplánováno",
   cal_follow_up: "Zkontroluje znovu, jak si sám nastavil",
   trial_label: "Zkouška",
+  practice_label: "Zkušební běh",
   trial_title: (n: number) => `Zkouší verzi ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Verze ${n} běží během zkoušení bez vlastní Card.`,

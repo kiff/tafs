@@ -1089,6 +1089,7 @@ export const ja: Words = {
   cal_nothing: "この期間の予定はありません",
   cal_follow_up: "自分で設定したとおりに再チェックします",
   trial_label: "試用",
+  practice_label: "練習実行",
   trial_title: (n: number) => `バージョン${n}を試用中`,
   trial_cardless: (n: number, days: number) => [
     `バージョン${n}は、試している間は独自のCardなしで動きます。`,

@@ -1082,6 +1082,7 @@ export const id: Words = {
   cal_nothing: "Tidak ada yang dijadwalkan pada hari-hari ini",
   cal_follow_up: "Memeriksa lagi, seperti yang ia atur sendiri",
   trial_label: "Uji coba",
+  practice_label: "Uji coba",
   trial_title: (n: number) => `Mencoba versi ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Versi ${n} berjalan tanpa Card sendiri selama Anda mencobanya.`,

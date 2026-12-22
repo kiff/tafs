@@ -1082,6 +1082,7 @@ export const lt: Words = {
   cal_nothing: "Šiomis dienomis nieko nesuplanuota",
   cal_follow_up: "Tikrina dar kartą, kaip pats nusistatė",
   trial_label: "Bandomoji versija",
+  practice_label: "Bandomasis paleidimas",
   trial_title: (n: number) => `Bandoma versija ${n}`,
   trial_cardless: (n: number, days: number) => [
     `${n} versija bandant veikia be savo Card.`,

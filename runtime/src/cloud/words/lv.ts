@@ -1082,6 +1082,7 @@ export const lv: Words = {
   cal_nothing: "Šajās dienās nekas nav ieplānots",
   cal_follow_up: "Pārbauda vēlreiz, kā pats iestatīja",
   trial_label: "Izmēģinājums",
+  practice_label: "Izmēģinājuma palaišana",
   trial_title: (n: number) => `Izmēģina versiju ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Versija ${n} izmēģinājuma laikā darbojas bez savas Card.`,

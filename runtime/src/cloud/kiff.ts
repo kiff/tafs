@@ -276,14 +276,10 @@ export async function ask<T>(token: string, method: string, path: string, body: 
 
 /**
  * The person starts a taf that waits for it, with their own session: KIFF takes it from no key. Started already is no
- * failure, nor is one KIFF doesn't hold waiting (404): its calls are real already.
+ * failure: KIFF answers it as the first. One KIFF knows no Start for (404) is refused, so nothing here reads as started.
  */
 export async function startAgent(token: string, agent: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<void> {
-  try {
-    await ask(token, "POST", `/v1/me/agents/${encodeURIComponent(agent)}/start`, {}, doFetch, base);
-  } catch (err) {
-    if (!(err instanceof KIFFError && err.status === 404)) throw err;
-  }
+  await ask(token, "POST", `/v1/me/agents/${encodeURIComponent(agent)}/start`, {}, doFetch, base);
 }
 
 /** KIFF keeps no revision of a held Card: not a passing failure, so a retry won't help (said as the Card not prepared). */

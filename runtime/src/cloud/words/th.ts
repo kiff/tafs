@@ -1082,6 +1082,7 @@ export const th: Words = {
   cal_nothing: "ไม่มีอะไรกำหนดไว้ในวันเหล่านี้",
   cal_follow_up: "ตรวจอีกครั้งตามที่มันตั้งไว้เอง",
   trial_label: "ทดลอง",
+  practice_label: "รอบฝึกซ้อม",
   trial_title: (n: number) => `กำลังลองเวอร์ชัน ${n}`,
   trial_cardless: (n: number, days: number) => [
     `เวอร์ชัน ${n} ทำงานโดยไม่มี Card ของตัวเองระหว่างที่คุณทดลอง`,

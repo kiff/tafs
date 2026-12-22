@@ -1082,6 +1082,7 @@ export const bg: Words = {
   cal_nothing: "През тези дни няма нищо планирано",
   cal_follow_up: "Проверява отново, както сам си е задал",
   trial_label: "Проба",
+  practice_label: "Пробно изпълнение",
   trial_title: (n: number) => `Пробва версия ${n}`,
   trial_cardless: (n: number, days: number) => [
     `Версия ${n} работи без собствена Card, докато я изпробвате.`,
