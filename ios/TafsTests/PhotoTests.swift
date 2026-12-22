@@ -105,6 +105,7 @@ final class PhotoTests: XCTestCase {
         XCTAssertTrue(viewer.contains(".updating($pinching) { value, pinch, _ in pinch = value }"), "the pinch hangs on what holds both, and ends")
         XCTAssertFalse(viewer.contains(".gesture(pinch)") || viewer.contains("simultaneousGesture(pinch)"), "never on one branch")
         XCTAssertFalse(viewer.contains(".scaleEffect("), "never a scale effect, whose corners can't be reached")
+        XCTAssertTrue(viewer.contains(".task(id: photo) {"), "a photo opened before its copy came is decoded once it does")
     }
 
     /// Zoom's button says the choice it's at, and otherwise the percent of the photo's own pixels, as the choices count.

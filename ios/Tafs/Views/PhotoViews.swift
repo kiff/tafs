@@ -392,8 +392,9 @@ struct PhotoViewer: View {
         .overlay(alignment: .topTrailing) { bar.padding(14) }
         .modifier(SeeThrough())
         .onChange(of: index) { _ in scale = 1 }
-        .task(id: index) {
-            guard let photo, decoded[photo.id] == nil else { return }
+        // Keyed on the photo, its copy with it: one still being read is decoded once its copy comes, never marked for good.
+        .task(id: photo) {
+            guard let photo, decoded[photo.id] == nil, photo.file != nil || photo.bytes != nil else { return }
             if let read = await DecodedPhoto.read(photo, longest: DecodedPhoto.opened) { decoded[photo.id] = read }
             else { undecoded.insert(photo.id) }
         }
