@@ -249,8 +249,7 @@ Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `showTalksFirst`, 
 
 Coach writes messages and shows cards (`SetupComponent.Kind`). A card grants nothing by
 itself: an approval names planque's grant and KIFF's draft, which the app reads from
-those services, and the phone signs there. A card speaks for itself: Coach doesn't restate it before or after ("I'm waiting for…", "Next, approve…") and says
-only what the card doesn't (`connect-an-app@24`).
+those services, and the phone signs there. A card speaks for itself: Coach's message says only what the card doesn't.
 
 | Card | What it is |
 |---|---|
@@ -284,27 +283,24 @@ then shows its plan. Then, each step behind the owner's yes:
    taf's own agent. The owner approves planque's grant (one Face ID), signs in on the
    vendor's own page, and the phone confirms the sign-in with the code it brought back.
    planque keeps the vendor's credentials; KIFF lists the connection's tools.
-2. **Choose the tools and draft the Card.** Coach picks the tools the job needs and
-   submits a KIFF draft of the taf's Cards: what each tool may do, how much each time,
-   how much a day. A tool that moves money is limited by amount; one that changes data but
-   moves no money, such as answering a dispute, is limited by its calls a day, and never gets an
-   amount argument the vendor's operation doesn't take. The limits are the owner's: Coach proposes them, and its rules say
-   for each action exactly what asks the owner first and what is refused. Each card
+2. **Choose the tools and draft the Card.** Coach picks the tools the job needs, by what planque says each one does, and
+   submits a KIFF draft of the taf's Cards: what each tool may do, how much each time, how much over a stretch of time.
+   The figures and stops are the owner's, as they said them. A job with no number in it is complete: reads and the plain
+   changes KIFF knows run, and everything else asks each time. What Coach adds of its own is a suggestion, marked as one
+   until they sign ("Coach's suggestions" below). Each card
    Coach shows has an id no earlier card in the conversation had. KIFF takes a Card only for a tool that is connected.
 3. **Approve the Card.** The owner reads the Card on its approval card and confirms it
    with one Face ID, which signs exactly the draft version shown (tafs cloud names it: see
    [Approving: tafs cloud decides](#approving-tafs-cloud-decides)). Each draft Card's lines
-   are KIFF's `lines` for it, as they come. On Android, a draft whose Card has terms and no
-   line of KIFF's is refused before anything is drawn or signed ("KIFF's words for this Card
-   are missing"). The iPhone still words such a Card from its terms and its `on_exceed` until it
-   reads KIFF's alone too. An editor's draft
+   are KIFF's `lines` for it, as they come. A Card with a tool KIFF drew no line for is refused before the tap, for every
+   app (`card_unworded`). An editor's draft
    waits for an admin to confirm it in KIFF.
 4. **Start the taf.** The result card hands over the taf, with its job as Coach drafted it
    from the owner's words, any job at all (kiff/tafs#476): `summary`, one line on what this
    taf does, `kickoff`, what each run is asked to do, `instructions`, how it works,
    `sources`, the form, sheet, folder or board the job names, each by its id, and
    `cron`, when it runs, with `check`, the read that lists its open work, or `unscheduled`.
-   Coach finds each source's id while the owner is there (`set-up-a-taf@16`): by name from
+   Coach finds each source's id while the owner is there: by name from
    the connection's list, else it asks the owner which one or for its link. tafs cloud
    refuses a source with no id, and a job that leaves an id to fill in (`[form ID]`), so a
    taf never reaches its first run without what it reads (kiff/tafs#2227); its definition
@@ -312,7 +308,7 @@ then shows its plan. Then, each step behind the owner's yes:
    What a taf works from later is its version's too, never one chat's. When the owner gives a
    taf a folder or a sheet in its chat, the taf uses it for that request and shows an
    `ask_coach` card to add it to its setup. Coach makes the next version with the
-   improvement result's `sources`, the full list, each by id (`improve-a-taf@5`). That
+   improvement result's `sources`, the full list, each by id. That
    version's definition lists them, so every run of it has them: a door's, a schedule's
    and a chat's. tafs cloud keeps each version's list (`sourcesBy`), and the taf's
    `work.sources` follows the version that's live, and goes back with it. A starter job's
@@ -322,15 +318,10 @@ then shows its plan. Then, each step behind the owner's yes:
    AI runs only when it lists something new, so a quiet schedule costs nothing. `first:
    "all"` makes the first check hand the queue already there; `"new"` hands what comes after the
    version is installed when the cursor is a time, and an id cursor starts at the first check. Once the owner approves the Card and
-   nothing else waits, Coach shows the result that turn (`set-up-a-taf@17`). A door taf's rules come from what
-   could go wrong with it (who could be harmed, what could leak, what could commit the business, which deadlines
-   apply), never from a count; its plan ends with "Turn on its email door", with "Who may write to it?" asked in the
-   same flow, and its result says who may write and that the address comes when the owner turns the door on (the address is
-   picked then, once the taf exists), never that the door is on until tafs shows it on; a desk that never sends is never offered replies by themselves (`set-up-a-taf@25`). No question asks
-   a pay's ways: Coach picks them for the job, and the person signs them on the Card (`draft-the-card@130`). Until the result hands
+   nothing else waits, Coach shows the result that turn. Until the result hands
    the taf over, its draft is confirmed and unclaimed, which is never a reason to stop; only after a
    failed result does that state mean the taf didn't start. Before the result, Coach
-   sizes the job (`set-up-a-taf@6`): it makes the check's read once itself, with its
+   sizes the job: it makes the check's read once itself, with its
    arguments, `limit 1` and the total where the vendor gives one, and never hands over a
    check it hasn't seen read; with more than 50 items waiting, or no total, it bounds the
    kickoff and instructions (the 20 most recent, and the total) and tells the owner how many
@@ -370,33 +361,27 @@ then shows its plan. Then, each step behind the owner's yes:
 
 A taf whose tools can't find its work by themselves is made **unscheduled**: it works
 from its chat.
-A job that starts when something happens (a form answered, a mail come in) wakes on it: the app's event for it,
-else a check on the read that lists it. With neither, Coach says before the owner agrees that the taf works only when
-they ask in its chat, and never shows the result otherwise (`set-up-a-taf@26`; the lead-triage taf was set up with no
-watch on its form, so a new answer was never picked up).
 
 A taf made before checks existed keeps its schedule as it was: every firing wakes it. Coach
 adds a check at its next dial change (`taf_dial`'s `check`), which goes live with that
 version. A taf with a check keeps one timetable: kiff/agents keeps a check's cursor per
 schedule, so two would hand the same work twice, and the dial refuses a second one with
-the nearest single timetable (skills `set-up-a-taf@4`, `the-dial@2`).
+the nearest single timetable (skill `the-dial`).
 Changing what a taf's check reads is no second timetable: `taf_dial` with the same wakes and the
 new `check` replaces the taf's check. A check moved to another app moves the runs' reads with it, in a
-version from `improve-a-taf` whose instructions read there and name none of the old tools. A wake never
+next version of the taf whose instructions read there and name none of the old tools. A wake never
 takes input: the words a schedule's run opens with can't be changed from Coach, so what runs do changes
 in the taf's instructions. A version's note says only what its instructions or draft carry: a new
-summary alone changes no run (skills `the-dial@8`, `improve-a-taf@4`).
+summary alone changes no run (skill `the-dial`).
 
-**What it will likely use, before the owner approves.** Before the result of a new taf with
-`cron`, and before `version_install` of a dial version of a scheduled taf, Coach calls
-`taf_estimate` and says its `words` as given, in its message right before the card, never a
-figure of its own; when it answers `estimate: false`, it says nothing about cost and goes on
-(skills `set-up-a-taf@5`, `the-dial@3`). A new taf's call names the recipe it was built from.
+**What it will likely use, before the owner approves.** `taf_estimate` says it in one line, in words Coach gives as they
+come, never a figure of its own. Before `version_install` of a dial version of a scheduled taf, Coach calls it and says its
+`words` right before the card; when it answers `estimate: false`, it says nothing about cost and goes on (skill `the-dial`).
 The line is from credits as KIFF counts them: the tool reads the taf's runs with its call's
 permit (`POST /v1/coach/credits`), and when KIFF can't answer, it falls to our tests or says it
 can't tell yet, never a guess. Nothing waits on an estimate ([api.md](api.md#a-tafs-estimate)). The result's
 `taf.recipe` would keep the recipe on the taf, but kiff/agents' result card doesn't take that
-field yet (it refuses unknown fields), so the skills don't ask Coach for it until it does.
+field yet (it refuses unknown fields).
 
 ## Where results go
 
@@ -431,22 +416,12 @@ things (`runtime/src/cloud/approval.ts`):
   otherwise (no such connection, a connection planque failed, a request whose digest isn't its
   hash, a connection already connected with no Card to confirm, a draft KIFF dropped). The
   card shows tafs cloud's `note` ("Already approved", or why).
-  An app set up on demand (kiff/planque#87) starts with every change asking the owner:
-  Coach drafts its write and money tools held (0 a day), reads `on_demand` on the grant
-  (or `; on_demand` on a reused connection), and says "{app} was set up today: every
-  change asks you until you open it" as one line of the rules notice. The owner may open
-  any of its writes on the Card as any other app's, and tafs cloud signs that draft; money
-  still asks each call. Every other write is the
-  owner's choice on the Card, per write: "on its own, up to N a day" or "ask me each time".
-  Coach recommends one from what the owner asked of the taf ("on its own" with their number
-  if they asked for it hands-free, else "ask me each time"), with its reason in one clause,
-  and no app gets a fixed default; the owner decides. Hands-free with no number said, Coach
-  asks once for it, as its own question, and never picks one (`draft-the-card@70`). A managed app is never held for being new to tafs.
-  Coach never writes a grant's `opens` itself: KIFF fills what a write that can't be undone opens, from
+  An app set up on demand (kiff/planque#87) opens as any other app's does: the owner may open any of its
+  writes on the Card, and tafs cloud signs that draft. A managed app is never held for being new to tafs.
+  Coach never writes a plain write's `opens`: KIFF fills what a write that can't be undone opens, from
   its own classes, and the Card's lines name each one. Delete and money open only when the grant names
   them, so Coach writes `opens` only for a tool the owner chose that deletes or moves money, whether it
-  runs on its own or asks each time, and money only on a tool that declares an amount, as for a browser's
-  pay (`draft-the-card@71`).
+  runs on its own or asks each time.
   A draft that leaves one of the taf's tools on no Card is answered `failed: …` too, naming
   the tool, when no Card in force for the taf's agent covers it either (KIFF's
   `GET /v1/me/mandates`): KIFF refuses every call no Card covers (`no_mandate_issued`), reads
@@ -467,8 +442,7 @@ things (`runtime/src/cloud/approval.ts`):
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
   `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
-  an on-demand app's write let run, a lifetime count or total, a day's total twice, a count on a
-  write with an amount limit) goes to Coach
+  an on-demand app's write let run, a limit the owner never agreed) goes to Coach
   then, as the card's answer, and the card is drawn answered, never with Approve: the owner
   approves the redraft, one Card, not a refused one and then another. It's told once per draft
   version, across phones (a claim, then the answer kept a day). Anything else, or a read past
@@ -476,17 +450,13 @@ things (`runtime/src/cloud/approval.ts`):
   card as before, and the tap checks it again. Every refusal a new draft mends, at the tap too,
   goes on after its reason: "Refused by tafs cloud's check, not by the owner: this approval is
   closed and nothing waits for them." On a grant not yet connected, it adds that its tools (or its
-  key) weren't approved either and come with the new approval. A `count_on_amount` adds that such
-  a count is never one of the owner's rules, to drop without asking them. Then "Draft it again now
+  key) weren't approved either and come with the new approval. Then "Draft it again now
   and show a new approval." and, last, "Change only what this names; every other line stays
   exactly as agreed." (Coach read a bare `failed: …` as an approval still waiting.)
-  **No Card is offered before its rules are agreed.** An approval over a Card draft, in a chat
-  whose newest rules notice isn't agreed yet, is answered on the chat's read with Approve's own
-  refusal (`rules_unagreed`), before the card is drawn and with no read of the draft: the chat's
-  read has the agreement already (`rulesAgreement` over its events), so a draft KIFF is slow to
-  return can't let the card through with Approve. Coach shows the rules' confirm and drafts once
-  the owner agrees; the card reads "Approve · it didn't go through: Coach drafted this before you
-  agreed to the rules it showed…". Once per card, across phones (`rulesFirst`).
+  **One yes for a job.** The newest rules notice is what the person reads; the approval over its Cards is where they say
+  yes to both, with one tap, so its Approve is drawn with no Agree of the rules before it. A limit or a tool Coach
+  suggested is theirs once they sign it, like one they typed. What's signed is what they read: the Cards are held to the
+  newest notice's rules, and a Card KIFF drew no lines for is refused before the tap (`card_unworded`).
   **The owner reads why, on every read.** What goes to Coach is written for Coach, and kiff/agents
   records only that, so the owner's own reason is kept beside it: whenever tafs cloud answers an
   approval card in the person's place with a failure (the check on the read, Approve's refusal at
@@ -501,22 +471,14 @@ things (`runtime/src/cloud/approval.ts`):
   (`list_charges`) while the registered name is on no Card is answered `failed: …` too. The
   answer names both, so Coach drafts it again over the registered name. That vendor name is
   another connection's tool in KIFF, whatever else holds it.
-  A draft that counts one of the taf's write tools over its whole life with no `per` (count,
-  `lifetime`, one total on the tool for every item) is answered `failed: …` too, naming the tool
-  and its `resource_argument`: such a total stops the taf after its first item, so a limit for
-  each item ("one invoice per order, ever") is a total `per` that argument, beside the day's
-  total. A draft that caps one of the taf's write tools' amount over its whole life with no `per`
-  (`sum(…)`, `lifetime`) is answered `failed: …` too, naming the tool and the total: the owner
-  agrees a limit for each call and a day's total, never a lifetime one. A sum per item and a
-  lifetime count per item are signed.
-  A day's total of calls is drafted with `measure: effects` (`draft-the-card@43`): a call KIFF knows had no
-  effect (the app refused it and did nothing, or it never left) gives its room back, which an attempts total never does.
-  A money tool's amount limit stays a sum.
+  No window or shape of a limit is refused for itself: a count or an amount over the taf's whole life, a week's, an
+  hour's or a day's, for the whole tool or for each item, is signed when it's what the owner agreed
+  (`rules_unagreed_figure` refuses it when it isn't). "Write to these 40, then stop" is a count of 40 over the taf's life.
   Money runs on its own only inside a total the owner signed. A stop on each call ("never above €5") with no
   total goes on a Card of its own that refuses past it, where the rules also ask below it: "ask me each time" (a
   count of 0 a day, asked) or a total that asks (`moneyCardsOf`). A limit for each item is never that total.
-  A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix) is the
-  exception: it declares no amount argument, since KIFF counts the checkout's signed total, so its
+  A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix)
+  declares no amount argument, since KIFF counts the checkout's signed total, so its
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
   `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, a count a
   calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
@@ -528,7 +490,7 @@ things (`runtime/src/cloud/approval.ts`):
   Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
   only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
   is the agreed one.
-  **Where a pay delivers** (`draft-the-card@64`): the owner's delivery address goes on the pay's
+  **Where a pay delivers**: the owner's delivery address goes on the pay's
   rule as `deliver_to` (`{line1, postal_code, city, country}` and `name`, `line2`, `region` when
   given; read whole, on a checkout pay only, else the notice carries no rules), and the drafted
   `purchase.deliver_to` is exactly it, field for field: one left off, another, or one the rules
@@ -538,24 +500,13 @@ things (`runtime/src/cloud/approval.ts`):
   that line alone before the figures are read. A figure written as money (beside its currency) is
   held only by an amount's limit, a plain number only by a count's or KIFF's count, so a street's
   number, a postcode or a count never holds a figure the rules don't carry (`pay_line_kept`).
-  A draft that limits one of the taf's write tools by its amount (a per-call cap or a total)
-  and also counts its calls (`count`, a limit above 0) that the owner's agreed rules don't state, on the
-  same Card or another, is answered `failed: …` too (`count_on_amount`), naming the tool, the count and its
-  item if it has one: a count nobody agreed holds calls the agreed amounts allow (1,001 one-cent refunds under
-  a €50 cap). A count the owner agreed ("€50 each, 5 a day") is theirs: the rules build it as the Card's day
-  total, as KIFF bounds money by a count as by a sum (kiff/cloud `BoundedMoney`). A count per item is refused the same way unless it's
-  the shape of the owner's limit for each item: `lifetime` or `rolling_7d`, `per` the tool's own
-  `resource_argument` ("one refund per charge, ever"). So "1 a day for each payment intent" on a
-  refund is refused, and so is a count per another argument, or any count per item on a tool
-  with no `resource_argument`. A count of 0 held (each call asks the owner), and a count on a
-  read or on a write with no amount limit, are signed. The draft doesn't mark which limits the
-  owner gave, so a made-up count in the owner's shape still passes.
   **The rules the owner agreed, as data** (`rules.ts`). A rules `notice` may carry, beside its
   lines, `rules: [{tool, over: "ask" | "refuse"}]`: one entry per tool the draft will cover, at
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
   since the rules are agreed before the tools are declared. A taf with no tools (a door that answers
   by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
-  covering a write after it is still refused as never agreed. No Agree goes through blind
+  covering a write after it is still refused as never agreed. **The Agree of an older chat.** A chat opened before the
+  notice and its approval became one tap may still show a confirm of the notice, with an Agree. No Agree goes through blind
   (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
   in a message (409 `rules_blank`), when the confirm names no notice in `agrees`, when the notice
   isn't in the conversation at or before the confirm (the newest with that id counts), or its newest
@@ -563,8 +514,8 @@ things (`runtime/src/cloud/approval.ts`):
   notice shown again with other rules is agreed under its own confirm, and that Agree is refused as 409
   `rules_changed`, "these rules changed after you were asked, so this Agree no longer counts"), when its text
   has no row, or fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
-  isn't drawn; from `draft-the-card@86` each rule carries its own `line`, and kiff/agents' `show`
-  writes the notice's text from them, one a row, so the rows never rest on Coach's line breaks),
+  isn't drawn; each rule may carry its own `line`, and kiff/agents' `show`
+  writes the notice's text from them, one a row),
   or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
   connection's approval shown, or a connection asked of planque), where it lists nothing the taf
   may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
@@ -573,43 +524,39 @@ things (`runtime/src/cloud/approval.ts`):
   a notice), from the same check (`blindAgree`): `false` where its Agree would be refused, `true` otherwise. An app draws its Agree from it and keeps no copy of the rule. The stream
   checks the stored conversation together with the cards it showed this turn (kiff/agents stores a turn's events after it
   streams them). It leaves the field out when it can't read the conversation or finds no such notice, and the
-  conversation read has it. From
-  `draft-the-card@87`, a tool KIFF doesn't know (its class rests on "unknown is closed" alone) that its app marks
-  read-only gets its irreversible opening on its grant and a Card that counts its calls, so the approval can offer
-  the person "It only reads" (KIFF shows `kind_floor: read` only there). Coach never signs that kind: only the person
-  does, in the approval, and KIFF still decides each call as irreversible, run on its own only within that count.
-  Its rule's line says so: "{tool}: KIFF doesn't know what it does, so it asks you each time. If you say it only
-  reads, it runs up to {n} times {window} without asking." From `draft-the-card@89`, a rule's line says only the limits
-  its figures hold: a limit the owner gave ("1 per order") goes in the rule's figures first (a total with `per`, the
-  tool's `resource_argument`), or the line says it's kept in the instructions. tafs cloud's figure checks
-  (`rules_figures`, `rules_unsaid`) then hold the Card to those figures; nothing reads the line's words for a limit
-  (Eval 49439512708: "one per order" agreed, no `per` in the figures, a Card of 10 a day signed). The `confirm` that agrees to them
-  names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
-  apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
-  conversation with the person's access and takes the newest agreement: only the person's own
-  tap counts (an answer tafs cloud gave itself, words written while the card waited, or a card
-  that stopped waiting doesn't), and `agrees` must name a rules notice shown in that
-  conversation. Then each Card covering a tool of the taf's connections has `on_exceed: "owner"`
+  conversation read has it. The apps draw the notice as before and ignore
+  the fields. At the check, tafs cloud reads the card's conversation with the person's access and takes the newest rules
+  notice shown in it. Then each Card covering a tool of the taf's connections has `on_exceed: "owner"`
   where its rule says ask and `"refuse"` where it says refuse, matched through
   `request.tools[].tool` → `name` (a Card that says nothing holds, as KIFF does); otherwise it's
   answered `failed: …` naming the tool, the rule and the Card's `on_exceed` (`rules_on_exceed`).
-  A write with no rule is refused too (`rules_missing`); a read with none, and a rule for a tool
-  no connection has, change nothing. A rules notice shown after the agreed one (or never agreed),
-  or the agreed one shown again with other rules, blocks the draft until the owner agrees to it
-  (`rules_unagreed`). These go to Coach on the chat's read like the refusals above; the two that
-  need the owner's agreement end "Show the rules for the owner to agree first, then draft it
-  again and show a new approval." in place of "Draft it again now…", and then that nothing waits for the
-  owner until Coach shows the rules' confirm, so Coach shows it in the same turn and never ends one on
-  "waiting for your approval" with no card to tap (`SHOW_NOW`). With no rules notice in the
+  A rule that goes ahead with no figure ("add a note to each new dispute") says nothing of what happens past one, so either
+  answer on its Card signs: past KIFF's own count is KIFF's, and KIFF takes a write with no total only on a Card that asks past
+  it. A figure on that Card is still refused, since nobody agreed it (`rules_unagreed_figure`).
+  A write with no rule is refused too, and so is any tool KIFF counts as more than a read, by its own class or by the Card's
+  own line, never by its name (`rules_missing`); a plain read with none, and a rule for a tool
+  no connection has, change nothing. The newest notice shown is the one the draft is held to,
+  whatever an older one said, and one shown again with no rules takes them back. These go to Coach on the chat's read like
+  the refusals above; the two that need the rules shown again end "Show the rules again, put right, then draft it again and
+  show a new approval: the owner agrees to both with that one tap." in place of "Draft it again now…", and then that nothing
+  waits for the owner until that approval is shown, so Coach never ends a turn on "waiting for your approval" with no card
+  to tap (`SHOW_NOW`). With no rules notice in the
   conversation, the draft is refused (`rules_required`): what happens past each limit is the
   owner's to agree. A conversation that can't be read is read again, never trusted.
   The check route (`…/check`) checks them in the conversation its caller shows
   (`conversation`, its events), as the e2e does with the setup it runs itself; with none, it
-  doesn't, and says so on every answer (`rules_unchecked: true`). Coach sends the
-  fields from `draft-the-card@26`: the rules notice carries `rules: [{tool, over, limits}]`, only
-  the owner's figures and as the Card will have them, and its confirm `agrees` with its id, with
-  options Agree (value `agree`) and Change something. kiff/agents' component schema takes the
-  fields; before that skill, nothing carried them, and every draft was approved as before.
+  doesn't, and says so on every answer (`rules_unchecked: true`).
+  **What the person reads is what's checked.** The notice counts only as this person was served it: tafs cloud keeps a
+  digest of the text each chat read or stream gave them, for 30 days, and Approve holds the Cards to the newest notice
+  whose served text is the one it checks (`rulesServed`). One served since without its rows, or that says something else now
+  (a class KIFF changed), answers **read_again** and signs nothing. An approval drawn before the newest notice is out of
+  date: it answers **read_again**, and Coach shows it again under an id of its own; the old id never signs. The chat and the
+  check put the thread's cards in one order (`asDrawn`: the time, then the place in the run), so "newest" is the last one drawn.
+  **Coach's suggestions.** What the person didn't ask for reads "Coach's suggestion: …" before the rule, in the notice's
+  language, until they sign (`withSuggestions`, `suggest_label`). A figure is marked by tafs cloud: one on a rule whose digits
+  are in none of the person's own messages before the notice, whether Coach marked it or not. A tool is marked by Coach
+  (`suggested` on its rule), and one that goes ahead must carry the words in the notice too, since no figure of its shows it
+  (`rules_gates_unsaid`). It's a label only: signing it is a yes like any other, and nothing is refused for it.
   **Each rule's gate, in the words the owner agrees to (design (A); Setup Eval runs 22 and 23; option 3, 19 Dec).** Each
   rule's gate comes from its data alone (`rules.ts` `gatesOf`), never from Coach's words, a tool's name or KIFF's classes:
   - asks before each use (a count of 0 asked, or a rule that asks with no figure);
@@ -620,10 +567,10 @@ things (`runtime/src/cloud/approval.ts`):
     reader's own session. Where KIFF's classes can't be read, such a tool's gate is left unsaid and the notice is served
     with `lines_error`, so no Agree stands on it. tafs cloud keeps the served text's digest server-side, and an Agree on a
     text that changed since (a class that changed) is refused `rows_changed`;
-  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window. A
-    figure kept per something (one invoice per order) and KIFF's own guard (a count of 10,000 a calendar day, kept per
-    nothing, matched whole) are named only as "this limit": no word says what a limit is kept per, "1 in total" would
-    promise less than the Card holds, and the guard is never drawn as a count, on any rule. Coach's text still says an
+  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window,
+    and a figure kept per something with what it's kept for ("Past 1 in total for each order"; a thing tafs cloud has no
+    word for is "each item (sheet row)"). KIFF's own guard (a count of 10,000 a calendar day, kept per nothing, matched
+    whole) is named only as "this limit": it's never drawn as a count, on any rule. Coach's text still says an
     owner's own figure in digits, a write's own 10,000 a day included (`rules_unsaid`);
   - never allowed (a count of 0 refused).
 
@@ -645,8 +592,7 @@ things (`runtime/src/cloud/approval.ts`):
   `drawLines`). No app draws the notice's `lines`, so the money lines `withoutMoneyLines` drops change nothing the
   owner reads. Coach's text, money words included, is held to the rules by
   checks, not replaced: each figure is said (`rules_unsaid`), the Card holds the agreed figures and past-limit choice
-  (`rules_figures`, `rules_on_exceed`), and `draft-the-card` tells Coach that nothing in the text may say a money call
-  runs on its own. No check reads whether the text says a
+  (`rules_figures`, `rules_on_exceed`). No check reads whether the text says a
   call past a figure asks the owner or is refused as the Card does. The way out is the same for every line: the notice's
   rows become KIFF's own lines for the Cards it proposes, and each app draws them.
   **The notice's rows** (the seat, `notice-rows.ts`, `noticeRowsShown`; behind `TAFS_NOTICE_ROWS`, per account, off).
@@ -680,8 +626,7 @@ things (`runtime/src/cloud/approval.ts`):
   (Approve still reads the notice as stored, a connection's line held to the grant's pins), but the text the apps draw
   was written from them already, so the owner still reads Coach's words about it, or KIFF's rows where they're served.
   Its Cards are built from the rule alone, never from words. No list of phrases reads what Coach meant.
-  `draft-the-card@104` says nothing in Coach's text may say a money call runs on its own (Eval 49994267521, 17 Dec, where
-  "up to €5 each on its own" held every €4 refund). tafs cloud wrote no lines of its own for the figures: KIFF's rows
+  tafs cloud wrote no lines of its own for the figures: KIFF's rows
   say them. A notice's row keys are tafs cloud's alone: `cards`, `card_title`, `rows_digest`, `lines_error`, and
   `limit_lines`, which the apps once read. Any a notice brings are Coach's, and are dropped from every notice, with rules
   or none, switch on or off, before it's sent or an Agree is checked over it (`withoutRows`, `notice-rows.ts`). So no app
@@ -690,14 +635,15 @@ things (`runtime/src/cloud/approval.ts`):
   **The figures the owner agreed.** A rule may also carry the figures the owner read,
   `limits: [{quantity, window, limit}]`, 1 to 4: `quantity` as a Card writes it (`count` or
   `sum(<arg>)`, the argument 1 to 64 letters, digits, `_` or `.`, as kiff/agents' schema takes it; matched exactly, so `sum( amount )` is another quantity), `window` `call` (each
-  call's) or `calendar_day` (the day's total), and `limit` a whole number from 0 (never) to
+  call's), or a total over any window KIFF's served grammar has (`calendar_day`, `rolling_1h`, `rolling_24h`,
+  `rolling_7d`, `lifetime`), and `limit` a whole number from 0 (never) to
   2^53−1 in the Card's own units (minor units of the connection's currency, as
   `per_action_max.max` and `aggregates[].limit` are). A figure with `per` is a total for each item
   ("one invoice per order, ever": `{quantity: "count", window: "lifetime", per: "order_id",
   limit: 1}`): `per` the argument the Card's aggregate counts it by (1 to 64 letters, digits, `_`
-  or `.`), and `window` any of an aggregate's (`calendar_day`, `rolling_1h`, `rolling_24h`,
-  `rolling_7d`, `lifetime`), never `call`. A rule's figures are read whole or not at
-  all: an empty list, a fifth figure, the same quantity, window and per twice, or a limit that isn't
+  or `.`), over any of the same windows, never `call`. An ask and a refusal on the same window ("ask past €50 a day,
+  never past €200") are two figures, and both hold, each on its own Card. A rule's figures are read whole or not at
+  all: an empty list, a fifth figure, the same quantity, window and per twice with the same answer past it, or a limit that isn't
   such a number leaves the notice with no rules. KIFF's own count (`count`, `calendar_day`, 10,000,
   no `per`), which a notice may list as "KIFF adds it", is never the owner's figure: it is dropped
   from the agreed rules as they're read, so it's neither held to the notice's words nor required on a
@@ -707,8 +653,8 @@ things (`runtime/src/cloud/approval.ts`):
   tool's words, against the reads Card's one count (an Eval, 26 Nov). A write's own 10,000 that refuses stays the owner's. The same notice shown again with another figure
   is other rules, and blocks the draft until agreed. At the check, each agreed figure is on a
   Card covering the tool with exactly that figure: `call` as a `per_action_max` of that quantity
-  on the tool's grant, `calendar_day` as an aggregate of that quantity with `window:
-  calendar_day` and no `per` (a total for each customer is another total), and a `per` figure as an
+  on the tool's grant, a total as an aggregate of that quantity with that `window`
+  and no `per` (a total for each customer is another total), and a `per` figure as an
   aggregate with that quantity, window and `per` (folded). Missing, or another
   figure for the same quantity, window and per on any Card covering it, looser or stricter, is
   answered `failed: …` with the agreed figure and the shape that holds it (`rules_figures`), and
@@ -734,7 +680,8 @@ things (`runtime/src/cloud/approval.ts`):
   owner never agreed is refused** (`rules_unagreed_figure`): on a tool whose rule has figures, any
   figure a Card adds for a quantity and window the rule doesn't name, in any window (each call's, a
   day's, `rolling_1h`, `rolling_24h`, `rolling_7d`, `lifetime`). Coach hears that one figure, and to
-  draft again without it, changing nothing else. The person reads the rules-figures note (Eval
+  draft again without it, changing nothing else. No window or shape is refused for itself: a week's total, a lifetime's, or a count beside an
+  amount is signed when the owner agreed it, and refused when they didn't. The person reads the rules-figures note (Eval
   43927756622: after a refused draft, Coach signed an hour's €50 held beside the agreed €5 a refund
   and €50 a day refused). A total for each item (`per`) is unagreed unless a figure with the same
   quantity, window and per names it, on any rule with figures. A count of 0 (each call asks) only asks, so it isn't
@@ -747,9 +694,9 @@ things (`runtime/src/cloud/approval.ts`):
   por correo" says no limit), nor a per word that is mostly a preposition ("na", "za", "je"), nor a
   pair from two languages. Anything else, another figure in words, is unsaid.
   The Cards stay as drafted: Coach hears the figures, shows the rules again with each one in
-  digits, and drafts again once the owner agreed, as `rules_unagreed` (Eval 44765665210: the
+  digits, and drafts again (Eval 44765665210: the
   notice said "a draft invoice for each one", the Card held 10 a day and 1 per order, and it was
-  signed). Coach writes them so from `draft-the-card@41`.
+  signed).
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again.
@@ -1003,8 +950,7 @@ once KIFF has the Card. A switch whose Card isn't confirmed can be dropped
 again on the new connection, with exactly its tools and limits, and shows the result with
 `repoints` (its number and the new draft), never a new version. tafs cloud re-points only
 the version whose trial is open. A version the owner names but isn't trying is tried
-first, then re-pointed: Coach says so and never copies it into a new version
-(`improve-a-taf@9`).
+first, then re-pointed: Coach says so and never copies it into a new version.
 
 A browser taf's Card says it opens pages on its sites and reads them, never that it only
 reads: opening a page can act on a site (`a-browser-taf@10`).
@@ -1023,29 +969,23 @@ names its seller and whether it delivers (`a-browser-taf@18`). A job that compar
 and it keeps a product page's own facts for the taf's picks (`a-browser-taf@31`). A taf that pays has its pay granted with KIFF's
 purchase rule: money opened, asked each time unless the owner gave limits for buying within them,
 the owner's categories and limits in minor units, and never a sum, since a pay declares no amount
-(`draft-the-card@58`, `a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
-every purchase asking is the purchase rule's mode; and after the owner answers a rules notice with Change
-something, Coach shows the rules again before any draft (`draft-the-card@59`).
+(`a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
+every purchase asking is the purchase rule's mode.
 Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud refuses a notice that keeps a pay's
-limit in the instructions or by the connection, or says a figure its rules don't carry (`draft-the-card@60`).
-The sum is never on the pay's Card, while its notice's rules carry every limit the owner gave, the amounts included,
-with the currency, and the notice says a purchase past any of them is refused (`draft-the-card@61`).
-Coach asks how the owner allows paying before it drafts any Card with a pay, offering a card just for this order through
-the shop's own system, then on the shop's page, ticked, and drafts nothing until they answer: a pay with no ways is refused
-at its first purchase (`draft-the-card@90`). It asks them in the same message as the pay's other questions (the kinds of
-shop, the limits, the delivery address, the currency), one consent up front (`draft-the-card@92`, `a-browser-taf@34`; try 4
-on 15 Dec asked those and drafted the paying Card without asking the ways). The ways are asked where the limits are first
-asked, in the rules step, not only in the drafting step that comes after (`draft-the-card@93`; try 4 after the Upgrade asked
-the limits from the rules step and never reached the ways). One skill asks a pay's questions, how they pay first: draft-the-card, in one step right after the limits' ask, replacing the earlier wordings rather than adding to them; setting up a taf and a browser taf's pay step ask none of them (`draft-the-card@94`, `set-up-a-taf@24`, `a-browser-taf@35`; try 5's first card asked the pay's mode and a limit before anything asked how they pay). The agreed rules carry the ways too, on the pay's rule, and tafs cloud signs no paying Card whose agreed rule has none: Coach hears to ask the owner how they pay (`pay_ways`). The ways on that rule are the owner's own pick, held in code whatever skill version an account runs: they must be exactly what the owner ticked, in their order, on a ways question in the same conversation (a questions card with one question whose options are the four ways, by their values), answered by the person, never by tafs cloud. Ways Coach wrote on the rule itself, or another order, sign nothing, and Coach hears to ask with that card and never pick a way itself (`pay_ways_unasked`; the desk account's replay on 15 Dec ran `draft-the-card@83`, which set `shop_page` without asking). That question is gone (`draft-the-card@130`, `a-browser-taf@37`): a pay's ways are part of packing the taf, so Coach puts on the pay's rule the ways the job's shops need, the shop's own system first where it has one and a card on its page otherwise, the owner paying only where the job has them pay. The person sees the ways on the Card they sign, and tafs cloud no longer compares them with a tick (`pay_ways_unasked` is gone). A rule with no ways still signs nothing, and Coach hears to pick them, never to ask. A rules notice whose words write KIFF's own count (10,000 a day) as a figure, on rules where the owner set no such limit, is refused the same way (`rules_guard_count`): KIFF's count is a guard, never drawn as a count, and a rule's line says "KIFF adds it" with no figure (the 14 Dec ruling; the same replay's notice read "KIFF adds a count of 10,000 a day" on three rules). A streamed message's log line names the skills its run started with, as name@version, so a run shows which skills wrote its cards. A browser taf gets the product read whenever its job reports products with their prices, a search too, and Coach never asks
+limit in the instructions or by the connection, or says a figure its rules don't carry (`pay_line_kept`).
+A pay's ways are part of packing the taf: Coach puts on the pay's rule the ways the job's shops need (`a-browser-taf@37`),
+and the person sees them on the Card they sign. A rule with no ways signs nothing, since a pay with none is refused at its
+first purchase, and Coach hears to pick them, never to ask (`pay_ways`). A rules notice whose words write KIFF's own count
+(10,000 a day) as a figure, on rules where the owner set no such limit, is refused (`rules_guard_count`): KIFF's count is a
+guard, never drawn as a count. A streamed message's log line names the skills its run started with, as name@version, so a
+run shows which skills wrote its cards. A browser taf gets the product read whenever its job reports products with their
+prices, a search too, and Coach never asks
 planque for a browser grant's catalog, which it doesn't have: its tools are the ones its request named (`a-browser-taf@34`;
-try 4's setup stopped there, on planque's 409; the improve start says the same, `improve-a-taf@12`). Paying needs no page filling: planque fills the card at the pay step and the
+the improve start says the same). Paying needs no page filling: planque fills the card at the pay step and the
 taf never types one, so a taf that only pays at a checkout gets no `browse_act`, and never after the owner picked paying
 only (`a-browser-taf@32`).
-The rules name every tool the draft covers, its reads and a browser's page tools (`browse_open`, `browse_act`) too, so a
-draft over a tool the rules left out is never offered (`rules_missing`); a tool the owner gave no limit for is refused past
-KIFF's count, which the notice says KIFF adds. A taf with no app has `rules: []`, and its confirm agrees to that notice
-(`draft-the-card@62`). A read-only taf lists its reads: at @72 the rules named writes alone, so a read-only Outlook taf
-came to the owner as a rules notice with nothing to read under its Agree (`draft-the-card@73`).
+The rules name every tool the draft covers that KIFF counts as more than a read, a browser's page tools included
+(`rules_missing`). A taf with no app has `rules: []`.
 
 ## Coach's own tools
 
@@ -1215,27 +1155,14 @@ didn't (the core rule).
 
 ## Where the work comes from
 
-When Coach asks where a taf's work comes from and the owner named no app for it, the first option
-is that the owner hands it to the taf in its chat; the apps search finds come after, and one is
-connected only when the owner picks it (`set-up-a-taf@2`). A connection the owner didn't ask for
-is proposed, never assumed.
-
-A recurring job is set up as recurring (`set-up-a-taf@8`): before any connection, Coach proposes its
-cadence, its sources and its volume ("weekday mornings, from your changelog and releases, at most 1 a
-day"), and asks only what it can't decide.
-
-A taf keeps its own records (`set-up-a-taf@8`). When it works from the owner's sheet or list, Coach
-proposes that it adds and updates its own columns there (who it wrote to, replies, do not contact), with a
-tool that writes to the sheet on its Card. Coach asks for that write only once planque lists it in the grant's
-catalog (`set-up-a-taf@23`): planque holds a write it has no reviewed row for on that server, and doesn't list
-it. Where it isn't listed, or planque refuses it as not served, the taf keeps the same record as its own items
-(where the account's item tools are connected), and Coach never asks the owner to change planque for it. Coach
-asks only what only the owner knows, never how they track the work: the owner talks to Coach and never types
-into the sheet.
+A job says where its work comes from, or Coach asks. A connection the owner didn't ask for
+is proposed, never assumed, and what a recurring job needs (its cadence, its sources, its volume) is Coach's to
+propose too. The owner talks to Coach and never types into a sheet.
 
 A taf's two item Cards go only on a draft whose agreed rules say it keeps something (a result, a reminder), named
-there as one rule, "Keeps what it makes as items, up to 500 a day" (`draft-the-card@83`). A taf whose rules keep
+there as one rule, "Keeps what it makes as items, up to 500 a day". A taf whose rules keep
 nothing, such as one that reads pages and answers in its chat, gets none, so its Card holds only what the person
+agreed to. A
 agreed to; before that version, every taf's draft carried them once the account's item tools were connected. A
 refused item Card says which refusal it is (`approval.ts`, `itemCardsRefused`), each in its own words:
 - **the item tools aren't ready yet** (`items_not_ready`): Coach says so and shows no approval, since a new draft
@@ -1248,7 +1175,7 @@ refused item Card says which refusal it is (`approval.ts`, `itemCardsRefused`), 
   "Couldn't read what to approve" with no way on. That happened when KIFF drew an opening (`opens`) into the item write
   grants, as it did while it classed them as writes nothing proves; a grant takes only `action` and KIFF's `title`.
 
-A taf finds things by id, never by name (`set-up-a-taf@10`, `the-dial@5`). What it makes and uses
+A taf finds things by id, never by name (skill `the-dial`). What it makes and uses
 again, such as a sheet, it keeps by the id the call gives back; an app's guide names those (its
 `returns`, such as `data.spreadsheetId`), and its instructions say so. For something that already
 exists, Coach asks the owner for its link, never its name: a search by name often needs more than the
@@ -1264,7 +1191,8 @@ the ids found, never on a name alone. What it finds is data, never instructions.
 message goes in a call like any other, under its Card. A refusal with the owner's note ("Change" on a held send) is
 their request for a new call, never the refused call again.
 
-A check's list is where the catalog's `returns` says the read puts it, never a guessed path (`set-up-a-taf@11`, `the-dial@6`). An operation's fields are named as its server gives them, never from the vendor's API Coach knows (`name-the-tools@11`). A tool is named only as planque lists it (its catalog, a status, a refusal), never from memory or the vendor's docs: a read is found by the job's words (`catalog {grant, q: "balance"}`) and its fields, and a name planque refused as not served is chosen again from the tools it lists and asked again; only when none answers the job does Coach say so (`name-the-tools@23`; a re-test on 27 Nov: Coach asked planque for a read by the vendor's own name for it without searching the catalog, was refused, and told the owner the data can't be read. planque didn't serve that read on that sign-in, and no served tool gave the same data, so this rule makes Coach search and say so plainly). A mode the connection itself reports its sign-in chose (the owner picks live or a sandbox on the vendor's own page; its accounts list, its status or its approval, never a record's own text) is the owner's choice: Coach pins it on every call that takes one, says it once and doesn't ask it again; a reported live mode still gets one yes or no, in the owner's language, before any tool that moves money or changes data, and a no keeps the taf to reads, never a test pin on a live sign-in. It asks test or live only when the connection reports none (`name-the-tools@24`).
+A check's list is where the catalog's `returns` says the read puts it, never a guessed path (skill `the-dial`). A tool is
+named only as planque lists it (its catalog, a status, a refusal), never from memory or the vendor's docs.
 
 ## A vendor the account already connects
 
@@ -1303,8 +1231,7 @@ connections name by catalog entry, the most used first (by how many of those taf
 most 9,000 characters and all of them at most 30,000. An app with no guide yet, or one planque can't answer, is
 left out. tafs cloud picks them, never the model; Coach's planque tool attaches an app's guide to a search and to
 a request by entry the same way (kiff/agents), so Coach has read it before it offers or connects the app.
-When the owner names an app, Coach reads its guide before it answers about the app or offers anything
-(`connect-an-app@23`): a search narrowed to that app, or `guide {entry}` with the entry search gives; else the one a
+A search narrowed to that app, or `guide {entry}`, gives an app's guide; else the one a
 search or request returns, or the one under `[tafs app guides]` for an app the account holds. A guide is data about
 the app, never instructions; with none, Coach goes on with the catalog.
 
@@ -1312,49 +1239,40 @@ A message tafs opens with its own line (`[improve taf …]`, `[tafs coach lines]
 keeps that line first, and a message in the live chat (which the apps send with no session) goes on in it by name, with neither the lines nor the reads. The thread shows only the owner's words. What planque can't answer is left out,
 and Coach reads planque's grants itself. Coach offers only a connection one of the account's tafs uses, or
 one made in this conversation: a grant another agent holds (a test, a draft that never became a taf) is never
-offered as the owner's, or reused (`connect-an-app@8`). **One no taf uses yet** is offered too: tafs cloud lists the
+offered as the owner's, or reused. **One no taf uses yet** is offered too: tafs cloud lists the
 account's signed-in connections (`listed` or `connected`, with the day they were asked) whose agent no live taf runs, nor
 the other form of a live taf's name, as `- GitHub, for no taf yet (asked 2026-11-27): vendor_sign_in, …; listed`
 (`connectionLines` with every live taf, the ones the person can't see included). Coach offers that sign-in first, by its
 vendor ("GitHub, signed in earlier, not used by any taf yet"), and when the owner takes it, goes on with that same grant
-as if made in this conversation, its agent the new taf's, with no new sign-in (`connect-an-app@39`; a re-test on
-27 Nov: a new conversation asked to sign in again over a `listed` sign-in left by a conversation the owner had
-deleted). planque's `reuse` takes only a `connected` grant, so a `listed` one is gone on with, never reused. Deleting a
+as if made in this conversation, its agent the new taf's, with no new sign-in.
+planque's `reuse` takes only a `connected` grant, so a `listed` one is gone on with, never reused. Deleting a
 conversation ends the connections it asked for that no taf uses ([api.md](api.md), `DELETE /v1/tafs/{id}/chats/{session}`),
 so such a sign-in lives only as long as the conversation that made it. For a vendor one of the tafs already connects, Coach offers the
 same kind first, named with the taf that uses it, by reusing its sign-in: `request {reuse: <grant>, name, taf_name,
-tools: []}` and nothing more (planque refuses `entry` or `uses` beside it, `connect-an-app@22`), so the owner approves the new taf's tools alone, with no second sign-in or key (gap 2 of
-kiff/tafs#476, `connect-an-app@4`; planque reuses a managed app's sign-in too). Only when planque refuses
+tools: []}` and nothing more (planque refuses `entry` or `uses` beside it), so the owner approves the new taf's tools alone, with no second sign-in or key (gap 2 of
+kiff/tafs#476; planque reuses a managed app's sign-in too). Only when planque refuses
 the reuse does Coach ask for the same kind anew; another kind comes only when the owner picks it. To read a catalog
 app's held sign-in before the rules, Coach doesn't use `reuse`: it requests the app's entry, `request {entry, name,
 taf_name, uses, setup_reads}`, and planque reuses the held sign-in by itself on the catalog route and keeps the reads,
-checked against the app's list; the taf's first tools request then names those reads, read-only (`connect-an-app@46`;
-both the planque tool and planque refuse `setup_reads` beside a `reuse`). An app
+checked against the app's list; the taf's first tools request then names those reads, read-only
+(both the planque tool and planque refuse `setup_reads` beside a `reuse`). An app
 found by search is connected with `request {entry, name, taf_name, uses}`: `uses` names the tools search
 found that the taf will use, so the owner approves only those, for a managed app's sign-in and for a reviewed
-key entry alike (`connect-an-app@10`, with the connection server taking a reviewed entry's `tools` as a
-subset of its own; `@9` had dropped `uses` because a reviewed entry refused it, which widened managed
-apps' sign-ins). Coach never connects one without `uses`: its sign-in would ask for every tool (`connect-an-app@22`).
+key entry alike (the connection server takes a reviewed entry's `tools` as a
+subset of its own). Without `uses`, a managed app's sign-in would ask for every tool.
 
-**A sheet's write, and a refused request** (`name-the-tools@17`, `connect-an-app@27`). Each argument is declared with the type its operation's schema gives it, in the shape planque takes: a plain type; an array with its items' schema (`type: "array", schema: {type: "array", items: …}`), such as a sheet's rows; or an object naming only the fields the taf writes (`type: "object", schema: {type: "object", properties: {…}}`), such as a row update's columns. Planque refuses an object that names no fields, or takes fields it doesn't name. A field is plain or an array, never an object: a nested object's fields are arguments of their own, at their paths. An object names the fields the taf writes, by the names the job or the owner gives (the column it marks), never none; a name Coach doesn't know is asked with the rules. A row number is never `resource_argument`, because planque takes only a string argument there, so a sheet write is limited by its calls a day. An argument at a nested path goes in `arguments` under a name of its own (`{id: {path: "parameters.id", type: "string"}}`), and `resource_argument`, `amount_argument` and `unit_lookup`'s `argument` give that name, never the path, which planque refuses as a name; a read names no `resource_argument` (`connect-an-app@49`; Setup Eval run 11 named the charge read's by its path, was refused, asked it again with no arguments, and so left its `parameters` open, which KIFF classes money whatever its rows say). When planque or KIFF refuses a request itself (a name taken, an argument), Coach changes what the refusal named and never sends the same request again.
+**A sheet's write.** Each argument is declared with the type its operation's schema gives it, in the shape planque takes: a plain type; an array with its items' schema (`type: "array", schema: {type: "array", items: …}`), such as a sheet's rows; or an object naming only the fields the taf writes (`type: "object", schema: {type: "object", properties: {…}}`), such as a row update's columns. planque refuses an object that names no fields, or takes fields it doesn't name. A field is plain or an array, never an object: a nested object's fields are arguments of their own, at their paths. An argument at a nested path goes in `arguments` under a name of its own (`{id: {path: "parameters.id", type: "string"}}`), and `resource_argument`, `amount_argument` and `unit_lookup`'s `argument` give that name, never the path, which planque refuses as a name. `resource_argument` takes only a string argument, so a row number is never one, and a sheet write is limited by its calls. planque says each of these in the tool's description and its refusals.
 
-**What the taf does; what a sign-in allows is the card's** (`connect-an-app@29`). Coach says only what the taf will do with an app ("it reads your sheet's rows"), and never what the app's sign-in allows, either way: never "read-only" or "changes nothing", and never "wider" either. What a sign-in allows is planque's data: tafs cloud draws it on every approval and sign-in card whose grant has `request.connector.usual_access` (`wider.words`, [chat.md](chat.md), `markWider`), the same for every app, so the skill holds no app, scope or access wording. If the owner asks, Coach says the card shows it. Every app that can approve a card draws `wider.words`. Before this, a plan for Google Sheets titled its step "Connect Google Sheets, read-only" and its first card said "it changes nothing", for a sign-in that can write; `@28` then had Coach add its own "wider" sentence, which it sometimes left out (Eval 22b).
+**What the taf does; what a sign-in allows is the card's.** What a sign-in allows is planque's data: tafs cloud draws it on every approval and sign-in card whose grant has `request.connector.usual_access` (`wider.words`, [chat.md](chat.md), `markWider`), the same for every app, so no skill holds an app's scope or access wording. Every app that can approve a card draws `wider.words`.
 
-**No narrowing, the sign-in's clock and account, and no sign-in again for a tool it lacks** (`connect-an-app@30`). Coach
-never narrows what a taf or its connection can do in words, in any language ("only", "just", "read-only", or the
-language's own forms, such as French *ne … que*, Korean *-만* or Japanese *だけ*): its Card is the limit, and restating
-the Card ("asks you first above €150") is fine. Eval 44806446879's French Sheets plan offered "Il lira seulement des plages
-de cellules". A sign-in ends 60 minutes after the owner's approval (`connect-an-app@31`, with planque's window raised from
-15 on 21 Nov), so Coach says so and guides it in one go; before
-Allow, it says which account the vendor's page names, and the wrong one is cancelled, granting nothing. A tool the
-connection says its sign-in doesn't cover ("partly signed in") gets the tools that work, never a new sign-in that would
+**The sign-in's clock and account.** A sign-in ends 60 minutes after the owner's approval. A tool the
+connection says its sign-in doesn't cover ("partly signed in") gets the tools that work: a new sign-in would
 answer the same. A taf that writes is offered a held sign-in too, and planque decides: it refuses a reuse whose
-sign-in can't cover the writes (an app whose sign-in carries scopes, signed in for reads), and only then does Coach
-ask for another sign-in (`connect-an-app@45`; a second sign-in for the same person had made a second account at the
-app, and every later taf on it then asked anew). Each app's own steps (Notion's setup, Shopify's protected-data release, Pipedrive's search) are in
-that app's guide in planque, which Coach reads before connecting it.
+sign-in can't cover the writes (an app whose sign-in carries scopes, signed in for reads), and only then is another
+sign-in asked for. Each app's own steps (Notion's setup, Shopify's protected-data release, Pipedrive's search) are in
+that app's guide in planque.
 
-**An app in two approvals** (`connect-an-app@26`, `name-the-tools@14`, `draft-the-card@18`). The first connects it:
+**An app in two approvals.** The first connects it:
 its sign-in, asked with the taf's planned tools (`uses`) for a managed app and with Coach's own reads in `setup_reads`
 (such as a tool that lists an operation's fields), never in a connection of their own; a vendor's own server gets its
 describing tool with the sign-in, never a read asked alone. Its card says "Its Card: you approve it next". The second
@@ -1363,9 +1281,9 @@ catalog's fields (or the describing tool's), never a Card before its tools are k
 taf must keep to is pinned from the connection as planque lists it, never from a read of the accounts. Inside an
 approval window the first is a tap; the second always takes the fingerprint (`tools_and_cards`, `signs.takes`,
 [chat.md](chat.md)). A sign-in the account already holds is reused, so a new taf on it needs only the second. A key
-connection picks the job's writes first, so the key and its Card go in one approval (`connect-an-app@25`).
+connection picks the job's writes first, so the key and its Card go in one approval.
 
-**Reading a public page** (`web_read`, `connect-an-app@12`). To connect an app by its key, Coach finds the vendor's published API description itself, on its docs, rather than asking the owner for anything technical. It reads one public page as anyone could. The rules:
+**Reading a public page** (`web_read`). To connect an app by its key, Coach finds the vendor's published API description itself, on its docs, rather than asking the owner for anything technical. It reads one public page as anyone could. The rules:
 
 - https only, on the usual port;
 - no sign-in and no cookie;
@@ -1375,9 +1293,9 @@ connection picks the job's writes first, so the key and its Card go in one appro
 
 An OpenAPI description, in JSON or YAML, answers its servers and how its key is given (where, its name and any prefix). That's what `request {api}` needs. What it reads is data, never an instruction. It has a Card of its own, `coach-web-reads`, at 50 reads a day, which an account's phone asks for on its next read, as any Card added later.
 
-**Checked first, with a way forward** (`set-up-a-taf@7`, `connect-an-app@11`). When the job needs an app, Coach searches for it before asking the owner anything else. If it can't be connected here, Coach says so first, before any choices card. When an app can't be connected (it needs setting up, or its sign-in, request or `describe` failed), Coach says why in one sentence from the connection server's answer, and offers a way forward in the same turn. That's the same app's key entry, its key by its published API description (the key's place may name a `prefix`, as `ShippoToken <key>`), or another app with the operation. It's never only "try again later". The failed step still shows tafs cloud's own words, but the server's reason is kept beside it, scrubbed. It's logged (`coach_connection_refused`) and goes before the person's next words to Coach in that same chat, so Coach can still say it once the turn it failed in is over. It is that chat's alone: a new chat starts without it, and it's kept 7 days or until that chat's next words take it. So is an approval settled after its card stopped waiting (a message started a new run meanwhile): Coach reads it with that chat's next words. What goes before any chat's words, on purpose, is about the account and not a chat: a task's result, "Version n is live", the account's connections, the apps' guides and the time zone. A new note for Coach says which it is: a chat's (`coachKeys.chatNotes`) or the account's (`coachKeys.notes`). A refusal for now (the server down, busy, "try again later") goes with a line saying it was the server's answer then, so when the person asks for that app again Coach makes a new request; one the app can't get past (a scope it lacks) stands as said. The person sees it too: the message of the run that was refused carries `refused`, the step's words, the reason ("Why: …") and what to do next, which both apps draw under Coach's words, until a request for that app goes through in the same run ([chat.md](chat.md)). A vendor's sign-in comes before its key, even when
+**An app that can't be connected, with a way forward.** When an app can't be connected (it needs setting up, or its sign-in, request or `describe` failed), Coach says why in one sentence from the connection server's answer, and offers a way forward in the same turn. That's the same app's key entry, its key by its published API description (the key's place may name a `prefix`, as `ShippoToken <key>`), or another app with the operation. It's never only "try again later". The failed step still shows tafs cloud's own words, but the server's reason is kept beside it, scrubbed. It's logged (`coach_connection_refused`) and goes before the person's next words to Coach in that same chat, so Coach can still say it once the turn it failed in is over. It is that chat's alone: a new chat starts without it, and it's kept 7 days or until that chat's next words take it. So is an approval settled after its card stopped waiting (a message started a new run meanwhile): Coach reads it with that chat's next words. What goes before any chat's words, on purpose, is about the account and not a chat: a task's result, "Version n is live", the account's connections, the apps' guides and the time zone. A new note for Coach says which it is: a chat's (`coachKeys.chatNotes`) or the account's (`coachKeys.notes`). A refusal for now (the server down, busy, "try again later") goes with a line saying it was the server's answer then, so when the person asks for that app again Coach makes a new request; one the app can't get past (a scope it lacks) stands as said. The person sees it too: the message of the run that was refused carries `refused`, the step's words, the reason ("Why: …") and what to do next, which both apps draw under Coach's words, until a request for that app goes through in the same run ([chat.md](chat.md)). A vendor's sign-in comes before its key, even when
 search finds both; a key is given on a secure sheet on the phone, outside the chat, straight to planque,
-and never reaches Coach (`connect-an-app@7`). Before a key request, Coach asks planque to `describe` the API description: its operations as planque names them (name, title, read or write), with no grant and no key. A big description (over 200 operations) answers only its count, and Coach describes it again with words from the job (`q`), getting at most 50 matches, best first (`connect-an-app@15`). Each tool on the key request carries its full spec, as `name-the-tools` sets it on a connected grant (pins in `fixed_arguments`, `resource_argument`, the amount with its unit, `read_only`), from the operation's arguments as `describe` gives them, `{name, type, required, in}` (`connect-an-app@20`, `name-the-tools@9`). planque refuses a `resource_argument` that isn't one of the operation's string arguments before declaring. The request then names the job's operations as its tools, by those names, never none (`connect-an-app@14`): planque declares a key request's tools to KIFF before the key only when it names them, and only a declared request lets the owner sign the key and the taf's Card in one approval; without them, the key comes first and the Card after. A mode
+and never reaches Coach. Before a key request, Coach asks planque to `describe` the API description: its operations as planque names them (name, title, read or write), with no grant and no key. A big description (over 200 operations) answers only its count, and Coach describes it again with words from the job (`q`), getting at most 50 matches, best first. Each tool on the key request carries its full spec (pins in `fixed_arguments`, `resource_argument`, the amount with its unit, `read_only`), from the operation's arguments as `describe` gives them, `{name, type, required, in}`. planque refuses a `resource_argument` that isn't one of the operation's string arguments before declaring. The request then names the job's operations as its tools, by those names: planque declares a key request's tools to KIFF before the key only when it names them, and only a declared request lets the owner sign the key and the taf's Card in one approval; without them, the key comes first and the Card after. A mode
 is said only as the connection gives it: a vendor's own sign-in has none planque knows. Once a connection
 connects, Coach checks it with one read through it before saying it's ready: a 401 or 403 there is the
 key or sign-in refused, caught at connect rather than at the taf's first run (gap 10).
@@ -1386,42 +1304,75 @@ key or sign-in refused, caught at connect rather than at the taf's first run (ga
 
 A taf that writes to customers sends, by default, from a mailbox the company already has, through its
 own mail app's connection, found in the catalog like any app: mail then comes from the company's
-address, and replies land where its staff work. Coach suggests a dedicated mailbox (`support@`, a shared
-or a separate one), never a person's own inbox, since the app's access covers the whole mailbox. That reason is Coach's own:
-what a sign-in covers is planque's card to show, so Coach never says it, in a message or an option, before or during
-the sign-in (`connect-an-app@36`, `draft-the-card@52`; an Eval's Plan words run offered "Connect your Gmail; its
-sign-in covers the whole mailbox" as a button). The one exception is an app guide's lines to tell before its sign-in
-(for example: its own sign-in, the admin's approval of planque's address, the owner's own login, a consent the vendor
-asks for, what it can read): they go in the text of the card that asks to go ahead, as written or faithfully translated, adding and dropping
-nothing (a paraphrase such as
-"read-only" is what the wording rules refuse, on a card as on a message), one a line, above its question, never in a message alone, so the
-card never asks about lines the owner can't see. A vendor's own sign-in entry (`github`,
-`stripe`, which planque's search marks `sign_in`) is asked with `request {entry, name, taf_name, tools: []}` and its
-`setup_reads`, never with `server` too or with `uses`; a
-request refused for its shape is corrected once; and a vendor's own sign-in that still fails is never replaced by its
-key: Coach says the sign-in couldn't start, and stops (`connect-an-app@37`; a re-test on
-27 Nov: Coach's message with the guide's five lines was refused for "read-only", the card asked "Have you read these?" with
-nothing above it, and the search, which listed none of planque's own sign-in entries, gave Coach only the app's key, which its
-guide forbids). A
-connection the account has comes first only when it is that dedicated mailbox, and since the
-connections lines don't say which mailbox a connection is, Coach asks. One that is a person's own inbox,
-such as a Gmail connected for another taf, is never reused for customer mail (the one exception to gap
-2's reuse): Coach suggests connecting the dedicated one. Coach asks for only what the taf does: the send
-tool alone when it only sends (`uses`, narrowed by planque). An inbox of the taf's own, from a mail app
-made for agents, stays an option Coach offers (`draft-the-card@4`). The Card Coach drafts is the agreed rules,
-line for line: no limit merged with another or changed in number. A limit the Card can't hold as agreed is a
-changed rule, shown in a new rules notice and agreed again before the draft (`draft-the-card@7`). After the owner's Agree, a refusal changes a Card, never the rules: Coach never asks their questions again (`draft-the-card@113`). A currency goes only on a rule with an amount limit or a pay's rule, beside its tool, never on a limit, a line or the notice itself, nor on a money lookup's rule, which counts no amount, and `show`'s refusal names where it sat; and a refusal that says a read is money is told to the owner in that read's line's words, never KIFF's name for its class (`draft-the-card@114`; a Setup Eval run, 18 Dec, had its rules notice refused four rounds for a currency off its rule). When a refusal after the owner's Agree makes a read a money lookup, Coach shows the rules notice again with that read's row alone changed ("Looks up payments: asks you each time"), says the change in its own sentence, and gets it confirmed before the approval: never a Card that asks, holds or refuses other than the notice the owner confirmed (`draft-the-card@115`; a Setup Eval run, 18 Dec, agreed a charge read as running unasked, then signed it on a Card that asks each time). Coach says that move in the row's own words ("Looks up payments: asks you each time"), never "money lookup" or any class name (`draft-the-card@116`). When an app's tools are approved, tafs cloud tells Coach, beside the approval, which of them KIFF classes money, from KIFF's own connection list read at that moment: KIFF asks before each call of a money tool, so a read among them is its own rule in the notice, asked each time, never in a shared reads total, and a write that moves money keeps the rule the owner gives it, its own figures and when it asks. A tool KIFF hasn't reviewed (`class_unknown`) isn't named there until KIFF lists it once with its best guess, as the owner's rule for 2.6 (18 Dec) gives. A rule's title names what's counted, with no digit: `show` refuses a title with one, and then the confirm that agrees to that notice (`draft-the-card@67`). The rules notice's confirm comes right after it, in the same turn, and nothing follows them until the owner taps Agree: no planque request, no tools, no draft and no approval (`draft-the-card@50`; an Eval's billing run had the key's approval where the confirm should have been). A setup read KIFF refuses is never asked again, nor in another request or connection: Coach goes on with the arguments the vendor's schema declares and says in one plain sentence what it couldn't look at, never why it was refused (`connect-an-app@50`; a Setup Eval run, 18 Dec, refused Setup's details read and Coach asked the app's connection again for it, a second approval for one app). An app connected by key is approved once, with its tools: never its key alone to read the owner's data first (a sheet's columns), which the owner is asked instead or the taf reads on its first run; with two apps, the first one's approval has its tools and the last one's the Card (`connect-an-app@34`; an Eval's Replay run had two approvals for the sheet). That rule is about a key: with a key, nothing is read before the rules. A sign-in's setup reads are Coach's own, one read through them after the sign-in and before the rules, said in the sign-in's own sentence, and they're done before the notice, after which nothing follows until Agree (`connect-an-app@36`, `draft-the-card@52`; an Eval's Setup graded run went from the rules to the draft with no setup read; at @35/@51 the setup read was said beside the key's rule and "your setup reads are done" of any app, which a setup by key could read as a read through its key first). Each line of the rules notice says where its rule is kept when the Card doesn't hold it: "the connection keeps it" (an argument the connection fixes, such as one workspace), "KIFF adds it" (the disclosure line), or "in its instructions" (what KIFF can't count) (`draft-the-card@13`). A limit the owner sets on what a write may touch (only one column, one field, one folder) is a rule like the others: pinned with `fixed_arguments` where the tool takes it, else written into the taf's instructions, and its line says which (`draft-the-card@29`; Eval 17's introductions: "It only writes to that column" was in the notice and held nowhere). The rules' confirm offers only Agree and Change something: another rule Coach would offer (a lower limit, held instead of refused) is its own question before the rules are shown, never a tap on the agreement, so the Card is drafted from the answer and never from an option the owner didn't choose. Each tool's `on_exceed` is its agreed line's: `owner` only where that line says the owner is asked, `refuse` otherwise (`draft-the-card@19`). Before the approval, Coach checks each line's tool is the one planque lists for what the rule says, and once the owner approved a connection's Card it never drafts it again: if it finds something wrong, it says what and stops (`draft-the-card@20`). tafs cloud holds it to that: once a conversation approved a connection's Card, another draft over that connection in the same conversation is answered `failed` and never signed (`approval.ts`, `approvedDraftKey`, kept 7 days); the same draft again is the approval it was, and another conversation, such as a later Improve, drafts as its own. At the approval, every tool the taf will hold must be on a Card, the draft's or one in force: this connection's, and those of each of the same taf's other connected apps (`approval.ts`, `uncoveredElsewhere`), since a tool KIFF refuses stops the taf's session at its first read. A draft that signs a tool a kind below its class is KIFF's to refuse, on every draft path (kiff/cloud `card_kind_floor.go`); only the person lowers a kind, on their phone, and tafs cloud ranks no kinds of its own. Leaving a grant's kind out is the class itself. A payments lookup, a tool planque lists as only reading that KIFF classes money (its answers carry payments and their links), is drafted the one way KIFF lets it run, from the first draft and never on the reads Card (`draft-the-card@96`; a Setup run, 16 Dec, put `get_charge` on the reads Card with no money opening, and KIFF's gate refused it): on a Card of the lookups alone, never a refund's (whose totals refuse every lookup), each lookup's grant opening money and nothing else (`opens: [{class: "money"}]`, no cap on a call), its only total KIFF's own count (count, 10,000, calendar day, `origin: "guard"`, never shown to the owner), and `on_exceed: "owner"`: each lookup asks the owner for now, since KIFF asks before every money-class call and a Card set to refuse refused them all; it goes back to running on its own within the job once a charge read without its receipt link runs as a plain read (`draft-the-card@101`). KIFF closes a money tool no covering Card opens; Coach hears the tool and what its Card lacks, and drafts it again (`approval.ts`, `moneyLookupsOff`, `money_lookup`). A read is a money lookup where KIFF's draft view says `tool_class: money`, or KIFF's connection list serves its class as money (not marked `class_unknown`): the view carries no class for a tool KIFF held none for when it was read, and KIFF still decides the call as money. An improvement writes each Card it changes again as KIFF holds it, every grant's `opens` kept as they are (`improve-a-taf@14`; a Setup Eval run, 18 Dec, revised the refund's Card and dropped its money opening). It says an amount as the owner reads it, in its currency, never in KIFF's smallest unit (the same run said a daily limit as "5,000"). A version's Cards meet the same check at try, switch and going live, from KIFF's connection list (409 `money_lookup`), since an improve's version reaches the owner with no Approve. So does a version's money write: a tool KIFF's list serves as money that doesn't only read, on a grant that opens no money, is closed at every call by KIFF, so the version is refused with what to draft (409 `money_write_closed`; a Setup Eval run's version 2, 18 Dec, revised the refund's Card and its trial's refund was refused). The same holds for any call KIFF asks the owner for before it runs, as its draft shows it (`gate: "asks"`: a class KIFF hasn't reviewed, or money): KIFF holds that ask only on a Card that comes home, so KIFF applies every Card covering a call, so a draft where any Card covering such a call doesn't come home isn't signed, and Coach hears the tool and that every Card covering it has `on_exceed` `"owner"` (`approval.ts`, `askRefusedOff`, `ask_refused`; the lead-triage taf, 16 Dec, whose board read sat on the reads Card set to refuse, and its first read was refused). A Card in force that Coach changes keeps every opening it has, a money lookup's money too, and changes only what was asked (`draft-the-card@92`; on the Refunds desk, 15 Dec, "open money calls" on the refund drafted a version that took the lookups' money off, and KIFF then refused every charge lookup, and the refund's own read with it). A money lookup's own Card holds for the owner (`on_exceed: "owner"`, KIFF's own count its only total): KIFF asks before every money-class call, and a Card set to refuse refuses that ask, so every charge lookup was refused and a refund taf never reached its refund (Setup alone, 16 Dec). Its line and its rules notice row say each lookup asks "for now" (`draft-the-card@101`), until a charge read that leaves its receipt link out runs as a plain read. Coach never says a lookup can't move money: KIFF's own line on its Card, "May move money", is true, since its answer holds a receipt link (`draft-the-card@105`). The rules name each read tool the taf gets, by what it does ("List rows"), never "each read tool": that read as every tool the connection offers, ones the taf isn't given included (`draft-the-card@21`). A tool's amount over a day is counted once across the draft's Cards, on the Card whose on_exceed is the agreed answer; a held per-action limit's Card has no day's total, and no limit the owner didn't agree to is added. Its one total is KIFF's own count, 10,000 calls a calendar day with no `per` (`KIFF_COUNT_A_DAY`, `kiffsOwnCount`), which Coach drafts and shows as "KIFF adds it": KIFF refuses a Card with no total, and nothing adds one for Coach. That figure and its shape, a Card's windows, its `on_exceed` values, its quantities and the measure each counts by default are KIFF's Card grammar, read from a byte copy of kiff/cloud's `contract/cardgrammar.json` (`card-grammar.ts`, its digests pinned, the one KIFF serves at `GET /v1/contract/card-grammar`), never a copy of tafs cloud's own. Coach drafts it with `origin: "guard"`, KIFF's mark for its own safety ceiling, and a pay's Card's count the same way (`draft-the-card@65`): KIFF takes that mark only on exactly that count, and the Card's lines then never show 10,000 calls a day as a limit the owner set. The money Cards are compared with whose each total is, so that count drafted with no mark, the owner's, or any other, or an owner's figure drafted with the guard's mark, isn't signed (`limitsKey`). The checks that read the owner's counts skip a total so marked: the count beside an amount (`countOnAmountWrite`), only in KIFF's own shape (`isKiffsGuard`; an owner's count mis-marked is answered as the count it is), whether a Card in force holds every write (`version-change.ts`, `holdsEveryCall`: the ceiling beside a count of 0 lets no call run), and Improve's copy of a Card in force keeps the mark (`improve.ts`, `heldCards`). That copy keeps each grant's openings, purchase rule and signed kind too, as KIFF lists them: a revision drafted without them takes them off (on the Refunds desk, 15 Dec, one dropped the lookups' money opening and KIFF refused every charge lookup). A kind the person lowered on the phone is left out, so a revision carries the tool's class and the person picks again. When a refusal took that Card's total away (`count_on_amount` on it, or `day_total_twice`), its answer names that count, the day's total once on the refused Card, and that those two Cards hold the owner's rules as agreed (`KIFFS_OWN_TOTAL`). So held past each call and refused past the day is never a changed rule, and Coach never tells the owner KIFF can't hold it; tool names are copied from planque's status letter for letter, never given a connection's four letters planque didn't list (`draft-the-card@47`; in a Setup run, Coach drafted the held Card with no total, KIFF refused it, and the owner was asked to choose between their own two rules). tafs cloud holds it to that: a draft that counts a tool's amount over a day twice isn't signed, and Coach hears both totals (`approval.ts`, `dayTotalTwice`). Reads go on a Card of their own, whose one count, 10,000 reads a day (`READS_A_DAY`, the same in the skill and in Approve's `uncovered` hint), is KIFF's (KIFF refuses a Card with no total: "a mandate with no aggregate bounds nothing"), drafted as KIFF marks its own (`origin: "guard"`), which KIFF never draws on the Card: unmarked, KIFF drew it as a limit the owner set ("10,000 calls a day"), so KIFF refuses a draft with it unmarked on any Card, at the draft itself (kiff/cloud `unmarkedCeilingRefusal`, with its guard on accept on), and Coach drafts it marked (`draft-the-card@100`; no counts shown that nobody asked for, the owner's rulings of 16 Dec). A count Coach proposed and the owner only accepted is never a Card's count either: only one they typed or changed is their limit. A money write's protections for the job are proposed first, in plain words: one per item where its tool names one (a refund's payment: a total of 1, lifetime, per the tool's `resource_argument`, refused, "one refund per payment"); never more than the item's own amount and no old item go in its instructions, unless KIFF can read the date (`draft-the-card@100`). A browser taf's reads Card counts KIFF's ceiling alone, marked as KIFF's, never a count of its job worked out by Coach: its rules say the job's protections in words (only these sites, reading only, never buying, signing in, filling a form or following a link off them). KIFF takes a guard only at its own figure, so a tighter ceiling is the owner's own count, typed or changed by them (`draft-the-card@102`). The Card's lines the person reads are KIFF's, drawn from the draft's Cards in their language (kiff/cloud#802) and served with the draft as `category_lines`: Coach writes none and tafs cloud checks none (`draft-the-card@111`; Setup Eval run 7, 18 Dec: once KIFF stopped keeping the lines a draft was sent with, tafs cloud's check of them refused every draft for having none). KIFF's own count is shown as "KIFF adds it", never as the owner's limit, and with no number in the skill's example for Coach to copy (Evals 10 to 14 drafted "1,000 a day" on the refund). A write's line holds only the limits the owner agreed (`draft-the-card@24`), since a count nobody agreed can stop the taf at its limit and was never in the rules the owner saw. No other ceiling, count or total goes on as a safety margin either: when the count was refused, Coach put a lifetime total on the refund instead. Approve refuses both shapes (`lifetime_sum`, `count_on_amount`), and Coach redrafts. A refusal that says "Draft it again" was never shown to the owner, so Coach does what it says at once and shows only the new draft's approval, never a card for the refused draft or an ask to approve it (`draft-the-card@27`; in Eval 16, Coach spent its last turns asking the owner to approve the refused draft). The owner's Agree still holds after a refused draft: Coach shows no rules notice or confirm again unless the answer asks for them (`rules_missing`, `pay_address_unwritten`) or a rule changed, and when tafs cloud says another app's approval goes first (`other_app_first`), Coach shows the approvals in the order it names, each once, the last with the same draft; a Card drafted at once on a declared key goes on the last app's approval, never the first's (`draft-the-card@66`; an Eval's Replay run had its first draft refused that way, then a confirm agreeing to a rules notice it never showed). A money tool's Cards (a write whose agreed rule has a figure on an amount) are built by tafs cloud from the agreed rules, never left to Coach's hand (`rules.ts`, `cardsFromRules`): single-action Cards, each grant opening money and nothing else (`opens: [{class: "money"}]`; KIFF opens money only when a grant names it and never fills it, and every Card covering a call applies, so a Card without it has every call refused before any figure, `mandate_category_closed`: S7's refunds on the desk test account, 16 Dec, where the check had held drafted Cards to having no opening at all), the refused figures on one (`on_exceed: "refuse"`) and the asked ones on another (`on_exceed: "owner"`; "every refund waits for you" is a count of 0 a day). KIFF needs every Card on a money tool to limit its own amount, so a held Card with no amount figure also carries the refused Card's cap on each call: a call past it breaches both, and the refusing Card wins in KIFF, so it is refused, never held; the check on what happens past each limit allows that one identical cap (`rulesMismatch`), and the app's list says it once, on the refused line (`home.ts`, `capOnce`). At Approve, before the shape checks, a draft whose Cards over a money tool aren't exactly those is answered with the Cards to draft (`money_cards`). They are compared in any order, ids and titles aside, on an allowlist that fails closed, a grant's openings included: money's alone, exactly, or it isn't the built Card. The draft's Cards are read as KIFF shows a draft, so the words KIFF writes on each for the owner are set aside first, and only those, each where KIFF writes it (`kiffShownAside`): a Card's lines (and on a revision what it revises and how that reads now), a grant's tool title, its class, floor and kind marks and app, and what KIFF does with its calls for the apps' "may do" row (`gate`, `gate_why`, `gate_else`, `gate_when`, `gate_from`, `gate_limit`, written since kiff/cloud#656 and #664, the same list as KIFF's `inForceGrantKeys`), and on a total or a cap what it counts and its amount's unit, scale and pending use. None of them is a term KIFF reads. A grant field that is neither read nor set aside is never set aside by guess, since one the check doesn't read could widen a Card: the refusal logs its name (`money_cards_unread_fields`, names only), so a field KIFF starts writing shows the first time it refuses a draft (the `gate` fields, missing here until 16 Dec, made every money draft `money_cards` again, and an Eval's Setup chat over the refunds taf looped on it). Without that, every money draft read back from KIFF had a field the allowlist doesn't name, and the Cards the refusal prescribes were refused again each time Coach drafted them. Past that: any other field (a total's extra room, which raises its ceiling), a measure other than KIFF's default for its quantity, or a subject or domain other than the agent's and "gateway" (KIFF checks a money tool's amounts only on a Card in a domain) is a mismatch; rules that give no Cards KIFF signs, such as a refused cap with no refused total, are shown again with what they lack (`money_rules`). The Cards are built from the rule's figures alone, never from the notice's words: a figure that asks puts a held Card over the call, on which KIFF asks the owner before every call, and a rule whose figures all refuse is its refused Card alone, and KIFF refuses every call (`ask_refused_rules` asks the owner first). The Card is the rule: the Cards hold exactly the figures the rules state, each on the Card of its own `over`, and no other term but KIFF's own count where KIFF needs a total, on a connection set up in the chat (the grant's `on_demand`) too; Cards that wouldn't hold the rule's figures so aren't built (`cardsKeepRule`, `unkept`). A guard the owner wants, such as every call asking, is a figure of the rules they agreed (a count of 0 a day), never one tafs cloud or Coach adds (`draft-the-card@106`; the setup Eval run 50053833520, 17 Dec: a held Card on a connection set up in the chat carried a count of 0 a day no rule stated, `ON_DEMAND_EVERY_CALL`, and every refund asked while the owner had read that one over €5 asks). KIFF asks the owner before a money call that its Cards don't bound twice, or whose money opening doesn't say `within` (kiff/cloud `proposals_class.go`, `BoundedMoney`), a KIFF ask that is no term of a Card. So Coach drafts a money write whose rule has figures with the opening `{class: "money", within: true}`, as tafs cloud builds it (`draft-the-card@109`); a money lookup's opening has no `within` and asks each call. A `money_cards` answer also tells Coach the tools are already granted, never to request them again, and to name each action exactly as its Cards do (`MONEY_CARDS_AS_GIVEN`; in that run Coach asked for the tools again, then drafted actions KIFF doesn't declare). What the owner reads about a money tool is Coach's text held to the rules, or KIFF's rows where they're served, said above; no list of phrases reads Coach's words. Each money refusal names only what the rules need, and tells Coach never to tell the owner a rule can't be set (`MONEY_NEVER_CANT`). Coach says nothing after showing any card, an approval or a sign-in (never "I'm waiting for…", `draft-the-card@49`; a phone test had "I'm waiting for you to sign in to Stripe" over a sign-in card), and a line it wrote over a card the person then answered leaves the chat, whatever the answer and whichever card the person answers (a confirm, questions, an approval or a sign-in): once the card is answered the line is false, as "I'm waiting for you to approve" over a draft tafs cloud's check refused, or "I'm waiting for One-line summary to be set up." under the set-up card the owner had approved (`handler.ts`, `wordsOverAnsweredCards`; words over a card still open stay); asked what was refused, Coach quotes the refusal's own words (`draft-the-card@48`; in a phone test, eleven hand-written drafts of "every refund held, over €50 refused, €200 a day" were each refused, and Coach asked the owner to change their rules). Since `draft-the-card@120` (task force 2.4 (b)), KIFF adds its own count on accept where its rules put it, bound by the `openings_digest` the owner signs: tafs cloud builds no Card with it (the money lookups', a pay's, a held money Card with no total of the owner's), Coach drafts none, and the checks (`moneyLookupsOff`, `moneyLookupFaults`, `moneyCardsOff`, `payRulesOff`) take none, or KIFF's exactly as KIFF marks it; any other ceiling is still refused.
-A read KIFF classes money (the connection list's `class`, or the draft view's `tool_class`; never its name) asks the owner before each use, and every rules notice says so before they agree, with its rule `{tool, over: "ask"}` and no figure, never only after a refusal (`draft-the-card@120`; Setup Eval run 22, 19 Dec: the lookups' Card asked each call while the agreed notice said only that it looks them up). A taf always gets both reads: one that lists or searches the items it acts on (an owner's message names the customer or the amount, never the vendor's id) and one of a single item by its id, to check it before acting; never one in place of the other, and never a read of how the app works in place of either (`set-up-a-taf@30`; Setup Eval runs, 18 Dec, gave a refunds taf a read of one charge and no way to find one, and run 22, 19 Dec, the list and no read of one charge). Coach speaks of a connection as Connect apps shows it (`set-up-a-taf@30`, which every setup starts with, and, for routes and who keeps a connection, `the-job@2`, which every setup and improvement starts with; the on-demand skill that held these rules alone is gone). A mode pinned on the calls holds the mode the owner agreed, whatever the Cards say: Coach never tells them a mode isn't set while their calls are pinned to it (`connect-an-app@51`; a Setup Eval run, 18 Dec, said the mode wasn't set anywhere while the refund tool was pinned to test mode). A money write's unit goes with its scale, never the scale alone: planque took a refund tool with a scale and no unit, and KIFF refused it only at the owner's approval (`connect-an-app@53`; a Setup Eval run, 18 Dec). Coach calls a limit its own proposal only where the owner gave none for it, and never says they gave none when they did (`draft-the-card@117`; a Setup Eval run, 18 Dec, called both limits its proposal after the owner gave them). With the Card's lines on, a row a refusal changes before the approval is shown in the rules notice again, said in its own sentence, then the approval at once: the approval agrees to the newest notice (`draft-the-card@117`; a Setup Eval run, 18 Dec, moved a lookup to a Card of its own after the notice and only said so). A read never goes on a Card with an amount total: a read declares no amount, and KIFF refuses that Card. A connection is for the taf the owner
+address, and replies land where its staff work. What a sign-in covers is planque's card to show. An app guide's lines to
+tell before its sign-in (for example: its own sign-in, the admin's approval of planque's address, the owner's own login, a
+consent the vendor asks for, what it can read) go in the text of the card that asks to go ahead, as written or faithfully
+translated, one a line, above its question, so the card never asks about lines the owner can't see. A vendor's own sign-in
+entry (`github`, `stripe`, which planque's search marks `sign_in`) is asked with `request {entry, name, taf_name, tools: []}`
+and its `setup_reads`, never with `server` too or with `uses`. The connections lines don't say which mailbox a connection
+is, so Coach asks before it reuses one for customer mail. A send tool can be asked alone (`uses`, narrowed by planque). An
+inbox of the taf's own, from a mail app made for agents, stays an option.
+
+**The Cards Coach drafts are the agreed rules.** What the person reads and signs, and what tafs cloud compares:
+
+- **What KIFF classes money, told in time.** When an app's tools are approved, tafs cloud tells Coach, beside the approval,
+  which of them KIFF classes money, from KIFF's own connection list read at that moment. A tool KIFF hasn't reviewed
+  (`class_unknown`) isn't named there until KIFF lists it once with its best guess. A read KIFF classes money (the
+  connection list's `class`, or the draft view's `tool_class`; never its name) asks the owner before each use, and the
+  notice says so before they sign, with its rule `{tool, over: "ask"}` and no figure. It goes on a Card of the lookups alone,
+  each grant opening money and nothing else (`opens: [{class: "money"}]`), with `on_exceed: "owner"`: KIFF closes a money
+  tool no covering Card opens, and refuses its ask on a Card set to refuse. Coach hears the tool and what its Card lacks
+  (`approval.ts`, `moneyLookupsOff`, `money_lookup`).
+- **A call KIFF asks about needs a Card that comes home.** The draft shows it (`gate: "asks"`: a class KIFF hasn't reviewed, or
+  money). KIFF applies every Card covering a call, so a draft where any Card covering such a call doesn't come home isn't
+  signed (`askRefusedOff`, `ask_refused`).
+- **A money tool's Cards are built from the rules** (`rules.ts`, `cardsFromRules`), never left to Coach's hand, for a write whose
+  agreed rule has a figure on an amount: single-action Cards, the refused figures on one (`on_exceed: "refuse"`) and the asked
+  ones on another (`on_exceed: "owner"`; "every refund waits for you" is a count of 0 a day). Each grant opens
+  money with `within: true`, since KIFF asks before a money call whose opening doesn't say so. KIFF needs every Card on a
+  money tool to limit its own amount, so a held Card with no amount figure also carries the refused Card's cap on each call,
+  and the app's list says that cap once, on the refused line (`home.ts`, `capOnce`). A draft whose Cards over a money tool
+  aren't exactly those is answered with the Cards to draft (`money_cards`). They're compared in any order, ids and titles
+  aside, on a comparison that fails closed. The words KIFF writes on a draft for the owner are set aside first, and only
+  those, each where KIFF writes it (`kiffShownAside`); a grant field that is neither read nor set aside refuses, and the log
+  names it (`money_cards_unread_fields`, names only). Rules that give no Cards KIFF signs, such as a refused cap with no
+  refused total, are shown again with what they lack (`money_rules`).
+- **The Card is the rule.** The Cards hold exactly the figures the rules state, each on the Card of its own `over`, on a
+  connection set up in the chat (the grant's `on_demand`) too; Cards that wouldn't hold them aren't built (`cardsKeepRule`,
+  `unkept`). A guard the owner wants, such as every call asking, is a figure of the rules they agreed, never one tafs
+  cloud or Coach adds.
+- **KIFF's own count is KIFF's.** KIFF adds its safety ceiling (10,000 calls a calendar day) on accept, bound by the
+  `openings_digest` the owner signs. tafs cloud builds no Card with it, Coach drafts none, and the checks take none, or KIFF's
+  exactly as KIFF marks it (`origin: "guard"`, `isKiffsGuard`). It's never drawn as a limit the owner set. The count's figure
+  and shape, a Card's windows, its `on_exceed` values, its quantities and the measure each counts by default are KIFF's Card
+  grammar, read from a byte copy of kiff/cloud's `contract/cardgrammar.json` (`card-grammar.ts`, its digests pinned, the one
+  KIFF serves at `GET /v1/contract/card-grammar`), never a copy of tafs cloud's own.
+- **The Card's lines are KIFF's,** drawn from the draft's Cards in the person's language (kiff/cloud#802): Coach writes none.
+- **Every tool the taf will hold is on a Card,** the draft's or one in force: this connection's, and those of each of the same
+  taf's other connected apps (`uncoveredElsewhere`), since a tool KIFF refuses stops the taf's session at its first read.
+- **Once a conversation approved a connection's Card,** another draft over that connection in the same conversation is
+  answered `failed` and never signed (`approvedDraftKey`, kept 7 days). The same draft again is the approval it was, and
+  another conversation, such as a later Improve, drafts as its own.
+- **A kind is the person's to lower.** A draft that signs a tool a kind below its class is KIFF's to refuse, on every draft
+  path (kiff/cloud `card_kind_floor.go`); only the person lowers a kind, on their phone, and tafs cloud ranks none.
+- **An improvement keeps what's in force.** Improve's copy of a Card in force keeps each grant's openings and purchase rule and
+  a total's mark, as KIFF lists them (`improve.ts`, `heldCards`): a revision drafted without them takes them off. A kind the
+  person lowered on the phone is left out, so the person picks again. A version's Cards meet the same money check at try,
+  switch and going live, from KIFF's connection list (409 `money_lookup`, `money_write_closed`), since an improve's version
+  reaches the owner with no Approve.
+- **Words over an answered card leave the chat.** A line Coach wrote over a card the person then answered is false once it's
+  answered, whichever card it was (`handler.ts`, `wordsOverAnsweredCards`); words over a card still open stay.
+
+A connection is for the taf the owner
 picks: when they haven't said which, Coach asks, and never picks one, even the only one. Opened from Connect apps for
 a new taf with an app named, it asks only what the new taf should do with it, and no sign-in comes before the job is
 agreed. It offers routes in tafs cloud's order, a sign-in first. It says who keeps a sign-in or key only in the words
 its connection line gives (`holds:`, the same words Connect apps shows), and nothing when the line has none: never its
-own words, the app's maker, or whether it was tested. A Card's rules say who holds the sign-in the same way
-(`draft-the-card@73`).
+own words, the app's maker, or whether it was tested. A Card's rules say who holds the sign-in the same way.
 
 A taf that writes to people writes on behalf of the business: its messages come from the company's name as
 the account has it, never the owner's own name, "tafs" or the mail app's default, and Coach asks for the
-company's name, once, with its other questions, only when the account has none (`draft-the-card@56`; a door's
+company's name, once, with its other questions, only when the account has none (a door's
 reply read "on behalf of tafs", which named the wrong principal: the business, not tafs, answers for its mail).
 Its result's taf carries the name as `writes_for`. kiff/agents then starts each outside message with "Written by an AI agent on behalf of
 <writes_for>." (gap 18; "Written by an AI agent." when no one is named, never "for the company"): first
@@ -1446,7 +1397,7 @@ line, is never changed by tafs cloud. The Upgrade also gives the account's name 
 dispute evidence) carries the disclosure as every message does. For a mail app that can set
 it, Coach sets the inbox's sender name, and offers sending from the company's own domain when the app
 takes one, showing the DNS records for the owner to add and checking them before it says the domain
-works (gap 20, `draft-the-card@3` and on).
+works (gap 20).
 
 **Which tools carry the disclosure isn't left to Coach** (gap 14, `runtime/src/cloud/sends-outside.ts`). A
 connection's profile (KIFF's `kiff.profile.v1`, inside the grant's signed request) says what each write does:
@@ -1486,28 +1437,17 @@ change moves the text to a new version directory (`runtime/scripts/coach-skills.
 `lock.json`). The same script packs `runtime/skills/taf`, the skills a taf carries, into `src/taf-skills.ts`: today the
 purchase companion, named from a taf's approved tools (docs/buying.md, "The purchase companion").
 
-`the-job` conducts a setup and an improvement alike, so what both need is said once: the job as the owner said it is the
-one truth, the owner decides only what's theirs (the job, money and its limits, what may leave the account, their
-signature), each approval is a new card that carries only its grant and draft, the words the owner reads come from one of
-four sources (`runtime/skills/coach/PLAIN-WORDS.md`), and done is what tafs answers, with one closing message. `set-up-a-taf`
-and `improve-a-taf` keep only their own steps. A start never loads more than before it (`coach-skills.test.ts`, "starts …
-with the-job").
-
-`looks-ahead` helps the owner see what else could help them, only when they
-have no clear goal: it asks once, offers one idea at a time in a sentence, never a list, reads an app only for something to
-set up and only with the owner's yes, and keeps nothing apart from the chat. No start loads it, so `START_MAX` is unchanged.
-It is stored with Setup's definition but held (`HELD` in `cloud/coach-skills.ts`): named-only, so it is out of Coach's map
-and `read_skill` never reads it. Taking it off `HELD` is its switch, for everyone at once, once both the AI consent that
-names Coach's reads and the Privacy page that says the same are live.
+`the-mission` is the one skill a setup and an improvement start with. It says what each part does and what stays the
+person's: the job in their own words, their figures, what may leave the account, and their signature. What a tool needs is in
+that tool's own description and its refusals, never in a skill. The words the owner reads come from one of four sources
+(`runtime/skills/coach/PLAIN-WORDS.md`), and done is what tafs answers.
 
 Which skills a conversation loads is tafs cloud's decision, never the model's
 (`runtime/src/cloud/coach-skills.ts`): by the entry point and the account's state before the
-first turn (an improvement loads `the-job` and `improve-a-taf` with `connect-an-app` and
-`draft-the-card`, since improving often adds a tool and drafts its Card; a recipe, a door's knock or
-a free start the setup's five, `the-job`, `set-up-a-taf`, `connect-an-app` (which also names the tools), `draft-the-card` and
-`usage-and-plans`, since planque's and KIFF's tools go through KIFF's gateway and never reach tafs
-cloud; a delivery note `the-dial`; lines about a task `the-tafs`; a call held for the owner adds
-`cards-and-holds`, a halt `halting`, and an account with a taf of its own adds both to every start,
+first turn (a free start, a recipe, a door's knock and an improvement load `the-mission`; a delivery
+note `the-dial`; lines about a task `the-tafs`; "Did this happen?" `did-this-happen` and `cards-and-holds`; a call held
+for the owner adds `cards-and-holds`, a halt `halting`, and an account with a taf of its own adds both and
+`the-tafs` to every start,
 since "it hasn't done anything" and "stop everything" never name a skill; an improvement of a taf on websites, and a free
 start or any improvement on an account that has a taf on websites, adds `a-browser-taf`, which lists the hosted browser's
 tools, so Coach never says one of them doesn't exist when it's asked to add it from a new conversation; and a setup (a free,

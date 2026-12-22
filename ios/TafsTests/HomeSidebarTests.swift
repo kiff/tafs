@@ -246,7 +246,7 @@ final class HomeSidebarTests: XCTestCase {
         let settings = String(file[try XCTUnwrap(file.range(of: "struct SettingsView: View {")).upperBound...])
         XCTAssertFalse(settings.contains("Section(Words.SignIn.howWorks)"), "no section that only explains")
         XCTAssertTrue(settings.contains("Section(Words.Settings.SignInCode.title) {\n                        CodeSignInRow()\n                        signInExplained\n                    }"))
-        XCTAssertTrue(settings.contains("Button(Words.SignIn.withKiff) { signingIn = true }\n                        signInExplained"))
+        XCTAssertTrue(settings.contains("Button(Words.SignIn.withKiff) { Task { if await model.signOut() { dismiss() } } }\n                        signInExplained"))
         XCTAssertEqual(settings.components(separatedBy: "NavigationLink(Words.Onboarding.howItWorks)").count - 1, 1, "How tafs works, once")
     }
 }

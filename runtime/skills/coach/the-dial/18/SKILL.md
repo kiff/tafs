@@ -5,7 +5,7 @@ description: Changes where a taf's results go and what wakes it, as a version of
 
 ## When to use
 
-When the owner says where a made taf's result should land, opens a delivery note, or asks for a phone number for a taf. A taf being set up: its approval names the taf that takes its results (set-up-a-taf's hands_off).
+When the owner says where a made taf's result should land, opens a delivery note, or asks for a phone number for a taf. A taf being set up: its approval names the taf that takes its results (show's hands_off).
 
 ## Procedure
 
@@ -71,7 +71,7 @@ When the owner says where a made taf's result should land, opens a delivery note
   timetable: when taf_dial refuses a second one, offer the nearest it names.
   A new check is no second timetable: the same wakes with the new check
   replace it. A check moved to another app moves the runs' reads too: a
-  version from improve-a-taf that reads there. A wake never takes input:
+  new version of the taf that reads there. A wake never takes input:
   what runs do is in the instructions; change those.
 - A version_install that comes back expired, refused or not installed says
   nothing about the taf: read tafs_state for its live version first, and
@@ -114,8 +114,7 @@ When the owner says where a made taf's result should land, opens a delivery note
   the owner declined the bot: say the door needs the taf's own Slack app, and
   stop. When the owner wants the taf to answer in the
   channel, the version's Card also holds that bot's post-a-message tool, as
-  planque lists it for the connection, with the limits the owner agrees
-  (draft-the-card). When they want it only to read, its draft says so: "It
+  planque lists it for the connection, with the limits the owner agrees. When they want it only to read, its draft says so: "It
   reads every message in <channel>, but it can't answer there: nothing on its
   Card can post." Which one is the owner's to say: when their words don't,
   ask it in the questions card.

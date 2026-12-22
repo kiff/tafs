@@ -684,8 +684,7 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     tafs cloud picks the search's first number for the line, never Coach's or the owner's words, and keeps it as the
     taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
     (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
-    Setting up a taf whose job takes calls, Coach asks with the setup's other questions whether callers should reach it
-    by phone, and on a yes calls it once the taf is set up, so the line's card comes next in that chat (`set-up-a-taf@27`);
+    For a taf whose job takes calls, Coach calls it once the taf is set up, so the line's card comes next in that chat;
     without the tool, it never offers a number.
   - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
     phone door, for the people who manage it. `words` (`title`, `intro`, and the two presses: `confirm` for the notice,

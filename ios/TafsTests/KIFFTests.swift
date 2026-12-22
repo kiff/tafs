@@ -309,50 +309,44 @@ final class KIFFTests: XCTestCase {
         XCTAssertFalse(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": [] as [Any], "resources": NSNull()] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an empty opening list and a null scope")
     }
 
-    func testDeviceSignInPendingThenToken() async throws {
+    /// The in-app sign-in's session, read as KIFF answers it: no `approval_mode` (an older KIFF) or `key` is a session
+    /// that approves, `view` one that only views. The ask carries no token, and the device's own fields.
+    func testTheInAppSessionIsReadAsKiffAnswersIt() async throws {
         let client = makeClient()
-        StubProtocol.responses["POST /v1/auth/device/start"] = (200, #"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://app.test/auth/device","verification_uri_complete":"https://app.test/auth/device?code=ABCD-EFGH","expires_in":600,"interval":5}"#)
-        let start = try await client.startDeviceSignIn()
-        XCTAssertEqual(start.userCode, "ABCD-EFGH")
-        XCTAssertNil(StubProtocol.sent.last?.value(forHTTPHeaderField: "Authorization"), "sign-in start carries no token")
-
-        StubProtocol.responses["POST /v1/auth/device/token"] = (400, #"{"error":"authorization_pending"}"#)
-        do {
-            _ = try await client.pollDeviceToken(deviceCode: "dc")
-            XCTFail("expected pending")
-        } catch let error as KIFFClient.KIFFError {
-            XCTAssertEqual(error, .authorizationPending)
-        }
-
-        StubProtocol.responses["POST /v1/auth/device/token"] = (200, #"{"access_token":"tok","token_type":"Bearer","expires_in":3600,"tenant":"t1","subject":"user_1"}"#)
-        let token = try await client.pollDeviceToken(deviceCode: "dc")
+        StubProtocol.responses["POST /v1/auth/app/token"] = (200, #"{"access_token":"tok","token_type":"Bearer","expires_in":3600,"tenant":"t1","subject":"user_1"}"#)
+        let token = try await client.appToken(code: "c", verifier: "v", termsVersion: "2026-11-20", publicKey: Data([1, 2, 3]),
+                                              deviceName: "tafs on iPhone", platform: "ios")
         XCTAssertEqual(token.accessToken, "tok")
         XCTAssertFalse(token.viewOnly, "no approval_mode, as from an older KIFF: not view-only")
-        StubProtocol.responses["POST /v1/auth/device/token"] = (200, #"{"access_token":"tok","token_type":"Bearer","expires_in":3600,"tenant":"t1","subject":"user_1","approval_mode":"view"}"#)
-        let view = try await client.pollDeviceToken(deviceCode: "dc")
+        XCTAssertNil(StubProtocol.sent.last?.value(forHTTPHeaderField: "Authorization"), "a sign-in carries no token")
+        let body = try JSONDecoder().decode([String: String].self, from: try XCTUnwrap(StubProtocol.sent.last?.httpBody))
+        XCTAssertEqual(body.filter { ["public_key", "device_name", "platform"].contains($0.key) },
+                       ["public_key": "AQID", "device_name": "tafs on iPhone", "platform": "ios"])
+        XCTAssertEqual(body["terms_version"], "2026-11-20")
+        StubProtocol.responses["POST /v1/auth/app/token"] = (200, #"{"access_token":"tok","token_type":"Bearer","expires_in":3600,"tenant":"t1","subject":"user_1","approval_mode":"view"}"#)
+        let view = try await client.appToken(code: "c", verifier: "v", termsVersion: "2026-11-20")
         XCTAssertTrue(view.viewOnly)
-        StubProtocol.responses["POST /v1/auth/device/token"] = (200, #"{"access_token":"tok","token_type":"Bearer","expires_in":3600,"tenant":"t1","subject":"user_1","approval_mode":"key"}"#)
-        let keyed = try await client.pollDeviceToken(deviceCode: "dc")
+        StubProtocol.responses["POST /v1/auth/app/token"] = (200, #"{"access_token":"tok","token_type":"Bearer","expires_in":3600,"tenant":"t1","subject":"user_1","approval_mode":"key"}"#)
+        let keyed = try await client.appToken(code: "c", verifier: "v", termsVersion: "2026-11-20")
         XCTAssertFalse(keyed.viewOnly)
-        XCTAssertEqual(String(data: StubProtocol.sent.last?.httpBody ?? Data(), encoding: .utf8), #"{"device_code":"dc"}"#)
     }
 
     /// Where KIFF isn't offered, a new sign-in is refused in KIFF's own words, by its code; any other 403 keeps the app's.
     func testARegionRefusalShowsKiffsWordsAndNoOther403Does() async throws {
         let client = makeClient()
         let words = "KIFF isn't available where you are right now. We offer it only in the countries and regions where Anthropic's Claude is available."
-        StubProtocol.responses["POST /v1/auth/device/start"] = (403, #"{"error":"region_unsupported","code":"region_unsupported","message":"\#(words)"}"#)
+        StubProtocol.responses["POST /v1/auth/app/token"] = (403, #"{"error":"region_unsupported","code":"region_unsupported","message":"\#(words)"}"#)
         do {
-            _ = try await client.startDeviceSignIn()
+            _ = try await client.appToken(code: "c", verifier: "v", termsVersion: "2026-11-20")
             XCTFail("expected the region refusal")
         } catch let error as KIFFClient.KIFFError {
             XCTAssertEqual(error, .regionUnsupported(words: words))
             XCTAssertEqual(error.localizedDescription, words)
         }
         // Another 403, words or not: the app's own line, never the server's text.
-        StubProtocol.responses["POST /v1/auth/device/start"] = (403, #"{"error":"forbidden","code":"plan_required","message":"Some server text"}"#)
+        StubProtocol.responses["POST /v1/auth/app/token"] = (403, #"{"error":"forbidden","code":"plan_required","message":"Some server text"}"#)
         do {
-            _ = try await client.startDeviceSignIn()
+            _ = try await client.appToken(code: "c", verifier: "v", termsVersion: "2026-11-20")
             XCTFail("expected a refusal")
         } catch {
             XCTAssertEqual(error.localizedDescription, Words.Error.notAllowed)
@@ -380,22 +374,13 @@ final class KIFFTests: XCTestCase {
             XCTAssertEqual(error.localizedDescription, words, "KIFF's words when it sends them")
         }
         // Another 400 on another path keeps the app's own line.
-        StubProtocol.responses["POST /v1/auth/device/start"] = (400, #"{"error":"unsupported_client"}"#)
+        StubProtocol.responses["POST /v1/pair/claim"] = (400, #"{"error":"unsupported_client"}"#)
         do {
-            _ = try await client.startDeviceSignIn()
+            _ = try await client.claimPairing(nonce: "n", pub: "p", proof: "x", termsVersion: "2026-11-20")
             XCTFail("expected a refusal")
         } catch {
             XCTAssertNotEqual(error.localizedDescription, "Signing in inside the app isn't on yet.")
         }
-    }
-
-    func testSignInSendsThePhonesKey() async throws {
-        let client = makeClient()
-        StubProtocol.responses["POST /v1/auth/device/start"] = (200, #"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://app.test/auth/device","verification_uri_complete":"https://app.test/auth/device?code=ABCD-EFGH","expires_in":600,"interval":5}"#)
-        _ = try await client.startDeviceSignIn(publicKey: Data([1, 2, 3]), deviceName: "tafs on iPhone", platform: "ios")
-        let sent = try XCTUnwrap(StubProtocol.sent.last?.httpBody)
-        let body = try JSONDecoder().decode([String: String].self, from: sent)
-        XCTAssertEqual(body, ["public_key": "AQID", "device_name": "tafs on iPhone", "platform": "ios"])
     }
 
     func testHeldCallsDecodeAndMap() async throws {

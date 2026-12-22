@@ -693,5 +693,6 @@ export const ptBR: Words = {
   gate_waits_past: "Acima deste limite, espera por você.",
   gate_within: "Dentro destes limites, segue sem perguntar a você.",
   gate_goes_ahead: "Segue sem perguntar a você.",
+  suggest_label: (term) => `Sugestão do Coach: ${term}`,
   gate_waits_past_figure: (figure: string) => `Acima de ${figure}, espera por você.`,
 };

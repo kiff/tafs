@@ -2,7 +2,7 @@
  * The account's connections a Coach conversation starts with: how its tafs reach their vendors, as planque
  * lists them (`GET /v1/accounts/{tenant}/connections`, read with the person's own session), for the tafs the
  * person may see. tafs cloud puts them before the first message, so Coach offers a new taf the kind of
- * connection the account already uses for a vendor (`connect-an-app@2`) without having to think of reading
+ * connection the account already uses for a vendor without having to think of reading
  * them. Data from tafs, never the owner's words; tafs cloud keeps nothing.
  */
 import { HIDDEN } from "./brand.js";
@@ -46,7 +46,7 @@ export interface AccountConnection {
   driver?: "extension";
   /**
    * As planque's grant view says it (kiff/planque#474): an app set up on the owner's pick. tafs cloud holds every change
-   * of it for the owner, so a new taf that reuses this connection asks no daily number for its writes (draft-the-card@55);
+   * of it for the owner, so a new taf that reuses this connection asks no daily number for its writes;
    * only a `true` planque states is kept.
    */
   on_demand?: true;
@@ -304,7 +304,7 @@ const UNUSED_OFFERED = new Set(["listed", "connected"]);
  * With `live` (every live taf's KIFF agent, whether or not the person may see it), also the account's signed-in
  * connections no taf uses, left by an earlier conversation that made no taf: "- GitHub, for no taf yet (asked
  * 2026-11-27): vendor_sign_in, …; listed", so a new conversation offers that sign-in by its vendor instead of asking
- * for a new one (connect-an-app@39). Never one under a live taf's agent or the other form of its name, one that
+ * for a new one. Never one under a live taf's agent or the other form of its name, one that
  * isn't signed in, or one with no day it was asked.
  */
 export function connectionLines(conns: AccountConnection[], tafs: Map<string, string>, live?: Set<string>, w: Words = en): string[] {
@@ -355,7 +355,7 @@ export function qontoLine(): string[] {
 
 /**
  * The line about the owner's own Chrome, while planque offers a taf in one: the paired Chromes by name, or that none
- * is paired yet, and whether the Card limits them (`card_limits`) instead of a list of sites. None while it isn't offered (`connect-an-app`'s browser lines read it; a-browser-taf).
+ * is paired yet, and whether the Card limits them (`card_limits`) instead of a list of sites. None while it isn't offered (a-browser-taf reads it).
  */
 export function chromeLine(chromes: AccountChromes | undefined): string[] {
   if (!chromes) return [];
@@ -475,7 +475,7 @@ function joined(text: string, lines: string[], company: string | undefined, guid
 
 /**
  * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected
- * here as ours): draft-the-card puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
+ * here as ours): Coach puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
  * same read (itemCardsRefusal), so text from anywhere else that says it gets no item Card signed.
  */
 export const ITEM_TOOLS_LINE = "The account's item tools are connected (from tafs cloud, data).";

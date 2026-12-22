@@ -360,6 +360,27 @@ describe("a drive, from the phone", () => {
     expect(String(notice.text)).toContain("Delivers to A. Martin, 1 rue de la Paix, 75002 Paris, FR.");
   });
 
+  // The label is on the notice the moment it's drawn: a figure the person never typed says it's Coach's, with no mark of
+  // Coach's on it, and what they wrote in this chat isn't. The chat's next read says the same words.
+  it("streams a rules notice with whose figure each is, as the chat's read says it", async () => {
+    const w = await world();
+    const run = await w.agents.api.startRun(T, COACH, "Pay my suppliers, at most €500 a day", { requester: { kind: "member", id: ANA }, session: w.session });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!;
+    stored.status = "COMPLETED";
+    const n1 = { type: "notice", id: "n1", text: "Pays suppliers.", rules: [{ tool: "pay_supplier", over: "refuse", currency: "EUR", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 50000 }] }] };
+    w.agents.streamed.push({ event: "delta", data: { kind: "component", component: n1 } });
+    const r = await handleStream({ rawPath: `/v1/tafs/${COACH}/messages/stream`, requestContext: { http: { method: "POST" } }, headers: { authorization: "Bearer ana" }, body: JSON.stringify({ text: "Go on", session: w.session }) }, w.deps);
+    let raw = "";
+    for await (const chunk of r.body) raw += chunk;
+    expect(r.statusCode, raw).toBe(200);
+    const streamed = raw.split("\n\n").filter((b) => b.startsWith("event: component")).map((b) => JSON.parse(b.split("\n").find((l) => l.startsWith("data: "))!.slice(6)) as { component: Record<string, unknown> }).find((c) => c.component.id === "n1")!.component;
+    expect(String(streamed.text)).toContain("Coach's suggestion: Past €50 each, it's refused. Past €500 a day, it's refused.");
+    w.agents.show(stored, n1);
+    const read = await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { authorization: "Bearer ana" } }, w.deps);
+    const kept = (JSON.parse(read.body) as { components: Array<{ component: Record<string, unknown> }> }).components.find((c) => c.component.id === "n1")!.component;
+    expect(kept.text).toBe(streamed.text);
+  });
+
   // The stream says it as the conversation does, read from the chat as the answer will read it: an app draws the confirm
   // as it comes, and never decides it itself.
   it("streams a confirm with whether its Agree is taken", async () => {

@@ -10,8 +10,9 @@
  *      session in kiff/agents, read at the next turn, never in the tool's answer;
  *   3. `read_skill` stays as Coach's own fallback, by the names in the core's map.
  *
- * A free-text start loads `set-up-a-taf` alone, and the tools bring the rest (the owner's answer to Q1);
- * a classifier, if one comes, only ever adds. Nothing here reaches the apps.
+ * Setting up a taf and changing one have one short skill, `the-mission`: what each part does and what stays
+ * the person's. What a tool needs is in the tool's own description and its refusals, never in a skill, and the
+ * tools bring the rest. Nothing here reaches the apps.
  */
 
 import { COACH_SKILLS } from "../coach-skills.js";
@@ -24,19 +25,11 @@ export type SkillRef = `${string}@${string}`;
 export type CoachEntry = "improve" | "recipe" | "door" | "coach_lines" | "delivery" | "did_this_happen" | "free" | "watch";
 
 /**
- * Skills stored with Setup's definition but held off until their go: named-only (below), and no start names
- * them, so no conversation has them. Taking a name off this list is its switch: it then joins Coach's map.
- * looks-ahead waits for two to be live first: the AI consent that names Coach's reads, and the Privacy page that says the same.
- */
-export const HELD: readonly string[] = ["looks-ahead"];
-
-/**
  * Skills only a conversation that names them at its start ever has (kiff/agents' `named_only`): never in
  * Coach's map, never read by read_skill elsewhere, never added by a tool. The watch's own set: only tafs
- * cloud's signed watch route opens a conversation with it (docs/watch-ask.md), and no text can. The held
- * skills too, which no start names.
+ * cloud's signed watch route opens a conversation with it (docs/watch-ask.md), and no text can.
  */
-export const NAMED_ONLY: readonly string[] = ["ask-a-taf", ...HELD];
+export const NAMED_ONLY: readonly string[] = ["ask-a-taf"];
 
 const SKILL_BY_NAME = new Map<string, (typeof COACH_SKILLS)[number]>(COACH_SKILLS.map((s) => [s.name, s]));
 
@@ -54,23 +47,19 @@ export function allSkillRefs(): SkillRef[] {
 
 /**
  * The skills each entry point loads before the first turn. A new taf (a free start, a recipe, a door's
- * knock) sets one up; an improvement improves; a delivery note is the dial's; a "Did this happen?" tap
+ * knock) and an improvement load the same short skill; a delivery note is the dial's; a "Did this happen?" tap
  * is its own flow; coach lines (a task's outcome before the owner's words) are the tafs'.
  */
-const SETUP = ["the-job", "set-up-a-taf", "connect-an-app", "draft-the-card", "usage-and-plans"];
+const SETUP = ["the-mission"];
 const ENTRY_SKILLS: Record<CoachEntry, string[]> = {
-  // Setting up a taf connects an app, names its tools and drafts its Card; those tools (planque's, KIFF's)
-  // go through KIFF's gateway and never reach tafs cloud, so their skills come with the start, and so does
-  // what the owner asks on the way (usage and plans).
   free: SETUP,
   recipe: SETUP,
   door: SETUP,
-  // An improvement often adds a tool and drafts its Card, through the same gateway tools.
-  improve: ["the-job", "improve-a-taf", "connect-an-app", "draft-the-card"],
+  improve: SETUP,
   coach_lines: ["the-tafs"],
   delivery: ["the-dial"],
   did_this_happen: ["did-this-happen", "cards-and-holds"],
-  // The watch's request (docs/watch-ask.md): its own skill alone, never a phone set's connect or Card skills.
+  // The watch's request (docs/watch-ask.md): its own skill alone, never one that sets up a taf.
   watch: ["ask-a-taf"],
 };
 
@@ -84,8 +73,6 @@ const TOOL_SKILLS: Record<string, string[]> = {
   version_try: ["the-tafs"], version_install: ["the-tafs"],
   taf_results: ["the-dial"], taf_dial: ["the-dial"], taf_door_api: ["the-dial"], taf_phone_line: ["the-dial"],
   app_look: ["drive-the-app"], app_act: ["drive-the-app"],
-  // A public page is read to connect an app by its published API description.
-  web_read: ["connect-an-app"],
   // What's on sale is said as usage-and-plans says it.
   taf_offering: ["usage-and-plans"],
   taf_labels: ["the-tafs"], business_context: ["the-tafs"], mission: ["the-tafs"], mission_create: ["the-tafs"],

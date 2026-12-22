@@ -31,9 +31,7 @@
   },
   "paths": {
     "kiff/tafs": [
-      {"prefix": "runtime/skills/coach/connect-an-app/", "suites": ["connect", "plan-words", "setup"]},
-      {"prefix": "runtime/skills/coach/draft-the-card/", "suites": ["connect", "plan-words", "setup"]},
-      {"prefix": "runtime/skills/coach/set-up-a-taf/", "suites": ["connect", "plan-words", "setup"]},
+      {"prefix": "runtime/skills/coach/the-mission/", "suites": ["connect", "plan-words", "setup"]},
       {"prefix": "runtime/skills/coach/ask-a-taf/", "suites": ["route"]},
       {"prefix": "runtime/skills/coach/lock.json", "suites": ["connect", "plan-words", "route", "setup"]},
       {"prefix": "runtime/skills/coach/", "suites": ["setup"]},
