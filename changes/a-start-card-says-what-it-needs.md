@@ -1,0 +1,1 @@
+- **The Start card says what its Start needs, before the tap:** a plan, a phone when this device can only view, someone who can manage it, a consent, or that it changed since the card you tapped. The card and the tap read the same check, and all of it is in the card's `text`, which every app draws ([chat.md](docs/chat.md#the-start-card)).

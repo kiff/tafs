@@ -838,17 +838,26 @@ fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
 A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's
 id), and every app draws it as any other `confirm`. tafs cloud writes it (`start.ts`), so it says what's true and never
-what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in the person's language.
+what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in the person's language. All of it is in
+`text`, which every app draws: some draw no `title` on a `confirm`.
+
+- **It says what its Start still needs, before the tap:** each time it's read, for whoever reads it, the last sentence of
+  `text` is what a tap would be refused with: "Choose a plan to start it.", "Start it on your phone.", a yes to AI
+  use that's missing (theirs, or the one its runs take), or that its Cards or its plan can't be read just now. One function decides both (`startNeeds`), so the card and
+  the tap can't differ. With nothing in the way it says nothing, and the same card's Start works once what was missing is
+  there. Whoever can't start it at all has only **Not now**.
 
 - **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version and its Cards at
-  their revisions. A tap on an older card is 409 `start_changed`, with words. Another taf's digest starts nothing either.
+  their revisions. A tap on an older card is 409 `start_changed`, with words, and the card this person reads next says it
+  changed: its Start starts the taf as it is now. Another taf's digest starts nothing either.
 - **Only its person's tap starts it.** tafs cloud takes it to KIFF (`POST /v1/me/agents/{agent}/start`) with the session
-  that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone."
+  that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone." Someone
+  who can't manage the taf is 403 `manage_needed`.
 - **Only Coach's card starts one.** A `confirm` with `starts` in another taf's chat is a plain question: tafs
   cloud adds nothing to it, and its answer starts nothing.
 - **It needs a plan.** With none it's 409 `no_plan`, the card keeps waiting, and the same tap works once there's one.
   A plan that can't be read just now is 503 `plan_unread`, and starts nothing. Buying a plan starts nothing by itself.
-- **It needs a consent for its work alone,** as a resume does: 409 `ai_consent_required`.
+- **It needs a consent for its work alone,** as a resume does: 409 `ai_consent_required`, with `words`.
 - **What Start does, in order:** KIFF takes its mark off, its schedules go on, its schedule is fired once for its first
   run, and only then does tafs cloud stop reading it as waiting; the messages kept for it run last. A tap cut off
   anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF

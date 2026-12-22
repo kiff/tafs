@@ -601,7 +601,8 @@ export const en = {
   start_line: (n?: number) => `${n ? `Version ${n}. ` : ""}Once you start it, its work is real.`,
   start_yes: "Start",
   start_later: "Not now",
-  start_changed: (name: string) => `${name} has changed since this card. Ask Coach for a new one.`,
+  start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
+  start_by_manager: "Only someone who can manage it can start it.",
   start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
   // A taf with no schedule and an open door: its doors start it too.
