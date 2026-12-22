@@ -75,16 +75,18 @@ final class K5UITests: TafsUITestCase {
         }
         XCTAssertTrue(page.exists, "KIFF's sign-in page in the sheet, within 60 s of Continue")
         // A page is not a way in: on 21 Nov KIFF's page drew its title and one line, and no way to sign in. So the test
-        // waits for the four ways the owner keeps on: Apple, Google, GitHub, and email (its password follows on the next step). Email-code sign-in
-        // stays off, so a way to sign in with a code sent by email is a finding, never a pass. (A new sign-up's one-time
-        // check of the address isn't a sign-in, and isn't on this page.)
-        // KIFF's own "Email me a code" link (id `email-code-link`, kiff/cloud) is always shown and is KIFF's own, per person; what must stay off is
-        // the provider's email-code strategy, so that link is left out of the check.
-        func control(_ words: String) -> XCUIElement {
-            page.descendants(matching: .any).matching(NSPredicate(format: "(elementType == %d OR elementType == %d) AND label MATCHES[c] %@ AND identifier != %@",
+        // waits for the four ways the owner keeps on: Apple, Google, GitHub, and email (its password follows on the next step).
+        // Signing in with a code sent by email is KIFF's own, for each person who turns it on: its one link, "Email me a code
+        // instead" (kiff/cloud's code sign-in), is on the page. The sign-in provider's own email-code way in stays off, so any
+        // other control that signs in with a code sent by email is a finding, never a pass. (A new sign-up's one-time check of
+        // the address isn't a sign-in, and isn't on this page.) The page's HTML ids don't reach the test, so KIFF's link is
+        // known by its words, in English as the test runs.
+        func controls(_ words: String) -> XCUIElementQuery {
+            page.descendants(matching: .any).matching(NSPredicate(format: "(elementType == %d OR elementType == %d) AND label MATCHES[c] %@",
                                                                   XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.link.rawValue,
-                                                                  ".*(\(words)).*", Self.kiffsEmailCodeLink)).firstMatch
+                                                                  ".*(\(words)).*"))
         }
+        func control(_ words: String) -> XCUIElement { controls(words).firstMatch }
         let drawn = control("google").waitForExistence(timeout: 30)
         keep("kiff-sign-in")
         XCTAssertTrue(drawn, "KIFF's sign-in page draws its ways to sign in, within 30 s")
@@ -95,13 +97,21 @@ final class K5UITests: TafsUITestCase {
         // The provider's form asks for the email first and draws the password on its next step, so the page offers email with a
         // password when its email step has a way on (a Continue button). The password step itself is the device pass's.
         XCTAssertTrue(control("continue").exists, "KIFF's sign-in page offers email with a password: its email step has Continue")
-        XCTAssertFalse(control(Self.emailCodeWords).exists, "no sign-in with a code sent by email: email-code sign-in stays off")
+        // Every control that signs in with a code sent by email is KIFF's one link: a second one would be the provider's. By
+        // distinct words, since a web link can be drawn as two elements with the same label.
+        let codeLabels = Set(controls(Self.emailCodeWords).allElementsBoundByIndex.map { $0.label.trimmingCharacters(in: .whitespacesAndNewlines) }).sorted()
+        XCTAssertLessThanOrEqual(codeLabels.count, 1, "one way to sign in with a code sent by email at most, KIFF's own: \(codeLabels)")
+        for label in codeLabels {
+            XCTAssertEqual(label, Self.kiffsEmailCodeWords,
+                           "a sign-in with a code sent by email that isn't KIFF's own link: the provider's stays off")
+        }
     }
 
     /// The four ways the owner keeps on (21 Nov), by the words on their controls.
     static let ways: [(String, String)] = [("Apple", "apple"), ("Google", "google"), ("GitHub", "github")]
-    /// KIFF's own link to its email-code sign-in (kiff/cloud): not the provider's strategy, which must stay off.
-    static let kiffsEmailCodeLink = "email-code-link"
+    /// KIFF's own link to its email-code sign-in, in English (kiff/cloud's words for it): not the provider's strategy, which
+    /// stays off.
+    static let kiffsEmailCodeWords = "Email me a code instead"
     /// A control that signs in with a code sent by email instead of a password.
     static let emailCodeWords = "email me a code|send me a code|sign in with a code|use a code|code by email|magic link"
 
