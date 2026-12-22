@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Run } from "../src/cloud/agents.js";
-import { failedLine, needsYouLine, requestOf, runFailure, skippedOf, summaryOf, timeIn, workOf } from "../src/cloud/work.js";
+import { failedLine, freeSumLine, needsYouLine, requestOf, runFailure, skippedOf, summaryOf, timeIn, workOf } from "../src/cloud/work.js";
 import { requestDetail } from "../src/cloud/request.js";
 
 const NOW = new Date("2026-10-30T12:00:00Z");
@@ -90,6 +90,29 @@ describe("a run cut off, never read as done", () => {
     // The list's line for the taf: the last one cut off says so, never "Last done".
     expect(summaryOf([turns], false, "UTC", NOW).line).toBe("Stopped at 11:05: it reached its limit of steps for one run");
     expect(summaryOf([cost], false, "UTC", NOW).line).toBe("Stopped at 11:05: it reached its cost limit for one run");
+  });
+
+  it("says what a run stopped at the account's sum before a plan leaves, never its own cost limit", () => {
+    const share = run({ stop: "cost_cap", stop_why: "allowance_share", output: "Two of five read." });
+    const used = run({ stop: "cost_cap", stop_why: "allowance_used" });
+    const bo = { name: "Bo" };
+    const goOn = `Bo stopped at a good place to pause: here's what's done. Say "go on" and it carries on.`;
+    const usedUp = "Bo stopped here: what you can try before a plan is used up. Nothing was sent. With a plan, you can go on and start it.";
+    expect(requestOf(share, "UTC", NOW, [], undefined, [], "en", bo)).toMatchObject({ state: "stopped", line: goOn });
+    expect(requestOf(used, "UTC", NOW, [], undefined, [], "en", bo)).toMatchObject({ state: "stopped", line: usedUp });
+    // Coach's own, and a reason this doesn't know: the line that sells nothing.
+    expect(freeSumLine(used, { name: "Coach", coach: true })).toBe("Coach stopped here: what Coach can do before a plan is used up. With a plan, it carries on from where it stopped.");
+    expect(freeSumLine(run({ stop: "cost_cap", stop_why: "something_new" }), bo)).toBe(goOn);
+    // The work page, the request page and the list say it too.
+    expect(workOf([used], "UTC", NOW, [], undefined, undefined, "en", undefined, bo).requests[0]!.line).toBe(usedUp);
+    expect(requestDetail(used, [], [], "UTC", NOW, undefined, undefined, [], "en", undefined, undefined, undefined, bo).steps.at(-1)).toEqual({ label: "Stopped", line: usedUp, state: "failed" });
+    expect(summaryOf([used], { who: bo }, "UTC", NOW).line).toBe(usedUp);
+    expect(summaryOf([used], { who: bo, next: "2026-10-31T07:00:00Z" }, "UTC", NOW).line).toBe(usedUp);
+    // With no name to say it of, only that it stopped.
+    expect(requestOf(used, "UTC", NOW).line).toBe("Stopped at 11:05");
+    // Its own cost limit, and any other stop, stay as they were.
+    for (const stop of ["cost_cap", "turn_cap", "answered"]) expect(freeSumLine(run({ stop }), bo), stop).toBeUndefined();
+    expect(freeSumLine(run({ stop: "answered", stop_why: "allowance_used" }), bo)).toBeUndefined();
   });
 
   it("reads Done on the stop, never on the turn count: a run that answered on its last allowed turn is done", () => {

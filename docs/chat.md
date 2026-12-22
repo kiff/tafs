@@ -617,7 +617,15 @@ iOS drops its own queue the same way, with the same words.
   all go through. A run with an answer says it in the answer, and a run whose calls all went through
   has nothing to add. Before it, such a run left the chat with nothing under the person's message, while
   Activity said how it ended (`endedOf` in `handler.ts`). The apps draw `words` as they are, under
-  the run's message; an older app ignores the field. Android keeps each chat's `ended` as its latest thread
+  the run's message; an older app ignores the field.
+  A run stopped at KIFF's sum for an account with no plan (`stop: "cost_cap"` with kiff/agents'
+  `stop_why`) is said by `ended` too, its answer included, and never by `stopped` or `capped`: it isn't
+  the run's own cost limit. At its share of what's left (`allowance_share`, or a reason tafs cloud doesn't
+  know) it says what's done is here and that it carries on when asked; with the sum used
+  (`allowance_used`), that what can be tried before a plan is used up, and what a plan opens
+  (`freeSumLine` in `runtime/src/cloud/work.ts`). The stream's `end` names that reason as its `stop`, so an
+  app that words `cost_cap` itself doesn't say so here. Activity, the push and Coach's note say the same.
+  Android keeps each chat's `ended` as its latest thread
   read served it and draws it as the chat's last line, only while no `failed`, no ended line of the run it
   followed live, and nothing at work says otherwise; a read that serves none clears it.
 - A run that **failed** part-way says it stopped part-way, with Retry, which sends its

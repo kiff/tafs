@@ -1168,6 +1168,20 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect((await resume(`/v1/tafs/${RAE}/runs/${run}/stream`, "")).status).toBe(401);
   });
 
+  it("ends a run stopped at the account's sum before a plan with that reason, so no app words it as a cost limit", async () => {
+    const w = world();
+    const started = await stream(w, PATH, { token: "ana", body: { text: "Refund T-3001" } });
+    const run = String(started.events[0]!.data.run);
+    const stopOf = async (over: { stop: string; stop_why?: string }) => {
+      Object.assign(w.agents.runs.find((x) => x.id === run)!, { status: "COMPLETED", stop_why: undefined, ...over });
+      return (await stream(w, `/v1/tafs/${RAE}/runs/${run}/stream?after=0`, { token: "ana", method: "GET" })).events.at(-1)!.data.stop;
+    };
+    expect(await stopOf({ stop: "cost_cap", stop_why: "allowance_used" })).toBe("allowance_used");
+    expect(await stopOf({ stop: "cost_cap", stop_why: "allowance_share" })).toBe("allowance_share");
+    // The run's own cost limit stays the app's to word.
+    expect(await stopOf({ stop: "cost_cap" })).toBe("cost_cap");
+  });
+
   it("ends a run kiff/agents stopped with a code with that code and its words, for the apps to show as they are", async () => {
     const w = world();
     const started = await stream(w, PATH, { token: "ana", body: { text: "Refund T-3001" } });

@@ -1,4 +1,4 @@
-import type { Fired, Run } from "./agents.js";
+import { type Fired, type Run, stoppedAtFreeSum } from "./agents.js";
 import { type Lang, plural, type When, wordsIn } from "./words/index.js";
 import type { RunCredits } from "./credits.js";
 import type { DeliveryView } from "./delivery.js";
@@ -26,6 +26,8 @@ export interface TafNow {
   checkApp?: string;
   /** An app one of its connections needs signing in again to, by the connection's own name, `""` with none (connections.ts signedOutApp). */
   signedOut?: string;
+  /** Whose work it is, for a run its account's free sum stopped (freeSumLine). */
+  who?: Who;
 }
 
 /** What the home list shows of a taf's work. */
@@ -333,8 +335,26 @@ export function failedLine(error: string | null | undefined, lang: Lang = "en"):
   return text && lang === "en" ? w.work_failed_because(text) : w.work_failed;
 }
 
-/** One run as a request: its state and the words for it. */
-export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en"): RequestView {
+/** The taf a run is of, as the person knows it; `coach` when it's their Coach. */
+export interface Who {
+  name: string;
+  coach?: boolean;
+}
+
+/**
+ * A run KIFF's sum for an account with no plan stopped, in the person's words: what's done and that it can go on, or that
+ * what comes before a plan is used up. Undefined for any other run. A reason tafs cloud doesn't know gets the first, which
+ * sells nothing.
+ */
+export function freeSumLine(r: Pick<Run, "stop" | "stop_why">, who: Who, lang: Lang = "en"): string | undefined {
+  if (!stoppedAtFreeSum(r)) return undefined;
+  const w = wordsIn(lang);
+  if (r.stop_why !== "allowance_used") return w.allowance_share(who.name);
+  return who.coach ? w.allowance_used_coach : w.allowance_used_taf(who.name);
+}
+
+/** One run as a request: its state and the words for it. `who`: the run's taf, for the words that name it. */
+export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", who?: Who): RequestView {
   const w = wordsIn(lang);
   const at = (t: string | Date) => whenIn(t, zone, now, lang);
   // The newest stamp per run: a reply sent again replaces the one that wasn't.
@@ -381,6 +401,8 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
       if (dead) return { ...base, state: "needs_you", line: dead.line };
       // A run cut off at its turn or cost cap ended without finishing: it stopped, and says why (never "Done").
       if (r.stop === "turn_cap") return { ...base, state: "stopped", line: w.work_capped_turns(at(r.updated)) };
+      // Not its own cost limit: the account's sum before a plan. With no name to say it of, only that it stopped.
+      if (stoppedAtFreeSum(r)) return { ...base, state: "stopped", line: (who && freeSumLine(r, who, lang)) ?? w.work_stopped_at(at(r.updated)) };
       if (r.stop === "cost_cap") return { ...base, state: "stopped", line: w.work_capped_cost(at(r.updated)) };
       // Its reply was cut off at its length limit, or the AI declined to go on: stopped, and says which.
       if (r.stop === "max_token") return { ...base, state: "stopped", line: w.work_stopped_out_of_room(at(r.updated)) };
@@ -406,7 +428,7 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
 /** `dead`: the lines of its hand-offs the receiving taf didn't finish (delivery.ts), each one the managers' to send again. */
 export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now: Date, lang: Lang = "en", health?: Health, dead: string[] = []): WorkSummary {
   const w = wordsIn(lang);
-  const { waits = false, paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp, doors = false, signedOut } = typeof how === "boolean" ? { paused: how } as TafNow : how;
+  const { waits = false, paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp, doors = false, signedOut, who } = typeof how === "boolean" ? { paused: how } as TafNow : how;
   // Halted stops everything, its holds included: that comes first.
   if (halted) return { status: "halted", line: w.work_halted, needs_you: 0 };
   const recent = runs.filter((r) => now.getTime() - Date.parse(r.updated) < NEEDS_YOU_DAYS * 86_400_000);
@@ -443,13 +465,13 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   if (health && health.level !== "healthy") return { status: "idle", line: healthLine(health.reasons[0]!, lang, zone, now, checkApp), needs_you: 0, attention: true };
   const ended = runs.find((r) => r.status === "COMPLETED" || r.status === "ERROR");
   if (ended && !unscheduled && (ended.status === "ERROR" || (ended.stop && ended.stop !== "answered"))) {
-    return { status: "idle", line: requestOf(ended, zone, now, [], undefined, [], lang).line, needs_you: 0, attention: true };
+    return { status: "idle", line: requestOf(ended, zone, now, [], undefined, [], lang, who).line, needs_you: 0, attention: true };
   }
   if (unscheduled) return { status: "idle", line: doors ? w.work_from_doors : w.work_from_chat, needs_you: 0 };
   if (next) return { status: "idle", line: w.work_next_run(whenIn(next, zone, now, lang)), needs_you: 0 };
   const last = runs.find((r) => r.status === "COMPLETED");
   // The last one cut off at a cap says so, as its request does.
-  if (last && last.stop && last.stop !== "answered") return { status: "idle", line: requestOf(last, zone, now, [], undefined, [], lang).line, needs_you: 0, attention: true };
+  if (last && last.stop && last.stop !== "answered") return { status: "idle", line: requestOf(last, zone, now, [], undefined, [], lang, who).line, needs_you: 0, attention: true };
   // The last one answered while not every call it made was sent says so, as its request does, never "Last done".
   if (last && (!last.stop || last.stop === "answered") && !allSent(last.tally)) return { status: "idle", line: requestOf(last, zone, now, [], undefined, [], lang).line, needs_you: 0 };
   return { status: "idle", line: last ? w.work_last_done(whenIn(last.updated, zone, now, lang)) : w.work_nothing_yet, needs_you: 0 };
@@ -457,9 +479,9 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
 
 /** The taf's page: counts per state, and the recent requests with what was sent. */
 export function workOf(runs: Run[], zone: string, now: Date, sent: Sent[], again = new Set<string>(), own = new Map<string, DeliveryView[]>(), lang: Lang = "en",
-  credits = new Map<string, RunCredits>()): { counts: Record<RequestView["state"], number>; requests: RequestView[] } {
+  credits = new Map<string, RunCredits>(), who?: Who): { counts: Record<RequestView["state"], number>; requests: RequestView[] } {
   const requests = runs.map((r) => {
-    const q = requestOf(r, zone, now, sent, again, own.get(r.id) ?? [], lang);
+    const q = requestOf(r, zone, now, sent, again, own.get(r.id) ?? [], lang, who);
     const c = credits.get(r.id);
     return c ? { ...q, credits: c } : q;
   });

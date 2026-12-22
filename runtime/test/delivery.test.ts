@@ -4,6 +4,7 @@ import { type Deps, handle, type HTTPEvent, sweepDeliveries, type Taf } from "..
 import { paySource } from "../src/cloud/payoutcome.js";
 import { handoffSource, retrySource } from "../src/cloud/runsource.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
+import { wordsIn } from "../src/cloud/words/index.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -449,6 +450,17 @@ describe("a hand-off's outcome comes back to the sending taf (docs/reliability.m
       Object.assign(got, how);
       expect(await delivery(w, run.id), JSON.stringify(how)).toMatchObject({ state: "not_sent", send_again: true, needs_you: true });
     }
+  });
+
+  it("a receiving run stopped at the account's sum before a plan says so in its own name", async () => {
+    const w = world([TO_INV]);
+    const { run, got } = await handed(w);
+    Object.assign(got, { status: "COMPLETED", stop: "cost_cap", stop_why: "allowance_used" });
+    expect((await delivery(w, run.id)).line).toBe(`${DEAD} · ${wordsIn("en").allowance_used_taf("Invoices")}`);
+    const v = world([TO_INV]);
+    const share = await handed(v);
+    Object.assign(share.got, { status: "COMPLETED", stop: "cost_cap", stop_why: "allowance_share" });
+    expect((await delivery(v, share.run.id)).line).toBe(`${DEAD} · ${wordsIn("en").allowance_share("Invoices")}`);
   });
 
   it("a receiving run that never started is dead after 15 minutes, and not before", async () => {

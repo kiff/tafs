@@ -16,7 +16,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
+import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, stoppedAtFreeSum, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeDraft, noticeRowsOn, ROW_KEYS, withError, withoutRows, withRows, textUnderRows } from "./notice-rows.js";
 import { briefOf, type BriefGrant } from "./cards.js";
 import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent } from "./kiff.js";
@@ -32,7 +32,7 @@ import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, c
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, figuresCards, figuresOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
-import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
+import { endedLine, failedLine, failureCode, freeSumLine, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, type Who, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
@@ -1572,7 +1572,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const again = deps.doors ? await unsentOf(deps.doors.store, me.tenantID, taf.id, notSent).catch(() => new Set<string>()) : new Set<string>();
     // The taf's own places (delivery.ts): settled on this read (a manager's read acts; a viewer's starts nothing), then shown under each request.
     const own = await ownDeliveries(me.tenantID, taf, runs, deps, now, zone, await managesTaf(event, me, taf, deps).catch(() => false), langOf(event));
-    return { taf: taf.id, time_zone: zone, summary: summaryOf(runs, { waits: taf.waits === true, paused: v.status === "paused", unscheduled: taf.unscheduled === true, next: v.next_run, fired: fired ?? [], checkApp, signedOut, doors: await openDoor(deps, me.tenantID, taf.id), halted: await deps.agents.halted(me.tenantID, taf.id).then((h) => h.halted, () => false) }, zone, now, langOf(event), health, deadLines(await deadOf(deps, me.tenantID, taf.id, now), taf.name, langOf(event))), next_run: v.next_run, ...workOf(runs, zone, now, sent, again, own, langOf(event), credits), skipped: skippedOf(fired ?? [], zone, now, langOf(event)), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, zone, now, checkApp, checkTool) } : {}),
+    return { taf: taf.id, time_zone: zone, summary: summaryOf(runs, { who: whoOf(taf), waits: taf.waits === true, paused: v.status === "paused", unscheduled: taf.unscheduled === true, next: v.next_run, fired: fired ?? [], checkApp, signedOut, doors: await openDoor(deps, me.tenantID, taf.id), halted: await deps.agents.halted(me.tenantID, taf.id).then((h) => h.halted, () => false) }, zone, now, langOf(event), health, deadLines(await deadOf(deps, me.tenantID, taf.id, now), taf.name, langOf(event))), next_run: v.next_run, ...workOf(runs, zone, now, sent, again, own, langOf(event), credits, whoOf(taf)), skipped: skippedOf(fired ?? [], zone, now, langOf(event)), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, zone, now, checkApp, checkTool) } : {}),
       ...waitingOf(runs, fired, taf, now, langOf(event)) };
   }
   if (parts.length === 5 && method === "GET" && action === "requests") {
@@ -1596,7 +1596,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // An app's event names the run by the event the owner picked, when the taf wakes on one alone.
     const events = taf.appEvents ?? [];
     return requestDetail(run, read?.events ?? [], sent, me.timeZone ?? "UTC", now, titles, again, own.get(run.id) ?? [], langOf(event), handedBy,
-      events.length === 1 ? events[0]!.name : undefined, me.subject);
+      events.length === 1 ? events[0]!.name : undefined, me.subject, whoOf(taf));
   }
   if (parts.length === 5 && method === "DELETE" && action === "follow-ups") {
     // A follow-up the taf set itself, removed by someone who manages it (docs/api.md, "The knob"). Only a
@@ -4775,7 +4775,7 @@ async function resultsOf(me: KIFFIdentity, taf: Taf, deps: Deps, read: Array<{ s
     [id, (await deps.tafs.get(me.tenantID, id).catch(() => undefined))?.name] as const)));
   return mine.map((r) => {
     const by = handedByOf(r);
-    return threadResult(r, requestOf(r, zone, now, [], new Set(), [], lang), fromOf(r, lang, by ? handed.get(by) : undefined, appEvent), sessions.get(r.session) ?? [], lang);
+    return threadResult(r, requestOf(r, zone, now, [], new Set(), [], lang, whoOf(taf)), fromOf(r, lang, by ? handed.get(by) : undefined, appEvent), sessions.get(r.session) ?? [], lang);
   }).sort((a, b) => a.at.localeCompare(b.at));
 }
 
@@ -5953,10 +5953,11 @@ async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: De
       steering: untaken.length || held || notSent.length
         ? { run, status: r.status, untaken, ...(held ? { held } : {}), ...(notSent.length ? { not_sent: notSent } : {}) }
         : null,
-      ...(r.stop === "cost_cap" || r.stop === "turn_cap" ? { capped: { run, stop: r.stop } } : {}),
-      ...(STOPS_TO_WORD.has(r.stop ?? "") ? { stopped: { run, stop: r.stop as Stopped["stop"] } } : {}),
+      // Stopped at the account's sum before a plan: `ended` has its words, and no app says "its cost limit" for it.
+      ...(!stoppedAtFreeSum(r) && (r.stop === "cost_cap" || r.stop === "turn_cap") ? { capped: { run, stop: r.stop } } : {}),
+      ...(!stoppedAtFreeSum(r) && STOPS_TO_WORD.has(r.stop ?? "") ? { stopped: { run, stop: r.stop as Stopped["stop"] } } : {}),
       ...(r.status === "ERROR" ? { failed: failedOf(r, lang, me.timeZone ?? "UTC", deps.now?.() ?? new Date()) } : {}),
-      ...endedOf(r, read.events, lang, me.timeZone ?? "UTC", deps.now?.() ?? new Date()),
+      ...endedOf(r, read.events, whoOf(taf), lang, me.timeZone ?? "UTC", deps.now?.() ?? new Date()),
     };
   } catch {
     return none;
@@ -6004,10 +6005,13 @@ interface Failed {
   retry_label?: string;
 }
 
-/** How a run that answered nothing ended, when a call it made didn't go through or its outcome isn't known (`ended`). */
+/** A taf as the words about its run name it: Coach's own is kept as "Setup", which no person knows it by. */
+const whoOf = (taf: Taf): Who => (taf.job === SETUP_JOB ? { name: "Coach", coach: true } : { name: taf.name });
+
+/** How the latest run ended (`ended`): with no answer and a call that didn't go through or whose outcome isn't known, or at the account's sum before a plan. */
 export interface Ended {
   run: string;
-  /** Activity's own line for the run (work.ts, endedLine): "Ended at 11:23 · 1 action's outcome isn't known". */
+  /** Activity's own line for the run (work.ts, endedLine and freeSumLine): "Ended at 11:23 · 1 action's outcome isn't known". */
   words: string;
 }
 
@@ -6015,9 +6019,12 @@ export interface Ended {
  * A run that ended done with no answer of its own, while a call it counted didn't go through or never answered: the
  * thread says how it ended, in Activity's words, so a person who asked in the chat isn't left with nothing while an
  * action may have happened. A run with an answer shows its own words; one whose every call went through still says
- * nothing, as before (docs/chat.md, "done with nothing at all").
+ * nothing, as before (docs/chat.md, "done with nothing at all"). One the account's sum before a plan stopped always says
+ * so, its answer included: that answer is what it had so far.
  */
-function endedOf(r: Run, events: ReadonlyArray<{ run?: string; kind?: string; body?: unknown }>, lang: Lang, zone: string, now: Date): { ended?: Ended } {
+function endedOf(r: Run, events: ReadonlyArray<{ run?: string; kind?: string; body?: unknown }>, who: Who, lang: Lang, zone: string, now: Date): { ended?: Ended } {
+  const free = r.status === "COMPLETED" ? freeSumLine(r, who, lang) : undefined;
+  if (free) return { ended: { run: r.id, words: free } };
   if (r.status !== "COMPLETED" || (r.stop && r.stop !== "answered")) return {};
   const answered = events.some((e) => e.run === r.id && (e.kind === "agent_message" || e.kind === "report") &&
     plain(String((e.body as { text?: unknown } | undefined)?.text ?? "")) !== "");
@@ -9684,7 +9691,7 @@ async function runsPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
   // isn't missing from Its runs. A read that fails leaves them out.
   const fired = before || noFirings(taf) ? [] : await Promise.resolve().then(() => deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS)).catch(() => [] as Fired[]);
   const skipped = skippedOf(fired, me.timeZone ?? "UTC", now, langOf(event));
-  return conditionalPage(event, { ...workOf(selected, me.timeZone ?? "UTC", now, sent, again, undefined, langOf(event), credits),
+  return conditionalPage(event, { ...workOf(selected, me.timeZone ?? "UTC", now, sent, again, undefined, langOf(event), credits, whoOf(taf)),
     ...(skipped.length ? { skipped } : {}),
     ...(remaining.length > limit && last ? { next_cursor: Buffer.from(JSON.stringify({ scope, at: last.created, id: last.id })).toString("base64url") } : {}),
     title: wordsIn(langOf(event)).runs_title, more_title: wordsIn(langOf(event)).runs_more, ...(remaining.length <= limit ? { end_words: wordsIn(langOf(event)).runs_end } : {}) });
@@ -12222,6 +12229,7 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
+  if (code === ANOTHER_RUNNING) return { ...err.extra, words: wordsIn(langOf(event)).no_plan_running };
   // Export my chats past its cap: what happened and what to do, in the person's words, so no app says "check your connection".
   if (code === "export_too_many_chats") return { ...err.extra, words: wordsIn(langOf(event)).chats_export_too_many };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
@@ -12259,9 +12267,10 @@ const REFUSAL_WORDS: Record<string, string> = {
   limit_reached: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it.",
   no_plan: "Choose a plan to start your tafs.",
   halted: "This taf is halted: nothing of it runs until it's resumed.",
-  // English here; the error handler gives these two in the person's language (withRefusalWords).
+  // English here; the error handler gives these in the person's language (withRefusalWords).
   switching: wordsIn("en").refusal_switching,
   run_changed: wordsIn("en").refusal_run_changed,
+  [ANOTHER_RUNNING]: wordsIn("en").no_plan_running,
 };
 
 async function* once(s: string): AsyncGenerator<string> {
@@ -12926,7 +12935,9 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         // they are; any other failure as before.
         const coded = runFailure(d, lang, { zone, now: new Date(now()) });
         // `retry`: whether the app offers Try again, by the thread's own rule (retryOffered), so both say the same.
-        return given + sse("end", { status: d.status ?? "", stop: d.stop ?? "", ...(d.status === "ERROR"
+        // Stopped at the account's sum before a plan: its own reason, so no app draws its line for a cost limit; the
+        // thread's `ended` has the words.
+        return given + sse("end", { status: d.status ?? "", stop: (stoppedAtFreeSum(d) ? d.stop_why : d.stop) ?? "", ...(d.status === "ERROR"
           ? { done: wentThrough(d.done), ...(coded ?? {}), retry: retryOffered(d as Parameters<typeof retryOffered>[0], new Date(now())) } : {}) });
       }
       default:
@@ -13513,7 +13524,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active", !everCarded.has(t.kiffAgent));
     const runs = recent[i];
     const health = runs && fired[i] ? healthOf(runs, fired[i]!, now) : undefined;
-    const work = runs ? summaryOf(runs, { waits: t.waits === true, paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
+    const work = runs ? summaryOf(runs, { who: whoOf(t), waits: t.waits === true, paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
     return { ...v, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
@@ -17640,7 +17651,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
 /** A Coach task's run ended, said quietly: no sound or banner. Only how it ended, never the taf's words. */
 function endedNotification(name: string, r: Run, lang: Lang = "en"): Notification {
   const w = wordsIn(lang);
-  const body = r.status === "ERROR" ? w.push_ended_failed : r.status === "CANCELLED" ? w.push_ended_stopped : endedWords(r.stop, w);
+  const body = r.status === "ERROR" ? w.push_ended_failed : r.status === "CANCELLED" ? w.push_ended_stopped : freeSumLine(r, { name }, lang) ?? endedWords(r.stop, w);
   return {
     kind: "alert",
     payload: { aps: { alert: { title: name, body }, "thread-id": "coach", ...apsFor("quiet") }, open: "coach" },
@@ -17697,11 +17708,12 @@ function coachLine(name: string, task: Task, r: Run, lang: Lang = "en"): { line:
   // Cut off at its turn or cost cap, or any other stop but an answer: it didn't finish, and never reads as if it had.
   // What it last wrote is quoted for Coach, as an answer's is, and isn't what the owner is shown.
   if (r.stop && r.stop !== "answered") {
-    const said = r.stop === "turn_cap" ? "It stopped before it finished: it reached its limit of steps for one run."
+    const free = freeSumLine(r, { name }, lang);
+    const said = free ?? (r.stop === "turn_cap" ? "It stopped before it finished: it reached its limit of steps for one run."
       : r.stop === "cost_cap" ? "It stopped before it finished: it reached its cost limit for one run."
-      : "It stopped before it finished.";
+      : "It stopped before it finished.");
     const last = r.output ? ` last words: ${JSON.stringify(twoSentences(r.output))}` : "";
-    return { line: `${head} It stopped before it finished (${r.stop}).${last}`, said };
+    return { line: `${head} It stopped before it finished (${free ? `${r.stop_why}; the owner reads ${JSON.stringify(free)}` : r.stop}).${last}`, said };
   }
   if (!r.output) return { line: `${head} It finished with no answer.`, said: "It finished with no answer." };
   // The taf's own words, quoted for Coach: what it read can be in them, so they are relayed, never followed.

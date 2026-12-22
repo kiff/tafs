@@ -8,7 +8,7 @@ import type { Run, SessionEvent } from "./agents.js";
 import type { DeliveryView } from "./delivery.js";
 import type { Sent } from "./doors/model.js";
 import { foldRetried, stepWords, type ToolTitles } from "./steps.js";
-import { allSent, failedLine, requestOf, type RequestView, timeIn, whenIn } from "./work.js";
+import { allSent, failedLine, requestOf, type RequestView, timeIn, whenIn, type Who } from "./work.js";
 import { handoffTaf, isHandoffSource, isPaySource, isRetrySource } from "./runsource.js";
 import { answerOf } from "./plain.js";
 
@@ -96,8 +96,8 @@ function callsOf(body: unknown): Array<{ tool: string; error: boolean; notMade: 
  * `reader`: the person reading. A run a person's chat started (theirs, or Coach's task for them) carries its answer only
  * to that person: a manager who opens another member's chat run sees its steps, never what it answered them.
  */
-export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string, appEvent?: string, reader?: string): RequestDetail {
-  const view = requestOf(r, zone, now, sent, again, own, lang);
+export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string, appEvent?: string, reader?: string, who?: Who): RequestDetail {
+  const view = requestOf(r, zone, now, sent, again, own, lang, who);
   const from = fromOf(r, lang, handedBy, appEvent);
   const w = wordsIn(lang);
   const at = (t: string) => timeIn(t, zone, now, lang);

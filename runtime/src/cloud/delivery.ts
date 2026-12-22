@@ -40,7 +40,7 @@ export type DeliveryState = "sent" | "handed" | "retrying" | "not_sent" | "none"
 export type HandoffOutcome = "waiting" | "finished" | "done" | "nothing" | "maybe" | "passed" | "dead";
 
 /** As much of the receiving run as its words need (work.ts requestOf). */
-type EndedRun = Pick<Run, "id" | "status" | "stop" | "error" | "code" | "state" | "reason" | "created" | "updated">;
+type EndedRun = Pick<Run, "id" | "status" | "stop" | "stop_why" | "error" | "code" | "state" | "reason" | "created" | "updated">;
 
 /** One place's delivery for one run, as tafs cloud keeps it. */
 export interface Delivery {
@@ -529,7 +529,7 @@ export function wroteIn(r: Pick<Run, "done" | "sent">): "done" | "nothing" | "ma
  */
 function outcomeOf(r: Run | undefined, late: boolean): Pick<Delivery, "outcome" | "outcome_run" | "outcome_said" | "outcome_did" | "outcome_maybe" | "outcome_to"> | undefined {
   if (!r) return late ? { outcome: "dead" } : undefined;
-  const ended: EndedRun = { id: r.id, status: r.status, stop: r.stop, error: r.error, code: r.code, state: r.state, reason: r.reason, created: r.created, updated: r.updated };
+  const ended: EndedRun = { id: r.id, status: r.status, stop: r.stop, stop_why: r.stop_why, error: r.error, code: r.code, state: r.state, reason: r.reason, created: r.created, updated: r.updated };
   // A run that died after a write went through still lists it, and one that sent a write whose answer
   // was lost counts it in `sent`: sending either again could do the same thing twice.
   const did = { ...(r.done?.length ? { outcome_did: r.done.length } : {}), ...((r.sent ?? 0) > (r.done?.length ?? 0) ? { outcome_maybe: true as const } : {}) };
@@ -860,7 +860,7 @@ export function deliveryViews(rd: RunDeliveries | undefined, taf: string, zone: 
           case "dead": {
             // The receiving run's own words for how it ended, as its page says them (work.ts).
             const how = d.outcome_run
-              ? requestOf({ agent: "", session: "", trigger: "", cost_micro_usd: 0, turns: 0, ...d.outcome_run } as Run, zone, now, [], undefined, [], lang).line
+              ? requestOf({ agent: "", session: "", trigger: "", cost_micro_usd: 0, turns: 0, ...d.outcome_run } as Run, zone, now, [], undefined, [], lang, { name: d.name }).line
               : w.handoff_never_started;
             // One that had already acted, or may have, isn't offered Send again: that could do the same thing twice.
             const acted = d.outcome_did ? w.handoff_already_acted : d.outcome_maybe ? w.handoff_maybe_acted : undefined;

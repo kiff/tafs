@@ -15,6 +15,10 @@ describe("why a run didn't run to done, as codes and tool names only", () => {
   it("names an error's code, a stuck run, a waiting run's state and what it waits on, the tools that failed, and the browser", () => {
     expect(causeOf(run({ status: "ERROR", code: "ai_unavailable", error: "The AI provider isn't serving: Rae's words" }), "none", NOW)).toBe("ERROR ai_unavailable browser=none");
     expect(causeOf(run({ status: "RUNNING", updated: "2026-12-10T20:00:00Z" }), "chrome", NOW)).toBe("RUNNING stuck browser=chrome");
+    // Stopped at the account's sum before a plan: which part of it, and a reason not on the list as `other`.
+    expect(runEndedLine("COMPLETED", { stop: "cost_cap", stop_why: "allowance_used" })).toEqual({ event: "run_ended", status: "COMPLETED", code: "allowance_used" });
+    expect(runEndedLine("COMPLETED", { stop: "cost_cap", stop_why: "Rae's words" })).toEqual({ event: "run_ended", status: "COMPLETED", code: "other" });
+    expect(runEndedLine("COMPLETED", { stop: "cost_cap" })).toEqual({ event: "run_ended", status: "COMPLETED", code: "cost_cap" });
     expect(causeOf(run({ status: "PAUSED", state: "needs_you", reason: "Rae couldn't open the page",
       requirements: [{ call_id: "c1", tool: "browser_act", kind: "card", input: { text: "my address" }, operation: "x", expires: "" }, { call_id: "c2", tool: "send", input: {}, operation: "x", expires: "", answered: "yes" }] }), "chrome", NOW))
       .toBe("PAUSED needs_you needs=other:card browser=chrome");

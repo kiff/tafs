@@ -370,6 +370,24 @@ describe("conversation", () => {
     expect((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" })).body.capped).toBeUndefined();
   });
 
+  it("says a stop at the account's sum before a plan in its own words, its answer included, and never as a cost limit", async () => {
+    const w = world();
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Look at last week's refunds", ANA);
+    const run = w.agents.runs.find((r) => r.id === chat.id)!;
+    w.agents.events.get(chat.session)!.push({ seq: 99, time: NOW.toISOString(), run: chat.id, kind: "agent_message", body: { text: "Two of five read so far." } } as never);
+    const thread = async () => (await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" })).body;
+    for (const [stop_why, words] of [["allowance_share", wordsIn("en").allowance_share("Rae")], ["allowance_used", wordsIn("en").allowance_used_taf("Rae")],
+      ["something_new", wordsIn("en").allowance_share("Rae")]]) {
+      Object.assign(run, { status: "COMPLETED", stop: "cost_cap", stop_why });
+      const b = await thread();
+      expect(b.ended, stop_why).toEqual({ run: chat.id, words });
+      expect([b.capped, b.stopped], stop_why).toEqual([undefined, undefined]);
+    }
+    // Once it carried on and answered, nothing is left of it.
+    Object.assign(run, { stop: "answered", stop_why: undefined });
+    expect((await thread()).ended).toBeUndefined();
+  });
+
   it("says when the latest run stopped without finishing, whichever way, and keeps capped for the caps alone", async () => {
     const w = world();
     const chat = await w.agents.api.startRun("t_acme", RAE, "Refund every charge this month", ANA);

@@ -318,7 +318,8 @@ tafs cloud returns one view of a taf for both apps. The apps show it as it is.
   cost cap as COMPLETED, with its `stop` (`turn_cap`, `cost_cap`): it was cut off, so its state is
   `stopped`, and its line says which limit stopped it ("Stopped at 14:20: it reached its limit
   of steps for one run", "Stopped at 14:20: it reached its cost limit for one run"), on the
-  request page too, whose last step is "Stopped" with that line. Any other stop that isn't
+  request page too, whose last step is "Stopped" with that line. One stopped at the account's sum
+  before a plan says that instead, and counts for nothing in the taf's health ([chat.md](chat.md#stop-caps-and-failures)). Any other stop that isn't
   `answered`, one tafs doesn't know included, reads "Stopped at 14:20", never "Done". The list's
   line for a scheduled taf whose last run stopped so says the same, with `attention`, before its
   next run; one that works from its chat says so, as before. The push for a run Coach handed a

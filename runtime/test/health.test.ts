@@ -12,7 +12,7 @@ function run(minutes: number, status: Run["status"], more: Partial<Run> = {}): R
 }
 const ok = (m: number) => run(m, "COMPLETED", { stop: "answered" });
 const bad = (m: number) => run(m, "ERROR", { error: "the run failed" });
-const capped = (m: number, stop = "turn_cap") => run(m, "COMPLETED", { stop });
+const capped = (m: number, stop = "turn_cap", stop_why?: string) => run(m, "COMPLETED", { stop, stop_why });
 
 /** A firing due `minutes` ago. */
 const fired = (minutes: number, outcome: string): Fired => ({ due: ago(minutes), at: ago(minutes), outcome });
@@ -65,6 +65,13 @@ describe("a taf's health", () => {
     expect(codes([capped(10, "max_token"), capped(20), ...eight])).toEqual(["capped"]);
     expect(codes([run(10, "COMPLETED", { stop: "refused" }), bad(20), ...eight])).toEqual(["failed_some"]);
     expect(level([run(10, "COMPLETED", { stop: "refused" }), run(12, "COMPLETED", { stop: "refused" }), bad(20), ...eight])).toBe("failing");
+  });
+
+  it("counts a run stopped at the account's sum before a plan neither for nor against the taf", () => {
+    const free = (m: number) => capped(m, "cost_cap", "allowance_used");
+    expect(healthOf([free(10), free(20), free(25)], [], NOW)).toMatchObject({ level: "healthy", reasons: [] });
+    // The failures before it still count: it shows no fix.
+    expect(codes([free(5), bad(10), bad(15)])).toEqual(["failed_some"]);
   });
 
   it("counts skipped firings: two of twenty are healthy, three are at risk", () => {

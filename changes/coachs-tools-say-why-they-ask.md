@@ -1,0 +1,1 @@
+- **Before a plan, a stop says why, and what it leaves you with.** When Coach or a taf you're trying reaches what you can use before a plan, the chat, Activity, the notification and Coach say what's done and whether it can go on, instead of "it reached its cost limit". ([docs/chat.md](../docs/chat.md#stop-caps-and-failures))

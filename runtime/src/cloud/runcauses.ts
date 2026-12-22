@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Run, RunStatus } from "./agents.js";
+import { type Run, type RunStatus, stoppedAtFreeSum } from "./agents.js";
 import { TOOLS } from "./coach.js";
 import { TOOL_NAMES } from "./tool-names.js";
 
@@ -25,7 +25,7 @@ export function readFailed(where: "dynamo" | "agents", err: unknown): string {
 
 const STATUSES: readonly RunStatus[] = ["PENDING", "RUNNING", "PAUSED", "COMPLETED", "ERROR", "CANCELLED"];
 /** kiff/agents' error codes (agents.ts `Run.code`) and the stops tafs cloud reads. */
-const CODES = ["ai_unavailable", "ai_limit_account", "ai_limit_service", "turn_cap", "cost_cap", "refused", "answered"];
+const CODES = ["ai_unavailable", "ai_limit_account", "ai_limit_service", "turn_cap", "cost_cap", "allowance_share", "allowance_used", "refused", "answered"];
 const STATES = ["retrying", "needs_you"];
 /** The hosted and Chrome browser's tools, by name before their grant's suffix (`browse_act_hxqb` is `browse_act`). */
 const BROWSE_TOOLS = ["browse_act", "browse_checkout", "browse_close", "browse_find", "browse_hand", "browse_look",
@@ -40,6 +40,10 @@ export const STUCK_MS = 60 * 60_000;
 /** A value from one of the closed lists, or `other`: undefined only when there's none. */
 const known = (v: unknown, list: readonly string[]): string | undefined =>
   v === undefined || v === null || v === "" ? undefined : typeof v === "string" && list.includes(v) ? v : "other";
+
+/** Why a run stopped: its code, else its stop, and for one stopped at the account's sum before a plan, which part of it. */
+const whyOf = (run: Pick<Run, "code" | "stop" | "stop_why">): string | undefined =>
+  known(run.code, CODES) ?? known(stoppedAtFreeSum(run) ? run.stop_why : run.stop, CODES);
 
 /** A tool's name as printed: a browser tool by its name, Coach's tools and a managed app's catalog codes as written, else `other`. */
 export function toolName(tool: string): string {
@@ -61,7 +65,7 @@ export function stoppedAt(run: Pick<Run, "tally">): string[] {
  * is still well within its time. Every other run is a cause: its status, its code or stop, a waiting run's state and
  * reason, the tools that failed or were refused, and the taf's browser.
  */
-export function causeOf(run: Pick<Run, "status" | "code" | "stop" | "state" | "reason" | "tally" | "requirements" | "created" | "updated">, way: BrowserWay, now: Date): string | undefined {
+export function causeOf(run: Pick<Run, "status" | "code" | "stop" | "stop_why" | "state" | "reason" | "tally" | "requirements" | "created" | "updated">, way: BrowserWay, now: Date): string | undefined {
   const tools = stoppedAt(run);
   const parts: string[] = [known(run.status, STATUSES) ?? "other"];
   if (run.status === "COMPLETED" && tools.length === 0) return undefined;
@@ -69,7 +73,7 @@ export function causeOf(run: Pick<Run, "status" | "code" | "stop" | "state" | "r
     if (now.getTime() - Date.parse(run.updated || run.created) < STUCK_MS) return undefined;
     parts.push("stuck");
   }
-  const why = known(run.code, CODES) ?? known(run.stop, CODES);
+  const why = whyOf(run);
   if (why) parts.push(why);
   // A waiting run's reason is KIFF's words: never printed, only its state.
   const state = known(run.state, STATES);
@@ -87,8 +91,8 @@ export function causeOf(run: Pick<Run, "status" | "code" | "stop" | "state" | "r
  * whose calls failed or were refused, each from the closed lists above (else `other`), so the app and the run-to-done
  * check can say where a run stopped without reading kiff/agents' words.
  */
-export function runStop(run: Pick<Run, "status" | "code" | "stop" | "tally">): { status: string; code?: string; stopped_at?: string[] } {
-  const why = known(run.code, CODES) ?? known(run.stop, CODES);
+export function runStop(run: Pick<Run, "status" | "code" | "stop" | "stop_why" | "tally">): { status: string; code?: string; stopped_at?: string[] } {
+  const why = whyOf(run);
   const at = stoppedAt(run);
   return { status: known(run.status, STATUSES) ?? "other", ...(why ? { code: why } : {}), ...(at.length ? { stopped_at: at } : {}) };
 }
@@ -112,9 +116,9 @@ export function summary(runs: ReadonlyArray<{ run: Parameters<typeof causeOf>[0]
  * line tafs cloud's logs never show it. Only values from the closed lists above, else `other`: never an id, a name or
  * words, and never a waiting run's reason.
  */
-export function runEndedLine(status: string, run?: Pick<Run, "code" | "stop" | "state">): Record<string, string> {
+export function runEndedLine(status: string, run?: Pick<Run, "code" | "stop" | "stop_why" | "state">): Record<string, string> {
   const line: Record<string, string> = { event: "run_ended", status: known(status, STATUSES) ?? "other" };
-  const why = known(run?.code, CODES) ?? known(run?.stop, CODES);
+  const why = run && whyOf(run);
   if (why) line.code = why;
   const state = known(run?.state, STATES);
   if (state) line.state = state;

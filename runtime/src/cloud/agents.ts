@@ -62,6 +62,11 @@ export interface BlockingRun {
   trigger: string;
 }
 
+/** Whether KIFF's sum for an account with no plan is what stopped r: a reason this doesn't know counts too. */
+export function stoppedAtFreeSum(r: Pick<Run, "stop" | "stop_why">): boolean {
+  return r.stop === "cost_cap" && !!r.stop_why;
+}
+
 /** A model's price, in millionths of a US dollar per million tokens of each kind. */
 export interface Price {
   Input: number;
@@ -247,6 +252,11 @@ export interface Run {
   source?: string;
   status: RunStatus;
   stop?: string;
+  /**
+   * Beside `stop: "cost_cap"`, when what stopped the run is KIFF's sum for an account with no plan, and not its own cost
+   * limit: `allowance_share`, this run's share of what's left, or `allowance_used`, all of it. Absent on any other run.
+   */
+  stop_why?: string;
   output?: string;
   error?: string;
   /**
@@ -1307,13 +1317,19 @@ async function keptByAgents(call: Promise<unknown>): Promise<boolean> {
   }
 }
 
+/** tafs cloud's own code for a run refused before a plan only while another of the account's runs is at work. */
+export const ANOTHER_RUNNING = "another_running";
+
 /** kiff/agents' refusal, as an error with its status and words. */
 async function failure(res: Response): Promise<AgentsError> {
   const text = await res.text().catch(() => "");
   let code: unknown;
   let msg: unknown;
   let blocking: unknown;
-  try { ({ error: code, message: msg, blocking } = JSON.parse(text) as { error?: unknown; message?: unknown; blocking?: unknown }); } catch { code = undefined; }
+  let running: unknown;
+  try { ({ error: code, message: msg, blocking, running } = JSON.parse(text) as { error?: unknown; message?: unknown; blocking?: unknown; running?: unknown }); } catch { code = undefined; }
+  // Before a plan, another run holds what's left and it comes back when that one ends: a wait, never a plan to choose.
+  if (code === "no_plan" && running === true) code = ANOTHER_RUNNING;
   // Before typed codes, `error` was the words.
   if (typeof msg !== "string" || !msg) [msg, code] = [code, undefined];
   const runs = Array.isArray(blocking)

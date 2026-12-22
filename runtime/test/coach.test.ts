@@ -1178,6 +1178,34 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     }
   });
 
+  it("says a stop at the account's sum before a plan in the person's words, on the phone, in Coach's chat and to Coach", async () => {
+    const w = world();
+    const task = await w.tool("taf_task", { taf: RAE, text: "Refund order 42" }, { act: "u_ana" });
+    const ref = w.agents.notified.get(task.json.run)!.ref;
+    Object.assign(w.agents.runs.find((r) => r.id === task.json.run)!, { status: "COMPLETED", stop: "cost_cap", stop_why: "allowance_used", output: "Now let me check order 43." });
+    (w.deps.slots as ReturnType<typeof memorySlots>).taken.add(`present#${T}`);
+    await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref });
+    const words = wordsIn("en").allowance_used_taf("Refunds");
+    expect((w.pushed[0]!.payload as { aps: { alert: { body: string } } }).aps.alert.body).toBe(words);
+    const lines = (await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines;
+    expect(lines).toEqual([{ at: "2026-10-16T12:00:00.000Z", taf: "Refunds", said: words }]);
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "How did it go?" }, "ana");
+    const sent = w.agents.events.get(w.agents.runs[0]!.session)!.at(-1)!.body as { text: string };
+    expect(sent.text).toContain(`It stopped before it finished (allowance_used; the owner reads ${JSON.stringify(words)}). last words: "Now let me check order 43."`);
+    expect(sent.text).not.toContain("cost");
+  });
+
+  it("names Coach, never its kept name, when Coach's own run stops at the account's sum before a plan", async () => {
+    const w = world();
+    const chat = await w.agents.api.startRun(T, SETUP, "Make me a taf", { requester: { kind: "member", id: "u_ana" } });
+    const ended = async (stop_why: string) => {
+      Object.assign(w.agents.runs.find((r) => r.id === chat.id)!, { status: "COMPLETED", stop: "cost_cap", stop_why });
+      return (await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.ended;
+    };
+    expect(await ended("allowance_used")).toEqual({ run: chat.id, words: wordsIn("en").allowance_used_coach });
+    expect(await ended("allowance_share")).toEqual({ run: chat.id, words: wordsIn("en").allowance_share("Coach") });
+  });
+
   it("still says an ordinary run that answered finished, on the phone and in Coach's chat", async () => {
     const w = world();
     const task = await w.tool("taf_task", { taf: RAE, text: "Refund order 42" }, { act: "u_ana" });

@@ -3,7 +3,7 @@
  * from what kiff/agents already records of its runs and its schedule's firings. Nothing is stored: it's
  * read again each time, so a taf never stays failing on old history.
  */
-import type { Fired, Run } from "./agents.js";
+import { type Fired, type Run, stoppedAtFreeSum } from "./agents.js";
 import { type Lang, wordsIn } from "./words/index.js";
 import { timeIn, whenIn } from "./work.js";
 
@@ -171,8 +171,8 @@ export function healthOf(runs: Run[], fired: Fired[], now: Date): Health {
   const skipped = firings.filter((f) => SKIPPED_FIRING.has(f.outcome)).length;
   if (skipped >= SKIPPED_AT_RISK) reasons.push({ code: "skipped", level: "at_risk", n: skipped, of: firings.length });
 
-  // Its runs that ended, whatever started them.
-  const recent = runs.filter((r) => ended(r) && Date.parse(r.updated) >= since).slice(0, HEALTH_RUNS);
+  // Its runs that ended, whatever started them. One the account's sum before a plan stopped says nothing of the taf.
+  const recent = runs.filter((r) => ended(r) && !stoppedAtFreeSum(r) && Date.parse(r.updated) >= since).slice(0, HEALTH_RUNS);
   let inARow = 0;
   while (inARow < recent.length && failed(recent[inARow]!)) inARow++;
   const failures = recent.filter(failed).length;
