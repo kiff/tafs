@@ -537,6 +537,8 @@ export const it: Words = {
   start_first: (name: string) => `${name} non è ancora avviato: avvialo dalla tua chat con Coach.`,
   start_title: (name: string) => `Avviare ${name}?`,
   start_line: (n?: number) => `${n ? `Versione ${n}. ` : ""}Una volta avviato, il suo lavoro è reale.`,
+  start_first_run: (when: string) => `${when}, e la prima volta non appena viene avviato.`,
+  start_first_look: (when: string) => `${when}, e controlla per la prima volta se c'è lavoro nuovo non appena viene avviato.`,
   start_yes: "Avvia",
   start_later: "Non ora",
   start_changed: (name: string) => `${name} è cambiato dopo la scheda che hai toccato. Leggi questa prima di avviarlo.`,

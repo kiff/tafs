@@ -176,7 +176,7 @@ export function firings(s: Schedule, from: string, to: string, zone: string, now
 export interface CalendarTaf { id: string; name: string; color: number }
 
 /** The schedule's words for its occurrences: the dial's form in words, or "On a schedule". */
-function scheduleWords(s: Schedule, zone: string, lang: Lang = "en"): string {
+export function scheduleWords(s: Schedule, zone: string, lang: Lang = "en"): string {
   const w = wordsIn(lang);
   if (s.follow_up) return w.cal_follow_up;
   const t = triggerOf(s, zone);

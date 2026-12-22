@@ -630,6 +630,8 @@ export const ur: Partial<Words> = {
   start_first: (name: string) => `${name} ابھی شروع نہیں ہوا: اسے Coach کے ساتھ اپنی گفتگو سے شروع کریں۔`,
   start_title: (name: string) => `${name} شروع کریں؟`,
   start_line: (n?: number) => `${n ? `ورژن ${n}۔ ` : ""}شروع کرنے کے بعد اس کا کام اصلی ہے۔`,
+  start_first_run: (when: string) => `${when}، اور پہلی بار شروع کرتے ہی۔`,
+  start_first_look: (when: string) => `${when}، اور شروع کرتے ہی پہلی بار نیا کام چیک کرتا ہے۔`,
   start_yes: "شروع کریں",
   start_later: "ابھی نہیں",
   start_changed: (name: string) => `جس کارڈ پر آپ نے ٹیپ کیا، اس کے بعد ${name} بدل گیا ہے۔ شروع کرنے سے پہلے یہ کارڈ پڑھیں۔`,

@@ -27,6 +27,8 @@ export interface Starting {
   version?: number;
   digest?: string;
   needs?: StartNeed;
+  /** When it works, and that its first time is at the tap: absent once it's started, and when it works from its chat. */
+  first?: string;
   /** Its person tapped an older card of it, which started nothing: what this one says about it. */
   changed?: string;
 }
@@ -48,8 +50,8 @@ export function startDigest(taf: string, version: number, cards: ReadonlyArray<C
 }
 
 /**
- * The card as its person sees it: the taf's name and version, what its Start still needs, and Start and Not now, in their
- * language. It's all in `text`, which every app draws: a confirm has no title, and some apps draw none. Its Start carries
+ * The card as its person sees it: the taf's name and version, when it works, what its Start still needs, and Start and Not
+ * now, in their language. It's all in `text`, which every app draws: a confirm has no title, and some apps draw none. Its Start carries
  * the digest of what it names. With none (it couldn't be read just now, or the card is answered already) it carries none,
  * and a tap on it starts nothing. Whoever can't start it here has no Start, and neither has a taf that isn't there any more.
  */
@@ -59,7 +61,7 @@ export function startCard(component: unknown, lang: Lang, s: Starting | undefine
   const later = { value: LATER, label: w.start_later };
   if (!s) return { ...rest, options: [later] };
   return {
-    ...rest, text: [w.start_title(s.name), w.start_line(s.version), s.changed, s.needs?.words].filter(Boolean).join(" "),
+    ...rest, text: [w.start_title(s.name), w.start_line(s.version), s.first, s.changed, s.needs?.words].filter(Boolean).join(" "),
     options: [...(s.needs?.elsewhere ? [] : [{ value: s.digest ? `${START}:${s.digest}` : START, label: w.start_yes }]), later],
   };
 }

@@ -599,6 +599,9 @@ export const en = {
   start_first: (name: string) => `${name} hasn't started yet: start it from your chat with Coach.`,
   start_title: (name: string) => `Start ${name}?`,
   start_line: (n?: number) => `${n ? `Version ${n}. ` : ""}Once you start it, its work is real.`,
+  /** When a new taf works, and that its first time is the tap: `when` is its schedule as the dial says it. */
+  start_first_run: (when: string) => `${when}, and for the first time as soon as you start it.`,
+  start_first_look: (when: string) => `${when}, and it looks for new work for the first time as soon as you start it.`,
   start_yes: "Start",
   start_later: "Not now",
   start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,

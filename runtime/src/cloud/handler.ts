@@ -68,7 +68,7 @@ import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jp
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger, triggerOf, triggerWords } from "./triggers.js";
-import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
+import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays, scheduleWords } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
 import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsLine, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
@@ -6491,25 +6491,31 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
 
 /**
  * What a Start card would start, read now: the taf's name, its version and Cards as the digest its Start carries, and
- * what this person's Start still needs. No digest when they can't be read, and no need read with no session (an answered
- * card). One whose older card this person tapped since says it changed. Undefined when the account has no such taf any more.
+ * what this person's Start still needs. When it works is said while it waits, with that its first time is the tap
+ * (firstWork): real work never begins at an hour its card didn't say. No digest when they can't be read, and no need read
+ * with no session (an answered card). One whose older card this person tapped since says it changed. Undefined when the account has no such taf any more.
  */
 async function startingOf(token: string | undefined, me: KIFFIdentity, id: string, deps: Deps, lang: Lang): Promise<Starting | undefined> {
   const tenant = me.tenantID;
   const taf = await deps.tafs.get(tenant, id);
   if (!taf || taf.removing || taf.job === SETUP_JOB) return undefined;
   if (!token) return { name: taf.name };
-  const read = async (): Promise<{ version: number; digest: string; manages: boolean } | undefined> => {
-    const [versions, cards, access] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps), readAccess(token, deps.fetch, deps.kiffBase)]);
+  const read = async (): Promise<{ version: number; digest: string; manages: boolean; first?: string } | undefined> => {
+    const fires = taf.waits && !taf.unscheduled && !taf.untimed;
+    const [versions, cards, access, schedule] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps),
+      readAccess(token, deps.fetch, deps.kiffBase), fires ? deps.agents.getSchedule(tenant, taf.id) : undefined]);
     // None listed: kept before its versions were, so what it has is version 1.
     const version = versions.versions.length === 0 ? 1 : versions.versions.find((v) => v.live)?.n;
-    return version ? { version, digest: startDigest(taf.id, version, cards), manages: access.get(taf.kiffAgent)?.manage === true } : undefined;
+    const when = schedule && scheduleWords(schedule, schedule.time_zone ?? "UTC", lang);
+    const w = wordsIn(lang);
+    return version ? { version, digest: startDigest(taf.id, version, cards), manages: access.get(taf.kiffAgent)?.manage === true,
+      ...(when ? { first: taf.check ? w.start_first_look(when) : w.start_first_run(when) } : {}) } : undefined;
   };
   const now = await read().catch((err) => { console.error(`start of ${taf.id} unread: ${errorKind(err)}`); return undefined; });
   const needs = await startNeeds(token, me, taf, now?.manages, deps, lang);
   const tapped = now && await deps.coach?.get(startChangedKey(tenant, me.subject, taf.id)).catch(() => undefined) as { digest?: string } | undefined;
   return {
-    name: taf.name, ...(now ? { version: now.version, digest: now.digest } : {}), ...(needs ? { needs } : {}),
+    name: taf.name, ...(now ? { version: now.version, digest: now.digest, ...(now.first ? { first: now.first } : {}) } : {}), ...(needs ? { needs } : {}),
     ...(tapped && tapped.digest === now?.digest ? { changed: wordsIn(lang).start_changed(taf.name) } : {}),
   };
 }

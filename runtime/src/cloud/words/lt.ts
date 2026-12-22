@@ -531,6 +531,8 @@ export const lt: Words = {
   start_first: (name: string) => `${name} dar nepaleistas: paleiskite jį iš savo pokalbio su Coach.`,
   start_title: (name: string) => `Paleisti ${name}?`,
   start_line: (n?: number) => `${n ? `Versija ${n}. ` : ""}Kai jį paleisite, jis dirbs iš tikrųjų.`,
+  start_first_run: (when: string) => `${when}, o pirmą kartą iškart, kai jį paleisite.`,
+  start_first_look: (when: string) => `${when}, o pirmą kartą patikrins, ar yra naujo darbo, iškart, kai jį paleisite.`,
   start_yes: "Paleisti",
   start_later: "Ne dabar",
   start_changed: (name: string) => `${name} pasikeitė po kortelės, kurią palietėte. Prieš paleisdami perskaitykite šią.`,

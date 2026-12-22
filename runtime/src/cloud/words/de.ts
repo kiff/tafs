@@ -537,6 +537,8 @@ export const de: Words = {
   start_first: (name: string) => `${name} ist noch nicht gestartet: Starte ihn in deinem Chat mit Coach.`,
   start_title: (name: string) => `${name} starten?`,
   start_line: (n?: number) => `${n ? `Version ${n}. ` : ""}Sobald du ihn startest, ist seine Arbeit echt.`,
+  start_first_run: (when: string) => `${when}, und zum ersten Mal, sobald du ihn startest.`,
+  start_first_look: (when: string) => `${when}, und zum ersten Mal sucht er nach neuer Arbeit, sobald du ihn startest.`,
   start_yes: "Starten",
   start_later: "Nicht jetzt",
   start_changed: (name: string) => `${name} hat sich seit der Karte, auf die du getippt hast, geändert. Lies diese hier, bevor du ihn startest.`,

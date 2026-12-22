@@ -531,6 +531,8 @@ export const th: Words = {
   start_first: (name: string) => `${name} ยังไม่เริ่ม: เริ่มได้จากแชตของคุณกับ Coach`,
   start_title: (name: string) => `เริ่ม ${name} ไหม`,
   start_line: (n?: number) => `${n ? `เวอร์ชัน ${n} ` : ""}เมื่อคุณเริ่ม งานของมันจะเป็นงานจริง`,
+  start_first_run: (when: string) => `${when} และครั้งแรกทันทีที่คุณเริ่ม`,
+  start_first_look: (when: string) => `${when} และตรวจสอบครั้งแรกว่ามีงานใหม่หรือไม่ทันทีที่คุณเริ่ม`,
   start_yes: "เริ่ม",
   start_later: "ไว้ทีหลัง",
   start_changed: (name: string) => `${name} เปลี่ยนไปหลังจากการ์ดที่คุณแตะ อ่านการ์ดนี้ก่อนเริ่มใช้งาน`,

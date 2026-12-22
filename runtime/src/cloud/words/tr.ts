@@ -531,6 +531,8 @@ export const tr: Words = {
   start_first: (name: string) => `${name} henüz başlatılmadı: Coach ile sohbetinizden başlatın.`,
   start_title: (name: string) => `${name} başlatılsın mı?`,
   start_line: (n?: number) => `${n ? `Sürüm ${n}. ` : ""}Başlattığınızda işini gerçekten yapar.`,
+  start_first_run: (when: string) => `${when}, ilk kez de başlattığınız anda.`,
+  start_first_look: (when: string) => `${when}, yeni iş var mı diye ilk kez de başlattığınız anda kontrol eder.`,
   start_yes: "Başlat",
   start_later: "Şimdi değil",
   start_changed: (name: string) => `${name} dokunduğunuz karttan sonra değişti. Başlatmadan önce bunu okuyun.`,

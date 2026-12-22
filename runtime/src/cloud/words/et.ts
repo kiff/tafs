@@ -531,6 +531,8 @@ export const et: Words = {
   start_first: (name: string) => `${name} pole veel käivitatud: käivita see oma vestlusest Coachiga.`,
   start_title: (name: string) => `Kas käivitada ${name}?`,
   start_line: (n?: number) => `${n ? `Versioon ${n}. ` : ""}Kui selle käivitad, on töö päris.`,
+  start_first_run: (when: string) => `${when} ja esimest korda kohe, kui selle käivitad.`,
+  start_first_look: (when: string) => `${when} ja esimest korda kontrollib, kas on uut tööd, kohe, kui selle käivitad.`,
   start_yes: "Käivita",
   start_later: "Mitte praegu",
   start_changed: (name: string) => `${name} on pärast puudutatud kaarti muutunud. Loe enne käivitamist seda kaarti.`,

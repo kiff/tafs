@@ -632,6 +632,8 @@ export const ar: Partial<Words> = {
   start_first: (name: string) => `لم يبدأ ${name} بعد: ابدأه من محادثتك مع Coach.`,
   start_title: (name: string) => `هل تريد بدء ${name}؟`,
   start_line: (n?: number) => `${n ? `الإصدار ${n}. ` : ""}ما إن تبدأه يصبح عمله حقيقيًا.`,
+  start_first_run: (when: string) => `${when}، والمرة الأولى فور بدئه.`,
+  start_first_look: (when: string) => `${when}، ويبحث عن عمل جديد لأول مرة فور بدئه.`,
   start_yes: "ابدأ",
   start_later: "ليس الآن",
   start_changed: (name: string) => `تغيّر ${name} منذ البطاقة التي ضغطت عليها. اقرأ هذه البطاقة قبل أن تبدأه.`,

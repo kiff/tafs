@@ -531,6 +531,8 @@ export const hr: Words = {
   start_first: (name: string) => `${name} još nije pokrenut: pokrenite ga iz svojeg razgovora s Coachem.`,
   start_title: (name: string) => `Pokrenuti ${name}?`,
   start_line: (n?: number) => `${n ? `Verzija ${n}. ` : ""}Kad ga pokrenete, radi stvarno.`,
+  start_first_run: (when: string) => `${when}, a prvi put čim ga pokrenete.`,
+  start_first_look: (when: string) => `${when}, a prvi put provjerava ima li novog posla čim ga pokrenete.`,
   start_yes: "Pokreni",
   start_later: "Ne sada",
   start_changed: (name: string) => `${name} se promijenio od kartice koju ste dodirnuli. Pročitajte ovu prije nego što ga pokrenete.`,

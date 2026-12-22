@@ -841,6 +841,12 @@ id), and every app draws it as any other `confirm`. tafs cloud writes it (`start
 what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in the person's language. All of it is in
 `text`, which every app draws: some draw no `title` on a `confirm`.
 
+- **It says when the taf works, and that its first time is the tap:** "Every day at 09:00, and for the first time as soon as
+  you start it." Start fires its schedule once, so a tap at eleven at night is real work at eleven at night, and the card
+  says so first. It's the schedule the taf has when the card is read, in the dial's own words. A taf with a check looks for
+  new work first, and a look that finds nothing starts no run, so its card says it looks. One that works from its chat fires
+  nothing, and its card says nothing of it. When the schedule can't be read, the card is as when its Cards can't be.
+
 - **It says what its Start still needs, before the tap:** each time it's read, for whoever reads it, the last sentence of
   `text` is what a tap would be refused with: "Choose a plan to start it.", "Start it on your phone.", a yes to AI
   use that's missing (theirs, or the one its runs take), or that its Cards or its plan can't be read just now. One function decides both (`startNeeds`), so the card and

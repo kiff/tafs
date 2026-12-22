@@ -630,6 +630,8 @@ export const he: Partial<Words> = {
   start_first: (name: string) => `${name} עוד לא התחיל: אפשר להתחיל אותו מהשיחה שלך עם Coach.`,
   start_title: (name: string) => `להתחיל את ${name}?`,
   start_line: (n?: number) => `${n ? `גרסה ${n}. ` : ""}מרגע ההתחלה העבודה שלו אמיתית.`,
+  start_first_run: (when: string) => `${when}, ובפעם הראשונה מיד עם ההתחלה.`,
+  start_first_look: (when: string) => `${when}, ובודק בפעם הראשונה אם יש עבודה חדשה מיד עם ההתחלה.`,
   start_yes: "התחלה",
   start_later: "לא עכשיו",
   start_changed: (name: string) => `${name} השתנה מאז הכרטיס שהקשת עליו. כדאי לקרוא את הכרטיס הזה לפני שמפעילים אותו.`,

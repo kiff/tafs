@@ -531,6 +531,8 @@ export const cs: Words = {
   start_first: (name: string) => `${name} ještě není spuštěný: spusťte ho ve svém chatu s Coachem.`,
   start_title: (name: string) => `Spustit ${name}?`,
   start_line: (n?: number) => `${n ? `Verze ${n}. ` : ""}Jakmile ho spustíte, pracuje doopravdy.`,
+  start_first_run: (when: string) => `${when}, a poprvé hned, jak ho spustíte.`,
+  start_first_look: (when: string) => `${when}, a poprvé zkontroluje, zda je nová práce, hned, jak ho spustíte.`,
   start_yes: "Spustit",
   start_later: "Teď ne",
   start_changed: (name: string) => `${name} se od karty, na kterou jste klepli, změnil. Než ho spustíte, přečtěte si tuto.`,

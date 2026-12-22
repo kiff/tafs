@@ -531,6 +531,8 @@ export const hu: Words = {
   start_first: (name: string) => `${name} még nem indult el: indítsd el a Coachcsal folytatott csevegésből.`,
   start_title: (name: string) => `Elindítod ezt: ${name}?`,
   start_line: (n?: number) => `${n ? `${n}. verzió. ` : ""}Ha elindítod, élesben dolgozik.`,
+  start_first_run: (when: string) => `${when}, először pedig rögtön, amint elindítod.`,
+  start_first_look: (when: string) => `${when}, először pedig rögtön, amint elindítod, megnézi, van-e új munka.`,
   start_yes: "Indítás",
   start_later: "Most nem",
   start_changed: (name: string) => `${name} megváltozott a megérintett kártya óta. Olvasd el ezt, mielőtt elindítod.`,

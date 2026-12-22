@@ -531,6 +531,8 @@ export const ro: Words = {
   start_first: (name: string) => `${name} nu a pornit încă: porniți-l din conversația cu Coach.`,
   start_title: (name: string) => `Porniți ${name}?`,
   start_line: (n?: number) => `${n ? `Versiunea ${n}. ` : ""}După ce îl porniți, munca lui este reală.`,
+  start_first_run: (when: string) => `${when}, iar prima dată imediat ce îl porniți.`,
+  start_first_look: (when: string) => `${when}, iar prima dată verifică dacă e muncă nouă imediat ce îl porniți.`,
   start_yes: "Porniți",
   start_later: "Nu acum",
   start_changed: (name: string) => `${name} s-a schimbat de la cardul pe care ați apăsat. Citiți-l pe acesta înainte de a-l porni.`,

@@ -531,6 +531,8 @@ export const vi: Words = {
   start_first: (name: string) => `${name} chưa bắt đầu: hãy bắt đầu từ cuộc trò chuyện của bạn với Coach.`,
   start_title: (name: string) => `Bắt đầu ${name}?`,
   start_line: (n?: number) => `${n ? `Phiên bản ${n}. ` : ""}Khi bạn bắt đầu, công việc của nó là thật.`,
+  start_first_run: (when: string) => `${when}, và lần đầu ngay khi bạn bắt đầu.`,
+  start_first_look: (when: string) => `${when}, và kiểm tra lần đầu xem có việc mới không ngay khi bạn bắt đầu.`,
   start_yes: "Bắt đầu",
   start_later: "Để sau",
   start_changed: (name: string) => `${name} đã thay đổi kể từ thẻ bạn vừa chạm. Hãy đọc thẻ này trước khi bắt đầu.`,

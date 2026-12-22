@@ -531,6 +531,8 @@ export const lv: Words = {
   start_first: (name: string) => `${name} vēl nav palaists: palaid to no savas tērzēšanas ar Coach.`,
   start_title: (name: string) => `Vai palaist ${name}?`,
   start_line: (n?: number) => `${n ? `Versija ${n}. ` : ""}Kad to palaidīsi, tā darbs ir īsts.`,
+  start_first_run: (when: string) => `${when}, un pirmo reizi uzreiz, kad to palaidīsi.`,
+  start_first_look: (when: string) => `${when}, un pirmo reizi pārbaudīs, vai ir jauns darbs, uzreiz, kad to palaidīsi.`,
   start_yes: "Palaist",
   start_later: "Ne tagad",
   start_changed: (name: string) => `${name} kopš kartītes, kurai pieskāries, ir mainījies. Pirms palaišanas izlasi šo.`,

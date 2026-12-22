@@ -537,6 +537,8 @@ export const nl: Words = {
   start_first: (name: string) => `${name} is nog niet gestart: start het vanuit je chat met Coach.`,
   start_title: (name: string) => `${name} starten?`,
   start_line: (n?: number) => `${n ? `Versie ${n}. ` : ""}Zodra je het start, is het werk echt.`,
+  start_first_run: (when: string) => `${when}, en de eerste keer zodra je het start.`,
+  start_first_look: (when: string) => `${when}, en de eerste keer controleert het of er nieuw werk is zodra je het start.`,
   start_yes: "Starten",
   start_later: "Niet nu",
   start_changed: (name: string) => `${name} is veranderd sinds de kaart waarop je tikte. Lees deze voordat je hem start.`,

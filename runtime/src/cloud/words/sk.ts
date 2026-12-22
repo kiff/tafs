@@ -531,6 +531,8 @@ export const sk: Words = {
   start_first: (name: string) => `${name} ešte nie je spustený: spustite ho vo svojom chate s Coachom.`,
   start_title: (name: string) => `Spustiť ${name}?`,
   start_line: (n?: number) => `${n ? `Verzia ${n}. ` : ""}Keď ho spustíte, pracuje naozaj.`,
+  start_first_run: (when: string) => `${when}, a prvýkrát hneď, ako ho spustíte.`,
+  start_first_look: (when: string) => `${when}, a prvýkrát skontroluje, či je nová práca, hneď, ako ho spustíte.`,
   start_yes: "Spustiť",
   start_later: "Teraz nie",
   start_changed: (name: string) => `${name} sa od karty, na ktorú ste ťukli, zmenil. Skôr než ho spustíte, prečítajte si túto.`,

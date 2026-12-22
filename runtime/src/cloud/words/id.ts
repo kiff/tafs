@@ -531,6 +531,8 @@ export const id: Words = {
   start_first: (name: string) => `${name} belum dimulai: mulai dari obrolan Anda dengan Coach.`,
   start_title: (name: string) => `Mulai ${name}?`,
   start_line: (n?: number) => `${n ? `Versi ${n}. ` : ""}Setelah Anda memulainya, pekerjaannya nyata.`,
+  start_first_run: (when: string) => `${when}, dan pertama kali segera setelah Anda memulainya.`,
+  start_first_look: (when: string) => `${when}, dan pertama kali memeriksa apakah ada pekerjaan baru segera setelah Anda memulainya.`,
   start_yes: "Mulai",
   start_later: "Nanti saja",
   start_changed: (name: string) => `${name} sudah berubah sejak kartu yang Anda ketuk. Baca kartu ini sebelum memulainya.`,
