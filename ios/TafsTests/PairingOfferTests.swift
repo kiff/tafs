@@ -148,6 +148,28 @@ final class PairingOfferTests: XCTestCase {
         XCTAssertNotEqual(model.mode, .kiff)
     }
 
+    /// The version cleared while a claim waits (the box unticked): no claim is made after it, and the pairing stops.
+    func testAVersionClearedPartwayStopsTheClaims() async throws {
+        let model = pairingModel()
+        defer { Keychain.delete(AppModel.tokenAccount) }
+        model.pairingTermsVersion = "2026-11-20"
+        StubProtocol.responses["POST /v1/pair/claim"] = (400, #"{"error":"authorization_pending"}"#)
+        StubProtocol.holdOnce = "POST /v1/pair/claim"
+        let pairing = Task { try await model.finishPairingSignIn(start) }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        model.pairingClosed()
+        StubProtocol.release.signal()
+        do {
+            try await pairing.value
+            XCTFail("paired after the version was cleared")
+        } catch is CancellationError {
+        }
+        XCTAssertEqual(claimBodies().count, 1, "no claim after the untick")
+        XCTAssertNotEqual(model.mode, .kiff)
+    }
+
     /// No ticked version (the sheet closed, the box unticked): nothing is claimed, and the pairing stops.
     func testWithoutATickedVersionNothingIsClaimed() async throws {
         let model = pairingModel()

@@ -912,12 +912,17 @@ final class AppModel: ObservableObject {
         let approvalKey = signer.approvalPublicKeyDER
         let token: KIFFClient.DeviceToken
         do {
-            token = try await kiff.appToken(code: code, verifier: verifier, termsVersion: termsVersion,
-                                            publicKey: key.isEmpty ? nil : key,
-                                            approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
-                                            deviceName: Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)"),
-                                            platform: key.isEmpty ? nil : ThisDevice.platform,
-                                            kind: ThisDevice.kiffKind)
+            // Once sent, KIFF's answer is heard to its end, in a task an untick can't cancel: a session KIFF made as
+            // the box was unticked is then ended at KIFF (`takeSession`), never dropped with nobody ending it.
+            let kiff = kiff, name = Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)")
+            let exchange = Task {
+                try await kiff.appToken(code: code, verifier: verifier, termsVersion: termsVersion,
+                                        publicKey: key.isEmpty ? nil : key,
+                                        approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
+                                        deviceName: name, platform: key.isEmpty ? nil : ThisDevice.platform,
+                                        kind: ThisDevice.kiffKind)
+            }
+            token = try await exchange.value
         } catch KIFFClient.KIFFError.termsOutdated {
             // KIFF answers this before spending the code: kept, in memory only, for the new tick.
             keptAppCode = KeptAppCode(code: code, verifier: verifier, at: clock())
@@ -994,8 +999,13 @@ final class AppModel: ObservableObject {
                 // Read at each claim, where a claim without it is refused: the sheet closed or the box unticked
                 // (`pairingClosed`) leaves none, and the pairing stops.
                 guard let termsVersion = pairingTermsVersion else { throw CancellationError() }
-                let token = try await kiff.claimPairing(nonce: start.offer.nonce, pub: start.offer.pub, proof: start.proof,
-                                                        termsVersion: termsVersion)
+                // Heard to its end, as Continue's exchange is: a claim KIFF granted as the sheet closed is ended there.
+                let kiff = kiff
+                let claim = Task {
+                    try await kiff.claimPairing(nonce: start.offer.nonce, pub: start.offer.pub, proof: start.proof,
+                                                termsVersion: termsVersion)
+                }
+                let token = try await claim.value
                 // A claim KIFF answered after the sheet closed or the box was unticked (no version now) isn't kept.
                 try await takeSession(token, stopped: Task.isCancelled || pairingTermsVersion == nil)
                 pairingTermsVersion = nil
@@ -1016,7 +1026,9 @@ final class AppModel: ObservableObject {
     /// the way the person chose can land and nothing is left half-held. Throws `CancellationError` then.
     func takeSession(_ token: KIFFClient.DeviceToken, stopped: Bool) async throws {
         guard !stopped else {
-            try? await kiff.signOut(bearer: token.accessToken)
+            // In its own task: the way in was usually stopped by cancelling its task, which would cancel this too.
+            let kiff = kiff
+            await Task { try? await kiff.signOut(bearer: token.accessToken) }.value
             throw CancellationError()
         }
         await useSession(token.accessToken, tenant: token.tenant, viewOnly: token.viewOnly)

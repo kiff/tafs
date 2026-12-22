@@ -307,4 +307,29 @@ final class AppSignInTests: XCTestCase {
         XCTAssertTrue(tokenRequests().isEmpty, "no code traded")
         XCTAssertNotEqual(model.mode, .kiff)
     }
+
+    /// The box unticked while KIFF answers the code: KIFF's session is heard to its end and ended at KIFF with its own
+    /// token, never dropped with nobody ending it, and never kept.
+    func testUntickedWhileKiffAnswersTheCodeEndsTheSessionAtKiff() async throws {
+        let model = model()
+        defer { Keychain.delete(AppModel.tokenAccount) }
+        StubProtocol.responses["POST /v1/auth/app/token"] = (200, #"{"access_token":"kiff_dev_late","token_type":"Bearer","expires_in":3600,"tenant":"t_01","subject":"u_1"}"#)
+        StubProtocol.responses["POST /v1/auth/device/logout"] = (200, "{}")
+        StubProtocol.holdOnce = "POST /v1/auth/app/token"
+        let signing = Task { try await model.signInInApp(termsVersion: "2026-11-20", sheet: Sheet()) }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        signing.cancel()
+        StubProtocol.release.signal()
+        do {
+            try await signing.value
+            XCTFail("signed in after the box was unticked")
+        } catch {
+        }
+        let logouts = StubProtocol.sent.filter { $0.url?.path == "/v1/auth/device/logout" }
+        XCTAssertEqual(logouts.count, 1, "ended at KIFF")
+        XCTAssertEqual(logouts.first?.value(forHTTPHeaderField: "Authorization"), "Bearer kiff_dev_late")
+        XCTAssertNotEqual(model.mode, .kiff)
+    }
 }
