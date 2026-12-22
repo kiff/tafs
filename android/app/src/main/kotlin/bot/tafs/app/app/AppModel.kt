@@ -9549,10 +9549,18 @@ class AppModel(
     // Words go back only to the account they were written in: another one signed in meanwhile never finds them in its box.
     val account = accountGeneration
     val giveBack = { words: String -> if (account == accountGeneration) onNotSent(words) }
+    // The Coach conversation it was written in, taken before any wait: it goes there or nowhere.
+    val conversation = coachGeneration
     scope.launch {
       // Coach not started on this phone yet: the first message starts it, behind its one fingerprint, then goes. Not started
       // (the fingerprint cancelled, or Start refused), nothing is sent and the words go back to the box; why shows above it.
       if (tafId == COACH_CHAT && _state.value.coachCloudId == null && !startCoach()) {
+        giveBack(text)
+        return@launch
+      }
+      // Another conversation was opened while Coach started (Improve on another taf, a new one): sent now, the words would go
+      // to that one, or down another taf's improve route. Nothing is sent, and they go back to the box they came from.
+      if (tafId == COACH_CHAT && conversation != coachGeneration) {
         giveBack(text)
         return@launch
       }

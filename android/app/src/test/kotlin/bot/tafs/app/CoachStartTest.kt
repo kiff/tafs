@@ -697,6 +697,28 @@ class CoachStartTest {
     assertTrue(back.isEmpty())
   }
 
+  /**
+   * A first message sent while Coach starts goes only to the conversation it was written in: another opened during the start
+   * gets nothing, and the words go back to their own box (fails when the send reads the conversation on screen after the wait).
+   */
+  @Test fun aMessageSentWhileCoachStartsGoesNowhereIfAnotherConversationOpened() = runTest {
+    reads()
+    startAnswers()
+    transport.answer("POST /v1/tafs/setup_1/messages", 200, """{"session":"s1","new_session":false}""")
+    transport.hold("POST /v1/setup")
+    val sends = kotlinx.coroutines.CoroutineScope(backgroundScope.coroutineContext + kotlinx.coroutines.SupervisorJob())
+    val m = model(scope = sends)
+    val back = mutableListOf<String>()
+    m.sendChat("Set up refunds", COACH_CHAT) { back += it }
+    testScheduler.runCurrent()
+    val sending = sends.coroutineContext[kotlinx.coroutines.Job]!!.children.toList()
+    m.newCoachChat()
+    transport.release("POST /v1/setup")
+    sending.forEach { it.join() }
+    assertTrue("nothing goes to the conversation opened meanwhile", coachMessages().isEmpty())
+    assertEquals(listOf("Set up refunds"), back)
+  }
+
   @Test fun aStartTheOwnerClosesKeepsTheWordsAndSendsNothing() = runTest {
     reads()
     startAnswers()
