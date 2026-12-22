@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} negalima pridėti.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "sukūrė {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Kita nuotrauka",
   "attachment.not_taken": "tafs negali pridėti šio failo: jo tipas ar dydis netinka. Pasirinkite kitą.",
   "attachment.photo": "Nuotrauka",
   "attachment.photo_could_not_read": "Nepavyko nuskaityti nuotraukos.",
   "attachment.photo_numbered": "Nuotrauka {n}",
+  "attachment.previous_photo": "Ankstesnė nuotrauka",
+  "attachment.save_to_photos": "Išsaugoti Nuotraukose",
+  "attachment.sent_at": "išsiųsta {time}",
+  "attachment.sent_on": "išsiųsta {date} {time}",
   "attachment.too_large": "{name} dydis – {size}; daugiausia – {limit}.",
-  "attachment.wrong_kind": "{name} negalima pridėti. Galima pridėti nuotraukas, PDF, tekstą, CSV, Markdown, Word ir Excel failus."
+  "attachment.wrong_kind": "{name} negalima pridėti. Galima pridėti nuotraukas, PDF, tekstą, CSV, Markdown, Word ir Excel failus.",
+  "attachment.zoom": "Mastelis",
+  "attachment.zoom_actual": "Tikrasis dydis",
+  "attachment.zoom_fit": "Pritaikyti"
 }

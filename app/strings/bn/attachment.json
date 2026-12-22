@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} সংযুক্ত করা যায় না।",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "{taf} তৈরি করেছে",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "পরের ছবি",
   "attachment.not_taken": "tafs এই ফাইল সংযুক্ত করতে পারে না: এটি এমন ধরন বা আকারের নয় যা সে নেয়। অন্য একটি বেছে নিন।",
   "attachment.photo": "ছবি",
   "attachment.photo_could_not_read": "ছবিটি পড়া যায়নি।",
   "attachment.photo_numbered": "ছবি {n}",
+  "attachment.previous_photo": "আগের ছবি",
+  "attachment.save_to_photos": "ফটোতে সংরক্ষণ করুন",
+  "attachment.sent_at": "{time}-এ পাঠানো",
+  "attachment.sent_on": "{date}, {time}-এ পাঠানো",
   "attachment.too_large": "{name} {size}; সর্বোচ্চ {limit}।",
-  "attachment.wrong_kind": "{name} সংযুক্ত করা যায় না। ছবি, PDF, টেক্সট, CSV, Markdown, Word ও Excel ফাইল যায়।"
+  "attachment.wrong_kind": "{name} সংযুক্ত করা যায় না। ছবি, PDF, টেক্সট, CSV, Markdown, Word ও Excel ফাইল যায়।",
+  "attachment.zoom": "জুম",
+  "attachment.zoom_actual": "আসল আকার",
+  "attachment.zoom_fit": "মানানসই"
 }

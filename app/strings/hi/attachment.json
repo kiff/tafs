@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} जोड़ा नहीं जा सकता।",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "{taf} ने बनाया",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "अगली फ़ोटो",
   "attachment.not_taken": "tafs यह फ़ाइल नहीं जोड़ सकता: यह उसके स्वीकार करने वाले प्रकार या आकार की नहीं है। कोई और चुनें।",
   "attachment.photo": "फ़ोटो",
   "attachment.photo_could_not_read": "वह फ़ोटो पढ़ी नहीं जा सकी।",
   "attachment.photo_numbered": "फ़ोटो {n}",
+  "attachment.previous_photo": "पिछली फ़ोटो",
+  "attachment.save_to_photos": "फ़ोटो में सहेजें",
+  "attachment.sent_at": "{time} पर भेजा गया",
+  "attachment.sent_on": "{date} को {time} पर भेजा गया",
   "attachment.too_large": "{name} {size} की है; अधिकतम {limit} है।",
-  "attachment.wrong_kind": "{name} जोड़ा नहीं जा सकता। फ़ोटो, PDF, टेक्स्ट, CSV, Markdown, Word और Excel फ़ाइलें जोड़ी जा सकती हैं।"
+  "attachment.wrong_kind": "{name} जोड़ा नहीं जा सकता। फ़ोटो, PDF, टेक्स्ट, CSV, Markdown, Word और Excel फ़ाइलें जोड़ी जा सकती हैं।",
+  "attachment.zoom": "ज़ूम",
+  "attachment.zoom_actual": "वास्तविक आकार",
+  "attachment.zoom_fit": "फ़िट करें"
 }

@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} tidak dapat dilampirkan.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "dibuat oleh {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Foto berikutnya",
   "attachment.not_taken": "tafs tidak dapat melampirkan file ini: jenis atau ukurannya tidak diterima. Pilih file lain.",
   "attachment.photo": "Foto",
   "attachment.photo_could_not_read": "Foto itu tidak dapat dibaca.",
   "attachment.photo_numbered": "Foto {n}",
+  "attachment.previous_photo": "Foto sebelumnya",
+  "attachment.save_to_photos": "Simpan ke Foto",
+  "attachment.sent_at": "dikirim pukul {time}",
+  "attachment.sent_on": "dikirim {date} pukul {time}",
   "attachment.too_large": "{name} berukuran {size}; batas maksimalnya {limit}.",
-  "attachment.wrong_kind": "{name} tidak dapat dilampirkan. Yang bisa dilampirkan: foto, PDF, teks, CSV, Markdown, serta file Word dan Excel."
+  "attachment.wrong_kind": "{name} tidak dapat dilampirkan. Yang bisa dilampirkan: foto, PDF, teks, CSV, Markdown, serta file Word dan Excel.",
+  "attachment.zoom": "Perbesar",
+  "attachment.zoom_actual": "Ukuran sebenarnya",
+  "attachment.zoom_fit": "Paskan"
 }

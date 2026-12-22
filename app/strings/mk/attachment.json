@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} не може да се прикачи.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "направено од {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Следна фотографија",
   "attachment.not_taken": "tafs не може да ја прикачи оваа датотека: не е вид или големина што ги прифаќа. Избери друга.",
   "attachment.photo": "Фотографија",
   "attachment.photo_could_not_read": "Таа фотографија не можеше да се прочита.",
   "attachment.photo_numbered": "Фотографија {n}",
+  "attachment.previous_photo": "Претходна фотографија",
+  "attachment.save_to_photos": "Зачувај во Фотографии",
+  "attachment.sent_at": "испратено во {time}",
+  "attachment.sent_on": "испратено на {date} во {time}",
   "attachment.too_large": "{name} е {size}; најмногу е {limit}.",
-  "attachment.wrong_kind": "{name} не може да се прикачи. Може фотографии, PDF, текст, CSV, Markdown, Word и Excel датотеки."
+  "attachment.wrong_kind": "{name} не може да се прикачи. Може фотографии, PDF, текст, CSV, Markdown, Word и Excel датотеки.",
+  "attachment.zoom": "Зумирање",
+  "attachment.zoom_actual": "Вистинска големина",
+  "attachment.zoom_fit": "Вклопи"
 }

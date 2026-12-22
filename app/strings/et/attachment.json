@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "Faili {name} ei saa lisada.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "looja: {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Järgmine foto",
   "attachment.not_taken": "tafs ei saa seda faili lisada: see ei ole sobivat tüüpi või suurusega. Vali mõni teine.",
   "attachment.photo": "Foto",
   "attachment.photo_could_not_read": "Seda fotot ei õnnestunud lugeda.",
   "attachment.photo_numbered": "Foto {n}",
+  "attachment.previous_photo": "Eelmine foto",
+  "attachment.save_to_photos": "Salvesta Fotodesse",
+  "attachment.sent_at": "saadetud kell {time}",
+  "attachment.sent_on": "saadetud {date} kell {time}",
   "attachment.too_large": "Fail {name} on {size}; suurim lubatud on {limit}.",
-  "attachment.wrong_kind": "Faili {name} ei saa lisada. Lisada saab fotosid, PDF-e, teksti-, CSV-, Markdowni-, Wordi- ja Exceli faile."
+  "attachment.wrong_kind": "Faili {name} ei saa lisada. Lisada saab fotosid, PDF-e, teksti-, CSV-, Markdowni-, Wordi- ja Exceli faile.",
+  "attachment.zoom": "Suum",
+  "attachment.zoom_actual": "Tegelik suurus",
+  "attachment.zoom_fit": "Sobita"
 }

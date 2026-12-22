@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "Nie można załączyć: {name}.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "utworzone przez {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Następne zdjęcie",
   "attachment.not_taken": "tafs nie może załączyć tego pliku: ma nieobsługiwany typ lub rozmiar. Wybierz inny.",
   "attachment.photo": "Zdjęcie",
   "attachment.photo_could_not_read": "Nie udało się odczytać tego zdjęcia.",
   "attachment.photo_numbered": "Zdjęcie {n}",
+  "attachment.previous_photo": "Poprzednie zdjęcie",
+  "attachment.save_to_photos": "Zapisz w Zdjęciach",
+  "attachment.sent_at": "wysłano o {time}",
+  "attachment.sent_on": "wysłano {date} o {time}",
   "attachment.too_large": "{name} ma {size}; maksimum to {limit}.",
-  "attachment.wrong_kind": "Nie można załączyć: {name}. Można załączać zdjęcia, pliki PDF, tekst, CSV, Markdown, Word i Excel."
+  "attachment.wrong_kind": "Nie można załączyć: {name}. Można załączać zdjęcia, pliki PDF, tekst, CSV, Markdown, Word i Excel.",
+  "attachment.zoom": "Powiększenie",
+  "attachment.zoom_actual": "Rzeczywisty rozmiar",
+  "attachment.zoom_fit": "Dopasuj"
 }

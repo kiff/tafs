@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "تعذّر إرفاق {name}.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "أنشأه {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "الصورة التالية",
   "attachment.not_taken": "لا يستطيع tafs إرفاق هذا الملف: نوعه أو حجمه غير مقبول. اختر ملفًا آخر.",
   "attachment.photo": "صورة",
   "attachment.photo_could_not_read": "تعذّرت قراءة تلك الصورة.",
   "attachment.photo_numbered": "صورة {n}",
+  "attachment.previous_photo": "الصورة السابقة",
+  "attachment.save_to_photos": "الحفظ في الصور",
+  "attachment.sent_at": "أُرسل في {time}",
+  "attachment.sent_on": "أُرسل في {date} الساعة {time}",
   "attachment.too_large": "حجم {name} هو {size}؛ والحد الأقصى {limit}.",
-  "attachment.wrong_kind": "تعذّر إرفاق {name}. يمكن إرفاق الصور وملفات PDF والنصوص وCSV وMarkdown وملفات Word وExcel."
+  "attachment.wrong_kind": "تعذّر إرفاق {name}. يمكن إرفاق الصور وملفات PDF والنصوص وCSV وMarkdown وملفات Word وExcel.",
+  "attachment.zoom": "التكبير",
+  "attachment.zoom_actual": "الحجم الفعلي",
+  "attachment.zoom_fit": "ملاءمة"
 }
