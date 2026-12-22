@@ -7,7 +7,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { checkNoApp, sameBuiltSet, approvedHandsOffKey, holdsSigned, heldWhy, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, FIGURE_UNSPOKEN, READ_ASKS, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED, moneyAmountsOf } from "../src/cloud/approval.js";
+import { checkNoApp, sentencesWithin, sameBuiltSet, approvedHandsOffKey, holdsSigned, heldWhy, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, FIGURE_UNSPOKEN, READ_ASKS, LIST_WITHOUT_ONE, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED, moneyAmountsOf } from "../src/cloud/approval.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -848,6 +848,17 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toBeUndefined();
   });
 
+  it("the words after a hand-off's line keep whole sentences only, in any script", () => {
+    const two = "Approve signs Stripe in. Its Card comes next.";
+    expect(sentencesWithin(two, two.length, "en")).toBe(two);
+    expect(sentencesWithin(two, two.length - 1, "en")).toBe("Approve signs Stripe in.");
+    expect(sentencesWithin(two, 23, "en")).toBe("");
+    expect(sentencesWithin(two, -5, "en")).toBe("");
+    expect(sentencesWithin("先に承認します。次にCardです。", 9, "ja")).toBe("先に承認します。");
+    expect(sentencesWithin("पहले मंज़ूरी दें। फिर Card आता है।", 20, "hi")).toBe("पहले मंज़ूरी दें।");
+    expect(sentencesWithin("پہلے منظور کریں۔ پھر Card آتا ہے۔", 20, "ur")).toBe("پہلے منظور کریں۔");
+  });
+
   // A setup's hand-off rides in its one approval, never a second. The card names the account's tafs the new taf hands its
   // result to; the owner reads them by tafs cloud's names in the card's words, Approve keeps the exact list, and the
   // approval keeps it by the draft for the taf made from it. A card naming no live taf of the account is never approved.
@@ -918,6 +929,18 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const fwords = (fread.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "";
     expect(fwords.startsWith(wordsIn("en").approval_hands_off(["Refunds"]))).toBe(true);
     expect(fwords.length).toBeLessThanOrEqual(160);
+    // What follows it is whole sentences of the card's own words, never one cut short.
+    const own = (((await (await world(first, { draft: "drf_1" })).call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>)
+      .find((c) => c.component.id === "a1")!.component.signs?.words ?? "");
+    const cutAt = async (name: string) => {
+      const cw = await world(first, { draft: "drf_1", hands_off: [REFUNDS] });
+      cw.tafs.held.set(`t_acme#${REFUNDS}`, { ...cw.tafs.held.get(`t_acme#${REFUNDS}`)!, name });
+      const read = (await cw.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>;
+      return { line: wordsIn("en").approval_hands_off([name]), words: read.find((c) => c.component.id === "a1")!.component.signs?.words };
+    };
+    const cut = await cutAt(LONG);
+    expect(cut.line.length + 1 + own.length).toBeGreaterThan(160);
+    expect(cut.words).toBe([cut.line, sentencesWithin(own, 160 - cut.line.length - 1, "en")].filter(Boolean).join(" "));
     // A taf being removed is no place for a hand-off: no line, never approved.
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
     const going = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
@@ -1419,7 +1442,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.figureUnspoken("Refund a charge") });
     expect(r.answer).toContain(FIGURE_UNSPOKEN([{ tool: "refund_charge", figure: "5000 on sum(amount), call" }, { tool: "refund_charge", figure: "20000 on sum(amount), calendar_day" }]));
-    // One of the two written: the other is still theirs to give.
+    // Left out, never asked for: draft-the-card forbids asking a figure they didn't give, and its refusal says the same.
+    expect(r.answer).toContain("never one to ask them for: leave it out");
+    expect(r.answer).not.toMatch(/ask (them|the owner)/i);
+    // One of the two written: the other is still not theirs.
     const one = await ask([{ tool: "refund_charge", limits: [agreed[0]!.limits![0]] }]);
     expect(one).toMatchObject({ outcome: "answered", note: WORDS.figureUnspoken("Refund a charge") });
     expect(one.answer).toContain(FIGURE_UNSPOKEN([{ tool: "refund_charge", figure: "20000 on sum(amount), calendar_day" }]));

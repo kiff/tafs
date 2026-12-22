@@ -1,1 +1,1 @@
-- **tafs cloud:** when Coach sets up a taf that hands its result to another taf, you approve the hand-off with the job, once. See [docs/coach.md](docs/coach.md).
+- **tafs cloud:** when Coach sets up a taf that hands its result to another taf, you approve the hand-off with the job, once. Coach knows the tafs you can see by name, from your first message. See [docs/coach.md](docs/coach.md).

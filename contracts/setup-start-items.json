@@ -258,7 +258,7 @@
           ]
         },
         "lines": [
-          "See your tafs, their versions and their runs",
+          "See how your tafs are set up, their versions and their runs",
           "Read one of a taf's runs",
           "Check what's wrong with a taf",
           "Give a taf a task or a message",
@@ -834,7 +834,7 @@
           "tools": [
             {
               "name": "See your tafs",
-              "does": "Read each taf, its versions and its open runs.",
+              "does": "Read how each taf is set up, its versions and its open runs.",
               "why": "It reads your account.",
               "tool": "tafs_state",
               "card": "coach-reads",

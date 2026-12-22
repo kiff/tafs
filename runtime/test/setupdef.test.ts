@@ -420,7 +420,7 @@ describe("Setup's definition on kiff/agents", () => {
     // The result applies that rule for any vendor, in roles (kiff/agents#293).
     expect(flat).toContain("By the rule above, a taf whose tools list payments but not refund requests is unscheduled");
     // The result's name is the one tafs will give it, not another taf's (kiff/tafs#236, item 5).
-    expect(flat).toContain("Its name is one no other taf has (tafs_state): if taken, the first free \"<name> 2\", \"<name> 3\"…; call it that.");
+    expect(flat).toContain("Its name is one no other taf has (that same line): if taken, the first free \"<name> 2\", \"<name> 3\"…; call it that.");
     // A new taf asked for in an improve conversation is a new taf (kiff/tafs#138, item 36).
     expect(flat).toContain("unless the owner asks for a new taf (\"I want a taf that…\", \"set up a…\", \"a new taf\"): then set one up, as in a conversation without that line, with no improves in its result");
     expect(flat).toContain("When you can't tell whether they mean that taf or a new one, ask once with a confirm");

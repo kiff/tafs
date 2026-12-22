@@ -1265,7 +1265,7 @@ export const en = {
   check_found: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Its check found 1 new item." : `Its check found ${n} new items.`),
   cal_folded: (words: string, n: number, first: string, last: string) => `${words}: ${n} times from ${first} to ${last}`,
   // Coach's own tools, as the phone lists them when it connects them (coach.ts coachConnect).
-  ct_tafs_state: "See your tafs, their versions and their runs",
+  ct_tafs_state: "See how your tafs are set up, their versions and their runs",
   ct_taf_run: "Read one of a taf's runs",
   ct_taf_check: "Check what's wrong with a taf",
   ct_taf_task: "Give a taf a task or a message",
@@ -1383,7 +1383,7 @@ export const en = {
   // The one line in Coach's message box while it's locked: no typing until the Card step is approved.
   card_step_locked: "Approve this first, then you can write to Coach.",
   cts_tafs_state: "See your tafs",
-  cts_tafs_state_does: "Read each taf, its versions and its open runs.",
+  cts_tafs_state_does: "Read how each taf is set up, its versions and its open runs.",
   cts_tafs_state_why: "It reads your account.",
   cts_taf_run: "Read a run",
   cts_taf_run_does: "See what one run did and what it's waiting on.",
