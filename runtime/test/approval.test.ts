@@ -264,7 +264,7 @@ function rulesOfCards(grants: readonly unknown[], cards: readonly unknown[], kee
 /** A Card that comes home with a count of 0: every call asks the owner, as "asks you each time" agrees (askUnheld). */
 const ASKS_EACH = [{ quantity: "count", limit: 0, window: "calendar_day" }];
 
-async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; testAccounts?: string[]; asShown?: true; unread?: true; noStore?: true } = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor; asShown?: true; unread?: true; noStore?: true } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -368,7 +368,6 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
       ...(opts.buildCards ? { buildCards: opts.buildCards } : {}),
-      ...(opts.testAccounts ? { haltAccounts: { review: [], test: opts.testAccounts } } : {}),
   });
   const call = async (method: string, path: string, body: unknown, headers: Record<string, string> = {}, query?: string, token = "ana") => {
     agreeDefault(body);
@@ -1546,52 +1545,6 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(sameBuiltSet(built, previewed("asks"))).toBe(true);
     expect(sameBuiltSet(built, [])).toBe(false);
     expect(sameBuiltSet(built, [{ ...built[0], grants: [{ action: "list_charges_k3" }] }])).toBe(false);
-  });
-
-  // The bench's tap (20 Dec): its Coach runs in a kiff/agents of its own, so tafs cloud holds none of its chat. The test
-  // routes take the card's conversation from the caller, for a test account only, and decide and settle it with the apps'
-  // own functions; asks made there and on the apps' tap never reach each other, and no Coach is told.
-  it("the test tap: a test account's built set, decided and settled as the apps' tap does, from the caller's conversation", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    s.connections = [{ name: "refund_charge_k3", class: "money" }];
-    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
-    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
-    const cards = ruled(s.grants, [each, daily]);
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
-    const signature = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
-    const tapOn = async (testAccounts?: string[]) => {
-      const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards, ...(testAccounts ? { testAccounts } : {}) });
-      const conversation = w.agents.events.get(w.stored.session) ?? [];
-      const r = await w.call("POST", "/v1/test/approval", { component: "a1", conversation, grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] });
-      return { w, r };
-    };
-    // Not a test account, or none named: as if there were no route.
-    expect((await tapOn()).r.status).toBe(404);
-    expect((await tapOn(["t_other"])).r.status).toBe(404);
-    const { w, r } = await tapOn(["t_acme"]);
-    expect(r).toMatchObject({ status: 200, body: { outcome: "sign", ask: { step: "built_cards" } } });
-    // A key, even the test account's own: refused on both routes, never a person's tap.
-    const keyed = await w.call("POST", "/v1/test/approval", { component: "a1", conversation: [], grant: "g_1" }, {}, undefined, "taf-key");
-    expect(keyed.status).toBe(403);
-    expect((await w.call("POST", "/v1/test/approval/ask_x", { component: "a1", result: "confirmed" }, {}, undefined, "taf-key")).status).toBe(403);
-    const asked = r.body.ask as { id: string; request: { body: { cards: unknown[] } } };
-    // A card the conversation never showed: none.
-    const unseen = await w.call("POST", "/v1/test/approval", { component: "a9", conversation: w.agents.events.get(w.stored.session) ?? [], grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] });
-    expect(unseen.status).toBe(404);
-    // The apps' report route never finds the test route's ask.
-    expect((await w.call("POST", `${ASK}/${asked.id}`, { result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
-    // KIFF's own record is the only proof: the draft it made from the signed set, issued for this agent, holding every term.
-    s.drafts.drf_built = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: asked.request.body.cards, replaces: { draft: "drf_1", version: "v3" } };
-    const settled = await w.call("POST", `/v1/test/approval/${asked.id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature);
-    expect(settled).toMatchObject({ status: 200, body: { outcome: "answered", answer: "approved" } });
-    // No Coach is told: the card in tafs cloud's own chat waits as it did.
-    expect(w.told()).toBeUndefined();
-    // An ask the apps' tap made is never found through the test route.
-    const apps = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(apps).toMatchObject({ outcome: "sign" });
-    expect((await w.call("POST", `/v1/test/approval/${(apps.ask as { id: string }).id}`, { component: "a1", result: "confirmed", draft: "drf_built" }, signature)).status).not.toBe(200);
   });
 
   // 2.4's last piece: the guard's digest line is read from KIFF's grammar, so a change there reaches the digest alone.
@@ -5103,12 +5056,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
     expect(checked).toMatchObject({ outcome: "answered", code: "card_id_taken", redraft: true });
   });
-  async function setUp(refund: string, theTools: unknown[] = tools, testAccounts?: string[]) {
+  async function setUp(refund: string, theTools: unknown[] = tools) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: theTools })];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards(refund) };
     // These tests show the rules themselves, or none on purpose.
-    const w = await world(s, { draft: "drf_1" }, { rules: false, ...(testAccounts ? { testAccounts } : {}) });
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
     /** Coach shows a rules notice, and the confirm that agrees to it; `agree` records the person's tap. */
     // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day (rules_unsaid reads its digits).
     // A pay's ways are the ones the owner ticked on the ways question (WAYS_QUESTION): by default the rules' own ways are
