@@ -30,7 +30,7 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
     expect(a.state === "agreed" && a.body).toEqual(events[0]!.body);
   });
 
-  // A yes is a yes, tapped once (d-2026-12-22-owner-tapped-yes-counts): the approval's own tap, over the Card KIFF worded
+  // A yes is a yes, tapped once: the approval's own tap, over the Card KIFF worded
   // from these rules, agrees to them. The newest rules shown are the ones it holds the Card to, whatever an older Agree said.
   it("holds the approval to the newest rules shown, with no Agree of their own", () => {
     const NEWER = [{ tool: "refund_charge", over: "ask" }];

@@ -1369,7 +1369,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask("Lists charges, asking you each time")).toMatchObject({ outcome: "sign" });
   });
 
-  // What the person agrees to and signs is theirs, whoever said it first (d-2026-12-22-owner-tapped-yes-counts): a figure
+  // What the person agrees to and signs is theirs, whoever said it first: a figure
   // Coach suggested is held to the notice and the Cards like one they typed, and their tap signs it.
   it("signs a figure Coach suggested, and a tool Coach suggested, on the person's one tap", async () => {
     const s = services();
@@ -6357,7 +6357,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String(w.told()?.answer)).toMatch(/^failed: the rules the owner agreed say "Refund a charge" refuses past its limit/);
   });
 
-  // One yes for a job (d-2026-12-22-owner-tapped-yes-counts): the rules notice is what the person reads, and the approval
+  // One yes for a job: the rules notice is what the person reads, and the approval
   // is where they say yes to it, so its Approve is drawn with no Agree before it.
   it("offers the Card with no Agree of the rules' own before it", async () => {
     const { w, rules } = await setUp("refuse");
