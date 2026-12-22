@@ -1,0 +1,1 @@
+- Android 202 (1.102.0): sign in only from the welcome, with the Terms ticked; a held call's card leads with the action; a fingerprint check that doesn't answer names no way to approve. Play release notes in 16 languages.

@@ -1,0 +1,7 @@
+Nouveau :
+• Vous vous connectez depuis l'accueil, une fois la case des Conditions d'utilisation cochée. Décochez-la et la connexion s'arrête.
+• La carte d'un appel en attente commence par ce que le taf veut faire, et pourquoi KIFF demande figure dans son propre bandeau, juste au-dessus de vos réponses.
+
+Corrections :
+• Si la vérification d'empreinte ne répond pas, le message ne nomme plus de façon d'approuver.
+• Des textes plus clairs dans de nombreuses langues.
