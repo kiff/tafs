@@ -130,6 +130,19 @@ final class AttachmentsTests: XCTestCase {
         XCTAssertFalse(model.holdsSend(key, thinking: false))
     }
 
+    /// A message to a taf that couldn't be sent keeps its "Not sent" row, with Retry, by the taf: reading its chat again,
+    /// as coming back to it does, leaves the row where it was (the owner's 1.3.7 try, step by step).
+    func testATafsNotSentRowStaysWhenItsChatIsReadAgain() async throws {
+        let (model, id) = try await kiffModel()
+        StubProtocol.responses["POST /v1/tafs/depl_1/messages"] = (500, #"{"error":"down"}"#)
+        let handled = await model.submitChat("Summarise the unread", to: id)
+        XCTAssertTrue(handled, "kept as Not sent, so the box doesn't take it back too")
+        XCTAssertEqual(model.chatState(id).unsent.map(\.text), ["Summarise the unread"])
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, #"{"messages":[]}"#)
+        await model.loadChat(id)
+        XCTAssertEqual(model.chatState(id).unsent.map(\.text), ["Summarise the unread"], "read again, the row is still there")
+    }
+
     /// A message carries at most five files: a sixth is refused in the tray, never uploaded.
     func testASixthFileIsRefused() async throws {
         let (model, id) = try await kiffModel()
