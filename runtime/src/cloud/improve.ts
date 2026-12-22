@@ -8,6 +8,7 @@
 import { createHash } from "node:crypto";
 import type { CardSummary, Money, Rule } from "./home.js";
 import { type Fetch, KIFF_API, KIFFError, sessionRefusal } from "./kiff.js";
+import { TAFS_LINES } from "./words/index.js";
 
 /** One call of the account's, as KIFF's activity records it, as much as Setup reads. */
 export interface ActivityCall {
@@ -67,6 +68,8 @@ export interface ImprovedTaf {
    * never from memory (customer zero, 7 Dec: "I haven't set up the 9:00 schedule" while it was set up for Tuesday 09:00).
    */
   schedule?: ReadonlyArray<{ when: string; zone: string; on: boolean; next?: string }> | "chat" | "untimed" | "unread";
+  /** It waits for its person's Start: its timetable is off until then, and nobody paused it. */
+  waits?: boolean;
 }
 
 /**
@@ -282,15 +285,23 @@ function localTime(iso: string, zone: string): string {
   } catch { return iso; }
 }
 
-/** What Coach is told of when the taf runs: only what kiff/agents holds, so it never says a schedule is or isn't set up from memory. */
-export function scheduleLines(s: ImprovedTaf["schedule"]): string[] {
+/**
+ * What Coach is told of when the taf runs: only what kiff/agents holds, so it never says a schedule is or isn't set up from
+ * memory. One that waits for its person's Start (`waits`) is said so first, and its timetable is off until then, not paused.
+ */
+export function scheduleLines(s: ImprovedTaf["schedule"], waits = false): string[] {
+  if (waits) return ["It hasn't started: it waits for its person's Start, and until they tap it, it does no real work and runs on no schedule.", ...timetable(s, "off until its Start")];
+  return timetable(s, "off (paused): it doesn't run until it's resumed");
+}
+
+function timetable(s: ImprovedTaf["schedule"], off: string): string[] {
   if (s === undefined) return [];
   if (s === "chat") return ["It works from its chat: no schedule runs it."];
   if (s === "untimed") return ["It has no timetable: it wakes on its app's events or at its door, never on a clock."];
   if (s === "unread") return ["Its schedule couldn't be read just now: never say whether it has one or when it runs."];
   if (!s.length) return ["No schedule is held for it: never say when it runs."];
   return [`Its schedule, as kiff/agents holds it (every timetable it has; none other runs it):`,
-    ...s.map((t) => `- ${t.when} (${t.zone || "UTC"}): ${t.on ? `on, next run ${t.next ? localTime(t.next, t.zone || "UTC") : "not set"}` : "off (paused): it doesn't run until it's resumed"}`),
+    ...s.map((t) => `- ${t.when} (${t.zone || "UTC"}): ${t.on ? `on, next run ${t.next ? localTime(t.next, t.zone || "UTC") : "not set"}` : off}`),
     "That is what's set up: say it as it is, never that a timetable here isn't set up, nor one that isn't here."];
 }
 
@@ -340,7 +351,7 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       ] : []),
       ...(taf.newer?.length && newer.length < taf.newer.length ? [`To fit, the ${taf.newer.length - newer.length} oldest of those versions are left out: ask the owner for a left-out one's instructions before building on it.`] : []),
       ...versionLines(taf),
-      ...scheduleLines(taf.schedule),
+      ...scheduleLines(taf.schedule, taf.waits),
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",
       ...card.rules.map((r) => `- ${rule(r)}`),
       ...(resign.length
@@ -411,7 +422,7 @@ export function ownerWords(text: string): string {
     const m = text.match(/^\[door knock [^\]\n]*\] The owner says:[ \t]*([\s\S]*?)(?:\n\n|$)/);
     return m?.[1]?.trim() ?? "";
   }
-  if (!text.startsWith("[improve taf ") && !text.startsWith("[tafs coach lines]") && !text.startsWith("[did this happen ") && !text.startsWith("[tafs connections]") && !text.startsWith("[tafs language]") && !text.startsWith("[tafs time zone]") && !text.startsWith("[tafs usage]") && !text.startsWith("[tafs page read]")) return withoutChatNotes(text);
+  if (!text.startsWith("[improve taf ") && !text.startsWith("[tafs coach lines]") && !text.startsWith("[did this happen ") && !text.startsWith("[tafs connections]") && !TAFS_LINES.some((l) => text.startsWith(l))) return withoutChatNotes(text);
   const at = text.lastIndexOf("\nThe owner says:");
   return at < 0 ? "" : withoutChatNotes(text.slice(at + "\nThe owner says:".length).trim());
 }

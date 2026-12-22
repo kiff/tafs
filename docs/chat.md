@@ -834,6 +834,47 @@ Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
+### The Start card
+
+A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's
+id), and every app draws it as any other `confirm`. tafs cloud writes it (`start.ts`), so it says what's true and never
+what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in the person's language. All of it is in
+`text`, which every app draws: some draw no `title` on a `confirm`.
+
+- **It says what its Start still needs, before the tap:** each time it's read, for whoever reads it, the last sentence of
+  `text` is what a tap would be refused with: "Choose a plan to start it.", "Start it on your phone.", a yes to AI
+  use that's missing (theirs, or the one its runs take), or that its Cards or its plan can't be read just now. One function decides both (`startNeeds`), so the card and
+  the tap can't differ. With nothing in the way it says nothing, and the same card's Start works once what was missing is
+  there. Whoever can't start it at all has only **Not now**.
+
+- **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version and its Cards at
+  their revisions. A tap on an older card is 409 `start_changed`, with words, and the card this person reads next says it
+  changed: its Start starts the taf as it is now. Another taf's digest starts nothing either.
+- **Only its person's tap starts it.** tafs cloud takes it to KIFF (`POST /v1/me/agents/{agent}/start`) with the session
+  that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone." Someone
+  who can't manage the taf is 403 `manage_needed`.
+- **Only Coach's card starts one.** A `confirm` with `starts` in another taf's chat is a plain question: tafs
+  cloud adds nothing to it, and its answer starts nothing.
+- **It needs a plan.** With none it's 409 `no_plan`, the card keeps waiting, and the same tap works once there's one.
+  A plan that can't be read just now is 503 `plan_unread`, and starts nothing. Buying a plan starts nothing by itself.
+- **It needs a consent for its work alone,** as a resume does: 409 `ai_consent_required`, with `words`.
+- **What Start does, in order:** KIFF takes its mark off, its schedules go on, its schedule is fired once for its first
+  run, and only then does tafs cloud stop reading it as waiting; the messages kept for it run last. A tap cut off
+  anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF
+  refuses or doesn't know the taf, or anything on the way fails, it keeps waiting and the tap is 502 `start_failed`, with
+  `words`. KIFF's own "this person may not" is 403 `manage_needed`.
+- **Coach hears when that first run ends,** in the chat where it was started, so it can say how it went. When no run
+  began (nothing new to read, or it couldn't be fired), Coach is told that with the person's next message. A later run,
+  after a first check that found nothing, isn't announced: its result is in the taf's own chat.
+- **"Start it", typed or said, starts nothing:** Coach shows the card.
+- **When its version or Cards can't be read,** a tap is 503 `cards_unread`. A card drawn while they couldn't be has a Start
+  with no digest: once they read again it's a card out of date like an older one, so its tap is 409 `cards_unread`, the app
+  reads the chat again, and that card's Start works.
+- **Not now is an answer like any other,** from a device that only views too: it puts the card away for everybody who
+  reads that chat, and the taf keeps waiting. Coach shows it again when they ask.
+
+`contracts/start-card.json` has the card as served.
+
 ## A taf's question
 
 A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents' `ask_owner`

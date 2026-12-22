@@ -195,7 +195,6 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-3` | pays | its own claim keys (an interim, a bought and a final line per pay, "bought said", "settled", and each taf's open pays); starts a no-tools turn at kiff/agents; phones' alerts |
 | `tick-4` | held | a door's held messages (`replayHeld`) |
 | `tick-4` | consent | a taf's consent pause, its schedules at kiff/agents, its events; a door's held messages (`replayHeld`), after a resume |
-| `tick-4` | first_runs | the account's owed first runs; starts runs at kiff/agents |
 | `tick-5` | stale_coach | Coach's kept run ends; ends Coach's runs at kiff/agents |
 | `tick-5` | mission_log | the mission log's delivered marks |
 | `tick-5` | briefs | its own notice keys (once per brief); phones' alerts |

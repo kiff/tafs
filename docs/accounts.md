@@ -91,7 +91,8 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   with when it was given and the version of the words. A teammate's yes doesn't cover anyone else's words.
 - **Not signed.** It grants no authority, so it asks for no fingerprint.
 - **Nothing before it.** Until it's given, every route by which a person starts a model turn or lets one go on
-  refuses with 403 `ai_consent_required`, the screen's words with it, so the app shows the screen there and then.
+  refuses with 403 `ai_consent_required`, `words` saying what to do and the screen's own words in `consent`, so the app
+  shows the screen there and then.
   Nothing is sent to kiff/agents. That's a chat message, streamed or not, an answer to a card, a steer, Run now,
   a trial and its messages, Improve, "Not sure, help me check", an approval card's ask and report, a held call's
   continue, and a Coach drive's start, results and resume. A drive's pause and stop are never refused.
@@ -716,9 +717,10 @@ above. The app shows the words. Builds from before this show `words` as for any 
     runs. A chat answers 502.
 - **tafs cloud reads the balance** with the person's session, and writes the words. It sends no AI
   bound with a chat any more.
-- **Coach with no plan holds no tools in effect:** each of its calls goes through KIFF's gateway, and
-  KIFF refuses every call of an account with no plan (`plan_not_started`), reads included, before it
-  reaches a tool. Coach can only talk, whatever the model asks.
+- **Coach with no plan can set a taf up, and nothing works for real:** KIFF's gateway lets Coach's own connecting and
+  drafting calls through, inside the free setup amount, and refuses every other call of an account with no plan
+  (`plan_not_started`), reads included, before it reaches a tool. The plan is asked for at Start
+  ([chat.md](chat.md#the-start-card)).
 - **On the deploy:**
   - an account with no plan today (on a trial, or with none) has no plan, so its tafs wait;
   - our own test accounts get an internal agreement first;

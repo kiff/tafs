@@ -1,0 +1,18 @@
+{
+  "about": "GET /v1/tafs/{id}/conversation: Coach's Start card, a confirm any app draws. The value of its first option is sent back as it is. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "type": "confirm",
+    "id": "go",
+    "text": "Start Bo? Version 1. Once you start it, its work is real.",
+    "options": [
+      {
+        "value": "start:9cd8e8d2633a3abe067dae2ee80c989f4d805f8fc8b18a0cbeeaa042f1eb783c",
+        "label": "Start"
+      },
+      {
+        "value": "later",
+        "label": "Not now"
+      }
+    ]
+  }
+}

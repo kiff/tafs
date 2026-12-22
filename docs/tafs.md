@@ -47,6 +47,19 @@ A taf made by Coach for work its tools can't find on their own is **unscheduled*
 has no schedule and no first run, and works from its chat. Pause, resume and Run now
 answer 409 for it.
 
+**A new taf waits for its person's Start** (`waits` on its record), when the draft they signed carried KIFF's
+`waits_for_start`. Until then:
+
+- its schedules are off, whatever writes them (its dial, a version made live, a resume);
+- Run now, pause, resume, a task from Coach and a phone number's claim are refused with why ("Bo hasn't started yet…");
+- no hand-off, message, app event or pay starts a run. What its doors get is kept 48 hours, as while it's paused, and
+  runs after Start;
+- its own chat and its trials work: that's how it's tried. KIFF treats every call it makes as a trial, so nothing is
+  sent, changed or paid, whatever tafs cloud does;
+- Home, its page and the brief say it hasn't started, and never that it's paused.
+
+[The Start card](chat.md#the-start-card) ends it. A taf made before this, or from a draft with no mark, works at once.
+
 ## Its definition
 
 tafs cloud stores one agent definition per taf in kiff/agents

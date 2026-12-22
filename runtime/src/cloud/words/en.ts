@@ -594,6 +594,17 @@ export const en = {
   version_stopping_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are going, one waiting on your answer, and they haven't stopped. Try again in a moment.`,
   version_stopping_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are at work and haven't stopped. Try again in a moment.`,
   work_paused: "Paused",
+  /** A taf that waits for its person's Start: its line on Home, what a route answers meanwhile, and the card that starts it. */
+  work_waits_start: "Not started yet · start it from Coach's chat",
+  start_first: (name: string) => `${name} hasn't started yet: start it from your chat with Coach.`,
+  start_title: (name: string) => `Start ${name}?`,
+  start_line: (n?: number) => `${n ? `Version ${n}. ` : ""}Once you start it, its work is real.`,
+  start_yes: "Start",
+  start_later: "Not now",
+  start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
+  start_by_manager: "Only someone who can manage it can start it.",
+  start_failed: "It couldn't start just now. Try again in a moment, or ask Coach to look at it.",
+  start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
   // A taf with no schedule and an open door: its doors start it too.
   work_from_doors: "Works from its doors and its chat",
@@ -854,6 +865,7 @@ export const en = {
   unanswered_event_halted: (name: string) => `An event from ${name} went unanswered while halted.`,
   unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered while halted.`,
+  unanswered_not_started: "What came in went unanswered: it hadn't started yet.",
   // Where a run's result went (delivery.ts), on the taf's page and in the note to its managers. A why is one of
   // the why_ words, or the app's own words as it gave them.
   delivered: (name: string, t: When) => `Delivered to ${name} at ${bare(t)}`,
@@ -1220,6 +1232,7 @@ export const en = {
   cal_follow_up: "Checks again, as it set itself",
   // A trial, a taf's runs page, and the account's time zone.
   trial_label: "Trial",
+  practice_label: "Practice run",
   trial_title: (n: number) => `Trying version ${n}`,
   // A trial with no Card of its own (a taf that works only from its door): what Try's sheet and the trial's bar say,
   // in place of the apps' own lines about a trial Card, which would be false for it.

@@ -51,8 +51,8 @@ export function refused(err: unknown, ...codes: string[]): err is AgentsError {
 export const ANSWERED_BY = "tafs cloud";
 
 /** What came of handing the owner over to a taf: exactly one is set. */
-/** A result's answer: the new taf (with `check`, why its first check couldn't read), its new version, or why neither. */
-export type ResultOutcome = { taf_id: string; check?: string } | { version: number } | { failed: string };
+/** A result's answer: the new taf (with `check`, why its first check couldn't read, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
+export type ResultOutcome = { taf_id: string; check?: string; waits_for_start?: true } | { version: number } | { failed: string };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {
@@ -181,6 +181,12 @@ export interface Notify {
   url: string;
   /** tafs cloud's own value for the task: a note with a ref it doesn't hold is dropped. */
   ref: string;
+}
+
+/** How a schedule is fired by hand: `key` names the firing, so one asked twice starts one run; `notify` hears its end. */
+export interface Firing {
+  key?: string;
+  notify?: Notify;
 }
 
 export type RunStatus = "PENDING" | "RUNNING" | "PAUSED" | "COMPLETED" | "ERROR" | "CANCELLED";
@@ -525,6 +531,8 @@ export interface DeliveredFile {
   taf: string;
   run: string;
   chat?: string;
+  /** Set when a trial made it: nothing in it was done for real. */
+  trial?: true;
   name: string;
   media_type: string;
   size: number;
@@ -1099,9 +1107,10 @@ export class Agents {
    * Claims the key of a taf's draft that the setup agent submitted (kiff/agents#94):
    * kiff/agents takes it from KIFF with the claim secret it keeps sealed, and writes it
    * under keyRef, where the taf's definition will name it. The key never comes here.
-   * The same keyRef again answers the same; another is 409.
+   * The same keyRef again answers the same; another is 409. `waits_for_start` is the mark the person signed on the
+   * draft (kiff/cloud): the taf is made, and does no real work until their Start. A kiff/agents from before it says none.
    */
-  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string }> {
+  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string; waits_for_start?: boolean }> {
     return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef });
   }
 
@@ -1222,10 +1231,11 @@ export class Agents {
   /**
    * Fires the schedule now, by hand (`POST /schedules/{id}/trigger`): a background run of its agent. A schedule
    * with a check reads the app first, and one that finds nothing (`quiet`) starts no run: the answer then has no
-   * session.
+   * session. `key` names the firing: asked again with it, the answer is the run it started. `notify` has the run's end
+   * told to tafs cloud (`/v1/runs/ended`), as a run started with it. A kiff/agents from before them reads no body.
    */
-  trigger(tenant: string, id: string): Promise<Partial<Run> & { outcome?: string }> {
-    return this.call("POST", tenant, ["schedules", id, "trigger"]);
+  trigger(tenant: string, id: string, how?: Firing): Promise<Partial<Run> & { outcome?: string }> {
+    return this.call("POST", tenant, ["schedules", id, "trigger"], how);
   }
 
   /** The runs the schedule started, newest first. */

@@ -205,6 +205,13 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
 }
 
 describe("the pays sweep", () => {
+  it("passes by a taf that waits for its Start: no pay is read and nothing is said in its chat", async () => {
+    const w = sweepWorld({ taf: { waits: true } });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect([w.read, w.started, w.pushed]).toEqual([[], [], []]);
+  });
+
   it("says a done pay once, in its own chat with no tool, with a push that names no amount and no shop", async () => {
     const w = sweepWorld();
     w.pays.set("inv_1", view({ status: "done", money: "captured" }));
