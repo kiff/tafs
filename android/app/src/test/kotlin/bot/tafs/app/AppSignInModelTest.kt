@@ -75,8 +75,10 @@ class AppSignInModelTest {
   /** A tick taken back while KIFF's page was open: the code comes back, and nothing is traded for it, so no session is made. */
   @Test fun aTickTakenBackTradesNothing() = runTest {
     signedIn()
-    val m = model(Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" })
+    val tab = Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" }
+    val m = model(tab)
     refused(AppSignInRefused.UNTICKED) { m.signInInApp("2026-11-20", { false }) }
+    assertEquals("KIFF's page never opened", 0, tab.opened)
     assertTrue("no code traded", transport.requestsTo("POST /v1/auth/app/token").isEmpty())
     assertNull(secrets.load(AppModel.TOKEN))
     assertEquals(Mode.signedOut, m.state.value.mode)
@@ -86,15 +88,33 @@ class AppSignInModelTest {
   @Test fun aTickTakenBackWhileTheCodeIsTradedKeepsNoSession() = runTest {
     signedIn()
     transport.answer("POST /v1/auth/device/logout", 200, "{}")
-    // Ticked as the code goes out, taken back by the time KIFF's session lands: the second read says no.
+    // Ticked as the tab opens and as the code goes out, taken back by the time KIFF's session lands: the third read says no.
     var reads = 0
     val m = model(Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" })
     // A stop ends the sign-in as any stopped way does (takeSession): quietly, with nothing kept.
-    try { m.signInInApp("2026-11-20", { reads += 1; reads == 1 }); fail() } catch (_: kotlinx.coroutines.CancellationException) {}
+    try { m.signInInApp("2026-11-20", { reads += 1; reads <= 2 }); fail() } catch (_: kotlinx.coroutines.CancellationException) {}
     assertEquals("the code went out", 1, transport.requestsTo("POST /v1/auth/app/token").size)
-    assertEquals("read before the trade and as the session lands", 2, reads)
+    assertEquals("read before the tab, before the trade and as the session lands", 3, reads)
     assertNull(secrets.load(AppModel.TOKEN))
     assertEquals(Mode.signedOut, m.state.value.mode)
+    assertEquals("ended at KIFF with its own bearer", "Bearer at_1", transport.requestsTo("POST /v1/auth/device/logout").single().headers["Authorization"])
+  }
+
+  /**
+   * The screen goes away while the code is traded (a rotation, a dark-mode change): the request was already sent, so KIFF made
+   * a session. Its answer is still read, and that session is ended at KIFF, never left open there nor kept here.
+   */
+  @Test fun aSignInCancelledWhileTheCodeIsTradedEndsTheSessionKiffMade() = runTest {
+    signedIn()
+    transport.answer("POST /v1/auth/device/logout", 200, "{}")
+    transport.hold("POST /v1/auth/app/token")
+    val m = model(Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" })
+    val signing = launch { m.signInInApp("2026-11-20", { true }) }
+    testScheduler.runCurrent()
+    signing.cancel()
+    transport.release("POST /v1/auth/app/token")
+    signing.join()
+    assertNull(secrets.load(AppModel.TOKEN))
     assertEquals("ended at KIFF with its own bearer", "Bearer at_1", transport.requestsTo("POST /v1/auth/device/logout").single().headers["Authorization"])
   }
 

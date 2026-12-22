@@ -151,7 +151,7 @@ fun SignInSheet(
           return@Column
         }
         PairSignInContent(
-          offer, renewed, pairProblem, onTryAgain = { renewed = false; pairAttempt += 1 }, onKiff = null,
+          offer, renewed, pairProblem, onTryAgain = { renewed = false; pairAttempt += 1 },
           title = Words.SignIn.withPhone, lead = Words.SignIn.scanWithTafs,
         )
 

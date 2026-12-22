@@ -89,7 +89,9 @@ class SignInTest {
 
   /** No code in the app starts a device-code sign-in, KIFF's way in with no terms version: it can't come back unnoticed. */
   @Test fun noWayInStartsADeviceCodeSignIn() {
-    val app = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" }.filter { "/v1/auth/device/start" in it.readText() }.toList()
+    // The path whole, or built in parts ("device/" + "start"): either way it's KIFF's device-code start.
+    val start = Regex("""device/\s*"?\s*\+?\s*"?\s*start""")
+    val app = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" }.filter { start.containsMatchIn(it.readText()) }.toList()
     assertTrue("a device-code sign-in in $app", app.isEmpty())
   }
 

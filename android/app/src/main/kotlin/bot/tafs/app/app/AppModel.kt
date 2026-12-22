@@ -1868,6 +1868,8 @@ class AppModel(
     // sent again with the new version and the tab isn't opened twice (as iOS, docs/onboarding.md).
     val kept = keptAppCode?.takeIf { java.time.Duration.between(it.at, clock()) < APP_CODE_KEPT }
     keptAppCode = null
+    // Read before KIFF's page opens too: taken back while the terms were read, no tab opens.
+    if (!stillAgreed()) throw AppSignInRefused(AppSignInRefused.UNTICKED)
     val (code, verifier) = kept?.let { it.code to it.verifier } ?: run {
       val attempt = bot.tafs.app.kiff.AppSignIn.attempt()
       val link = appSignInTab.signIn(bot.tafs.app.kiff.AppSignIn.authorizeUrl(kiff.baseUrl, attempt, bot.tafs.app.model.Res.language, email))
@@ -1882,15 +1884,17 @@ class AppModel(
     if (!stillAgreed()) throw AppSignInRefused(AppSignInRefused.UNTICKED)
     val key = signer.publicKeyDER
     val approvalKey = signer.approvalPublicKeyDER
+    // The exchange runs to its answer whatever happens to the screen meanwhile (a rotation, an untick): a request already sent
+    // makes a session at KIFF, so its answer is always read, and takeSession then keeps it or ends it at KIFF.
     val token = try {
-      kiff.appToken(
+      withContext(NonCancellable) { kiff.appToken(
         code, verifier, termsVersion,
         publicKey = key.takeIf { it.isNotEmpty() },
         approvalPublicKey = approvalKey.takeIf { key.isNotEmpty() && it.isNotEmpty() },
         deviceName = deviceName,
         platform = if (key.isEmpty()) null else PLATFORM,
         kind = bot.tafs.app.model.ThisDevice.kiffKind,
-      )
+      ) }
     } catch (e: bot.tafs.app.kiff.KiffError.Server) {
       if (e.status == 409 && e.message == TERMS_OUTDATED) {
         // Kept in memory only, for the new tick.
@@ -1992,7 +1996,8 @@ class AppModel(
       expiresIn = maxOf(0L, java.time.Duration.between(clock(), offer.expires).seconds).toInt(), interval = pairClaimIntervalSeconds,
     )
     val token = try {
-      untilApproved(start, offer.expires, minimumSeconds = pairClaimIntervalSeconds) { kiff.claimPairing(offer.nonce, offer.pub, proof, termsVersion) }
+      // Each claim runs to its answer, as the exchange does: one KIFF grants as the screen goes still reaches takeSession.
+      untilApproved(start, offer.expires, minimumSeconds = pairClaimIntervalSeconds) { withContext(NonCancellable) { kiff.claimPairing(offer.nonce, offer.pub, proof, termsVersion) } }
     } catch (e: KiffError.Server) {
       // The terms changed since the welcome's tick: KIFF says so before anything is claimed, so the tick is asked again.
       if (e.status == 409 && e.message == TERMS_OUTDATED) throw AppSignInRefused(TERMS_OUTDATED)

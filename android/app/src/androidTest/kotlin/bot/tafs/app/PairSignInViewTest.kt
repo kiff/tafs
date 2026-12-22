@@ -33,7 +33,7 @@ class PairSignInViewTest {
   private val offer = PairOffer.make(key(), key(), "tafs on Android phone", "android_phone", ByteArray(32) { 1 }, Instant.parse("2026-11-14T22:00:00Z"))
 
   @Test fun theQrTheCodeAndHowToScanItShowWhileItWaits() {
-    rule.setShown { TafsTheme { PairSignInContent(offer, renewed = false, problem = null, onTryAgain = {}, onKiff = {}) } }
+    rule.setShown { TafsTheme { PairSignInContent(offer, renewed = false, problem = null, onTryAgain = {}) } }
     rule.onNodeWithText("Pair this phone with your other phone").assertIsDisplayed()
     rule.onNodeWithText("On the phone you already use with tafs, open Account → Devices → Add a device, and scan this code.").assertIsDisplayed()
     rule.onNodeWithTag(PAIR_QR).assertIsDisplayed()
@@ -42,13 +42,13 @@ class PairSignInViewTest {
   }
 
   @Test fun aNewCodeSaysTheLastOneExpired() {
-    rule.setShown { TafsTheme { PairSignInContent(offer, renewed = true, problem = null, onTryAgain = {}, onKiff = {}) } }
+    rule.setShown { TafsTheme { PairSignInContent(offer, renewed = true, problem = null, onTryAgain = {}) } }
     rule.onNodeWithText("That code expired, so here's a new one.").assertIsDisplayed()
   }
 
   @Test fun signInWithKiffGoesBack() {
     var back = 0
-    rule.setShown { TafsTheme { PairSignInContent(offer, renewed = false, problem = null, onTryAgain = {}, onKiff = { back += 1 }) } }
+    rule.setShown { TafsTheme { PairSignInContent(offer, renewed = false, problem = null, onTryAgain = {}) } }
     rule.onNodeWithText("Sign in with KIFF").performClick()
     rule.waitForIdle()
     assertEquals(1, back)
@@ -59,7 +59,7 @@ class PairSignInViewTest {
   @Test fun aTabletsPhoneHalfHasItsTitleTheQrAndNoKiffLink() {
     rule.setShown {
       TafsTheme {
-        PairSignInContent(offer, renewed = false, problem = null, onTryAgain = {}, onKiff = null, title = "Sign in with your phone", lead = "Scan with tafs")
+        PairSignInContent(offer, renewed = false, problem = null, onTryAgain = {}, title = "Sign in with your phone", lead = "Scan with tafs")
       }
     }
     rule.onNodeWithText("Sign in with your phone").assertIsDisplayed()

@@ -131,7 +131,12 @@ class PairSignInTest {
   // a token for a way that was stopped.
   @Test fun bothWaysTakeTheirTokenThroughTakeSession() {
     val model = java.io.File("src/main/kotlin/bot/tafs/app/app/AppModel.kt").readText()
-    assertEquals(2, Regex("""takeSession\(token, stopped = !currentCoroutineContext\(\)\.isActive\)""").findAll(model).count())
+    // Each as it's written, so neither can lose its stop unseen: the in-app sign-in also reads the tick as the session lands.
+    assertEquals(1, model.split("takeSession(token, stopped = !stillAgreed() || !currentCoroutineContext().isActive)").size - 1)
+    assertEquals(1, model.split("takeSession(token, stopped = !currentCoroutineContext().isActive)").size - 1)
+    // And each request whose answer they read runs to that answer, whatever happens to the screen (NonCancellable).
+    assertTrue(model.contains("withContext(NonCancellable) { kiff.appToken("))
+    assertTrue(model.contains("withContext(NonCancellable) { kiff.claimPairing("))
   }
 
   private fun signedIn() {
