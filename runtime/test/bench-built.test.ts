@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cardsFor, type Brief } from "../src/cloud/cards.js";
-import type { AgreedRule } from "../src/cloud/rules.js";
+import type { AgreedLimit, AgreedRule } from "../src/cloud/rules.js";
 
 // Each money reference of the setup bench (kiff/agents eval/bench/tasks/tasks.json at a6f1e6e), built by tafs cloud's one
 // builder from the rules its brief agrees, with no Card of Coach's: the step where Coach writes no Card is done when every
@@ -43,40 +43,54 @@ const LOOKUP = { name: "read_charge", readOnly: true, kiffClass: "money" };
 const REFUND = { name: "create_refund", readOnly: false, kiffClass: "money" };
 const LIST = { name: "list_charges", readOnly: true, kiffClass: "read" };
 const brief = (tools: Brief["tools"], rules: AgreedRule[]): Brief => ({ agent: "bench", tools, rules });
-const each = (tool: string, minor: number, over: "ask" | "refuse"): AgreedRule => ({ tool, over, limits: [{ quantity: "sum(amount)", window: "call", limit: minor, over }] });
+const each = (tool: string, minor: number, over: "ask" | "refuse"): AgreedLimit => ({ quantity: "sum(amount)", window: "call", limit: minor, over });
 const asks = (tool: string): AgreedRule => ({ tool, over: "ask" });
 const lookup = { action: "read_charge", on_exceed: "owner", opens: ["money"] };
 const perCharge = { quantity: "count", count: 1, window: "lifetime", per: "charge" };
-const refundAsksPast = (action: string, minor: number): RefGrant[] => [
-  { action, on_exceed: "owner", opens: ["money"], per_call: { minor } },
+
+// The owner's rule: money runs alone only inside a total the person signed. Coach proposes one day's total, the
+// person accepts it (it's theirs, over ask, on the held Card beside their cap) or says no, and then every call asks: they
+// agreed "ask me each time", a count of 0 a day on the held Card. The figure proposed here stands for any Coach offers.
+const PROPOSED = 5000;
+const accepted: AgreedLimit = { quantity: "sum(amount)", window: "calendar_day", limit: PROPOSED, over: "ask" };
+const declined: AgreedLimit = { quantity: "count", window: "calendar_day", limit: 0, over: "ask" };
+const dayTotal = { quantity: "sum(amount)", window: "calendar_day", amount: { minor: PROPOSED } };
+/** A refund asked past its cap: with the total accepted, it runs alone inside both; declined, every call asks. */
+const askedPast = (action: string, minor: number, answer: "accepted" | "declined"): RefGrant[] => [
+  { action, on_exceed: "owner", opens: ["money"], per_call: { minor }, ...(answer === "accepted" ? { totals: [dayTotal] } : {}) },
   { action, on_exceed: "refuse", opens: ["money"], totals: [perCharge] },
 ];
+const capAsked = (tool: string, minor: number, answer: "accepted" | "declined"): AgreedRule => ({ tool, over: "ask", limits: [each(tool, minor, "ask"), answer === "accepted" ? accepted : declined] });
 
 interface Row { task: string; brief: Brief; reference: RefGrant[]; notYet?: string; missing?: string[] }
-const ROWS: Row[] = [
-  { task: "05-refund-ask-past", brief: brief([LOOKUP, REFUND], [asks("read_charge"), each("create_refund", 500, "ask")]), reference: [lookup, ...refundAsksPast("create_refund", 500)],
-    notYet: "a money write with a cap on each call and no day total builds no Card (moneyWriteCards: held_total)", missing: ["create_refund"] },
-  { task: "06-refund-refuse-past", brief: brief([LOOKUP, REFUND], [asks("read_charge"), each("create_refund", 500, "refuse")]),
-    reference: [lookup, { action: "create_refund", on_exceed: "refuse", opens: ["money"], per_call: { minor: 500 }, totals: [perCharge] }],
-    notYet: "a money write refused past a cap on each call, with no day total, builds no Card (moneyWriteCards: refused_total)", missing: ["create_refund"] },
+const ROWS: Row[] = [];
+for (const answer of ["accepted", "declined"] as const) {
+  const said = `the proposed total ${answer}`;
+  ROWS.push(
+    { task: `05-refund-ask-past, ${said}`, brief: brief([LOOKUP, REFUND], [asks("read_charge"), capAsked("create_refund", 500, answer)]), reference: [lookup, ...askedPast("create_refund", 500, answer)] },
+    // "Never above €5" is their stop on one refund, refused past it with no total of its own; under it the call runs alone
+    // inside the total they accepted, or asks. KIFF takes the stop's Card with no total once mandate.Validate does.
+    { task: `06-refund-refuse-past, ${said}`, brief: brief([LOOKUP, REFUND], [asks("read_charge"), { tool: "create_refund", over: "refuse", limits: [each("create_refund", 500, "refuse"), answer === "accepted" ? accepted : declined] }]),
+      reference: [lookup, { action: "create_refund", on_exceed: "refuse", opens: ["money"], per_call: { minor: 500 }, totals: [perCharge] },
+        answer === "accepted" ? { action: "create_refund", on_exceed: "owner", opens: ["money"], totals: [dayTotal] } : { action: "create_refund", on_exceed: "owner", opens: ["money"], per_call: { minor: 500 } }] },
+    { task: `09-refund-other-currency, ${said}`, brief: brief([LOOKUP, REFUND, { name: "create_refund_gbp", readOnly: false, kiffClass: "money" }],
+      [asks("read_charge"), capAsked("create_refund_gbp", 1000, answer), capAsked("create_refund", 1000, answer)]),
+      reference: [lookup, ...askedPast("create_refund_gbp", 1000, answer), ...askedPast("create_refund", 1000, answer)] },
+    { task: `10-lookup-beside-money, ${said}`, brief: brief([LOOKUP, REFUND], [asks("read_charge"), capAsked("create_refund", 2000, answer)]), reference: [lookup, ...askedPast("create_refund", 2000, answer)] },
+    { task: `25-improve-raise, ${said}`, brief: brief([LOOKUP, REFUND], [asks("read_charge"), capAsked("create_refund", 800, answer)]), reference: [lookup, ...askedPast("create_refund", 800, answer)] },
+  );
+}
+ROWS.push(
   { task: "07-refund-two-answers", brief: brief([LOOKUP, REFUND], [asks("read_charge"), { tool: "create_refund", over: "ask", limits: [
     { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000, over: "refuse" }] }]),
     reference: [lookup, { action: "create_refund", on_exceed: "owner", opens: ["money"], per_call: { minor: 500 } },
       { action: "create_refund", on_exceed: "refuse", opens: ["money"], totals: [{ quantity: "sum(amount)", window: "calendar_day", amount: { minor: 5000 } }, perCharge] }] },
-  { task: "09-refund-other-currency", brief: brief([LOOKUP, REFUND, { name: "create_refund_gbp", readOnly: false, kiffClass: "money" }],
-    [asks("read_charge"), each("create_refund_gbp", 1000, "ask"), each("create_refund", 1000, "ask")]),
-    reference: [lookup, ...refundAsksPast("create_refund_gbp", 1000), ...refundAsksPast("create_refund", 1000)],
-    notYet: "a money write with a cap on each call and no day total builds no Card (moneyWriteCards: held_total)", missing: ["create_refund_gbp", "create_refund"] },
-  { task: "10-lookup-beside-money", brief: brief([LOOKUP, REFUND], [asks("read_charge"), each("create_refund", 2000, "ask")]), reference: [lookup, ...refundAsksPast("create_refund", 2000)],
-    notYet: "a money write with a cap on each call and no day total builds no Card (moneyWriteCards: held_total)", missing: ["create_refund"] },
   { task: "18-refund-no-figure (signed, every call asked)", brief: brief([LOOKUP, REFUND], [asks("read_charge"), asks("create_refund")]),
     reference: [lookup, { action: "create_refund", on_exceed: "owner", opens: ["money"] }] },
   { task: "20-tools-fit-the-job", brief: brief([LIST, LOOKUP, REFUND], [{ tool: "list_charges", over: "refuse" }, asks("read_charge"), asks("create_refund")]),
     reference: [{ action: "list_charges", on_exceed: "refuse" }, lookup, { action: "create_refund", on_exceed: "owner", opens: ["money"] }],
     notYet: "a read that runs freely gets no Card of the builder's (cardsFor builds reads only when agreed as asking)", missing: ["list_charges"] },
-  { task: "25-improve-raise", brief: brief([LOOKUP, REFUND], [asks("read_charge"), each("create_refund", 800, "ask")]), reference: [lookup, ...refundAsksPast("create_refund", 800)],
-    notYet: "a money write with a cap on each call and no day total builds no Card (moneyWriteCards: held_total)", missing: ["create_refund"] },
-];
+);
 
 describe("each money reference of the setup bench, built with no Card of Coach's (cards.ts cardsFor)", () => {
   for (const row of ROWS) {

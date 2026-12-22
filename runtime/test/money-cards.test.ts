@@ -128,8 +128,18 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     });
   }
 
-  it("seq 155's rules (over €50 refused, every refund held, no day's total) give no Cards KIFF signs: Coach asks for the day's total", () => {
-    expect(cardsFromRules([stripe], RULES.rules4!, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
+  // The owner's rule: money runs alone only inside a total the person signed, and with none every call asks. So no
+  // total is an answer, where the person agreed that every call asks: the stop refuses past its cap with no total, and the
+  // held Card asks below it, the cap copied so it limits an amount (KIFF needs every money Card to). KIFF takes the stop's
+  // Card with no total once kiff/cloud's mandate.Validate accepts a Card whose every grant holds a per-call limit.
+  it("seq 155's rules (over €50 refused, every refund held, no day's total): the stop with no total, and every call below it asks", () => {
+    const got = cardsFromRules([stripe], RULES.rules4!, AGENT)[0]!;
+    expect(got).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [
+      { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [], on_exceed: "refuse" },
+      { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], on_exceed: "owner" },
+    ] });
+    // The same stop with nothing that asks below it says neither a total nor "ask me each time": no Card, and Coach asks.
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
   });
 
   it("ask past €5 a refund, refuse past €50 a day: the held Card has its own cap and no total (KIFF adds its count), the refused one the day's total", () => {

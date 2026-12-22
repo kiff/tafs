@@ -1,0 +1,1 @@
+- **Rules:** a taf moves money on its own only inside a total you sign. Coach suggests a daily total once, for a refund of one charge too; say no and every call asks you, and your "never above" limit still refuses past it. ([docs/coach.md](../docs/coach.md))

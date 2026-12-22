@@ -495,10 +495,10 @@ async function alsoFailing(grant: ApprovalGrant, others: ApprovalGrant[], draft:
  * became Coach telling the owner a cap that asks past it couldn't be set).
  */
 export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
-  refused_total: "its refused limits have no total over a window, and KIFF needs one on every Card: the rules need a day's total that is refused",
+  refused_total: "its refused limits have no total over a window, and nothing in the rules asks below them: the rules need a day's total the owner signs, refused past it, or the owner's own \"ask me each time\" (a count of 0 a day that asks) beside the cap",
   refused_bound: "its refused limits count its calls but limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need a most for each call's amount that is refused, beside the count (ask the owner for it)",
   held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need each call's limit on the amount",
-  held_total: "its held limits have no total, and no refused day's total (on the amount, or a count of its calls) stands beside them for KIFF's own count: the rules need a day's total",
+  held_total: "its held limits have no total of the owner's: the rules need a day's total the owner signs, or the owner's own \"ask me each time\" (a count of 0 a day that asks), which they agreed; never a figure of yours unsigned",
   unkept: "its Cards wouldn't hold each figure the rules state on its own over and nothing else: the rules need each figure said once, with what happens past it",
 };
 
@@ -1162,16 +1162,16 @@ export function readsOf(list: unknown[] | undefined): Set<string> {
 
 /**
  * Each tool KIFF's connection list classes money with an amount argument, a write that moves money (never a lookup, which
- * has none), and no resource argument, by KIFF name folded: the argument KIFF sums for a day total. A tool that acts on one
- * item of its own (a refund on a charge) is left out: KIFF fills its count for each item from that argument after Coach
- * drafts, so its volume is bounded already, though Coach's rule never says so. A class KIFF marks unknown, or a list that
- * couldn't be read, gives none, so a figure of Coach's on it is refused as before (figuresUnspoken).
+ * has none), by KIFF name folded: the argument KIFF sums for a day total. A tool that acts on one item of its own (a refund
+ * on a charge) is one too: KIFF's count for each item only refuses, and money runs on its own only inside a total the person
+ * signed, as the owner ruled. A class KIFF marks unknown, or a list that couldn't be read, gives none, so a figure of Coach's
+ * on it is refused as before (figuresUnspoken).
  */
 export function moneyAmountsOf(list: unknown[] | undefined): Map<string, string> {
   const out = new Map<string, string>();
   const str = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown; amount_argument?: unknown; resource_argument?: unknown }>) {
-    if (k.class_unknown === true || typeof k.name !== "string" || str(k.class) !== "money" || !str(k.amount_argument) || str(k.resource_argument)) continue;
+  for (const k of (list ?? []) as Array<{ name: string; class?: unknown; class_unknown?: unknown; amount_argument?: unknown }>) {
+    if (k.class_unknown === true || typeof k.name !== "string" || str(k.class) !== "money" || !str(k.amount_argument)) continue;
     out.set(k.name.trim().toLowerCase(), str(k.amount_argument));
   }
   return out;
