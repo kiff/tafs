@@ -37,6 +37,7 @@
       "body": {
         "error": "Allow AI use first: Coach and your tafs need it to answer.",
         "code": "ai_consent_required",
+        "words": "Allow AI use first: Coach and your tafs need it to answer.",
         "consent": {
           "given": false,
           "version": "5",

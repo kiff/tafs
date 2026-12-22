@@ -6262,30 +6262,6 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
   });
 
-  // The e2e keeps its taf and versions in kiff/agents of its own, so its trials check the version's draft at the test try,
-  // as a person's Try does, before any trial starts: a draft whose money write opens no money is refused with its code.
-  it("checks a test account's version draft at the test try as a Try does, and answers no other account", async () => {
-    const w = twoVersions();
-    const test = { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } };
-    w.account.connections = [{ name: "create_refund_aaa1", class: "money" }, { name: "get_charge_aaa1", read_only: true, class: "read" }];
-    const day = [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }];
-    const draft = (cards: unknown[], agent = "rae") => { w.account.drafts = { drf_v2: { status: "draft", agent_id: agent, cards } as never }; };
-    const tryIt = (body: unknown, deps = test, token = "ana") => call(w, "POST", "/v1/test/try", { token, body, deps });
-    draft([{ grants: [{ action: "create_refund_aaa1", per_action_max: [{ quantity: "sum(amount)", max: 1000 }] }], aggregates: day, on_exceed: "owner" }]);
-    const closed = await tryIt({ agent: "rae", n: 2, draft: "drf_v2" });
-    expect(closed).toMatchObject({ status: 409, body: { code: "money_write_closed" } });
-    draft([{ grants: [{ action: "create_refund_aaa1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 1000 }] }, { action: "get_charge_aaa1" }], aggregates: day, on_exceed: "owner" }]);
-    expect(await tryIt({ agent: "rae", n: 2, draft: "drf_v2" })).toMatchObject({ status: 200, body: { ok: true } });
-    // Another agent's draft is no draft; a bad body is a 400; another account, a key or a GET: as if the route weren't there.
-    expect((await tryIt({ agent: "someone-else", n: 2, draft: "drf_v2" })).status).toBe(404);
-    expect((await tryIt({ agent: "rae", n: 0, draft: "drf_v2" })).status).toBe(400);
-    expect((await tryIt({ agent: "rae", n: 2, draft: "../x" })).status).toBe(400);
-    expect((await tryIt({ agent: "rae", n: 2, draft: "drf_v2" }, { ...depsOf(w), haltAccounts: { review: [], test: ["t_other"] } })).status).toBe(404);
-    expect((await tryIt({ agent: "rae", n: 2, draft: "drf_v2" }, depsOf(w))).status).toBe(404);
-    expect((await tryIt({ agent: "rae", n: 2, draft: "drf_v2" }, test, "key_rae")).status).toBe(403);
-    expect((await call(w, "GET", "/v1/test/try", { token: "ana", deps: test })).status).toBe(404);
-  });
-
   // A version 2 trial read through the old GitHub connection while its own new one was never called: its Card named both.
   it("refuses to switch to a version whose Card brings a new connection to an app beside the one in use, and keeps a taf's two", async () => {
     const w = twoVersions();
@@ -11937,34 +11913,22 @@ describe("the account's connections a Coach conversation starts with", () => {
 
   // In tafs cloud's envelope already (a chat's notes before it), the line goes before the envelope's own marker, the first:
   // words of the person's holding the same marker never take it (a review's should, 21 Dec).
-  // Bench 16 (21 Dec): the bench starts Setup through the test door (POST /v1/test/setup-start), which built a start of its own
-  // and never had the Buying line, so the bench measured a start no person gets. Both build from one reader
-  // (setupStartReads): for one account, the test door's first message is the person's, line for line. What's test-only by
-  // design (the skills named from the e2e's definition; nothing kept) isn't in the text.
-  it("gives the bench's test door exactly the first message and later turns a person's chat gets", async () => {
+  it("tells Coach the kept address at the start, and a later turn the refused connection's note and what changed since", async () => {
     const w = setUp();
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
     const coach = memoryCoach(() => w.now);
-    const base = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach, haltAccounts: { review: [], test: ["t_acme"] } };
+    const base = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
     await coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }] } }, new Date(w.now.getTime() + 864e5));
-    const door = (await call(w, "POST", "/v1/test/setup-start", { token: "ana", body: { text: "Buy office paper when we run low", has_taf: true }, deps: base })).body.text as string;
     const started = await send(base, `/v1/tafs/${COACH}/messages`, { text: "Buy office paper when we run low", new_chat: true });
     const person = ((await w.agents.api.session("t_acme", started.session)).events.find((e) => e.kind === "owner_message")?.body as { text?: string }).text ?? "";
     expect(person).toContain("Buying: one delivery address is kept (from tafs cloud, data).");
-    expect(door.split("\n")).toEqual(person.split("\n"));    // A later turn, with a refused connection's note in the chat and the profile changed since: the bench's turn (its
-    // session sent) is the person's, line for line.
     const note = (session: string) => coach.append(coachKeys.chatNotes("t_acme", "u_ana", session), { at: w.now.toISOString(), text: "A connection was refused: the scope isn't one Sheets grants." }, new Date(w.now.getTime() + 3600_000));
     await coach.put(buyingKey("t_acme"), { version: 2, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }, { line1: "9 quai de Bercy", postal_code: "75012", city: "Paris", country: "FR" }] } }, new Date(w.now.getTime() + 864e5));
     await note(started.session);
     await send(base, `/v1/tafs/${COACH}/messages`, { text: "yes, go ahead", session: started.session });
     const personTurn = ((await w.agents.api.session("t_acme", started.session)).events.filter((e) => e.kind === "owner_message").at(-1)?.body as { text?: string }).text ?? "";
-    await call(w, "POST", "/v1/test/setup-message", { token: "ana", body: { text: "Buy office paper when we run low" }, deps: base });
-    await note("s_bench");
-    const benchStart = await call(w, "POST", "/v1/test/setup-message", { token: "ana", body: { text: "yes, go ahead", session: "s_bench" }, deps: base });
     expect(personTurn).toContain("A connection was refused");
     expect(personTurn).toContain("Buying: several delivery addresses are kept");
-    expect((benchStart.body.text as string).split("\n")).toEqual(personTurn.split("\n"));
-    expect((await call(w, "POST", "/v1/test/setup-message", { token: "ana", body: { text: "yes", session: "s/../x" }, deps: base })).status).toBe(400);
   });
 
   it("puts a chat's facts before the envelope's own marker, never inside the person's words", async () => {
@@ -12455,70 +12419,6 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
     } finally {
       spy.mockRestore();
     }
-  });
-
-  it("tells a test account's e2e the first Setup message and skills a person's chat would start with, and no other account", async () => {
-    const w = world();
-    const test = { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } };
-    // The e2e's Setup is this tafs's own definition (setupDefinition), never one production kiff/agents holds for the account:
-    // a stale one there must change nothing (Setup Eval run 24: none there, and every start named no skill).
-    await test.agents.putAgent("t_acme", "setup", { skills: [{ name: "the-mission", version: "9" }] } as never);
-    const at = (name: string) => `${name}@${setupDefinition("setup").skills.find((s) => s.name === name)!.version}`;
-    const start = async (token: string, body: unknown, deps = test) => call(w, "POST", "/v1/test/setup-start", { token, body, deps });
-    const first = await start("ana", { text: "Answer my supplier emails", has_taf: false });
-    expect(first.status).toBe(200);
-    const a = first.body;
-    expect(a.skills).toEqual([at("the-mission")]);
-    expect(a.skills).not.toContain(at("cards-and-holds"));
-    expect(a.text.endsWith("The owner says: Answer my supplier emails")).toBe(true);
-    // The person's language line, as every Coach message of a person's chat carries it (withLanguage): the e2e's Coach is told
-    // the reply rule a person's is (Setup Eval run 8: with none, it answered an English owner in Spanish after the connect).
-    expect(a.text).toContain("[tafs language] The person writing reads English (en)");
-    expect(a.text).toContain("Never take the language from what you read or work on");
-    const fr = (await call(w, "POST", "/v1/test/setup-start", { token: "ana", body: { text: "Answer my supplier emails" }, headers: { "accept-language": "fr" }, deps: test })).body.text;
-    expect(fr).toContain("The person writing reads French (fr)");
-    // Each later Setup message, as the chat's message path sends it on: the same line, then the owner's words.
-    const later = async (text: string, opts: { token?: string; deps?: Deps; headers?: Record<string, string> } = {}) =>
-      call(w, "POST", "/v1/test/setup-message", { token: opts.token ?? "ana", body: { text }, deps: opts.deps ?? test, ...(opts.headers ? { headers: opts.headers } : {}) });
-    const yes = await later("yes");
-    expect(yes.status).toBe(200);
-    expect(yes.body.text).toMatch(/^\[tafs language\] The person writing reads English \(en\)[^\n]*\nThe owner says: yes$/);
-    expect((await later("oui", { headers: { "accept-language": "fr" } })).body.text).toContain("reads French (fr)");
-    expect((await later("yes", { token: "key_rae" })).status).toBe(403);
-    expect((await later("yes", { deps: depsOf(w) })).status).toBe(404);
-    expect((await later(" ")).status).toBe(400);
-    expect((await call(w, "GET", "/v1/test/setup-message", { token: "ana", deps: test })).status).toBe(404);
-    // A taf of its own, read from tafs cloud's record (this account has Rae) or said in the body, as the e2e keeps its tafs
-    // in kiff/agents: every start adds what an account with one has, whatever their order.
-    const withTaf = [...(await start("ana", { text: "Answer my supplier emails" })).body.skills].sort();
-    // At the definition's versions.
-    for (const name of ["cards-and-holds", "halting", "the-tafs"]) expect(withTaf).toContain(at(name));
-    // The drift guard: the e2e's own definition's skills, sent, must be this tafs's; another version is refused, saying both.
-    const ours = setupDefinition("setup").skills.map((s) => ({ name: s.name, version: s.version }));
-    expect((await start("ana", { text: "Answer my supplier emails", definition_skills: ours })).status).toBe(200);
-    const stale = ours.map((s) => (s.name === "halting" ? { ...s, version: "0" } : s));
-    const refused = await start("ana", { text: "Answer my supplier emails", definition_skills: stale });
-    expect(refused.status).toBe(409);
-    expect(JSON.stringify(refused.body)).toContain(`halting 0 there, ${ours.find((s) => s.name === "halting")!.version} here`);
-    expect((await start("ana", { text: "Answer my supplier emails", definition_skills: ours.filter((s) => s.name !== "halting") })).status).toBe(409);
-    expect([...(await start("ana", { text: "Answer my supplier emails", has_taf: true })).body.skills].sort()).toEqual(withTaf);
-    // Another account, or none listed: as if the route weren't there. It writes nothing either way.
-    expect((await start("key_rae", { text: "hi" })).status).toBe(403);
-    expect((await start("ana", { text: "hi" }, { ...depsOf(w), haltAccounts: { review: [], test: ["t_other"] } })).status).toBe(404);
-    expect((await start("ana", { text: "hi" }, depsOf(w))).status).toBe(404);
-    expect((await start("ana", { text: " " })).status).toBe(400);
-    expect((await call(w, "GET", "/v1/test/setup-start", { token: "ana", deps: test })).status).toBe(404);
-    // With the account's connections read (a browser one included), it keeps nothing a person's start keeps: no live sites.
-    const connections = [{ agent: "rae", vendor: "browser", kind: "browser", status: "connected", sites: ["shop-a.example"] }];
-    let read = 0;
-    const withPlanque = { ...test, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
-      if (url.endsWith("/connections")) { read++; return new Response(JSON.stringify({ connections }), { status: 200 }); }
-      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
-      return depsOf(w).fetch!(url, init);
-    }) as Deps["fetch"] } as Deps;
-    expect((await start("ana", { text: "Answer my supplier emails" }, withPlanque)).status).toBe(200);
-    expect(read).toBeGreaterThan(0);
-    expect(await withPlanque.coach!.get(liveSitesKey("t_acme"))).toBeUndefined();
   });
 
   it("reports it in KIFF and halts its taf in kiff/agents too, once, and the row then says when", async () => {
@@ -14666,8 +14566,8 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       }
       return base.fetch!(url, init);
     }) as Deps["fetch"] };
-    const read = async (headers: Record<string, string> = {}) =>
-      (await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps, headers })).body.components.find((c: { component: { id: string } }) => c.component.id === "go");
+    const read = async (headers: Record<string, string> = {}, token = "ana") =>
+      (await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token, deps, headers })).body.components.find((c: { component: { id: string } }) => c.component.id === "go");
     const answer = (value: unknown, token = "ana") => call(w, "POST", `/v1/tafs/${COACH}/components/go/answer`, { token, body: { answer: value, session: run.session }, deps });
     const start = async () => ((await read()).component.options as Array<{ value: string }>)[0]!.value;
     const nothing = () => {
@@ -14681,7 +14581,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   it("names the taf and its version in the person's language, in tafs cloud's words, and binds its Start to them", async () => {
     const t = await waiting();
     const card = await t.read();
-    expect(card.component).toEqual({ type: "confirm", id: "go", title: "Start Bo?", text: "Version 1. Once you start it, its work is real.",
+    expect(card.component).toEqual({ type: "confirm", id: "go", text: "Start Bo? Version 1. Once you start it, its work is real.",
       options: [{ value: expect.stringMatching(/^start:[0-9a-f]{64}$/), label: "Start" }, { value: "later", label: "Not now" }] });
     expect((await t.read({ "Accept-Language": "fr" })).component.options.map((o: { value: string }) => o.value)).toEqual(card.component.options.map((o: { value: string }) => o.value));
     contract("start-card", "GET /v1/tafs/{id}/conversation: Coach's Start card, a confirm any app draws. The value of its first option is sent back as it is.", card.component);
@@ -14715,13 +14615,16 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const old = await t.start();
     const other = (await (await waiting({ starts: RAE })).start());
     t.w.account.revisions = { card_bo: 3 };
-    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 503, "cards_unread"], ["start:", 503, "cards_unread"]] as const) {
+    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 409, "cards_unread"], ["start:", 409, "cards_unread"]] as const) {
       const r = await t.answer(value);
       expect([r.status, r.body.code], value).toEqual([status, code]);
     }
     expect(t.started).toEqual([]);
     t.nothing();
-    // The card read again names what's there now, and starts it.
+    // The card read next says it changed, names what's there now, and starts it; to whoever tapped, until it changes again.
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real. Bo has changed since the card you tapped. Read this one before you start it.");
+    t.w.account.revisions = { card_bo: 4 };
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real.");
     expect((await t.answer(await t.start())).status).toBe(200);
     expect(t.started).toHaveLength(1);
   });
@@ -14734,12 +14637,57 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     for (const key of ["key_rae", "key_setup"]) expect((await t.answer(value, key)).status, key).toBeGreaterThanOrEqual(400);
     expect(t.started).toEqual([]);
     t.nothing();
+  });
+
+  it("says why when KIFF doesn't take the tap, or the Start is cut off after it did: the taf keeps waiting, and the same tap starts it once it can", async () => {
     // A 404 too: KIFF knows no Start for it, so nothing here reads as started.
-    for (const kiffStart of [403, 404, 503]) {
-      const refused = await waiting({ kiffStart });
-      expect((await refused.answer(await refused.start())).status, String(kiffStart)).toBeGreaterThanOrEqual(400);
-      refused.nothing();
+    for (const [kiffStart, status, code, words] of [
+      [403, 403, "manage_needed", "Only someone who can manage it can start it."],
+      [404, 502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."],
+      [503, 502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."],
+    ] as const) {
+      const opts: { kiffStart?: number } = { kiffStart };
+      const t = await waiting(opts);
+      const value = await t.start();
+      const r = await t.answer(value);
+      expect([r.status, r.body.code, r.body.words], String(kiffStart)).toEqual([status, code, words]);
+      t.nothing();
+      delete opts.kiffStart;
+      expect((await t.answer(value)).status, String(kiffStart)).toBe(200);
     }
+    // A sign-in KIFF doesn't take any more is that and nothing else, so the app asks for it again.
+    const out = await waiting({ kiffStart: 401 });
+    const signedOut = await out.answer(await out.start());
+    expect([signedOut.status, signedOut.body.code]).toEqual([401, undefined]);
+    out.nothing();
+    const t = await waiting();
+    const value = await t.start();
+    const on = t.w.agents.api.switchSchedule;
+    t.w.agents.api.switchSchedule = async () => { throw new AgentsError(503, "down"); };
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."]);
+    t.nothing();
+    t.w.agents.api.switchSchedule = on;
+    expect((await t.answer(value)).status).toBe(200);
+  });
+
+  it("starts from the card read again, when the one they tapped was drawn while its Cards couldn't be read", async () => {
+    const t = await waiting();
+    const versions = t.w.agents.api.versions;
+    t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
+    const blind = await t.start();
+    expect(blind).toBe("start");
+    // Still unread at the tap: that's what it's refused for.
+    expect((await t.answer(blind)).status).toBe(503);
+    t.w.agents.api.versions = versions;
+    // Read again since: that card is out of date, and an app reads the conversation again on a 409.
+    const r = await t.answer(blind);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "cards_unread", "This taf's Cards couldn't be read just now. Try again in a moment."]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real.");
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.started).toHaveLength(1);
   });
 
   it("starts nothing while the plan can't be read, and the same tap starts it once it can", async () => {
@@ -14755,12 +14703,77 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.started).toHaveLength(1);
   });
 
+  // Every refusal a tap on Start can meet, by its code: said on the card before the tap (`needs`), or answered by the card read again.
+  const REFUSALS = {
+    view_only: { status: 403, needs: "This device can only view. Start it on your phone.", token: "ana_view", offers: false },
+    cards_unread: { status: 503, needs: "This taf's Cards couldn't be read just now. Try again in a moment.", unread: true },
+    plan_unread: { status: 503, needs: "Credits can't be read right now. Try again in a moment.", opts: { planUnread: true } },
+    manage_needed: { status: 403, needs: "Only someone who can manage it can start it.", manages: false, offers: false },
+    no_plan: { status: 409, needs: "Choose a plan to start it.", opts: { balance: "none" } },
+    ai_consent_required: { status: 409, needs: "Paused: no one has allowed AI use for this taf's runs yet. It goes on once someone who manages tafs allows it in Account.", consent: true },
+    // Known only from a tap on an older card: the card read next says it (below). An answered one has nothing left to tap.
+    start_changed: {}, card_not_waiting: {},
+    // Known only once the tap is on its way: KIFF's own refusal, or a Start cut off (above).
+    start_failed: {},
+  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
+
+  it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {
+    for (const [code, c] of Object.entries(REFUSALS).filter(([, x]) => x.needs)) {
+      const t = await waiting(c.opts);
+      const value = await t.start();
+      if (c.unread) t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
+      if (c.consent) {
+        Object.assign(t.deps, { aiConsent: true });
+        await t.coach.put("t_acme#ai-consent#u_ana", { version: "5", at: t.w.now.toISOString() }, new Date(t.w.now.getTime() + 86_400_000));
+      }
+      if (c.manages === false) t.w.account.access = { "bo-x": { use: true, oversee: false, manage: false } };
+      const { text, options } = (await t.read({}, c.token)).component as { text: string; options: Array<{ value: string }> };
+      expect(text, code).toMatch(/^Start Bo\? .*Once you start it, its work is real\. /);
+      expect(text.endsWith(` ${c.needs}`), `${code}: ${text}`).toBe(true);
+      expect(options.map((o) => o.value.split(":")[0]), code).toEqual(c.offers === false ? ["later"] : ["start", "later"]);
+      const r = await t.answer(value, c.token);
+      expect([r.status, r.body.code, r.body.words], code).toEqual([c.status, code, c.needs]);
+      expect(t.started).toEqual([]);
+      t.nothing();
+    }
+  });
+
+  it("asks for the reader's own yes to AI use first, and a tap without it is refused with the same words and the consent to draw", async () => {
+    const t = await waiting({ balance: "none" });
+    const value = await t.start();
+    Object.assign(t.deps, { aiConsent: true });
+    const { text, options } = (await t.read()).component as { text: string; options: unknown[] };
+    expect(text).toBe("Start Bo? Version 1. Once you start it, its work is real. Allow AI use first: Coach and your tafs need it to answer.");
+    expect(options).toHaveLength(2);
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([403, "ai_consent_required", "Allow AI use first: Coach and your tafs need it to answer."]);
+    expect(r.body.consent).toMatchObject({ version: expect.any(String) });
+    expect(t.started).toEqual([]);
+    t.nothing();
+  });
+
+  it("has every refusal of a Start in that list, so a new one can't be met in silence", () => {
+    const source = readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8");
+    const body = (name: string) => { const at = source.indexOf(`async function ${name}(`); return source.slice(at, source.indexOf("\n}\n", at)); };
+    const codes = ["startTapped", "startNeeds", "startTaf"].flatMap((f) => [...body(f).matchAll(/\bcode: ("[a-z_]+"|[A-Z_]+)/g)].map((m) => m[1]!))
+      .map((c) => ({ VIEW_ONLY: "view_only", AI_CONSENT_CODE: "ai_consent_required" })[c] ?? c.replaceAll('"', ""));
+    expect([...new Set(codes)].sort()).toEqual(Object.keys(REFUSALS).sort());
+  });
+
+  it("says what it needs in the reader's language, and only while it's needed", async () => {
+    const opts: { balance?: string } = { balance: "none" };
+    const t = await waiting(opts);
+    expect((await t.read({ "Accept-Language": "fr" })).component.text).toBe("Démarrer Bo ? Version 1. Une fois démarré, son travail est réel. Choisissez un forfait pour le lancer.");
+    delete opts.balance;
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real.");
+  });
+
   it("asks for a plan where there's none: nothing starts, the card waits, and the same tap starts it once there's one", async () => {
     const opts: { balance?: string } = { balance: "none" };
     const t = await waiting(opts);
     const value = await t.start();
     const r = await t.answer(value);
-    expect([r.status, r.body.code, r.body.words]).toEqual([409, "no_plan", "Choose a plan to start your tafs."]);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "no_plan", "Choose a plan to start it."]);
     expect(t.started).toEqual([]);
     t.nothing();
     // Buying one starts nothing by itself.

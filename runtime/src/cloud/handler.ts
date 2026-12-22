@@ -41,7 +41,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { START, startCard, startDigest, type Starting, startsOf, tappedStart } from "./start.js";
+import { START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
 import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
@@ -181,11 +181,6 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
- *   POST /v1/test/setup-start           {text, has_taf?, agent?, definition_skills?}: a test account's first Setup message and skills (testSetupStart)
- *   POST /v1/test/setup-message         {text, session?}: a test account's later Setup message, built as a person's (testSetupMessage)
- *   POST /v1/test/try                   {agent, n, draft}: a test account's version draft, checked as a try checks it (testTry)
- *   POST /v1/test/approval              {component, conversation, grant, draft?, shown_draft?, can?}: a test account's Approve, from the caller's conversation (testApproval)
- *   POST /v1/test/approval/{ask}        {component, result, draft?}: its report, signed as the apps' is, answered to the caller (testApprovalReport)
  *   GET  /v1/tafs
  *   POST /v1/tafs                       {name, draft_id + claim_secret | from_setup + draft_id | agent_key, summary?, kickoff, instructions?, sources?, cron | unscheduled, timezone?, budget_cents?, notes?, recipe?}: a taf with its own job (kiff/tafs#476); `job` names one of the five starter jobs instead, never with from_setup
  *   POST /v1/tafs/{id}/pause | resume | run
@@ -888,11 +883,6 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
       return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
     }
-    if (event.rawPath === "/v1/test/setup-start") return json(200, await testSetupStart(event, deps));
-    if (event.rawPath === "/v1/test/setup-message") return json(200, await testSetupMessage(event, deps));
-    if (event.rawPath === "/v1/test/try") return json(200, await testTry(event, deps));
-    if (event.rawPath === "/v1/test/approval") return json(200, await testApproval(event, deps));
-    if (event.rawPath.startsWith("/v1/test/approval/")) return json(200, await testApprovalReport(event, event.rawPath.slice("/v1/test/approval/".length), deps));
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -1491,8 +1481,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await needTaf(event, me, taf, deps);
     if (!deps.coach) throw new HTTPError(503, "the consent can't be kept here");
     if (!await aiConsentOf(deps.coach, me.tenantID, me.subject)) {
-      const lang = langOf(event);
-      throw new HTTPError(403, wordsIn(lang).ai_consent_needed, { code: AI_CONSENT_CODE, consent: await consentView(undefined, lang, me.tenantID, deps) });
+      throw await ownConsentNeeded(langOf(event), me, deps);
     }
     await takeOver(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await resumeFromConsent(deps, me.tenantID, taf.id);
@@ -1526,7 +1515,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       // Its schedule starts runs with no person: never on again while their consent is missing (consent.ts).
       if (action === "resume") {
         const c = await unattendedConsent(deps.coach, me.tenantID, taf.id);
-        if (!("subject" in c)) throw new HTTPError(409, consentPauseWords(c.why, langOf(event)), { code: AI_CONSENT_CODE });
+        if (!("subject" in c)) {
+          const words = consentPauseWords(c.why, langOf(event));
+          throw new HTTPError(409, words, { code: AI_CONSENT_CODE, words });
+        }
       } else if (paused && !paused.owner_paused) await deps.coach.put(consentPauseKey(me.tenantID, taf.id), { ...paused, owner_paused: true }, new Date((deps.now?.() ?? new Date()).getTime() + 365 * 24 * 3600_000));
     }
     const s = await pauseAll(me.tenantID, taf, action === "resume", deps);
@@ -4443,7 +4435,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     if (id) starts.set(id, starts.get(id) === true || !answeredCard(read, e.run, (e.body as { id?: unknown }).id));
   }
   const starting = new Map(await Promise.all([...starts].map(async ([id, open]) =>
-    [id, await startingOf(open ? token : undefined, me.tenantID, id, deps).catch(() => undefined)] as const)));
+    [id, await startingOf(open ? token : undefined, me, id, deps, lang).catch(() => undefined)] as const)));
   for (const r of read) {
     if (!r) continue;
     const carried = continued.get(r.session.id);
@@ -6498,28 +6490,65 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
 }
 
 /**
- * What a Start card would start, read now: the taf's name, and its version and Cards as the digest its Start carries.
- * Neither when they can't be read. Undefined when the account has no such taf any more.
+ * What a Start card would start, read now: the taf's name, its version and Cards as the digest its Start carries, and
+ * what this person's Start still needs. No digest when they can't be read, and no need read with no session (an answered
+ * card). One whose older card this person tapped since says it changed. Undefined when the account has no such taf any more.
  */
-async function startingOf(token: string | undefined, tenant: string, id: string, deps: Deps): Promise<Starting | undefined> {
+async function startingOf(token: string | undefined, me: KIFFIdentity, id: string, deps: Deps, lang: Lang): Promise<Starting | undefined> {
+  const tenant = me.tenantID;
   const taf = await deps.tafs.get(tenant, id);
   if (!taf || taf.removing || taf.job === SETUP_JOB) return undefined;
   if (!token) return { name: taf.name };
-  try {
-    const [versions, cards] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps)]);
+  const read = async (): Promise<{ version: number; digest: string; manages: boolean } | undefined> => {
+    const [versions, cards, access] = await Promise.all([deps.agents.versions(tenant, taf.id), cardsNow(token, taf, deps), readAccess(token, deps.fetch, deps.kiffBase)]);
     // None listed: kept before its versions were, so what it has is version 1.
     const version = versions.versions.length === 0 ? 1 : versions.versions.find((v) => v.live)?.n;
-    return version ? { name: taf.name, version, digest: startDigest(taf.id, version, cards) } : { name: taf.name };
-  } catch (err) {
-    console.error(`start of ${taf.id} unread: ${errorKind(err)}`);
-    return { name: taf.name };
+    return version ? { version, digest: startDigest(taf.id, version, cards), manages: access.get(taf.kiffAgent)?.manage === true } : undefined;
+  };
+  const now = await read().catch((err) => { console.error(`start of ${taf.id} unread: ${errorKind(err)}`); return undefined; });
+  const needs = await startNeeds(token, me, taf, now?.manages, deps, lang);
+  const tapped = now && await deps.coach?.get(startChangedKey(tenant, me.subject, taf.id)).catch(() => undefined) as { digest?: string } | undefined;
+  return {
+    name: taf.name, ...(now ? { version: now.version, digest: now.digest } : {}), ...(needs ? { needs } : {}),
+    ...(tapped && tapped.digest === now?.digest ? { changed: wordsIn(lang).start_changed(taf.name) } : {}),
+  };
+}
+
+/** What a taf was when this person tapped an older card of it: the card read next says it changed. */
+const startChangedKey = (tenant: string, person: string, taf: string): string => `${tenant}#start-changed#${person}#${taf}`;
+
+/**
+ * What keeps a taf from starting for this person, as things stand: the one answer its card says before the tap and the tap
+ * is refused with, so a card never offers in silence what a tap can't do. `manages`: whether they manage it, as KIFF says;
+ * undefined when it, its version or its Cards couldn't be read. Undefined when a tap starts it, or it's started.
+ */
+async function startNeeds(token: string, me: KIFFIdentity, taf: Taf, manages: boolean | undefined, deps: Deps, lang: Lang): Promise<StartNeed | undefined> {
+  const w = wordsIn(lang);
+  if (!APPROVING_MODES.has(me.approvalMode ?? "")) return { status: 403, code: VIEW_ONLY, words: w.start_on_phone, elsewhere: true };
+  // Their own yes comes before any answer they send (requireAIConsent), so the card asks for it before the rest.
+  if (deps.aiConsent && !await aiConsentOf(deps.coach, me.tenantID, me.subject)) return { status: 403, code: AI_CONSENT_CODE, words: w.ai_consent_needed };
+  if (manages === undefined) return { status: 503, code: "cards_unread", words: w.cards_unread };
+  if (!taf.waits) return undefined;
+  // KIFF lets only whoever manages it start it.
+  if (!manages || !me.capabilities.includes("cards.manage")) return { status: 403, code: "manage_needed", words: w.start_by_manager, elsewhere: true };
+  const plan = await planNow(token, deps, lang).catch((err) => {
+    console.error(`start of ${taf.id}, plan unread: ${errorKind(err)}`);
+    return undefined;
+  });
+  if (!plan) return { status: 503, code: "plan_unread", words: w.cr_unreadable };
+  if (plan.plan_needed) return { status: 409, code: "no_plan", words: plan.plan_needed.words };
+  // Its schedule starts runs with no person, as a resume does: never on while their consent is missing (consent.ts).
+  if (deps.aiConsent && deps.coach) {
+    const c = await unattendedConsent(deps.coach, me.tenantID, taf.id);
+    if (!("subject" in c)) return { status: 409, code: AI_CONSENT_CODE, words: consentPauseWords(c.why, lang) };
   }
+  return undefined;
 }
 
 /**
  * The person's tap on a Start card: the taf that waits for it starts, for good, once KIFF took it from this session. Only
- * what the card named starts: another version or other Cards since, and nothing does. It needs a plan, and a device that
- * approves. The taf is started before the card is answered, so Coach never hears of a Start that didn't happen; the same
+ * what the card named starts: another version or other Cards since, and nothing does. What it still needs (startNeeds), its
+ * card said. The taf is started before the card is answered, so Coach never hears of a Start that didn't happen; the same
  * tap again finishes what the first one left.
  */
 async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, component: string, card: { session: string; run: string; starts: string; answered?: true }, digest: string | undefined, deps: Deps): Promise<unknown> {
@@ -6527,15 +6556,29 @@ async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, compo
   const w = wordsIn(lang);
   const run = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
   if (card.answered || run.status !== "PAUSED") throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
-  if (!APPROVING_MODES.has(me.approvalMode ?? "")) {
-    console.log(JSON.stringify({ event: "view_only_refused", route: "start" }));
-    throw new HTTPError(403, w.start_on_phone, { code: "view_only", words: w.start_on_phone });
-  }
-  const now = await startingOf(bearer(event), me.tenantID, card.starts, deps);
+  const now = await startingOf(bearer(event), me, card.starts, deps, lang);
   if (!now) throw new HTTPError(404, "not found");
-  if (!digest || !now.digest) throw new HTTPError(503, w.cards_unread, { code: "cards_unread", words: w.cards_unread });
-  if (digest !== now.digest) throw new HTTPError(409, w.start_changed(now.name), { code: "start_changed", words: w.start_changed(now.name) });
-  await startTaf(event, me, card.starts, card.run, deps);
+  if (now.needs) {
+    const { status, code, words } = now.needs;
+    if (code === VIEW_ONLY) console.log(JSON.stringify({ event: "view_only_refused", route: "start" }));
+    // `line`: the refusal says the card's own sentence, never the runs' (withRefusalWords).
+    throw new HTTPError(status, words, { code, words, ...(code === "no_plan" ? { line: words } : {}) });
+  }
+  // Its card was drawn while they couldn't be read: out of date like an older one, so 409, on which an app reads it again.
+  if (!digest) throw new HTTPError(409, w.cards_unread, { code: "cards_unread", words: w.cards_unread });
+  if (digest !== now.digest) {
+    const at = deps.now?.() ?? new Date();
+    await deps.coach?.put(startChangedKey(me.tenantID, me.subject, card.starts), { digest: now.digest }, new Date(at.getTime() + TASK_KEPT_MS))
+      .catch((err) => console.error(`start of ${card.starts}, change unkept: ${errorKind(err)}`));
+    throw new HTTPError(409, w.start_changed(now.name), { code: "start_changed", words: w.start_changed(now.name) });
+  }
+  await startTaf(event, me, card.starts, card.run, deps).catch((err: unknown) => {
+    console.error(`start of ${card.starts}: ${errorKind(err)}`);
+    // A sign-in KIFF doesn't take any more is said as anywhere else: the app asks for it again.
+    if (err instanceof KIFFError && err.status === 401) throw err;
+    if (err instanceof KIFFError && err.status === 403) throw new HTTPError(403, w.start_by_manager, { code: "manage_needed", words: w.start_by_manager });
+    throw new HTTPError(502, w.start_failed, { code: "start_failed", words: w.start_failed });
+  });
   try {
     const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
     return { session: card.session, run: on.id, status: on.status };
@@ -6555,22 +6598,10 @@ async function startTaf(event: HTTPEvent, me: KIFFIdentity, id: string, coachRun
   const taf = await deps.tafs.get(me.tenantID, id);
   if (!taf) throw new HTTPError(404, "not found");
   if (!taf.waits) return;
-  const lang = langOf(event);
-  const unread = wordsIn(lang).cr_unreadable;
-  const plan = (await planNow(bearer(event), deps, lang).catch((err) => {
-    console.error(`start of ${id}, plan unread: ${errorKind(err)}`);
-    throw new HTTPError(503, unread, { code: "plan_unread", words: unread });
-  })).plan_needed;
-  if (plan) throw new HTTPError(409, plan.words, { code: "no_plan", words: plan.words });
-  // Its schedule starts runs with no person, as a resume does: never on while their consent is missing (consent.ts).
-  if (deps.aiConsent && deps.coach) {
-    const c = await unattendedConsent(deps.coach, me.tenantID, id);
-    if (!("subject" in c)) throw new HTTPError(409, consentPauseWords(c.why, lang), { code: AI_CONSENT_CODE });
-  }
   await startAgent(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase);
   const { waits: _waits, ...started } = taf;
   await switchSchedules(me.tenantID, started, true, deps);
-  const told = started.unscheduled || started.untimed ? undefined : await firstWork(me.tenantID, taf, coachRun, me.subject, deps, lang)
+  const told = started.unscheduled || started.untimed ? undefined : await firstWork(me.tenantID, taf, coachRun, me.subject, deps, langOf(event))
     .catch((err: unknown) => { console.error(`first work of ${id}: ${errorKind(err)}`); return { why: "it couldn't be fired just now", said: "" }; });
   // Two taps at once, or one sent again before it was answered: the one that takes the mark off says it.
   let mine = false;
@@ -7027,9 +7058,6 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
       const deliverTo = await savedAddress(ctx);
       return rulesAgreement(events, { agreed: (b) => agreedNotice(b, account ?? ctx.lang ?? "en", asks, deliverTo), account: account ?? ctx.lang ?? "en" });
     },
-    // The caller holds this conversation, so no chat here served it and none is on record: the check routes, which sign nothing,
-    // and the test accounts' tap (testApproval).
-    ...(ctx.component ? { tapped: { rulesSince: async () => rulesSince(events, ctx.component), rulesServed: async () => true } } : {}),
     // The address the notice was served with, read from the chat its events name; none named, none kept.
     servedAddress: async (notice) => {
       const session = events.map((e) => (e as { session?: unknown }).session).find((s): s is string => typeof s === "string" && !!s);
@@ -7783,8 +7811,7 @@ async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: stri
 
 /**
  * A Setup chat's first message as Coach reads it: the person's language, said on every Coach message (English included), and
- * the account's time zone when it isn't UTC (Coach's own clock line is in UTC, a taf's times aren't). One place for a person's
- * start (withCoachSkills) and a test account's (testSetupStart), so the e2e's Coach is told what an owner's is.
+ * the account's time zone when it isn't UTC (Coach's own clock line is in UTC, a taf's times aren't).
  */
 function setupStartLines(me: KIFFIdentity, start: string, lang: Lang, deps: Deps, before: Lang = "en"): string {
   return withZone(withLanguage(start, lang, before), me.timeZone, deps.now?.() ?? new Date());
@@ -7855,8 +7882,7 @@ export async function withFactsSaid(me: KIFFIdentity, session: string, text: str
 
 /**
  * A message in a Setup chat that goes on, before the lines every Coach message carries: the chat's own notes, then the
- * facts that changed. One builder for a person's chat (coachStart) and the bench's test door's later turns
- * (testSetupMessage), so the bench's Coach hears what a person's does.
+ * facts that changed.
  */
 async function continuedTurn(me: KIFFIdentity, session: string, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
   const [noted, facts] = await Promise.all([withChatNotes(me, session, text, deps), chatFacts(me, deps, chatTafs(me, event, deps))]);
@@ -7876,7 +7902,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     }
   }
   const entry = entryOf(text);
-  const [{ state, held, itemsReady, facts }, live] = await Promise.all([setupStartReads(me, event, deps, text, entry, true),
+  const [{ state, held, itemsReady, facts }, live] = await Promise.all([setupStartReads(me, event, deps, text, entry),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
@@ -7889,14 +7915,12 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
 }
 
 /**
- * What a Setup chat's start reads, one builder for a person's start (coachStart) and the bench's test door (testSetupStart),
- * so the bench starts a chat with the lines a person's does (bench 16, 21 Dec: the test door built its own and never had the
- * Buying line). `keep`: whether the start may keep what it reads (the test door keeps nothing).
+ * What a Setup chat's start reads.
  */
-async function setupStartReads(me: KIFFIdentity, event: HTTPEvent, deps: Deps, text: string, entry: ReturnType<typeof entryOf>, keep: boolean) {
+async function setupStartReads(me: KIFFIdentity, event: HTTPEvent, deps: Deps, text: string, entry: ReturnType<typeof entryOf>) {
   const tafs = chatTafs(me, event, deps);
   const [state, held, itemsReady, facts] = await Promise.all([coachStartState(me, event, deps, text),
-    entry === "door" ? { lines: [] as string[], guides: [] as AppGuide[] } : startConnections(me, event, deps, tafs, keep),
+    entry === "door" ? { lines: [] as string[], guides: [] as AppGuide[] } : startConnections(me, event, deps, tafs),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
     itemsReadyFor(event, deps).catch(() => false),
     chatFacts(me, deps, tafs)]);
@@ -7904,178 +7928,7 @@ async function setupStartReads(me: KIFFIdentity, event: HTTPEvent, deps: Deps, t
 }
 
 /**
- * `POST /v1/test/setup-start` {text, has_taf?, agent?, definition_skills?}: a test account's first Setup chat as tafs cloud would start it,
- * the skills and the first message, from the same start a person's chat runs (startOf). Only for an account in
- * TAFS_TEST_TENANTS, signed in as its person (the e2e's own session), as a first message is: any other gets 404, and a key 403. It starts and writes nothing; the e2e,
- * which drives Setup in kiff/agents itself, sends the message with those skills. `has_taf` says the account has a taf
- * of its own, which the e2e keeps in kiff/agents and tafs cloud has no record of; `agent` names its Setup ("setup").
- */
-async function testSetupStart(event: HTTPEvent, deps: Deps): Promise<{ text: string; skills: SkillRef[] }> {
-  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
-  const me = await person(event, deps);
-  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
-  const body = parseBody(event);
-  const text = typeof body.text === "string" ? body.text : "";
-  if (!text.trim()) throw new HTTPError(400, "text: the owner's first words");
-  const agent = typeof body.agent === "string" && body.agent ? body.agent : "setup";
-  const entry = entryOf(text);
-  // The same reads as a person's start (setupStartReads), keeping nothing. What differs is test-only by design: the skills are
-  // named from the e2e's own definition (below), and nothing is kept (account names, language, connections' marks).
-  const { state, held, itemsReady, facts } = await setupStartReads(me, event, deps, text, entry, false);
-  if (typeof body.has_taf === "boolean") state.hasTaf = body.has_taf;
-  // The e2e drives Setup in a kiff/agents of its own, from this tafs's own definition (setupDefinition, as the Eval writes
-  // it to defs/setup.json): the skills are named at that definition's versions, never at a definition production kiff/agents
-  // holds for the account. Setup Eval run 24: that one wasn't there, so every start named no skill and the taf step failed
-  // "skills not read" 3 of 3. A start that names fewer skills than it chose is refused, never sent short.
-  const named = setupDefinition(agent).skills ?? [];
-  // Drift guard: the skills the e2e's own definition names (`definition_skills`, from its defs/setup.json) must be this
-  // tafs's, or its Setup isn't the one these skills are for; refused, saying both. None sent: checked nothing, and said so.
-  const sent = Array.isArray(body.definition_skills) ? body.definition_skills as Array<{ name?: unknown; version?: unknown }> : undefined;
-  if (!sent) console.log(JSON.stringify({ event: "test_setup_start_unchecked", agent }));
-  else {
-    const ours = new Map(named.map((s) => [s.name, s.version]));
-    const theirs = new Map(sent.map((s) => [String(s?.name ?? ""), String(s?.version ?? "")]));
-    const off = [...new Set([...ours.keys(), ...theirs.keys()])].filter((k) => ours.get(k) !== theirs.get(k)).sort();
-    if (off.length) throw new HTTPError(409, `the e2e's Setup definition isn't this tafs cloud's: ${off.map((k) => `${k} ${theirs.get(k) ?? "none"} there, ${ours.get(k) ?? "none"} here`).join("; ")}`);
-  }
-  const start = startOf(me, text, entry, state, held, named, itemsReady, facts);
-  const chosen = startSkills(entry, offersHostedBrowser(held.lines) ? { ...state, hostedBrowser: true } : state);
-  if (start.skills.length < chosen.length) throw new HTTPError(500, "the start's skills aren't all named by Setup's definition");
-  return { ...start, text: setupStartLines(me, start.text, langOf(event), deps) };
-}
-
-/**
- * `POST /v1/test/setup-message` {text}: a test account's later Setup message as tafs cloud sends it on, with the person's
- * language line every Coach message carries (as the chat's message path does, withLanguage), for the app language its
- * Accept-Language names. The same account and session rules as testSetupStart; it writes nothing.
- */
-async function testSetupMessage(event: HTTPEvent, deps: Deps): Promise<{ text: string }> {
-  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
-  const me = await person(event, deps);
-  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
-  const body = parseBody(event);
-  const text = typeof body.text === "string" ? body.text : "";
-  if (!text.trim()) throw new HTTPError(400, "text: the owner's words");
-  // The session the e2e's setup-start began (its own kiff/agents'): the turn is built as a person's later message is
-  // (continuedTurn, then the lines every Coach message carries), so the bench's Coach hears the chat's notes and the Buying
-  // line as a person's does. None sent: the lines alone, as before.
-  const session = typeof body.session === "string" ? body.session.trim() : "";
-  if (session && !/^[A-Za-z0-9_-]{1,128}$/.test(session)) throw new HTTPError(400, "session: the chat setup-start began");
-  return { text: setupStartLines(me, session ? await continuedTurn(me, session, text, event, deps) : text, langOf(event), deps) };
-}
-
-/**
- * `POST /v1/test/try` {agent, n, draft}: a test account's version draft, checked as a person's Try checks its Card before
- * the trial (payShapeHolds: a pay's total, the money lookups' own Card, and a money write whose Card opens money), with the
- * same 409 codes. The e2e keeps its taf and versions in kiff/agents of its own, where tafs cloud has no record of them, so
- * it sends the version's KIFF draft, read here from KIFF with the e2e's session: a draft of another agent is no draft.
- * Only for an account in TAFS_TEST_TENANTS, signed in as its person, as testSetupStart: any other gets 404, and a key 403.
- * It writes nothing.
- */
-async function testTry(event: HTTPEvent, deps: Deps): Promise<{ ok: true }> {
-  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
-  const me = await person(event, deps);
-  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
-  const body = parseBody(event);
-  const agent = typeof body.agent === "string" ? body.agent.trim() : "";
-  const n = body.n;
-  const draft = typeof body.draft === "string" ? body.draft : "";
-  if (!agent) throw new HTTPError(400, "agent: the taf's agent in KIFF");
-  if (typeof n !== "number" || !Number.isInteger(n) || n < 1) throw new HTTPError(400, "n: the version's number, 1 or more");
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(draft)) throw new HTTPError(400, "draft: the version's KIFF draft id");
-  const read = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase).catch(() => undefined);
-  if (!read || read.agent !== agent) throw new HTTPError(404, "no such draft for this agent");
-  await payShapeHolds(event, n, draft, deps, read.cards);
-  return { ok: true };
-}
-
-/**
- * The taf a test tap's asks are kept under (keyOf: tenant, taf, component, ask): never a taf's id (newTafID, `taf-…`), so a
- * report through the test route finds only an ask made through it, and never one the apps' tap made.
- */
-const TEST_TAP_TAF = "test-approval";
-
-/** A test tap's account: only one in TAFS_TEST_TENANTS, signed in as its person, as testSetupStart; any other 404, a key 403. */
-async function testTapPerson(event: HTTPEvent, deps: Deps): Promise<KIFFIdentity> {
-  if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
-  const me = await person(event, deps);
-  if (!(deps.haltAccounts?.test ?? []).includes(me.tenantID)) throw new HTTPError(404, "not found");
-  return me;
-}
-
-/**
- * `POST /v1/test/approval` {component, conversation, grant, draft?, shown_draft?, shown_digest?, can?, session?}: the apps'
- * Approve (approvalAskRoute) for the e2e, whose Coach runs in a kiff/agents of its own, so tafs cloud holds none of its chat.
- * The card is read from the conversation the caller shows (its latest showing, as shownCard reads one), bounded as /check's,
- * and decided by the same decideCoded, under the rules agreed there (withShownRules, as /check). Its ask is kept under
- * TEST_TAP_TAF. The answer goes to the caller, which hands it to its Coach: no Coach here is told, no chat or note written.
- * Only for an account in TAFS_TEST_TENANTS (testTapPerson). Nothing the conversation holds is logged: codes and ids only.
- */
-async function testApproval(event: HTTPEvent, deps: Deps): Promise<unknown> {
-  const me = await testTapPerson(event, deps);
-  const body = parseBody(event);
-  const component = str(body.component).trim();
-  const events = testConversation(body.conversation);
-  const ask = askOrRefuse(() => askOf(body));
-  const card = cardShownIn(events, component);
-  if (!card) throw new HTTPError(404, "no card of yours by that id");
-  ask.card = { ...(card.draft ? { draft: card.draft } : {}), ...(card.grant ? { grant: card.grant } : {}), ...(card.hands_off?.length ? { hands_off: card.hands_off } : {}) };
-  const ctx = approvalContext(event, me, { id: TEST_TAP_TAF } as Taf, component, deps);
-  // No app draws this card: the caller, a test account's own, reads its conversation as the owner would, so the hand-off it
-  // shows is the one read (handsOffRefused), kept under the test taf alone.
-  if (card.hands_off?.length && deps.coach) await deps.coach.put(handsOffShownKey(me.tenantID, TEST_TAP_TAF, component), { hands_off: card.hands_off, at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS));
-  const coded = await decideCoded(ask, withShownRules({ ...ctx, session: str(body.session).trim() }, events, await accountLang(me.tenantID, deps, langOf(event)))).catch((err) => {
-    console.log(approvalAskLine(component, "approval", ask, { outcome: "error", code: errorCode(err) }));
-    return approvalFailure(err);
-  });
-  console.log(approvalAskLine(component, "approval", ask, coded));
-  return withoutCode(coded);
-}
-
-/**
- * `POST /v1/test/approval/{ask}` {component, result, draft?, status?, why?, session?}: the apps' report (approvalReportRoute)
- * for the e2e, checked as that one is: signed with the account's device (KIFF-Device-Signature, over this request), and
- * settled by the same settleApproval, where KIFF's own record is the only proof of a confirmed draft. It finds only an ask
- * the test route made (TEST_TAP_TAF). What Coach would hear goes to the caller; no Coach is told and nothing is kept for a taf.
- */
-async function testApprovalReport(event: HTTPEvent, askID: string, deps: Deps): Promise<unknown> {
-  const me = await testTapPerson(event, deps);
-  if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(askID)) throw new HTTPError(404, "not found");
-  const body = parseBody(event);
-  const component = str(body.component).trim();
-  const report = askOrRefuse(() => reportOf(body));
-  const ctx = approvalContext(event, me, { id: TEST_TAP_TAF } as Taf, component, deps);
-  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
-  const outcome = await settleApproval(askID, report, { ...ctx, signed, session: str(body.session).trim() }).catch(approvalFailure);
-  console.log(JSON.stringify({ event: "test_approval_report", component, outcome: outcome.answer === "approved" ? "approved" : "failed", again: Boolean(outcome.again) }));
-  return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}) };
-}
-
-/** A caller's conversation for a test tap: its events in order, bounded as /check's (CHECK_EVENTS_MAX). */
-function testConversation(v: unknown): Array<{ kind?: string; run?: string; seq?: number; body?: unknown }> {
-  if (!Array.isArray(v) || v.length > CHECK_EVENTS_MAX || !v.every((e) => e && typeof e === "object" && !Array.isArray(e))) {
-    throw new HTTPError(400, `conversation is the card's conversation: its events in order, at most ${CHECK_EVENTS_MAX}`);
-  }
-  return v as Array<{ kind?: string; run?: string; seq?: number; body?: unknown }>;
-}
-
-/** The latest showing of an approval card in a conversation, by its id: its draft and grant, as shownCard reads them. */
-function cardShownIn(events: ReadonlyArray<{ kind?: string; body?: unknown }>, id: string): { draft?: string; grant?: string; hands_off?: string[] } | undefined {
-  if (!id || !/^[A-Za-z0-9_.:-]{1,128}$/.test(id)) return undefined;
-  let found: { draft?: string; grant?: string; hands_off?: string[] } | undefined;
-  for (const e of events) {
-    const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown; hands_off?: unknown } | undefined;
-    if (c?.id !== id || c.type !== "approval") continue;
-    const handsOff = handsOffOf(c.hands_off);
-    found = { ...(typeof c.draft === "string" && c.draft ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}), ...(handsOff.length ? { hands_off: handsOff } : {}) };
-  }
-  return found;
-}
-
-/**
- * A first chat's start: the skills it opens with and its first message, from what the start read. One place for a
- * person's start (coachStart) and a test account's (testSetupStart), so the e2e is told what an owner's Coach is.
+ * A first chat's start: the skills it opens with and its first message, from what the start read.
  */
 function startOf(me: KIFFIdentity, text: string, entry: CoachEntry, state: CoachState, held: { lines: string[]; guides: AppGuide[] }, named: Parameters<typeof asNamed>[1], itemsReady: boolean, facts: Record<string, string>): { text: string; skills: SkillRef[] } {
   // The hosted browser offered, read from the start's own Hosted browser line: a first browser taf's setup gets its skill.
@@ -8245,15 +8098,15 @@ async function liveChatOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<strin
  * may see as home lists them, read with their own session. Best effort: what can't be read is left out, and
  * Coach reads planque's grants itself.
  */
-async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, account: Promise<ChatTafs>, keep = true): Promise<{ lines: string[]; guides: AppGuide[] }> {
+async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, account: Promise<ChatTafs>): Promise<{ lines: string[]; guides: AppGuide[] }> {
   if (!deps.planqueBase) return { lines: [], guides: [] };
   try {
     const token = bearer(event);
     const [{ connections: conns, chromes, browser }, { records, seen }] = await Promise.all([
       accountConnectionsAndChromes(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token), account]);
     const tafs = new Map(seen.map((t) => [t.kiffAgent, t.name]));
-    // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts). A test start keeps nothing.
-    if (keep) await keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps));
+    // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts).
+    await keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps));
     // The guides of the apps those tafs hold, the most used first: Coach has read them before it offers a job with one.
     const guides = await heldGuides(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, conns, tafs).catch(() => []);
     // The owner's own Chrome, only while planque offers a taf in one: Coach offers it only then. planque's hosted browser
@@ -8335,7 +8188,13 @@ async function requireAIConsent(event: HTTPEvent, me: KIFFIdentity, deps: Deps):
   if (!deps.aiConsent) return;
   if (await aiConsentOf(deps.coach, me.tenantID, me.subject)) return;
   const lang = langOf(event);
-  throw new HTTPError(403, wordsIn(lang).ai_consent_needed, { code: "ai_consent_required", consent: await consentView(undefined, lang, me.tenantID, deps) });
+  throw await ownConsentNeeded(lang, me, deps);
+}
+
+/** The refusal of somebody who hasn't allowed AI use: what to do, in their words, and the consent for their app to draw. */
+async function ownConsentNeeded(lang: Lang, me: KIFFIdentity, deps: Deps): Promise<HTTPError> {
+  const words = wordsIn(lang).ai_consent_needed;
+  return new HTTPError(403, words, { code: AI_CONSENT_CODE, words, consent: await consentView(undefined, lang, me.tenantID, deps) });
 }
 
 /** How long a read of where kiff/agents runs turns is kept: a switch shows within this. A failed read is tried again sooner. */
@@ -12178,7 +12037,7 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   // Export my chats past its cap: what happened and what to do, in the person's words, so no app says "check your connection".
   if (code === "export_too_many_chats") return { ...err.extra, words: wordsIn(langOf(event)).chats_export_too_many };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
-  // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
+  // A voice call's start says its own sentence for it (voice.ts, `line`), and so does a taf's Start: never the runs'.
   if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };
   try {
     const b = await readBalance(bearer(event), deps.fetch, deps.kiffBase);
@@ -12654,7 +12513,7 @@ function asksReadFor(me: KIFFIdentity, chat: Taf, event: HTTPEvent, deps: Deps):
     note: (chat, served, deliverTo) => noteServed(deps, me.tenantID, chat, served, deliverTo),
     deliverTo: () => noticeDeliverTo(deps, me.tenantID),
     starts: (component) => startsIn(chat, component),
-    starting: (taf) => startingOf(bearer(event), me.tenantID, taf, deps),
+    starting: (taf) => startingOf(bearer(event), me, taf, deps, langOf(event)),
   };
 }
 
