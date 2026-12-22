@@ -435,8 +435,12 @@ enum Words {
         static func cantAttach(name: String) -> String { Words.line("attachment.cant_attach", name) }
         /// {size} KB
         static func kilobytes(size: String) -> String { Words.line("attachment.kilobytes", size) }
+        /// made by {taf}
+        static func madeBy(taf: String) -> String { Words.line("attachment.made_by", taf) }
         /// {size} MB
         static func megabytes(size: String) -> String { Words.line("attachment.megabytes", size) }
+        /// Next photo
+        static var nextPhoto: String { Words.line("attachment.next_photo") }
         /// tafs can't attach this file: it isn't a kind or size it takes. Pick another one.
         static var notTaken: String { Words.line("attachment.not_taken") }
         /// Photo
@@ -445,10 +449,24 @@ enum Words {
         static var photoCouldNotRead: String { Words.line("attachment.photo_could_not_read") }
         /// Photo {n}
         static func photoNumbered(n: String) -> String { Words.line("attachment.photo_numbered", n) }
+        /// Previous photo
+        static var previousPhoto: String { Words.line("attachment.previous_photo") }
+        /// Save to Photos
+        static var saveToPhotos: String { Words.line("attachment.save_to_photos") }
+        /// sent at {time}
+        static func sentAt(time: String) -> String { Words.line("attachment.sent_at", time) }
+        /// sent {date} at {time}
+        static func sentOn(date: String, time: String) -> String { Words.line("attachment.sent_on", date, time) }
         /// {name} is {size}; the most is {limit}.
         static func tooLarge(name: String, size: String, limit: String) -> String { Words.line("attachment.too_large", name, size, limit) }
         /// {name} can't be attached. Photos, PDFs, text, CSV, Markdown, Word and Excel files can.
         static func wrongKind(name: String) -> String { Words.line("attachment.wrong_kind", name) }
+        /// Zoom
+        static var zoom: String { Words.line("attachment.zoom") }
+        /// Actual size
+        static var zoomActual: String { Words.line("attachment.zoom_actual") }
+        /// Fit
+        static var zoomFit: String { Words.line("attachment.zoom_fit") }
     }
     enum Billing {
         /// Only the account's admin adds tasks.
@@ -2273,6 +2291,8 @@ enum Words {
         static var nothingYet: String { Words.line("common.nothing_yet") }
         /// OK
         static var ok: String { Words.line("common.ok") }
+        /// Open
+        static var `open`: String { Words.line("common.open") }
         /// Opening…
         static var opening: String { Words.line("common.opening") }
         /// Save

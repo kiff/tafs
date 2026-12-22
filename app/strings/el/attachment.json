@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "Το {name} δεν μπορεί να επισυναφθεί.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "δημιουργήθηκε από {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Επόμενη φωτογραφία",
   "attachment.not_taken": "Το tafs δεν μπορεί να επισυνάψει αυτό το αρχείο: δεν είναι είδος ή μέγεθος που δέχεται. Διάλεξε άλλο.",
   "attachment.photo": "Φωτογραφία",
   "attachment.photo_could_not_read": "Αυτή η φωτογραφία δεν διαβάστηκε.",
   "attachment.photo_numbered": "Φωτογραφία {n}",
+  "attachment.previous_photo": "Προηγούμενη φωτογραφία",
+  "attachment.save_to_photos": "Αποθήκευση στις Φωτογραφίες",
+  "attachment.sent_at": "στάλθηκε στις {time}",
+  "attachment.sent_on": "στάλθηκε {date} στις {time}",
   "attachment.too_large": "Το {name} είναι {size}· το μέγιστο είναι {limit}.",
-  "attachment.wrong_kind": "Το {name} δεν μπορεί να επισυναφθεί. Επισυνάπτονται φωτογραφίες, PDF, κείμενο, CSV, Markdown, Word και Excel."
+  "attachment.wrong_kind": "Το {name} δεν μπορεί να επισυναφθεί. Επισυνάπτονται φωτογραφίες, PDF, κείμενο, CSV, Markdown, Word και Excel.",
+  "attachment.zoom": "Ζουμ",
+  "attachment.zoom_actual": "Πραγματικό μέγεθος",
+  "attachment.zoom_fit": "Προσαρμογή"
 }

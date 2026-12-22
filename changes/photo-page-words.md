@@ -1,0 +1,1 @@
+- **iPhone, iPad and Android: the words for opening a photo in a chat, in every language:** Zoom with Fit and Actual size, Next photo and Previous photo for a screen reader, Save to Photos, Open, and the line under a photo, "sent at {time}" or "made by {taf}". The apps draw them as they build the photo page ([docs/languages.md](docs/languages.md)).

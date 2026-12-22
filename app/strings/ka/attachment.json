@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} ვერ მიმაგრდება.",
   "attachment.kilobytes": "{size} კბ",
+  "attachment.made_by": "შექმნა: {taf}",
   "attachment.megabytes": "{size} მბ",
+  "attachment.next_photo": "შემდეგი ფოტო",
   "attachment.not_taken": "tafs ვერ მიამაგრებს ამ ფაილს: ის არ არის სახეობა ან ზომა, რომელსაც იღებს. აირჩიეთ სხვა.",
   "attachment.photo": "ფოტო",
   "attachment.photo_could_not_read": "ის ფოტო ვერ წაიკითხა.",
   "attachment.photo_numbered": "ფოტო {n}",
+  "attachment.previous_photo": "წინა ფოტო",
+  "attachment.save_to_photos": "შეინახეთ ფოტოებში",
+  "attachment.sent_at": "გაიგზავნა {time}-ზე",
+  "attachment.sent_on": "გაიგზავნა {date}, {time}-ზე",
   "attachment.too_large": "{name} არის {size}; მაქსიმუმია {limit}.",
-  "attachment.wrong_kind": "{name} ვერ მიმაგრდება. შეიძლება ფოტოების, PDF-ების, ტექსტის, CSV-ის, Markdown-ის, Word-ისა და Excel-ის ფაილების მიმაგრება."
+  "attachment.wrong_kind": "{name} ვერ მიმაგრდება. შეიძლება ფოტოების, PDF-ების, ტექსტის, CSV-ის, Markdown-ის, Word-ისა და Excel-ის ფაილების მიმაგრება.",
+  "attachment.zoom": "მასშტაბი",
+  "attachment.zoom_actual": "რეალური ზომა",
+  "attachment.zoom_fit": "მორგება"
 }

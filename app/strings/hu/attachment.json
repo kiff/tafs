@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} nem csatolható.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "készítette: {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Következő fotó",
   "attachment.not_taken": "A tafs nem tudja csatolni ezt a fájlt: ilyen típust vagy méretet nem fogad. Válassz másikat.",
   "attachment.photo": "Fotó",
   "attachment.photo_could_not_read": "A fotót nem sikerült beolvasni.",
   "attachment.photo_numbered": "{n}. fotó",
+  "attachment.previous_photo": "Előző fotó",
+  "attachment.save_to_photos": "Mentés a Fotókba",
+  "attachment.sent_at": "elküldve: {time}",
+  "attachment.sent_on": "elküldve: {date}, {time}",
   "attachment.too_large": "{name} mérete {size}; legfeljebb {limit} lehet.",
-  "attachment.wrong_kind": "{name} nem csatolható. Fotók, PDF-ek, szövegek, CSV, Markdown, Word- és Excel-fájlok csatolhatók."
+  "attachment.wrong_kind": "{name} nem csatolható. Fotók, PDF-ek, szövegek, CSV, Markdown, Word- és Excel-fájlok csatolhatók.",
+  "attachment.zoom": "Nagyítás",
+  "attachment.zoom_actual": "Tényleges méret",
+  "attachment.zoom_fit": "Igazítás"
 }
