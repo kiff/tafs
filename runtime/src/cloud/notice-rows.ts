@@ -13,7 +13,7 @@ import { type AgreedRule, isCheckoutPay, ruleOf } from "./rules.js";
 
 /**
  * Whether a rules notice is served with KIFF's rows for this account (`TAFS_NOTICE_ROWS`): `on` for every account, or
- * the accounts it's on for, joined with `+` (or `;`), as `TAFS_PHONE_TENANTS` is. Unset or `off`, none: served as before.
+ * the accounts it's on for, joined with `+` (or `;`), as `TAFS_CARD_LINES` is. Unset or `off`, none: served as before.
  */
 export function noticeRowsOn(tenant?: string): boolean {
   const v = (process.env.TAFS_NOTICE_ROWS ?? "").trim();
@@ -107,20 +107,6 @@ export function withRows(notice: Record<string, unknown>, built: readonly Built[
   });
   const served = { ...rest, cards, ...(preview.card_title === undefined ? {} : { card_title: preview.card_title }) };
   return { ...served, rows_digest: rowsDigest(served) };
-}
-
-/**
- * The text a notice is served with under KIFF's rows (2.7, one wording source): `render` writes it again without tafs cloud's
- * gate sentence for each rule a row sits under. Undefined, the text as it was, where there are no rows to agree to
- * (`lines_error`, whatever Cards it still holds) or no row sits under a rule: every sentence stays.
- */
-export function textUnderRows(served: Record<string, unknown>, rules: readonly AgreedRule[], render?: (rowsFor: ReadonlySet<string>) => unknown): string | undefined {
-  if (served.lines_error !== undefined || !render) return undefined;
-  const under = new Set((Array.isArray(served.cards) ? served.cards : []).map((k) => (k as { rule?: unknown } | null)?.rule)
-    .filter((i): i is number => typeof i === "number").map((i) => rules[i]?.tool.trim().toLowerCase()).filter((t): t is string => !!t));
-  if (!under.size) return undefined;
-  const text = render(under);
-  return typeof text === "string" ? text : undefined;
 }
 
 /** The notice as served with no rows to agree to, and why: no `cards`, no `limit_lines`, no Agree in the apps. */

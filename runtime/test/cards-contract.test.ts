@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { askingCardID, briefOf, cardsFor, lookupsCardID, moneyWriteCards, payCardID, withBuilt, type Brief, type BriefTool } from "../src/cloud/cards.js";
 import { cardsFromRules, grantSuffix, moneyCardsOf, moneyCardsOff, payRulesOff, payShapeOff, readsCountDropped, rulesMismatch, rulesOf, rulesUnnamedFigures, type AgreedRule } from "../src/cloud/rules.js";
 import { browseOpensOff, moneyLookupsOff, type ApprovalGrant } from "../src/cloud/approval.js";
+import { ITEM_CARD_BODIES, itemCardsCheck } from "../src/cloud/items-mcp.js";
 
 const AGENT = "refunds-x";
 const brief = (tools: BriefTool[], rules: AgreedRule[] = []): Brief => ({ agent: AGENT, tools, rules });
@@ -71,11 +72,13 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
       .map((c) => c.grants.map((g) => g.action))).toEqual([["list_charges", "send_reply"]]);
   });
 
-  // B18. A taf's own list has no Card: the built set never makes one, whatever rule names an item tool.
-  it("B18: builds no Card for an item tool, asked or counted", () => {
-    for (const rule of [{ tool: "tafs_create_item", over: "ask" }, { tool: "tafs_create_item", over: "refuse", limits: [count("calendar_day", 20)] }] as AgreedRule[]) {
-      expect(cardsFor(brief([write("tafs_create_item", "write")], [rule]))).toEqual([]);
-    }
+  // B18. Items: the agreement doesn't carry "keeps what it makes" as data, so the item Cards stay Coach's, kept as drafted by
+  // the built set and held exactly by the item check: only ITEM_CARD_BODIES under the taf's agent pass.
+  it("B18: the built set keeps Coach's item Cards as drafted, and the item check holds them to tafs cloud's bodies", () => {
+    const items = ITEM_CARD_BODIES.map((c) => ({ ...c, subject: AGENT }));
+    expect(withBuilt(items, cardsFor(brief([lookup()])))).toEqual([...items, ...cardsFor(brief([lookup()]))]);
+    expect(itemCardsCheck(items, AGENT, true)).toBeUndefined();
+    expect(itemCardsCheck([{ ...items[0]!, aggregates: [{ quantity: "count", limit: 600, window: "calendar_day" }] }, items[1]], AGENT, true)).toBeDefined();
   });
 
   // B19. A write that moves no money is limited by calls, each day's count with `measure: effects`, each figure on the Card
@@ -97,7 +100,7 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
 
   // B22. What the asking Card and the count Cards never take, under a rule that asks each time or counts: a tool planque
   // marks read-only, whatever KIFF classes it (a read only by its class, B2/B3); the browser's fill and click (its own Card,
-  // B15); a checkout pay (its purchase rule, B14); an item tool (no Card, B18). Each guard in plainWrite, one row.
+  // B15); a checkout pay (its purchase rule, B14); an item tool (Coach's item Cards, B18). Each guard in plainWrite, one row.
   it("B22: a read-only tool, a fill and click, a pay and an item tool are never on the asking or count Cards", () => {
     const asks = (tool: string): AgreedRule => ({ tool, over: "ask" });
     const counts = (tool: string): AgreedRule => ({ tool, over: "refuse", limits: [count("calendar_day", 5)] });
@@ -135,29 +138,79 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(cardsFor(brief([write("send_reply", "write")], [{ tool: "send_reply", over: "refuse" }]))).toEqual([]);
   });
 
-  // A rule with no figure that doesn't ask each time reads "Goes ahead without asking you": it says nothing of what happens past
-  // a limit, so neither answer on its Card is another than the one agreed. KIFF adds its own count to such a Card and asks past
-  // it, and takes a plain write with no total only on a Card that asks: held to "refuse", "do this for each one" had no Card.
-  it("takes either answer past KIFF's own count under a rule with no figure, for a read and a write", () => {
+  // 19 Dec, the Android 200 read-back: a reads-only scheduled taf agreed its reads as "KIFF adds it" (over refuse, no figure of
+  // the owner's), and its read Card carried only KIFF's own guard, held past it as KIFF holds it. Approve refused "differently
+  // past the limit" in a loop. A Card whose only figures on the tool are KIFF's guard (by its origin, never its number) holds
+  // nothing of the owner's, so its on_exceed is KIFF's. An owner's figure, even one equal to KIFF's count, is still matched.
+  it("never matches KIFF's own guard's on_exceed to a rule with no figure of the owner's, and still matches every owner's figure", () => {
     const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
-    const day = { quantity: "count", limit: 50, window: "calendar_day" };
-    for (const tool of [{ name: "outlook_query_emails", read_only: true }, { name: "outlook_send_email" }]) {
-      const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: [tool] } }] as unknown as ApprovalGrant[];
-      const card = (onExceed: string | undefined, aggregates: unknown[]) => ({ id: `${AGENT}-c`, subject: AGENT, domain: "gateway", ...(onExceed ? { on_exceed: onExceed } : {}), grants: [{ action: tool.name, gate: "limits" }], aggregates });
-      const rule = (over: "ask" | "refuse", limits?: unknown[]) => readsCountDropped(rulesOf({ type: "notice", rules: [{ tool: tool.name, over, ...(limits ? { limits } : {}) }] })!, grants);
-      for (const onExceed of [undefined, "owner", "refuse"]) expect(rulesMismatch(grants, [card(onExceed, [guard])], rule("refuse")), `${tool.name}/${onExceed}`).toBeUndefined();
-      // A figure of the person's keeps its answer, KIFF's count beside it or not.
-      expect(rulesMismatch(grants, [card("owner", [guard, day])], rule("refuse", [{ ...day }])), tool.name).toMatchObject({ kind: "on_exceed", over: "refuse", onExceed: "owner" });
-      expect(rulesMismatch(grants, [card("refuse", [day])], rule("ask", [{ ...day }])), tool.name).toMatchObject({ kind: "on_exceed", over: "ask", onExceed: "refuse" });
-      // Asks each time: a Card that refuses would refuse the ask, so it's still matched.
-      expect(rulesMismatch(grants, [card("refuse", [guard])], rule("ask")), tool.name).toMatchObject({ kind: "on_exceed", over: "ask", onExceed: "refuse" });
+    const reads: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse" }];
+    const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: [{ name: "outlook_query_emails", read_only: true }] } }] as unknown as ApprovalGrant[];
+    const readCard = (extra: Record<string, unknown>) => ({ id: `${AGENT}-reads`, subject: AGENT, domain: "gateway", grants: [{ action: "outlook_query_emails", gate: "limits" }], ...extra });
+    // KIFF's guard alone under a rule that refuses: held past it is refused, refused past it is no mismatch (cut 1's bench, 20 Dec,
+    // x-b168c7b7bad8: a read under KIFF's own count refuses past it; the owner agreed "refuse").
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard] })], reads)).toMatchObject({ kind: "on_exceed", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "refuse", aggregates: [guard] })], reads)).toBeUndefined();
+    expect(rulesMismatch(grants, [readCard({ aggregates: [guard] })], reads)).toMatchObject({ kind: "on_exceed", onExceed: "owner" });
+    // A Card with no figure at all is matched as before (never exempt): held where the rule refuses is refused.
+    expect(rulesMismatch(grants, [readCard({ aggregates: [] })], reads)).toMatchObject({ kind: "on_exceed" });
+    // Only a rule that refuses: one that asks each time is matched as before, guard or not.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "refuse", aggregates: [guard] })], [{ tool: "outlook_query_emails", over: "ask" }])).toMatchObject({ kind: "on_exceed" });
+    // The same count with no guard origin is a figure of the owner's: still matched, and refused.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] })], reads))
+      .toMatchObject({ kind: "on_exceed", over: "refuse", onExceed: "owner" });
+    // A per-call maximum beside the guard is the owner's: still matched.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard], grants: [{ action: "outlook_query_emails", gate: "limits", per_action_max: [{ quantity: "count", max: 5 }] }] })], reads))
+      .toMatchObject({ kind: "on_exceed" });
+    // Only where KIFF says the calls go ahead ("none" or "limits"): a read KIFF asks for each call (E2 run 12), one whose gate
+    // may ask for some calls, and one with no gate at all are matched as before.
+    for (const g of [{ gate: "asks" }, { gate: "limits", gate_else: "asks" }, { gate: "unknown" }, {}]) {
+      expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard], grants: [{ action: "outlook_query_emails", ...g }] })], reads), JSON.stringify(g))
+        .toMatchObject({ kind: "on_exceed" });
     }
-    // KIFF's own count written on a read with "then ask" is KIFF's too, whatever answer the Card gives.
-    const reads = [{ id: "g1", status: "connected", digest: "d", request: { tools: [{ name: "outlook_query_emails", read_only: true }] } }] as unknown as ApprovalGrant[];
-    for (const over of ["ask", "refuse"] as const) for (const onExceed of ["owner", "refuse"]) {
-      const rules = readsCountDropped(rulesOf({ type: "notice", rules: [{ tool: "outlook_query_emails", over, limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }] })!, reads);
-      expect(rulesMismatch(reads, [{ id: "c", subject: AGENT, on_exceed: onExceed, grants: [{ action: "outlook_query_emails", gate: "limits" }], aggregates: [guard] }], rules), `${over}/${onExceed}`).toBeUndefined();
+    // A rule with a figure of the owner's is never exempt, even beside a Card whose only total is KIFF's guard.
+    const owned: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 50 }] }];
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard] })], owned)).toBeDefined();
+    // A rule with a figure of the owner's is matched as before, guard or not.
+    const counted: AgreedRule[] = [{ tool: "outlook_query_emails", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 50 }] }];
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "owner", aggregates: [guard, { quantity: "count", limit: 50, window: "calendar_day" }] })], counted))
+      .toMatchObject({ kind: "on_exceed" });
+  });
+
+  // 20 Dec: a write whose agreed rule refuses, on a Card whose only figure is KIFF's guard, is held to "refuse" as a read is: a
+  // Card at "owner" there would let a call the owner refused be approved past KIFF's count. Writes are meant, not only reads.
+  it("holds a write whose rule refuses to on_exceed refuse on a Card with only KIFF's guard", () => {
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: [{ name: "outlook_send_email" }] } }] as unknown as ApprovalGrant[];
+    const sendCard = (onExceed: string) => ({ id: `${AGENT}-send`, subject: AGENT, domain: "gateway", on_exceed: onExceed, grants: [{ action: "outlook_send_email", gate: "limits" }], aggregates: [guard] });
+    const refusing: AgreedRule[] = [{ tool: "outlook_send_email", over: "refuse" }];
+    expect(rulesMismatch(grants, [sendCard("owner")], refusing)).toMatchObject({ kind: "on_exceed", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch(grants, [sendCard("refuse")], refusing)).toBeUndefined();
+  });
+
+  // 19 Dec, the fresh French chat on Android 200: the reads agreed as "KIFF adds it" with "then ask" (Coach's over: "ask" on
+  // KIFF's own count, which the parser drops as KIFF's, kiffsCountOnly). The owner read the read as going ahead; past KIFF's
+  // count is no figure of theirs. So it's exempt like "then refuse", and a rule that asks each call is still matched.
+  it("never matches KIFF's own guard's on_exceed to a read agreed as KIFF's count then ask, and still matches an ask on each call", () => {
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const grants = [{ id: "g1", status: "connected", digest: "d", request: { tools: [{ name: "outlook_query_emails", read_only: true }] } }] as unknown as ApprovalGrant[];
+    const readCard = (extra: Record<string, unknown>) => ({ id: `${AGENT}-reads`, subject: AGENT, domain: "gateway", grants: [{ action: "outlook_query_emails", gate: "limits" }], ...extra });
+    const kiffsThen = (over: "ask" | "refuse") => readsCountDropped(rulesOf({ type: "notice", rules: [{ tool: "outlook_query_emails", over, limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }] })!, grants);
+    for (const over of ["ask", "refuse"] as const) {
+      for (const onExceed of ["owner", "refuse"]) {
+        // "Then ask" stays KIFF's; "then refuse" is the owner's refusal past KIFF's count, so its Card must say refuse (20 Dec).
+        const held = rulesMismatch(grants, [readCard({ on_exceed: onExceed, aggregates: [guard] })], kiffsThen(over));
+        if (over === "refuse" && onExceed === "owner") expect(held, `${over}/${onExceed}`).toMatchObject({ kind: "on_exceed" });
+        else expect(held, `${over}/${onExceed}`).toBeUndefined();
+      }
+      // No guard on the Card (KIFF added none): matched as before.
+      expect(rulesMismatch(grants, [readCard({ on_exceed: over === "ask" ? "refuse" : "owner", aggregates: [] })], kiffsThen(over))).toMatchObject({ kind: "on_exceed" });
+      // A gate that may ask, beside the guard: matched as before.
+      expect(rulesMismatch(grants, [readCard({ on_exceed: over === "ask" ? "refuse" : "owner", aggregates: [guard], grants: [{ action: "outlook_query_emails", gate: "limits", gate_else: "asks" }] })], kiffsThen(over)))
+        .toMatchObject({ kind: "on_exceed" });
     }
+    // Asks each call (no figure at all, over ask): matched as before, guard or not.
+    expect(rulesMismatch(grants, [readCard({ on_exceed: "refuse", aggregates: [guard] })], [{ tool: "outlook_query_emails", over: "ask" }])).toMatchObject({ kind: "on_exceed" });
   });
 
   // B7. Limits carried exactly (run 10: a read signed on a 10,000/day count in place of the agreed 500 a day; run 14: a
@@ -199,12 +252,9 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
   });
 
   // B9. A per-item total keeps its item, window and figure exactly.
-  it("B9: a total for each order keeps its per, window and limit, beside a total over the whole window", () => {
-    const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000), sum("lifetime", 10000, undefined, "order_id"), sum("calendar_day", 20000)] }];
-    expect(cardsFor(brief([write()], rules))).toEqual([refused("create_refund", [5000], [{ quantity: "sum(amount)", limit: 10000, window: "lifetime", per: "order_id" }, { quantity: "sum(amount)", limit: 20000, window: "calendar_day" }])]);
-    // Alone, a total for each item is never the person's: a money call runs on its own only inside a total over the whole
-    // window that they signed, so the rules say neither, and Coach asks.
-    expect(cardsFor(brief([write()], [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000), sum("lifetime", 10000, undefined, "order_id")] }]))).toEqual([]);
+  it("B9: a total for each order keeps its per, window and limit", () => {
+    const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000), sum("lifetime", 10000, undefined, "order_id")] }];
+    expect(cardsFor(brief([write()], rules))).toEqual([refused("create_refund", [5000], [{ quantity: "sum(amount)", limit: 10000, window: "lifetime", per: "order_id" }])]);
   });
 
   // B10. Figures that give no Card KIFF signs build none and say why: the person's figure to change, never one added here.
@@ -214,8 +264,7 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(why([sum("call", 5000), count("calendar_day", 10)])).toEqual(expect.any(Array));
     expect(moneyCardsOf({ tool: "create_refund", over: "refuse", limits: [sum("call", 5000, "ask"), count("calendar_day", 10)] }, "create_refund", AGENT)).toBe("refused_bound");
     expect(why([sum("calendar_day", 20000), count("calendar_day", 5, "ask")])).toBe("held_bound");
-    // A total for each item stands for no total over the window, and a cap that asks isn't "ask me each time".
-    expect(why([sum("call", 5000), sum("lifetime", 10000, undefined, "order_id"), sum("call", 2000, "ask")])).toBe("refused_total");
+    expect(why([sum("call", 5000), sum("lifetime", 10000, undefined, "order_id"), sum("call", 2000, "ask")])).toBe("held_total");
     // Unbuilt is never a Card: cardsFor leaves the tool out, and moneyWriteCards says why.
     const b = brief([write()], [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000)] }]);
     expect(cardsFor(b)).toEqual([]);
@@ -250,15 +299,16 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
   });
 
   // B14. A pay's ways are the owner's ticks, in their order (the desk account's replay, 15 Dec: ways never asked).
-  // The ways are Coach's pick on the rule the person agreed (pay ways are packing, never a question).
-  it("B14: a pay's Card carries its rule's ways, in their order; with no currency, none is built", () => {
+  it("B14: a pay's Card carries the ways the owner ticked, in their order, or none is built", () => {
     const rule: AgreedRule = { tool: "browse_pay", over: "refuse", ways: ["shop_system", "card_on_page"], limits: [sum("call", 5000), sum("calendar_day", 20000)] };
-    const pay = (currency = "EUR"): Brief => ({ agent: "shop-x", suffix: grantSuffix("grt_k3zz"), rules: [rule],
-      tools: [{ name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" }], pay: { currency, categories: ["stationery_stores_office_and_school_supply_stores"] } });
-    const built = cardsFor(pay());
+    const pay = (ticked: string[], currency = "EUR"): Brief => ({ agent: "shop-x", suffix: grantSuffix("grt_k3zz"), rules: [rule],
+      tools: [{ name: "browse_pay_k3zz", readOnly: false, kiffClass: "money" }], pay: { ticked: ticked as never, currency, categories: ["stationery_stores_office_and_school_supply_stores"] } });
+    const built = cardsFor(pay(["shop_system", "card_on_page"]));
     expect(built.map((c) => c.id)).toEqual([payCardID("shop-x", "browse_pay_k3zz")]);
     expect((built[0]!.grants[0]!.purchase as { ways: string[] }).ways).toEqual(["shop_system", "card_on_page"]);
-    expect(cardsFor(pay(""))).toEqual([]);
+    expect(cardsFor(pay(["card_on_page", "shop_system"]))).toEqual([]);
+    expect(cardsFor(pay(["shop_system"]))).toEqual([]);
+    expect(cardsFor(pay(["shop_system", "card_on_page"], ""))).toEqual([]);
   });
 
   // B15. The browser's fill and click: KIFF classes it irreversible until reviewed, so every call asks.

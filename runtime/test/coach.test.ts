@@ -1574,7 +1574,7 @@ describe("Coach's tools step, at the end of a first Start", () => {
     const step = coachToolsStep("en");
     const does = Object.fromEntries(COACH_TOOL_GROUPS.flatMap((g, gi) => g.tools.map((t, ti) => [t, step.groups[gi]!.tools[ti]!.does])));
     for (const tool of Object.keys(does)) expect(does[tool], tool).not.toMatch(/waits for you|waits for your approval|a day/);
-    expect(does.tafs_state).toBe("Read how each taf is set up, its versions and its open runs.");
+    expect(does.tafs_state).toBe("Read each taf, its versions and its open runs.");
     expect(does.taf_task).toBe("Hand a taf a task or a message. The taf works under its own Card.");
     expect(does.version_install).toBe("Put a version live.");
     // The row shows while any tool is still to give, some given or none: it never says Coach has none.

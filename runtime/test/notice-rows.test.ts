@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { briefOf, cardsFor, lookupsCardID, type BriefGrant } from "../src/cloud/cards.js";
-import { noticeDraft, noticeRowsOn, ROW_KEYS, ruleIndexOf, rowsDigest, withError, textUnderRows, withoutRows, withRows } from "../src/cloud/notice-rows.js";
+import { noticeDraft, noticeRowsOn, ROW_KEYS, ruleIndexOf, rowsDigest, withError, withoutRows, withRows } from "../src/cloud/notice-rows.js";
 import type { AgreedRule } from "../src/cloud/rules.js";
 
 // The seat (2.7 (c)): the rules notice's rows are KIFF's preview of the Cards tafs cloud builds from its rules, one row per
@@ -22,16 +22,6 @@ const previewOf = (cards: Array<{ id: string }>) => ({ card_title: "Refunds", ca
 
 describe("the rules notice's rows are KIFF's lines for the built Cards (notice-rows.ts)", () => {
   afterEach(() => { delete process.env.TAFS_NOTICE_ROWS; });
-
-  // A review's should (21 Dec): with no rows to agree to, the person reads tafs cloud's sentences, never neither wording.
-  it("keeps every gate sentence where there are no rows to agree to, whatever Cards the notice still holds", () => {
-    const rules = [{ tool: "refund_charge", over: "refuse" }] as never;
-    const render = (rowsFor: ReadonlySet<string>) => `rendered without ${[...rowsFor].join(",")}`;
-    expect(textUnderRows({ cards: [{ id: "c", rule: 0 }] }, rules, render)).toBe("rendered without refund_charge");
-    expect(textUnderRows({ cards: [{ id: "c", rule: 0 }], lines_error: "preview" }, rules, render)).toBeUndefined();
-    expect(textUnderRows({ cards: [{ id: "c" }] }, rules, render)).toBeUndefined();
-    expect(textUnderRows({ cards: [{ id: "c", rule: 0 }] }, rules)).toBeUndefined();
-  });
 
   it("is off unless the switch names the account, as the card lines' is", () => {
     expect(noticeRowsOn("t_acme")).toBe(false);

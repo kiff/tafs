@@ -18,6 +18,7 @@ import { countWrite, createItem, getItem, listItems, noteRead, updateItem } from
 import { type ProductRead, buildProducts } from "./products.js";
 import type { ProductReadResult } from "./planque-products.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
+import { KIFF_SHOWN_ON_CARD, KIFF_SHOWN_ON_GRANT, KIFF_SHOWN_ON_LINE } from "./rules.js";
 
 const VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18"];
 
@@ -98,11 +99,123 @@ export function itemConnectionOf(t: { name: string; annotations?: { readOnlyHint
 }
 export const ITEM_CONNECTIONS = ITEM_TOOLS.map((t) => itemConnectionOf(t as { name: string; annotations?: { readOnlyHint?: boolean } }));
 
-/**
- * The item tools' actions in KIFF. A taf's own list needs no Card: KIFF runs each of these as a plain read or write for a
- * taf no Card's grants cover, bound to that taf by its permit. The bound on a runaway is ITEM_LIMITS (items.ts).
- */
+/** The item tools' actions in KIFF: what an item Card grants, and nothing else does. */
 export const ITEM_ACTIONS: readonly string[] = ITEM_CONNECTIONS.map((t) => t.name);
+
+/**
+ * The item Cards a taf's own draft carries once the account's item tools are connected (draft-the-card): the writes
+ * and the reads apart, so reads never use up the writes' count, each refused past its count and never held for the owner.
+ * tafs cloud's own limits (ITEM_LIMITS: per run, per minute, per taf) bind first.
+ */
+export const ITEM_CARDS = [
+  { id: "items-write", actions: ["tafs_create_item", "tafs_update_item"], limit: 500 },
+  { id: "items-read", actions: ["tafs_list_items", "tafs_read_item"], limit: 2000 },
+] as const;
+
+/**
+ * Each item Card's own terms, the shape itemCardsRefusal checks. draft-the-card writes each with `subject`, the taf's own
+ * agent, which KIFF requires on a draft's Card (it refuses one without); no `domain`, which KIFF fills.
+ */
+export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
+  id: c.id, on_exceed: "refuse", grants: c.actions.map((action) => ({ action })),
+  aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
+}));
+
+/** Whether a Card is an item Card by its id, or names an item action on any grant (itemCardsRefusal reads each such one). */
+function touchesItems(raw: unknown): boolean {
+  const c = raw as { id?: unknown; grants?: unknown } | null;
+  if (!c || typeof c !== "object") return false;
+  const isItem = (a: unknown) => typeof a === "string" && ITEM_ACTIONS.includes(a.trim().toLowerCase());
+  return (typeof c.id === "string" && ITEM_CARDS.some((w) => w.id === c.id)) || (Array.isArray(c.grants) && c.grants.some((g) => isItem((g as { action?: unknown })?.action)));
+}
+
+/** Whether any of a draft's Cards is an item Card or names an item action. */
+export function hasItemCards(cards: readonly unknown[]): boolean {
+  return cards.some(touchesItems);
+}
+
+/**
+ * Whether a draft's Cards are item Cards and nothing else: a taf with no app (decideNoApp) may carry these, and only
+ * these, once itemCardsRefusal passes them. Any other Card still makes it a taf with an app.
+ */
+export function onlyItemCards(cards: readonly unknown[]): boolean {
+  return cards.length > 0 && cards.every(touchesItems);
+}
+
+/**
+ * The checks a taf's item Cards are held to, by name: what a refusal logs (never a value, an id or the Card's words), so
+ * a Card refused over one field KIFF added or changed says which (7 Dec: every item card was refused, and nothing said
+ * why). In the order they're made: the first that fails is the one named. A hold
+ * (`hold_expiry`) is a key no item Card has: `card_keys` refuses it, twice over.
+ */
+export const ITEM_CARD_CHECKS = [
+  "items_not_ready", "not_an_item_card", "twice", "revises", "unchanged", "card_keys", "subject", "domain", "on_exceed",
+  "grant_keys", "actions", "aggregates", "count_keys", "count_terms",
+] as const;
+export type ItemCardCheck = (typeof ITEM_CARD_CHECKS)[number];
+
+/**
+ * Why a taf's draft can't be signed for its item Cards, or nothing when it carries none or they're right. A draft that
+ * names an item action or an item Card is signed only when tafs cloud's own read says the account's item tools are
+ * ready (`ready`: items on, itemToolsPlan clean), and only with each item Card exactly as ITEM_CARDS has it, for the
+ * draft's own agent: no other grant, no condition, no hold, one daily count. An item action on any other Card is refused.
+ */
+export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: boolean): string | undefined {
+  return itemCardsCheck(cards, agent, ready)?.why;
+}
+
+/** itemCardsRefusal's answer with the check that made it (ITEM_CARD_CHECKS), for the logs. */
+export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: boolean): { check: ItemCardCheck; why: string } | undefined {
+  const touching = cards.filter(touchesItems);
+  if (!touching.length) return undefined;
+  if (!ready) return { check: "items_not_ready", why: "the account's item tools aren't connected here, or items are off" };
+  const seen = new Set<string>();
+  for (const raw of touching) {
+    const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown; revises?: unknown; unchanged?: unknown };
+    // Its own id, or that id under the draft's own agent (`<agent>-items-write`): a Card id is the account's in KIFF, so a
+    // second item taf's Card is drafted again under its agent's name (kiff/agents' underAgent). Never another agent's.
+    const want = ITEM_CARDS.find((w) => w.id === c.id || (agent !== "" && c.id === `${agent}-${w.id}`));
+    if (!want) return { check: "not_an_item_card", why: "an item action is on a Card that isn't an item Card" };
+    if (seen.has(want.id)) return { check: "twice", why: `the item Card ${want.id} is there twice` };
+    seen.add(want.id);
+    const grants = Array.isArray(c.grants) ? c.grants : [];
+    const actions = grants.map((g) => (g as { action?: unknown })?.action);
+    const aggs = Array.isArray(c.aggregates) ? c.aggregates : [];
+    const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
+    // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
+    // and domain aside, and only the three of its count.
+    const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
+    // Each check in turn, by name; the first that fails is the refusal. All of them hold for a Card that's right.
+    const checks: Array<[ItemCardCheck, boolean]> = [
+      // A revision (the agent already holds Cards) shows each Card it revises with `revises` (its own id), `current` (the
+      // Card in force, shown) and `unchanged`: KIFF's words about the Card in force, which grant the draft nothing.
+      ["revises", c.revises === undefined || c.revises === c.id],
+      ["unchanged", c.unchanged === undefined || typeof c.unchanged === "boolean"],
+      ["card_keys", only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", ...KIFF_SHOWN_ON_CARD])],
+      // No hold, ever: `hold_expiry` isn't among those keys, and this keeps it refused if that list ever grows.
+      ["card_keys", c.hold_expiry === undefined],
+      // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
+      ["subject", c.subject === undefined || c.subject === agent],
+      ["domain", c.domain === undefined || c.domain === "gateway"],
+      ["on_exceed", c.on_exceed === "refuse"],
+      // KIFF shows a draft's Cards with its own words added (agent_drafts.go draftViewFor): a grant's tool `title`, a
+      // count's `quantity_of`, `unit`, `scale` and `pending_text`, the Card's `lines`. Those are words, never authority, so
+      // they're taken; every key that grants anything still has to be exactly tafs cloud's.
+      // KIFF also marks each grant with its tool's class, floor, kind mark and app (withKindFloors), for the apps to draw,
+      // and what it does with the grant's calls (card_gate.go: `gate` and its `gate_*` words, the apps' "may do" row).
+      // Each of these lists is KIFF's one (rules.ts KIFF_SHOWN_*, pinned to KIFF's inForceGrantKeys), never a copy: a
+      // second copy missed the gate words, and every item draft was refused at Approve (19 Dec).
+      ["grant_keys", grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action" || KIFF_SHOWN_ON_GRANT.includes(k)))],
+      ["actions", actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))],
+      ["aggregates", aggs.length === 1],
+      ["count_keys", only(agg, ["quantity", "limit", "window", ...KIFF_SHOWN_ON_LINE])],
+      ["count_terms", agg?.quantity === "count" && agg.limit === want.limit && agg.window === "calendar_day"],
+    ];
+    const failed = checks.find(([, ok]) => !ok);
+    if (failed) return { check: failed[0], why: `the item Card ${want.id} isn't the one tafs cloud gives` };
+  }
+  return undefined;
+}
 
 /**
  * What connecting the item tools at `url` (this server's /v1/items/mcp) still needs, from the account's connections:
@@ -164,17 +277,27 @@ export function withItemConnections(
 
 /**
  * The item tools in a connect batch, as one more group of Coach's tools step (the sheet the apps draw from tafs cloud's
- * words, never the batch's lines), so the person sees every tool the batch connects before giving it. No Card holds one,
- * so a tool says its name alone: its `does` and `why` are empty, which no app draws, it never asks, and none is in the
- * step's draft (`in_draft`). The words are the catalog's (`cts_g_items`, `cts_g_items_line`, `ct_<name>`); a language
- * whose catalog has no line yet reads English's.
+ * words, never the batch's lines), so the person sees every tool the batch connects before giving it. Each one's limit is
+ * its item Card's, a day for each taf, which goes on that taf's own Card: none is in the step's draft (\`in_draft\`).
+ * The words are the catalog's (\`cts_g_items\`, \`cts_g_items_line\`, \`ct_<name>\`, \`cts_items_limit\` with the number as the
+ * language writes it, \`cts_items_why\`); a language whose catalog has no line yet reads English's.
  */
-export function itemToolsGroup(missing: typeof ITEM_CONNECTIONS, words: Readonly<Record<string, unknown>>) {
+export function itemToolsGroup(missing: typeof ITEM_CONNECTIONS, words: Readonly<Record<string, unknown>>, lang: string) {
   const word = (key: string, fallback: string) => (typeof words[key] === "string" ? words[key] as string : fallback);
+  const limit = typeof words.cts_items_limit === "function" ? words.cts_items_limit as (n: string) => string : undefined;
+  const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
   return {
     name: word("cts_g_items", "Keep your tafs' items"),
     line: word("cts_g_items_line", "What your tafs make and keep up to date for you. Each taf reaches only its own."),
-    tools: missing.map((t) => ({ name: word(`ct_${t.name}`, ITEM_LINES[t.name]!), does: "", why: "", tool: t.name, asks: false, in_draft: false })),
+    tools: missing.map((t) => {
+      const card = ITEM_CARDS.find((c) => (c.actions as readonly string[]).includes(t.name))!;
+      return {
+        name: word(`ct_${t.name}`, ITEM_LINES[t.name]!),
+        does: limit ? limit(n(card.limit)) : `Up to ${n(card.limit)} a day for each taf, then refused.`,
+        why: word("cts_items_why", "Only a taf whose own Card allows it, and only for its own items."),
+        tool: t.name, card: card.id, limit: card.limit, asks: false, in_draft: false,
+      };
+    }),
   };
 }
 

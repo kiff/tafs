@@ -4,7 +4,6 @@ import { canonical } from "../src/cloud/jcs.js";
 import { PHONE_NOTICE_V, phoneApproveDraft, phoneApproveStep, phoneCardID, phoneClaimCardID, phoneReleaseCardID, type PhoneProposal } from "../src/cloud/doors/phone-connect.js";
 import { en } from "../src/cloud/words/en.js";
 import { contract } from "./contract.js";
-import { HOLD_EXPIRY_DEFAULT } from "../src/cloud/card-grammar.js";
 
 /*
  * One approval for a phone line: the notice, the relay's two connections and the line's Cards, on one sheet the person
@@ -75,7 +74,7 @@ describe("the phone line's one approval", () => {
     // Never the step-by-step flow's Card id: a Card signed there confirmed no notice with it.
     expect(phoneClaimCardID(taf.id)).not.toBe(phoneCardID(taf.id));
     expect(phoneReleaseCardID(taf.id)).not.toBe(phoneCardID(taf.id));
-    expect(claim).toMatchObject({ id: phoneClaimCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner", hold_expiry: HOLD_EXPIRY_DEFAULT, valid_until: p.until });
+    expect(claim).toMatchObject({ id: phoneClaimCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner", valid_until: p.until });
     // Marked within: KIFF runs the one claim on its own only on a money opening the owner signed so, with the call's credits
     // capped and an owner's total above 0 (BoundedMoney); unmarked, the claim would ask again after the one approval.
     expect(claim.grants).toEqual([{ action: "phone_number_claim", opens: [{ class: "money", within: true }], resources: { parameter: "number", values: [p.number] },
@@ -84,7 +83,7 @@ describe("the phone line's one approval", () => {
     expect(claim.aggregates).toEqual([{ quantity: "count", limit: 1, window: "lifetime", per: "number" }]);
     // Never KIFF's guard: a count the owner set, so a second claim asks.
     expect(JSON.stringify(claim)).not.toContain("guard");
-    expect(release).toMatchObject({ id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner", hold_expiry: HOLD_EXPIRY_DEFAULT });
+    expect(release).toMatchObject({ id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, on_exceed: "owner" });
     expect(release.valid_until).toBeUndefined();
     expect(release.grants).toEqual([{ action: "phone_number_release", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] } }]);
     expect(release.aggregates).toEqual([{ quantity: "count", limit: 0, window: "calendar_day" }]);

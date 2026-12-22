@@ -4,7 +4,6 @@ import { canonical } from "../jcs.js";
 import { hasOwnWords, wordsIn, type Lang } from "../words/index.js";
 import { en, type Words } from "../words/en.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines } from "./phone.js";
-import { HOLD_EXPIRY_DEFAULT } from "../card-grammar.js";
 
 /**
  * A phone line proposed, signed and claimed (design/2026-12-15-phone-door.md §0 and §0b, steps 1 to 3): Coach proposes
@@ -129,7 +128,7 @@ export function phoneCardDraft(taf: { id: string; name: string; kiffAgent: strin
     agent_id: taf.kiffAgent,
     label: taf.name,
     cards: [{
-      id: phoneCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: HOLD_EXPIRY_DEFAULT,
+      id: phoneCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
       grants: [
         { action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] },
           per_action_max: [{ quantity: "sum(credits)", max: p.credits }] },
@@ -168,13 +167,14 @@ export function phoneApproveDraft(taf: { id: string; name: string; kiffAgent: st
     agent_id: taf.kiffAgent,
     label: taf.name,
     cards: [
-      { id: phoneClaimCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: HOLD_EXPIRY_DEFAULT, valid_until: p.until,
+      { id: phoneClaimCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m", valid_until: p.until,
         // within: the owner signs that the claim runs on its own within the Card's two bounds (KIFF's BoundedMoney: the
         // month's credits on the call, and the one claim over its life). A money opening without it asks every call.
         grants: [{ action: "phone_number_claim", opens: [{ class: "money", within: true }], resources: number, per_action_max: [{ quantity: "sum(credits)", max: p.credits }] }],
-        // per the number: the number is pinned, so it is the one claim.
+        // per the number: KIFF refuses a lifetime count on a write with no per (lifetimeCapOnWrite); the number is pinned,
+        // so it is still the one claim.
         aggregates: [{ quantity: "count", limit: 1, window: "lifetime", per: "number" }] },
-      { id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: HOLD_EXPIRY_DEFAULT,
+      { id: phoneReleaseCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
         grants: [{ action: "phone_number_release", opens: [{ class: "money" }], resources: number }],
         aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
     ],

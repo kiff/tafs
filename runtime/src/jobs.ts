@@ -44,7 +44,7 @@ export interface Job {
 export const DISCLOSURE_LINE = "Written by an AI agent.";
 
 /**
- * Who the line names: the business a taf writes for. "tafs", stored when Coach once offered
+ * Who the line names: the business a taf writes for. "tafs", stored before draft-the-card@56 when Coach offered
  * it first, names the product, not the business that answers for the mail, so it names no one, and the line is
  * the plain one until the owner gives the company's name.
  */

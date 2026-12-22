@@ -387,18 +387,6 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
 }
 
 /**
- * The Cards an improvement's first message carries (improveContext's `held`, one a line): what the taf holds already, each
- * signed by its person. None in any other message: only tafs cloud writes that envelope, and the owner's part is left out.
- */
-export function signedCards(text: string): HeldCard[] {
-  if (!text.startsWith("[improve taf ")) return [];
-  const at = text.lastIndexOf("\nThe owner says:");
-  return text.slice(0, at < 0 ? undefined : at).split("\n").filter((l) => l.startsWith('- {"id":')).flatMap((l) => {
-    try { return [JSON.parse(l.slice(2)) as HeldCard]; } catch { return []; }
-  });
-}
-
-/**
  * What the owner wrote, as the app shows it: an improvement's first message
  * carries the taf's context in front (improveContext), which is Setup's to
  * read, not the owner's words; so does the owner's answer to a door's knock

@@ -33,8 +33,8 @@ export interface Brief {
   rules?: readonly AgreedRule[];
   /** The suffix for a tool that carries none of its own (a taf on one grant). */
   suffix?: string;
-  /** A pay's answers: its currency and categories (its ways are on its agreed rule, Coach's pick for the job). */
-  pay?: { currency: string; categories: readonly string[] };
+  /** A pay's answers: the ways the owner ticked on the ways question, in order, and its currency and categories. */
+  pay?: { ticked?: readonly Way[]; currency: string; categories: readonly string[] };
 }
 
 export interface BuiltGrant { action: string; opens?: Array<{ class: string }>; purchase?: Record<string, unknown> }
@@ -151,7 +151,7 @@ export function askingCard(brief: Brief): BuiltCard | undefined {
 }
 
 /**
- * A write's daily counts, as the owner agreed them (a tool that changes data but moves no money is limited
+ * A write's daily counts, as the owner agreed them (draft-the-card: a tool that changes data but moves no money is limited
  * by calls, counted by `measure: effects`, so a call KIFF knows did nothing doesn't use the day's room): its refused counts
  * on one Card, `on_exceed: "refuse"`, its asked counts on another, `on_exceed: "owner"`, each figure exactly as agreed.
  * Only for a write whose every figure is a count (an amount is a money tool's), never one agreed as asking each time
@@ -190,7 +190,7 @@ export const payCardID = (agent: string, tool: string) => `${agent}-pay-${fold(t
  */
 export function payCard(brief: Brief, tool: BriefTool): { card: BuiltCard } | PayOff {
   const rule = ruleOf({ name: tool.name }, tool.suffix ?? brief.suffix ?? "", brief.rules ?? []);
-  const got = purchaseOf(rule, tool.name);
+  const got = purchaseOf(rule, tool.name, brief.pay?.ticked);
   if ("kind" in got) return got;
   if (!brief.pay || !showsWords(brief.pay.currency)) return { kind: "purchase", tool: tool.name, want: got.want };
   const want: PayPurchase = got.want;

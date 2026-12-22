@@ -6,7 +6,6 @@ import type { CardInForce, CardListed } from "./kiff.js";
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
 import listedFile from "./coach-listed.json" with { type: "json" };
 import { phoneLinesOn } from "./doors/phone-connect.js";
-import { HOLD_EXPIRY_DEFAULT } from "./card-grammar.js";
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -60,7 +59,7 @@ const RUN = { type: "string", description: "The run's id, from tafs_state or an 
 /** The tools, each a whole job in one call (kiff/tafs#206). */
 export const TOOLS: ToolDef[] = [
   {
-    name: "tafs_state", session: true, line: "See how your tafs are set up, their versions and their runs", read: true, properties: {}, required: [],
+    name: "tafs_state", session: true, line: "See your tafs, their versions and their runs", read: true, properties: {}, required: [],
     description: "Everything about the account's tafs in one read: each taf, its live version and versions (trying: the one the owner is trying now), a switch under way, " +
       "its schedule or that it works from its chat, and its open runs with what each waits on (the held call, its arguments and deadline). " +
       "Each taf's kiff_agent is its KIFF agent: kiff_card {agent: kiff_agent} reads its live Cards, with what's used and left.",
@@ -580,7 +579,7 @@ export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>, off
     // Only the Cards Coach doesn't hold in force yet, when given: one added later (taf_results) is
     // drafted alone, so the draft never names a Card KIFF holds otherwise.
     cards: coachCardsOffered(offered).filter((c) => !only || only.has(c.id)).map((c) => ({
-      id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: HOLD_EXPIRY_DEFAULT } : {}),
+      id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
       grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
     })),
   };
@@ -770,6 +769,8 @@ export const keys = {
    * by another chat of the person's, so a new chat starts without them.
    */
   chatNotes: (tenant: string, person: string, session: string) => `${tenant}#coach-chat-notes#${person}#${session}`,
+  /** A Coach chat tafs cloud opened to improve a taf in force (the improve route), by its session: never read from words. */
+  improving: (tenant: string, session: string) => `${tenant}#coach-improving#${session}`,
 };
 
 /** A task's ref: the account, so the note finds its record, and a value no one guesses. */

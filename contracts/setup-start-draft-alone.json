@@ -555,7 +555,7 @@
             "tools": [
               {
                 "name": "See your tafs",
-                "does": "Read how each taf is set up, its versions and its open runs.",
+                "does": "Read each taf, its versions and its open runs.",
                 "why": "It reads your account.",
                 "tool": "tafs_state",
                 "card": "coach-reads",

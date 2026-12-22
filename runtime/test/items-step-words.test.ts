@@ -4,28 +4,35 @@ import { ITEM_CONNECTIONS, itemToolsGroup } from "../src/cloud/items-mcp.js";
 import { coachToolsStep } from "../src/cloud/coach.js";
 
 // Coach's tools step shows the item tools as one more group (items-mcp.ts itemToolsGroup). In every language written in
-// full, the group's heading, its line and each tool's name are that language's words. No Card holds one, so a tool says no
-// limit and no why.
+// full, the group's heading, its line, each tool's limit and why are that language's words, and the limit carries the
+// number as the language writes it.
 describe("the items group of Coach's tools step", () => {
-  const english = itemToolsGroup(ITEM_CONNECTIONS, wordsIn("en") as unknown as Record<string, unknown>);
+  const english = itemToolsGroup(ITEM_CONNECTIONS, wordsIn("en") as unknown as Record<string, unknown>, "en");
 
   it("reads English as before", () => {
     expect(english.name).toBe("Keep your tafs' items");
-    for (const t of english.tools) expect(t).toMatchObject({ does: "", why: "", asks: false, in_draft: false });
+    expect(english.tools.map((t) => t.does)).toEqual([
+      "Up to 500 a day for each taf, then refused.", "Up to 500 a day for each taf, then refused.",
+      "Up to 2,000 a day for each taf, then refused.", "Up to 2,000 a day for each taf, then refused."]);
+    expect(new Set(english.tools.map((t) => t.why))).toEqual(new Set(["Only a taf whose own Card allows it, and only for its own items."]));
   });
 
   for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].filter((l) => l !== "en")) {
     it(`is written in ${lang}`, () => {
       const w = wordsIn(lang);
-      const group = itemToolsGroup(ITEM_CONNECTIONS, w as unknown as Record<string, unknown>);
+      const group = itemToolsGroup(ITEM_CONNECTIONS, w as unknown as Record<string, unknown>, lang);
       expect(group.name).toBe(w.cts_g_items);
       expect(group.name).not.toBe(english.name);
       expect(group.line).not.toBe(english.line);
+      const big = new Intl.NumberFormat(lang).format(2000);
       for (const [i, tool] of group.tools.entries()) {
         expect(tool.name).toBe((w as unknown as Record<string, string>)[`ct_${tool.tool}`]);
         expect(tool.name).not.toBe(english.tools[i]!.name);
-        expect(tool).toMatchObject({ does: "", why: "" });
+        expect(tool.does).toBe(w.cts_items_limit(new Intl.NumberFormat(lang).format(tool.limit)));
+        expect(tool.why).not.toBe(english.tools[0]!.why);
+        expect(tool.why).toContain("Card");
       }
+      expect(group.tools.filter((t) => t.limit === 2000).every((t) => t.does.includes(big))).toBe(true);
     });
   }
 });

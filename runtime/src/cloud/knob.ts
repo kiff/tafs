@@ -179,8 +179,7 @@ export interface KnobInput {
   unscheduled: boolean;
   schedule?: Schedule;
   doors: KnobDoor[];
-  /** Every place its results go now: tafs' own, an app's action, another taf (a setup's hand-off makes one with no version). */
-  places: KnobSetting["results"];
+  places: ResultPlace[];
   /** Today's requests by state, in the account's zone. */
   today: { done: number; working: number; retrying: number; needs_you: number };
   /** What it does when a trigger fires while it works. */

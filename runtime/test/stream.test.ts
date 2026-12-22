@@ -1439,7 +1439,7 @@ describe("Coach's runs announce their pauses", () => {
 // A phone test, 25 Nov (seqs 203 to 209): Coach showed an approval, wrote "I'm waiting for you to approve…", and
 // tafs cloud's check refused the draft before the card was drawn. The person saw the line and no Approve anywhere.
 // An Android test, 4 Dec: "I'm waiting for One-line summary to be set up." stayed under the set-up card the owner had
-// approved. Coach says nothing after showing any card: what it wrote there leaves once it's answered.
+// approved. Coach says nothing after showing any card (draft-the-card@49): what it wrote there leaves once it's answered.
 describe("Coach's words over a card the person answered leave the thread", () => {
   const ev = (seq: number, kind: string, body?: unknown, run = "r1") => ({ run, seq, kind, ...(body === undefined ? {} : { body }) });
   const card = (seq: number, id = "ap8", run = "r1", type = "approval") => ev(seq, "component", { type, id, grant: "grt_1", draft: "drf_1" }, run);
