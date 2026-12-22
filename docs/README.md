@@ -59,10 +59,10 @@ A page that no longer matches the code is a bug (see [AGENTS.md](../AGENTS.md)).
 ## Why you can trust it
 
 - **Signed approvals.** An answer to a held call is signed with the phone's key and checked
-  by KIFF, so no server can answer for the owner ([approvals](approvals.md#how-an-answer-is-signed)).
+  by KIFF, so no server can answer for the person ([approvals](approvals.md#how-an-answer-is-signed)).
 - **Receipts the phone checks.** Each call in the Record opens KIFF's receipt, and the phone
   checks KIFF signed it ([the Record](tafs.md#the-record)).
-- **"Did this happen?"** A money call whose outcome KIFF can't prove asks the owner, and No
+- **"Did this happen?"** A money call whose outcome KIFF can't prove asks the person, and No
   gives the Card its room back ([Did this happen?](approvals.md#did-this-happen)).
 - **Trial versions.** Coach drafts a taf's next version, which runs beside the live one under
   a trial Card of its own before it's made live ([trying a version](coach.md#trying-a-version)).
@@ -74,14 +74,14 @@ A page that no longer matches the code is a bug (see [AGENTS.md](../AGENTS.md)).
 ## How tafs fits together
 
 ```
-            ┌── the owner's iPhone, iPad (ios/) or Android (android/) ──┐
+            ┌── the person's phone, tablet or computer (ios/, android/) ┐
             │  reads Cards and held calls, signs every answer, never    │
             │  holds an agent key or a vendor token                     │
             └─────┬───────────────────┬────────────────────┬────────────┘
                   │ KIFF session      │ KIFF session       │ signed by the phone
                   ▼                   ▼                    ▼
    tafs cloud (runtime/src/cloud)   KIFF (api.kiff.dev)   planque (planque.kiff.dev)
-   the phone's API: tafs, chats,    Cards, held calls,    vendor sign-ins, one grant
+   the apps' API: tafs, chats,      Cards, held calls,    vendor sign-ins, one grant
    Coach, doors, alerts             receipts, people,     per connection
                   │                 usage and billing           ▲
                   │ its AWS role          ▲                     │
@@ -90,9 +90,12 @@ A page that no longer matches the code is a bug (see [AGENTS.md](../AGENTS.md)).
    chats, notes, schedules, files
 ```
 
-- **The phone decides nothing.** In KIFF mode, KIFF decides every action a taf takes
-  under its Card. The app shows what KIFF says, and each answer the owner gives is
-  signed on the phone and checked by KIFF ([approvals.md](approvals.md)). `CardCheck`
+- **The app decides nothing.** In KIFF mode, KIFF decides every action a taf takes
+  under its Card. The app shows what KIFF says, and each answer the person gives is
+  signed on their own device and checked by KIFF ([approvals.md](approvals.md)). A
+  computer signs some of them itself and asks the phone for the rest
+  ([computer-passkeys.md](computer-passkeys.md)). The Mac (macOS 12), Windows and Linux
+  apps are in their own repositories. `CardCheck`
   decides only in sample mode, where nothing is real.
 - **tafs cloud keeps no accounts.** Each request carries the person's KIFF session, and
   KIFF says who they are, on which account, with which rights. Another account's taf
@@ -118,14 +121,14 @@ The app runs in one of two modes (`AppModel.Mode`):
 
 | Word | Meaning |
 |---|---|
-| **Taf** | An AI agent that does one job for the business, on kiff/agents, acting as one KIFF agent |
-| **Card** | The limits a taf works inside, kept and enforced by KIFF: what it may do, how much each time, how much a day or week |
-| **Held call** | A call KIFF stopped because it was outside the Card's room. It waits for the owner's answer: approve once, refuse, or give the Card extra room |
+| **Taf** | An AI agent with one job, given by a person, on kiff/agents, acting as one KIFF agent |
+| **Card** | What the person signs: what a taf does by itself, what it asks first, what it never does, and how much. Kept and enforced by KIFF |
+| **Held call** | A call KIFF stopped because it was outside the Card's room. It waits for the person's answer: approve once, refuse, or give the Card extra room |
 | **Run** | One piece of a taf's work in kiff/agents: a scheduled run, or one answer to a chat message |
-| **Chat** | A conversation with a taf; each message the owner sends is a run in it |
-| **Coach** | The account's Setup agent: it makes, connects and changes tafs, in Coach mode |
+| **Chat** | A conversation with a taf; each message the person sends is a run in it |
+| **Coach** | The agent that builds the others with the person: it asks about the job, connects the apps, suggests limits, writes the Card, and changes a taf later. In the code, the account's Setup agent |
 | **Version** | One definition of a taf: its instructions and its Cards. A new one is tried, then installed |
-| **Door** | An email address or WhatsApp number a taf takes work from ([doors.md](doors.md)) |
+| **Door** | A way for work to reach a taf from outside the app, such as an email address or a Slack channel ([doors.md](doors.md)) |
 | **Record** | Every call each taf made, with KIFF's receipt for it |
-| **Needs you** | The held calls waiting for the owner |
+| **Needs you** | The held calls waiting for the person |
 | **Halt** | Taking every authority from one taf, or all of them, at once |
