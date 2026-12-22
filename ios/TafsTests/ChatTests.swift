@@ -45,11 +45,12 @@ final class ChatTests: XCTestCase {
 
     // MARK: Sample mode
 
-    /// What the owner types to Coach is the model's, not the chat view's (kiff/tafs#245, item 3):
-    /// closing Coach mode, opening it again or starting another conversation keeps it. Only
-    /// Send or the owner clears it, and signing out leaves nothing of it.
+    /// What the owner types to Coach is the model's, not the chat view's (kiff/tafs#245, item 3), and its conversation's:
+    /// closing Coach mode, opening it again or starting another new conversation keeps what a new one had. Only Send or
+    /// the owner clears it, and signing out leaves nothing of it.
     func testCoachsDraftOutlivesItsViewUntilSignOut() async throws {
         let (model, _) = await kiffModel()
+        model.newSetupChat()
         model.setupDraft = "Change Refunds to ask before refunding"
         model.newSetupChat()
         XCTAssertEqual(model.setupDraft, "Change Refunds to ask before refunding")
