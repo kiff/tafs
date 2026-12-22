@@ -535,6 +535,7 @@ export const lt: Words = {
   start_later: "Ne dabar",
   start_changed: (name: string) => `${name} pasikeitė po kortelės, kurią palietėte. Prieš paleisdami perskaitykite šią.`,
   start_by_manager: "Paleisti jį gali tik tas, kas gali jį tvarkyti.",
+  start_failed: "Šiuo metu jo paleisti nepavyko. Bandykite dar kartą po akimirkos arba paprašykite Coach tai patikrinti.",
   start_on_phone: "Šiame įrenginyje galima tik peržiūrėti. Paleiskite jį telefone.",
   work_from_chat: "Dirba iš savo pokalbio",
   work_from_doors: "Dirba iš savo durų ir pokalbio",

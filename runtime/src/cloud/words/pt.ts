@@ -541,6 +541,7 @@ export const pt: Words = {
   start_later: "Agora não",
   start_changed: (name: string) => `${name} mudou desde o cartão em que tocou. Leia este antes de o iniciar.`,
   start_by_manager: "Só quem o pode gerir o pode iniciar.",
+  start_failed: "Não foi possível iniciá-lo neste momento. Tente novamente daqui a pouco, ou peça ao Coach que veja o que aconteceu.",
   start_on_phone: "Este dispositivo só permite ver. Inicie-o no seu telemóvel.",
   work_from_chat: "Trabalha a partir do seu chat",
   work_from_doors: "Trabalha a partir das suas portas e do seu chat",

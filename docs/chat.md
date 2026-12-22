@@ -861,12 +861,17 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
 - **What Start does, in order:** KIFF takes its mark off, its schedules go on, its schedule is fired once for its first
   run, and only then does tafs cloud stop reading it as waiting; the messages kept for it run last. A tap cut off
   anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF
-  refuses or doesn't know the taf, it keeps waiting.
+  refuses or doesn't know the taf, or anything on the way fails, it keeps waiting and the tap is 502 `start_failed`, with
+  `words`. KIFF's own "this person may not" is 403 `manage_needed`.
 - **Coach hears when that first run ends,** in the chat where it was started, so it can say how it went. When no run
   began (nothing new to read, or it couldn't be fired), Coach is told that with the person's next message. A later run,
   after a first check that found nothing, isn't announced: its result is in the taf's own chat.
 - **"Start it", typed or said, starts nothing:** Coach shows the card.
-- When its version or Cards can't be read, a tap is 503 `cards_unread`.
+- **When its version or Cards can't be read,** a tap is 503 `cards_unread`. A card drawn while they couldn't be has a Start
+  with no digest: once they read again it's a card out of date like an older one, so its tap is 409 `cards_unread`, the app
+  reads the chat again, and that card's Start works.
+- **Not now is an answer like any other,** from a device that only views too: it puts the card away for everybody who
+  reads that chat, and the taf keeps waiting. Coach shows it again when they ask.
 
 `contracts/start-card.json` has the card as served.
 

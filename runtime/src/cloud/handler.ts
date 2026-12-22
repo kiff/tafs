@@ -6574,14 +6574,21 @@ async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, compo
     // `line`: the refusal says the card's own sentence, never the runs' (withRefusalWords).
     throw new HTTPError(status, words, { code, words, ...(code === "no_plan" ? { line: words } : {}) });
   }
-  if (!digest) throw new HTTPError(503, w.cards_unread, { code: "cards_unread", words: w.cards_unread });
+  // Its card was drawn while they couldn't be read: out of date like an older one, so 409, on which an app reads it again.
+  if (!digest) throw new HTTPError(409, w.cards_unread, { code: "cards_unread", words: w.cards_unread });
   if (digest !== now.digest) {
     const at = deps.now?.() ?? new Date();
     await deps.coach?.put(startChangedKey(me.tenantID, me.subject, card.starts), { digest: now.digest }, new Date(at.getTime() + TASK_KEPT_MS))
       .catch((err) => console.error(`start of ${card.starts}, change unkept: ${errorKind(err)}`));
     throw new HTTPError(409, w.start_changed(now.name), { code: "start_changed", words: w.start_changed(now.name) });
   }
-  await startTaf(event, me, card.starts, card.run, deps);
+  await startTaf(event, me, card.starts, card.run, deps).catch((err: unknown) => {
+    console.error(`start of ${card.starts}: ${errorKind(err)}`);
+    // A sign-in KIFF doesn't take any more is said as anywhere else: the app asks for it again.
+    if (err instanceof KIFFError && err.status === 401) throw err;
+    if (err instanceof KIFFError && err.status === 403) throw new HTTPError(403, w.start_by_manager, { code: "manage_needed", words: w.start_by_manager });
+    throw new HTTPError(502, w.start_failed, { code: "start_failed", words: w.start_failed });
+  });
   try {
     const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
     return { session: card.session, run: on.id, status: on.status };

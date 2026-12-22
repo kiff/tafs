@@ -541,6 +541,7 @@ export const nl: Words = {
   start_later: "Niet nu",
   start_changed: (name: string) => `${name} is veranderd sinds de kaart waarop je tikte. Lees deze voordat je hem start.`,
   start_by_manager: "Alleen wie hem mag beheren, kan hem starten.",
+  start_failed: "Hij kon nu niet starten. Probeer het zo opnieuw, of vraag Coach ernaar te kijken.",
   start_on_phone: "Dit apparaat kan alleen bekijken. Start het op je telefoon.",
   work_from_chat: "Werkt vanuit de chat",
   work_from_doors: "Werkt vanuit de deuren en de chat",

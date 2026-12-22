@@ -14715,7 +14715,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const old = await t.start();
     const other = (await (await waiting({ starts: RAE })).start());
     t.w.account.revisions = { card_bo: 3 };
-    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 503, "cards_unread"], ["start:", 503, "cards_unread"]] as const) {
+    for (const [value, status, code] of [[old, 409, "start_changed"], [other, 409, "start_changed"], ["start", 409, "cards_unread"], ["start:", 409, "cards_unread"]] as const) {
       const r = await t.answer(value);
       expect([r.status, r.body.code], value).toEqual([status, code]);
     }
@@ -14737,12 +14737,57 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     for (const key of ["key_rae", "key_setup"]) expect((await t.answer(value, key)).status, key).toBeGreaterThanOrEqual(400);
     expect(t.started).toEqual([]);
     t.nothing();
+  });
+
+  it("says why when KIFF doesn't take the tap, or the Start is cut off after it did: the taf keeps waiting, and the same tap starts it once it can", async () => {
     // A 404 too: KIFF knows no Start for it, so nothing here reads as started.
-    for (const kiffStart of [403, 404, 503]) {
-      const refused = await waiting({ kiffStart });
-      expect((await refused.answer(await refused.start())).status, String(kiffStart)).toBeGreaterThanOrEqual(400);
-      refused.nothing();
+    for (const [kiffStart, status, code, words] of [
+      [403, 403, "manage_needed", "Only someone who can manage it can start it."],
+      [404, 502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."],
+      [503, 502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."],
+    ] as const) {
+      const opts: { kiffStart?: number } = { kiffStart };
+      const t = await waiting(opts);
+      const value = await t.start();
+      const r = await t.answer(value);
+      expect([r.status, r.body.code, r.body.words], String(kiffStart)).toEqual([status, code, words]);
+      t.nothing();
+      delete opts.kiffStart;
+      expect((await t.answer(value)).status, String(kiffStart)).toBe(200);
     }
+    // A sign-in KIFF doesn't take any more is that and nothing else, so the app asks for it again.
+    const out = await waiting({ kiffStart: 401 });
+    const signedOut = await out.answer(await out.start());
+    expect([signedOut.status, signedOut.body.code]).toEqual([401, undefined]);
+    out.nothing();
+    const t = await waiting();
+    const value = await t.start();
+    const on = t.w.agents.api.switchSchedule;
+    t.w.agents.api.switchSchedule = async () => { throw new AgentsError(503, "down"); };
+    const r = await t.answer(value);
+    expect([r.status, r.body.code, r.body.words]).toEqual([502, "start_failed", "It couldn't start just now. Try again in a moment, or ask Coach to look at it."]);
+    t.nothing();
+    t.w.agents.api.switchSchedule = on;
+    expect((await t.answer(value)).status).toBe(200);
+  });
+
+  it("starts from the card read again, when the one they tapped was drawn while its Cards couldn't be read", async () => {
+    const t = await waiting();
+    const versions = t.w.agents.api.versions;
+    t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
+    const blind = await t.start();
+    expect(blind).toBe("start");
+    // Still unread at the tap: that's what it's refused for.
+    expect((await t.answer(blind)).status).toBe(503);
+    t.w.agents.api.versions = versions;
+    // Read again since: that card is out of date, and an app reads the conversation again on a 409.
+    const r = await t.answer(blind);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "cards_unread", "This taf's Cards couldn't be read just now. Try again in a moment."]);
+    expect(t.started).toEqual([]);
+    t.nothing();
+    expect((await t.read()).component.text).toBe("Start Bo? Version 1. Once you start it, its work is real.");
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.started).toHaveLength(1);
   });
 
   it("starts nothing while the plan can't be read, and the same tap starts it once it can", async () => {
@@ -14768,6 +14813,8 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     ai_consent_required: { status: 409, needs: "Paused: no one has allowed AI use for this taf's runs yet. It goes on once someone who manages tafs allows it in Account.", consent: true },
     // Known only from a tap on an older card: the card read next says it (below). An answered one has nothing left to tap.
     start_changed: {}, card_not_waiting: {},
+    // Known only once the tap is on its way: KIFF's own refusal, or a Start cut off (above).
+    start_failed: {},
   } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
 
   it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {

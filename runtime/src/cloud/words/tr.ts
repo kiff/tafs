@@ -535,6 +535,7 @@ export const tr: Words = {
   start_later: "Şimdi değil",
   start_changed: (name: string) => `${name} dokunduğunuz karttan sonra değişti. Başlatmadan önce bunu okuyun.`,
   start_by_manager: "Onu yalnızca yönetebilen biri başlatabilir.",
+  start_failed: "Şu anda başlatılamadı. Birazdan tekrar deneyin veya Coach'tan buna bakmasını isteyin.",
   start_on_phone: "Bu cihaz yalnızca görüntüleyebilir. Telefonunuzdan başlatın.",
   work_from_chat: "Sohbetinden çalışıyor",
   work_from_doors: "Kapılarından ve sohbetinden çalışıyor",

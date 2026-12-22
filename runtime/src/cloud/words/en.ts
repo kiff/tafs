@@ -603,6 +603,7 @@ export const en = {
   start_later: "Not now",
   start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
   start_by_manager: "Only someone who can manage it can start it.",
+  start_failed: "It couldn't start just now. Try again in a moment, or ask Coach to look at it.",
   start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
   // A taf with no schedule and an open door: its doors start it too.

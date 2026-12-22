@@ -535,6 +535,7 @@ export const sk: Words = {
   start_later: "Teraz nie",
   start_changed: (name: string) => `${name} sa od karty, na ktorú ste ťukli, zmenil. Skôr než ho spustíte, prečítajte si túto.`,
   start_by_manager: "Spustiť ho môže len ten, kto ho smie spravovať.",
+  start_failed: "Teraz sa ho nepodarilo spustiť. Skúste to o chvíľu znova, alebo požiadajte Coacha, aby sa na to pozrel.",
   start_on_phone: "Na tomto zariadení možno len prezerať. Spustite ho na telefóne.",
   work_from_chat: "Pracuje zo svojho chatu",
   work_from_doors: "Pracuje zo svojich dverí a svojho chatu",

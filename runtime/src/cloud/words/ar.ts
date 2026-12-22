@@ -636,6 +636,7 @@ export const ar: Partial<Words> = {
   start_later: "ليس الآن",
   start_changed: (name: string) => `تغيّر ${name} منذ البطاقة التي ضغطت عليها. اقرأ هذه البطاقة قبل أن تبدأه.`,
   start_by_manager: "لا يمكن أن يبدأه إلا من يستطيع إدارته.",
+  start_failed: "تعذّر بدؤه الآن. حاول مرة أخرى بعد لحظة، أو اطلب من Coach أن يتحقق من ذلك.",
   start_on_phone: "هذا الجهاز للعرض فقط. ابدأه من هاتفك.",
   work_from_chat: "يعمل من محادثته",
   work_from_doors: "يعمل من أبوابه ومحادثته",
