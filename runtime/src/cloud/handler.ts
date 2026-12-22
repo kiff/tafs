@@ -5242,7 +5242,7 @@ function everyPlaceOf(taf: Taf): KnobSetting["results"] {
 
 /** The tafs this person may hand a new taf's result to, by id with its name as a line draws it: the ones Coach is told of (chatTafs). */
 async function handOffTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<Array<{ id: string; name: string }>> {
-  return (await chatTafs(me, event, deps)).takes.map((t) => ({ id: t.id, name: tafNameLine(t.name) }));
+  return (await chatTafs(me, event, deps)).seen.map((t) => ({ id: t.id, name: tafNameLine(t.name) }));
 }
 
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>, messages: ThreadMessage[] = []): Promise<void> {
