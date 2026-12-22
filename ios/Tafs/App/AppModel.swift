@@ -9783,7 +9783,6 @@ final class AppModel: ObservableObject {
     private func moveSetupBox(from old: String, to new: String) {
         guard old != new else { return }
         mergeSetupBox(from: old, into: new)
-        setupBoxMoves[old] = new
     }
     /// Joins one box and tray into another, nothing dropped: the words first written come first.
     private func mergeSetupBox(from old: String, into new: String) {
