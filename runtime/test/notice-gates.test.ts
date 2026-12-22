@@ -291,6 +291,13 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
         expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: null, wrote: "€500" } }], [day(50000)])).toEqual([false]);
         expect(marks([said("Up to 500 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([false]);
         expect(marks([said("Up to 5 a day")], [{ quantity: "count", window: "calendar_day", limit: 500 }])).toEqual([true]);
+        // A count they mentioned is no amount, nor an amount a count: the €50 each is Coach's.
+        const count = (limit: number) => ({ quantity: "count", window: "calendar_day", limit });
+        expect(marks([said("I get about 50 refund requests a week")], [each(5000), count(50)])).toEqual([true, false]);
+        expect(marks([said("€50 each")], [each(5000), count(50)])).toEqual([false, true]);
+        // One that may be either is both: a currency in another case, or a number that is all they wrote.
+        expect(marks([said("50 eur each")], [each(5000), count(50)])).toEqual([false, false]);
+        expect(marks([{ kind: "answered", body: { id: "q", type: "choices", answer: null, wrote: "50" } }], [each(5000), count(50)])).toEqual([false, false]);
       });
 
       it("a figure Coach offered and they tapped is still Coach's, and so is one they said in words or never said", () => {
@@ -310,6 +317,9 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
         expect(marks(approved, [day(50000)])).toEqual([true]);
         expect(marks([...approved, { kind: "answered", body: { id: "a", type: "approval", answer: "failed: no" } }], [day(50000)])).toEqual([true]);
         expect(marks([...approved, { kind: "answered", body: { id: "a", type: "approval", answer: "approved" } }], [day(50000), { ...day(60000), window: "rolling_7d" }])).toEqual([false, true]);
+        // An app's connection approved alone signs no rule: so its figures are still Coach's.
+        const connected = [{ kind: "component", body: shown([day(50000)]) }, { kind: "component", body: { type: "approval", id: "g", grant: "grt_1" } }, { kind: "answered", body: { id: "g", type: "approval", answer: "approved" } }];
+        expect(marks(connected, [day(50000)])).toEqual([true]);
         const card = { id: "c1", subject: "pay", on_exceed: "refuse", grants: [{ action: "pay_supplier", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "sum(amount)", limit: 50000, window: "calendar_day" }] };
         const change = improveContext({ id: "t1", name: "Pays", job: "pays", kiffAgent: "pay" }, { tools: [], rules: [] }, [], "Also email me", [card as never]);
         expect(marks([said(change)], [each(5000), day(50000), { ...day(70000), window: "rolling_7d" }])).toEqual([false, false, true]);

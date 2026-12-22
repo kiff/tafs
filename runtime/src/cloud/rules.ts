@@ -557,24 +557,33 @@ export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
 }
 
 /** One figure as `figuresGiven` keeps it: an amount and a count of the same number are two figures. */
-const figureKey = (quantity: string, limit: number) => `${quantity.trim().toLowerCase().startsWith("sum(") ? "sum" : "count"}|${limit}`;
+const isAmount = (quantity: string) => quantity.trim().toLowerCase().startsWith("sum(");
+const figureKey = (quantity: string, limit: number) => `${isAmount(quantity) ? "sum" : "count"}|${limit}`;
 
 /**
  * The figures that are already the person's, in the events drawn before a notice: every number they wrote in
- * digits (`wrote`), and those on a Card they signed (`signed`), either one they approved here or one their taf holds
- * already, as a change to it opens with (improve.ts signedCards). Digits against digits, never a word read for what it
- * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
+ * digits (`wrote`, an amount and a count apart, by the currency beside it), and those on a Card they signed (`signed`),
+ * either one they approved here (an approval with a draft: an app's connection alone signs no rule) or one their taf holds
+ * already, as a change to it opens with (improve.ts signedCards). A number that may be either is both: "3 eur", or one that
+ * is all they wrote. Digits against digits, never a word read for what it means, so it's the same in every language: a
+ * figure the person said in words reads as Coach's, which only adds a label.
  */
-function figuresGiven(events: readonly Event[]): { wrote: Set<number>; signed: Set<string> } {
-  const wrote = new Set<number>(), signed = new Set<string>();
+function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: Set<string> } {
+  const wrote = new Set<string>(), signed = new Set<string>(), drafts = new Set<unknown>();
   let shown: AgreedRule[] = [];
   for (const e of events) {
     const body = (e.body ?? {}) as Record<string, unknown>;
     if (e.kind === "component") shown = rulesOf(body) ?? shown;
-    if (e.kind === "answered" && body.answer === "approved") for (const r of shown) for (const l of r.limits ?? []) signed.add(figureKey(l.quantity, l.limit));
+    if (e.kind === "component" && body.type === "approval" && typeof body.draft === "string" && body.draft) drafts.add(body.id);
+    if (e.kind === "answered" && body.answer === "approved" && drafts.has(body.id)) for (const r of shown) for (const l of r.limits ?? []) signed.add(figureKey(l.quantity, l.limit));
     const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
     if (typeof text !== "string") continue;
-    for (const n of numbersWritten(ownerWords(text.trim()))) for (const v of n.values) wrote.add(v);
+    const words = ownerWords(text.trim()).trim();
+    for (const n of numbersWritten(words)) for (const v of n.values) {
+      const either = n.money === "maybe-money" || n.written === words;
+      if (either || n.money === "money") wrote.add(`sum|${v}`);
+      if (either || n.money === "plain") wrote.add(`count|${v}`);
+    }
     for (const card of signedCards(text)) for (const f of figuresOnCard(card)) signed.add(figureKey(f.quantity, f.limit));
   }
   return { wrote, signed };
@@ -603,7 +612,7 @@ export function withSuggestions(body: Record<string, unknown>, events: readonly 
     if (!Array.isArray(r.limits)) return r;
     const scale = 10 ** digits(typeof r.currency === "string" ? r.currency.trim().toUpperCase() : undefined);
     return { ...r, limits: (r.limits as AgreedLimit[]).map((l) => {
-      const own = given.signed.has(figureKey(l.quantity, l.limit)) || given.wrote.has(l.quantity.startsWith("sum(") ? l.limit / scale : l.limit);
+      const own = given.signed.has(figureKey(l.quantity, l.limit)) || given.wrote.has(figureKey(l.quantity, isAmount(l.quantity) ? l.limit / scale : l.limit));
       if (own || l.suggested === true || l.limit === 0 || isKiffsGuardFigure(l)) return l;
       marked = true;
       return { ...l, suggested: true };
