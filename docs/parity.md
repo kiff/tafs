@@ -464,9 +464,9 @@ The chat is one thing drawn in several places: Coach's chat and a taf's on the p
 
 | What a person gets | iPhone/iPad, Mac 13+ | macOS 12 | Windows | Linux | Android |
 | :- | :- | :- | :- | :- | :- |
-| Words typed and not sent stay in their own conversation, Coach's and each taf's | 1.3.8 (tafs#3960, tafs#3967) | v0.1-28 (tafs-macos#533, tafs-macos#535) | v1.2.30 (tafs-windows#600) | v1.2.22 (tafs-linux#376) | 204 (tafs#3945, tafs#3970) |
-| A message that couldn't be sent waits in its conversation, ready to send | the same | the same | the same | the same | the same |
-| A photo that didn't upload holds its message, says why, and has Try again | the same | the same | the same | the same | partial: it says why, but the message goes without it, and there is no Try again |
+| Words typed and photos picked, not sent yet, stay in their own conversation, Coach's and each taf's | 1.3.8 (tafs#3960, tafs#3967) | v0.1-28 (tafs-macos#533, tafs-macos#535) | v1.2.30 (tafs-windows#600) | partial, v1.2.22 (tafs-linux#376): in a taf's chat the words stay and a picked photo doesn't; the version after | 204 (tafs#3945, tafs#3970) |
+| A message that couldn't be sent waits in its conversation, ready to send | the same versions | the same | the same | v1.2.22 | the same |
+| A photo that didn't upload holds its message, says why, and has Try again | the same | the same | the same | v1.2.22 | partial: it says why, but the message goes without it, and there is no Try again |
 | A photo in a chat is a picture, and opens at a tap with Zoom, Download, Share and Close; Share gives the photo itself, never a link | not started: the version after | not started: the version after | not started: the version after | partial: a tap opens it in the computer's own viewer, and nothing says so when there's none; the rest in the version after, with Copy in Share's place, since Linux has no share window | not started: the version after |
 
 ## 25 Nov, device by device
