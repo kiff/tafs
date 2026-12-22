@@ -1443,7 +1443,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.figureUnspoken("Refund a charge") });
     expect(r.answer).toContain(FIGURE_UNSPOKEN([{ tool: "refund_charge", figure: "5000 on sum(amount), call" }, { tool: "refund_charge", figure: "20000 on sum(amount), calendar_day" }]));
     // Left out, never asked for: draft-the-card forbids asking a figure they didn't give, and its refusal says the same.
-    expect(r.answer).toContain("never one to ask them for: leave it out");
+    expect(r.answer).toContain("never a question for them: leave it out");
     expect(r.answer).not.toMatch(/ask (them|the owner)/i);
     // One of the two written: the other is still not theirs.
     const one = await ask([{ tool: "refund_charge", limits: [agreed[0]!.limits![0]] }]);

@@ -835,7 +835,7 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
  * (22 Dec) asked, on a card whose answer is no words of theirs, and was refused again. A count that only refuses stays, beside a figure of theirs.
  */
 export const FIGURE_UNSPOKEN = (figures: readonly { tool: string; figure: string }[]) =>
-  `failed: the rules give figures the owner never wrote: ${figures.map((f) => `"${f.tool}" ${f.figure}`).join("; ")}. A figure that lets calls run without asking, or lets more through before a refusal, is the owner's own number, never one to ask them for: leave it out, and KIFF keeps its own count. A count that only refuses can stay beside a figure of theirs on the same rule. Change nothing else.`;
+  `failed: the rules give figures the owner never wrote: ${figures.map((f) => `"${f.tool}" ${f.figure}`).join("; ")}. A figure that lets calls run without asking, or lets more through before a refusal, is the owner's own number, never a question for them: leave it out, and KIFF keeps its own count. A count that only refuses can stay beside a figure of theirs on the same rule. Change nothing else.`;
 
 /**
  * What Coach hears of a plain read drafted to ask the owner (readAsksUnquoted): it goes ahead, as KIFF serves it.
