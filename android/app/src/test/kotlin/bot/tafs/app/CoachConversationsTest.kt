@@ -196,6 +196,27 @@ class CoachConversationsTest {
     assertEquals("the first, once named, has what was typed after Send", "and only under 50", m.state.value.draft(COACH_CHAT))
   }
 
+  /**
+   * A Retry that fails after another Coach conversation was opened keeps its "not sent" row nowhere here: never in the one now
+   * on screen (fails when the row is kept under Coach's one chat id whatever conversation is shown).
+   */
+  @Test fun aRetryThatFailsAfterTheConversationChangedKeepsNoRowInTheNewOne() = runTest {
+    reads()
+    transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[]}""")
+    transport.answer(send, 503, """{"error":"unavailable"}""")
+    val m = model()
+    m.openCoachChat("s4")
+    assertFalse(m.deliverChat("Refund order 1001", COACH_CHAT))
+    val row = m.state.value.chatUnsent[COACH_CHAT].orEmpty().single()
+    transport.hold(send)
+    val retry = async { m.resendUnsent(COACH_CHAT, row.message) }
+    testScheduler.runCurrent()
+    m.newCoachChat()
+    transport.release(send)
+    assertFalse(retry.await())
+    assertTrue("no not-sent row in the conversation opened meanwhile", m.state.value.chatUnsent[COACH_CHAT].isNullOrEmpty())
+  }
+
   @Test fun aReopenedConversationIsReadAloneAndMessagesGoOnInIt() = runTest {
     reads()
     transport.answer("GET /v1/tafs/setup_1/conversation/s4", 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"Hi","session":"s4"}]}""")
