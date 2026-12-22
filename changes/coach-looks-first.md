@@ -1,0 +1,1 @@
+- **Coach looks before it offers.** It looks first at the tafs you already have and at whether your apps can do the job, weighs what's asked and never who asks, and takes one job's access, saying what that leaves out.
