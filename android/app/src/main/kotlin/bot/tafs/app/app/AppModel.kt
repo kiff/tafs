@@ -9522,15 +9522,18 @@ class AppModel(
    * didn't go, so the screen can keep them.
    */
   fun sendChat(text: String, tafId: String, withFiles: Boolean = false, onNotSent: (String) -> Unit) {
+    // Words go back only to the account they were written in: another one signed in meanwhile never finds them in its box.
+    val account = accountGeneration
+    val giveBack = { words: String -> if (account == accountGeneration) onNotSent(words) }
     scope.launch {
       // Coach not started on this phone yet: the first message starts it, behind its one fingerprint, then goes. Not started
       // (the fingerprint cancelled, or Start refused), nothing is sent and the words go back to the box; why shows above it.
       if (tafId == COACH_CHAT && _state.value.coachCloudId == null && !startCoach()) {
-        onNotSent(text)
+        giveBack(text)
         return@launch
       }
       // One that was tried and refused stays in the thread, marked not sent: it never comes back to the box as well.
-      if (!deliverChat(text, tafId, withFiles) && _state.value.chatUnsent[tafId].orEmpty().none { it.message.text == text.trim() }) onNotSent(text)
+      if (!deliverChat(text, tafId, withFiles) && _state.value.chatUnsent[tafId].orEmpty().none { it.message.text == text.trim() }) giveBack(text)
     }
   }
 
@@ -9789,14 +9792,15 @@ class AppModel(
     } finally {
       if (current()) _state.update { it.copy(chatSending = it.chatSending - tafId) }
     }
-    if (!current()) return false
+    // tafs cloud took it: left meanwhile (another conversation, another account), it's still sent, and never comes back to a box.
+    if (!current()) return true
     // The taf is answering now: until it has, or is at work, it reads as thinking.
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (tafId to clock())) }
     val events = streamed
     if (events != null) {
       _state.update { it.copy(chatLive = it.chatLive + (tafId to LiveAnswer(started = clock()))) }
       readThread(tafId)
-      if (!current()) return false
+      if (!current()) return true
       followStream(tafId, events, retry = words, sent = pending, coach = coachToken, account = generation)
       return true
     }

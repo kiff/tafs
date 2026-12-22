@@ -157,8 +157,10 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   going up when another conversation opens lands in the one it was picked in. When the conversation
   on screen is named (its first message answered, the newest picked at launch, or a message tafs
   cloud moves to a new chat after a hand-over), its box goes with
-  it, so nothing typed meanwhile is lost. Words a send
-  gives back go to the conversation they were written in. Sign-out clears them all. Android does this
+  it, so nothing typed meanwhile is lost. Words come back to the box only when tafs cloud didn't take
+  the message: leaving the conversation while it's on its way isn't a failure, so a sent job is never
+  offered to send twice. They go back to the conversation they were written in, and never past a
+  sign-out or into another account. Sign-out clears them all. Android does this
   (`AppState.chatKey`); the iPhone, the Mac, Linux and Windows keep one box for all, and follow.
 - **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
   back to the box, and why shows above it. The words come back only to an empty box: anything

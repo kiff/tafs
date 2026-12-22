@@ -5,6 +5,7 @@ import bot.tafs.app.app.COACH_CHAT
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import java.time.Instant
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonObject
@@ -126,6 +127,51 @@ class CoachConversationsTest {
     assertTrue(m.deliverChat("Remind me each Monday", COACH_CHAT))
     assertEquals("s10", m.state.value.coachChat)
     assertEquals("and on Fridays too", m.state.value.draft(COACH_CHAT))
+  }
+
+  /**
+   * A message tafs cloud took is sent, even when the person opened another conversation while it was on its way: it never
+   * reads as not sent, so its words never come back to be sent twice (fails when leaving the conversation reads as a failure).
+   */
+  @Test fun aMessageTakenWhileThePersonLeftIsStillSent() = runTest {
+    reads()
+    transport.answer(send, 200, """{"session":"s9","new_session":true}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation/s9", 200, """{"messages":[]}""")
+    transport.hold(send)
+    val m = model()
+    m.newCoachChat()
+    val sending = async { m.deliverChat("Refund order 1001", COACH_CHAT) }
+    testScheduler.runCurrent()
+    m.improveTaf("refunds-1")
+    transport.release(send)
+    assertTrue("taken by tafs cloud: sent", sending.await())
+  }
+
+  /**
+   * A send that fails after another account signed in gives nothing back: the first person's words never reach the second
+   * one's box (fails when the words go back whatever account is in now).
+   */
+  @Test fun wordsNeverGoBackIntoAnotherAccountsBox() = runTest {
+    reads()
+    transport.answer(send, 500, """{"error":"unavailable"}""")
+    transport.hold(send)
+    secrets.save("at_1", AppModel.TOKEN)
+    secrets.save("t_01", AppModel.TENANT)
+    secrets.save("1", AppModel.KEYED)
+    // The send's own scope, so the test can wait for it to end: the fake network answers on another thread.
+    val sends = kotlinx.coroutines.CoroutineScope(backgroundScope.coroutineContext + kotlinx.coroutines.SupervisorJob())
+    val m = testModel(transport = transport, secrets = secrets, clock = { t0 }, start = false, scope = sends).also {
+      it.restore()
+      it.loadCoach()
+    }
+    val back = mutableListOf<String>()
+    m.sendChat("Refund order 1001", COACH_CHAT) { back += it }
+    testScheduler.runCurrent()
+    val sending = sends.coroutineContext[kotlinx.coroutines.Job]!!.children.toList()
+    m.signOut(tellKiff = false)
+    transport.release(send)
+    sending.forEach { it.join() }
+    assertTrue("nothing given back across accounts: $back", back.isEmpty())
   }
 
   @Test fun aReopenedConversationIsReadAloneAndMessagesGoOnInIt() = runTest {
