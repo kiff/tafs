@@ -5,7 +5,7 @@ description: Changes where a taf's results go and what wakes it, as a version of
 
 ## When to use
 
-Changes where a taf's results go and what wakes it, as a version of its dial: what goes where, another taf as a place, a delivery that wasn't made, a phone number in Colombia or Ecuador. Use when the owner says where a result should land, opens a delivery note, or asks for a phone number for a taf.
+When the owner says where a made taf's result should land, opens a delivery note, or asks for a phone number for a taf. A taf being set up: its approval names the taf that takes its results (set-up-a-taf's hands_off).
 
 ## Procedure
 

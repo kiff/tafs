@@ -362,8 +362,8 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     const de = coachConnect(two, "https://tafs.test/v1/mcp", ["taf_dial"], "de");
     const en = coachConnect(two, "https://tafs.test/v1/mcp", ["taf_dial"]);
     expect(de.body).toEqual(en.body);
-    expect(de.lines).toEqual(["Deine tafs, ihre Versionen und ihre Läufe sehen", "Eine Änderung an einem taf entwerfen · ersetzt die frühere Verbindung"]);
-    expect(en.lines).toEqual(["See your tafs, their versions and their runs", "Draft a change to a taf · replaces the earlier connection"]);
+    expect(de.lines).toEqual(["Sehen, wie deine tafs eingerichtet sind, ihre Versionen und ihre Läufe", "Eine Änderung an einem taf entwerfen · ersetzt die frühere Verbindung"]);
+    expect(en.lines).toEqual(["See how your tafs are set up, their versions and their runs", "Draft a change to a taf · replaces the earlier connection"]);
   });
 
   it("says why Coach stopped driving in the language, English as END_SAID", () => {

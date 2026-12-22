@@ -831,10 +831,11 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
  */
 /**
  * What Coach hears of figures the owner never wrote (figuresUnspoken): each, and that a figure letting calls run, or more
- * through, is the owner's own number. A count that only refuses stays, beside a figure of theirs.
+ * through, is the owner's own number, so it leaves it out. Never "ask them for it", which draft-the-card forbids: bench 23
+ * (22 Dec) asked, on a card whose answer is no words of theirs, and was refused again. A count that only refuses stays, beside a figure of theirs.
  */
 export const FIGURE_UNSPOKEN = (figures: readonly { tool: string; figure: string }[]) =>
-  `failed: the rules give figures the owner never wrote: ${figures.map((f) => `"${f.tool}" ${f.figure}`).join("; ")}. A figure that lets calls run without asking, or lets more through before a refusal, is the owner's own number: ask them for it, or leave it out, and KIFF keeps its own count. A count that only refuses can stay beside a figure of theirs on the same rule. Change nothing else.`;
+  `failed: the rules give figures the owner never wrote: ${figures.map((f) => `"${f.tool}" ${f.figure}`).join("; ")}. A figure that lets calls run without asking, or lets more through before a refusal, is the owner's own number, never a question for them: leave it out, and KIFF keeps its own count. A count that only refuses can stay beside a figure of theirs on the same rule. Change nothing else.`;
 
 /**
  * What Coach hears of a plain read drafted to ask the owner (readAsksUnquoted): it goes ahead, as KIFF serves it.
@@ -1492,7 +1493,7 @@ export interface ApprovalAsk {
    * What the tapped card itself carries, as tafs cloud read it from the conversation (never the phone's word): with no
    * grant, the ask's draft must be the card's own, on a card with no grant.
    */
-  card?: { draft?: string; grant?: string };
+  card?: { draft?: string; grant?: string; hands_off?: string[] };
   shown_digest?: string;
   draft?: string;
   shown_draft?: string;
@@ -1625,6 +1626,8 @@ export function approvalWords(lang: Lang = "en") {
     draftIs: (status: string) => w.approval_draft_is(w.approval_status(status)),
     noDraft: w.approval_no_draft,
     cardsUnread: w.approval_cards_unread,
+    handsOff: w.approval_hands_off,
+    handsOffRefused: w.approval_hands_off_refused,
     uncovered: w.approval_uncovered,
     stray: w.approval_stray,
     itemsNotReady: w.approval_items_not_ready,
@@ -2100,6 +2103,8 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?:
 }
 
 export interface DecideContext {
+  /** The tafs this person may hand a new taf's result to (handler.ts handOffTafs), by id with the name its line draws. */
+  handOffTafs?: () => Promise<Array<{ id: string; name: string }>>;
   /** Waits between reads of a draft KIFF may be issuing (tests pass one that doesn't wait). */
   sleep?: (ms: number) => Promise<void>;
   /** The Cards built at an approval from its brief: cardsFor, unless a test injects a builder whose set the checks refuse. */
@@ -2735,6 +2740,11 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
  * an app's answer has the code stripped (withoutCode).
  */
 export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
+  return (await handsOffRefused(ask, ctx)) ?? keepHandsOff(ask, ctx, await decideStep(ask, ctx));
+}
+
+/** What Approve does with the tapped card's connection and Cards, its hand-off apart (decideCoded): the step to sign, or why not. */
+async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   if (!ask.grant) return decideNoApp(ask, ctx);
   ask = { ...ask, can: offered(ask.can, ctx.tenant) };
   const W = approvalWords(ctx.lang);
@@ -3125,6 +3135,87 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
 
 /** How long a conversation's approved Card is remembered: past any set-up's end. */
 export const APPROVED_DRAFT_KEPT_MS = 7 * 24 * 3600_000;
+
+/**
+ * A setup's hand-off is approved in the job's one approval, never a second: its approval card names the tafs the new taf
+ * hands its result to (`hands_off`), each another taf the person may give work to. tafs cloud draws the line the owner reads
+ * (markHandsOff), keeps the exact list by the draft before the phone is asked to sign it (keepHandsOff), and makes the taf
+ * with it (handler.ts handsOffAt). A later change goes through the dial, as any.
+ */
+export const HANDS_OFF_MAX = 2;
+/** The words an app draws whole on an approval card (they cut at 160): a hand-off's line is first and within them. */
+export const HANDS_OFF_WORDS_MAX = 160;
+
+/** The whole sentences of `words` that fit in `room`, from its start: "" when the first one doesn't. */
+export function sentencesWithin(words: string, room: number, lang?: string): string {
+  let end = 0;
+  for (const s of new Intl.Segmenter(lang, { granularity: "sentence" }).segment(words)) {
+    const to = s.index + s.segment.trimEnd().length;
+    if (to > room) break;
+    end = to;
+  }
+  return words.slice(0, end);
+}
+
+/** The hand-off a draft was put to the phone's signature with, none included (keepHandsOff): `{hands_off, at}`. */
+export const approvedHandsOffKey = (tenant: string, draft: string) => `${tenant}#approved-hands-off#${draft}`;
+
+/** Whether two hand-offs name the same tafs, in any order. */
+export const sameHandsOff = (a: readonly unknown[], b: readonly unknown[]): boolean => a.length === b.length && a.every((id) => b.includes(id)) && b.every((id) => a.includes(id));
+
+/** Refused when the card's hand-off isn't tafs it may name: more than HANDS_OFF_MAX, a repeat, or one this person can't give work to. */
+async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision | undefined> {
+  const ids = ask.card?.hands_off;
+  if (!ids?.length) return undefined;
+  const W = approvalWords(ctx.lang);
+  // The hand-off is this card's draft's: a phone that asks to sign another draft on it is asked to read the card again.
+  if (ask.draft && ask.card?.draft !== ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  const live = ctx.handOffTafs ? await ctx.handOffTafs().catch(() => undefined) : undefined;
+  if (!live) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
+  const unknown = ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || ids.some((id) => !live.some((t) => t.id === id));
+  if (unknown) return { outcome: "answered", answer: `failed: ${HANDS_OFF_REFUSED}`, note: W.handsOffRefused, code: "hands_off_unknown" };
+  // A line too long for the apps to draw whole is never approved: the owner would sign one cut short. Coach names fewer.
+  const line = W.handsOff(ids.map((id) => live.find((t) => t.id === id)!.name));
+  if (line.length > HANDS_OFF_WORDS_MAX) return { outcome: "answered", answer: `failed: ${HANDS_OFF_REFUSED}`, note: W.handsOffRefused, code: "hands_off_long" };
+  // The owner approves a hand-off only once the card's read drew its whole line for them (markHandsOff): a read with no
+  // signs, or none yet, drew nothing, so the card is read again, never approved over words never shown.
+  const shown = (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { hands_off?: unknown } | undefined;
+  const drawn = Array.isArray(shown?.hands_off) ? shown!.hands_off as unknown[] : [];
+  if (!sameHandsOff(drawn, ids)) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
+  return undefined;
+}
+
+/** What Coach hears of a hand-off that names a taf this person can't give work to. */
+export const HANDS_OFF_REFUSED = `hands_off names a taf this person can't give work to, names one twice, or names more than ${HANDS_OFF_MAX}: name each by its id in the line of the tafs this person sees, never Setup; show the approval again that way.`;
+
+/** What Coach hears when a draft was put to a signature with another hand-off than its card names now. */
+export const HANDS_OFF_FIXED = "this draft was already put to the owner's approval with another hand-off, or with none, and a draft's hand-off doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this hand-off.";
+/** The same for a draft KIFF issued: its approval stands, so no new draft; the taf is made as approved, and its dial changes it. */
+export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with another hand-off, or with none, and that approval stands: hand the taf over with the draft, leaving hands_off out, tell the owner it's made without this change, and change where its results go on the taf's dial.";
+
+/**
+ * Keeps the hand-off the phone is about to sign the draft's Cards with, none included, before the ask goes out: the taf made
+ * from the draft reads it here (handler.ts handsOffAt), whether or not the phone's report ever comes. The write failing gives
+ * no ask, so nothing is signed that tafs cloud doesn't hold. The first ask of a draft fixes its hand-off, since its phone may
+ * still sign it: a later card of that draft naming another is refused. A connection alone approves no Cards and keeps none.
+ * A draft KIFF issued is "already approved" only with the hand-off it was signed with.
+ */
+async function keepHandsOff(ask: ApprovalAsk, ctx: DecideContext, decision: Decision): Promise<Decision> {
+  if (!ask.card || !ask.draft) return decision;
+  const signs = decision.outcome === "sign" && decision.ask.step !== "connect";
+  if (!signs && !(decision.outcome === "answered" && decision.code === "already_approved")) return decision;
+  const named = ask.card.hands_off ?? [];
+  const key = approvedHandsOffKey(ctx.tenant, ask.draft);
+  if (signs && await ctx.store.putAt(key, { hands_off: named, at: ctx.now.toISOString() }, new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS), 0)) return decision;
+  const kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
+  if (sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return decision;
+  const W = approvalWords(ctx.lang);
+  return signs ? { outcome: "answered", answer: `failed: ${HANDS_OFF_FIXED}`, note: W.outOfDate, code: "hands_off_fixed" }
+    : { outcome: "answered", answer: `failed: ${HANDS_OFF_APPROVED}`, note: W.alreadyApproved, code: "hands_off_approved" };
+}
+
+/** What a card's read drew for its hand-off (markHandsOff): the list the owner read, whole, before they signed. */
+export const handsOffShownKey = (tenant: string, taf: string, component: string) => `${tenant}#hands-off-shown#${taf}#${component}`;
 
 /** KIFF's id of Setup's read Card on a connection (kiff/cloud SetupReadsCardID): one Card per grant, issued again whole. */
 export const setupReadsCardID = (grant: string) => `setup-reads-${grant}`;

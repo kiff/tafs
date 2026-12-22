@@ -215,6 +215,8 @@ export const en = {
   approval_day_total_twice: (tool: string) => `This Card would set two daily totals for "${tool}", so one could decide past the limit differently from what was agreed. Nothing was approved. Coach drafts it again.`,
   approval_count_on_amount: (tool: string) => `This Card would also count calls of "${tool}", beside its amount limits: a count nobody agreed to, which could hold calls the limits allow. Nothing was approved. Coach drafts it again.`,
   approval_rules_on_exceed: (tool: string) => `This Card would decide past the limit of "${tool}" differently from the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  approval_hands_off: (names: string[]) => names.length > 1 ? `When it's done, it hands its result to "${names[0]}" and "${names[1]}", which each act under their own Card.` : `When it's done, it hands its result to "${names[0]}", which acts under its own Card.`,
+  approval_hands_off_refused: "This approval can't hand the result to the tafs it names: it can name one or two of your own tafs, each once. Nothing was approved. Coach shows it again.",
   approval_list_without_one: (tool: string) => `This taf could find its items with "${tool}" but couldn't read one to check it before acting. Nothing was approved. Coach asks the app for that read, adds it to the Card, and asks again.`,
   approval_opens_unneeded: (tool: string) => `This Card would let "${tool}" do more than read, but it only reads. Nothing was approved. Coach drafts it again.`,
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
@@ -1263,7 +1265,7 @@ export const en = {
   check_found: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Its check found 1 new item." : `Its check found ${n} new items.`),
   cal_folded: (words: string, n: number, first: string, last: string) => `${words}: ${n} times from ${first} to ${last}`,
   // Coach's own tools, as the phone lists them when it connects them (coach.ts coachConnect).
-  ct_tafs_state: "See your tafs, their versions and their runs",
+  ct_tafs_state: "See how your tafs are set up, their versions and their runs",
   ct_taf_run: "Read one of a taf's runs",
   ct_taf_check: "Check what's wrong with a taf",
   ct_taf_task: "Give a taf a task or a message",
@@ -1381,7 +1383,7 @@ export const en = {
   // The one line in Coach's message box while it's locked: no typing until the Card step is approved.
   card_step_locked: "Approve this first, then you can write to Coach.",
   cts_tafs_state: "See your tafs",
-  cts_tafs_state_does: "Read each taf, its versions and its open runs.",
+  cts_tafs_state_does: "Read how each taf is set up, its versions and its open runs.",
   cts_tafs_state_why: "It reads your account.",
   cts_taf_run: "Read a run",
   cts_taf_run_does: "See what one run did and what it's waiting on.",
