@@ -9524,7 +9524,7 @@ class AppModel(
   fun sendChat(text: String, tafId: String, withFiles: Boolean = false, onNotSent: (String) -> Unit) {
     // Words go back only to the account they were written in: another one signed in meanwhile never finds them in its box.
     val account = accountGeneration
-    val giveBack = { words: String -> if (account == accountGeneration) onNotSent(words) }
+    val giveBack = { words: String -> onNotSent(words) }
     scope.launch {
       // Coach not started on this phone yet: the first message starts it, behind its one fingerprint, then goes. Not started
       // (the fingerprint cancelled, or Start refused), nothing is sent and the words go back to the box; why shows above it.
