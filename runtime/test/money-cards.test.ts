@@ -149,6 +149,17 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
   });
 
+  // KIFF adds no count for each item, so a money Card that carries one marked as KIFF's holds a term nobody agreed: refused.
+  it("a drafted money Card with a count marked \"data\" beside the agreed terms isn't the Cards the rules give", () => {
+    const built = (cardsFromRules([stripe], RULES.rules1!, AGENT)[0] as { cards: MoneyCard[] }).cards;
+    expect(moneyCardsOff([stripe], built, RULES.rules1!, AGENT)).toBeUndefined();
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    for (const i of built.keys()) {
+      const drafted = built.map((c, j) => (j === i ? { ...c, aggregates: [...c.aggregates, once] } : c));
+      expect(moneyCardsOff([stripe], drafted, RULES.rules1!, AGENT), built[i]!.on_exceed).toBeDefined();
+    }
+  });
+
   it("ask past €5 a refund, refuse past €50 a day: the held Card has its own cap and no total (KIFF adds its count), the refused one the day's total", () => {
     const split: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, ...reads];
     const got = cardsFromRules([stripe], split, AGENT)[0]!;
