@@ -1,5 +1,5 @@
 [versions]
-androidxFragment = "1.9.1"
+androidxFragment = "1.9.2"
 androidGradlePlugin = "9.5.3"
 androidxCore = "1.19.1"
 androidxLifecycle = "2.10.0"
