@@ -1389,8 +1389,13 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
     // Card asks below it. KIFF accepts a Card with no total whose every grant holds a per-call limit (kiff/cloud
     // mandate.Validate); until it does, KIFF's preview refuses the set, failing closed. With nothing that asks, the rules
     // still say neither a total nor "ask me each time".
-    const asksBelow = asked.length > 0 && refused.some((l) => l.window === "call" && summed(l.quantity));
-    if (!totals.length && !asksBelow) return "refused_total";
+    // Only a limit over a whole window decides: one for each item (a count per charge, a sum per order) is never the person's
+    // total, and with KIFF's once-per-object bound still on an account (kiff/cloud onceBounds, until it's deleted) a held
+    // limit per item would let each item's first call run alone. "Asks below" is a held limit over the whole window with no
+    // `per`: their "ask me each time" (a count of 0), or a total of theirs that asks past it.
+    const wholeWindow = (l: AgreedLimit) => l.window !== "call" && !l.per;
+    const asksBelow = asked.some(wholeWindow) && refused.some((l) => l.window === "call" && summed(l.quantity));
+    if (!refused.some(wholeWindow) && !asksBelow) return "refused_total";
     // A count of its calls is a money call's total (BoundedMoney), never its only limit: KIFF refuses a money tool's Card
     // that limits no amount, since each call under the count could move any amount.
     if (!refused.some((l) => summed(l.quantity))) return "refused_bound";

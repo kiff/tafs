@@ -252,9 +252,12 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
   });
 
   // B9. A per-item total keeps its item, window and figure exactly.
-  it("B9: a total for each order keeps its per, window and limit", () => {
-    const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000), sum("lifetime", 10000, undefined, "order_id")] }];
-    expect(cardsFor(brief([write()], rules))).toEqual([refused("create_refund", [5000], [{ quantity: "sum(amount)", limit: 10000, window: "lifetime", per: "order_id" }])]);
+  it("B9: a total for each order keeps its per, window and limit, beside a total over the whole window", () => {
+    const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000), sum("lifetime", 10000, undefined, "order_id"), sum("calendar_day", 20000)] }];
+    expect(cardsFor(brief([write()], rules))).toEqual([refused("create_refund", [5000], [{ quantity: "sum(amount)", limit: 10000, window: "lifetime", per: "order_id" }, { quantity: "sum(amount)", limit: 20000, window: "calendar_day" }])]);
+    // Alone, a total for each item is never the person's: a money call runs on its own only inside a total over the whole
+    // window that they signed, so the rules say neither, and Coach asks.
+    expect(cardsFor(brief([write()], [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000), sum("lifetime", 10000, undefined, "order_id")] }]))).toEqual([]);
   });
 
   // B10. Figures that give no Card KIFF signs build none and say why: the person's figure to change, never one added here.
@@ -264,7 +267,8 @@ describe("E1: the agreement → the Cards tafs builds (cards.ts, rules.ts moneyC
     expect(why([sum("call", 5000), count("calendar_day", 10)])).toEqual(expect.any(Array));
     expect(moneyCardsOf({ tool: "create_refund", over: "refuse", limits: [sum("call", 5000, "ask"), count("calendar_day", 10)] }, "create_refund", AGENT)).toBe("refused_bound");
     expect(why([sum("calendar_day", 20000), count("calendar_day", 5, "ask")])).toBe("held_bound");
-    expect(why([sum("call", 5000), sum("lifetime", 10000, undefined, "order_id"), sum("call", 2000, "ask")])).toBe("held_total");
+    // A total for each item stands for no total over the window, and a cap that asks isn't "ask me each time".
+    expect(why([sum("call", 5000), sum("lifetime", 10000, undefined, "order_id"), sum("call", 2000, "ask")])).toBe("refused_total");
     // Unbuilt is never a Card: cardsFor leaves the tool out, and moneyWriteCards says why.
     const b = brief([write()], [{ tool: "create_refund", over: "refuse", limits: [sum("call", 5000)] }]);
     expect(cardsFor(b)).toEqual([]);

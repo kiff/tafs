@@ -138,6 +138,10 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
       { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [], on_exceed: "refuse" },
       { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], on_exceed: "owner" },
     ] });
+    // A limit for each item that asks isn't "ask me each time": 07's shape, never above €5 and a second refund on a charge
+    // asking, would run each charge's first refund alone (KIFF's once-per-charge count). It builds nothing, and Coach asks.
+    const once = { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "ask" as const };
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH, once] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
     // The same stop with nothing that asks below it says neither a total nor "ask me each time": no Card, and Coach asks.
     expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
   });
@@ -184,7 +188,7 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(of([{ quantity: "count", window: "calendar_day", limit: 3 }, DAY])).toMatchObject({ unbuilt: "held_bound" });
     // KIFF's count goes on the held Card only beside a refused total over all items: one with a figure, not one per item.
     const ASK_EACH = { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" as const };
-    expect(of([ASK_EACH, { ...DAY, per: "customer" }], "refuse")).toMatchObject({ unbuilt: "held_total" });
+    expect(of([ASK_EACH, { ...DAY, per: "customer" }], "refuse")).toMatchObject({ unbuilt: "refused_total" });
     expect(of([ASK_EACH, { ...DAY, limit: 0 }], "refuse")).toMatchObject({ unbuilt: "held_total" });
     expect(of([ASK_EACH, DAY], "refuse")).not.toHaveProperty("unbuilt");
   });

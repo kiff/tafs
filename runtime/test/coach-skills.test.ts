@@ -713,7 +713,7 @@ describe("Coach's core", () => {
     // A money day total Coach proposes, as a sum of its amount, held for the person past it: theirs once they agree and sign it
     // (figuresUnspoken lets through exactly that). As the owner ruled, money runs on its own only inside a total the person
     // signs, a refund on one charge included, and a no is an answer: every call asks, as they agreed.
-    expect(body).toContain("But a money tool with no total of theirs: propose a day total, theirs to change (sum of its amount argument, calendar_day, over ask); told no, each call asks (0 a day, asked).");
+    expect(body).toContain("But a money tool with no total of theirs: propose a day total once, theirs to change (sum of its amount argument, calendar_day, over ask); if no, each call asks (0 a day, asked).");
   });
 
   it("says a call past a day's total waits until the limit is raised, or is refused, never that it can't be approved", () => {
