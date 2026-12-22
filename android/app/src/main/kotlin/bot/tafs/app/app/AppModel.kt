@@ -1789,6 +1789,8 @@ class AppModel(
    * [finishRestoreOnScreen] (RestoreOnce).
    */
   suspend fun restore(onScreen: Boolean = true) {
+    // The device-code sign-in is gone (every sign-in carries the ticked terms version): a code an older version kept goes too.
+    secrets.delete(PENDING_SIGN_IN)
     val token = secrets.load(TOKEN)
     if (token != null) {
       resumeSession(token, secrets.load(TENANT), keyed = secrets.load(KEYED) == "1", onScreen = onScreen)
@@ -1837,37 +1839,6 @@ class AppModel(
 
   // MARK: Sign in
 
-  /**
-   * Starts signing in with this phone's signing key, so KIFF accepts its answers only with that key's
-   * signature. A connection dropped while the app was away is tried again before it counts as a failure.
-   */
-  suspend fun startSignIn(fresh: Boolean = false): DeviceStart {
-    signInNudged = false
-    // A sign-in under way goes on with its code: the screen, or the whole app, may have been recreated while the person
-    // approved it in the browser, and a new code would never be approved.
-    if (!fresh) pendingSignIn()?.let { return it.start }
-    endSignIn()
-    var tries = 0
-    while (true) {
-      try {
-        val key = signer.publicKeyDER
-        val approvalKey = signer.approvalPublicKeyDER
-        return kiff.startDeviceSignIn(
-          publicKey = key.takeIf { it.isNotEmpty() },
-          approvalPublicKey = approvalKey.takeIf { key.isNotEmpty() && it.isNotEmpty() },
-          deviceName = deviceName,
-          // KIFF's device list names the platform; it takes one only with a key.
-          platform = if (key.isEmpty()) null else PLATFORM,
-          kind = bot.tafs.app.model.ThisDevice.kiffKind,
-        ).also { keepSignIn(it) }
-      } catch (e: Exception) {
-        if (e is CancellationException || !transient(e) || tries >= 2) throw e
-        tries += 1
-        delay(500)
-      }
-    }
-  }
-
   /** How long a sign-in poll waits before asking KIFF again, at least; and how often it looks whether the app came back. */
   var signInSliceMs = 500L
 
@@ -1885,33 +1856,19 @@ class AppModel(
   }
 
   /**
-   * Polls until the person approves the code in KIFF, then loads their account. The code is kept until it's approved, refused
-   * or expired; a poll stopped because the screen went away keeps it, so the sign-in goes on with the same code.
-   */
-  suspend fun finishSignIn(start: DeviceStart) {
-    val deadline = pendingSignIn()?.takeIf { it.start.deviceCode == start.deviceCode }?.until ?: clock().plusSeconds(start.expiresIn.toLong())
-    val token = try {
-      untilApproved(start, deadline) { kiff.pollDeviceToken(start.deviceCode) }
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      endSignIn()
-      throw e
-    }
-    endSignIn()
-    takeSession(token, stopped = !currentCoroutineContext().isActive)
-  }
-
-  /**
    * Signing in once, inside tafs (docs/onboarding.md): KIFF's page in a Custom Tab
-   * with a fresh PKCE attempt, then its code traded with the device's keys, as [startSignIn] sends them, for today's session.
+   * with a fresh PKCE attempt, then its code traded with the device's keys for today's session.
    * [termsVersion] is the version the welcome showed when the person ticked. A link back that isn't this attempt's is never
-   * used ([AppSignInRefused] `state_mismatch`); KIFF's refusal on the way back is its own (`access_denied` when the person closed
+   * used ([AppSignInRefused] `state_mismatch`), and a tick taken back before the code is traded ([stillAgreed]) ends it
+   * (`unticked`); KIFF's refusal on the way back is its own (`access_denied` when the person closed
    * or declined). KIFF's refusals of the code come as it sends them (`invalid_grant`, `terms_outdated`).
    */
-  suspend fun signInInApp(termsVersion: String, email: String? = null) {
+  suspend fun signInInApp(termsVersion: String, stillAgreed: () -> Boolean, email: String? = null) {
     // Ticked again after `terms_outdated`, within the code's minute: KIFF refused the terms before spending the code, so it's
     // sent again with the new version and the tab isn't opened twice (as iOS, docs/onboarding.md).
+    // Read before KIFF's page opens too: taken back while the terms were read, no tab opens, and a code kept for the new
+    // tick stays kept for it.
+    if (!stillAgreed()) throw AppSignInRefused(AppSignInRefused.UNTICKED)
     val kept = keptAppCode?.takeIf { java.time.Duration.between(it.at, clock()) < APP_CODE_KEPT }
     keptAppCode = null
     val (code, verifier) = kept?.let { it.code to it.verifier } ?: run {
@@ -1923,17 +1880,22 @@ class AppModel(
         else -> throw AppSignInRefused(AppSignInRefused.STATE_MISMATCH)
       }
     }
+    // The tick is read again after the last wait, the tab's, and before anything is traded: a tick taken back ends the sign-in,
+    // with the code dropped, so no session carries a consent the person withdrew (every app reads it there).
+    if (!stillAgreed()) throw AppSignInRefused(AppSignInRefused.UNTICKED)
     val key = signer.publicKeyDER
     val approvalKey = signer.approvalPublicKeyDER
+    // The exchange runs to its answer whatever happens to the screen meanwhile (a rotation, an untick): a request already sent
+    // makes a session at KIFF, so its answer is always read, and takeSession then keeps it or ends it at KIFF.
     val token = try {
-      kiff.appToken(
+      withContext(NonCancellable) { kiff.appToken(
         code, verifier, termsVersion,
         publicKey = key.takeIf { it.isNotEmpty() },
         approvalPublicKey = approvalKey.takeIf { key.isNotEmpty() && it.isNotEmpty() },
         deviceName = deviceName,
         platform = if (key.isEmpty()) null else PLATFORM,
         kind = bot.tafs.app.model.ThisDevice.kiffKind,
-      )
+      ) }
     } catch (e: bot.tafs.app.kiff.KiffError.Server) {
       if (e.status == 409 && e.message == TERMS_OUTDATED) {
         // Kept in memory only, for the new tick.
@@ -1942,7 +1904,8 @@ class AppModel(
       }
       throw e
     }
-    takeSession(token, stopped = !currentCoroutineContext().isActive)
+    // Read once more as the session lands: a tick taken back while the code was traded ends that session at KIFF, never kept.
+    takeSession(token, stopped = !stillAgreed() || !currentCoroutineContext().isActive)
   }
 
   /**
@@ -1965,36 +1928,6 @@ class AppModel(
   private data class KeptAppCode(val code: String, val verifier: String, val at: Instant)
 
   private var keptAppCode: KeptAppCode? = null
-
-  /** A sign-in's code and when it expires, kept with the phone's secrets until it's done. */
-  @Serializable
-  private data class PendingSignIn(val start: DeviceStart, @Serializable(with = bot.tafs.app.model.InstantAsString::class) val until: Instant)
-
-  private var pendingSignIn: PendingSignIn? = null
-
-  private fun keepSignIn(start: DeviceStart) {
-    val pending = PendingSignIn(start, clock().plusSeconds(start.expiresIn.toLong()))
-    pendingSignIn = pending
-    secrets.save(KiffClient.json.encodeToString(PendingSignIn.serializer(), pending), PENDING_SIGN_IN)
-  }
-
-  /** The sign-in under way, while its code hasn't expired: from memory, or from the secrets after the app was restarted. */
-  private fun pendingSignIn(): PendingSignIn? {
-    val pending = pendingSignIn
-      ?: secrets.load(PENDING_SIGN_IN)?.let { runCatching { KiffClient.json.decodeFromString(PendingSignIn.serializer(), it) }.getOrNull() }
-    if (pending == null || clock() >= pending.until) {
-      if (pending != null) endSignIn()
-      return null
-    }
-    pendingSignIn = pending
-    return pending
-  }
-
-  /** The sign-in is over, done, refused, expired or cancelled: its code is forgotten. */
-  fun endSignIn() {
-    pendingSignIn = null
-    secrets.delete(PENDING_SIGN_IN)
-  }
 
   /**
    * Asks KIFF with [poll] until the person approves [start]'s code in their browser. It keeps asking through a dropped
@@ -2052,10 +1985,11 @@ class AppModel(
 
   /**
    * Claims, until the other phone approves [offer], the session KIFF minted for this phone, proving with its device key that it
-   * holds the key; then uses it as any sign-in does. Throws [KiffError.Expired] once the offer's time is up: the screen shows a
+   * holds the key, with the terms version the person ticked on the welcome ([termsVersion], which KIFF records for this
+   * device): there is no claim without one. Then it uses the session as any sign-in does. Throws [KiffError.Expired] once the offer's time is up: the screen shows a
    * new one. KIFF decides everything else: whether the claim's proof holds, and what the session may do.
    */
-  suspend fun finishPairSignIn(offer: PairOffer, termsVersion: String? = null) {
+  suspend fun finishPairSignIn(offer: PairOffer, termsVersion: String) {
     // One signature, by the device key and without a prompt: it names only the nonce and the key, so every poll sends it.
     val proof = signer.signConfirmed(offer.claimMessage)
     val start = DeviceStart(
@@ -2063,10 +1997,11 @@ class AppModel(
       expiresIn = maxOf(0L, java.time.Duration.between(clock(), offer.expires).seconds).toInt(), interval = pairClaimIntervalSeconds,
     )
     val token = try {
-      untilApproved(start, offer.expires, minimumSeconds = pairClaimIntervalSeconds) { kiff.claimPairing(offer.nonce, offer.pub, proof, termsVersion) }
+      // Each claim runs to its answer, as the exchange does: one KIFF grants as the screen goes still reaches takeSession.
+      untilApproved(start, offer.expires, minimumSeconds = pairClaimIntervalSeconds) { withContext(NonCancellable) { kiff.claimPairing(offer.nonce, offer.pub, proof, termsVersion) } }
     } catch (e: KiffError.Server) {
       // The terms changed since the welcome's tick: KIFF says so before anything is claimed, so the tick is asked again.
-      if (termsVersion != null && e.status == 409 && e.message == TERMS_OUTDATED) throw AppSignInRefused(TERMS_OUTDATED)
+      if (e.status == 409 && e.message == TERMS_OUTDATED) throw AppSignInRefused(TERMS_OUTDATED)
       throw e
     }
     takeSession(token, stopped = !currentCoroutineContext().isActive)
@@ -2909,6 +2844,15 @@ class AppModel(
   }
 
   // MARK: Sample mode
+
+  /**
+   * The sample's "Sign in with KIFF": the sample ends and the welcome shows, where the person ticks the terms and Continue signs
+   * in inside tafs ([signInInApp]). The welcome is the one way to sign in, so no sign-in starts without a ticked terms version.
+   */
+  suspend fun signInFromSample() {
+    if (_state.value.mode == Mode.sample) signOut(tellKiff = false)
+  }
+
 
   /** The saved sample, else five tafs and a morning of work. Pulling to refresh plays the next round. */
   fun startSample() {
@@ -13922,7 +13866,7 @@ class AppModel(
 
     // What the session is kept under, as iOS's Keychain accounts.
     const val TOKEN = "kiff.session"
-    /** A sign-in's code while the person approves it in the browser. */
+    /** Where an older version kept a device-code sign-in's code: no longer written, and deleted at [restore]. */
     const val PENDING_SIGN_IN = "kiff.sign-in-pending"
     const val TENANT = "kiff.tenant"
     const val KEYED = "kiff.session-keyed"

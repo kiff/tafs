@@ -2100,9 +2100,9 @@ class CoachStartTest {
     assertTrue(m.coachTalksFirst.value)
     m.signOut(tellKiff = false)
     // Signed in again, and the phone's key registered for the new session before anything read its setup.
-    transport.answer("POST /v1/auth/device/token", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
+    transport.answer("POST /v1/pair/claim", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
     transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${KiffClient.fingerprint(signer.approvalPublicKeyDER)}"}""")
-    m.finishSignIn(bot.tafs.app.kiff.DeviceStart("dc_1", "ABCD-1234", "https://app.kiff.dev/device", "https://app.kiff.dev/device?c=ABCD-1234", expiresIn = 600, interval = 5))
+    m.finishPairSignIn(m.startPairSignIn(), "2026-11-14")
     assertFalse("the last session's start isn't this one's", m.coachTalksFirst.value)
   }
 

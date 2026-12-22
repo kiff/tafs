@@ -51,15 +51,14 @@ import kotlinx.coroutines.launch
 /**
  * The first screen: sign in with KIFF, or look around with the sample (docs/onboarding.md): one tick for the terms above the
  * buttons, privacy as links and the age line, and Continue, off until the box is ticked. Trying the sample never waits on the
- * tick. Continue signs in inside tafs ([signInInApp]); with none given, it opens [onSignIn].
+ * tick. Continue signs in inside tafs ([signInInApp]), the one way to sign in, so every sign-in carries the ticked terms.
  */
 @Composable
 fun OnboardingView(
-  onSignIn: () -> Unit,
   onSample: () -> Unit,
-  modifier: Modifier = Modifier,
   /** KIFF's sign-in inside tafs (`AppModel.signInInApp`) with the terms version the tick showed. */
-  signInInApp: (suspend (termsVersion: String?) -> Unit)? = null,
+  signInInApp: suspend (termsVersion: String?, stillTicked: () -> Boolean) -> Unit,
+  modifier: Modifier = Modifier,
   /** The terms version in force, read as the tick shows (`AppModel.appTermsVersion`). */
   termsVersion: (suspend () -> String)? = null,
   /**
@@ -86,7 +85,8 @@ fun OnboardingView(
   var termsChanged by rememberSaveable { mutableStateOf(false) }
   var shownTerms by rememberSaveable { mutableStateOf<String?>(null) }
   val scope = rememberCoroutineScope()
-  if (termsVersion != null) LaunchedEffect(Unit) { shownTerms = runCatching { termsVersion() }.getOrNull() }
+  // Read once, when the welcome first shows: a screen recreated with the box ticked keeps the version that tick was given.
+  if (termsVersion != null) LaunchedEffect(Unit) { if (shownTerms == null) shownTerms = runCatching { termsVersion() }.getOrNull() }
   // Terms that changed since the tick, from either way: the box is unticked and says why; the new version is for the new tick.
   val untick: () -> Unit = {
     tick = false
@@ -105,22 +105,25 @@ fun OnboardingView(
       termsChanged = false
       scope.launch {
         val version = shownTerms ?: termsVersion?.let { read -> runCatching { read() }.getOrNull() }?.also { shownTerms = it }
-        if (version == null) problem = Words.SignIn.didntWork else open(version)
+        // The tick is read again after that read: taken back meanwhile, nothing opens.
+        if (version == null) problem = Words.SignIn.didntWork else if (tick) open(version)
       }
     }
   }
   // Back from the tab with no answer while Continue waits: the wait ends, and Continue says it didn't work and is free again.
   LaunchedEffect(signInLeft, busy) { if (signInLeft && busy) endSignIn() }
-  val onContinue: () -> Unit = if (signInInApp == null) onSignIn else ({
+  val onContinue: () -> Unit = {
     problem = null
     termsChanged = false
     busy = true
     scope.launch {
       try {
-        signInInApp(shownTerms)
+        signInInApp(shownTerms) { tick }
       } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
       } catch (e: Exception) {
+        // The person took their tick back: however the wait ended, nothing is said.
+        if (!tick) return@launch
         when (continueOutcome(e)) {
           ContinueOutcome.Quiet -> Unit
           ContinueOutcome.TermsChanged -> untick()
@@ -133,7 +136,7 @@ fun OnboardingView(
         busy = false
       }
     }
-  })
+  }
   Column(
     modifier
       .fillMaxSize()
@@ -150,7 +153,8 @@ fun OnboardingView(
         Text(Words.SignIn.Welcome.lead, style = scaled(16, color = Theme.soft))
       }
       if (termsChanged) Text(Words.Onboarding.termsChanged, style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(ONBOARDING_TERMS_CHANGED))
-      ConsentLines(consent) { tick = consent.toggled().agreed }
+      // Taken back while a sign-in waits on KIFF's page: the wait ends, and the sign-in reads the tick again before it trades.
+      ConsentLines(consent) { tick = consent.toggled().agreed; if (!tick && busy) endSignIn() }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       problem?.let { Text(it, style = scaled(14, color = Theme.no), modifier = Modifier.testTag(ONBOARDING_PROBLEM)) }
@@ -223,6 +227,7 @@ internal enum class ContinueOutcome { Quiet, TermsChanged, Problem, NotOn }
 internal fun continueOutcome(e: Throwable): ContinueOutcome = when {
   e is bot.tafs.app.kiff.VendorSignInCancelled -> ContinueOutcome.Quiet
   e is bot.tafs.app.kiff.AppSignInRefused && e.error == "access_denied" -> ContinueOutcome.Quiet
+  e is bot.tafs.app.kiff.AppSignInRefused && e.error == bot.tafs.app.kiff.AppSignInRefused.UNTICKED -> ContinueOutcome.Quiet
   e is bot.tafs.app.kiff.AppSignInRefused && e.error == bot.tafs.app.app.AppModel.TERMS_OUTDATED -> ContinueOutcome.TermsChanged
   // The same refusal from KIFF's authorize page, sent back to the app.
   e is bot.tafs.app.kiff.AppSignInRefused && e.error == UNSUPPORTED_CLIENT -> ContinueOutcome.NotOn
