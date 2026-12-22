@@ -76,7 +76,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } fro
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsAgain, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
@@ -2911,6 +2911,10 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     }
     // Tools and Cards both missing: the pair under one fingerprint, as a first start has it (`kiff.requests.v1`).
     const together = connect && !issued ? await coachToolsTogether(token, setup, connect, missingCards, deps) : undefined;
+    // Asked again on an account that gave them before: the step says why, and one line says which part, by Coach's own
+    // names alone, so a step that comes back can be told from a first one.
+    const again = coachToolsAgain(there, mcp, plan.missing, missingCards);
+    if (again) console.log(JSON.stringify({ event: "coach_tools_again", ...again, items: items.map((i) => i.tool) }));
     return {
       state: "to_give", ...(connect ? { connect } : {}), ...(card ? { card } : {}), ...(together ?? {}),
       // Coach talks first (coachTalksFirst): its box stays open while these are to give, and the apps keep it open only on
@@ -2919,11 +2923,9 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       // A session that approves nothing (Coach started from it with a sealed claim) can't give these: KIFF refuses its
       // signature. The apps say so with their own "approve on another device" line and offer no Give here.
       ...(VIEWS_ONLY.has(me?.approvalMode ?? "") ? { approves_here: false } : {}),
-      // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
-      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { offered, cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set(),
-        newOnly: !plan.missing.length && issued && items.length > 0 }), items, langOf(event)),
+      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { offered, again, drafted: card || together ? missingCards : new Set() }), items, langOf(event)),
     };
   } catch (err) {
     if (err instanceof KIFFError) {
@@ -2972,7 +2974,10 @@ async function coachToolsTogether(token: string, setup: Taf, connect: ReturnType
   const body = coachCardsDraft(setup.kiffAgent, missingCards);
   try {
     const { contract_digest: digest, ...worded } = await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway);
-    if (!digest) return undefined;
+    if (!digest) {
+      console.log(JSON.stringify({ event: "coach_tools_unpaired", cards: [...missingCards] }));
+      return undefined;
+    }
     const signed = signedDraft({ ...body, contract_digest: digest }, worded);
     return {
       scheme: "kiff.requests.v1",

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsAgain, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { coachTool, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
@@ -66,6 +66,40 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(coachCardHeld(reads, { actions: ["tafs_state"] })).toBe(false);
     expect(coachCardHeld(reads, { actions: ["taf_run", "tafs_state"] })).toBe(true);
     expect(coachCardHeld(reads, {})).toBe(true);
+    // A person's lower count a day is theirs, and given; a higher one, or none, isn't what this Card says.
+    const day = (limit?: number) => ({ aggregates: [{ quantity: "count", window: "calendar_day", ...(limit === undefined ? {} : { limit }) }] });
+    expect(coachCardHeld(reads, day(reads.limit))).toBe(true);
+    expect(coachCardHeld(reads, day(20))).toBe(true);
+    expect(coachCardHeld(reads, day(reads.limit + 1))).toBe(false);
+    expect(coachCardHeld(reads, day())).toBe(false);
+    expect(coachCardHeld(reads, { aggregates: [] })).toBe(false);
+  });
+
+  it("tells a first ask from a tools step that comes back, and says which part it's for", () => {
+    const mcp = "https://cloud.tafs.test/v1/mcp";
+    const at = (name: string, url = mcp) => ({ name, url, control: true });
+    const listed = TOOLS.filter((t) => ["tafs_state", "taf_run", "taf_check"].includes(t.name));
+    const none = new Set<string>();
+    // An account that holds none of Coach's own tools is asked for the first time, whatever else it connected.
+    expect(coachToolsAgain([], mcp, listed, none)).toBeUndefined();
+    expect(coachToolsAgain([{ name: "tafs_state", url: mcp }, at("a_vendor_tool")], mcp, listed, none)).toBeUndefined();
+    // Every one there, at another address: moved. One of them never there: new or changed.
+    const old = "https://old.tafs.test/v1/mcp";
+    expect(coachToolsAgain(listed.map((t) => at(t.name, old)), mcp, listed, none)).toEqual({ why: "moved", tools: listed.map((t) => t.name), cards: [] });
+    expect(coachToolsAgain(listed.slice(1).map((t) => at(t.name, old)), mcp, listed, none)?.why).toBe("added");
+    // There at this address and still asked for: something else about it changed.
+    expect(coachToolsAgain([at("tafs_state")], mcp, listed.slice(0, 1), none)?.why).toBe("added");
+    expect(coachToolsAgain([at("tafs_state")], mcp, [], new Set(["coach-reads"]))).toEqual({ why: "cards", tools: [], cards: ["coach-reads"] });
+    expect(coachToolsAgain([at("tafs_state")], mcp, [], none)).toEqual({ why: "items", tools: [], cards: [] });
+  });
+
+  it("lists only what this yes is for when it asks again: the tools to connect, and those of the Cards to give", () => {
+    const listed = (again: Parameters<typeof coachToolsStep>[1]) => coachToolsStep("en", again).groups.flatMap((g) => g.tools.map((t) => t.tool));
+    expect(listed({ again: { why: "added", tools: ["web_read"], cards: [] } })).toEqual(["web_read"]);
+    const pausing = COACH_CARDS.find((c) => c.id === "coach-taf-pause")!;
+    expect(listed({ again: { why: "added", tools: ["tafs_state"], cards: [pausing.id] } }).sort()).toEqual([...pausing.actions, "tafs_state"].sort());
+    // A group with nothing to give isn't shown empty.
+    expect(coachToolsStep("en", { again: { why: "added", tools: ["tafs_state"], cards: [] } }).groups).toHaveLength(1);
   });
 });
 

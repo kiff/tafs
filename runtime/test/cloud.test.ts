@@ -4110,19 +4110,19 @@ describe("Setup (kiff/agents#91)", () => {
     expect(only.coach_tools_step).toMatchObject({ title: "Give Coach its new tools", row: "Coach has new tools for your tafs' items · Give them",
       intro: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given." });
     expect(only.card).toBeUndefined();
-    // One of Coach's own tools missing, its Cards in force, the item tools missing: not "new tools only" either.
+    // One of Coach's own tools missing, its Cards in force, the item tools missing: that one tool and the items, nothing given before.
     w.account.connections = coach.slice(1);
     const oneOff = await tools();
-    expect(oneOff.coach_tools_step.title).toBe("Give Coach its tools");
-    expect(groupsOf(oneOff).length).toBe(groupsOf(first).length);
+    expect(oneOff.coach_tools_step).toMatchObject({ title: "Give Coach its new tools", intro: "Coach has new or changed tools. The others you gave it still work." });
+    expect(groupsOf(oneOff).flatMap((g) => g.tools.map((x) => x.tool))).toEqual([TOOLS[0]!.name, ...ITEM_CONNECTIONS.map((t) => t.name)]);
     w.account.connections = coach;
     // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
     // sent (never a standalone draft beside a batch), or with the pair under one fingerprint when that's on.
     w.account.mandates = [];
     const both = await tools();
     expect(names(both)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
-    // Coach's Cards still to sign: not "new tools only". The first ask's words, and every group.
-    expect(both.coach_tools_step.title).toBe("Give Coach its tools");
+    // Coach's Cards still to sign: not "new tools only". It says the limits are what's left, with every group.
+    expect(both.coach_tools_step).toMatchObject({ title: "Give Coach its tools", intro: "Coach's tools are connected. The limits below still need your yes." });
     expect(groupsOf(both).length).toBe(groupsOf(first).length);
     expect(both.card).toBeUndefined();
     const paired = await tools();
@@ -4218,12 +4218,12 @@ describe("Setup (kiff/agents#91)", () => {
     const again = await tools();
     expect(again.card.body.label).toBe("Coach");
     expect(again.card.body.cards.map((c: { id: string }) => c.id)).toEqual([COACH_CARDS[2]!.id]);
-    // The step still lists every tool, and says which ones this draft signs (`in_draft`): those on the Card asked for again,
-    // and no other, so an app compares the draft with what it marks, both ways, never with every tool listed.
+    // The step lists the tools on the Card asked for again and no other, all marked as this draft's (`in_draft`), so an app
+    // compares the draft with what it marks, both ways; and it says why it asks.
     const stepTools = (again.coach_tools_step.groups as Array<{ tools: Array<{ tool: string; card: string; in_draft: boolean }> }>).flatMap((g) => g.tools);
-    expect(stepTools.length).toBe(COACH_CARDS.flatMap((c) => c.actions).length);
-    expect(stepTools.filter((t) => t.in_draft).map((t) => t.tool).sort()).toEqual([...COACH_CARDS[2]!.actions].sort());
-    expect(stepTools.filter((t) => t.in_draft).every((t) => t.card === COACH_CARDS[2]!.id)).toBe(true);
+    expect(stepTools.map((t) => t.tool).sort()).toEqual([...COACH_CARDS[2]!.actions].sort());
+    expect(stepTools.every((t) => t.in_draft && t.card === COACH_CARDS[2]!.id)).toBe(true);
+    expect(again.coach_tools_step.intro).toBe("Coach's tools are connected. The limits below still need your yes.");
     // A Card added later (taf_results) is drafted alone, never with the ones Coach holds in force.
     w.account.mandates = coachCards(true).filter((m) => m.id !== "coach-taf-results");
     expect((await tools()).card.body.cards.map((c: { id: string }) => c.id)).toEqual(["coach-taf-results"]);
@@ -4235,7 +4235,10 @@ describe("Setup (kiff/agents#91)", () => {
     w.account.mandates = heldAs("coach-run-stop", "refuse", [day(50)]);
     expect((await tools()).card.body.cards).toEqual([{ id: "coach-run-stop", subject: "setup-acme", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
       grants: [{ action: "run_stop" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }]);
-    // Only the count changed (labels at 100 a day), or only the ask (a pause refused past 0): each drafted again.
+    // Only the count changed (labels at 100 a day), or only the ask (a pause refused past 0): each drafted again. A person's
+    // own lower count (20 reads a day) is a Card given: it's never asked over.
+    w.account.mandates = heldAs("coach-reads", COACH_CARDS[0]!.asks ? "owner" : "refuse", [day(20)]);
+    expect(await tools()).toEqual({ state: "given" });
     w.account.mandates = heldAs("coach-labels", "owner", [day(100)]);
     expect((await tools()).card.body.cards.map((c: { id: string }) => c.id)).toEqual(["coach-labels"]);
     w.account.mandates = heldAs("coach-taf-pause", "refuse", [day(0)]);
@@ -4254,8 +4257,16 @@ describe("Setup (kiff/agents#91)", () => {
     // the earlier one, and each one's line says so before the owner signs.
     const old = "https://old.tafs.test/v1/mcp";
     w.account.connections = TOOLS.map((t) => ({ name: t.name, url: t.name === "taf_run" ? mcp : old, control: true }));
+    // One line says which part is asked again, by Coach's own names alone.
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => void logged.push(String(line)));
     const moved = await tools();
+    spy.mockRestore();
     expect(moved.state).toBe("to_give");
+    expect(moved.coach_tools_step.intro).toBe("Coach's tools have a new address, so they need your yes again.");
+    expect((moved.coach_tools_step.groups as Array<{ tools: Array<{ tool: string }> }>).flatMap((g) => g.tools.map((t) => t.tool))).not.toContain("taf_run");
+    expect(logged.map((l) => JSON.parse(l) as { event?: string }).filter((l) => l.event === "coach_tools_again"))
+      .toEqual([{ event: "coach_tools_again", why: "moved", tools: TOOLS.filter((t) => t.name !== "taf_run").map((t) => t.name), cards: [], items: [] }]);
     const sent = moved.connect.body.connections as Array<{ name: string; url: string; replace?: boolean }>;
     expect(sent.map((c) => c.name)).toEqual(TOOLS.filter((t) => t.name !== "taf_run").map((t) => t.name));
     expect(sent.every((c) => c.url === mcp && c.replace === true)).toBe(true);

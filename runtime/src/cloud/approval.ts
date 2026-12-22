@@ -146,6 +146,16 @@ export const NOT_FINISHED = "Not refused: the owner's approval didn't finish on 
 function notFinished(why: string): string {
   return `${/\p{Sentence_Terminal}$/u.test(why.trim()) ? "" : "."} ${NOT_FINISHED}`;
 }
+/**
+ * A connection that isn't there after its tap. One that failed at the app says so to the person in one plain sentence,
+ * and Coach keeps the reason, which can be the app's own code or address and no person's to read. Any other end keeps
+ * the device's words, or that the sign-in didn't finish.
+ */
+function notConnectedAnswer(grant: ApprovalGrant | undefined, report: Report, vendor: string, W: ReturnType<typeof approvalWords>): Outcome {
+  const why = report.result === "failed" && report.why ? W.failed(report.why) : W.notConnected(vendor);
+  if (grant?.status !== "failed") return { answer: `failed: ${why}`, note: why };
+  return { answer: `failed: ${report.why || !grant.reason ? why : W.failed(grant.reason)}`, note: W.connectFailed(vendor) };
+}
 export const RULES_AGAIN = "Show the rules again, put right, then draft it again and show a new approval: the owner agrees to both with that one tap.";
 /** How RULES_AGAIN opened while the rules had a separate Agree: an answer kept in an older chat still reads as rules first. */
 const AGREE_FIRST = "Show the rules for the owner to agree first";
@@ -1364,6 +1374,7 @@ export function approvalWords(lang: Lang = "en") {
     confirmFirst: w.approval_confirm_first,
     notConnected: (vendor: string) => w.approval_not_connected(vendor),
     failed: (why?: string) => w.approval_failed(why ?? w.approval_failed_default),
+    connectFailed: (vendor: string) => w.approval_connect_failed(vendor),
     // Setup's reads asked again and not approved while planque still waits on that re-ask: never
     // "Not connected", which is false here. The phone's why goes in without its own end mark, which the line gives.
     reaskNotApproved: (vendor: string, why?: string) => w.reask_not_approved(vendor, why?.replace(/[\s.。!?！？۔]+$/u, "") || undefined),
@@ -3126,10 +3137,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     // The built set signed in Coach's draft's place (E4 3a′): the Card part is KIFF's new draft the phone names, held to every
     // term signed, as on built_cards; Coach's own draft is never this approval's.
     if (pending.signed_cards) {
-      if (!connected) {
-        const why = report.result === "failed" && report.why ? W.failed(report.why) : W.notConnected(pending.vendor);
-        return { answer: `failed: ${why}`, note: why };
-      }
+      if (!connected) return notConnectedAnswer(grant, report, pending.vendor, W);
       const made = await builtDraftHeld(report, pending, ctx, W);
       if (made !== "approved") return made;
       const left = grant ? appsWaiting(grant, sameTafOf(grant, grants), pending.signed_cards) : [];
@@ -3138,10 +3146,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     }
     if (connected && draft && issued(draft.status) && waiting.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
     if (connected && draft && issued(draft.status)) return { answer: "approved", ...connectionOf(grant) };
-    if (!connected) {
-      const why = report.result === "failed" && report.why ? W.failed(report.why) : W.notConnected(pending.vendor);
-      return { answer: `failed: ${why}`, note: why };
-    }
+    if (!connected) return notConnectedAnswer(grant, report, pending.vendor, W);
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
     const unfinished = report.result === "failed" && draft?.status === "draft" ? notFinished(why) : "";
     return { answer: `failed: ${pending.vendor} is connected; ${W.cardsNotIssued(why)}${unfinished}`, note: W.cardsNotIssued(why) };
@@ -3252,6 +3257,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     return { answer: "approved", ...connectionOf(grant) };
   }
   const vendor = pending.vendor;
+  if (grant?.status === "failed") return notConnectedAnswer(grant, report, vendor, W);
   let why: string;
   switch (report.result) {
     case "sign_in_closed": why = W.signInClosed; break;

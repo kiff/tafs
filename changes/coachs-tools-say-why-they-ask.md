@@ -1,1 +1,5 @@
 - **Before a plan, a stop says why, and what it leaves you with.** When Coach or a taf you're trying reaches what you can use before a plan, the chat, Activity, the notification and Coach say what's done and whether it can go on, instead of "it reached its cost limit". ([docs/chat.md](../docs/chat.md#stop-caps-and-failures))
+- **When another of your tafs is running, tafs says that.** Before a plan one runs at a time, and a second is now told "Another of your tafs is running. Try again in a minute." instead of being shown plans. A held mail goes on by itself. ([docs/accounts.md](../docs/accounts.md))
+- **Coach knows what each of your tafs is for.** It reads what each one does before it offers a new one or a change. ([docs/coach.md](../docs/coach.md#coachs-tools-step))
+- **When Coach's tools are asked for again, the step says why.** One sentence gives the reason: a new address, something new or changed, or new limits. It lists only what your yes is for, and limits you've made stricter aren't asked for again.
+- **A connection that didn't work says so in one plain sentence,** with what you can do next. Coach has the reason, and tells you when you ask.

@@ -362,6 +362,8 @@ export const en = {
   approval_confirm_first: "Your sign-in went through, but it isn't confirmed yet. Approve again to confirm it.",
   approval_not_connected: (vendor: string) => `The sign-in at ${vendor} didn't finish, so nothing was connected. Try signing in again.`,
   approval_failed: (why: string) => `Not connected: ${why}`,
+  /** A connection that failed at the app: the person reads this, and Coach the reason. */
+  approval_connect_failed: (vendor: string) => `The connection to ${vendor} didn't work, so nothing was connected. You can try again, or ask Coach why.`,
   approval_failed_default: "it didn't go through",
   // A connection's status in those notes: planque's word, in the person's language.
   approval_status: (status: string) => status.replace(/_/g, " "),
@@ -1312,6 +1314,10 @@ export const en = {
   handover_not_finished: "Coach's hand-over wasn't finished",
   cts_title: "Give Coach its tools",
   cts_intro: "Coach needs these to look after your tafs.",
+  // Asked again on an account that gave them before: why, in one sentence, and only what this yes is for is listed under it.
+  cts_intro_moved: "Coach's tools have a new address, so they need your yes again.",
+  cts_intro_added: "Coach has new or changed tools. The others you gave it still work.",
+  cts_intro_cards: "Coach's tools are connected. The limits below still need your yes.",
   cts_details: "Each tool and its limits",
   cts_give: "Give Coach its tools",
   cts_not_now: "Not now",

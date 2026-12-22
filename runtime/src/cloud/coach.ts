@@ -408,21 +408,43 @@ export interface CoachToolsStep {
 }
 
 /**
+ * Why Coach's tools are asked for again, on an account that gave them before, and what for: its tools are connected at
+ * another address (`moved`), some are new or changed since (`added`), only Cards are to give (`cards`), or only the item
+ * tools are (`items`). Coach's own names of its tools and Cards, nothing of the account's.
+ */
+export interface CoachToolsAgain { why: "moved" | "added" | "cards" | "items"; tools: string[]; cards: string[] }
+
+/** `CoachToolsAgain` from the account's connections and what's left to give; undefined on a first ask, when it holds none. */
+export function coachToolsAgain(there: GatewayConnection[], mcp: string, missing: ToolDef[], cards: ReadonlySet<string>): CoachToolsAgain | undefined {
+  const own = new Map(there.filter((c) => c.control === true && TOOLS.some((t) => t.name === c.name)).map((c) => [c.name, c]));
+  if (!own.size) return undefined;
+  const moved = missing.length > 0 && missing.every((t) => { const c = own.get(t.name); return !!c && c.url !== mcp; });
+  return { why: moved ? "moved" : missing.length ? "added" : cards.size ? "cards" : "items", tools: missing.map((t) => t.name), cards: [...cards] };
+}
+
+/**
  * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each tool's line says what
  * it does and why, never a figure: every figure on the step is KIFF's own Card lines, so the screen has one source. Its
  * Card's figures go along only as data (`limit`, `asks`). It never names a biometric: the phone knows which it asks for.
+ *
+ * Asked again (`again`, coachToolsAgain), it says why in one sentence, and lists only what this yes is for: the tools to
+ * connect (`tools`) and those of the Cards to give (`cards`), never what was given before and still is.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { drafted?: ReadonlySet<string>; offered?: (tool: string) => boolean; again?: CoachToolsAgain } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
-  // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
-  // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
-  if (opts.newOnly) {
-    return { title: w.cts_title_new, intro: w.cts_intro_new, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: w.cts_row_new, groups: [] };
-  }
+  const again = opts.again;
+  const said = {
+    first: { title: w.cts_title, intro: w.cts_intro, row: w.cts_row },
+    moved: { title: w.cts_title, intro: w.cts_intro_moved, row: w.cts_row },
+    added: { title: w.cts_title_new, intro: w.cts_intro_added, row: w.cts_row },
+    cards: { title: w.cts_title, intro: w.cts_intro_cards, row: w.cts_row_cards },
+    items: { title: w.cts_title_new, intro: w.cts_intro_new, row: w.cts_row_new },
+  }[again?.why ?? "first"];
+  const asked = (tool: string, card: string) => !again || again.tools.includes(tool) || again.cards.includes(card);
   return {
-    title: w.cts_title, intro: w.cts_intro, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: opts.cardsOnly ? w.cts_row_cards : w.cts_row,
+    title: said.title, intro: said.intro, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: said.row,
     groups: COACH_TOOL_GROUPS.map((g) => ({
       name: word(`cts_g_${g.id}`),
       line: word(`cts_g_${g.id}_line`),
@@ -432,8 +454,8 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
         if (!card) throw new Error(`coach tools step: ${t} is on no Card`);
         return { name: word(`cts_${t}`), does: word(`cts_${t}_does`), why: word(`cts_${t}_why`),
           tool: t, card: card.id, limit: card.limit, asks: card.asks, in_draft: !opts.drafted || opts.drafted.has(card.id) };
-      }),
-    })),
+      }).filter((t) => asked(t.tool, t.card)),
+    })).filter((g) => g.tools.length),
   };
 }
 
@@ -551,8 +573,8 @@ export function coachConnect(missing: ToolDef[], mcp: string, replace: string[] 
 }
 
 /**
- * Whether a Card KIFF holds in force for Coach still has this Card's terms: what happens past its limit, its day's
- * count, and every action it grants. A Card issued before its terms
+ * Whether a Card KIFF holds in force for Coach still has this Card's terms: what happens past its limit, a day's count no
+ * higher than this one's, and every action it grants. A lower count is the person's own choice, never asked over. A Card issued before its terms
  * changed (stopping, pausing and labels came to ask on 10 Dec) no longer counts as given, so its draft comes back for
  * the owner to revise it with their one confirmation, under the same id. A term the listing doesn't carry isn't compared;
  * KIFF lists no ceiling for a Card that has none.
@@ -564,7 +586,7 @@ export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInFo
   if (held.aggregates !== undefined) {
     // The Card's own count a day: never KIFF's safety ceiling (origin "guard"), which KIFF adds and words itself, nor a count per value.
     const day = held.aggregates.filter((a) => a.quantity === "count" && a.window === "calendar_day" && a.origin !== "guard" && !a.per);
-    if (day.length !== 1 || day[0]?.limit !== card.limit) return false;
+    if (day.length !== 1 || typeof day[0]?.limit !== "number" || day[0].limit > card.limit) return false;
   }
   return true;
 }

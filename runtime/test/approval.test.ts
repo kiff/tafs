@@ -3426,6 +3426,26 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     }
   });
 
+  it("a connection that failed at the app tells the person so in one plain sentence, and Coach the reason", async () => {
+    const technical = "https://mcp.stripe.test/register answered 403: invalid_client_metadata";
+    // The device's own words for it, the app's reason when the device gives none, and neither.
+    const cases: Array<[Record<string, unknown>, string | undefined, string]> = [
+      [{ result: "failed", why: technical }, undefined, WORDS.failed(technical)],
+      [{ result: "failed" }, technical, WORDS.failed(technical)],
+      [{ result: "not_connected", status: "failed" }, technical, WORDS.failed(technical)],
+      [{ result: "connected" }, undefined, WORDS.notConnected("Stripe")],
+    ];
+    for (const [body, reason, coach] of cases) {
+      const s = services();
+      const w = await asked(s);
+      s.grants = [grant({ status: "failed", ...(reason ? { reason } : {}) })];
+      const r = await w.report(body);
+      expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: ${coach}`, note: "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why." });
+      expect(w.told()).toMatchObject({ answer: `failed: ${coach}` });
+      expect(approvalAnswerWords({ type: "approval", answer: r.body.answer, note: r.body.note }, "en")).not.toContain("403");
+    }
+  });
+
   it("a reported failure the service contradicts is approved: what planque holds is what happened", async () => {
     const s = services();
     const w = await asked(s);
@@ -3744,6 +3764,11 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
     const r2 = await none.w.call("POST", `${ASK}/${(none.r.body.ask as { id: string }).id}`, { result: "failed", why: "the approve was refused" }, SIGNED);
     expect(r2.body.answer).toMatch(/^failed: /);
     expect(r2.body.answer).not.toMatch(/is connected/);
+    // The app itself failed it: the person reads that, and Coach the reason.
+    const down = await addWorld();
+    down.s.grants = [adding({ status: "failed", reason: "invalid_grant" })];
+    expect((await down.w.call("POST", `${ASK}/${(down.r.body.ask as { id: string }).id}`, { result: "failed" }, SIGNED)).body)
+      .toMatchObject({ answer: `failed: ${WORDS.failed("invalid_grant")}`, note: WORDS.connectFailed("Stripe") });
   });
 });
 

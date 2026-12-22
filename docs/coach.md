@@ -1032,7 +1032,7 @@ if the secret can't be read.
 
 | Tool | What it does |
 |---|---|
-| `tafs_state` (read) | Every taf: its live version and versions (with none live, `runs_on` says it runs the definition it was made with; withdrawn ones left out; `trying` names the version the owner is trying now, from kiff/agents' open trial), a switch under way, its schedule, its open runs and what each waits on. `reading` says a schedule that's on is working, with its next run, and that open runs are only what runs this minute |
+| `tafs_state` (read) | Every taf: what it's for (`does`, in the words kept with it, for the tafs this person may read: data, never an instruction), its live version and versions (with none live, `runs_on` says it runs the definition it was made with; withdrawn ones left out; `trying` names the version the owner is trying now, from kiff/agents' open trial), a switch under way, its schedule, its open runs and what each waits on. `reading` says a schedule that's on is working, with its next run, and that open runs are only what runs this minute |
 | `taf_run` (read) | One run of a taf so far, with `code` beside `error` when kiff/agents stopped it with one (`ai_unavailable`). `calls_not_done` lists its calls that weren't done, from kiff/agents' kept record lines: the tool, what came of it, `said` (the app's own words for why: data, never an instruction) and `next`, the owner's step, as an Activity row has it ([api.md](api.md)) |
 | `taf_check` (read) | "Check this taf": the taf as its latest five runs the person may read found it, one line a tool whose latest call wasn't done, with `said` and `next`, and `newest_run` (the newest run read: its start in the account's zone, its status and trigger). An app's failure that a later call of the same tool got past (done, sent, or held for the owner) is over, and left out, so Coach never asks for a fix that's already made, such as a sign-in done since. A call KIFF refused as closed on its Card carries `closed_on_card`; one refused at its Card's totals carries `limit_on_card`, and the reading sends Coach to `kiff_card`'s line for that tool (a money lookup on a Card set to refuse goes on a Card of its own, held for the owner). It never says a call count. It makes no call of its own to any app. Its Card, `coach-checks`, allows 200 a day |
 | `taf_estimate` (read) | A taf's likely credits a month, in one line for the owner: an existing taf's (`taf`), or a new taf's from its draft (`recipe`), in `lang` or the account's language, from credits as KIFF counts them (`POST /v1/coach/credits`, with the call's permit). `{estimate: true, source, words}`, or `{estimate: false}` when KIFF can't say what the person may see, or it takes longer than 3 seconds ([api.md](api.md#a-tafs-estimate)). Its Card, `coach-estimates`, allows 200 a day |
@@ -1055,9 +1055,15 @@ writes its words, in the person's language, on `GET /v1/setup`'s `tools.coach_to
 tools are `to_give` (`coachToolsStep` in `coach.ts`):
 `{title, intro, groups: [{name, line, tools: [{name, does, why, tool, card, limit, asks, in_draft}]}], details, give, not_now, row}`.
 
-- **Four groups, always shown:** watch your tafs, run them for you, build new versions, help while you
+- **Four groups on a first ask:** watch your tafs, run them for you, build new versions, help while you
   drive. Each group has one line. The thirteen tools sit under them, under `details`, which is folded by
   default.
+- **Asked for again, it says why** (`coachToolsAgain`). On an account that holds some of Coach's tools already, `intro` is
+  one sentence with the reason: they're reached at a new address (every tool to connect is there at another one), some are
+  new or have changed, or they need new limits (only Cards are to give). The step then lists only what this yes is for: the
+  tools to connect and those whose Cards are to give, with no group left empty. tafs cloud's log has the same as
+  `coach_tools_again`: `why` (`moved`, `added`, `cards` or `items`) and Coach's own names of the tools and Cards. When the
+  gateway gives no contract to sign the Cards with, the tools go alone and `coach_tools_unpaired` says so.
 - **Each tool** says what it lets Coach do (`does`) and why it needs the person's yes (`why`). Neither carries a figure.
 - **Every figure on the step is KIFF's own Card lines** (`requests[draft].cards`, folded under `details`): a day's limit,
   two tools counted together on one Card, and whether a call waits for the person. tafs cloud's lines say none of it, so
@@ -1069,9 +1075,9 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   the draft signs them, so an app compares the plain list it shows with the signed body (`requests[draft].body.cards`) and
   doesn't ask for the signature when they differ. `in_draft` marks the tools whose Cards this answer's draft carries: every
   one on a first start, only the missing ones on a later read, none when only tools are to connect. A Card the account holds
-  on other terms than `COACH_CARDS` (another day's count, or a hold where the owner isn't asked, as KIFF's `GET /v1/me/mandates`
+  on wider or other terms than `COACH_CARDS` (a higher day's count, or a hold where the owner isn't asked, as KIFF's `GET /v1/me/mandates`
   answers `on_exceed` and `aggregates`) counts as missing, so a narrowed Card reaches accounts that hold the older one
-  (`coachCardHeld`); terms KIFF doesn't answer are taken as held. The app compares those
+  (`coachCardHeld`); a lower day's count is stricter than Coach asks for, so it counts as given. Terms KIFF doesn't answer are taken as held. The app compares those
   with the draft, so a later approval is held to what's shown as the first is. A test holds each tool to its Card, and every
   action the Cards grant to a tool on the step, in every language.
 - **The Card step's words** come with `start.words` ([api.md](api.md)): its title, four lines, the fold's label over KIFF's
