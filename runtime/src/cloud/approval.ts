@@ -1493,15 +1493,17 @@ const LIVE_GRANT = new Set(["pending", "approved", "signed_in", "connected", "co
  * and its draft; one shown with the draft alone reads, to the apps, as a taf with no app, and a taf with a Card and an app
  * can never be signed that way. With several apps (22 Dec: Drive and Sheets, both connected, and no way to approve): the
  * one that still waits for the person, or, all connected, any of them, since the Card's checks cover the taf's other
- * connections (sameTafOf); the first by id, so a read and the tap name the same. Undefined with no agent, no live grant, or
- * two that wait: Coach shows each of those by itself.
+ * connections (sameTafOf); the first by id, so a read and the tap name the same. Undefined with no agent, no live grant, two
+ * that wait, or several with none connected: Coach hears what to show.
  */
 export function cardGrantOf(agent: string | undefined, grants: ApprovalGrant[]): string | undefined {
   if (!agent) return undefined;
   const live = grants.filter((g) => g.request?.agent === agent && LIVE_GRANT.has(g.status));
-  const waits = live.filter((g) => g.status !== "connected");
-  const ids = (waits.length ? waits : live).map((g) => g.id).sort();
-  return waits.length > 1 ? undefined : ids[0];
+  if (live.length < 2) return live[0]?.id;
+  const waits = live.filter((g) => APPROVABLE.has(g.status));
+  if (waits.length) return waits.length === 1 ? waits[0]!.id : undefined;
+  // One that can't be approved yet (signed in, its tools not asked) never carries it: a Card over its tools says that app goes first.
+  return live.filter((g) => g.status === "connected").map((g) => g.id).sort()[0];
 }
 
 /** The grants planque shows this phone, read with the proof the phone signed and tafs cloud forwards unchanged. */

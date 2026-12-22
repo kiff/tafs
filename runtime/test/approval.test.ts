@@ -7434,6 +7434,17 @@ describe("an approval for a taf with a Card names its grant", () => {
     expect((await read())?.component.grant).toBe("g_2");
   });
 
+  it("one connected and one signed in with its tools not asked yet: never names that one, and a Card over its tools goes back to Coach", async () => {
+    const { read } = await twoApps([sheets({ status: "listed", id: "g_0" }), drive()], over("find_file"));
+    expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { card: true } });
+    const both = await twoApps([sheets({ status: "listed", id: "g_0" }), drive()]);
+    expect((await both.read())?.component.grant).toBe("g_1");
+    expect((await both.tap("g_1")).body).toMatchObject({ outcome: "answered", note: expect.stringContaining("Google Sheets"), answer: expect.stringContaining("show Google Sheets's approval with this same draft") });
+    // None connected yet, two on their way: neither is named, and Coach is told.
+    const none = await twoApps([sheets({ status: "listed" }), drive({ status: "listed" })]);
+    expect((await none.read())?.answer?.state).toBe("answered");
+  });
+
   it("two that wait: names neither, and tells Coach what to show, never leaving a card with no way on", async () => {
     const { w, read } = await twoApps([drive({ status: "pending" }), sheets({ status: "pending" })]);
     const card = await read();
