@@ -1,0 +1,7 @@
+Nowości:
+• Logujesz się z ekranu powitalnego, gdy zaznaczysz pole Warunków korzystania z usługi. Odznacz je, a logowanie się zatrzyma.
+• Karta wstrzymanego wywołania zaczyna się od tego, co taf chce zrobić, a powód pytania KIFF ma własny pasek, tuż nad twoimi odpowiedziami.
+
+Poprawki:
+• Gdy sprawdzanie odcisku palca nie odpowiada, komunikat nie wskazuje już sposobu zatwierdzenia.
+• Jaśniejsze teksty w wielu językach.
