@@ -20,6 +20,8 @@ LO QUE VES
 • Registro: todo lo que hicieron tus tafs, lo más reciente primero, con un recibo por cada acción que salió adelante.
 • Chat: pregunta a un taf qué hizo, o dile qué hacer de otra forma, y sigue su trabajo mientras avanza.
 • Tú decides qué pasó de verdad: cuando una app no puede confirmar que una acción se hizo, tafs te pregunta «¿Ocurrió esto?». Nada se da por hecho a ciegas.
+
+WEAR OS
 • En un reloj Wear OS, la tarjeta de tafs muestra cuántas llamadas retenidas te necesitan mientras el reloj está desbloqueado y abre tafs en el reloj.
 • Añade a tu esfera la complicación «Pedir a tafs»: toca su micrófono y tafs se abre en tu reloj desbloqueado, escuchando. La complicación nunca muestra un número ni un taf.
 
