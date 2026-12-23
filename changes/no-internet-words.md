@@ -1,0 +1,1 @@
+- **The no-internet line, in every language:** "No internet. You can keep writing.", "Waiting to send" under a message that waits, and when Approve works again, 4 keys in 43 languages with pt-BR's own.

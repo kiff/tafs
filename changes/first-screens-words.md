@@ -1,0 +1,1 @@
+- **The first screens' words, in every language:** what a taf is, who Coach is, the person's own Card, and the yes, said for the device it's on (a phone, a computer that reads a finger or face, or a passkey or security key), 27 keys in 43 languages with pt-BR's own, held until the welcome flow serves them. And French's guide says « c’est vous qui décidez », for everybody.
