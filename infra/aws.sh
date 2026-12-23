@@ -535,9 +535,9 @@ aws iam put-role-policy --role-name "$DEPLOY_ROLE" --policy-name deploy-tafs-clo
 
 # The Android release role: the release job in android.yml signs the app bundle
 # with the upload key, and may read that key and nothing else. It is trusted only
-# from the android-release GitHub environment, whose required reviewer approves
-# each release run before it starts; the environment admits only main and
-# android-app. The key and the environment are made by hand.
+# from the android-release GitHub environment, which admits only main and has no
+# reviewer: a release run goes to Play's internal track, the team's own. The key
+# and the environment are made by hand.
 RELEASE_ROLE=tafs-android-release
 # On a rerun, the upload key the release role reads now, when none is given.
 if [ -z "${UPLOAD_KEY_SECRET_ID:-}" ]; then
