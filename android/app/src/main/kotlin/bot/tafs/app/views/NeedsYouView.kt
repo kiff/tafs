@@ -321,6 +321,11 @@ fun NeedsYouView(
         onRetryAsks?.let { OutlineButton(Words.Common.tryAgain, it, Modifier.fillMaxWidth()) }
       }
     }
+    // A yes that didn't go through, for an ask that has left the list since (it ran out while the fingerprint was asked): said
+    // here, above the rest, so the person reads why, never a list that moved on as if it went through.
+    if (askError != null && asked.isEmpty() && onAsk != null) item(key = "ask-error-gone") {
+      Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(ASK_ERROR_GONE).padding(bottom = 8.dp))
+    }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
     if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty() && !(asksUnread && onAsk != null)) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
@@ -999,6 +1004,9 @@ internal fun AskPanel(
 
 /** The tag on what an ask shows before it's signed, with the ask's id after it. */
 const val ASK_FRAME = "ask-frame-"
+
+/** The tag on why the last yes to an ask didn't go through, once that ask has left the list. */
+const val ASK_ERROR_GONE = "ask-error-gone"
 
 /** The tag on an ask's line that its digest couldn't be checked here, with the ask's id after it. */
 const val ASK_UNCHECKED = "ask-unchecked-"
