@@ -68,8 +68,9 @@ xcodebuild test -project Tafs.xcodeproj -scheme Tafs \
 Choose a UDID from the device list; do not run the placeholder literally. If
 Xcode is unavailable, report that limitation and require the iOS CI test job
 to pass. Do not commit the generated Xcode project. Runtime instruction/model
-changes also need the existing kiff/agents eval gate; a passing unit suite
-alone does not establish agent behavior.
+changes also need a Security read before they reach running tafs
+([the Upgrade](docs/tafs.md#the-upgrade)); a passing unit suite alone does not
+establish agent behavior.
 
 ## Review and release
 
