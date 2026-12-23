@@ -37,9 +37,28 @@ export async function welcomeOf(store: CoachStore | undefined, tenant: string, s
  * Records that this person has seen it. The first time stays: seeing it again changes nothing. A read that fails throws,
  * so the route answers an error and the app tries again: never "seen" without it kept, or the sheet would show again.
  */
-export async function markWelcomeSeen(store: CoachStore, tenant: string, subject: string, now: Date): Promise<WelcomeView> {
-  const kept = await store.get(welcomeKey(tenant, subject)) as { at?: unknown } | undefined;
+export const markWelcomeSeen = (store: CoachStore, tenant: string, subject: string, now: Date): Promise<WelcomeView> => markSeen(store, welcomeKey(tenant, subject), now);
+
+/** Where it's kept that one person has read what their fingerprint says. */
+export const yesKey = (tenant: string, subject: string) => `${tenant}#yes-seen#${subject}`;
+
+/**
+ * Whether to show this person what their fingerprint says, before the first one we ask of them (contracts/flows/welcome.json,
+ * its page `yes`). Kept once per person, as the welcome is, but unread the other way round: a second reading costs them
+ * nothing, and a fingerprint asked for with no word of what it does is what the page is there to end. So only "seen", read
+ * whole, hides it.
+ */
+export async function yesOf(store: CoachStore | undefined, tenant: string, subject: string): Promise<WelcomeView> {
+  const kept = await store?.get(yesKey(tenant, subject)).catch(() => undefined) as { at?: unknown } | undefined;
+  return typeof kept?.at === "string" ? { show: false, seen_at: kept.at } : { show: true };
+}
+
+/** Records that they've read it, as markWelcomeSeen does. */
+export const markYesSeen = (store: CoachStore, tenant: string, subject: string, now: Date): Promise<WelcomeView> => markSeen(store, yesKey(tenant, subject), now);
+
+async function markSeen(store: CoachStore, key: string, now: Date): Promise<WelcomeView> {
+  const kept = await store.get(key) as { at?: unknown } | undefined;
   if (typeof kept?.at === "string") return { show: false, seen_at: kept.at };
-  await store.put(welcomeKey(tenant, subject), { at: now.toISOString() }, new Date(now.getTime() + WELCOME_KEPT_MS));
+  await store.put(key, { at: now.toISOString() }, new Date(now.getTime() + WELCOME_KEPT_MS));
   return { show: false, seen_at: now.toISOString() };
 }
