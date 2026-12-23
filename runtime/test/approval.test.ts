@@ -864,7 +864,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     long.tafs.held.set(`t_acme#${OTHER}`, { ...long.tafs.held.get(`t_acme#${REFUNDS}`)!, id: OTHER, name: `${LONG}!` });
     const longRead = await long.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     expect(((longRead.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "")).not.toContain("hands its result");
-    expect((await long.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    const longAsk = (await long.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body as { answer?: string };
+    expect(longAsk).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    // The refusal lists the tafs it may name, as the one for an unknown name does.
+    expect(longAsk.answer).toContain("The tafs this person can give work to, each name and id");
     // A first connection's card already says the Card comes next: the hand-off line goes first, whole, within 160.
     const first = services();
     first.grants = [grant()];
@@ -913,6 +916,33 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     return { w, words, ask: () => w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" }), kept: () => w.coach.get(approvedHandsOffKey("t_acme", "drf_1")) };
   };
   const HANDS = "taf-rrrr0000000000000000";
+
+  // 23 Dec: Coach is told no taf's name, so a hand-off names one as the person does. tafs cloud finds the one taf it is,
+  // draws its own name for it, and Approve keeps the id; a name that is no taf's, or two tafs', is never guessed.
+  it("a setup's hand-off by the person's name: drawn as the taf's own, kept by its id, and refused with the tafs listed when it names none", async () => {
+    const named = await handOffWorld(services(), { draft: "drf_1", hands_off: ["  refunds "] });
+    expect(named.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
+    expect((await named.ask()).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    expect(await named.kept()).toMatchObject({ hands_off: [HANDS] });
+    const none = await handOffWorld(services(), { draft: "drf_1", hands_off: ["Invoices"] });
+    expect(none.words).not.toContain("hands its result");
+    const refused = (await none.ask()).body as { outcome: string; answer: string; note: string };
+    expect(refused).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    expect(refused.answer).toContain(`"Refunds" ${HANDS}`);
+    expect(await none.kept()).toBeUndefined();
+  });
+
+  // A rename between the card and the tap never points a hand-off at another taf: Approve holds it to the ids the card drew.
+  it("a hand-off by name whose taf was renamed, and another took the name, after the card was drawn: read again, never the other", async () => {
+    const OTHER = "taf-oooo0000000000000000";
+    const named = await handOffWorld(services(), { draft: "drf_1", hands_off: ["Refunds"] });
+    expect(named.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
+    const was = named.w.tafs.held.get(`t_acme#${HANDS}`)!;
+    named.w.tafs.held.set(`t_acme#${HANDS}`, { ...was, name: "Old refunds" });
+    named.w.tafs.held.set(`t_acme#${OTHER}`, { ...was, id: OTHER, name: "Refunds" });
+    expect((await named.ask()).body).toMatchObject({ outcome: "read_again" });
+    expect(await named.kept()).toBeUndefined();
+  });
 
   // A hand-off gives a taf work, so it names only tafs KIFF lets this person use. One it hides from them, or lets them only
   // oversee, is never named to them, whatever id the card carries.
