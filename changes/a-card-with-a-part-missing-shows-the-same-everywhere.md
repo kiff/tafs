@@ -1,0 +1,1 @@
+- **What a card shows while a part of it isn't here is written once, for every app.** The shared table of cards says when a card is being read, when it couldn't be, and that Try again reads all of it, for each thing that can come late. ([vectors](../vectors/README.md))
