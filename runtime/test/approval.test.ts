@@ -914,6 +914,21 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   };
   const HANDS = "taf-rrrr0000000000000000";
 
+  // 23 Dec: Coach is told no taf's name, so a hand-off names one as the person does. tafs cloud finds the one taf it is,
+  // draws its own name for it, and Approve keeps the id; a name that is no taf's, or two tafs', is never guessed.
+  it("a setup's hand-off by the person's name: drawn as the taf's own, kept by its id, and refused with the tafs listed when it names none", async () => {
+    const named = await handOffWorld(services(), { draft: "drf_1", hands_off: ["  refunds "] });
+    expect(named.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
+    expect((await named.ask()).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    expect(await named.kept()).toMatchObject({ hands_off: [HANDS] });
+    const none = await handOffWorld(services(), { draft: "drf_1", hands_off: ["Invoices"] });
+    expect(none.words).not.toContain("hands its result");
+    const refused = (await none.ask()).body as { outcome: string; answer: string; note: string };
+    expect(refused).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    expect(refused.answer).toContain(`"Refunds" ${HANDS}`);
+    expect(await none.kept()).toBeUndefined();
+  });
+
   // A hand-off gives a taf work, so it names only tafs KIFF lets this person use. One it hides from them, or lets them only
   // oversee, is never named to them, whatever id the card carries.
   it("a setup's hand-off to a taf this person can't give work to: its name is never drawn, and Approve refuses it", async () => {

@@ -73,7 +73,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsLine, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -5165,21 +5165,24 @@ async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: Thre
   for (const c of cards) {
     const { hands_off_words: _said, ...card } = c.component as { hands_off?: unknown; hands_off_words?: unknown };
     c.component = card as ThreadComponent["component"];
-    const ids = handsOffOf(card.hands_off);
-    if (!ids.length) continue;
+    const said = handsOffOf(card.hands_off);
+    if (!said.length) continue;
     live ??= await handOffTafs(event, me, deps).catch(() => []);
+    // A taf as the person names it is the one taf it is, or none: one that names none or two gets no line (handsOffIds).
+    const ids = handsOffIds(said, live);
+    if (!ids) continue;
     const named = ids.map((id) => live!.find((t) => t.id === id));
     if (ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || named.some((t) => !t)) continue;
     // A line the apps would cut is never drawn (nor approved, handsOffRefused).
     if (wordsIn(lang).approval_hands_off(named.map((t) => t!.name)).length > HANDS_OFF_WORDS_MAX) continue;
     const words = wordsIn(lang);
-    c.component = { ...card, hands_off_words: words.approval_hands_off(named.map((t) => t!.name)) } as ThreadComponent["component"];
+    c.component = { ...card, hands_off: ids, hands_off_words: words.approval_hands_off(named.map((t) => t!.name)) } as ThreadComponent["component"];
   }
 }
 
-/** A card's `hands_off`: the taf ids it names, as strings; anything else names none. */
+/** A card's `hands_off`: the tafs it names, by id or as the person names them, each one line of text; anything else names none. */
 function handsOffOf(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_.:-]{1,128}$/.test(x)) : [];
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "" && x.length <= 128 && !/\p{Cc}/u.test(x)) : [];
 }
 
 /**
@@ -5199,14 +5202,14 @@ async function handsOffAt(tenant: string, draft: string, named: unknown, deps: D
   }
   const approved = handsOffOf(kept?.hands_off);
   if (approved.length > HANDS_OFF_MAX || new Set(approved).size !== approved.length) throw new HTTPError(409, "the hand-off approved with this draft isn't one tafs cloud makes: show the approval again", { code: "hands_off_unapproved" });
+  const live = (await deps.tafs.list(tenant)).filter(takesWork);
   if (named !== undefined) {
-    const said = handsOffOf(named);
-    if (!sameHandsOff(said, approved)) {
+    const said = handsOffIds(handsOffOf(named), live.map((t) => ({ id: t.id, name: tafNameLine(t.name) })));
+    if (!said || !sameHandsOff(said, approved)) {
       throw new HTTPError(409, "the result names a hand-off the owner didn't approve with this draft: show the approval with that hand-off, or name the approved one", { code: "hands_off_unapproved" });
     }
   }
   if (!approved.length) return [];
-  const live = (await deps.tafs.list(tenant)).filter(takesWork);
   const places = approved.map((id) => live.find((t) => t.id === id));
   if (places.some((t) => !t)) throw new HTTPError(409, "a taf the owner approved handing the result to was removed since: show the approval again", { code: "hands_off_removed" });
   return places.map((t) => ({ place: "taf" as const, taf: t!.id, name: tafNameLine(t!.name) }));
@@ -7158,7 +7161,10 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   const kind = approval ? "approval" : "sign_in";
   // What the tapped card carries, read here, never the phone's word: an approval with no grant is held to its card's own draft.
-  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(approval.hands_off?.length ? { hands_off: approval.hands_off } : {}) };
+  // A hand-off as the person named it is held by the ids it names (handsOffIds); one that names none or two stays as said,
+  // and Approve refuses it with the tafs listed (handsOffRefused).
+  const handsOff = approval?.hands_off?.length ? handsOffIds(approval.hands_off, await handOffTafs(event, me, deps).catch(() => [])) ?? approval.hands_off : undefined;
+  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
@@ -7860,12 +7866,12 @@ async function chatTafs(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise
 
 /**
  * What tafs cloud's own records tell a Coach chat, by what each line is of: how many delivery addresses are kept
- * (BUYING_LINES), and the tafs this person may give work to (tafsLine), so a new taf can hand its result to one they name whether
+ * (BUYING_LINES), and how many tafs this person may give work to (tafsCountLine), so a new taf can hand its result to one they name whether
  * or not Coach has its own tools. One that can't be read has no line, and Coach asks. One place for a start and a chat that goes on.
  */
 async function chatFacts(me: KIFFIdentity, deps: Deps, tafs: Promise<ChatTafs>): Promise<Record<string, string>> {
   const [buying, named] = await Promise.all([buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined),
-    tafs.then((t) => tafsLine(t.takes), () => undefined)]);
+    tafs.then((t) => tafsCountLine(t.takes.length), () => undefined)]);
   return { ...(buying ? { buying } : {}), ...(named ? { tafs: named } : {}) };
 }
 
