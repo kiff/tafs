@@ -1,1 +1,2 @@
 - **A card whose words changed while it was open says that nothing was approved, in every language.** "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve." Before, it said to read again, and a person who had just tapped Approve couldn't tell whether the tap had counted.
+- **tafs cloud says the same:** its own note when an approval comes back to be read again (`approval_out_of_date`) gains "Nothing was approved." in each of its languages, and the shared table of cards for the phone has the new sentence.

@@ -119,7 +119,7 @@ export const id: Words = {
   suggest_label: (term) => `Saran Coach: ${term}`,
   gate_each: "per penggunaan",
   signin_no: "Nanti saja",
-  approval_out_of_date: "Hal yang diminta untuk Anda setujui telah berubah sejak ditampilkan. Baca lagi, lalu setujui.",
+  approval_out_of_date: "Hal yang diminta untuk Anda setujui telah berubah sejak ditampilkan. Tidak ada yang disetujui. Baca lagi, lalu setujui.",
   approval_words_unread: "Kata-kata KIFF untuk koneksi ini belum dibaca. Baca lagi, lalu setujui.",
   approval_already: "Sudah disetujui",
   approval_nothing_new: (vendor: string) => `${vendor} sudah terhubung. Tidak ada yang baru untuk disetujui, jadi tidak ada yang disetujui.`,

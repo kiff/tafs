@@ -695,7 +695,7 @@ class PlanqueTest {
     assertEquals(AppModel.Connected.Stopped, m.connect("a1", "g1", "0".repeat(64)))
     assertTrue(auth.asked.isEmpty())
     assertTrue(transport.requestsTo(approve).isEmpty())
-    assertEquals("What you're asked to approve changed since it was shown. Read it again, then approve.", m.state.value.coachNotes["a1"])
+    assertEquals("What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.", m.state.value.coachNotes["a1"])
     assertEquals(AppModel.Connected.Stopped, m.connect("a1", "g1", null))
   }
 
@@ -1368,7 +1368,7 @@ class PlanqueTest {
   @Test fun anOutOfDateCardIsReadAgainAndNothingIsSignedOrTold() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")
-    transport.answer(askRoute, 200, """{"outcome":"read_again","note":"What you're asked to approve changed since it was shown. Read it again, then approve."}""")
+    transport.answer(askRoute, 200, """{"outcome":"read_again","note":"What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve."}""")
     val m = model()
     coachWithCard(m)
     val before = transport.requestsTo(grants).size
@@ -1376,7 +1376,7 @@ class PlanqueTest {
     assertTrue(auth.asked.isEmpty())
     assertTrue(transport.requestsTo(approve).isEmpty())
     assertTrue(transport.requestsTo(answerRoute).isEmpty())
-    assertEquals("What you're asked to approve changed since it was shown. Read it again, then approve.", m.state.value.coachNotes["a1"])
+    assertEquals("What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.", m.state.value.coachNotes["a1"])
     assertTrue("the grants are read again", transport.requestsTo(grants).size > before)
   }
 

@@ -119,7 +119,7 @@ export const lv: Words = {
   suggest_label: (term) => `Coach ieteikums: ${term}`,
   gate_each: "par lietošanas reizi",
   signin_no: "Ne tagad",
-  approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Izlasi to vēlreiz un tad apstiprini.",
+  approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Nekas netika apstiprināts. Izlasi to vēlreiz un tad apstiprini.",
   approval_words_unread: "KIFF formulējums šim savienojumam vēl nav izlasīts. Izlasi to vēlreiz un tad apstiprini.",
   approval_already: "Jau apstiprināts",
   approval_nothing_new: (vendor: string) => `${vendor} jau ir pievienots. Nav nekā jauna, ko apstiprināt, tāpēc nekas netika apstiprināts.`,

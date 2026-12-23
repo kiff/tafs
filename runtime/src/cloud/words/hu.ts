@@ -119,7 +119,7 @@ export const hu: Words = {
   suggest_label: (term) => `Coach javaslata: ${term}`,
   gate_each: "használatonként",
   signin_no: "Most nem",
-  approval_out_of_date: "Ami jóváhagyásra vár, megváltozott a megjelenítése óta. Olvasd el újra, majd hagyd jóvá.",
+  approval_out_of_date: "Ami jóváhagyásra vár, megváltozott a megjelenítése óta. Semmi sem lett jóváhagyva. Olvasd el újra, majd hagyd jóvá.",
   approval_words_unread: "A KIFF megfogalmazását ehhez a kapcsolathoz még nem olvasta be a rendszer. Olvasd el újra, majd hagyd jóvá.",
   approval_already: "Már jóváhagyva",
   approval_nothing_new: (vendor: string) => `${vendor} már csatlakoztatva van. Nincs mit újat jóváhagyni, így semmi sem lett jóváhagyva.`,

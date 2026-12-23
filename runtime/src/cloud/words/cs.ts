@@ -119,7 +119,7 @@ export const cs: Words = {
   suggest_label: (term) => `Návrh od Coache: ${term}`,
   gate_each: "za použití",
   signin_no: "Teď ne",
-  approval_out_of_date: "To, co máte schválit, se od zobrazení změnilo. Přečtěte si to znovu a pak schvalte.",
+  approval_out_of_date: "To, co máte schválit, se od zobrazení změnilo. Nic se neschválilo. Přečtěte si to znovu a pak schvalte.",
   approval_words_unread: "Znění KIFF pro toto připojení ještě nebylo přečteno. Přečtěte si to znovu a pak schvalte.",
   approval_already: "Už schváleno",
   approval_nothing_new: (vendor: string) => `${vendor} je už připojeno. Není co nového schvalovat, takže nic nebylo schváleno.`,

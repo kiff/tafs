@@ -125,7 +125,7 @@ export const fr: Words = {
   gate_each: "par utilisation",
   signin_no: "Pas maintenant",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
-  approval_out_of_date: "Ce que vous devez approuver a changé depuis son affichage. Relisez-le, puis approuvez.",
+  approval_out_of_date: "Ce que vous devez approuver a changé depuis son affichage. Rien n'a été approuvé. Relisez-le, puis approuvez.",
   approval_words_unread: "Le texte de KIFF pour cette connexion n'est pas encore lu. Relisez-la, puis approuvez.",
   approval_already: "Déjà approuvé",
   approval_nothing_new: (vendor: string) => `${vendor} est déjà connecté. Il n'y a rien de nouveau à approuver, donc rien n'a été approuvé.`,

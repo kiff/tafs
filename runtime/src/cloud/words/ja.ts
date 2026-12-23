@@ -126,7 +126,7 @@ export const ja: Words = {
   suggest_label: (term) => `Coachの提案：${term}`,
   gate_each: "1回あたり",
   signin_no: "今はしない",
-  approval_out_of_date: "承認を求められている内容が、表示後に変更されました。もう一度読んでから承認してください。",
+  approval_out_of_date: "承認を求められている内容が、表示後に変更されました。何も承認されていません。もう一度読んでから承認してください。",
   approval_words_unread: "この接続に関するKIFFの説明をまだ読み込めていません。もう一度読んでから承認してください。",
   approval_already: "承認済み",
   approval_nothing_new: (vendor: string) => `${vendor}はすでに接続されています。新たに承認するものがないため、何も承認されていません。`,

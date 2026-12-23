@@ -119,7 +119,7 @@ export const ro: Words = {
   suggest_label: (term) => `Sugestia lui Coach: ${term}`,
   gate_each: "per utilizare",
   signin_no: "Nu acum",
-  approval_out_of_date: "Ceea ce vi se cere să aprobați s-a schimbat de când a fost afișat. Citiți din nou, apoi aprobați.",
+  approval_out_of_date: "Ceea ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați.",
   approval_words_unread: "Formularea KIFF pentru această conexiune nu a fost încă citită. Citiți din nou, apoi aprobați.",
   approval_already: "Deja aprobat",
   approval_nothing_new: (vendor: string) => `${vendor} este deja conectat. Nu e nimic nou de aprobat, așa că nu s-a aprobat nimic.`,

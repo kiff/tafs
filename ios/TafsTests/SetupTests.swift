@@ -1702,14 +1702,14 @@ final class SetupTests: XCTestCase {
         await model.loadSetup()
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(PlanqueTests.grantJSONFor(status: "pending"))]}"#)
         await model.refreshConnections()
-        StubProtocol.responses["POST /v1/tafs/taf-setup/components/connect-stripe/approval"] = (200, #"{"outcome":"read_again","note":"What you're asked to approve changed since it was shown. Read it again, then approve."}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/connect-stripe/approval"] = (200, #"{"outcome":"read_again","note":"What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve."}"#)
         StubProtocol.sent = []
         let card = try SetupTests.component(#"{"type":"approval","id":"connect-stripe","grant":"g_01"}"#)
         await model.approve(card, shown: "old", shownDraft: nil)
         XCTAssertTrue(signer.prompts.isEmpty)
         XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").isEmpty)
         XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/connect-stripe/answer").isEmpty)
-        XCTAssertEqual(model.cardNotes["connect-stripe"], "What you're asked to approve changed since it was shown. Read it again, then approve.")
+        XCTAssertEqual(model.cardNotes["connect-stripe"], "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.")
         XCTAssertFalse(sent("GET", "planque.test", "/v1/accounts/t_01/grants").isEmpty, "the grants are read again")
         XCTAssertFalse(model.isAnswered(card))
 

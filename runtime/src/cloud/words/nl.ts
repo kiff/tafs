@@ -125,7 +125,7 @@ export const nl: Words = {
   gate_each: "per gebruik",
   signin_no: "Niet nu",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
-  approval_out_of_date: "Wat je moet goedkeuren is veranderd sinds het werd getoond. Lees het opnieuw en keur het dan goed.",
+  approval_out_of_date: "Wat je moet goedkeuren is veranderd sinds het werd getoond. Er is niets goedgekeurd. Lees het opnieuw en keur het dan goed.",
   approval_words_unread: "De tekst van KIFF voor deze koppeling is nog niet gelezen. Lees hem opnieuw en keur hem dan goed.",
   approval_already: "Al goedgekeurd",
   approval_nothing_new: (vendor: string) => `${vendor} is al gekoppeld. Er is niets nieuws om goed te keuren, dus er is niets goedgekeurd.`,

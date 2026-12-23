@@ -119,7 +119,7 @@ export const lt: Words = {
   suggest_label: (term) => `Coach pasiūlymas: ${term}`,
   gate_each: "už naudojimą",
   signin_no: "Ne dabar",
-  approval_out_of_date: "Tai, ką prašoma patvirtinti, pasikeitė nuo to laiko, kai buvo parodyta. Perskaitykite dar kartą ir tada patvirtinkite.",
+  approval_out_of_date: "Tai, ką prašoma patvirtinti, pasikeitė nuo to laiko, kai buvo parodyta. Niekas nepatvirtinta. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_words_unread: "KIFF formuluotės šiam ryšiui dar neperskaitytos. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_already: "Jau patvirtinta",
   approval_nothing_new: (vendor: string) => `${vendor} jau prijungta. Nėra nieko naujo patvirtinti, todėl niekas nebuvo patvirtinta.`,

@@ -119,7 +119,7 @@ export const tr: Words = {
   suggest_label: (term) => `Coach'un önerisi: ${term}`,
   gate_each: "kullanım başına",
   signin_no: "Şimdi değil",
-  approval_out_of_date: "Onaylamanız istenen şey gösterildiğinden beri değişti. Tekrar okuyun, sonra onaylayın.",
+  approval_out_of_date: "Onaylamanız istenen şey gösterildiğinden beri değişti. Hiçbir şey onaylanmadı. Tekrar okuyun, sonra onaylayın.",
   approval_words_unread: "KIFF'in bu bağlantı için ifadesi henüz okunmadı. Tekrar okuyun, sonra onaylayın.",
   approval_already: "Zaten onaylandı",
   approval_nothing_new: (vendor: string) => `${vendor} zaten bağlı. Onaylanacak yeni bir şey yok, bu yüzden hiçbir şey onaylanmadı.`,

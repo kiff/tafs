@@ -119,7 +119,7 @@ export const hr: Words = {
   suggest_label: (term) => `Prijedlog Coacha: ${term}`,
   gate_each: "po upotrebi",
   signin_no: "Ne sada",
-  approval_out_of_date: "Ono što se od vas traži da odobrite promijenilo se otkad je prikazano. Pročitajte ponovno, pa odobrite.",
+  approval_out_of_date: "Ono što se od vas traži da odobrite promijenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite.",
   approval_words_unread: "KIFF-ov tekst za ovu vezu još nije pročitan. Pročitajte ponovno, pa odobrite.",
   approval_already: "Već odobreno",
   approval_nothing_new: (vendor: string) => `${vendor} je već povezan. Nema ničega novog za odobriti, pa ništa nije odobreno.`,
