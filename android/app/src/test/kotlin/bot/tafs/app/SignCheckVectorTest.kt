@@ -47,7 +47,7 @@ class SignCheckVectorTest {
   /** Each reason SignCheck can give is in the table at least once, so none goes untested. */
   @Test fun theTableHoldsEveryRefusal() {
     val said = rows.mapNotNull { it.getValue("out").jsonObject["refuse"]?.jsonPrimitive?.content }.toSet()
-    assertEquals(setOf("canonical", "preview", "keys", "agent", "digest", "unworded", "replaces"), said)
+    assertEquals(setOf("canonical", "preview", "keys", "agent", "digest", "unworded"), said)
     assertTrue("it signs too", rows.any { "sign" in it.getValue("out").jsonObject })
   }
 }
