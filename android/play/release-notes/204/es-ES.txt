@@ -1,5 +1,4 @@
 Novedades desde la última versión en Google Play:
-• Un ordenador que no puede aprobar por sí solo puede pedírselo a este teléfono.
 • Las fotos de un chat se ven como imágenes y se abren con un toque.
 • Inicias sesión desde la bienvenida, en cuanto marcas la casilla de los Términos.
 Correcciones:

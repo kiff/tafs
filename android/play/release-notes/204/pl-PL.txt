@@ -1,5 +1,4 @@
 Nowości od ostatniej wersji w Google Play:
-• Komputer, który nie może zatwierdzić sam, może poprosić o to ten telefon.
 • Zdjęcia w czacie widać jako obrazy, a otwierają się jednym dotknięciem.
 • Logujesz się z ekranu powitalnego, gdy tylko zaznaczysz pole Warunków.
 Poprawki:

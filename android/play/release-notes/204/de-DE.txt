@@ -1,5 +1,4 @@
 Neu seit der letzten Version bei Google Play:
-• Ein Computer, der nicht selbst genehmigen kann, kann dieses Handy fragen.
 • Fotos in einem Chat erscheinen als Bilder und öffnen sich per Tippen.
 • Du meldest dich auf der Startseite an, sobald du die Nutzungsbedingungen ankreuzt.
 Korrekturen:

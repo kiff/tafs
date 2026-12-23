@@ -1,5 +1,4 @@
 New since the last version on Google Play:
-• A computer that can't approve on its own can ask this phone.
 • Photos in a chat show as pictures and open at a tap.
 • You sign in from the welcome, once you tick the box for the Terms.
 Fixes:
