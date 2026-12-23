@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Toto zariadenie nemôže schvaľovať. Schváľte na inom zariadení prihlásenom k vášmu účtu.",
   "approval.device_can_not_approve_phone": "Toto zariadenie to nemôže schváliť. Schváľte to v telefóne.",
   "approval.did_not_recognise_you_nothing": "{either} vás nerozpoznalo, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.",
+  "approval.digest_lang": "Zobrazené v jazyku, v ktorom sa opýtal váš počítač: {language}.",
+  "approval.digest_unchecked": "Túto žiadosť sa v tomto telefóne nepodarilo overiť, preto sa nezobrazuje. Nič nebolo schválené.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID alebo Touch ID",
   "approval.first_taf": "Nastavenie tafu potrebuje schvaľovanie: Coach vás požiada o schválenie svojich nástrojov a Card tafu.",

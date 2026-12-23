@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Овој уред не може да одобрува. Одобри на друг уред најавен на твојата сметка.</string>
     <string name="approval_device_can_not_approve_phone">Овој уред не може да го одобри ова. Одобри го на телефонот.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
+    <string name="approval_digest_lang">Прикажано на јазикот на кој праша вашиот компјутер: %1$s.</string>
+    <string name="approval_digest_unchecked">Ова барање не можеше да се провери на овој телефон, па не се прикажува. Ништо не е одобрено.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>
     <string name="approval_first_taf">Поставувањето на taf бара одобрувања: Coach те моли да ги одобриш неговите алатки и Card на tafот.</string>

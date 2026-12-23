@@ -116,6 +116,8 @@
     <string name="approval_device_can_not_approve_approve">Acest dispozitiv nu poate aproba. Aprobați pe alt dispozitiv conectat la contul dvs.</string>
     <string name="approval_device_can_not_approve_phone">Acest dispozitiv nu poate aproba asta. Aprobați pe telefon.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s nu v-a recunoscut, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
+    <string name="approval_digest_lang">Afișat în limba în care a cerut computerul tău: %1$s.</string>
+    <string name="approval_digest_unchecked">Această cerere nu a putut fi verificată pe acest telefon, așa că nu este afișată. Nu s-a aprobat nimic.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID sau Touch ID</string>
     <string name="approval_first_taf">Configurarea unui taf are nevoie de aprobări: Coach vă cere să-i aprobați instrumentele și Cardul tafului.</string>

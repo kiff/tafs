@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Այս սարքը չի կարող հաստատել։ Հաստատեք ձեր հաշվում մուտք գործած մեկ այլ սարքում։",
   "approval.device_can_not_approve_phone": "Այս սարքը չի կարող սա հաստատել։ Հաստատեք այն ձեր հեռախոսով։",
   "approval.did_not_recognise_you_nothing": "{either}-ը ձեզ չճանաչեց, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։",
+  "approval.digest_lang": "Ցուցադրված է այն լեզվով, որով հարցրել է ձեր համակարգիչը՝ {language}։",
+  "approval.digest_unchecked": "Այս հարցումը հնարավոր չեղավ ստուգել այս հեռախոսում, ուստի այն չի ցուցադրվում։ Ոչինչ չի հաստատվել։",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID կամ Touch ID",
   "approval.first_taf": "Taf-ի կարգավորումը պահանջում է հաստատումներ․ Coach-ը խնդրում է ձեզ հաստատել իր գործիքները և taf-ի Card-ը։",

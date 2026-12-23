@@ -114,6 +114,8 @@
     <string name="approval_device_can_not_approve_approve">このデバイスでは承認できません。アカウントにサインインしている別のデバイスで承認してください。</string>
     <string name="approval_device_can_not_approve_phone">このデバイスではこれを承認できません。スマートフォンで承認してください。</string>
     <string name="approval_did_not_recognise_you_nothing">%1$sであなたを認識できなかったため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
+    <string name="approval_digest_lang">コンピューターが依頼した言語で表示しています: %1$s。</string>
+    <string name="approval_digest_unchecked">このスマートフォンではこの依頼を確認できなかったため、表示されません。何も承認されていません。</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face IDまたはTouch ID</string>
     <string name="approval_first_taf">tafの設定には承認が必要です。Coachが、ツールとtafのCardの承認を求めます。</string>

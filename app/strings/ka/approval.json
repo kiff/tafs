@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "ამ მოწყობილობას დამტკიცება არ შეუძლია. დაამტკიცეთ სხვა მოწყობილობაზე, რომელიც თქვენს ანგარიშშია შესული.",
   "approval.device_can_not_approve_phone": "ამ მოწყობილობას ამის დამტკიცება არ შეუძლია. დაამტკიცეთ ტელეფონზე.",
   "approval.did_not_recognise_you_nothing": "{either}-მა ვერ გიცნოთ, ამიტომ არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.",
+  "approval.digest_lang": "ნაჩვენებია იმ ენაზე, რომელზეც თქვენმა კომპიუტერმა იკითხა: {language}.",
+  "approval.digest_unchecked": "ამ მოთხოვნის შემოწმება ამ ტელეფონზე ვერ მოხერხდა, ამიტომ ის არ ჩანს. არაფერი დამტკიცებულა.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ან Touch ID",
   "approval.first_taf": "taf-ის დაყენებას დამტკიცებები სჭირდება: Coach გთხოვთ, დაამტკიცოთ მისი ინსტრუმენტები და taf-ის Card.",

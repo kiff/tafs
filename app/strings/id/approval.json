@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Perangkat ini tidak dapat menyetujui. Setujui di perangkat lain yang masuk ke akun Anda.",
   "approval.device_can_not_approve_phone": "Perangkat ini tidak dapat menyetujui ini. Setujui di ponsel Anda.",
   "approval.did_not_recognise_you_nothing": "{either} tidak mengenali Anda, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.",
+  "approval.digest_lang": "Ditampilkan dalam bahasa yang diminta komputer Anda: {language}.",
+  "approval.digest_unchecked": "Permintaan ini tidak dapat diperiksa di ponsel ini, jadi tidak ditampilkan. Tidak ada yang disetujui.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID atau Touch ID",
   "approval.first_taf": "Menyiapkan taf memerlukan persetujuan: Coach meminta Anda menyetujui alatnya dan Card taf tersebut.",

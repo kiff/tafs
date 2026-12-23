@@ -116,6 +116,8 @@
     <string name="approval_device_can_not_approve_approve">Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā ir pierakstīts tavs konts.</string>
     <string name="approval_device_can_not_approve_phone">Šī ierīce nevar to apstiprināt. Apstiprini to savā tālrunī.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
+    <string name="approval_digest_lang">Parādīts valodā, kurā jautāja tavs dators: %1$s.</string>
+    <string name="approval_digest_unchecked">Šo pieprasījumu neizdevās pārbaudīt šajā tālrunī, tāpēc tas netiek rādīts. Nekas netika apstiprināts.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vai Touch ID</string>
     <string name="approval_first_taf">taf iestatīšanai vajag apstiprinājumus: Coach lūgs tev apstiprināt tā rīkus un taf Card.</string>

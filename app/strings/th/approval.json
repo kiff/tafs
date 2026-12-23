@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "อุปกรณ์นี้อนุมัติไม่ได้ ให้อนุมัติบนอุปกรณ์อื่นที่เข้าสู่ระบบบัญชีของคุณ",
   "approval.device_can_not_approve_phone": "อุปกรณ์นี้อนุมัติรายการนี้ไม่ได้ ให้อนุมัติบนโทรศัพท์ของคุณ",
   "approval.did_not_recognise_you_nothing": "{either} จำคุณไม่ได้ จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม",
+  "approval.digest_lang": "แสดงในภาษาที่คอมพิวเตอร์ของคุณใช้ขอ: {language}",
+  "approval.digest_unchecked": "ตรวจสอบคำขอนี้บนโทรศัพท์เครื่องนี้ไม่ได้ จึงไม่แสดง ยังไม่มีการอนุมัติใดๆ",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID หรือ Touch ID",
   "approval.first_taf": "การตั้งค่า taf ต้องมีการอนุมัติ: Coach จะขอให้คุณอนุมัติเครื่องมือของมันและ Card ของ taf",

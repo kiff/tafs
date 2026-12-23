@@ -114,6 +114,8 @@
     <string name="approval_device_can_not_approve_approve">Perangkat ini tidak dapat menyetujui. Setujui di perangkat lain yang masuk ke akun Anda.</string>
     <string name="approval_device_can_not_approve_phone">Perangkat ini tidak dapat menyetujui ini. Setujui di ponsel Anda.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s tidak mengenali Anda, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
+    <string name="approval_digest_lang">Ditampilkan dalam bahasa yang diminta komputer Anda: %1$s.</string>
+    <string name="approval_digest_unchecked">Permintaan ini tidak dapat diperiksa di ponsel ini, jadi tidak ditampilkan. Tidak ada yang disetujui.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID atau Touch ID</string>
     <string name="approval_first_taf">Menyiapkan taf memerlukan persetujuan: Coach meminta Anda menyetujui alatnya dan Card taf tersebut.</string>

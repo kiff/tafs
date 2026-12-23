@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Овој уред не може да одобрува. Одобри на друг уред најавен на твојата сметка.",
   "approval.device_can_not_approve_phone": "Овој уред не може да го одобри ова. Одобри го на телефонот.",
   "approval.did_not_recognise_you_nothing": "{either} не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.",
+  "approval.digest_lang": "Прикажано на јазикот на кој праша вашиот компјутер: {language}.",
+  "approval.digest_unchecked": "Ова барање не можеше да се провери на овој телефон, па не се прикажува. Ништо не е одобрено.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID или Touch ID",
   "approval.first_taf": "Поставувањето на taf бара одобрувања: Coach те моли да ги одобриш неговите алатки и Card на tafот.",
