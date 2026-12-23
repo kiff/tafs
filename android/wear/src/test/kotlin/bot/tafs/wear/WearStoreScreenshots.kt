@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.watchlink.AskLine
 import bot.tafs.watchlink.EventLine
@@ -50,12 +54,32 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
   private val sample by lazy { phoneWords("sample") }
   private val taf by lazy { phoneWords("taf") }
 
-  private fun shot(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+  /** No line of text crosses the screen's top or bottom edge: the middle half of the first and last rows is black. */
+  private fun whole(): Boolean {
+    val img = compose.onRoot().captureToImage().asAndroidBitmap()
+    for (y in listOf(0, 1, 2, img.height - 3, img.height - 2, img.height - 1)) for (x in img.width / 4 until img.width * 3 / 4) {
+      val p = img.getPixel(x, y)
+      if ((android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p)) / 3 > 60) return false
+    }
+    return true
+  }
+
+  private fun shot(name: String, scrollToWhole: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
     RuntimeEnvironment.setQualifiers("$language-w225dp-h225dp-round-watch-xhdpi")
     Locale.setDefault(Locale.forLanguageTag(playLocale))
     Res.install(ApplicationProvider.getApplicationContext())
     // The watch's window is black (Theme.DeviceDefault on Wear OS); the JVM has no window, so it's drawn here as the watch shows it.
     compose.setContent { WatchTheme { Box(Modifier.fillMaxSize().background(Color.Black)) { content() } } }
+    // A screen longer than the watch's face is scrolled, a few pixels at a time as a finger would, to where no line is cut
+    // at its edge (Play refused 0.4.0 for content cut off on a round watch).
+    if (scrollToWhole) {
+      var tries = 0
+      while (!whole() && tries++ < 60) {
+        compose.onRoot().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(centerX, centerY + 4f), androidx.compose.ui.geometry.Offset(centerX, centerY - 4f), 300) }
+        compose.waitForIdle()
+      }
+      assertTrue("$name: no place where every line stands whole", whole())
+    }
     val out = File(repo, "android/play/wear-screenshots/$playLocale/$name.png")
     compose.onRoot().captureRoboImage(out.path)
     opaqueForPlay(out)
@@ -127,13 +151,13 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
   }
 
   /** 1. A held call on the wrist: the reship that waits for a yes, Refuse and Approve on your phone. */
-  @Test fun aHeldCall() = shot("1-held-call") { OverScreen(Over.HeldCall("h1"), read(), null, actions, go = {}, close = {}) }
+  @Test fun aHeldCall() = shot("1-held-call", scrollToWhole = true) { OverScreen(Over.HeldCall("h1"), read(), null, actions, go = {}, close = {}) }
 
   /** 2. Approve on your phone, tapped: the watch never approves; the phone's key signs the yes. */
   @Test fun checkYourPhone() = shot("2-check-your-phone") { OverScreen(Over.Handoff, read(), null, actions, go = {}, close = {}) }
 
   /** 3. The day's list, with each taf's next step at its time. */
-  @Test fun today() = shot("3-today") {
+  @Test fun today() = shot("3-today", scrollToWhole = true) {
     val day = WatchReply.CalendarDay(
       "2026-11-19", day[0],
       listOf(
