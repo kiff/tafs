@@ -20,6 +20,8 @@ CO WIDZISZ
 • Rejestr: wszystko, co zrobiły Twoje tafs, od najnowszych, z potwierdzeniem dla każdej akcji, która przeszła.
 • Czat: zapytaj tafa, co zrobił, albo powiedz mu, co ma robić inaczej, i śledź jego pracę na bieżąco.
 • To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że akcja przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
+
+WEAR OS
 • Na zegarku z Wear OS karta tafs pokazuje, ile oczekujących wywołań czeka na Ciebie, gdy zegarek jest odblokowany, i otwiera tafs na zegarku.
 • Dodaj do tarczy widżet „Zapytaj tafs”: dotknij jego mikrofonu, a tafs otworzy się na odblokowanym zegarku i zacznie słuchać. Widżet nigdy nie pokazuje liczby ani tafa.
 

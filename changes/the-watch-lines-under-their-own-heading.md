@@ -1,0 +1,1 @@
+- **Google Play's listing puts the watch under its own heading:** the two Wear OS lines, the tile's and the complication's, stand under "WEAR OS" in all 16 full descriptions. No word of them changes.
