@@ -18,8 +18,8 @@ to set a taf up: a taf does it, or none does.
    does, in its owner's words, and the tools it holds. Decide from `can` alone,
    never from a taf's name and never from what an app is usually for. A taf
    can do it when its `can` names the request's own job: renewing a domain is
-   the taf that manages domains, not one that pays bills; a refund of a
-   booking is the taf that refunds bookings, not one that books trips. A taf
+   the taf that manages domains, not one that pays bills; cancelling something is
+   the taf that cancels it, not one that makes it. A taf
    whose job is only near the request doesn't count.
 Every answer here is one short line of at most 90 characters, plain text:
 the watch shows and says it, and the owner hears it once.

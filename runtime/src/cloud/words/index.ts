@@ -217,7 +217,7 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
   tk: "Turkmen", hi: "Hindi", ur: "Urdu",
 };
 
-/** The line tafs cloud opens a Coach message with for a person whose app is in another language than English. */
+/** The line tafs cloud opens a Coach message or a taf's with: which language to answer in. */
 export const LANGUAGE_LINE = "[tafs language]";
 
 /**
@@ -226,37 +226,28 @@ export const LANGUAGE_LINE = "[tafs language]";
  */
 const ONE_LANGUAGE = " Write the whole answer in that one language, from its first word: never two, and never a word about which language you answer in or why.";
 
-/** How a reply's language is chosen, said to Coach and to every taf (docs/languages.md). */
-function replyRule(lang: Lang): string {
-  const name = LANGUAGE_NAMES[lang];
-  return `The person writing reads ${name} (${lang}), from their app. Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in ${name}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
+/**
+ * How a reply's language is chosen, one rule for Coach and every taf, on every app (docs/languages.md): what the person
+ * writes, then the conversation, and `last` only when neither says. 22 Dec: an English sentence typed in a French app came
+ * back in French, since the line opened by naming French as the person's and put the cards in it.
+ */
+function replyRule(last: Lang): string {
+  return `Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in ${LANGUAGE_NAMES[last]}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
 }
 
 /**
- * A Coach message with the person's language said, English included: Coach answers in the language of their
- * message, else in their app's, never in a data source's (14 Nov an English app's plan came out in French; 18 Nov
- * a French Google account turned a taf's English chat French). What the app shows them is in the app's language.
+ * A Coach message with the rule said: what Coach writes for the person (its questions, cards, a taf's name) is in the
+ * language of its answer. What the app and KIFF draw themselves stays in the app's own.
  * The line goes before the owner's words, after any of tafs' own opening lines, so what reads a message's
- * opening (entryOf, ownerWords) reads it as before. `before` is kept for callers; every message says it now.
+ * opening (entryOf, ownerWords) reads it as before.
  */
-export function withLanguage(text: string, lang: Lang, _before: Lang = "en"): string {
-  return withLine(text, `${LANGUAGE_LINE} ${replyRule(lang)} Write what the app shows them (questions, cards, a version's note, a taf's summary) in ${LANGUAGE_NAMES[lang]}. taf, Coach and Card stay as names. A message a taf sends a customer keeps the customer's language.`);
+export function withLanguage(text: string, last: Lang): string {
+  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last)} All you write for them is in that same language: questions, cards, a version's note, a taf's name and summary. taf, Coach and Card stay as names. A message a taf sends a customer keeps the customer's language.`);
 }
 
-/**
- * How a reply's language is chosen for a request from the Chrome extension: no language is named for the person. The extension
- * sends its browser's own, which says nothing about them (a French Chrome, an English owner: "Wiki lookup" came back in French).
- */
-function extensionReplyRule(): string {
-  return `Answer in the language of the person's message; if that isn't clear (a short line, a number, a name), in the language of this conversation so far, else in English. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
-}
-
-/**
- * A person's message to a taf with the same rule: its chat answer follows their message, a customer keeps theirs. From the
- * extension (`fromExtension`) the fallback is the conversation's language, never the browser's.
- */
-export function withReplyLanguage(text: string, lang: Lang, fromExtension = false): string {
-  return withLine(text, `${LANGUAGE_LINE} ${fromExtension ? extensionReplyRule() : replyRule(lang)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
+/** A person's message to a taf with the same rule: its chat answer follows their message, a customer keeps theirs. */
+export function withReplyLanguage(text: string, last: Lang): string {
+  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
 }
 
 /** The line tafs cloud puts in a message with the person's own zone and time. */

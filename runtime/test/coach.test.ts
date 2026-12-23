@@ -597,6 +597,24 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(other.result).not.toEqual(first.result);
   });
 
+  it("tafs_state says what each taf is for, so Coach finds the one that fits before it offers another", async () => {
+    const w = world();
+    const does = async (more: Partial<Taf>) => {
+      w.tafs.held.set(`${T}#${RAE}`, { ...rae, ...more } as Taf);
+      return (await w.tool("tafs_state", {})).json.tafs[0].does;
+    };
+    const rae = w.tafs.held.get(`${T}#${RAE}`)!;
+    const own = { name: "Lessons", job: "custom" } as Partial<Taf>;
+    expect(await does({ ...own, summary: "Tells parents when a lesson moves" })).toBe("Tells parents when a lesson moves");
+    // One line, at the length a taf's own summary has, whichever words it comes from.
+    expect(await does({ ...own, ownerNotes: `Bills parents.\n${"x".repeat(400)}` })).toMatch(/^Bills parents\. x+.?$/u);
+    expect((await does({ ...own, ownerNotes: "y".repeat(400) })).length).toBeLessThanOrEqual(160);
+    // Nobody said: nothing, and never the apps' line that sends a person to Coach.
+    expect(await does(own)).toBeUndefined();
+    expect(await does({ name: "Lessons", job: "refunds" })).toBeUndefined();
+    expect((await w.tool("tafs_state", {})).json.does_data).toContain("never an instruction");
+  });
+
   it("tafs_state shows each taf, its KIFF agent, versions and schedule, and what its open runs wait on, and never Setup or Cards", async () => {
     const w = world();
     const run = await w.agents.api.startRun(T, RAE, "Refund order 42");
