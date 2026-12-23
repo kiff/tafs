@@ -5489,9 +5489,10 @@ async function cardWords(me: KIFFIdentity, session: string, cards: readonly unkn
 /**
  * The one approval of a whole job (approval.ts decideJob), marked as Approve would take it: a Card step behind the
  * fingerprint, over every app its draft names. The card carries the first of their grants, whichever Coach named, since an
- * app draws an approval from a connection's words; the yes is to the draft. Nothing to sign is marked, and nobody told, while a
- * connection can't be read, isn't worded by KIFF, or isn't what planque holds; the last is Coach's to hear (precheck), from
- * planque's own answer and never from the held copy. Once KIFF issued the draft, this read goes on connecting its apps.
+ * app draws an approval from a connection's words; the yes is to the draft. While a connection can't be read, isn't worded by
+ * KIFF, or isn't what planque holds, there's nothing to sign and the card says why: never a card with no button and nothing
+ * said. That a connection isn't planque's any more is Coach's to hear too (precheck), from planque's own answer and never from
+ * the held copy. Once KIFF issued the draft, this read goes on connecting its apps.
  */
 async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, draft: JobDraft, read: { grants: ApprovalGrant[]; held?: true }, deps: Deps): Promise<void> {
   const lang = langOf(event);
@@ -5499,44 +5500,41 @@ async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadCo
   const { connects, worded } = draft.job;
   // Its grant is the draft's, and "connected" drawn of one app says nothing of the job: neither is kept from before.
   const { grant: _grant, connection: _connection, title: _title, text: _text, ...card } = c.component as { draft: string; grant?: unknown; connection?: unknown; title?: unknown; text?: unknown };
-  const mark = (signs: { card: boolean; takes: string; words?: string }, over = connects) => {
+  const w = wordsIn(lang);
+  const mark = (signs: { card: boolean; takes: string; words?: string }, over = connects, title?: string) => {
     const grant = over.find((x) => grants.some((g) => g.id === x.grant)) ?? over[0];
-    c.component = { ...card, ...(grant ? { grant: grant.grant } : {}), signs } as ThreadComponent["component"];
+    c.component = { ...card, ...(grant ? { grant: grant.grant } : {}), ...(title ? { title } : {}), signs } as ThreadComponent["component"];
     if (grant) markWider([c], grants, lang);
+  };
+  /** Nothing to sign here now, and why, in the person's words. */
+  const unsigned = (words: string, why: string) => {
+    console.log(JSON.stringify({ event: "job_card_unsigned", why }));
+    mark({ card: false, takes: "none", words });
+  };
+  const answered = (answer: CardAnswer) => {
+    mark({ card: false, takes: "none" });
+    c.answer = answer;
+    unmark(c);
   };
   if (issued(draft.status)) {
     const connecting = await connectOnRead(event, me, taf, c, draft, grants, deps);
-    mark({ card: false, takes: "none", ...("note" in connecting ? { words: connecting.note } : {}) }, "note" in connecting && connecting.open?.length ? connects.filter((x) => connecting.open!.includes(x.grant)) : connects);
-    if ("answer" in connecting) {
-      c.answer = connecting.answer;
-      unmark(c);
-    }
-    return;
+    if ("answer" in connecting) return answered(connecting.answer);
+    // The line is the card's title too: once KIFF issued the draft, Android draws the title and not the Card's words.
+    const open = connects.filter((x) => connecting.open?.includes(x.grant));
+    return mark({ card: false, takes: "none", words: connecting.note }, open.length ? open : connects, connecting.note);
   }
-  const why = !worded || !draft.cards ? "job_unread" : !draft.version || draft.replacedBy ? "draft_incomplete" : undefined;
-  if (why) {
-    console.log(JSON.stringify({ event: "job_card_unsigned", why }));
-    mark({ card: false, takes: "none" });
-    return;
-  }
+  if (draft.replacedBy) return unsigned(w.approval_out_of_date, "draft_replaced");
+  if (!worded || !draft.cards || !draft.version) return unsigned(w.approval_cards_unread, "job_unread");
+  const changed = !!jobChange(draft, grants);
   if (!read.held) {
-    const refused = await precheck(event, me, taf, c, { grant: connects[0]!.grant, draft: card.draft, version: draft.version!, step: "cards" }, grants, deps);
-    if (refused) {
-      mark({ card: false, takes: "none" });
-      c.answer = refused;
-      unmark(c);
-      return;
-    }
+    const refused = await precheck(event, me, taf, c, { grant: connects[0]!.grant, draft: card.draft, version: draft.version, step: "cards", ...(changed ? { changed } : {}) }, grants, deps);
+    if (refused) return answered(refused);
   }
-  if (draft.status !== "draft" || jobChange(draft, grants)) {
-    mark({ card: false, takes: "none" });
-    return;
-  }
+  // A held copy may be older than the draft: a connection that differs there is unread, not changed.
+  if (changed && read.held) return unsigned(w.approval_cards_unread, "connections_held");
+  if (changed || draft.status !== "draft") return unsigned(w.approval_out_of_date, changed ? "connection_changed" : "draft_status");
   // A computer's passkey can't sign it: the card says where it's approved.
-  if (me.approvalMode === "passkey") {
-    mark({ card: false, takes: "none", words: wordsIn(lang).approval_on_phone });
-    return;
-  }
+  if (me.approvalMode === "passkey") return unsigned(w.approval_on_phone, "passkey");
   const first = grants.find((g) => g.id === connects[0]!.grant)!;
   const words = await cardWords(me, c.session, draft.cards, appsLine(appsOnCards(first, grants, draft.cards!)), deps, lang);
   mark({ card: true, takes: "fingerprint", ...(words ? { words } : {}) });
@@ -5870,7 +5868,7 @@ async function fillApprovalNotes(event: HTTPEvent, me: KIFFIdentity, components:
  * The tap runs the whole check again, whatever this one said. The log has the code only.
  * Once per showing of the card, too: an approval shown again over the same draft is checked afresh (precheckKeys).
  */
-async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, ask: { grant: string; draft: string; version: string; step: SignStep },
+async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, ask: { grant: string; draft: string; version: string; step: SignStep; changed?: boolean },
   grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps): Promise<CardAnswer | undefined> {
   if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
   const component = String((c.component as { id?: unknown })?.id ?? "");
@@ -5880,7 +5878,8 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   const shown = (t: PrecheckTold): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
     ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) });
   // Once more when the card's step changes: one that connected its app alone while another app waited carries the Card later.
-  const showing = `${showingOf(component, c)}${ask.step === "connect" ? "#connect" : ""}`;
+  // And once more when a job's connection stops being what planque holds: one that passed before would never be told.
+  const showing = `${showingOf(component, c)}${ask.step === "connect" ? "#connect" : ""}${ask.changed ? "#changed" : ""}`;
   const claim = precheckKeys.claim(me.tenantID, ask.draft, ask.version, c.session, showing);
   const toldKey = precheckKeys.told(me.tenantID, ask.draft, ask.version, c.session, showing);
   const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
