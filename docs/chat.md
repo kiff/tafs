@@ -834,6 +834,15 @@ id), and every app draws it as any other `confirm`. tafs cloud writes it (`start
 what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in the person's language. All of it is in
 `text`, which every app draws: some draw no `title` on a `confirm`.
 
+- **It's there whether Coach shows it or not.** A taf made in a chat (its `result` answered with the taf's id) that waits,
+  and that no Start card of Coach's stands for, has one from tafs cloud in that chat: id `start.<taf id>`, `waits: "owner"`,
+  drawn where the taf was made. It's the same card, read and refused the same way, and its tap does the same. It's also
+  there once Coach's own closed without an answer, because the person wrote instead or it stopped waiting. It isn't while
+  the chat's run works or waits on something, since Coach may yet show its own. When Coach shows one later, that one stands.
+  No run waits on it, so its answer is tafs cloud's to keep, seven days: after Not now it stays answered that long, and
+  then offers the Start again. It's in the chat alone: a taf's own page draws only the taf's cards, and says to start it
+  from the chat with Coach.
+
 - **It says when the taf works, and that its first time is the tap:** "Every day at 09:00 · Central European Time, and for the first time as soon as
   you start it." Start fires its schedule once, so a tap at eleven at night is real work at eleven at night, and the card
   says so first. It's each timetable the taf has when the card is read, in the dial's own words: "Every day at 09:00 ·
@@ -864,7 +873,7 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
 - **Only its person's tap starts it.** tafs cloud takes it to KIFF (`POST /v1/me/agents/{agent}/start`) with the session
   that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone." Someone
   who can't manage the taf is 403 `manage_needed`.
-- **Only Coach's card starts one.** A `confirm` with `starts` in another taf's chat is a plain question: tafs
+- **Only a card in Coach's chat starts one,** its own or tafs cloud's for a taf made there. Any other `start.<taf id>` is 404. A `confirm` with `starts` in another taf's chat is a plain question: tafs
   cloud adds nothing to it, and its answer starts nothing.
 - **It needs a plan.** With none it's 409 `no_plan`, the card keeps waiting, and the same tap works once there's one.
   A plan that can't be read just now is 503 `plan_unread`, and starts nothing. Buying a plan starts nothing by itself.

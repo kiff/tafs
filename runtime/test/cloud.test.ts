@@ -15000,9 +15000,10 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   it("has every refusal of a Start in that list, so a new one can't be met in silence", () => {
     const source = readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8");
     const body = (name: string) => { const at = source.indexOf(`async function ${name}(`); return source.slice(at, source.indexOf("\n}\n", at)); };
-    const codes = ["startTapped", "startNeeds", "startTaf"].flatMap((f) => [...body(f).matchAll(/\bcode: ("[a-z_]+"|[A-Z_]+)/g)].map((m) => m[1]!))
+    const codes = ["startTapped", "startAsRead", "startNeeds", "startTaf", "ownStartAnswered"].flatMap((f) => [...body(f).matchAll(/\bcode: ("[a-z_]+"|[A-Z_]+)/g)].map((m) => m[1]!))
       .map((c) => ({ VIEW_ONLY: "view_only", AI_CONSENT_CODE: "ai_consent_required" })[c] ?? c.replaceAll('"', ""));
-    expect([...new Set(codes)].sort()).toEqual(Object.keys(REFUSALS).sort());
+    expect(source).toContain('const notWaiting = (): HTTPError => new HTTPError(409, "the card doesn\'t wait for an answer any more: read the conversation", { code: "card_not_waiting" });');
+    expect([...new Set([...codes, "card_not_waiting"])].sort()).toEqual(Object.keys(REFUSALS).sort());
   });
 
   it("says when the taf works, and that its first time is the tap: what the tap then does", async () => {
@@ -15114,6 +15115,142 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(live.status, JSON.stringify(live.body)).toBe(200);
     expect((await t.answer(await t.start())).status).toBe(200);
     expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true, cron: "0 */1 * * *" });
+  });
+
+  // Whether a new taf has its Start is never left to Coach: with no card of Coach's in the chat, it's there all the same.
+  describe("a taf Coach made and showed no Start for", () => {
+    /** Bo made in Ana's chat by the result she tapped, Coach's run over; `closed` ends Coach's own Start card with it. */
+    async function made(opts: { balance?: string; closed?: Record<string, unknown> | "open"; status?: string } = {}) {
+      const t = await waiting(opts);
+      const id = `start.${t.BO}`;
+      const run = t.w.agents.runs.find((r) => r.id === t.run.id)!;
+      const list = t.w.agents.events.get([...t.w.agents.events.keys()].find((k) => k.endsWith(run.session))!)!;
+      const add = (kind: string, body: unknown, seconds: number) => list.push({ session: run.session, run: run.id, seq: list.length + 1, time: new Date(t.w.now.getTime() + seconds * 1000).toISOString(), kind, body } as never);
+      if (!opts.closed) list.splice(list.findIndex((e) => (e.body as { id?: string })?.id === "go"), 1);
+      add("answered", { id: "res", type: "result", answer: { taf_id: t.BO, waits_for_start: true } }, -100);
+      if (opts.closed && opts.closed !== "open") add("answered", { id: "go", type: "confirm", ...opts.closed }, -40);
+      add("answer", "Bo is ready.", -39);
+      run.status = (opts.status ?? "COMPLETED") as never;
+      const all = async (headers: Record<string, string> = {}, token = "ana") =>
+        (await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token, deps: t.deps, headers })).body.components as Array<{ at: string; component: { id: string; text: string; waits?: string; options: Array<{ value: string }> }; answer?: unknown }>;
+      const own = async (headers?: Record<string, string>, token?: string) => (await all(headers, token)).find((c) => c.component.id === id)!;
+      const tap = (value: unknown, more: { id?: string; token?: string; body?: object } = {}) =>
+        call(t.w, "POST", `/v1/tafs/${COACH}/components/${more.id ?? id}/answer`, { token: more.token ?? "ana", body: { answer: value, session: run.session, ...more.body }, deps: t.deps });
+      return { ...t, id, run, add, all, own, tap, begin: async () => (await own()).component.options[0]!.value };
+    }
+
+    it("has tafs cloud's own, where it was made, and its tap starts it once, as Coach's does", async () => {
+      const t = await made();
+      const card = await t.own();
+      expect(card.component).toEqual({ type: "confirm", id: t.id, waits: "owner", text: "Start Bo? Version 1. Once you start it, its work is real. Every day at 09:00 · Central European Time, and for the first time as soon as you start it.",
+        options: [{ value: expect.stringMatching(/^start:[0-9a-f]{64}$/), label: "Start" }, { value: "later", label: "Not now" }] });
+      expect(card.at).toBe(new Date(t.w.now.getTime() - 100_000).toISOString());
+      expect((await t.own({ "Accept-Language": "fr" })).component.text).not.toBe(card.component.text);
+      const r = await t.tap(await t.begin());
+      expect(r).toMatchObject({ status: 200, body: { session: t.run.session, run: t.run.id, status: "COMPLETED" } });
+      expect(t.started).toEqual(["/v1/me/agents/bo-x/start Bearer ana"]);
+      expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+      expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ enabled: true });
+      expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${t.BO}`]);
+      // No run of Coach's waited on it, and Coach still hears how the first run ends.
+      expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
+      const first = t.w.agents.runs.find((x) => x.agent === t.BO)!;
+      expect(await t.coach.get(coachKeys.task("t_acme", t.w.agents.notified.get(first.id)!.ref))).toMatchObject({ taf: t.BO, coachRun: t.run.id, person: "u_ana" });
+      // It stays in the chat as answered, and a second tap starts nothing.
+      expect((await t.own()).answer).toMatchObject({ state: "answered", words: "Start" });
+      expect((await t.tap("start")).body.code).toBe("card_not_waiting");
+      expect(t.started).toHaveLength(1);
+    });
+
+    it("has Coach's alone while that one waits or was answered, and tafs cloud's once it closed with no answer", async () => {
+      const ids = async (t: Awaited<ReturnType<typeof made>>) => (await t.all()).map((c) => c.component.id).filter((id) => id === "go" || id === t.id);
+      const value = async () => (await made()).begin();
+      for (const closed of ["open", { answer: "later", words: "Not now" }] as const) {
+        const t = await made({ closed });
+        expect(await ids(t), JSON.stringify(closed)).toEqual(["go"]);
+        expect((await t.tap(await value())).body.code).toBe("card_not_waiting");
+        expect(t.started).toEqual([]);
+      }
+      for (const closed of [{ wrote: "What will it cost?" }, { unanswered: true }]) {
+        const t = await made({ closed });
+        expect(await ids(t), JSON.stringify(closed)).toEqual(["go", t.id]);
+        expect((await t.own()).at).toBe(new Date(t.w.now.getTime() - 40_000).toISOString());
+        expect((await t.tap(await t.begin())).status).toBe(200);
+        expect(t.started).toHaveLength(1);
+      }
+    });
+
+    it("shows none while Coach works in that chat or asks something else there", async () => {
+      for (const status of ["PENDING", "RUNNING", "PAUSED"]) expect(await (await made({ status })).own(), status).toBeUndefined();
+      for (const status of ["COMPLETED", "FAILED", "CANCELLED"]) expect(await (await made({ status })).own(), status).toBeDefined();
+    });
+
+    it("keeps Not now, and offers it again once Coach's own card after it closed unanswered", async () => {
+      const t = await made();
+      const value = await t.begin();
+      expect((await t.tap("later")).status).toBe(200);
+      expect((await t.own()).answer).toMatchObject({ state: "answered", words: "Not now" });
+      expect((await t.tap(value)).body.code).toBe("card_not_waiting");
+      t.nothing();
+      t.add("component", { type: "confirm", id: "go2", text: "Ready.", starts: t.BO, options: [{ value: "start", label: "Start" }, { value: "later", label: "Later" }] }, 10);
+      expect(await t.own()).toBeUndefined();
+      t.add("answered", { id: "go2", type: "confirm", unanswered: true }, 20);
+      t.w.now = new Date(t.w.now.getTime() + 60_000);
+      expect((await t.own()).answer).toBeUndefined();
+      expect((await t.tap(await t.begin())).status).toBe(200);
+    });
+
+    it("says a Start it can't keep the answer of went through, and a Not now it can't keep didn't", async () => {
+      const t = await made();
+      const put = t.coach.put.bind(t.coach);
+      t.coach.put = async (key, ...rest) => { if (key.includes("#start-answer#")) throw new Error("down"); return put(key, ...rest); };
+      const value = await t.begin();
+      expect((await t.tap("later")).status).toBeGreaterThanOrEqual(500);
+      expect((await t.own()).answer).toBeUndefined();
+      expect((await t.tap(value)).status).toBe(200);
+      expect(t.started).toHaveLength(1);
+      expect(await t.own()).toBeUndefined();
+    });
+
+    it("is refused for what Coach's is, in the same words, and starts nothing", async () => {
+      const t = await made();
+      const value = await t.begin();
+      for (const [answer, more, status, code] of [
+        ["start", {}, 409, "cards_unread"],
+        [value, { token: "ana_view" }, 403, "view_only"],
+        [value, { body: { spoken: true } }, 409, "needs_your_phone"],
+        [value, { id: `start.${RAE}` }, 404, undefined],
+        [value, { id: "start." }, 404, undefined],
+        ["yes", {}, 400, undefined],
+      ] as const) {
+        const r = await t.tap(answer, more);
+        expect([r.status, ...(code ? [r.body.code] : [])], JSON.stringify([answer, more])).toEqual([status, ...(code ? [code] : [])]);
+      }
+      t.w.account.revisions = { card_bo: 3 };
+      expect((await t.tap(value)).body.code).toBe("start_changed");
+      expect((await t.own()).component.text).toContain("Bo has changed since the card you tapped.");
+      expect(t.started).toEqual([]);
+      t.nothing();
+      const none = await made({ balance: "none" });
+      const r = await none.tap(await none.begin());
+      expect([r.status, r.body.code]).toEqual([409, "no_plan"]);
+      expect((await none.own()).component.text).toContain(r.body.words);
+      none.nothing();
+    });
+
+    it("is none for a taf that's started, removed, or never waited, and a card that can't be made keeps no chat from its reader", async () => {
+      for (const patch of [{ waits: undefined }, { removing: true }]) {
+        const t = await made();
+        const key = `t_acme#${t.BO}`;
+        t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, ...patch } as never);
+        expect(await t.own(), JSON.stringify(patch)).toBeUndefined();
+      }
+      const t = await made();
+      const get = t.deps.tafs.get.bind(t.deps.tafs);
+      t.deps.tafs.get = async (tenant, id) => { if (id === t.BO) throw new Error("down"); return get(tenant, id); };
+      expect(await t.own()).toBeUndefined();
+      expect((await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps: t.deps })).status).toBe(200);
+    });
   });
 
   it("leaves the taf waiting on Not now", async () => {

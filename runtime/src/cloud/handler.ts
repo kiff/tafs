@@ -43,7 +43,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
+import { cameAfter, LATER, type MadeTaf, madeIn, ownStartID, ownStartOf, START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
 import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
@@ -4731,6 +4731,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   for (const w of wroteWhile) {
     if (components.some((c) => c.run === w.run && c.seq > w.seq && (c.component as { type?: unknown } | undefined)?.type === w.type)) delete w.message.answers;
   }
+  // Not for a view of some of a chat's runs (`runs`): a Start Coach showed in another would read as never shown.
+  if (taf.job === SETUP_JOB && token && !runs) components.push(...await ownStartCards(me, taf, read, token, deps, lang));
   messages.sort((a, b) => a.at.localeCompare(b.at));
   components.sort(asDrawn);
   held.sort((a, b) => a.at.localeCompare(b.at));
@@ -6473,7 +6475,15 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   const spoken = spokenOf(body);
   await spokenOnlyOnACall(me, spoken, deps);
   const card = await shownCard(me, taf, component, undefined, str(body.session).trim(), deps);
-  if (!card) throw new HTTPError(404, "no card of yours by that id");
+  if (!card) {
+    const own = await ownStart(me, taf, component, str(body.session).trim(), deps);
+    if (!own) throw new HTTPError(404, "no card of yours by that id");
+    if (spoken) throw needsYourPhone("card");
+    const drive = await driving(me, deps);
+    logCardAnswer({ type: "confirm" }, "button", drive);
+    if (drive) throw answerIsYours();
+    return ownStartAnswered(event, me, taf, own, body.answer, deps);
+  }
   // Spoken, only a card answered in words is answered (WORDS_ONLY): any other card gates an action, and needs the phone.
   if (spoken && !WORDS_ONLY.has(card.type ?? "")) throw needsYourPhone("card");
   // A drive card is approved only with the approval key (POST /v1/coach/drive); declining is an answer.
@@ -6598,11 +6608,27 @@ async function startNeeds(token: string, me: KIFFIdentity, taf: Taf, now: { mana
  * tap again finishes what the first one left.
  */
 async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, component: string, card: { session: string; run: string; starts: string; answered?: true }, digest: string | undefined, deps: Deps): Promise<unknown> {
+  const run = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
+  if (card.answered || run.status !== "PAUSED") throw notWaiting();
+  await startAsRead(event, me, card.starts, card.run, digest, deps);
+  try {
+    const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
+    return { session: card.session, run: on.id, status: on.status };
+  } catch (err) {
+    if (!(err instanceof AgentsError && err.status === 409)) throw agentsFailure(err);
+    const on = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
+    return { session: card.session, run: on.id, status: on.status };
+  }
+}
+
+/** A card that took its answer, or whose run went on: the app reads the chat again. */
+const notWaiting = (): HTTPError => new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
+
+/** Starts the taf a Start card names, if it's still what the person read (`digest`), or refuses with what its card says. */
+async function startAsRead(event: HTTPEvent, me: KIFFIdentity, id: string, coachRun: string, digest: string | undefined, deps: Deps): Promise<void> {
   const lang = langOf(event);
   const w = wordsIn(lang);
-  const run = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
-  if (card.answered || run.status !== "PAUSED") throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
-  const now = await startingOf(bearer(event), me, card.starts, deps, lang);
+  const now = await startingOf(bearer(event), me, id, deps, lang);
   if (!now) throw new HTTPError(404, "not found");
   if (now.needs) {
     const { status, code, words } = now.needs;
@@ -6614,25 +6640,73 @@ async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, compo
   if (!digest) throw new HTTPError(409, w.cards_unread, { code: "cards_unread", words: w.cards_unread });
   if (digest !== now.digest) {
     const at = deps.now?.() ?? new Date();
-    await deps.coach?.put(startChangedKey(me.tenantID, me.subject, card.starts), { digest: now.digest }, new Date(at.getTime() + TASK_KEPT_MS))
-      .catch((err) => console.error(`start of ${card.starts}, change unkept: ${errorKind(err)}`));
+    await deps.coach?.put(startChangedKey(me.tenantID, me.subject, id), { digest: now.digest }, new Date(at.getTime() + TASK_KEPT_MS))
+      .catch((err) => console.error(`start of ${id}, change unkept: ${errorKind(err)}`));
     throw new HTTPError(409, w.start_changed(now.name), { code: "start_changed", words: w.start_changed(now.name) });
   }
-  await startTaf(event, me, card.starts, card.run, deps).catch((err: unknown) => {
-    console.error(`start of ${card.starts}: ${errorKind(err)}`);
+  await startTaf(event, me, id, coachRun, deps).catch((err: unknown) => {
+    console.error(`start of ${id}: ${errorKind(err)}`);
     // A sign-in KIFF doesn't take any more is said as anywhere else: the app asks for it again.
     if (err instanceof KIFFError && err.status === 401) throw err;
     if (err instanceof KIFFError && err.status === 403) throw new HTTPError(403, w.start_by_manager, { code: "manage_needed", words: w.start_by_manager });
     throw new HTTPError(502, w.start_failed, { code: "start_failed", words: w.start_failed });
   });
-  try {
-    const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
-    return { session: card.session, run: on.id, status: on.status };
-  } catch (err) {
-    if (!(err instanceof AgentsError && err.status === 409)) throw agentsFailure(err);
-    const on = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, card.run));
-    return { session: card.session, run: on.id, status: on.status };
-  }
+}
+
+/** A person's answer to a Start card of tafs cloud's own, which no run waits on, so it's kept here. */
+interface OwnStartAnswer { answer: typeof START | typeof LATER; at: string }
+const ownStartKey = (tenant: string, person: string, taf: string): string => `${tenant}#start-answer#${person}#${taf}`;
+
+/** Their answer to the card offered at this place of the chat: one given before Coach's own card closed there isn't. */
+async function ownStartAnswer(me: KIFFIdentity, made: MadeTaf, deps: Deps): Promise<OwnStartAnswer | undefined> {
+  const kept = await deps.coach?.get(ownStartKey(me.tenantID, me.subject, made.taf)) as OwnStartAnswer | undefined;
+  return kept && Date.parse(kept.at) >= Date.parse(made.time) ? kept : undefined;
+}
+
+/**
+ * The Start of each taf made in these chats that Coach left with none: it showed no card, or its card closed unanswered. A
+ * new taf always has a Start its person can tap, in the chat it was made in. None while that chat's run goes on or asks them
+ * something else, for Coach may yet show its own. Best effort: a chat is never kept from its reader for a card.
+ */
+async function ownStartCards(me: KIFFIdentity, coach: Taf, read: ReadonlyArray<{ session: Session; events: SessionEvent[] } | undefined>, token: string, deps: Deps, lang: Lang): Promise<ThreadComponent[]> {
+  const cards = await Promise.all(madeIn(read).filter((m) => !m.offered).map(async (m): Promise<ThreadComponent[]> => {
+    const [taf, answer] = await Promise.all([deps.tafs.get(me.tenantID, m.taf), ownStartAnswer(me, m, deps)]);
+    if (!taf || taf.removing || !(answer || taf.waits)) return [];
+    const base = { type: "confirm", id: ownStartID(taf.id), waits: "owner" };
+    const at = { at: iso(m.time), session: m.session, run: m.run, seq: m.seq };
+    const w = wordsIn(lang);
+    if (answer) {
+      return [{ ...at, component: startCard(base, lang, { name: taf.name }), answer: { state: "answered", words: answer.answer === START ? w.start_yes : w.start_later, at: answer.at } }];
+    }
+    const newest = read.find((r) => r?.session.id === m.session)!.events.reduce((a, b) => (cameAfter(a, b) ? a : b)).run;
+    const run = await deps.agents.getRun(me.tenantID, coach.id, newest);
+    if (run.status === "RUNNING" || run.status === "PENDING" || run.status === "PAUSED") return [];
+    const starting = await startingOf(token, me, taf.id, deps, lang);
+    return starting ? [{ ...at, component: startCard(base, lang, starting) }] : [];
+  }).map((card) => card.catch((err: unknown) => { console.error(`own start card: ${errorKind(err)}`); return []; })));
+  return cards.flat();
+}
+
+/** The taf a Start card of tafs cloud's own starts, where it was made in this person's chats. Undefined when it wasn't. */
+async function ownStart(me: KIFFIdentity, coach: Taf, component: string, session: string, deps: Deps): Promise<MadeTaf | undefined> {
+  const id = coach.job === SETUP_JOB ? ownStartOf(component) : undefined;
+  if (!id) return undefined;
+  const read = await Promise.all((await chatsToAnswer(me, coach, session, deps)).map((s) => deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined)));
+  return madeIn(read).find((m) => m.taf === id);
+}
+
+/** The person's answer to it. The taf starts before the answer is kept, as with Coach's own card. */
+async function ownStartAnswered(event: HTTPEvent, me: KIFFIdentity, coach: Taf, made: MadeTaf, answer: unknown, deps: Deps): Promise<unknown> {
+  const tapped = tappedStart(answer);
+  if (!tapped && answer !== LATER) throw new HTTPError(400, "answer the card with one of its options");
+  if (made.offered || await ownStartAnswer(me, made, deps)) throw notWaiting();
+  const run = await agentsCall(() => deps.agents.getRun(me.tenantID, coach.id, made.run));
+  if (tapped) await startAsRead(event, me, made.taf, made.run, tapped.digest, deps);
+  const at = deps.now?.() ?? new Date();
+  await deps.coach?.put(ownStartKey(me.tenantID, me.subject, made.taf), { answer: tapped ? START : LATER, at: at.toISOString() } satisfies OwnStartAnswer, new Date(at.getTime() + TASK_KEPT_MS))
+    // Started is started: unkept, its card only goes from the chat.
+    .catch((err: unknown) => { if (!tapped) throw err; console.error(`start of ${made.taf}, answer unkept: ${errorKind(err)}`); });
+  return { session: made.session, run: run.id, status: run.status };
 }
 
 /**
@@ -7628,15 +7702,20 @@ function blindRulesRefusal(): HTTPError {
   return new HTTPError(409, "these rules don't show each thing the taf may do, so there's nothing to agree to yet: tap Change them, and Coach shows each one", { code: "rules_blank" });
 }
 
+/** The person's own chats a card of theirs is looked for in: the chat named, else those the thread shows. */
+async function chatsToAnswer(me: KIFFIdentity, taf: Taf, session: string, deps: Deps): Promise<Session[]> {
+  return session ? [await ownChat(me, taf, session, deps)] :
+    (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
+      .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
+}
+
 /**
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
 async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; starts?: string; answered?: true } | undefined> {
   if (!id) return undefined;
-  const picked = session ? [await ownChat(me, taf, session, deps)] :
-    (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
-      .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
+  const picked = await chatsToAnswer(me, taf, session, deps);
   let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; starts?: string } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
   const answeredAt = new Map<string, number>();
