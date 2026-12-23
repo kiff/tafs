@@ -42,7 +42,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_task"
@@ -61,7 +61,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "version_try"
@@ -80,7 +80,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "run_stop"
@@ -99,7 +99,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_pause"
@@ -118,7 +118,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_resume"
@@ -137,7 +137,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "version_install"
@@ -156,7 +156,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_results"
@@ -337,7 +337,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_labels"
@@ -356,7 +356,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "business_context"
@@ -375,7 +375,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "mission"
@@ -394,7 +394,7 @@
                 "subject": "setup",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "mission_create"

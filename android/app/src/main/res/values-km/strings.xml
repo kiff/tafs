@@ -206,6 +206,7 @@
     <string name="approval_unpaired_asked">សំណើពីកុំព្យូទ័រដែលបានចូលគណនីរបស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។</string>
     <string name="approval_unpaired_computer">%1$s · បានចូលតាំងពី %2$s</string>
     <string name="approval_unpaired_declined">បានបដិសេធ ហើយកុំព្យូទ័រនោះត្រូវបានចាកចេញ។</string>
+    <string name="approval_unpaired_declined_still_signed_in">បានបដិសេធ ប៉ុន្តែកុំព្យូទ័រនោះនៅតែចូលគណនី។ សូមចាកចេញវានៅក្នុងឧបករណ៍។</string>
     <string name="approval_unpaired_not_me">នេះមិនមែនជាខ្ញុំទេ</string>
     <string name="approval_view_only">ចូលម្តងទៀតនៅលើទូរសព្ទនេះដើម្បីអនុម័ត ឬអនុម័តពីទូរសព្ទផ្សេងរបស់អ្នក។</string>
     <string name="approval_view_only_mac">Mac នេះអាចមើលបានតែប៉ុណ្ណោះ។ ដើម្បីអនុម័តនៅទីនេះ សូមបន្ថែមវាពីទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍ › បន្ថែមឧបករណ៍។</string>

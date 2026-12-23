@@ -220,19 +220,32 @@ export interface LangSaid { told?: string; seems?: string; kept?: string; setUp?
 /** The language the chat's line names, as its English name. */
 const toldName = (code: string): string => TOLD_NAMES[code] ?? code;
 
+/**
+ * How tafs addresses people in each language with two ways to say "you", and the other way (docs/languages.md, "The voice"):
+ * what every line of the catalogs uses, said with the language so that Coach and a taf write as the app around them does.
+ * A language that isn't here has no choice settled, and nothing is said of it.
+ */
+const YOU: Readonly<Record<string, readonly [ours: string, other: string]>> = {
+  de: ["du", "Sie"], fr: ["vous", "tu"], es: ["tú", "usted"], it: ["tu", "Lei"], nl: ["je", "u"], pl: ["Ty", "Pan/Pani"], ca: ["tu", "vostè"], mk: ["ти", "Вие"],
+  cs: ["vy", "ty"], sk: ["vy", "ty"], sl: ["vi", "ti"], lt: ["jūs", "tu"],
+};
+
+/** The form of "you" for a named language, the person's own first: they may write the other one. */
+const youIn = (code: string): string => (YOU[code] ? ` Say ${YOU[code][0]} to them, or ${YOU[code][1]} where they write to you that way.` : "");
+
 /** Said after a named language too: what's read or worked on never sets it. */
 const NOT_FROM_DATA = " Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).";
 
 function replyRule(last: Lang, said: LangSaid = {}): string {
-  if (said.told) return `They write in ${toldName(said.told)}: answer in ${toldName(said.told)}.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  if (said.told) return `They write in ${toldName(said.told)}: answer in ${toldName(said.told)}.${youIn(said.told)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
   if (said.seems) {
-    return `Their message reads as ${toldName(said.seems)}: answer in ${toldName(said.seems)}, unless what they ask is plainly in another language: then in that one.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+    return `Their message reads as ${toldName(said.seems)}: answer in ${toldName(said.seems)}, unless what they ask is plainly in another language: then in that one.${youIn(said.seems)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
   }
   if (said.kept) {
-    return `They write in ${toldName(said.kept)} in this chat: answer in ${toldName(said.kept)}, unless their message is plainly in another language: then in that one.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+    return `They write in ${toldName(said.kept)} in this chat: answer in ${toldName(said.kept)}, unless their message is plainly in another language: then in that one.${youIn(said.kept)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
   }
   if (said.setUp) {
-    return `This taf was set up in ${LANGUAGE_NAMES[said.setUp]}. If the person's message is plainly in another language, answer in that one; else in ${LANGUAGE_NAMES[said.setUp]}.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+    return `This taf was set up in ${LANGUAGE_NAMES[said.setUp]}. If the person's message is plainly in another language, answer in that one; else in ${LANGUAGE_NAMES[said.setUp]}.${youIn(said.setUp)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
   }
   return `Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in ${LANGUAGE_NAMES[last]}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
 }

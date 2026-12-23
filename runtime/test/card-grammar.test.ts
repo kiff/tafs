@@ -10,9 +10,9 @@ const raw = () => JSON.parse(readFileSync(FILE, "utf8")) as Record<string, any>;
 
 describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
   it("is KIFF's file byte for byte, and its digest is the one KIFF serves", () => {
-    // The sha-256 of kiff/cloud's contract/cardgrammar.json as cloud#881 makes it (its default wait for a held call,
+    // The sha-256 of kiff/cloud's contract/cardgrammar.json as cloud#935 makes it (its default wait for a held call,
     // hold_expiry_default_seconds). When KIFF's file changes, this copy and both hashes change with it.
-    expect(createHash("sha256").update(readFileSync(FILE)).digest("hex")).toBe("2919b504885b86974c5709c3614ecfb24b2316d2b46fa46c3fb9628b558931d0");
+    expect(createHash("sha256").update(readFileSync(FILE)).digest("hex")).toBe("32f9066000f08f9b1d26726656e98eb4b94639d9123a2dbf1483e08757253695");
     // KIFF-Grammar-SHA256 and the route's ETag: the sha-256 of the file's canonical form (RFC 8785).
     expect(sha256(raw())).toBe(GRAMMAR_SHA256);
   });
@@ -41,7 +41,7 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
       guard: { quantity: "count", limit: 10000, window: "calendar_day", measure: "attempts", per_card_max: 1 },
       bounds: {
         grants_min: 1, totals_min: 1, per_action_max_min: 1, zero_count_asks_every_call_on: "owner", hold_expiry_min_seconds: 60,
-        hold_expiry_max_seconds: 604800, hold_expiry_default_seconds: 600, title_max_characters: 60, holders_max: 20, resource_values_max: 100,
+        hold_expiry_max_seconds: 604800, hold_expiry_default_seconds: 86400, title_max_characters: 60, holders_max: 20, resource_values_max: 100,
         resource_value_max_bytes: 256, opens_max: 6, opening_value_max_bytes: 64,
       },
     });
@@ -63,8 +63,8 @@ describe("KIFF's Card grammar (kiff/cloud's contract/cardgrammar.json)", () => {
   // tafs cloud writes the wait on the Cards it builds itself (Coach's lookups, the doors, the phone) from KIFF's default,
   // so the wait a Card holds a call for is the one KIFF's Card lines say.
   it("writes a held call's wait from KIFF's default, in KIFF's duration form", () => {
-    expect(GRAMMAR.bounds.hold_expiry_default_seconds).toBe(600);
-    expect(HOLD_EXPIRY_DEFAULT).toBe("10m");
+    expect(GRAMMAR.bounds.hold_expiry_default_seconds).toBe(86400);
+    expect(HOLD_EXPIRY_DEFAULT).toBe("24h");
   });
 
   it("takes KIFF's own count only in the guard's shape", () => {

@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Demandé depuis un ordinateur connecté à votre compte, et non associé à ce téléphone.",
   "approval.unpaired.computer": "{computer} · connecté depuis {when}",
   "approval.unpaired.declined": "Refusé, et cet ordinateur est déconnecté.",
+  "approval.unpaired.declined_still_signed_in": "Refusé, mais cet ordinateur est toujours connecté. Déconnectez-le dans Appareils.",
   "approval.unpaired.not_me": "Ce n’était pas moi",
   "approval.view_only": "Reconnectez-vous sur ce téléphone pour approuver, ou approuvez depuis votre autre téléphone.",
   "approval.view_only_mac": "Ce Mac peut seulement consulter. Pour approuver ici, ajoutez-le depuis votre téléphone : Compte › Appareils › Ajouter un appareil.",

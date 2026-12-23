@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { coachTool, type Deps, handle, type Taf } from "../src/cloud/handler.js";
 import { type PhoneLines } from "../src/cloud/doors/phone.js";
@@ -72,12 +73,12 @@ describe("the line's two Cards", () => {
     expect(phoneApproveDraft(DESK, LINE)).toEqual({
       agent_id: "agt_desk", label: "Desk",
       cards: [
-        { id: "phone-claim-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "10m", valid_until: LINE.until,
+        { id: "phone-claim-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "24h", valid_until: LINE.until,
           grants: [{ action: "phone_number_claim", opens: [{ class: "money", within: true }], resources: { parameter: "number", values: ["+5716011234"] },
             per_action_max: [{ quantity: "sum(credits)", max: 2000 }] }],
           // One claim over the Card's whole life, and for no number apart: counted by the number, KIFF would ask again at the claim.
           aggregates: [{ quantity: "count", limit: 1, window: "lifetime" }] },
-        { id: "phone-release-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        { id: "phone-release-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "24h",
           grants: [{ action: "phone_number_release", opens: [{ class: "money" }], resources: { parameter: "number", values: ["+5716011234"] } }],
           aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
       ],
@@ -93,14 +94,9 @@ describe("the line's two Cards", () => {
   });
 });
 
-/** The line's draft as KIFF shows it back: each Card's terms, what KIFF writes beside them, and its own ceiling. */
-function shownByKIFF(p = LINE): Array<Record<string, any>> {
-  return (phoneApproveDraft(DESK, p).cards as Array<Record<string, any>>).map((c) => ({
-    ...c, title: "KIFF's title", ...(c.valid_until ? { valid_until: String(c.valid_until).replace(".000Z", "Z") } : {}),
-    grants: c.grants.map((g: object) => ({ ...g, tool_class: "money", kind_floor: "money" })),
-    aggregates: [...c.aggregates.map((a: object) => ({ ...a, unit: "times" })), { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }],
-  }));
-}
+/** The line's draft as KIFF answers it (kiff/cloud at d80521b, in English): its Cards, and the lines its person reads. */
+const byKIFF = () => JSON.parse(readFileSync(new URL("./fixtures/kiff-phone-draft.json", import.meta.url), "utf8")) as { cards: Array<Record<string, any>>; category_lines: Array<{ group: string; category: string; words: string }> };
+const shownByKIFF = () => byKIFF().cards;
 
 describe("a draft that is the line as it was proposed", () => {
   const draft = (cards: unknown[], over: object = {}) => ({ agent: "agt_desk", cards, ...over });
@@ -181,8 +177,7 @@ async function world(opts: Opts = {}) {
   const byToken: Record<string, object> = { ana: OWNER, vi: VIEWER, mo: NO_CARDS, ty: NOT_THEIRS };
   /** KIFF as the test sets it: the draft, the Card in force once approved, and the relay's tools. */
   const kiff = {
-    draft: { status: "draft", version: "v1", agent_id: "agt_desk", label: "Desk", cards: shownByKIFF() as unknown, confirm_key: "critical",
-      category_lines: [{ category: "spend", group: "goes_ahead", words: "KIFF's words" }] as unknown } as Record<string, unknown>,
+    draft: { status: "draft", version: "v1", agent_id: "agt_desk", label: "Desk", ...(byKIFF() as object), confirm_key: "critical" } as Record<string, unknown>,
     inForce: undefined as string | undefined, active: true, tools: opts.connected ? [...TOOLS] : [] as string[],
     connects: [] as unknown[], connectDown: 0, passkey: false, role: undefined as string[] | undefined,
   };
@@ -259,7 +254,6 @@ describe("the line's card in the chat", () => {
   it("offers nothing to sign, in words that say why, where the person couldn't read or sign it here", async () => {
     const cases: Array<[string, string, (w: Awaited<ReturnType<typeof world>>) => void, string?]> = [
       ["an app that doesn't draw KIFF's lines", en.approval_update_app, () => undefined, "steps"],
-      ["KIFF's lines not there", en.approval_cards_unread, (w) => { delete w.kiff.draft.category_lines; }],
       ["a session that approves with a passkey", en.approval_on_phone, (w) => { w.kiff.passkey = true; }],
     ];
     for (const [what, words, set, can] of cases) {
@@ -290,6 +284,27 @@ describe("the line's card in the chat", () => {
     expect((await moved.read()).answer).toMatchObject({ state: "answered" });
     expect(moved.told()?.answer).toMatch(/^failed: this draft isn't the phone line as it was proposed/);
     expect([...lapsed.claims(), ...moved.claims()]).toEqual([]);
+  });
+
+  it("is drafted again, and never signed, with a term none of KIFF's lines says", async () => {
+    const all = byKIFF().category_lines;
+    const without = (words: RegExp) => all.filter((l) => !words.test(l.words));
+    const cases: Array<[string, unknown]> = [
+      // KIFF draws no lines for a draft made under the callers' notice as it was, and confirms none.
+      ["none", undefined], ["the callers' notice", without(/^Callers must be told/)], ["the number and its month", without(/^\+5716011234: 2,000 credits/)],
+      ["the release", without(/^Giving /)], ["a group", all.map(({ group: _group, ...l }) => l)],
+    ];
+    for (const [what, category_lines] of cases) {
+      const w = await world();
+      await w.propose();
+      w.kiff.draft = { ...w.kiff.draft, category_lines };
+      const c = await w.read();
+      expect(c.answer, what).toMatchObject({ state: "answered", words: expect.stringContaining(en.approval_card_unworded) });
+      expect(c.component.signs, what).toBeUndefined();
+      expect(w.told()?.answer, what).toMatch(/^failed: KIFF drew no lines for some of this draft/);
+      expect((await w.tap()).body.outcome, what).not.toBe("sign");
+      expect(w.claims(), what).toEqual([]);
+    }
   });
 
   it("a tap signs nothing for a line proposed again since, and none for a person who doesn't manage the taf", async () => {

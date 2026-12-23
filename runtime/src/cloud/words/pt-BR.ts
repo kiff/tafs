@@ -141,8 +141,6 @@ export const ptBR: Partial<Words> = {
   version_pay_limits: "Esta versão ainda não pode ser usada: o Card limita um pagamento de um jeito que o KIFF não consegue aplicar. O Coach pode redigir o Card de novo. Nada foi alterado.",
   version_money_write_closed: "Esta versão ainda não pode ser usada: uma das ferramentas movimenta dinheiro, mas o Card não permite isso. O Coach pode redigir o Card de novo. Nada foi alterado.",
   connect_tafs_unread: "Não foi possível ler seus tafs agora, por isso nada foi conectado. Tente novamente daqui a pouco.",
-  notice_rows_none: "Não foi possível mostrar as linhas do KIFF para estas regras, por isso nada foi aceito. Leia as regras novamente daqui a pouco.",
-  notice_rows_changed: "Estas regras mudaram depois de serem mostradas a você, por isso nada foi aceito. Leia-as novamente e depois aceite.",
   check_key_not_ready: "sua chave ainda não estava pronta; volta a verificar da próxima vez",
   check_dropped: "A verificação não conseguiu ler o app, por isso, por enquanto, roda nas horas definidas sem verificação. O Coach pode corrigi-la.",
   check_dropped_hourly: "A verificação não conseguiu ler o app, por isso, por enquanto, roda sem verificação, no máximo uma vez por hora. O Coach pode corrigi-la.",
@@ -151,7 +149,6 @@ export const ptBR: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Este Card não diria que «${tool}» pergunta no seu celular antes de cada preenchimento ou clique, como o KIFF faz. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_registered_name: (tool: string) => `Este Card nomeia «${tool}» com o nome de outra conexão, não com o que a conexão do taf lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_rules_missing: (tool: string) => `As regras que você aceitou não dizem o que «${tool}» faz acima do limite. Nada foi aprovado. O Coach mostra as regras outra vez.`,
-  approval_rules_unpinned: (tool: string) => `As regras que você aceitou dizem que a conexão garante uma regra para «${tool}», mas não é o caso. Nada foi aprovado. O Coach mostra as regras outra vez.`,
   setup_app_action: "Ação do app",
   setup_workflow_none: "Perguntar ao Coach para definir seu fluxo de trabalho",
   setup_status_connected: "Conectado",
@@ -690,10 +687,5 @@ export const ptBR: Partial<Words> = {
   pl_claiming: (last4: string) => `Reservando o número que termina em ${last4}…`,
   pl_lapsed: "A oferta deste número terminou, e nada foi reservado. O Coach pode propor outro.",
   pl_claim_failed: "Não foi possível reservar o número, e nada foi cobrado. O Coach pode propor outro.",
-  // The gate lines in Brazil's "você" (the served gate lines): pt's "lhe" and "fica à sua espera" read as European Portuguese.
-  gate_waits_past: "Acima deste limite, espera por você.",
-  gate_within: "Dentro destes limites, segue sem perguntar a você.",
-  gate_goes_ahead: "Segue sem perguntar a você.",
   suggest_label: (term) => `Sugestão do Coach: ${term}`,
-  gate_waits_past_figure: (figure: string) => `Acima de ${figure}, espera por você.`,
 };

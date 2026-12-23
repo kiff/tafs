@@ -25,9 +25,7 @@ class SignCheckVectorTest {
 
   private fun out(row: JsonObject): SignCheck.Out {
     val preview = row.getValue("preview").let { if (it is JsonNull) null else it.jsonObject }
-    // The draft and version the approval card showed, where the row names them: a replaces must equal both.
-    val card = row["card_draft"]?.jsonPrimitive?.content?.let { SignCheck.Replaces(it, row["card_version"]?.jsonPrimitive?.content) }
-    return SignCheck.draft(row.getValue("draft").jsonPrimitive.content, preview, SignCheck.Expected(row.getValue("agent").jsonPrimitive.content, card))
+    return SignCheck.draft(row.getValue("draft").jsonPrimitive.content, preview, SignCheck.Expected(row.getValue("agent").jsonPrimitive.content))
   }
 
   @Test fun everyRowIsAnsweredAsTheTableSays() {
@@ -49,7 +47,7 @@ class SignCheckVectorTest {
   /** Each reason SignCheck can give is in the table at least once, so none goes untested. */
   @Test fun theTableHoldsEveryRefusal() {
     val said = rows.mapNotNull { it.getValue("out").jsonObject["refuse"]?.jsonPrimitive?.content }.toSet()
-    assertEquals(setOf("canonical", "preview", "keys", "agent", "digest", "unworded", "replaces"), said)
+    assertEquals(setOf("canonical", "preview", "keys", "agent", "digest", "unworded"), said)
     assertTrue("it signs too", rows.any { "sign" in it.getValue("out").jsonObject })
   }
 }

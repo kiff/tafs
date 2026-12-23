@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Kërkesë nga një kompjuter i hyrë në llogarinë tënde, por i paçiftuar me këtë telefon.",
   "approval.unpaired.computer": "{computer} · i hyrë që nga {when}",
   "approval.unpaired.declined": "U refuzua dhe ai kompjuter u nxor nga llogaria.",
+  "approval.unpaired.declined_still_signed_in": "U refuzua, por ai kompjuter është ende i hyrë në llogari. Nxirre nga Pajisjet.",
   "approval.unpaired.not_me": "Nuk isha unë",
   "approval.view_only": "Hyni sërish në këtë telefon për të miratuar, ose miratoni nga telefoni juaj tjetër.",
   "approval.view_only_mac": "Ky Mac mund vetëm të shikojë. Për të miratuar këtu, shtojeni nga telefoni juaj: Llogaria › Pajisjet › Shtoni një pajisje.",

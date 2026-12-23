@@ -144,6 +144,7 @@
   "approval.unpaired.asked": "طلب من كمبيوتر سجّل الدخول إلى حسابك ولم يُقرن بهذا الهاتف.",
   "approval.unpaired.computer": "{computer} · مسجّل الدخول منذ {when}",
   "approval.unpaired.declined": "تم الرفض، وتم تسجيل خروج ذلك الكمبيوتر.",
+  "approval.unpaired.declined_still_signed_in": "تم الرفض، لكن ذلك الكمبيوتر لا يزال مسجّل الدخول. سجّل خروجه من الأجهزة.",
   "approval.unpaired.not_me": "لم أكن أنا",
   "approval.view_only": "سجّل الدخول مرة أخرى على هذا الهاتف لتوافق، أو وافق من هاتفك الآخر.",
   "approval.view_only_mac": "هذا الـ Mac للعرض فقط. لتوافق هنا، أضفه من هاتفك: الحساب › الأجهزة › إضافة جهاز.",

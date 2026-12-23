@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Taotlus arvutist, mis on sinu kontole sisse logitud, kuid pole selle telefoniga seotud.",
   "approval.unpaired.computer": "{computer} · sisse logitud alates {when}",
   "approval.unpaired.declined": "Keeldutud ja see arvuti on välja logitud.",
+  "approval.unpaired.declined_still_signed_in": "Keeldutud, kuid see arvuti on endiselt sisse logitud. Logi see välja jaotises Seadmed.",
   "approval.unpaired.not_me": "See polnud mina",
   "approval.view_only": "Kinnitamiseks logi selles telefonis uuesti sisse või kinnita oma teisest telefonist.",
   "approval.view_only_mac": "See Mac saab ainult vaadata. Siin kinnitamiseks lisa see telefonist: Konto › Seadmed › Lisa seade.",

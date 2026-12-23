@@ -206,6 +206,7 @@
     <string name="approval_unpaired_asked">來自一台已登入你的帳戶、但未與這支手機配對的電腦。</string>
     <string name="approval_unpaired_computer">%1$s · 自 %2$s 起登入</string>
     <string name="approval_unpaired_declined">已拒絕，該電腦已被登出。</string>
+    <string name="approval_unpaired_declined_still_signed_in">已拒絕，但該電腦仍處於登入狀態。請在「裝置」中將其登出。</string>
     <string name="approval_unpaired_not_me">這不是我</string>
     <string name="approval_view_only">請在這部手機上重新登入以核准，或從您的另一部手機核准。</string>
     <string name="approval_view_only_mac">這部 Mac 僅供檢視。若要在此核准，請從您的手機新增它：帳號 ›「裝置」›「新增裝置」。</string>

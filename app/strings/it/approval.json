@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Richiesto da un computer che ha effettuato l’accesso al tuo account e non è associato a questo telefono.",
   "approval.unpaired.computer": "{computer} · connesso da {when}",
   "approval.unpaired.declined": "Rifiutato, e quel computer è stato disconnesso.",
+  "approval.unpaired.declined_still_signed_in": "Rifiutato, ma quel computer ha ancora l’accesso. Disconnettilo in Dispositivi.",
   "approval.unpaired.not_me": "Non ero io",
   "approval.view_only": "Accedi di nuovo su questo telefono per approvare, oppure approva dall'altro telefono.",
   "approval.view_only_mac": "Questo Mac può solo visualizzare. Per approvare qui, aggiungilo dal tuo telefono: Account › Dispositivi › Aggiungi un dispositivo.",

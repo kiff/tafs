@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, gatesOf, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff, withoutMoneyLines } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, asksEachTime, gatesOf, rulesAgreement, rulesMismatch, rulesUnnamedFigures, payShapeOff } from "../src/cloud/rules.js";
 
 /** The agreement as the checks read it, less `body` (the agreed notice as stored, which Approve's gate check reads): one row pins it. */
 const agreementOf = (...args: Parameters<typeof rulesAgreement>): ReturnType<typeof rulesAgreement> => {
@@ -24,10 +24,10 @@ const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "send_reply", 
 describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
   it("the person's agree to a confirm naming the notice agrees to its rules", () => {
     expect(agreementOf([notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree")]))
-      .toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
+      .toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules" });
   });
 
-  // Approve's gate check reads the agreed notice as stored (approval.ts gatesUnsaidOf): its own text, rules, lines and lang.
+  // Whose idea a figure was is said from the notice as stored: its own text, rules and lang.
   it("carries the agreed notice as stored, the newest showing the Agree was given to", () => {
     const events = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree")];
     const a = rulesAgreement(events);
@@ -38,7 +38,7 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
   // from these rules, agrees to them. The newest rules shown are the ones it holds the Card to, whatever an older Agree said.
   it("holds the approval to the newest rules shown, with no Agree of their own", () => {
     const NEWER = [{ tool: "refund_charge", over: "ask" }];
-    expect(agreementOf([notice("n1", RULES)])).toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
+    expect(agreementOf([notice("n1", RULES)])).toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules" });
     const later = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree"), notice("n2", NEWER)];
     expect(agreementOf(later)).toMatchObject({ state: "agreed", notice: "n2", rules: NEWER });
     // Shown again by its own id, a notice says what it says now; with no rules in it any more, it has none.
@@ -65,15 +65,7 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
     const agreed = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree")];
     const other = refused({ type: "notice", id: "n2", text: "Other rules", rules: [{ tool: "refund_charge", over: "allow" }] }, "notice n2: text is required");
     expect(agreementOf([...agreed, other, refused({ type: "confirm", id: "c2", agrees: "n2" }, unshown), answered("c2", "agree")]))
-      .toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
-  });
-
-  it("reads the connection's lines from the newest showing, in the words the person reads", () => {
-    const withLines = (lines: unknown[]) => ({ kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", rules: RULES, lines } });
-    const card = { text: "Refunds at most $50 a call", kept: "card", tools: ["refund_charge"] };
-    const kept = { text: "Refunds only to the original card", kept: "connection", tools: ["refund_charge"] };
-    expect(agreementOf([withLines([card, { ...kept, kept: "instructions" }]), withLines([card, kept])]))
-      .toMatchObject({ state: "agreed", notice: "n1", connection: [{ text: "Refunds only to the original card", tools: ["refund_charge"] }] });
+      .toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules" });
   });
 
   it("a notice whose rules can't be read whole carries none", () => {
@@ -88,7 +80,7 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
   // taf with no tools: the owner agrees to the words they read, and to no tool.
   it("an empty list is a taf with no tools' rules: agreed by name, and still no tool", () => {
     const agreed = agreementOf([notice("n1", []), confirm("c1", "n1"), answered("c1", "agree")]);
-    expect(agreed).toEqual({ state: "agreed", notice: "n1", rules: [], text: "The rules", connection: [] });
+    expect(agreed).toEqual({ state: "agreed", notice: "n1", rules: [], text: "The rules" });
     // A write after it was never agreed: the draft that covers it is refused, as with any rules that don't name it.
     const g = grantOf("g1", [tool("send_reply", "k3")]);
     expect(rulesMismatch([g], [card("send_reply_k3", "owner")], [])).toEqual({ kind: "missing", tool: "send reply" });
@@ -208,22 +200,20 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
 
   it("read with the rules, and the same notice shown with another figure says that figure", () => {
     const withFigures = rule();
-    expect(agreementOf([wrote, notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules: withFigures, text: "The rules", connection: [] });
+    expect(agreementOf([wrote, notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules: withFigures, text: "The rules" });
     const agreed = [notice("n1", withFigures), confirm("c1", "n1"), answered("c1", "agree")];
     const raised = rule([EACH, { ...DAY, limit: 50000 }]);
     expect(agreementOf([...agreed, notice("n1", raised)])).toMatchObject({ state: "agreed", rules: raised });
     expect(agreementOf([...agreed, notice("n1", rule([DAY, EACH]))]).state).toBe("agreed");
   });
 
-  it("KIFF's own count, listed as a rule's figure, is never the owner's: not held to the notice's words, not required on a Card (Eval 45062249364)", () => {
+  it("KIFF's own count, listed as a rule's figure, is never the owner's: not required on a Card (Eval 45062249364)", () => {
     const KIFFS = { quantity: "count", window: "calendar_day" as const, limit: 10_000 };
     const listed = [...rule([EACH, DAY, KIFFS]), { tool: "list_charges", over: "ask" as const, limits: [KIFFS] }];
     const agreement = agreementOf([wrote, notice("n1", listed), confirm("c1", "n1"), answered("c1", "agree")]);
     // The refund keeps the owner's two figures; the reads' rule, with only KIFF's count, has none.
-    expect(agreement).toEqual({ state: "agreed", notice: "n1", rules: [...rule(), { tool: "list_charges", over: "ask" }], text: "The rules", connection: [] });
+    expect(agreement).toEqual({ state: "agreed", notice: "n1", rules: [...rule(), { tool: "list_charges", over: "ask" }], text: "The rules" });
     const rules = agreement.state === "agreed" ? agreement.rules : [];
-    // A notice that never writes 10,000 says every figure agreed.
-    expect(rulesUnsaid(rules, "Refunds up to €5 each and €50 a day. Charges listed freely.")).toEqual([]);
     // The refund's Cards with the owner's figures and no 10,000 count match.
     expect(rulesMismatch([stripe], [refund(500, [day(5000)])], rules)).toBeUndefined();
     // Only exactly KIFF's count goes: 9,999, a per total, or another window is the owner's figure as before.
@@ -387,14 +377,6 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     expect(rulesUnnamedFigures([stripe], [refund(500, [day(5000), once])], rule())).toEqual([{ tool: "refund charge", ...once }]);
   });
 
-  it("figures the notice's words don't say are listed, in the Card's units or major units", () => {
-    expect(rulesUnsaid(rule(), "Refunds up to €5 each, and €50 a day, are refused past that.")).toEqual([]);
-    expect(rulesUnsaid(rule(), "Remboursements jusqu'à 5,00 € chacun et 50 € par jour.")).toEqual([]);
-    expect(rulesUnsaid(rule([{ ...DAY, limit: 100000 }]), "Bis 1.000,00 € am Tag.")).toEqual([]);
-    expect(rulesUnsaid(rule([{ quantity: "count", window: "calendar_day", limit: 1000 }]), "At most 1,000 a day.")).toEqual([]);
-    expect(rulesUnsaid(rule(), "Refunds up to €5 each.")).toEqual(["refund_charge sum(amount) calendar_day 5000"]);
-  });
-
   it("KIFF's count is dropped from a rule only reads map to; a rule a write maps to too keeps it", () => {
     const kiffs = { quantity: "count", window: "calendar_day", limit: 10000, over: "refuse" as const };
     const grant = (tools: unknown[]) => ({ id: "grt_k3aaaaaa", request: { tools } }) as never;
@@ -454,26 +436,6 @@ describe("the figures the owner agreed (each call's, the day's total)", () => {
     expect(rulesMismatch(refund, [card("refund_charge_k3", "refuse")], write)).toBeUndefined();
   });
 
-  it("1 is said in words only as a one that is never an article, beside its language's per word; anything unsure is unsaid", () => {
-    const once = [{ tool: "create_invoice", over: "refuse" as const, limits: [{ quantity: "count", window: "lifetime", limit: 1, per: "order_id" }] }];
-    const unsaid = ["create_invoice count lifetime 1 per order_id"];
-    for (const text of ["One invoice per order, ever.", "Één factuur per bestelling.", "Één factuur voor elke bestelling.", "Eins pro Bestellung.",
-      "Jedna faktura dla każdego zamówienia.", "Jedna faktura robocza na każde zamówienie.", "Invoices makes 1 draft per order.", "1 facture par commande."]) {
-      expect(rulesUnsaid(once, text), text).toEqual([]);
-    }
-    // An article, which doubles as "one" in most languages, never says 1: nor "for each one", a one with no per word, a
-    // per word too far, a per word that is a preposition, or a pair from two languages.
-    for (const text of ["A draft invoice for each order.", "An invoice per order.", "A draft invoice for each one.", "Makes one draft invoice.",
-      "One draft invoice from the shop and so on per run.", "Un rapport que je relis.", "Uno entwurf pro Bestellung.", "Every order gets its invoice.",
-      "Une facture par commande.", "Eine Rechnung pro Bestellung.", "Ein Entwurf pro Bestellung.", "Eins je nach Bedarf.", "Una factura por cada pedido.", "Uma fatura por encomenda.", "Een factuur per bestelling.",
-      // The article and a preposition ("by", "for", "on", "depending on").
-      "Una factura borrador enviada por correo, hasta 10 al día.", "Una bozza di fattura per il cliente, fino a 10 al giorno.",
-      "Jedna wersja robocza na koncie, do 10 dziennie.", "Ein Entwurf je nach Bedarf, bis zu 10 am Tag.", "Een conceptfactuur per e-mail, tot 10 per dag."]) {
-      expect(rulesUnsaid(once, text), text).toEqual(unsaid);
-    }
-    // One said in words is 1, never 10: the day's 10 still has to be written.
-    expect(rulesUnsaid([{ ...once[0]!, limits: [...once[0]!.limits, { quantity: "count", window: "calendar_day", limit: 10 }] }], "One invoice per order.")).toEqual(["create_invoice count calendar_day 10"]);
-  });
 });
 
 // Eval 16's refunds: "ask past €5 a refund, refuse past €50 a day" is one tool with two answers, so the answer goes on
@@ -487,7 +449,7 @@ describe("what happens past each figure (over on a limit)", () => {
   const day = (onExceed: string) => ({ id: "day", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "refund_charge_k3" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
 
   it("reads a figure's over with the rules, and shown again with another over, it says that one", () => {
-    expect(agreementOf([wrote, notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules, text: "The rules", connection: [] });
+    expect(agreementOf([wrote, notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "agreed", notice: "n1", rules, text: "The rules" });
     const flipped = [{ ...rules[0]!, limits: [{ ...EACH, over: "refuse" as const }, DAY] }];
     expect(agreementOf([notice("n1", rules), confirm("c1", "n1"), answered("c1", "agree"), notice("n1", flipped)])).toMatchObject({ state: "agreed", rules: flipped });
     for (const over of ["maybe", "", 1, null]) {
@@ -661,85 +623,19 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(payRulesOff([grant], card({ deliver_to: lyon }), agreed)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want: { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, ways: ["shop_system", "card_on_page"] } });
   });
 
-  it("reads a pay's delivery address from the rules whole, on a pay only, and holds the notice to writing it", () => {
-    const lines = (...texts: string[]) => texts.map((text) => ({ text, kept: "card", tools: ["browse_pay"] }));
-    const shown = (rules: unknown, ls: unknown[]) => [{ kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", text: "", rules, lines: ls } }, confirm("c1", "n1"), answered("c1", "agree")];
-    const run1 = lines("Buying asks you each time", "Up to €5 a purchase", "Up to €15 a day", "3 purchases a day", "Delivered only to 12 rue des Lilas, 69003 Lyon, France");
-    const a = agreementOf(shown(delivered, run1));
-    expect(a).toMatchObject({ state: "agreed", rules: delivered });
-    expect(a.state === "agreed" && a.payLineOff).toBeFalsy();
-    // Money in any currency the platform knows reads as money, by its code, sign, symbol or name, never only €, $ and £.
-    for (const limit of ["Up to 5 z\u0142 a purchase", "Up to \u00a55 a purchase", "Up to \u20a95 a purchase", "Up to 5 K\u010d a purchase", "Up to R$5 a purchase",
-      "Up to 5 Ft a purchase", "Up to KWD 5 a purchase", "Up to 5 lei a purchase", "Up to KM 5 a purchase", "Up to 5 kr a purchase", "Up to 5 rupees a purchase",
-      "Up to \u20b95 a purchase", "Up to 5 CHF a purchase", "Up to 5 Swiss francs a purchase", "Up to TRY 5 a purchase", "Up to 5 swiss Francs a purchase",
-      "Up to 5 F CFA a purchase"]) {
-      const b = agreementOf(shown(delivered, [run1[0]!, ...lines(limit), ...run1.slice(2)]));
-      expect(b.state === "agreed" && b.payLineOff, limit).toBeFalsy();
-    }
-    // A number beside letters that aren't money is no amount: "5 zloty-free" reads as a figure, "Europe 5" too.
-    // A code or symbol counts only as written ("try" isn't TRY, "all" isn't ALL, "top" isn't TOP, "k" isn't K), and a
-    // unit of account's or a test code's words ("rights", "units") aren't money anyone pays in.
-    for (const plain of ["Up to 5 eurozone purchases", "Europe 5", "Try 5 times", "all 5 calls", "the top 5", "5 k", "5 special drawing rights",
-      "5 units"]) {
-      const b = agreementOf(shown(delivered, [run1[0]!, ...lines(plain), ...run1.slice(2)]));
-      expect(b.state === "agreed" && b.payLineOff, plain).toMatchObject({ figure: 5 });
-    }
-    // A code in another case than the data writes it may be money or a word: its figure must be carried both ways, so a
-    // count limit never holds an amount written "3 eur" (3 a day, €5 a purchase: neither carries 3 both ways).
-    for (const maybe of ["Up to 3 eur a purchase", "Up to eur 3 a purchase", "Up to 3 usd a purchase", "Up to 3 Eur a purchase"]) {
-      const b = agreementOf(shown(delivered, [run1[0]!, ...lines(maybe), ...run1.slice(2)]));
-      expect(b.state === "agreed" && b.payLineOff, maybe).toMatchObject({ figure: 3 });
-    }
-    // Without the address in the rules, the street's 12 is a figure no rule carries.
-    const bare = agreementOf(shown(agreed, run1));
-    expect(bare.state === "agreed" && bare.payLineOff).toMatchObject({ figure: 12 });
-    // Never written, or another address: off, naming the field.
-    // A street's number beside money's mark, in any case, is an amount, not the address: "eur 12" and "EUR 12" alike.
-    for (const where of ["Delivered to your address in Lyon, France", "Delivered only to 12 avenue Foch, 69003 Lyon",
-      "Delivered only to eur 12 rue des Lilas, 69003 Lyon, France", "Delivered only to EUR 12 rue des Lilas, 69003 Lyon, France"]) {
-      const off = agreementOf(shown(delivered, [...run1.slice(0, 4), ...lines(where)]));
-      expect(off.state === "agreed" && off.payLineOff, where).toMatchObject({ tool: "browse_pay", address: { field: "line1", value: "12 rue des Lilas" } });
-    }
-    // A false figure equal to the street's number is still a figure no rule carries.
-    const twelve = agreementOf(shown(delivered, [...run1, ...lines("At most 12 purchases an hour")]));
-    expect(twelve.state === "agreed" && twelve.payLineOff).toMatchObject({ text: "At most 12 purchases an hour", figure: 12 });
-    // A figure is held only by a limit of its own unit, and a second address's number by nothing.
-    for (const extra of ["At most 5 purchases an hour", "At most 15 purchases an hour", "At most €3 an hour", "Or to 5 rue Foch, Lyon"]) {
-      const off = agreementOf(shown(delivered, [...run1, ...lines(extra)]));
-      expect(off.state === "agreed" && off.payLineOff, extra).toMatchObject({ text: extra });
-    }
-    // A field is its own words, never inside a longer word or number.
-    for (const where of ["Delivered only to 12 rue des Lilas, 69003 Lyonnes", "Delivered only to 112 rue des Lilas, 69003 Lyon", "Delivered only to 12 rue des Lilas, 690031 Lyon"]) {
-      const off = agreementOf(shown(delivered, [...run1.slice(0, 4), ...lines(where)]));
-      expect(off.state === "agreed" && off.payLineOff, where).toMatchObject({ address: {} });
-    }
-    // A postcode that's an ordinary figure is cut only on the line that writes the address: elsewhere it's a figure.
-    const sydney: AgreedRule[] = [agreed[0]!, { ...agreed[1]!, deliver_to: { line1: "1 George Street", postal_code: "2000", city: "Sydney", country: "AU" } }];
-    const syd = [...run1.slice(0, 4), ...lines("Delivered only to 1 George Street, 2000 Sydney")];
-    const fine = agreementOf(shown(sydney, syd));
-    expect(fine.state === "agreed" && fine.payLineOff).toBeFalsy();
-    for (const extra of ["Up to €2000 a week", "At most 2000 purchases a month"]) {
-      const off = agreementOf(shown(sydney, [...syd, ...lines(extra)]));
-      expect(off.state === "agreed" && off.payLineOff, extra).toMatchObject({ text: extra, figure: 2000 });
-    }
-    // On the address's own line too: each field is cut once, where the address writes it.
-    // Money in any currency the platform knows, by its code, sign, symbol or name: never only the euro, dollar and pound.
-    const money = [", up to 2000 EUR a week", ", up to EUR 2000 a week", ", up to €2000 a week", ", up to \u00a52000 a week", ", up to \u20a92000 a week",
-      ", up to 2 000 Kč a week", ", up to 2000 zł a week", ", up to R$ 2000 a week", ", up to 2000 dollars a week", ", up to KWD 2000 a week",
-      ", up to 2000 kr a week", ", up to 2000 Ft a week", ", up to 2000 lei a week", ", up to KM 2000 a week", ", up to \u20b92000 a week"];
-    for (const tail of [", and at most 2000 purchases a month", ", up to 2000 a month", ...money]) {
-      const said = "Delivered only to 1 George Street, 2000 Sydney" + tail;
-      const off = agreementOf(shown(sydney, [...run1.slice(0, 4), ...lines(said)]));
-      expect(off.state === "agreed" && off.payLineOff, tail).toMatchObject({ text: said, figure: 2000 });
+  it("reads a pay's delivery address from the rules whole, on a pay only, whatever the notice's words say of one", () => {
+    const shown = (rules: unknown, text = "Buys your office supplies.") => ({ kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", text, rules } });
+    for (const text of ["Buys your office supplies.", "Delivered only to 12 avenue Foch, 69003 Lyon, at most 2000 a month."]) {
+      expect(agreementOf([shown(delivered, text)]), text).toMatchObject({ state: "agreed", rules: delivered });
     }
     // Read whole or not at all: on another tool, a field missing, a country's name. The notice carries no rules.
     for (const rules of [[{ tool: "browse_checkout", over: "ask", deliver_to: lyon }], [{ ...delivered[1]!, deliver_to: { ...lyon, postal_code: undefined } }],
       [{ ...delivered[1]!, deliver_to: { ...lyon, country: "France" } }], [{ ...delivered[1]!, deliver_to: { ...lyon, line1: "12 rue\nBât. B" } }]]) {
-      expect(agreementOf(shown(rules, run1)), JSON.stringify(rules)).toEqual({ state: "none" });
+      expect(agreementOf([shown(rules)]), JSON.stringify(rules)).toEqual({ state: "none" });
     }
     // The same notice shown again with another address goes to that address.
-    const again = [...shown(delivered, run1), { kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", text: "", rules: [agreed[0], { ...agreed[1], deliver_to: { ...lyon, line1: "14 rue des Lilas" } }], lines: run1 } }];
-    expect(agreementOf(again)).toMatchObject({ state: "agreed", rules: [agreed[0], { deliver_to: { line1: "14 rue des Lilas" } }] });
+    expect(agreementOf([shown(delivered), shown([agreed[0], { ...agreed[1], deliver_to: { ...lyon, line1: "14 rue des Lilas" } }])]))
+      .toMatchObject({ state: "agreed", rules: [agreed[0], { deliver_to: { line1: "14 rue des Lilas" } }] });
   });
 });
 
@@ -791,43 +687,3 @@ describe("a tool name two connections share (twinnedName)", () => {
   });
 });
 
-describe("a rules notice's own lines about a money tool are dropped (withoutMoneyLines)", () => {
-  const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }] };
-  const pay = { tool: "browse_pay", over: "ask", title: "Purchases", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }] };
-  const replies = { tool: "gmail_send", over: "ask", title: "Replies", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] };
-  const ALONE = { text: "Refunds: up to €5 each on its own", tools: ["stripe_refund"] };
-  const notice = (lines: unknown[], rules: unknown[] = [refunds, replies, pay]) => ({ type: "notice", id: "rules-1", text: "Your rules", rules, lines });
-
-  it("drops each line naming a money tool, kept or not, in any case; keeps the rest as written", () => {
-    const other = { text: "Replies: up to 40 a day", tools: ["gmail_send"] };
-    const none = { text: "Your rules for refunds", tools: [] };
-    const payLine = { text: "Purchases: up to €50 each", tools: ["browse_pay"] };
-    const lines = [ALONE, { ...ALONE, tools: ["gmail_send", " Stripe_Refund "] }, { ...ALONE, kept: "connection" }, { ...ALONE, kept: "card" },
-      { ...ALONE, kept: "kiff" }, { ...ALONE, kept: "instructions" }, other, none, payLine, { text: "no tools field" }];
-    expect(withoutMoneyLines(notice(lines)).lines).toEqual([other, none, payLine, { text: "no tools field" }]);
-  });
-
-  it("leaves a notice with no money tool, no lines, or no rules read whole as it came", () => {
-    const n = notice([ALONE], [replies]);
-    expect(withoutMoneyLines(n)).toBe(n);
-    const bare = { type: "notice", id: "rules-1", text: "Your rules", rules: [refunds] };
-    expect(withoutMoneyLines(bare)).toBe(bare);
-    const unread = { type: "notice", id: "rules-1", text: "Your rules", rules: [{ ...refunds, over: "maybe" }], lines: [ALONE] };
-    expect(withoutMoneyLines(unread)).toBe(unread);
-  });
-});
-
-// Coach justifies each tool (bench 06, 20 Dec, granted a list of charges the brief never asked for): at setup,
-// each tool the draft covers has a line quoting, in quotation marks, the owner's own words that need it. Only the quote is
-// checked, never what the words mean.
-// A figure that lets calls run unasked, or lets more through, is the person's own number (Coach writes no figure of its own):
-// bench 16, 20 Dec, signed Coach's own "200 a day" on the browser's reads, the same in its rules, Cards and notice.
-describe("the notice says each figure as a count or as money (rulesUnsaid)", () => {
-  it("a notice's \"2 orders a day\" says 2, never a count of 200, though €2 says 200 cents (rulesUnsaid)", () => {
-    const read: AgreedRule = { tool: "browse_read", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 200 }] };
-    expect(rulesUnsaid([read], "At most 2 orders a day.")).toEqual(["browse_read count calendar_day 200"]);
-    expect(rulesUnsaid([read], "Reads up to 200 pages a day.")).toEqual([]);
-    const tip: AgreedRule = { tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 200 }] };
-    expect(rulesUnsaid([tip], "Refunds up to €2 each.")).toEqual([]);
-  });
-});

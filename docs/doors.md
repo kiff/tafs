@@ -694,9 +694,10 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     signed only in an app that draws those lines, which says so with `no_app_cards` in the chat read's `can`. Any other gets
     the card with nothing to sign, and words that say to update the app (`approval_update_app`).
   - **The draft is held to the proposal,** term by term (`asProposed`), when the card is read and again at the tap: this taf's
-    agent, those two Cards and nothing else, still on offer, with KIFF's lines there to read. What isn't is answered to Coach,
-    so it proposes again, and nothing is signed: `phone_line_not_offered`, `phone_line_lapsed`, `phone_line_changed`; and
-    `phone_line_unread` or `phone_line_unworded` when it can't be told yet, read again.
+    agent, those two Cards and nothing else, still on offer, with every term of theirs among KIFF's lines (`unwordedCard`, as
+    any Card is held). What isn't is answered to Coach, so it proposes again, and nothing is signed: `phone_line_not_offered`,
+    `phone_line_lapsed`, `phone_line_changed` and `phone_line_unworded` (KIFF draws no lines for a draft made before the
+    callers' notice last changed, and confirms none). `phone_line_unread` when it can't be told yet, read again.
   - **The yes** is one signature over the draft's version, with the approval key behind the fingerprint, on a phone.
   - **The claim** starts once KIFF has issued the draft, and each read of the chat goes on with it until it's through
     (`claimPhoneLine`). tafs cloud reads the claim Card in force from KIFF, never the app's word; connects whichever of the

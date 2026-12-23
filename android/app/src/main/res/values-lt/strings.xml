@@ -215,6 +215,7 @@
     <string name="approval_unpaired_asked">Prašo kompiuteris, prisijungęs prie jūsų paskyros, bet nesusietas su šiuo telefonu.</string>
     <string name="approval_unpaired_computer">%1$s · prisijungęs nuo %2$s</string>
     <string name="approval_unpaired_declined">Atmesta, o tas kompiuteris atjungtas.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Atmesta, bet tas kompiuteris vis dar prisijungęs. Atjunkite jį skiltyje „Įrenginiai“.</string>
     <string name="approval_unpaired_not_me">Tai buvau ne aš</string>
     <string name="approval_view_only">Kad galėtumėte tvirtinti, dar kartą prisijunkite šiame telefone arba tvirtinkite kitame savo telefone.</string>
     <string name="approval_view_only_mac">Šis Mac gali tik peržiūrėti. Kad galėtumėte tvirtinti čia, pridėkite jį iš telefono: Paskyra › Įrenginiai › Pridėti įrenginį.</string>

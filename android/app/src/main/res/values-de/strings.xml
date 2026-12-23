@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Angefragt von einem Computer, der in deinem Konto angemeldet ist, aber nicht mit diesem Handy gekoppelt.</string>
     <string name="approval_unpaired_computer">%1$s · angemeldet seit %2$s</string>
     <string name="approval_unpaired_declined">Abgelehnt, und dieser Computer ist abgemeldet.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Abgelehnt, aber dieser Computer ist noch angemeldet. Melde ihn unter Geräte ab.</string>
     <string name="approval_unpaired_not_me">Das war ich nicht</string>
     <string name="approval_view_only">Melde dich auf diesem Telefon erneut an, um zu genehmigen, oder genehmige auf deinem anderen Telefon.</string>
     <string name="approval_view_only_mac">Dieser Mac kann nur ansehen. Um hier zu genehmigen, füge ihn auf deinem Telefon hinzu: Konto › Geräte › Gerät hinzufügen.</string>

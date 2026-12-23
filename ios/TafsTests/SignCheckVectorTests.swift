@@ -27,9 +27,7 @@ final class SignCheckVectorTests: XCTestCase {
             let agent = try XCTUnwrap(row["agent"] as? String, name)
             let got = SignCheck.draft(draft, preview: preview, expected: .init(agent: agent))
             let want = try XCTUnwrap(row["out"] as? [String: Any], name)
-            if String(decoding: draft, as: UTF8.self).contains("\"replaces\"") {
-                XCTAssertEqual(got, .refuse(why: "keys"), name)
-            } else if let lines = want["sign"] {
+            if let lines = want["sign"] {
                 XCTAssertEqual(got, .sign(lines: try XCTUnwrap(lines as? [[String]], name)), name)
             } else {
                 XCTAssertEqual(got, .refuse(why: try XCTUnwrap(want["refuse"] as? String, name)), name)
@@ -40,7 +38,7 @@ final class SignCheckVectorTests: XCTestCase {
     /// Each reason `SignCheck` can give is in the table at least once, so none goes untested.
     func testTheTableHoldsEveryRefusal() throws {
         let rows = try table()
-        let said = Set(rows.filter { !(($0["draft"] as? String) ?? "").contains("\"replaces\"") }
+        let said = Set(rows
             .compactMap { ($0["out"] as? [String: Any])?["refuse"] as? String })
         XCTAssertEqual(said, ["canonical", "preview", "keys", "agent", "digest", "unworded"])
         XCTAssertTrue(rows.contains { ($0["out"] as? [String: Any])?["sign"] != nil }, "it signs too")

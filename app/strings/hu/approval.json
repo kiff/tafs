@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Egy olyan számítógép kéri, amely be van jelentkezve a fiókodba, de nincs párosítva ezzel a telefonnal.",
   "approval.unpaired.computer": "{computer} · bejelentkezés: {when}",
   "approval.unpaired.declined": "Elutasítva, és az a számítógép ki lett jelentkeztetve.",
+  "approval.unpaired.declined_still_signed_in": "Elutasítva, de az a számítógép még be van jelentkezve. Jelentkeztesd ki az Eszközök között.",
   "approval.unpaired.not_me": "Nem én voltam",
   "approval.view_only": "A jóváhagyáshoz jelentkezz be újra ezen a telefonon, vagy hagyd jóvá a másik telefonodról.",
   "approval.view_only_mac": "Ez a Mac csak megtekinteni tud. Ha itt akarsz jóváhagyni, add hozzá a telefonodról: Fiók › Eszközök › Eszköz hozzáadása.",

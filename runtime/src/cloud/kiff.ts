@@ -200,16 +200,26 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
  */
 export interface JobConnect { grant: string; digest: string; app: string; account: string; profile: string; tools: string[] }
 
+/** One of the lines KIFF has the person read before they sign, as the apps draw it: the group it stands in, its kind, and its words. */
+export interface DrawnLine { group: string; category: string; words: string }
+
+/** KIFF's lines of a draft, held to the shape KIFF writes: none when any isn't it, so nothing takes part of them for all. */
+function drawnLines(raw: unknown): DrawnLine[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out = raw.map((l) => (l && typeof l === "object" ? l : {}) as { group?: unknown; category?: unknown; words?: unknown });
+  return out.every((l): l is DrawnLine => [l.group, l.category, l.words].every((v) => typeof v === "string" && v.trim() !== "")) ? out : undefined;
+}
+
 /** A draft as tafs cloud reads it from KIFF (draftInfo). */
 export interface DraftRead {
   status: string;
   agent: string;
   version?: string;
   cards?: unknown[];
+  /** The lines the apps draw of it (KIFF's `category_lines`), in the place of the Cards' own. */
+  lines?: DrawnLine[];
   confirmKey?: "window" | "critical";
   label?: string;
-  /** Whether KIFF shows the person lines for its Cards, each in a group and in words: with none, nothing is signed on them. */
-  worded?: boolean;
   /** Whether confirming it also takes a Card in force away. */
   retires?: boolean;
   /**
@@ -253,14 +263,6 @@ function jobOf(connections: unknown, lines: unknown): Pick<DraftRead, "job"> {
   return { job: { connects, worded: said.length === connects.length } };
 }
 
-/** Whether KIFF's lines for a draft (its category_lines) are there and each can be read: KIFF writes them all, or none. */
-function linesRead(lines: unknown): boolean {
-  return Array.isArray(lines) && lines.length > 0 && lines.every((l) => {
-    const line = (l && typeof l === "object" ? l : {}) as { group?: unknown; category?: unknown; words?: unknown };
-    return [line.group, line.category, line.words].every((v) => typeof v === "string" && v.trim() !== "");
-  });
-}
-
 /** A KIFF draft as tafs cloud checks it, read with the person's own session; undefined when KIFF has none. */
 export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
@@ -273,12 +275,12 @@ export async function draftInfo(token: string, draftID: string, doFetch: Fetch =
     // Its Cards as KIFF shows them (each with its actions, limits and what happens past them), for a check before signing.
     // KIFF shows a draft with no Card as null: that's a draft with none, not a read without them.
     ...(Array.isArray(d.cards) ? { cards: d.cards } : d.cards === null ? { cards: [] } : {}),
+    ...(drawnLines(d.category_lines) ? { lines: drawnLines(d.category_lines) } : {}),
     // Which key confirms it, as KIFF decides (kiff/tafs#494): "window" when the draft widens nothing a Card in
     // force allows, so a tap inside an approval window does; "critical" when it needs the fingerprint.
     ...(d.confirm_key === "window" || d.confirm_key === "critical" ? { confirmKey: d.confirm_key } : {}),
     // The name it was submitted with, such as the taf's being set up: what the phone's signing prompt names.
     ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}),
-    ...(linesRead(d.category_lines) ? { worded: true } : {}),
     ...(Array.isArray(d.retires) && d.retires.length ? { retires: true } : {}),
     // The apps its one approval connects, and whether KIFF's lines say each of them.
     ...jobOf(d.connections, d.category_lines) };

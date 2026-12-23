@@ -134,6 +134,7 @@
   "approval.unpaired.asked": "Diminta dari komputer yang masuk ke akun Anda, tetapi tidak dipasangkan dengan ponsel ini.",
   "approval.unpaired.computer": "{computer} · masuk sejak {when}",
   "approval.unpaired.declined": "Ditolak, dan komputer itu telah dikeluarkan.",
+  "approval.unpaired.declined_still_signed_in": "Ditolak, tetapi komputer itu masih masuk. Keluarkan di Perangkat.",
   "approval.unpaired.not_me": "Ini bukan saya",
   "approval.view_only": "Masuk lagi di ponsel ini untuk menyetujui, atau setujui dari ponsel Anda yang lain.",
   "approval.view_only_mac": "Mac ini hanya dapat melihat. Untuk menyetujui di sini, tambahkan dari ponsel Anda: Akun › Perangkat › Tambah perangkat.",

@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Gevraagd vanaf een computer die op je account is ingelogd en niet aan deze telefoon is gekoppeld.",
   "approval.unpaired.computer": "{computer} · ingelogd sinds {when}",
   "approval.unpaired.declined": "Geweigerd, en die computer is uitgelogd.",
+  "approval.unpaired.declined_still_signed_in": "Geweigerd, maar die computer is nog ingelogd. Log hem uit bij Apparaten.",
   "approval.unpaired.not_me": "Dit was ik niet",
   "approval.view_only": "Log opnieuw in op deze telefoon om goed te keuren, of keur goed vanaf je andere telefoon.",
   "approval.view_only_mac": "Deze Mac kan alleen bekijken. Om hier goed te keuren, voeg je hem toe vanaf je telefoon: Account › Apparaten › Apparaat toevoegen.",
