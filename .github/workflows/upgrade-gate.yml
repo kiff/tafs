@@ -1,23 +1,15 @@
 name: Upgrade gate
-# The owner's override (upgrade.yml's owner_override), go (owner_go) and a judged mixed run (mixed_judged), and which Eval
-# the gate reads (upgrade-measured), from saved Eval runs and changed paths: one that meets each, and each way of breaking it refused.
+# What stands in front of a write of the running tafs' definitions (.github/upgrade/): each question answered as it should be,
+# and each way around it refused, with GitHub, git and the servers stood in for.
 on:
   pull_request:
     paths:
-      - .github/upgrade-override.sh
-      - .github/upgrade-override/**
-      - .github/upgrade-owner-go.sh
-      - .github/upgrade-owner-go/**
-      - .github/upgrade-measured.sh
-      - .github/upgrade-measured/**
-      - .github/upgrade-mixed-judged.sh
-      - .github/upgrade-mixed-judged/**
-      - .github/upgrade-deploy-window.sh
-      - .github/upgrade-tested-first.sh
-      - .github/upgrade-tested-first/**
-      - .github/workflows/runtime.yml
+      - .github/upgrade/**
       - .github/workflows/upgrade.yml
       - .github/workflows/upgrade-gate.yml
+      # What the build of a definition starts from, and what it's built with.
+      - runtime/src/cloud/definition-of.ts
+      - runtime/package-lock.json
   # By hand, on a pull request's branch, when its pull_request run never started (an Actions
   # outage): the same checks, whatever paths the branch changed.
   workflow_dispatch:
@@ -35,8 +27,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: bash .github/upgrade-override/test.sh
-      - run: bash .github/upgrade-owner-go/test.sh
-      - run: bash .github/upgrade-measured/test.sh
-      - run: bash .github/upgrade-mixed-judged/test.sh
-      - run: bash .github/upgrade-tested-first/test.sh
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        working-directory: runtime
+      - run: node --test .github/upgrade/*.test.mjs

@@ -143,7 +143,7 @@ from once the person's step is done.
 ## Not yet
 
 - Coach's line in its set-up skill to ask the five questions before drafting the first taf that buys (it reads `buying`,
-  above; a skill change waits for an Eval), and drafting each buying taf's Card from the profile (the Card's buyer,
+  above; a skill change waits for the Upgrade), and drafting each buying taf's Card from the profile (the Card's buyer,
   invoice and documents place need KIFF's Card fields beside `deliver_to`).
 - Who types these on the shop's page (planque from the signed Card, so the model names a field and never its value), and
   whether shops write to the owner's email or a tafs address for orders: both are the owner's to answer.

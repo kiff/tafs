@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
-import { handle, handleStream, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { keys as coachKeys } from "../src/cloud/coach.js";
 import { givePageConsent, PAGE_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { maskedCodes } from "../src/cloud/page-codes.js";

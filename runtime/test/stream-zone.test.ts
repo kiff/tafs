@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
-import { handleStream, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };

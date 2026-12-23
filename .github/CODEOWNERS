@@ -66,8 +66,7 @@
 /.github/workflows/mac-developer-id.yml @kiff-qa
 /.github/workflows/runtime.yml @kiff-qa
 /.github/workflows/upgrade.yml @kiff-qa
-/.github/upgrade-override.sh @kiff-qa
-/.github/upgrade-override/ @kiff-qa
+/.github/upgrade/ @kiff-qa
 /.github/workflows/upgrade-gate.yml @kiff-qa
 /.github/workflows/automerge.yml @kiff-qa
 /.github/automerge.json @kiff-qa

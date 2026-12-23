@@ -24,6 +24,8 @@ import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
+import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
+import { ownerLanguageIn } from "./languages.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { stepPushLine } from "./step-push-words.js";
@@ -42,7 +44,7 @@ import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
 import { START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
-import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -2757,34 +2759,6 @@ const MAX_NAME = 60;
 /** The longest kickoff, and the longest instructions, a job of its own may have. */
 const MAX_KICKOFF = 2_000;
 
-/** The taf's job: its own, as Coach drafted it (kiff/tafs#476), or one of the five starter jobs. Throws for a job id tafs doesn't know. */
-export function jobOf(taf: Pick<Taf, "name" | "job" | "summary" | "work" | "disclose" | "writesFor" | "ownerLang">): Job {
-  const job = taf.job === CUSTOM ? ownJob({ name: taf.name, summary: taf.summary ?? "", kickoff: taf.work?.kickoff ?? "", instructions: taf.work?.instructions, sources: taf.work?.sources }) : jobById(taf.job);
-  // The disclosure Coach named for this taf, on top of its job's own, only ever wider; and who it writes for.
-  const disclose = withDisclose(job.disclose, taf.disclose);
-  return { ...job, ...(disclose?.length ? { disclose } : {}), ...(taf.writesFor ? { writesFor: taf.writesFor } : {}), ...(taf.ownerLang && taf.ownerLang !== "en" ? { ownerLang: taf.ownerLang } : {}) };
-}
-
-/**
- * A taf's disclosure with more of it, only ever wider (#572): per tool, the newer fields
- * in their order, then the earlier ones not named again. An earlier field is never dropped: when the
- * two are over DISCLOSE_MAX.fields, the newer ones that are new are left out first.
- */
-export function withDisclose(base: Job["disclose"], more: Job["disclose"]): Job["disclose"] {
-  if (!more?.length) return base;
-  // A tool's credit: false stays, whichever named it: evidence never gains the credit line.
-  const by = new Map((base ?? []).map((d) => [d.tool, { fields: [...d.fields], credit: d.credit }] as const));
-  for (const m of more) {
-    const was = by.get(m.tool);
-    const earlier = was?.fields ?? [];
-    const named = [...new Set(m.fields)];
-    const added = named.filter((f) => !earlier.includes(f)).slice(0, Math.max(0, DISCLOSE_MAX.fields - earlier.length));
-    const newer = named.filter((f) => earlier.includes(f) || added.includes(f));
-    by.set(m.tool, { fields: [...newer, ...earlier.filter((f) => !newer.includes(f))], credit: was?.credit === false || m.credit === false ? false : undefined });
-  }
-  return [...by].map(([tool, d]) => ({ tool, fields: d.fields, ...(d.credit === false ? { credit: false as const } : {}) }));
-}
-
 /** `jobOf`, or undefined for a job id tafs doesn't know: for what is shown, never for a definition. */
 function jobMaybe(taf: Pick<Taf, "name" | "job" | "summary" | "work" | "disclose" | "writesFor">): Job | undefined {
   try { return jobOf(taf); } catch { return undefined; }
@@ -2846,8 +2820,6 @@ async function draftKey(me: KIFFIdentity, name: string, draftID: string, claimSe
   return { agentID, tafID, waits };
 }
 
-/** Setup's job, on its record: it has no schedule and isn't listed with the tafs. */
-export const SETUP_JOB = "setup";
 /** The name Setup claims: no taf can take it, since a taf's name is trimmed. */
 const SETUP_NAME_CLAIM = " setup";
 
@@ -12924,8 +12896,9 @@ export function upgradeFailure(err: unknown): string {
  * a change to the shared instructions, a job, KIFF's skill, the model or its
  * effort reaches the tafs owners already run, from their next run.
  *
- * It runs by hand (the upgrade workflow), after kiff/agents' nightly eval has
- * passed at this tafs commit: evals gate what reaches running tafs. A taf is
+ * It runs through the upgrade workflow, whose gate (.github/upgrade/) asks that
+ * each change to a definition was read, that both servers run it, and, for every
+ * account, a look and the owner's words. A taf is
  * written only when its built definition's digest differs from the one on its
  * record, since each write costs its next run a fresh prompt cache. One
  * started before the record kept its budget and start notes gets them once,
@@ -12936,10 +12909,9 @@ export function upgradeFailure(err: unknown): string {
  * The definition is the agent's text, model and caps: its KIFF key and Cards
  * are never touched.
  *
- * With tenants, only those accounts: the workflow's test-account upgrade (its
- * list from a repository secret), which may roll out definitions no Eval
- * measured, so it never reaches any other account. An empty list upgrades
- * nothing, never every account.
+ * With tenants, only those accounts: the workflow's first run and its daily one
+ * (their list from a repository secret), which never reach any other account.
+ * An empty list upgrades nothing, never every account.
  */
 /**
  * The accounts an upgrade event names (upgrade.yml's test_accounts_only), when it names any: a list of
@@ -12996,9 +12968,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         }
         let want: AgentDefinition;
         try {
-          want = record.job === SETUP_JOB
-            ? setupDefinition(record.id)
-            : definition(record.id, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, skills: tafSkills(factsOf(record.approvedTools)) });
+          want = definitionOf(record);
         } catch (err) {
           throw new UpgradeError(`its definition can't be built: ${(err as Error).message}`);
         }

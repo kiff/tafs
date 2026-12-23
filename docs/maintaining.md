@@ -41,7 +41,7 @@ write shows green. `scripts/workflow_pipes.py` finds a step that does neither, a
 
 For approval, account/session, Card, or Record changes, verify what the owner
 sees against what the server accepts and what the vendor actually did. For
-agent instructions, preserve the existing eval/ref/rollout gate in kiff/agents;
+agent instructions, preserve [the Upgrade](tafs.md#the-upgrade)'s gate;
 a green unit test is not a completed rollout.
 
 ## Merging by itself

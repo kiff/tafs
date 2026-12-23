@@ -88,25 +88,47 @@ tafs cloud stores one agent definition per taf in kiff/agents
   the value its Card scopes on (a payment's id, never a customer's details), 30 days.
   [data.md](data.md) has every item.
 
-When main changes what a definition is built from, the **Upgrade** workflow
-(`.github/workflows/upgrade.yml`, by hand, after kiff/agents' eval passed on the same
-sources) rewrites each running taf's definition, from its next run. With
-`test_accounts_only`, it upgrades only the test accounts the `UPGRADE_TEST_TENANTS`
-secret lists (comma-separated ids, never in the public log, which prints their count),
-and may do so before an Eval measured those definitions. Every other account waits for
-the plain gate. tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`).
-A list that names none is refused, never read as every account.
+### The Upgrade
 
-An Eval that measured more than one version, because tafs cloud, planque or agents deployed
-while it ran, ends red at its step "A run with a deploy in the middle counts only once
-judged". Once the deploys are judged on the thread (could they reach what the suites drive?),
-`mixed_judged` names that run, every commit judged and the reason, and the gate counts it
-(`.github/upgrade-mixed-judged.sh`). It holds only when that run is the latest completed
-Eval on main, every other step of it passed, both ends of its "What's deployed" read as one
-commit for each service, and the commits named are exactly those each changed service could
-have deployed in between: for tafs cloud, main's commits touching `runtime.yml`'s push paths;
-for planque and agents, every commit (`.github/upgrade-deploy-window.sh`). A failing suite is
-never rescued this way, and it goes alone, without the other overrides.
+When main changes what a definition is built from, the **Upgrade** workflow
+(`.github/workflows/upgrade.yml`) rewrites each running taf's definition, from its next run.
+It never writes a taf's KIFF key or its Cards. It asks what holds now
+(`.github/upgrade/gate.mjs`), and anything missing, or not known, writes nothing:
+
+1. **What changes.** The build says which files a definition is made from
+   (`sources.mjs`), and `runtime/skills` always counts. A definition that reads anything
+   else while it's built (the disk, the network, AWS, a setting of the server other than
+   `PLANQUE_URL`) is refused by name.
+2. **Since when.** The commit of the last run whose job `every account` is green.
+3. **Was each change read.** Every pull request since then that touched one of those files
+   has a review by the Security reader (`who.mjs`) that opens with "Security ✅ on <its merged head, in full>",
+   not dismissed and not taken back since (`read.mjs`). One the reader wrote also needs
+   two other logins' approvals of that head. A read that's missing is filed on the merged
+   pull request.
+4. **Do the servers run it.** The test server and production each name their commit
+   (`tafs-commit`), and none of those files differs from this run's.
+
+Every account asks for more, so it takes two runs, by hand:
+
+- **The first**, with `test_accounts_only`, writes our five accounts, the ones the
+  `UPGRADE_TEST_TENANTS` secret lists (comma-separated ids, never in the public log, which
+  prints their count). Then it waits on the environment `a-look-first`. One of the two
+  logins in `who.mjs`, never whoever started the run, tries one of the five and approves, with a
+  link to the picture in the comment. The run ends there.
+- **The second** takes `owner_go` (the owner's words in double quotes, then their day and
+  time in Paris), `owner_go_commit` (the commit of main they were said about) and `look_run`
+  (the first run's number). Only a login in the `OWNER_GO_ACTORS` variable may send them. It
+  asks 1 to 4 again. The look must be approved on that run, the words must be from after it,
+  and no definition's file may differ between either commit and this one. Then it writes
+  every account.
+
+A first run that was run again can't be the one looked at: start a new one. A dry run (the
+default) says everything that's missing at once, and what would change. The daily run
+writes our five accounts only, and waits for no look. When production hasn't yet been
+deployed with main's definitions, it writes nothing and ends green.
+
+tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
+names none is refused, never read as every account.
 
 ## Starting a taf
 
