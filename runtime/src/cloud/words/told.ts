@@ -2,7 +2,7 @@ import { eld } from "eld/medium";
 import { franc } from "franc";
 
 /**
- * Which language a person's words are in, told only when two libraries read it the same (23 Dec, parity-steward's design,
+ * Which language a person's words are in, told only when two libraries read it the same (23 Dec, a design
  * measured on 101,854 of our own sentences): eld and franc, each sure of itself, agreeing on every paragraph long enough to
  * read. Either alone named a wrong language for 2.6% to 15% of sentences; agreeing, 0.24% from 40 letters, and 0.07% from 90.
  * What a message means is never read, and no list of ours decides: this says which language, or nothing.

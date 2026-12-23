@@ -198,7 +198,7 @@ describe("a taf's reply language", () => {
     expect(await lastSaid(w, session)).toBe(withReplyLanguage("ok", "en", { kept: "en" }));
   });
 
-  // knowledge-graph's rows: an ask over somebody else's text, cut by nothing a cut can find.
+  // A review's rows: an ask over somebody else's text, cut by nothing a cut can find.
   it("an ask over a pasted French mail, however it's joined, is never firm and never kept", async () => {
     const mail = "Bonjour, je n'ai toujours pas reçu ma commande passée la semaine dernière, pouvez-vous vérifier où elle en est ?";
     for (const text of [`Answer this customer:\n${mail}`, `Please add every order that came in this morning to the sheet, with its total\n${mail}`,
