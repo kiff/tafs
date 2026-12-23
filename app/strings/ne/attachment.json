@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} संलग्न गर्न सकिँदैन।",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "{taf} ले बनायो",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "अर्को फोटो",
   "attachment.not_taken": "tafs ले यो फाइल संलग्न गर्न सक्दैन: यो यसले लिने किसिम वा आकारको होइन। अर्को छान्नुहोस्।",
   "attachment.photo": "फोटो",
   "attachment.photo_could_not_read": "त्यो फोटो पढ्न सकिएन।",
   "attachment.photo_numbered": "फोटो {n}",
+  "attachment.previous_photo": "अघिल्लो फोटो",
+  "attachment.save_to_photos": "फोटोमा सुरक्षित गर्नुहोस्",
+  "attachment.sent_at": "{time} मा पठाइयो",
+  "attachment.sent_on": "{date} {time} मा पठाइयो",
   "attachment.too_large": "{name} {size} को छ; अधिकतम {limit} हो।",
-  "attachment.wrong_kind": "{name} संलग्न गर्न सकिँदैन। फोटो, PDF, पाठ, CSV, Markdown, Word र Excel फाइल गर्न सकिन्छ।"
+  "attachment.wrong_kind": "{name} संलग्न गर्न सकिँदैन। फोटो, PDF, पाठ, CSV, Markdown, Word र Excel फाइल गर्न सकिन्छ।",
+  "attachment.zoom": "जुम",
+  "attachment.zoom_actual": "वास्तविक आकार",
+  "attachment.zoom_fit": "मिलाउनुहोस्"
 }

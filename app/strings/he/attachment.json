@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "לא ניתן לצרף את {name}.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "נוצר על ידי {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "התמונה הבאה",
   "attachment.not_taken": "tafs לא יכול לצרף את הקובץ הזה: הוא לא מסוג או בגודל שהוא מקבל. יש לבחור קובץ אחר.",
   "attachment.photo": "תמונה",
   "attachment.photo_could_not_read": "לא ניתן היה לקרוא את התמונה.",
   "attachment.photo_numbered": "תמונה {n}",
+  "attachment.previous_photo": "התמונה הקודמת",
+  "attachment.save_to_photos": "שמירה בתמונות",
+  "attachment.sent_at": "נשלח ב-{time}",
+  "attachment.sent_on": "נשלח ב-{date} בשעה {time}",
   "attachment.too_large": "{name} הוא {size}; המקסימום הוא {limit}.",
-  "attachment.wrong_kind": "לא ניתן לצרף את {name}. אפשר לצרף תמונות, קובצי PDF, טקסט, CSV, Markdown, Word ו-Excel."
+  "attachment.wrong_kind": "לא ניתן לצרף את {name}. אפשר לצרף תמונות, קובצי PDF, טקסט, CSV, Markdown, Word ו-Excel.",
+  "attachment.zoom": "זום",
+  "attachment.zoom_actual": "גודל אמיתי",
+  "attachment.zoom_fit": "התאמה"
 }

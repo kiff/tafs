@@ -125,7 +125,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
+import { appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5447,7 +5447,10 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       }
     }
     const takes = takesOf(step, confirmKey);
-    c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
+    // A Card over two apps names both above its lines, whichever connection the approval carries.
+    const signs = signsOf(step, draft, lang, grant);
+    const apps = signs.card && !signs.words && info?.cards ? appsLine(appsOnCards(grant, grants, info.cards)) : "";
+    c.component = { ...card, signs: { ...signs, ...(apps ? { words: apps } : {}), ...(takes ? { takes } : {}) } };
   }
 }
 
@@ -5477,7 +5480,8 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
         !info ? "draft_unread" : info.status !== "draft" ? "draft_status" : !info.version || !info.agent || !Array.isArray(info.cards) ? "draft_incomplete"
           : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : "has_cards";
       console.log(JSON.stringify({ event: "no_app_card_unsigned", why }));
-      if (why === "has_cards" && info?.version) {
+      // Coach hears it whatever it is, and shows one that can be approved: the person never waits on a card with no way on.
+      if ((why === "has_cards" || why === "has_grant") && info?.version) {
         const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version }, grants, deps, true);
         if (told) {
           c.answer = told;
@@ -5498,9 +5502,9 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
 
 /**
  * Approval cards that name a draft and no grant, but are for a taf with an app: the draft, as KIFF gives it to this person,
- * holds a Card, and planque, read with this phone's proof, holds exactly one live grant for the draft's agent
- * (cardGrantOf). Each gets that grant on its read, as if Coach had named it, and Approve holds the tap to the same naming
- * (decideCoded). A card that already names a grant is never touched; with none or two live grants, or a draft that can't be
+ * holds a Card, and planque, read with this phone's proof, holds a live grant for the draft's agent
+ * (cardGrantOf: one of several, by its rule). Each gets that grant on its read, as if Coach had named it, and Approve holds the tap to the same naming
+ * (decideCoded). A card that already names a grant is never touched; with no live grant, two that wait, or a draft that can't be
  * read in time, nothing is named. Returns the cards named.
  */
 async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<ThreadComponent[]> {
@@ -5517,6 +5521,18 @@ async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants
   }
   if (named.length) console.log(JSON.stringify({ event: "card_grant_named", cards: named.length }));
   return named;
+}
+
+/** The apps' names as an approval card draws them above its Card, whole names only: past what an app draws, "…" says there are more. */
+function appsLine(names: readonly string[]): string {
+  const each = names.map(shownLabel).filter(Boolean);
+  let line = "";
+  for (const [i, n] of each.entries()) {
+    const next = i ? `${line} · ${n}` : n;
+    if (next.length > HANDS_OFF_WORDS_MAX - 2) return `${line} …`;
+    line = next;
+  }
+  return line;
 }
 
 /** A draft's label as a card shows it: one line, no control or direction character, at most 60 characters; "" for none. */

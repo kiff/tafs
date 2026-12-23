@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "ແນບ {name} ບໍ່ໄດ້.",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "ສ້າງໂດຍ {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "ຮູບຖັດໄປ",
   "attachment.not_taken": "tafs ແນບໄຟລ໌ນີ້ບໍ່ໄດ້: ມັນບໍ່ແມ່ນປະເພດ ຫຼື ຂະໜາດທີ່ຮັບ. ກະລຸນາເລືອກໄຟລ໌ອື່ນ.",
   "attachment.photo": "ຮູບ",
   "attachment.photo_could_not_read": "ອ່ານຮູບນັ້ນບໍ່ໄດ້.",
   "attachment.photo_numbered": "ຮູບ {n}",
+  "attachment.previous_photo": "ຮູບກ່ອນໜ້າ",
+  "attachment.save_to_photos": "ບັນທຶກໃສ່ຮູບພາບ",
+  "attachment.sent_at": "ສົ່ງເມື່ອ {time}",
+  "attachment.sent_on": "ສົ່ງເມື່ອ {date} ເວລາ {time}",
   "attachment.too_large": "{name} ມີຂະໜາດ {size}; ສູງສຸດແມ່ນ {limit}.",
-  "attachment.wrong_kind": "ແນບ {name} ບໍ່ໄດ້. ແນບໄດ້ຮູບ, PDF, ຂໍ້ຄວາມ, CSV, Markdown, ໄຟລ໌ Word ແລະ Excel."
+  "attachment.wrong_kind": "ແນບ {name} ບໍ່ໄດ້. ແນບໄດ້ຮູບ, PDF, ຂໍ້ຄວາມ, CSV, Markdown, ໄຟລ໌ Word ແລະ Excel.",
+  "attachment.zoom": "ຊູມ",
+  "attachment.zoom_actual": "ຂະໜາດແທ້",
+  "attachment.zoom_fit": "ພໍດີ"
 }
