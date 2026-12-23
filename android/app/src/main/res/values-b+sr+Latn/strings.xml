@@ -212,6 +212,7 @@
     <string name="approval_unpaired_asked">Traži računar prijavljen na vaš nalog koji nije uparen sa ovim telefonom.</string>
     <string name="approval_unpaired_computer">%1$s · prijavljen od %2$s</string>
     <string name="approval_unpaired_declined">Odbijeno, a taj računar je odjavljen.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Odbijeno, ali taj računar je još uvek prijavljen. Odjavite ga u Uređajima.</string>
     <string name="approval_unpaired_not_me">Ovo nije bilo moje</string>
     <string name="approval_view_only">Prijavite se ponovo na ovom telefonu da biste odobravali ili odobrite sa drugog telefona.</string>
     <string name="approval_view_only_mac">Ovaj Mac može samo da prikazuje. Da biste odobravali ovde, dodajte ga sa telefona: Nalog › Uređaji › Dodaj uređaj.</string>

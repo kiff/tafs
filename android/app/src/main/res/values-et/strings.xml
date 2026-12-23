@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Taotlus arvutist, mis on sinu kontole sisse logitud, kuid pole selle telefoniga seotud.</string>
     <string name="approval_unpaired_computer">%1$s · sisse logitud alates %2$s</string>
     <string name="approval_unpaired_declined">Keeldutud ja see arvuti on välja logitud.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Keeldutud, kuid see arvuti on endiselt sisse logitud. Logi see välja jaotises Seadmed.</string>
     <string name="approval_unpaired_not_me">See polnud mina</string>
     <string name="approval_view_only">Kinnitamiseks logi selles telefonis uuesti sisse või kinnita oma teisest telefonist.</string>
     <string name="approval_view_only_mac">See Mac saab ainult vaadata. Siin kinnitamiseks lisa see telefonist: Konto › Seadmed › Lisa seade.</string>

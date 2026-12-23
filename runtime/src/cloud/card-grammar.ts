@@ -141,14 +141,22 @@ export const GRAMMAR: CardGrammar = readCardGrammar(grammarFile);
  * The hex SHA-256 of the grammar's canonical form (RFC 8785), as KIFF serves it in `KIFF-Grammar-SHA256` and its ETag:
  * a KIFF that serves another grammar than tafs cloud reads shows as another digest.
  */
-export const GRAMMAR_SHA256 = "4206f3f2fd4e97256786e7bb127d5c4a30a4ff495d51935f081416683962b3e8";
+export const GRAMMAR_SHA256 = "fe734aecf3d135dbeedcb4039e7a6d1f01683a4cb328a9b591f0a2d8249ec4af";
 
 /**
  * How long a call a Card holds waits for its owner when the Card asks, as tafs cloud writes `hold_expiry` on the Cards it
- * builds itself: KIFF's own default (`hold_expiry_default_seconds`), in whole minutes where it divides, so the wait tafs
+ * builds itself: KIFF's own default (`hold_expiry_default_seconds`), in whole hours or minutes where it divides, so the wait tafs
  * cloud writes is the one KIFF's Card lines say.
  */
-export const HOLD_EXPIRY_DEFAULT: string = ((s: number) => (s % 60 === 0 ? `${s / 60}m` : `${s}s`))(GRAMMAR.bounds.hold_expiry_default_seconds as number);
+export const HOLD_EXPIRY_DEFAULT: string = ((s: number) => (s % 3600 === 0 ? `${s / 3600}h` : s % 60 === 0 ? `${s / 60}m` : `${s}s`))(GRAMMAR.bounds.hold_expiry_default_seconds as number);
+
+/** Whether `v` is a `hold_expiry` KIFF takes: a length of time as KIFF writes one ("24h", "1h30m"), inside its least and most. */
+export function isHoldExpiry(v: unknown): boolean {
+  if (typeof v !== "string" || !/^(?:\d+(?:\.\d+)?[hms])+$/.test(v)) return false;
+  const each = { h: 3600, m: 60, s: 1 };
+  const seconds = [...v.matchAll(/([\d.]+)([hms])/g)].reduce((n, [, figure, unit]) => n + Number(figure) * each[unit as keyof typeof each], 0);
+  return seconds >= (GRAMMAR.bounds.hold_expiry_min_seconds as number) && seconds <= (GRAMMAR.bounds.hold_expiry_max_seconds as number);
+}
 
 /** The windows a Card's total may be over, by KIFF's id. */
 export const CARD_WINDOWS: ReadonlySet<string> = new Set(GRAMMAR.windows.map((w) => w.id));

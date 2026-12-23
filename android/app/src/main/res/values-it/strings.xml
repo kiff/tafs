@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Richiesto da un computer che ha effettuato l’accesso al tuo account e non è associato a questo telefono.</string>
     <string name="approval_unpaired_computer">%1$s · connesso da %2$s</string>
     <string name="approval_unpaired_declined">Rifiutato, e quel computer è stato disconnesso.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Rifiutato, ma quel computer ha ancora l’accesso. Disconnettilo in Dispositivi.</string>
     <string name="approval_unpaired_not_me">Non ero io</string>
     <string name="approval_view_only">Accedi di nuovo su questo telefono per approvare, oppure approva dall\'altro telefono.</string>
     <string name="approval_view_only_mac">Questo Mac può solo visualizzare. Per approvare qui, aggiungilo dal tuo telefono: Account › Dispositivi › Aggiungi un dispositivo.</string>

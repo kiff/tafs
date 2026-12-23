@@ -1,0 +1,1 @@
+- **A question waits a day for you.** When a taf asks before it does something, the question used to end after ten minutes. For new tafs it now waits a day, and the card says so.
