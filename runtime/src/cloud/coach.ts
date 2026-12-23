@@ -118,7 +118,8 @@ export const TOOLS: ToolDef[] = [
     required: ["taf", "country", "type"],
     description: "Gets a taf its own phone number that callers reach it on (a local or toll-free number in Colombia, a local one in Ecuador), proposed as its phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
       "It claims and charges nothing: the owner approves the line in tafs, where it shows the callers' notice, the number and what it costs, and nothing is charged until the claim goes through. " +
-      "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
+      "Ask only what the owner's words don't say: the country and, in Colombia, local or toll-free. It picks the number: never name, choose or repeat one of your own or the owner's. " +
+      "Say its answer's last four digits, the line's month in credits and where they approve it; never the full number, and never how many steps. When it refuses, say why in one sentence and stop.",
   },
   {
     name: "taf_door_api", line: "Draft a door from another application",
