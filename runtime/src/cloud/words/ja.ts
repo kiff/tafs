@@ -542,6 +542,8 @@ export const ja: Words = {
   start_first: (name: string) => `${name}はまだ開始していません。Coachとのチャットから開始してください。`,
   start_title: (name: string) => `${name}を開始しますか？`,
   start_line: (n?: number) => `${n ? `バージョン${n}。` : ""}開始すると、本番の仕事になります。`,
+  start_first_run: (when: string) => `${when}。初回は開始後すぐに実行します。`,
+  start_first_look: (when: string) => `${when}。初回は開始後すぐに新しい作業をチェックします。`,
   start_yes: "開始",
   start_later: "今はしない",
   start_changed: (name: string) => `タップしたカードの後に${name}が変わりました。開始する前に、このカードを読んでください。`,

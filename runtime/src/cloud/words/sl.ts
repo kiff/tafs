@@ -535,6 +535,8 @@ export const sl: Words = {
   start_first: (name: string) => `${name} še ni zagnan: zaženite ga v svojem klepetu s Coachem.`,
   start_title: (name: string) => `Zagnati ${name}?`,
   start_line: (n?: number) => `${n ? `Različica ${n}. ` : ""}Ko ga zaženete, dela zares.`,
+  start_first_run: (when: string) => `${when}, prvič pa takoj, ko ga zaženete.`,
+  start_first_look: (when: string) => `${when}, prvič pa preveri, ali je novo delo, takoj, ko ga zaženete.`,
   start_yes: "Zaženi",
   start_later: "Ne zdaj",
   start_changed: (name: string) => `${name} se je od kartice, ki ste se je dotaknili, spremenil. Preden ga zaženete, preberite to.`,

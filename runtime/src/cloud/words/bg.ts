@@ -535,6 +535,8 @@ export const bg: Words = {
   start_first: (name: string) => `${name} още не е стартиран: стартирайте го от чата си с Coach.`,
   start_title: (name: string) => `Да се стартира ли ${name}?`,
   start_line: (n?: number) => `${n ? `Версия ${n}. ` : ""}Щом го стартирате, работата му е истинска.`,
+  start_first_run: (when: string) => `${when}, а първия път веднага щом го стартирате.`,
+  start_first_look: (when: string) => `${when}, а първия път проверява дали има нова работа веднага щом го стартирате.`,
   start_yes: "Стартиране",
   start_later: "Не сега",
   start_changed: (name: string) => `${name} се промени след картата, която докоснахте. Прочетете тази, преди да го стартирате.`,

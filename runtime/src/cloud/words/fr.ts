@@ -541,6 +541,8 @@ export const fr: Words = {
   start_first: (name: string) => `${name} n'a pas encore démarré : démarrez-le depuis votre chat avec Coach.`,
   start_title: (name: string) => `Démarrer ${name} ?`,
   start_line: (n?: number) => `${n ? `Version ${n}. ` : ""}Une fois démarré, son travail est réel.`,
+  start_first_run: (when: string) => `${when}, et une première fois dès son démarrage.`,
+  start_first_look: (when: string) => `${when}, et il vérifie une première fois s'il y a du nouveau travail dès son démarrage.`,
   start_yes: "Démarrer",
   start_later: "Pas maintenant",
   start_changed: (name: string) => `${name} a changé depuis la carte que vous avez touchée. Lisez celle-ci avant de le démarrer.`,

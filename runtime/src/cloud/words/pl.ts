@@ -541,6 +541,8 @@ export const pl: Words = {
   start_first: (name: string) => `${name} jeszcze nie działa: uruchom go ze swojego czatu z Coachem.`,
   start_title: (name: string) => `Uruchomić ${name}?`,
   start_line: (n?: number) => `${n ? `Wersja ${n}. ` : ""}Po uruchomieniu jego praca jest prawdziwa.`,
+  start_first_run: (when: string) => `${when}, a po raz pierwszy od razu po uruchomieniu.`,
+  start_first_look: (when: string) => `${when}, a po raz pierwszy sprawdza, czy jest nowa praca, od razu po uruchomieniu.`,
   start_yes: "Uruchom",
   start_later: "Nie teraz",
   start_changed: (name: string) => `${name} zmienił się od czasu karty, którą wybrano. Przeczytaj tę, zanim go uruchomisz.`,
