@@ -1,0 +1,1 @@
+- iPhone and iPad: the sheet for Cards tafs cloud built is gone, and Approve no longer offers to sign them (`built_cards`, `built_combined`). Nothing changes for people: that way of signing Cards was never live, and the app signs KIFF's own draft as before ([docs/ios-app.md](../docs/ios-app.md)).
