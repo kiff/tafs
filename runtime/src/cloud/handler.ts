@@ -5471,8 +5471,8 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       continue;
     }
     // Its draft unread, the card could be a whole job's (markJob), or its Cards wait for another app: Approve signs nothing
-    // over it (decideStep), so it says that and shows nothing to tap, never the step it would be if it were one app's alone
-    // (23 Dec: a job of two shops was marked as one connection, and its tap asked for the Card).
+    // over it and has the card read again (decideStep), so the card says that before the tap, never the step it would be if
+    // it were one app's alone.
     if (draft && unread.has(draft)) {
       console.log(JSON.stringify({ event: "card_unsigned", why: "draft_unread" }));
       c.component = { ...card, signs: { card: false, takes: "none", words: wordsIn(lang).approval_cards_unread } };

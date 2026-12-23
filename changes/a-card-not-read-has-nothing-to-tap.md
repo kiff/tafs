@@ -1,1 +1,0 @@
-- **A card that couldn't be read yet says so, with nothing to tap.** For a job with two apps, a slow read could draw its one approval as a single app's connection, and tapping it only asked you to read it again. Now it says that it isn't checked yet, and shows its button once it is. ([docs/chat.md](../docs/chat.md))

@@ -5855,7 +5855,7 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
     expect((await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_2", shown_digest: books().digest })).status).toBe(409);
   });
 
-  it("with the draft unread in time, says so with nothing to tap, whether or not another app waits, as its tap answers", async () => {
+  it("with the draft unread in time, says so and signs nothing, whether or not another app waits, as its tap answers", async () => {
     const { s, w } = await twoCards();
     s.draftDown = 503;
     const r = await w.call("GET", CHAT, undefined, {}, CAN);
