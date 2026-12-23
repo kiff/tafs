@@ -75,6 +75,17 @@ describe("a check-fired run's start", () => {
     expect(shown).toBe(`${instruction}\n\nIts check found 2 new items.`);
   });
 
+  it("leaves out the runtime's own line to the taf, and never counts it as an item", () => {
+    const none = "\n\n[From the runtime, not your notes: this schedule has no earlier run that did any work.]";
+    const last = "\n\n[From the runtime, not your notes: your last run on this schedule that did any work ended 2026-12-22 09:10 UTC; it answered and finished. Its last answer began, in its own words, not the runtime's: \"Three [open] disputes, one new.\"]";
+    for (const line of [none, last]) {
+      expect(checkStart(instruction + line, "fr")).toBe(instruction);
+      expect(checkStart(instruction + head + items.join("\n") + line, "en")).toBe(`${instruction}\n\nIts check found 2 new items.`);
+    }
+    // Only as its own last line: words like it inside an instruction are the instruction's.
+    expect(checkStart(`Say it plainly.${none}\n\nThen stop.`, "en")).toBe(`Say it plainly.${none}\n\nThen stop.`);
+  });
+
   it("has Polish's three forms", () => {
     const n = (k: number) => checkStart(instruction + head + Array.from({ length: k }, (_, i) => `{"id":"du_${i}"}`).join("\n"), "pl");
     expect(n(1)).toContain("1 nowy element.");

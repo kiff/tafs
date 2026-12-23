@@ -268,12 +268,16 @@ describe("jobs", () => {
       expect(flat).toContain("When a browser refuses a page, or you can't fill or click what the job needs, say what you couldn't do in the owner's terms (\"I couldn't use the shop's search box\"), never the address, a tool or a Card line. Its ask_coach card asks for what the job needs, in plain words (\"Let Price watch use the shop's search box\"), never to allow an address.");
       // A long page is read to the end of what's needed, and its size is never the owner's business (Chrome 0.2.10's
       // try, Lyon: "La lecture s'est arrêtée à environ 32 Ko sur 52 Ko" after one part of the article).
-      expect(flat).toContain("when a read says more, read on (the next part, with its offset and that read) until you have what you were asked, and answer from all of it. Never say how you read a page, how much of it you read, its size, or that a read was cut or came in parts.");
+      expect(flat).toContain("when a read says more, read on (the next part, with its offset and that read) until you have what you were asked, and answer from all of it. Never speak of a page's size, its parts, or a read that was cut.");
       expect(flat).toContain("you may offer, in one short clause, to read on about something it covers");
       // "This page" is the page the owner sent from Chrome, read where it is (Chrome 0.2.13's try, 25 Nov: Wiki lookup
       // started from the portal and the Lyon article it had read earlier, with the owner on Grenoble).
       expect(flat).toContain("When the owner sends a message from Chrome with the page they're on, that page is \"this page\", \"here\" and \"the page\"");
       expect(flat).toContain("Never search for it or start from the site's home page, and never take an earlier page in the chat for it. If you need more of it, open its exact address once: that reads it where it is, in their tab. Any other page you need opens in a tab of your own, never in theirs.");
+      // What a taf didn't look at is the person's to know, once and in their words. Three lines here told every taf never
+      // to say how much it read, and the answers left it out: a list of mails never said that it held the unread ones alone.
+      expect(flat).toContain("If you looked at less than the owner would think, say so with the answer, in their words.");
+      for (const line of ["how much of it you read", "what you read or checked", "what you checked and didn't change"]) expect(flat).not.toContain(line);
       // Never talking about parts never hides what wasn't read: a run stopped mid-page still says so.
       expect(flat).toContain("If you couldn't read on to what you were asked (a read failed or your run was stopped first), the rule above holds: say what you couldn't read.");
       // An item left behind a hold was explained with a limit no read gave (Chargebacks, 20 Nov, 2 runs of 3).
@@ -375,7 +379,7 @@ describe("jobs", () => {
       // The owner's own smallest unit is said back as they wrote it, never converted, until a record carries it.
       expect(flat).toContain("an amount the owner gives in the smallest unit (\"700 cents\") goes into the call as they gave it, and you say it back in their words (\"700 cents\"), never converted, until the call's record gives it in the currency's own unit");
       expect(flat).toContain("no ids (payments, refunds, operations, cards) unless the owner asks for one");
-      expect(flat).toContain("nothing about your notes, earlier runs, or what you checked and didn't change");
+      expect(flat).toContain("- nothing about your notes or earlier runs.");
       // A held call in one sentence: the wait, the one limit, the deadline (the Eval's judges,
       // 28 Oct: "a redundant 'Nothing has been sent yet', and it wanders between the deadline,
       // the charge balance and the limits").
@@ -396,7 +400,7 @@ describe("jobs", () => {
       // What was checked comes after what waits on the owner (Eval 41026186869, rule 1), and
       // only as a clause of that sentence: a sentence of its own about checking ("I read the
       // charge first.", "Antes lo revisé: …") is process the judges fail (Eval 42176052141).
-      expect(flat).toContain("What a check found goes inside the sentence that says what you did, as one short clause at most, or not at all: never in a sentence of its own about what you read or checked");
+      expect(flat).toContain("What a check before an act found goes inside the sentence that says what you did, as one short clause at most, or not at all, and a held call's sentence carries none of it (above).");
       expect(flat).toContain("but \"I refunded €3 on the €1,000 charge, which had nothing refunded before.\"");
       // A held call's sentence carries none of it: the item's balance is what the held call's own
       // rule leaves out, and this morning's "I read the charge first. It is €1,000 with nothing
