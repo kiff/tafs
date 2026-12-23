@@ -63,7 +63,6 @@
   "record.extra_room": "あなたが枠を追加・{at}・{summary}",
   "record.extra_room_detail": "合計がリセットされるまで、この合計の枠がCardに追加されました。1回の呼び出しの上限も超える場合は、そのために再び保留されます",
   "record.filter.all": "すべて",
-  "record.filter.all_activity": "すべてのアクティビティ",
   "record.filter.done": "完了",
   "record.filter.held": "保留中",
   "record.filter.money_moved": "お金の移動",

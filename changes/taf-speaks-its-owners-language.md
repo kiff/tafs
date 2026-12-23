@@ -1,0 +1,1 @@
+- **A taf speaks the language its owner wrote to Coach in:** Coach names the language it answered in on its result (`owner_lang`), and the taf writes in it for its owner on a run nobody wrote to (a schedule, a door, a tap), where the phone's language alone made a Spanish chat's taf report in English ([languages.md](docs/languages.md)).

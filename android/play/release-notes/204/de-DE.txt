@@ -1,0 +1,5 @@
+Neu:
+• Fotos in einem Chat erscheinen als Bilder und öffnen sich per Tippen, mit Zoom, Download und Teilen.
+Korrekturen:
+• Ein Foto oder eine Datei, die nicht hochgeladen wurde, hält deine Nachricht zurück, mit „Erneut versuchen“.
+• Auf einem Telefon mit Fingerabdruck nennt die Schaltfläche zum Genehmigen nicht mehr die Gesichtsentsperrung.

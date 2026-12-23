@@ -140,6 +140,7 @@ describe("kiff/agents client", () => {
     expect(JSON.parse(sent[0]!.body ?? "")).toEqual({ input: "Coach's line.\n\nFind dune", requester: ana, said: "Find dune", background: true });
     await agents.startRun("t_acme", "taf1", "Hello", { requester: ana });
     expect(JSON.parse(sent[1]!.body ?? "")).not.toHaveProperty("said");
+    expect(JSON.parse(sent[1]!.body ?? "")).not.toHaveProperty("one_person");
     await agents.steerRun("t_acme", "taf1", "r1", "Coach's line.\n\nAlso this", ana, undefined, "Also this");
     expect(JSON.parse(sent[2]!.body ?? "")).toEqual({ text: "Coach's line.\n\nAlso this", requester: ana, said: "Also this" });
     // tafs cloud writing as itself has no person's words to send.

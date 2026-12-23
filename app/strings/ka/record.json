@@ -65,7 +65,6 @@
   "record.extra_room": "დამატებითი სივრცე თქვენგან · {at} · {summary}",
   "record.extra_room_detail": "მისმა Card-მა მიიღო სივრცე ამ ჯამისთვის, განულებამდე. თუ ერთ ზარზე ლიმიტსაც აღემატება, ზარი ხელახლა იკავება ამის გამო",
   "record.filter.all": "ყველა",
-  "record.filter.all_activity": "ყველა აქტივობა",
   "record.filter.done": "შესრულებული",
   "record.filter.held": "დაკავებული",
   "record.filter.money_moved": "ფული გადავიდა",

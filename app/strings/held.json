@@ -16,7 +16,8 @@
     "purchase",
     "receipt",
     "sign_in",
-    "usage"
+    "usage",
+    "welcome"
   ],
   "prefixes": [
     "chrome.code_",
@@ -31,6 +32,7 @@
     "export.",
     "extension.page_consent_",
     "extension.pair_",
+    "guide.",
     "help.security_key_",
     "knob.approve",
     "onboarding.control_lead",

@@ -11,7 +11,7 @@ import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
+import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, FOR_OWNER, heldRepliesOf, localPart, parseDoorMessage, plainText, PROPOSAL, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
@@ -5751,6 +5751,61 @@ describe("a door set to reply on its own, and the run's record", () => {
     expect(w.outbox.map((m) => m.text)).toEqual(["Your refund of 80 euros went through today."]);
     // Who doesn't manage the taf reads none of it.
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "max" })).status).toBe(404);
+  });
+
+  // A run whose kept call was answered goes on and writes its message again (kiff/agents' agent/kept.go): the door sends the
+  // last one alone. Each row is what the run said before the owner answered, then after.
+  const wentOn = async (first: string, last: string, arrange: (w: World, run: Run) => void = () => {}, done: Run["done"] = [{ call_id: "p1_end", tool: "refund", status: "ok" }] as Run["done"]) => {
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    w.agents.say(run, first);
+    Object.assign(run, { done });
+    arrange(w, run);
+    await finish(w, run, last);
+    const held = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies as Array<Record<string, unknown>> | undefined;
+    return { w, run, held: held ?? [] };
+  };
+  const LOST = "it had left something for you, and its last message no longer says so";
+  const SENT = `${DISCLOSURE_LINE}\n\nYour 80 euros are refunded.`;
+
+  it.each([
+    ["what it left for the owner", `Your refund is on its way.\n${FOR_OWNER}`, "Your refund is on its way. Ana, his address looks wrong to me."],
+    ["that it can't do it", `${CANT_DO} no_tool`, "I have no tool for this one."],
+    ["that the owner must judge", `${PROPOSAL}: needs_you | Refund over his usual\nI can refund the 80 euros.`, "I can refund the 80 euros."],
+  ])("keeps a reply as a draft when the run said %s and its last message no longer does", async (_what, first, last) => {
+    const { w, held } = await wentOn(first, last);
+    expect(w.outbox.filter((m) => m.to === "ben@partner.example")).toEqual([]);
+    expect(held).toHaveLength(1);
+    expect(held[0]).toMatchObject({ text: last, concerns: [LOST] });
+  });
+
+  it("sends the reply of a run that went on and kept its marks, or had none", async () => {
+    const plain = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.");
+    expect(plain.w.outbox.map((m) => m.text)).toEqual([SENT]);
+    expect(plain.held).toEqual([]);
+    const kept = await wentOn(`Refunding the 80 euros.\n${FOR_OWNER}`, `Your 80 euros are refunded.\n${FOR_OWNER}`);
+    expect(kept.w.outbox.map((m) => m.text)).toContain(SENT);
+    expect(kept.held).toEqual([]);
+  });
+
+  it("keeps the reply as a draft when the run's messages can't be read, and reads none for a run that kept nothing", async () => {
+    const unread = (w: World) => { w.agents.api.session = async () => { throw new Error("down"); }; };
+    const lost = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.", unread);
+    expect(lost.w.outbox).toEqual([]);
+    expect(lost.held[0]).toMatchObject({ concerns: [LOST] });
+    const none = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.", unread, [{ call_id: "p1", tool: "refund", status: "ok" }] as Run["done"]);
+    expect(none.w.outbox.map((m) => m.text)).toEqual([SENT]);
+    expect(none.held).toEqual([]);
+  });
+
+  it("judges a run by its own messages, never another run's in the same conversation", async () => {
+    const { w, held } = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.",
+      (w, run) => w.agents.say({ ...run, id: "run-before" }, `Someone will look at it.\n${FOR_OWNER}`));
+    expect(w.outbox.map((m) => m.text)).toEqual([SENT]);
+    expect(held).toEqual([]);
   });
 
   it("mails the owner the withheld post inactive, in why the reply waits", async () => {

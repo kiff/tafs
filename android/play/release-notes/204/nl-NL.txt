@@ -1,0 +1,5 @@
+Nieuw:
+• Foto's in een chat verschijnen als afbeeldingen en openen met een tik, met zoomen, downloaden en delen.
+Oplossingen:
+• Een foto of bestand dat niet is geüpload houdt je bericht tegen, met Opnieuw proberen.
+• Op een telefoon met vingerafdruk noemt de goedkeurknop geen gezichtsontgrendeling meer.

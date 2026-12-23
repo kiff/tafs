@@ -193,12 +193,12 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
   });
 }
 
-async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replaces?: { draft: string; version: string }; replacedBy?: string } | undefined> {
+async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replacedBy?: string } | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }
   if (res.status === 404) return undefined;
   if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for the draft`);
-  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaces?: { draft?: unknown; version?: unknown }; replaced_by?: unknown };
+  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown };
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
   return { status: expired ? "expired" : d.status ?? "", agent: d.agent_id ?? "", ...(typeof d.version === "string" && d.version ? { version: d.version } : {}),
     // Its Cards as KIFF shows them (each with its actions, limits and what happens past them), for a check before signing.
@@ -209,19 +209,17 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
     ...(d.confirm_key === "window" || d.confirm_key === "critical" ? { confirmKey: d.confirm_key } : {}),
     // The name it was submitted with, such as the taf's being set up: what the phone's signing prompt names.
     ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}),
-    // The waiting draft this one replaced, at the version it replaced it (a built set, 20 Dec: it takes over that draft's
-    // claim), and on that draft, the one that replaced it.
-    ...(typeof d.replaces?.draft === "string" && typeof d.replaces.version === "string" ? { replaces: { draft: d.replaces.draft, version: d.replaces.version } } : {}),
+    // On a draft KIFF replaced, the one that replaced it.
     ...(typeof d.replaced_by === "string" && d.replaced_by ? { replacedBy: d.replaced_by } : {}) };
 }
 
 /**
- * A KIFF draft as tafs cloud checks it (draftRead). A draft a built set replaced (KIFF's `replaced`, 20 Dec) reads as the
+ * A KIFF draft as tafs cloud checks it (draftRead). A draft another replaced (KIFF's `replaced`) reads as the
  * draft that replaced it, one hop and no further, with `replacedBy` saying so: its claim moved there, so every reader (the
  * report, the hand-over's wait, the chat's read) reads that draft's status in its place. One whose replacement KIFF
  * doesn't have reads `replaced`, which never confirms (dropped).
  */
-export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replaces?: { draft: string; version: string }; replacedBy?: string } | undefined> {
+export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replacedBy?: string } | undefined> {
   const d = await draftRead(token, draftID, doFetch, base, now);
   if (d?.status !== "replaced" || !d.replacedBy) return d;
   const by = await draftRead(token, d.replacedBy, doFetch, base, now);
@@ -555,15 +553,6 @@ export async function actionsInForce(token: string, agent: string | null, doFetc
 }
 
 /**
- * Discards a Card draft KIFF hasn't had claimed (DELETE /v1/me/agent-drafts/{id}): it no longer waits for the owner.
- * True once KIFF took it, or had no such draft; false on any other answer.
- */
-export async function discardDraft(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
-  const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { method: "DELETE", headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
-  return res.ok || res.status === 404;
-}
-
-/**
  * How KIFF would word a draft, without making it (POST /v1/me/agent-drafts/preview): the draft's
  * card_title and each Card as the submitted draft would read, with its lines. It writes nothing and
  * needs no signature. Passed on unchanged, so no copy of how a Card reads is kept here.
@@ -638,6 +627,16 @@ export async function membersOf(token: string, doFetch: Fetch = fetch, base = KI
     status: typeof m.status === "string" ? m.status : "",
     ...(Array.isArray(m.capabilities) ? { capabilities: m.capabilities.filter((c): c is string => typeof c === "string") } : {}),
   }] : []);
+}
+
+/**
+ * Whether subject is the one person on the account, counted from KIFF's list of its people: never read from the account's
+ * kind, which its owner picks and which stops nobody being invited. A second row of any status, or one KIFF names no person in, is
+ * another person.
+ */
+export async function onlyMember(subject: string, token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
+  const out = await ask<{ members?: Array<{ subject?: unknown; status?: unknown }> }>(token, "GET", "/v1/tenant/members", undefined, doFetch, base);
+  return !!subject && Array.isArray(out.members) && out.members.length === 1 && out.members[0]?.subject === subject && out.members[0]?.status === "active";
 }
 
 /** The account's people as KIFF lists them (GET /v1/tenant/members): the subjects whose membership is active. */

@@ -649,7 +649,6 @@ object Words {
       val today: String get() = Res.s(R.string.card_window_today)
     }
     val withinCard: String get() = Res.s(R.string.card_within_card)
-    val wordsUnread: String get() = Res.s(R.string.card_words_unread)
   }
   object Chat {
     object Answer {
@@ -741,6 +740,11 @@ object Words {
     fun notSent(why: String): String = Res.s(R.string.chat_not_sent, why)
     val notSentShort: String get() = Res.s(R.string.chat_not_sent_short)
     fun notStopped(why: String): String = Res.s(R.string.chat_not_stopped, why)
+    object Offline {
+      val approve: String get() = Res.s(R.string.chat_offline_approve)
+      val line: String get() = Res.s(R.string.chat_offline_line)
+      val waiting: String get() = Res.s(R.string.chat_offline_waiting)
+    }
     object Outcome {
       fun approved(title: String): String = Res.s(R.string.chat_outcome_approved, title)
       fun approvedDone(title: String): String = Res.s(R.string.chat_outcome_approved_done, title)
@@ -753,6 +757,7 @@ object Words {
       val dontSend: String get() = Res.s(R.string.chat_queued_dont_send)
       fun sendsWhenDone(who: String): String = Res.s(R.string.chat_queued_sends_when_done, who)
       val thisAnswer: String get() = Res.s(R.string.chat_queued_this_answer)
+      val waiting: String get() = Res.s(R.string.chat_queued_waiting)
     }
     val retry: String get() = Res.s(R.string.chat_retry)
     fun runStarted(time: String): String = Res.s(R.string.chat_run_started, time)
@@ -1838,6 +1843,22 @@ object Words {
     val type: String get() = Res.s(R.string.files_type)
     val whoSees: String get() = Res.s(R.string.files_who_sees)
   }
+  object Guide {
+    val addMyPhone: String get() = Res.s(R.string.guide_add_my_phone)
+    val addTitle: String get() = Res.s(R.string.guide_add_title)
+    val doneBody: String get() = Res.s(R.string.guide_done_body)
+    val doneTitle: String get() = Res.s(R.string.guide_done_title)
+    fun goesOn(what: String): String = Res.s(R.string.guide_goes_on, what)
+    val later: String get() = Res.s(R.string.guide_later)
+    val phoneBody: String get() = Res.s(R.string.guide_phone_body)
+    val phoneTitle: String get() = Res.s(R.string.guide_phone_title)
+    val stepHere: String get() = Res.s(R.string.guide_step_here)
+    val stepOpen: String get() = Res.s(R.string.guide_step_open)
+    fun stepPath(account: String, devices: String, pair: String): String = Res.s(R.string.guide_step_path, account, devices, pair)
+    val stepScan: String get() = Res.s(R.string.guide_step_scan)
+    val yesBody: String get() = Res.s(R.string.guide_yes_body)
+    val yesTitle: String get() = Res.s(R.string.guide_yes_title)
+  }
   object Halt {
     val again: String get() = Res.s(R.string.halt_again)
     val allNow: String get() = Res.s(R.string.halt_all_now)
@@ -2579,7 +2600,6 @@ object Words {
     val extraRoomDetail: String get() = Res.s(R.string.record_extra_room_detail)
     object Filter {
       val all: String get() = Res.s(R.string.record_filter_all)
-      val allActivity: String get() = Res.s(R.string.record_filter_all_activity)
       val done: String get() = Res.s(R.string.record_filter_done)
       val held: String get() = Res.s(R.string.record_filter_held)
       val moneyMoved: String get() = Res.s(R.string.record_filter_money_moved)
@@ -3838,6 +3858,35 @@ object Words {
     val open: String get() = Res.s(R.string.watch_run_open)
     val payment: String get() = Res.s(R.string.watch_run_payment)
     val title: String get() = Res.s(R.string.watch_run_title)
+  }
+  object Welcome {
+    val cardApproving: String get() = Res.s(R.string.welcome_card_approving)
+    val cardBody: String get() = Res.s(R.string.welcome_card_body)
+    val cardTitle: String get() = Res.s(R.string.welcome_card_title)
+    val change: String get() = Res.s(R.string.welcome_change)
+    val coachBody: String get() = Res.s(R.string.welcome_coach_body)
+    val coachSplit: String get() = Res.s(R.string.welcome_coach_split)
+    val coachTitle: String get() = Res.s(R.string.welcome_coach_title)
+    val exampleAnswer: String get() = Res.s(R.string.welcome_example_answer)
+    val exampleAsk: String get() = Res.s(R.string.welcome_example_ask)
+    val exampleCoach: String get() = Res.s(R.string.welcome_example_coach)
+    val looksRight: String get() = Res.s(R.string.welcome_looks_right)
+    val seenComputer: String get() = Res.s(R.string.welcome_seen_computer)
+    val seenKey: String get() = Res.s(R.string.welcome_seen_key)
+    val seenPhone: String get() = Res.s(R.string.welcome_seen_phone)
+    val staysComputer: String get() = Res.s(R.string.welcome_stays_computer)
+    val staysKey: String get() = Res.s(R.string.welcome_stays_key)
+    val staysPhone: String get() = Res.s(R.string.welcome_stays_phone)
+    val tafBody: String get() = Res.s(R.string.welcome_taf_body)
+    val tafExample: String get() = Res.s(R.string.welcome_taf_example)
+    val tafTitle: String get() = Res.s(R.string.welcome_taf_title)
+    val talkToCoach: String get() = Res.s(R.string.welcome_talk_to_coach)
+    val why: String get() = Res.s(R.string.welcome_why)
+    val yesBodyComputer: String get() = Res.s(R.string.welcome_yes_body_computer)
+    val yesBodyKey: String get() = Res.s(R.string.welcome_yes_body_key)
+    val yesBodyPhone: String get() = Res.s(R.string.welcome_yes_body_phone)
+    val yesTitle: String get() = Res.s(R.string.welcome_yes_title)
+    val yesTitleKey: String get() = Res.s(R.string.welcome_yes_title_key)
   }
   object Work {
     val answerWithin: String get() = Res.s(R.string.work_answer_within)

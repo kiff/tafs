@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Mein Handy hinzufügen",
+  "guide.add_title": "Füge dein Handy hinzu, einmal",
+  "guide.done_body": "Ab jetzt vibriert dein Handy, wenn etwas dich braucht.",
+  "guide.done_title": "Alles bereit",
+  "guide.goes_on": "„{what}“ ist jetzt auf deinem Handy.",
+  "guide.later": "Später",
+  "guide.phone_body": "Du arbeitest hier weiter. Wenn etwas dein Ja braucht, vibriert dein Handy, du bestätigst mit deinem Gesicht oder Fingerabdruck, und dieser Computer macht weiter. Wie bei deiner Bank.",
+  "guide.phone_title": "Dieser Computer kann ihn nicht lesen. Dein Handy schon.",
+  "guide.step_here": "Bestätige hier mit deinem Gesicht oder Fingerabdruck.",
+  "guide.step_open": "Öffne tafs auf deinem Handy. Noch kein tafs? Hol es dir im App Store oder bei Google Play.",
+  "guide.step_path": "Geh zu {account}, {devices}, {pair}.",
+  "guide.step_scan": "Scanne diesen Code und bestätige auf deinem Handy mit deinem Gesicht oder Fingerabdruck.",
+  "guide.yes_body": "Deine tafs arbeiten für dich, aber nur du entscheidest, was sie dürfen. Das sagst du mit deinem Fingerabdruck oder deinem Gesicht. Kein taf kann es für dich tun, und tafs auch nicht.",
+  "guide.yes_title": "Dein Fingerabdruck ist dein Ja"
+}

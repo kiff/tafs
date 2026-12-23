@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "新增我的手機",
+  "guide.add_title": "新增您的手機，只需一次",
+  "guide.done_body": "從現在起，有事需要您時，手機會震動。",
+  "guide.done_title": "一切就緒",
+  "guide.goes_on": "「{what}」現在已在您的手機上。",
+  "guide.later": "稍後",
+  "guide.phone_body": "您可以繼續在這裡工作。當有事需要您同意時，手機會震動，您用臉部或指紋確認，這部電腦就會繼續。就像您的銀行一樣。",
+  "guide.phone_title": "這部電腦無法讀取。您的手機可以。",
+  "guide.step_here": "在這裡用臉部或指紋確認。",
+  "guide.step_open": "在手機上開啟 tafs。還沒有 tafs？請從 App Store 或 Google Play 下載。",
+  "guide.step_path": "前往{account}、{devices}、{pair}。",
+  "guide.step_scan": "掃描此代碼，然後在手機上用臉部或指紋確認。",
+  "guide.yes_body": "您的 tafs 為您工作，但只有您能決定它們可以做什麼。您用指紋或臉部來表示。沒有任何 taf 能代替您同意，tafs 也不能。",
+  "guide.yes_title": "您的指紋就是您的同意"
+}

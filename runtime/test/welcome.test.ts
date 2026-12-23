@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { handle, type HTTPEvent } from "../src/cloud/handler.js";
-import { welcomeKey } from "../src/cloud/welcome.js";
+import { welcomeKey, yesKey } from "../src/cloud/welcome.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The first-run welcome, once per person (welcome.ts), and the contract the apps read (contracts/README.md).
@@ -27,10 +27,10 @@ function world(opts: { store?: boolean } = {}) {
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const }, forward: async () => undefined, fetch: kiff, now: () => now,
   };
-  const call = async (method: string, who = "ana") => {
-    const event: HTTPEvent = { rawPath: "/v1/me/welcome", requestContext: { http: { method } }, headers: { Authorization: `Bearer ${who}` } };
+  const call = async (method: string, who = "ana", body?: unknown) => {
+    const event: HTTPEvent = { rawPath: "/v1/me/welcome", requestContext: { http: { method } }, headers: { Authorization: `Bearer ${who}` }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) };
     const r = await handle(event, deps);
-    return { method, path: "/v1/me/welcome", status: r.statusCode, body: JSON.parse(r.body) as unknown };
+    return { method, path: "/v1/me/welcome", ...(body === undefined ? {} : { sent: body }), status: r.statusCode, body: JSON.parse(r.body) as unknown };
   };
   return { call, coach, later: (ms: number) => { now = new Date(now.getTime() + ms); } };
 }
@@ -41,6 +41,8 @@ async function answers() {
     { name: "a person who hasn't seen it", ...await w.call("GET") },
     { name: "they tap Let's go", ...await w.call("POST") },
     { name: "a later sign-in, on any device", ...await w.call("GET") },
+    { name: "they've read what their fingerprint says", ...await w.call("POST", "ana", { seen: "yes" }) },
+    { name: "the next time we ask for a fingerprint", ...await w.call("GET") },
   ];
 }
 
@@ -102,5 +104,27 @@ describe("the first-run welcome shows once per person, kept on their record", ()
     const w = world();
     w.coach.put = async () => { throw new Error("store down"); };
     expect(await w.call("POST")).toMatchObject({ status: 503 });
+  });
+
+  // What a fingerprint says is read before the first one we ask for, once, and apart from the welcome.
+  it("keeps what a fingerprint says apart from the welcome, once per person", async () => {
+    const w = world();
+    await w.call("POST");
+    expect(await w.call("GET")).toMatchObject({ body: { welcome: { show: false }, yes: { show: true } } });
+    expect(await w.call("POST", "ana", { seen: "yes" })).toMatchObject({ status: 200, body: { yes: { show: false, seen_at: NOW.toISOString() } } });
+    w.later(86_400_000);
+    expect(await w.call("POST", "ana", { seen: "yes" })).toMatchObject({ body: { yes: { show: false, seen_at: NOW.toISOString() } } });
+    expect(await w.call("GET", "ben")).toMatchObject({ body: { welcome: { show: true }, yes: { show: true } } });
+    expect(await w.coach.get(yesKey("t_acme", "u_ben"))).toBeUndefined();
+    expect((await w.call("POST", "ana", { seen: "coach" })).status).toBe(400);
+  });
+
+  it("shows what a fingerprint says whenever it can't tell that it was read", async () => {
+    expect(await world({ store: false }).call("GET")).toMatchObject({ body: { welcome: { show: false }, yes: { show: true } } });
+    const w = world();
+    await w.call("POST", "ana", { seen: "yes" });
+    w.coach.get = async () => { throw new Error("store down"); };
+    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: false }, yes: { show: true } } });
+    expect((await w.call("POST", "ana", { seen: "yes" })).status).toBe(503);
   });
 });

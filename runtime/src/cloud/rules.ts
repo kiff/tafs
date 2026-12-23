@@ -754,7 +754,7 @@ export function asksEachTime(rule: AgreedRule | undefined): boolean {
  * gate on the draft decides; a rule that is never allowed (a count of 0 refused) agrees with it. A checkout's pay is its
  * purchase rule's, never this check's.
  */
-export function gateClosedOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string } | undefined {
+export function gateClosedOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string; unopened?: string } | undefined {
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
@@ -763,16 +763,22 @@ export function gateClosedOff(grants: readonly ApprovalGrant[], cards: readonly 
       if (!name) continue;
       const rule = ruleOf(t, suffix, rules);
       if (!rule || gatesOf(rule).some((x) => x.gate === "gate_never")) continue;
-      const closed = cards.some((raw) => {
+      const closed = cards.flatMap((raw) => {
         const gs = (raw as { grants?: unknown }).grants;
         // Every call closed: a gate "closed" for the calls that hand out access alone (gate_why "access") closes only those, and
         // the others take gate_else.
-        return (Array.isArray(gs) ? gs : []).some((x) => {
-          const v = x as { action?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown };
-          return fold(v.action) === name && fold(v.gate) === "closed" && (fold(v.gate_why) !== "access" || fold(v.gate_else) === "closed");
+        return (Array.isArray(gs) ? gs : []).flatMap((x) => {
+          const v = x as { action?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown; tool_class?: unknown; opens?: unknown };
+          return fold(v.action) === name && fold(v.gate) === "closed" && (fold(v.gate_why) !== "access" || fold(v.gate_else) === "closed") ? [v] : [];
         });
-      });
-      if (closed) return { tool: t.title || t.name || t.tool || name, action: name };
+      })[0];
+      if (closed) {
+        // The class KIFF's own draft says, only where opening it is what's missing: never money, which needs its amount too.
+        const cls = fold(closed.tool_class);
+        const opened = (Array.isArray(closed.opens) ? closed.opens : []).some((o) => fold((o as { class?: unknown })?.class) === cls);
+        const unopened = (cls === "irreversible" || cls === "delete") && !opened ? { unopened: cls } : {};
+        return { tool: t.title || t.name || t.tool || name, action: name, ...unopened };
+      }
     }
   }
   return undefined;
@@ -1012,7 +1018,7 @@ const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purcha
  * ways, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
  * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
  * that asks (or a count of 0 a day) makes it ask each time, and isn't on the purchase rule itself: KIFF refuses a purchase
- * over a figure there, and never asks. Read by payRulesOff and by the one Card builder (cards.ts).
+ * over a figure there, and never asks. Read by payRulesOff.
  */
 /**
  * Whether a checkout pay's agreed rule makes every purchase ask the owner (the purchase rule's mode "ask_each_time"): its rule
@@ -1245,8 +1251,7 @@ export function moneyCardsOf(rule: AgreedRule, action: string, agent: string): M
   // refused Card refuses the ask (withOwnerAsk). That ask is KIFF's, never a term of these Cards. A figure that asks goes
   // on the held Card, as the owner set it; a rule whose figures all refuse is its refused Card alone. The Cards are built
   // from the rule alone, never from the notice's words. What the owner reads about a money tool is still Coach's text,
-  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today"), or KIFF's rows for the
-  // Cards it builds where they're served (notice-rows.ts).
+  // held to the rule by checks (docs/coach.md, "What the owner reads on a rules notice, today").
   const over = (l: AgreedLimit) => l.over ?? rule.over;
   const cap = (l: AgreedLimit) => ({ quantity: l.quantity, max: l.limit });
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
@@ -1447,6 +1452,15 @@ export const isGuard = (a: unknown): boolean => (a as { origin?: unknown } | nul
 export function isKiffsGuard(a: unknown): boolean {
   const x = (a ?? {}) as { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
   return isGuard(a) && fold(x.quantity) === KIFF_GUARD.quantity && fold(x.window) === KIFF_GUARD.window && !fold(x.per) && x.limit === KIFF_GUARD.limit;
+}
+
+/** Whether one of these Cards limits a day at a figure of the owner's: not KIFF's own ceiling, nor a 0, which asks each time. */
+export function limitsADay(cards: readonly unknown[]): boolean {
+  return cards.some((c) => {
+    const totals = (c as { aggregates?: unknown } | null)?.aggregates;
+    return Array.isArray(totals) && totals.some((a: { window?: unknown; limit?: unknown } | null) =>
+      !!a && !isKiffsGuard(a) && fold(a.window) === "calendar_day" && typeof a.limit === "number" && a.limit > 0);
+  });
 }
 
 /**
@@ -1766,7 +1780,7 @@ export function gatesOf(rule: AgreedRule, kiffAsks = false): Gate[] {
     return [{ gate: "gate_ask_each" }, ...limits.filter((l) => (l.over ?? rule.over) === "refuse").map((limit): Gate => ({ gate: "gate_refused_past", limit }))];
   }
   // No figure: its Card holds the call with KIFF's own count alone, so it runs (`over` says what happens past a figure, and
-  // there is none). Never "Never allowed." on a read that runs (the read in notice-rows' test).
+  // there is none). Never "Never allowed." on a read that runs (a read under its count alone).
   if (!limits.length) return [{ gate: "gate_goes_ahead" }];
   // A count of 0 refused: no call is ever allowed.
   if (limits.some((l) => fold(l.quantity) === "count" && l.limit === 0 && (l.over ?? rule.over) === "refuse")) return [{ gate: "gate_never" }];
@@ -1811,7 +1825,7 @@ export function gateWords(g: Gate, words: GateWords, currency: string | undefine
  * gets its own line at the end, since Setup's notices carry no lines today. Placed by exact text, never by reading what any words mean; a gate
  * already said there isn't said twice. Unchanged with no rules or no text.
  */
-export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress, rowsFor?: ReadonlySet<string>): Record<string, unknown> {
+export function withGateWords(notice: Record<string, unknown>, words: GateWords, money: (minor: number, unit: string | undefined) => string, titles?: ReadonlyMap<string, string>, kiffAsks?: ReadonlySet<string>, untold?: ReadonlySet<string>, deliverTo?: CardAddress): Record<string, unknown> {
   const rules = rulesOf(notice);
   if (!rules?.length || typeof notice.text !== "string") return notice;
   const givenText = notice.text;
@@ -1822,20 +1836,9 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   // Each rule's gate words, grouped by the line they follow (the rule's line in the text, else none: its own line at the end).
   const byLine = new Map<string, string[]>();
   const alone: string[] = [];
-  // Gate sentences to take out, each exactly as tafs cloud words it (Coach's text may hold it already, as its skill writes it).
-  const unsay: string[] = [];
   // Gate sentences Coach's text holds without the label they need, each with the one that has it.
   const relabel: Array<[string, string]> = [];
   for (const r of rules) {
-    // A rule KIFF's served rows state, agreed over those rows (TAFS_NOTICE_ROWS, rows_digest matched at the Agree): the person
-    // reads one wording, KIFF's, the one signed, never tafs cloud's sentence beside it (2.7, one wording source). Its sentence
-    // is neither added nor kept, by exact text under any name the tool goes by.
-    // What Coach suggested is said here all the same, by its label, which KIFF's rows don't carry.
-    if (rowsFor?.has(fold(r.tool)) && !suggests(r)) {
-      const said = gateLine(r, given, words, money, kiffAsks ?? new Set());
-      unsay.push(...toolNames(r.tool, titles).map((n) => `${n}: ${said}`));
-      continue;
-    }
     // A tool Coach suggested that only goes ahead is named as its suggestion, with nothing said of asking, whatever else the
     // text says of it: Approve demands that label (gatesUnsaid).
     if (r.suggested && onlyGoesAhead(r, kiffAsks ?? new Set()) && !toolNames(r.tool, titles).some((n) => givenText.includes(words.suggest_label(n)))) {
@@ -1868,8 +1871,8 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
     if (anchor && notice.text.includes(anchor)) byLine.set(anchor, [...(byLine.get(anchor) ?? []), own]);
     else alone.push(anchor ? `${anchor} ${own}` : own);
   }
-  // The address a checkout pay delivers to, where the rule names none: the person's one saved address (deliverTo, the one the
-  // built set fills, approval.ts savedAddress), written by tafs cloud on the pay's line, after its gate, so the person agrees
+  // The address a checkout pay delivers to, where the rule names none: the person's one saved address (deliverTo,
+  // approval.ts savedAddress), written by tafs cloud on the pay's line, after its gate, so the person agrees
   // to where purchases go by the notice and Coach never words it (bench 16, 21 Dec). An address the rule names is the
   // person's own words, which the notice writes itself (payLineOffOf).
   // An address the rule names (the person's typed words) is written the same way, unless Coach's own pay line already says
@@ -1900,11 +1903,6 @@ export function withGateWords(notice: Record<string, unknown>, words: GateWords,
   }
   for (const own of alone) if (!text.includes(own)) text = `${text.trimEnd()}\n${own}`;
   for (const [plain, labelled] of relabel) if (!text.includes(labelled)) text = text.replace(plain, () => labelled);
-  for (const own of unsay) {
-    if (text.includes(`\n${own}`)) text = text.replace(`\n${own}`, "");
-    else if (text.includes(` ${own}`)) text = text.replace(` ${own}`, "");
-    else if (text.startsWith(own)) text = text.slice(own.length).replace(/^\n/, "");
-  }
   return text === notice.text ? notice : { ...notice, text };
 }
 
@@ -1998,7 +1996,7 @@ export function gatesUnsaid(notice: Record<string, unknown>, words: GateWords, m
 /**
  * A rules notice with its own lines about a money tool taken out of what tafs cloud sends. No app draws a notice's
  * `lines`: the owner reads its `text`, Coach's, written from every line before this runs (docs/coach.md, "What the owner
- * reads on a rules notice, today"), or KIFF's rows where they're served (notice-rows.ts). A money tool is one whose rule
+ * reads on a rules notice, today"). A money tool is one whose rule
  * has a figure on an amount, a checkout's pay aside. Any line naming one goes, whatever its `kept` says (Coach writes that
  * too): only what tafs cloud sends changes, and Approve still reads the notice as stored, a connection's line held to the
  * grant's pins (unpinnedConnection). Unchanged when nothing goes.

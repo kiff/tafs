@@ -9,6 +9,9 @@
       "body": {
         "welcome": {
           "show": true
+        },
+        "yes": {
+          "show": true
         }
       }
     },
@@ -31,6 +34,40 @@
       "status": 200,
       "body": {
         "welcome": {
+          "show": false,
+          "seen_at": "2026-12-06T21:00:00.000Z"
+        },
+        "yes": {
+          "show": true
+        }
+      }
+    },
+    {
+      "name": "they've read what their fingerprint says",
+      "method": "POST",
+      "path": "/v1/me/welcome",
+      "sent": {
+        "seen": "yes"
+      },
+      "status": 200,
+      "body": {
+        "yes": {
+          "show": false,
+          "seen_at": "2026-12-06T21:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "the next time we ask for a fingerprint",
+      "method": "GET",
+      "path": "/v1/me/welcome",
+      "status": 200,
+      "body": {
+        "welcome": {
+          "show": false,
+          "seen_at": "2026-12-06T21:00:00.000Z"
+        },
+        "yes": {
           "show": false,
           "seen_at": "2026-12-06T21:00:00.000Z"
         }

@@ -65,7 +65,6 @@
   "record.extra_room": "Extra keret tőled · {at} · {summary}",
   "record.extra_room_detail": "A Cardja megkapta a keretet ehhez az összesítőhöz, amíg le nem nullázódik. Ha az egy hívásra szóló limitet is túllépi, a hívás emiatt újra vissza lesz tartva",
   "record.filter.all": "Összes",
-  "record.filter.all_activity": "Összes tevékenység",
   "record.filter.done": "Kész",
   "record.filter.held": "Visszatartva",
   "record.filter.money_moved": "Pénzmozgás",

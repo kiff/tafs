@@ -929,7 +929,8 @@ export const HELD = Object.freeze({
     "purchase",
     "receipt",
     "sign_in",
-    "usage"
+    "usage",
+    "welcome"
   ],
   "keys": [
     "alert.answer_nothing_sent_until_you",
@@ -1078,6 +1079,7 @@ export const HELD = Object.freeze({
     "export.",
     "extension.page_consent_",
     "extension.pair_",
+    "guide.",
     "help.security_key_",
     "knob.approve",
     "onboarding.control_lead",

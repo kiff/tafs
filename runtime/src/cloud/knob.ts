@@ -5,9 +5,10 @@
  */
 import type { Schedule } from "./agents.js";
 import type { ResultPlace } from "./handler.js";
-import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, sameAppEvent } from "./triggers.js";
+import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, placedWords, hasHour, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
+import { placeOfZone } from "./zonetime.js";
 import { everyWords, hasOwnWords, type Lang, plural, wordsIn } from "./words/index.js";
 
 /** A version's dial as PUT takes it: its triggers, what a busy taf does, where results go. */
@@ -21,6 +22,8 @@ export interface KnobSetting {
   /** Coach's recipe and the taf's purpose in a few words, for the What ring and the face. */
   what?: Step[];
   why?: string;
+  /** The zone its hours were said in (IANA). Absent on one from before: the taf's schedule has it. */
+  zone?: string;
   /** The read each of its schedules makes first (triggers.ts, `Check`): kept from version to version, applied when the version goes live. */
   check?: Check;
 }
@@ -205,12 +208,15 @@ export interface KnobInput {
   /** The live version's dial, whichever version is shown: what `waits_on_owner` reads. */
   live?: KnobSetting;
   version?: number;
+  /** The person's days: what "today" is. The hours of its schedule are in the schedule's own zone. */
   zone: string;
   now: Date;
   /** The person's language (docs/languages.md): the dial's words are written in it. */
   lang?: Lang;
   /** The read its schedules make first, as the taf keeps it: when the live version's dial names none. */
   check?: Check;
+  /** Whether its Card limits a day: the day starts in `zone`, said beside an hour that's in another. */
+  limitsADay?: boolean;
 }
 
 /** A ring's short word for how often: "Every 15 min", or whole hours as hours ("Every 4 hours"). */
@@ -262,6 +268,7 @@ export function knobOf(input: KnobInput): Knob {
   const w = wordsIn(lang);
   const PLACE = placeOf(lang);
   const time = (at: string) => timeIn(at, k.zone, k.now, lang);
+  const own = k.schedule?.time_zone || "UTC";
   const wakes: RingItem[] = [];
   for (const d of k.doors) {
     wakes.push({ id: `door_${d.id}`, kind: "door", door: d.id, label: d.label, words: d.unanswered ? `${d.words.state} · ${d.unanswered}` : d.words.state, on: d.open,
@@ -269,19 +276,21 @@ export function knobOf(input: KnobInput): Knob {
       look: d.knocks ? "knock" : d.resting && d.open ? "resting" : d.open ? "open" : "closed" });
   }
   // The dial's triggers: as the live version set them, or the taf's own schedule read back.
-  const fromSchedule = !k.unscheduled && k.schedule ? triggerOf(k.schedule, k.zone) : undefined;
+  const fromSchedule = !k.unscheduled && k.schedule ? triggerOf(k.schedule, own) : undefined;
   const timed = k.setting ? k.setting.wakes.filter((t) => t.kind === "schedule" || t.kind === "app_check") : [];
   // The taf's check, unless the live version has none of its own and more than one timetable: that version was
   // written unchecked (applyKnob), so its schedules don't check first and the words don't say they do.
   const check = k.setting?.check ?? (k.check && (!k.setting || takesCheck(k.setting, k.check)) ? k.check : undefined);
   if (!k.unscheduled && k.schedule && (!k.setting || timed.length)) {
     const s = k.schedule;
-    const next = s.enabled && s.next ? w.dial_next(time(s.next)) : "";
+    const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, lang)) : "";
     const stops = k.setting ? timed.map((t) => ({ trigger: t, ...wordsOf(t, lang) })) : [{ trigger: fromSchedule, ...cronWords(s.cron, lang) }];
     for (const [i, t] of stops.entries()) {
       // The scheduler says when the taf's own schedule fires next; that's the first trigger's.
       const first = check && t.trigger?.kind !== "app_check" ? ` · ${w.dial_checks_first}` : "";
-      const words = s.enabled ? `${t.words}${i === 0 ? next : ""}${first}` : `${t.words}${w.dial_paused_after}${first}`;
+      const day = i === 0 && k.limitsADay && own !== k.zone ? ` \u00b7 ${w.card_day(placeOfZone(k.zone, lang))}` : "";
+      const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, lang)}` : "") + day;
+      const words = s.enabled ? `${t.words}${i === 0 ? next : ""}${place}${first}` : `${t.words}${w.dial_paused_after}${place}${first}`;
       wakes.push({ id: i === 0 ? "trg_schedule" : `trg_${i + 1}`, kind: t.trigger?.kind === "app_check" ? "app_check" : "schedule", label: t.label, words,
         on: s.enabled, state: s.enabled ? t.label : w.dial_paused, ...(t.trigger ? { trigger: t.trigger } : {}) });
     }
@@ -396,7 +405,7 @@ function groupsOf(s: KnobSetting, lang: Lang = "en"): NonNullable<Knob["draft"]>
     if (!g) by.set(grant, (g = { grant, name: (name ?? "").split(" · ")[0] || w.dial_app, wakes: [], what: [], results: [] }));
     return g;
   };
-  for (const t of s.wakes) of(t.kind === "app_event" ? t.grant : undefined, t.name).wakes.push(checkedWords(t, s.check, lang));
+  for (const t of s.wakes) of(t.kind === "app_event" ? t.grant : undefined, t.name).wakes.push(checkedWords(t, s.check, s.zone, lang));
   for (const [i, w] of (s.what ?? []).entries()) own.what.push(`${i + 1} · ${w.label}: ${w.words}`);
   for (const p of s.results) {
     // One of tafs' own places by its words ("Replies to whoever wrote"), never its code (`door_reply`).
@@ -486,7 +495,7 @@ function connectionsOf(wakes: RingItem[], results: Knob["results"]): Knob["conne
 export function ringWords(k: KnobSetting, lang: Lang = "en"): { wakes: string[]; when: string[]; results: string[] } {
   const w = wordsIn(lang);
   return {
-    wakes: k.wakes.map((t) => checkedWords(t, k.check, lang)),
+    wakes: k.wakes.map((t) => checkedWords(t, k.check, k.zone, lang)),
     when: [k.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line],
     // tafs' own places by their words, never their codes; an app's place by its name.
     results: k.results.map((p) => (typeof p === "string" ? (placeOf(lang)[p]?.words ?? w.dial_results_go(p)) : w.dial_results_go(p.name))),
@@ -505,8 +514,8 @@ function takesCheck(s: KnobSetting, check: Check): boolean {
 }
 
 /** A trigger's line, and that it checks first when it's a schedule of a taf with a check: "Weekdays at 09:00 · checks for new work first". */
-function checkedWords(t: Trigger, check: Check | undefined, lang: Lang = "en"): string {
-  const words = triggerWords(t, lang);
+function checkedWords(t: Trigger, check: Check | undefined, zone: string | undefined, lang: Lang = "en"): string {
+  const words = placedWords(t, zone, lang);
   return check && t.kind === "schedule" ? `${words} · ${wordsIn(lang).dial_checks_first}` : words;
 }
 

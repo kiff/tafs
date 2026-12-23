@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { ownerLanguageIn, ownerLanguageLine } from "../src/cloud/languages.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
@@ -303,15 +304,14 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(ownerWords(knock)).toBe("sí, ayúdale");
   });
 
-  // Coach once drafted "0 8 * * 1" for "Mondays at 9" in Paris: its only clock was kiff/agents'
-  // line in UTC; now each message says the account's zone and the time there, and that times stay in it.
-  it("tells Coach the account's time zone and its time there, so a cron keeps the hour the owner chose", () => {
+  // Coach once drafted "0 8 * * 1" for "Mondays at 9" in Paris: its only clock was kiff/agents' line in UTC. And "every
+  // evening at 8" from Paris ran at 9 on an account left on UTC, with nobody told: so UTC is said too.
+  it("tells Coach the person's time zone and their time, UTC too, so an hour is kept as they said it, with its place", () => {
     const at = new Date("2026-11-11T21:29:00Z");
-    expect(withZone("hello", undefined, at)).toBe("hello");
-    expect(withZone("hello", "UTC", at)).toBe("hello");
-    expect(withZone("hello", "Not/AZone", at)).toBe("hello");
+    const line = (zone: string, now: string) => `[tafs time zone] The person's time zone is ${zone}: it's ${now} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as they say it: never convert it. When you say when a taf runs, name the place with the hour, as people there do.`;
+    for (const none of [undefined, "UTC", "Not/AZone"]) expect(withZone("hello", none, at)).toBe(`${line("UTC", "Wednesday, 11 November 2026 at 21:29")}\nThe owner says: hello`);
     const paris = withZone("Mondays at 9 please", "Europe/Paris", at);
-    expect(paris).toBe("[tafs time zone] The account's time zone is Europe/Paris: it's Wednesday, 11 November 2026 at 22:29 there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.\nThe owner says: Mondays at 9 please");
+    expect(paris).toBe(`${line("Europe/Paris", "Wednesday, 11 November 2026 at 22:29")}\nThe owner says: Mondays at 9 please`);
     expect(ownerWords(paris)).toBe("Mondays at 9 please");
     // With the language line too, both come before the owner's words, after tafs' own opening.
     const both = withZone(withLanguage("[tafs connections]\nnone\nThe owner says: lundi à 9 h", "fr"), "Europe/Paris", at);

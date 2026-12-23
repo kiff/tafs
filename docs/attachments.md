@@ -58,7 +58,14 @@ goes up as soon as it's picked (`AppModel.attach`):
   attached behind.
 - Files go with a message of their own, never into a run at work: while the taf or
   Coach works, Send waits.
-- Files that failed stay in the tray; the message takes only the ready ones.
+- A file that didn't go up holds the message, words and all: Send waits until it's tried
+  again and up, or taken out, so a message never goes without a file the person sees in
+  its tray. Its tile says why, with **Try again** while its bytes are still on the phone,
+  in memory only and dropped on sign-out. A file tafs cloud refused for its type or size
+  offers only its remove control. On iPhone and iPad (`AppModel.retryFile`) it also goes
+  again by itself when the network comes back; on Android (`AppModel.retryFile`,
+  `FileTray`) on a tap. Before, Android sent the ready files and left the failed one
+  behind, with nothing said.
 - **Send again** on a sent message sends its words only.
 - **An improvement's first message carries no files:** tafs cloud adds the taf's context to it. While Coach
   improves a taf, the paperclip isn't offered. Files picked earlier in a plain chat stay in the tray: on the
@@ -69,15 +76,31 @@ goes up as soon as it's picked (`AppModel.attach`):
 
 ## Opening a file again
 
-A sent message shows its files; each opens full size in Quick Look. The app asks tafs
+A sent message shows its photos as pictures, one alone at most 220 points wide and several two across, each
+with its name under it, in Coach's chat and in a taf's (`MessagePhotos`); any other file shows its icon and name, and
+opens full size in Quick Look. A tap on a photo opens it large inside the app (`PhotoViewer`), over the chat blurred
+behind it, with Zoom (Fit, Actual size, 200%), Save to Photos (Download on a Mac), Share and Close always at the top
+right, its name and when it was sent under it (its date too on another day), and arrows to the message's other photos.
+A tap outside, a swipe down, Escape and Close close it. Share hands the file itself to the system's share sheet, never a
+link; Save to Photos asks the system's add-only permission the first time. A long press on a photo gives Share, Save
+to Photos and Open without opening it, and on a Mac the pointer over it shows Share and Download. A photo waiting in
+the tray opens the same way at a tap, with Close and Remove, and neither Share nor Save: it isn't sent yet.
+
+To draw or open a file, the app asks tafs
 cloud for a download link (`GET /v1/tafs/{id}/attachments/{att}`), which works for a
 minute, only for the person who attached it. The copy goes into the app's temporary
 folder (`tmp/attachments/<id>`, under its own name only) and is removed on sign-out and on an account switch. As on
 Android, the id keeps only its ASCII letters, digits, `_` and `-` (`AppModel.openedFolder`), and a name that is only a path
-step (`.`, `..`) is `file` (`FileText.name`), so neither reaches outside that folder.
+step (`.`, `..`) is `file` (`FileText.name`), so neither reaches outside that folder. A photo the thread drew is read once: opening, sharing
+and saving use that copy (`AppModel.keptCopy`).
 
-On Android a sent file opens in the phone's own app for its kind (Photos, a PDF viewer),
-handed over read-only through the app's FileProvider. The copy goes into the app's cache
+On Android a message's photos are drawn as pictures (`views/PhotoViews.kt`): two across and the same size, one alone wider, each with its name. A tap opens it
+over the chat, dimmed behind: at the top right Zoom (Fit, Actual size, 200%, and a pinch), Download (a copy to the phone's
+Pictures/tafs, said when saved or not), Share (the photo itself to the share sheet, never a link) and Close; its name and
+"sent at" under it; arrows to the message's other photos. A tap outside it, a swipe down or Back closes it. A long press on
+a picture offers Share, Save to Photos and Open. A photo is downloaded once and its kept copy read after
+(`AppModel.openFile`); a copy whose size isn't the file's is downloaded again. Any other file opens in the phone's own app for
+its kind (a PDF viewer), handed over read-only through the app's FileProvider. The copy goes into the app's cache
 (`cache/attachments/<id>`, under its own name only) and is removed on sign-out. The id keeps only its letters,
 digits, `_` and `-`, and a name that is only a path step (`.`, `..`) is `file`, so neither reaches outside that folder. The
 paperclip's photos come from the system photo picker, which gives the app only the

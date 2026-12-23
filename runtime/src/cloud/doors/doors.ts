@@ -89,7 +89,7 @@ export interface DoorsDeps {
 export interface DoorsContext {
   doors: DoorsDeps;
   tafs: Tafs;
-  agents: Pick<AgentsAPI, "startRun" | "getRun" | "runs" | "answerWait"> & Partial<Pick<AgentsAPI, "halted" | "steerRun">>;
+  agents: Pick<AgentsAPI, "startRun" | "getRun" | "runs" | "answerWait" | "session"> & Partial<Pick<AgentsAPI, "halted" | "steerRun">>;
   push: PushStore;
   apns: Sender;
   /** Who may hear a taf's id in a change push (push.ts PushAudience); none: every phone, as before. */
@@ -276,6 +276,37 @@ export function cantDoDraft(output: string | undefined): string {
 /** Whether a door's run left part of what was asked for the owner (FOR_OWNER in its answer). */
 export function forOwner(r: Pick<Run, "status" | "stop" | "output">): boolean {
   return r.status === "COMPLETED" && (!r.stop || r.stop === "answered") && hasForOwner(r.output ?? "");
+}
+
+/** The marks an answer carries that keep something for the owner: never its words. */
+function ownerMarks(text: string): string[] {
+  const proposed = proposalIn(text)?.kind;
+  return [...(hasForOwner(text) ? [FOR_OWNER] : []), ...(withoutMarks(text).includes(CANT_DO) ? [CANT_DO] : []),
+    ...(proposed && proposed !== "reply" ? [proposed] : [])];
+}
+
+/** What kiff/agents ends a kept call's id with, once it's made at the run's end (agent/kept.go KeptSuffix). */
+const KEPT_SUFFIX = "_end";
+
+/**
+ * Whether a run that made calls kept until its end said, in an earlier message, that something was the owner's, and its
+ * last message no longer does. The door sends the last message alone, so it can't tell then whom its words are for. True
+ * too when the run's messages can't be read. A run that kept nothing wrote its message once: nothing is read for it.
+ */
+export async function lostForOwner(ctx: Pick<DoorsContext, "agents">, tenant: string, r: Run): Promise<boolean> {
+  if (![...(r.done ?? []), ...(r.withheld ?? [])].some((c) => c.call_id?.endsWith(KEPT_SUFFIX))) return false;
+  let said: string[];
+  try {
+    const { events } = await ctx.agents.session(tenant, r.session);
+    said = events.filter((e) => e.run === r.id && (e.kind === "agent_message" || e.kind === "report"))
+      .map((e) => (e.body as { text?: unknown }).text).filter((t): t is string => typeof t === "string");
+  } catch (err) {
+    console.error("door reply held, its run's messages not read:", errorKind(err));
+    return true;
+  }
+  if (!said.length) return true;
+  const last = ownerMarks(r.output ?? "");
+  return said.some((t) => ownerMarks(t).some((m) => !last.includes(m)));
 }
 
 /** What a door's run said for its writer, without the owner's marker: empty when it said nothing else. */
@@ -927,6 +958,9 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // A post the run kept and didn't send is said in the owner's reason, its words shown and never sent (the Send sends
       // the reply's own text); one whose words can't be read is said as the record's call that didn't go through.
       for (const c of withheldConcerns(r, taf.writesFor)) if (!concerns.some((k) => JSON.stringify(k) === JSON.stringify(c))) concerns.push(c);
+      // A run that went on after a kept post writes its message again. One that no longer says what it had left for the owner
+      // waits for them, since its text may be what was meant for them alone.
+      if (await lostForOwner(ctx, tenant, r)) concerns.push({ code: "owner_line" });
       // Part of what was asked is left for a person (FOR_OWNER): with nothing else to say, it waits as a can't-do;
       // else the reply goes and the message still waits for the owner, below.
       // A taf that asks for the owner's judgment (needs_you) sends nothing itself: its answer waits for the owner as a

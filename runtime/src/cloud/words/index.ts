@@ -51,30 +51,11 @@ import { lo } from "./lo.js";
 import { tk } from "./tk.js";
 import { hi } from "./hi.js";
 import { ur } from "./ur.js";
+import { FULL_LANGUAGES, type Lang, LANGUAGE_NAMES, LANGUAGES, PARTIAL_LANGUAGES } from "../languages.js";
 
 export type { ConnectRoute, When, Words };
+export { FULL_LANGUAGES, type Lang, LANGUAGE_NAMES, LANGUAGES, PARTIAL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../languages.js";
 
-/**
- * The languages whose every line is written: the eight, pt-BR, ko, ja, and since 22 Nov batch 2's ten and batch 3's five,
- * which were partial (tafs#1702) until every line was written (tafs#1706).
- */
-export const FULL_LANGUAGES = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "pt-BR", "ko", "ja",
-  "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant"] as const;
-/**
- * The languages the apps ship whose lines are being written: what isn't yet reads English. A language tafs cloud adds
- * before every line is written comes here first, and moves to FULL_LANGUAGES at 100%. The apps' other eighteen (Greek
- * among them, written for the apps before they ship it), since 29 Nov: before, a person reading them got every line of
- * tafs cloud's in English.
- */
-export const PARTIAL_LANGUAGES = ["ar", "el", "sr-Latn", "sq", "ka", "hy", "az", "bn", "he", "ca", "mk", "mn", "ne", "km", "lo",
-  "tk", "hi", "ur"] as const;
-/**
- * The partial languages written in full (docs/languages.md): kept partial only until their recipes are written, they
- * have every line, and a test fails a new line that leaves any of them reading English.
- */
-export const WHOLE_PARTIAL_LANGUAGES = ["ar", "he", "ur"] as const satisfies readonly (typeof PARTIAL_LANGUAGES)[number][];
-export const LANGUAGES = [...FULL_LANGUAGES, ...PARTIAL_LANGUAGES] as const;
-export type Lang = (typeof LANGUAGES)[number];
 type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
 
 /**
@@ -83,7 +64,12 @@ type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
  */
 export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_"] as const;
 
-const CATALOGS: Record<(typeof FULL_LANGUAGES)[number], Words> = { en, de, fr, es, it, pt, nl, pl, "pt-BR": ptBR, ko, ja,
+/** A region's own lines over its base language's. Pure, so a build that shows no words (the Upgrade gate's) leaves them all out. */
+function over(base: Words, own: Partial<Words>): Words {
+  return { ...base, ...own };
+}
+
+const CATALOGS: Record<(typeof FULL_LANGUAGES)[number], Words> = { en, de, fr, es, it, pt, nl, pl, "pt-BR": /* @__PURE__ */ over(pt, ptBR), ko, ja,
   et, lt, lv, cs, sk, sl, hu, ro, bg, hr, tr, id, vi, th, "zh-Hant": zhHant };
 const PARTIAL: Record<PartialLang, Partial<Words>> = { ar, el, "sr-Latn": srLatn, sq, ka, hy, az, bn, he, ca, mk, mn, ne, km, lo,
   tk, hi, ur };
@@ -206,17 +192,6 @@ export function midLine(phrase: string): string {
   return phrase.charAt(0).toLocaleLowerCase() + phrase.slice(1);
 }
 
-/** Each language's name in English, for the lines Coach and the tafs read (they're written in English, as their instructions). */
-export const LANGUAGE_NAMES: Record<Lang, string> = {
-  en: "English", de: "German", fr: "French", es: "Spanish", it: "Italian", pt: "European Portuguese", nl: "Dutch", pl: "Polish",
-  "pt-BR": "Brazilian Portuguese", ko: "Korean", ja: "Japanese",
-  et: "Estonian", lt: "Lithuanian", lv: "Latvian", cs: "Czech", sk: "Slovak", sl: "Slovenian", hu: "Hungarian", ro: "Romanian",
-  bg: "Bulgarian", hr: "Croatian", tr: "Turkish", id: "Indonesian", vi: "Vietnamese", th: "Thai", "zh-Hant": "Traditional Chinese",
-  ar: "Arabic", el: "Greek", "sr-Latn": "Serbian (Latin script)", sq: "Albanian", ka: "Georgian", hy: "Armenian", az: "Azerbaijani",
-  bn: "Bengali", he: "Hebrew", ca: "Catalan", mk: "Macedonian", mn: "Mongolian", ne: "Nepali", km: "Khmer", lo: "Lao",
-  tk: "Turkmen", hi: "Hindi", ur: "Urdu",
-};
-
 /** The line tafs cloud opens a Coach message or a taf's with: which language to answer in. */
 export const LANGUAGE_LINE = "[tafs language]";
 
@@ -250,18 +225,17 @@ export function withReplyLanguage(text: string, last: Lang): string {
   return withLine(text, `${LANGUAGE_LINE} ${replyRule(last)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
 }
 
-/** The line tafs cloud opens a Coach message with for an account outside UTC. */
+/** The line tafs cloud puts in a message with the person's own zone and time. */
 export const ZONE_LINE = "[tafs time zone]";
 
 /**
- * A Coach message with the account's time zone said, when it isn't UTC: kiff/agents' date line is in UTC, and
- * a taf's cron and times are in the account's zone, so Coach writes the hour the owner said, never one
- * converted to UTC (a 09:00 drafted as "0 8 * * 1"). Placed as the language line is.
+ * A Coach message with the person's own zone said, UTC too: kiff/agents' date line is in UTC, and the hour they name is
+ * kept with their place. Coach writes the hour as they said it, never one converted to UTC (a 09:00 drafted as "0 8 * * 1"),
+ * and names the place beside it, so nobody agrees to an hour of somewhere else. Placed as the language line is.
  */
 export function withZone(text: string, zone: string | undefined, now: Date): string {
-  const local = localNow(zone, now);
-  if (!local) return text;
-  return withLine(text, `${ZONE_LINE} The account's time zone is ${zone}: it's ${local} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.`);
+  const place = zone && localNow(zone, now) ? zone : "UTC";
+  return withLine(text, `${ZONE_LINE} The person's time zone is ${place}: it's ${localNow(place, now) ?? utcNow(now)} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as they say it: never convert it. When you say when a taf runs, name the place with the hour, as people there do.`);
 }
 
 /**
@@ -275,11 +249,15 @@ export function withPersonTime(text: string, zone: string | undefined, now: Date
   return withLine(text, `${ZONE_LINE} The person's time zone is ${zone}: it's ${local} there now. Say every date and time to them in it, never in UTC: the "Today is" line is UTC's.`);
 }
 
+const utcNow = (now: Date): string => inZone("UTC", now);
+const inZone = (zone: string, now: Date): string =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+
 /** The date and time in an IANA zone, from the platform's own zone data (CLDR), or undefined for UTC, none or a bad zone. */
 export function localNow(zone: string | undefined, now: Date): string | undefined {
   if (!zone || zone === "UTC") return undefined;
   try {
-    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+    return inZone(zone, now);
   } catch {
     return undefined;
   }
@@ -331,18 +309,6 @@ function withLine(text: string, line: string): string {
   const at = text.lastIndexOf("\nThe owner says: ");
   if (text.startsWith("[") && at >= 0) return `${text.slice(0, at)}\n${line}${text.slice(at)}`;
   return `${line}\nThe owner says: ${text}`;
-}
-
-/** What a taf's instructions say of its owner's language, when it isn't English: its reports and alerts to them go in it. */
-export function ownerLanguageLine(lang: Lang): string | undefined {
-  if (lang === "en") return undefined;
-  return `Your owner reads ${LANGUAGE_NAMES[lang]} (${lang}): write what's for them in it (your reports, summaries and alerts; a chat answer follows the language of their message). A message to anyone else, such as a customer, keeps that person's language. Names stay as they are: taf, Coach, Card.`;
-}
-
-/** The owner's language as ownerLanguageLine wrote it into instructions, or undefined. */
-export function ownerLanguageIn(text: string): Lang | undefined {
-  const m = /Your owner reads [A-Za-z ]+ \(([a-z]{2}(?:-[A-Z]{2})?)\):/.exec(text);
-  return m && (LANGUAGES as readonly string[]).includes(m[1]!) ? (m[1] as Lang) : undefined;
 }
 
 /**
