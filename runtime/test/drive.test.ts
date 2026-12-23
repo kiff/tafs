@@ -778,7 +778,7 @@ describe("a drive's end holds, and its record is the app's", () => {
     const newer = w.agents.runs.find((r) => r.id === next.id)!;
     w.agents.ask(newer, { type: "drive", id: "d1", text: "Run Chargebacks again" });
     w.stored.status = "PAUSED";
-    await w.agents.api.answerCard(T, COACH, w.stored.id, "d1", "go", { kind: "member", id: ANA });
+    await w.agents.api.answerCard(T, COACH, w.stored.id, "d1", "approved: the drive is on", { kind: "member", id: ANA });
     newer.status = "PAUSED";
     const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
     expect(r.status).toBe(200);

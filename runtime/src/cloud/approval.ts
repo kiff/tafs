@@ -407,6 +407,14 @@ export function withTheRest<D extends { answer?: string }>(d: D, rest: string[],
 /** agents' bound on what follows "failed: " in a card's answer (kiff/agents tool/show/answer.go, MaxOwn). */
 export const ANSWER_MAX = 2000;
 
+/** An approval's answer as kiff/agents takes it: a reason longer than ANSWER_MAX characters is cut there, never refused whole. */
+export function answerWithin(answer: string): string {
+  const [, word, why] = /^(failed: |already approved: )([\s\S]*)$/.exec(answer) ?? [];
+  if (!word) return answer;
+  const said = [...why!.trim()];
+  return said.length > ANSWER_MAX ? word + said.slice(0, ANSWER_MAX).join("") : answer;
+}
+
 /**
  * The most closedRefusal adds after a refusal with this code (every code when it isn't known): the closed line, what the
  * approval carried (the longer of the two), the next step and the rest kept.
@@ -860,25 +868,6 @@ export async function builtAtApproval(ctx: DecideContext, grants: readonly Appro
   if (off) return { ask: MONEY_UNBUILT[off.unbuilt], tool: off.action };
   // A purchase delivered where the person keeps their one address in Settings (16): data fills it, never Coach.
   return { cards: cardsAddressed(withBuilt(drafted, (ctx.buildCards ?? cardsFor)(brief)), address) };
-}
-
-/**
- * What Coach hears beside a connection's approval: the tools of it KIFF classes money, by KIFF's own connection list read
- * at that moment, never a name or a table of tafs'. KIFF asks before each of their calls, so a read among them is a rule of
- * its own in the notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list
- * agreed inside a shared reads total, then refused onto a Card of its own). A tool KIFF hasn't reviewed (`class_unknown`)
- * isn't named here: the owner's rule for 2.6 lists it once with KIFF's best guess, and that waits on KIFF's half of it.
- * Empty when none is money, or when KIFF's list can't be read.
- */
-export function asksEachCallLine(tools: readonly string[], list: readonly unknown[] | undefined): string {
-  const money = new Set<string>();
-  for (const k of (list ?? []) as Array<{ name?: unknown; class?: unknown }>) {
-    if (typeof k.name !== "string") continue;
-    if (typeof k.class === "string" && k.class.trim().toLowerCase() === "money") money.add(k.name.trim().toLowerCase());
-  }
-  const named = tools.filter((t) => money.has(t.trim().toLowerCase())).map((t) => `"${t}"`).join(", ");
-  if (!named) return "";
-  return `KIFF asks the owner before each call of ${named} (it moves or shows money). Give a read among them a rule of its own in the notice, asked each time, with no limit and apart from the reads that go ahead. A write that moves money keeps the rule for it, with its figures and when it asks.`;
 }
 
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
@@ -2744,9 +2733,11 @@ export interface Outcome {
   connection?: { agent: string; tools: string[] };
   /**
    * A report of an ask another report settled already (a phone that reported from the sign-in's return and again after
-   * its fingerprint): the outcome that settled it, said again. Coach heard it once, so nothing is told or kept again.
+   * its fingerprint): the outcome that settled it, said again. Nothing is told or kept again, unless `untold`.
    */
   again?: true;
+  /** Said again, and Coach never heard it: telling it failed the first time (approvalTold). It's told now. */
+  untold?: true;
 }
 
 /** A connected grant's tools as KIFF names them, and its taf's agent; nothing when the grant names neither. */
@@ -2772,7 +2763,9 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
   // Signed with the key the ask asked for, as the report that settled it was.
   const { connection: _c, ...said } = outcome;
   const signedWith = pending?.reask ? "window" : pending?.key ?? "window";
-  await ctx.store.put(`${key}#settled`, { ...said, key: signedWith }, new Date(ctx.now.getTime() + ASK_KEPT_MS)).catch(() => undefined);
+  // `told` once Coach has it (approvalTold), never before: the telling can fail, and the next report then tells it.
+  const until = ctx.now.getTime() + ASK_KEPT_MS;
+  await ctx.store.put(`${key}#settled`, { ...said, key: signedWith, told: false, until }, new Date(until)).catch(() => undefined);
   // The Card this conversation approved for the connection: no other draft over it is approved here (redraftRefusal).
   // The waiting app approved with the draft it waited for: its note has done its work (liveWaitingDraft would also see
   // the draft confirmed; this saves the read).
@@ -2785,6 +2778,19 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
       new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS));
   }
   return outcome;
+}
+
+/** Coach has this ask's outcome: a later report of it is only answered. Kept no longer than the outcome is. */
+export async function approvalTold(askID: string, ctx: DecideContext): Promise<void> {
+  const key = `${keyOf(ctx.tenant, ctx.taf, ctx.component, askID)}#settled`;
+  const kept = (await ctx.store.get(key).catch(() => undefined)) as { until?: unknown } | undefined;
+  if (typeof kept?.until === "number") await ctx.store.put(key, { ...kept, told: true }, new Date(kept.until)).catch(() => undefined);
+}
+
+/** Whether Coach has this ask's outcome by now: two reports of it can come in at once. */
+export async function approvalWasTold(askID: string, ctx: DecideContext): Promise<boolean> {
+  const kept = await ctx.store.get(`${keyOf(ctx.tenant, ctx.taf, ctx.component, askID)}#settled`).catch(() => undefined) as { told?: unknown } | undefined;
+  return kept?.told === true;
 }
 
 /** How long a conversation's approved Card is remembered: past any set-up's end. */
@@ -2956,10 +2962,10 @@ export async function reaskNothingOpensOnRead(grant: ApprovalGrant, ctx: Pick<Re
 
 /** The outcome an earlier report of this ask settled it with, while an ask is kept; none for an ask never settled. */
 async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome: Outcome; key: "window" | "critical" | "approval" } | undefined> {
-  const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown }) | undefined;
+  const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown; told?: unknown }) | undefined;
   if (typeof kept?.answer !== "string" || !(kept.answer === "approved" || kept.answer.startsWith("failed: "))) return undefined;
   const signedWith = kept.key === "critical" || kept.key === "approval" ? kept.key : "window";
-  return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true }, key: signedWith };
+  return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true, ...(kept.told === false ? { untold: true as const } : {}) }, key: signedWith };
 }
 
 
