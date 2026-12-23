@@ -80,7 +80,7 @@
             "taf_id": "taf-aaaa0000000000000000",
             "version": 3,
             "words": [
-              "On the last day of each month at 18:00",
+              "On the last day of each month at 18:00 · UTC",
               "If busy, skips the run",
               "Replies to whoever wrote"
             ],
