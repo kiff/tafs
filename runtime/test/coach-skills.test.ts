@@ -576,7 +576,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const { description } = TOOLS.find((t) => t.name === "taf_phone_line")!;
     expect(description).toContain("never name, choose or repeat one of your own or the owner's");
     expect(description).toContain("never the full number, and never how many steps");
-    expect(description).toContain("it shows the callers' notice, the number and what it costs");
+    expect(description).toContain("once, on a card in this chat where KIFF's lines say the number, what it costs and the callers' notice");
     expect(description).toContain("nothing is charged until the claim goes through");
   });
 

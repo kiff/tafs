@@ -1,1 +1,2 @@
-- **What a phone line does is said by its tool:** Coach's skill only says how to find it.
+- **A phone line is approved once, in the chat where you asked for it.** Coach proposes the number, and one card says it, its month's price and the callers' notice, in KIFF's own lines. One fingerprint approves it, and tafs claims the number by itself and says when it's in, or why it isn't. The four steps under the taf's doors are gone, for every account, and with them the sheet that was only for some. An app too old to show it all says to update. ([docs/doors.md](../docs/doors.md))
+- **A connection's card keeps its button.** It no longer comes and goes when the connections are read late.
