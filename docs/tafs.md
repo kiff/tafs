@@ -131,6 +131,12 @@ deployed with main's definitions, it writes nothing and ends green.
 tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
 names none is refused, never read as every account.
 
+**Known limits.** The gate checks that the owner's words are quoted, when they were said, about
+which commit, and which login sent them. It can't tell that the owner wrote them: that rests on
+whoever holds a login in `OWNER_GO_ACTORS`. A yes signed on the owner's own phone, through KIFF,
+would close that, and is what should take its place. It checks that the look links something,
+never that it's a picture.
+
 ## Starting a taf
 
 A taf starts from a KIFF agent draft that holds its Cards:
