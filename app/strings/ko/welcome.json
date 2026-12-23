@@ -23,7 +23,7 @@
   "welcome.why": "왜요?",
   "welcome.yes_body_computer": "손가락, 얼굴 또는 이 컴퓨터 잠금을 해제하는 코드로, 저를 시작하게 하는 사람이 정말 본인임을 보여 줍니다. 어떤 taf도 대신할 수 없고, tafs도 마찬가지입니다.",
   "welcome.yes_body_key": "패스키 또는 보안 키로, 저를 시작하게 하는 사람이 정말 본인임을 보여 줍니다. 어떤 taf도 대신할 수 없고, tafs도 마찬가지입니다.",
-  "welcome.yes_body_phone": "손가락, 얼굴 또는 휴대전화 잠금을 해제하는 코드로, 저를 시작하게 하는 사람이 정말 본인임을 보여 줍니다. 어떤 taf도 대신할 수 없고, tafs도 마찬가지입니다.",
+  "welcome.yes_body_phone": "손가락이나 얼굴로, 저를 시작하게 하는 사람이 정말 본인임을 보여 줍니다. 어떤 taf도 대신할 수 없고, tafs도 마찬가지입니다.",
   "welcome.yes_title": "지문이 바로 당신의 승인입니다",
   "welcome.yes_title_key": "보안 키가 바로 당신의 승인입니다"
 }

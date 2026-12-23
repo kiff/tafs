@@ -3861,7 +3861,7 @@
     <string name="welcome_why">Zakaj?</string>
     <string name="welcome_yes_body_computer">S prstom, obrazom ali kodo, ki odklene ta računalnik, pokažete, da ste res vi tisti, ki mi dovolite začeti. Noben taf tega ne more narediti namesto vas, pa tudi tafs ne.</string>
     <string name="welcome_yes_body_key">S ključem za dostop ali varnostnim ključem pokažete, da ste res vi tisti, ki mi dovolite začeti. Noben taf tega ne more narediti namesto vas, pa tudi tafs ne.</string>
-    <string name="welcome_yes_body_phone">S prstom, obrazom ali kodo, ki odklene vaš telefon, pokažete, da ste res vi tisti, ki mi dovolite začeti. Noben taf tega ne more narediti namesto vas, pa tudi tafs ne.</string>
+    <string name="welcome_yes_body_phone">S prstom ali obrazom pokažete, da ste res vi tisti, ki mi dovolite začeti. Noben taf tega ne more narediti namesto vas, pa tudi tafs ne.</string>
     <string name="welcome_yes_title">Vaš prstni odtis je vaš da</string>
     <string name="welcome_yes_title_key">Vaš varnostni ključ je vaš da</string>
     <string name="work_answer_within">Odgovorite v</string>

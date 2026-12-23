@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Por quê?</string>
     <string name="welcome_yes_body_computer">Com seu dedo, seu rosto ou o código que desbloqueia este computador, você mostra que é você mesmo quem me deixa começar. Nenhum taf pode fazer isso por você, nem o tafs.</string>
     <string name="welcome_yes_body_key">Com sua chave de acesso ou chave de segurança, você mostra que é você mesmo quem me deixa começar. Nenhum taf pode fazer isso por você, nem o tafs.</string>
-    <string name="welcome_yes_body_phone">Com seu dedo, seu rosto ou o código que desbloqueia seu celular, você mostra que é você mesmo quem me deixa começar. Nenhum taf pode fazer isso por você, nem o tafs.</string>
+    <string name="welcome_yes_body_phone">Com seu dedo ou seu rosto, você mostra que é você mesmo quem me deixa começar. Nenhum taf pode fazer isso por você, nem o tafs.</string>
     <string name="welcome_yes_title">Sua digital é o seu sim</string>
     <string name="welcome_yes_title_key">Sua chave de segurança é o seu sim</string>
     <string name="work_answer_within">Responder em</string>

@@ -3558,7 +3558,7 @@
     <string name="welcome_why">Mengapa?</string>
     <string name="welcome_yes_body_computer">Dengan jari, wajah, atau kode yang membuka kunci komputer ini, Anda menunjukkan bahwa memang Anda yang mengizinkan saya mulai. Tidak ada taf yang bisa melakukannya untuk Anda, begitu pula tafs.</string>
     <string name="welcome_yes_body_key">Dengan kunci sandi atau kunci keamanan Anda, Anda menunjukkan bahwa memang Anda yang mengizinkan saya mulai. Tidak ada taf yang bisa melakukannya untuk Anda, begitu pula tafs.</string>
-    <string name="welcome_yes_body_phone">Dengan jari, wajah, atau kode yang membuka kunci ponsel Anda, Anda menunjukkan bahwa memang Anda yang mengizinkan saya mulai. Tidak ada taf yang bisa melakukannya untuk Anda, begitu pula tafs.</string>
+    <string name="welcome_yes_body_phone">Dengan jari atau wajah Anda, Anda menunjukkan bahwa memang Anda yang mengizinkan saya mulai. Tidak ada taf yang bisa melakukannya untuk Anda, begitu pula tafs.</string>
     <string name="welcome_yes_title">Sidik jari Anda adalah ya Anda</string>
     <string name="welcome_yes_title_key">Kunci keamanan Anda adalah ya Anda</string>
     <string name="work_answer_within">Jawab dalam</string>

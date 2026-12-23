@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Niyə?</string>
     <string name="welcome_yes_body_computer">Barmağınızla, üzünüzlə və ya bu kompüterin kilidini açan kodla məni başladanın həqiqətən siz olduğunuzu göstərirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs də.</string>
     <string name="welcome_yes_body_key">Giriş açarınız və ya təhlükəsizlik açarınızla məni başladanın həqiqətən siz olduğunuzu göstərirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs də.</string>
-    <string name="welcome_yes_body_phone">Barmağınızla, üzünüzlə və ya telefonunuzun kilidini açan kodla məni başladanın həqiqətən siz olduğunuzu göstərirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs də.</string>
+    <string name="welcome_yes_body_phone">Barmağınızla və ya üzünüzlə məni başladanın həqiqətən siz olduğunuzu göstərirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs də.</string>
     <string name="welcome_yes_title">Barmaq iziniz sizin “bəli”nizdir</string>
     <string name="welcome_yes_title_key">Təhlükəsizlik açarınız sizin “bəli”nizdir</string>
     <string name="work_answer_within">Cavab müddəti</string>

@@ -23,7 +23,7 @@
   "welcome.why": "Miks?",
   "welcome.yes_body_computer": "Sõrme, näo või seda arvutit avava koodiga näitad, et just sina lased mul alustada. Ükski taf ei saa seda sinu eest teha, ega ka tafs.",
   "welcome.yes_body_key": "Pääsuvõtme või turvavõtmega näitad, et just sina lased mul alustada. Ükski taf ei saa seda sinu eest teha, ega ka tafs.",
-  "welcome.yes_body_phone": "Sõrme, näo või telefoni avava koodiga näitad, et just sina lased mul alustada. Ükski taf ei saa seda sinu eest teha, ega ka tafs.",
+  "welcome.yes_body_phone": "Sõrme või näoga näitad, et just sina lased mul alustada. Ükski taf ei saa seda sinu eest teha, ega ka tafs.",
   "welcome.yes_title": "Sinu sõrmejälg on sinu jah",
   "welcome.yes_title_key": "Sinu turvavõti on sinu jah"
 }

@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Näme üçin?</string>
     <string name="welcome_yes_body_computer">Barmagyňyz, ýüzüňiz ýa-da bu kompýuteri açýan kod bilen meni başladýanyň hakykatdanam siz bolýandygyňyzy görkezýärsiňiz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem.</string>
     <string name="welcome_yes_body_key">Giriş açaryňyz ýa-da howpsuzlyk açaryňyz bilen meni başladýanyň hakykatdanam siz bolýandygyňyzy görkezýärsiňiz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem.</string>
-    <string name="welcome_yes_body_phone">Barmagyňyz, ýüzüňiz ýa-da telefonyňyzy açýan kod bilen meni başladýanyň hakykatdanam siz bolýandygyňyzy görkezýärsiňiz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem.</string>
+    <string name="welcome_yes_body_phone">Barmagyňyz ýa-da ýüzüňiz bilen meni başladýanyň hakykatdanam siz bolýandygyňyzy görkezýärsiňiz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem.</string>
     <string name="welcome_yes_title">Barmak yzyňyz siziň “hawa”-ňyzdyr</string>
     <string name="welcome_yes_title_key">Howpsuzlyk açaryňyz siziň “hawa”-ňyzdyr</string>
     <string name="work_answer_within">Içinde jogap beriň</string>

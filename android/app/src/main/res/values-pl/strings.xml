@@ -3861,7 +3861,7 @@
     <string name="welcome_why">Dlaczego?</string>
     <string name="welcome_yes_body_computer">Palcem, twarzą lub kodem, który odblokowuje ten komputer, pokazujesz, że to naprawdę Ty pozwalasz mi zacząć. Żaden taf nie może zrobić tego za Ciebie, tafs też nie.</string>
     <string name="welcome_yes_body_key">Kluczem dostępu lub kluczem bezpieczeństwa pokazujesz, że to naprawdę Ty pozwalasz mi zacząć. Żaden taf nie może zrobić tego za Ciebie, tafs też nie.</string>
-    <string name="welcome_yes_body_phone">Palcem, twarzą lub kodem, który odblokowuje Twój telefon, pokazujesz, że to naprawdę Ty pozwalasz mi zacząć. Żaden taf nie może zrobić tego za Ciebie, tafs też nie.</string>
+    <string name="welcome_yes_body_phone">Palcem lub twarzą pokazujesz, że to naprawdę Ty pozwalasz mi zacząć. Żaden taf nie może zrobić tego za Ciebie, tafs też nie.</string>
     <string name="welcome_yes_title">Twój odcisk palca to Twoje tak</string>
     <string name="welcome_yes_title_key">Twój klucz bezpieczeństwa to Twoje tak</string>
     <string name="work_answer_within">Odpowiedź w ciągu</string>

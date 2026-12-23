@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Pse?</string>
     <string name="welcome_yes_body_computer">Me gishtin, fytyrën ose kodin që zhbllokon këtë kompjuter, tregoni se jeni vërtet ju që më lejoni të filloj. Asnjë taf nuk mund ta bëjë për ju, as tafs.</string>
     <string name="welcome_yes_body_key">Me çelësin e kalimit ose çelësin e sigurisë, tregoni se jeni vërtet ju që më lejoni të filloj. Asnjë taf nuk mund ta bëjë për ju, as tafs.</string>
-    <string name="welcome_yes_body_phone">Me gishtin, fytyrën ose kodin që zhbllokon telefonin tuaj, tregoni se jeni vërtet ju që më lejoni të filloj. Asnjë taf nuk mund ta bëjë për ju, as tafs.</string>
+    <string name="welcome_yes_body_phone">Me gishtin ose fytyrën, tregoni se jeni vërtet ju që më lejoni të filloj. Asnjë taf nuk mund ta bëjë për ju, as tafs.</string>
     <string name="welcome_yes_title">Gjurma e gishtit është po-ja juaj</string>
     <string name="welcome_yes_title_key">Çelësi juaj i sigurisë është po-ja juaj</string>
     <string name="work_answer_within">Përgjigju brenda</string>

@@ -23,7 +23,7 @@
   "welcome.why": "Tại sao?",
   "welcome.yes_body_computer": "Bằng ngón tay, khuôn mặt hoặc mã mở khóa máy tính này, bạn cho thấy chính bạn là người cho tôi bắt đầu. Không taf nào làm thay bạn được, tafs cũng vậy.",
   "welcome.yes_body_key": "Bằng khóa truy cập hoặc khóa bảo mật, bạn cho thấy chính bạn là người cho tôi bắt đầu. Không taf nào làm thay bạn được, tafs cũng vậy.",
-  "welcome.yes_body_phone": "Bằng ngón tay, khuôn mặt hoặc mã mở khóa điện thoại, bạn cho thấy chính bạn là người cho tôi bắt đầu. Không taf nào làm thay bạn được, tafs cũng vậy.",
+  "welcome.yes_body_phone": "Bằng ngón tay hoặc khuôn mặt, bạn cho thấy chính bạn là người cho tôi bắt đầu. Không taf nào làm thay bạn được, tafs cũng vậy.",
   "welcome.yes_title": "Vân tay là câu đồng ý của bạn",
   "welcome.yes_title_key": "Khóa bảo mật là câu đồng ý của bạn"
 }

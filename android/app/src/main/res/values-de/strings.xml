@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Warum?</string>
     <string name="welcome_yes_body_computer">Mit deinem Finger, deinem Gesicht oder dem Code, der diesen Computer entsperrt, zeigst du, dass wirklich du mich starten lässt. Kein taf kann das für dich tun, und tafs auch nicht.</string>
     <string name="welcome_yes_body_key">Mit deinem Passkey oder Sicherheitsschlüssel zeigst du, dass wirklich du mich starten lässt. Kein taf kann das für dich tun, und tafs auch nicht.</string>
-    <string name="welcome_yes_body_phone">Mit deinem Finger, deinem Gesicht oder dem Code, der dein Handy entsperrt, zeigst du, dass wirklich du mich starten lässt. Kein taf kann das für dich tun, und tafs auch nicht.</string>
+    <string name="welcome_yes_body_phone">Mit deinem Finger oder deinem Gesicht zeigst du, dass wirklich du mich starten lässt. Kein taf kann das für dich tun, und tafs auch nicht.</string>
     <string name="welcome_yes_title">Dein Fingerabdruck ist dein Ja</string>
     <string name="welcome_yes_title_key">Dein Sicherheitsschlüssel ist dein Ja</string>
     <string name="work_answer_within">Antwort innerhalb</string>

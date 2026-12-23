@@ -3659,7 +3659,7 @@
     <string name="welcome_why">¿Por qué?</string>
     <string name="welcome_yes_body_computer">Con tu dedo, tu cara o el código que desbloquea este ordenador, demuestras que eres tú quien me deja empezar. Ningún taf puede hacerlo por ti, y tafs tampoco.</string>
     <string name="welcome_yes_body_key">Con tu llave de acceso o tu llave de seguridad, demuestras que eres tú quien me deja empezar. Ningún taf puede hacerlo por ti, y tafs tampoco.</string>
-    <string name="welcome_yes_body_phone">Con tu dedo, tu cara o el código que desbloquea tu teléfono, demuestras que eres tú quien me deja empezar. Ningún taf puede hacerlo por ti, y tafs tampoco.</string>
+    <string name="welcome_yes_body_phone">Con tu dedo o tu cara, demuestras que eres tú quien me deja empezar. Ningún taf puede hacerlo por ti, y tafs tampoco.</string>
     <string name="welcome_yes_title">Tu huella es tu sí</string>
     <string name="welcome_yes_title_key">Tu llave de seguridad es tu sí</string>
     <string name="work_answer_within">Responder en</string>

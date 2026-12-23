@@ -3659,7 +3659,7 @@
     <string name="welcome_why">کیوں؟</string>
     <string name="welcome_yes_body_computer">اپنی انگلی، چہرے یا اس کمپیوٹر کا لاک کھولنے والے کوڈ سے، آپ دکھاتے ہیں کہ واقعی آپ ہی مجھے شروع کرنے دیتے ہیں۔ کوئی taf یہ آپ کی جگہ نہیں کر سکتا، اور tafs بھی نہیں۔</string>
     <string name="welcome_yes_body_key">اپنی پاس کی یا سیکیورٹی کلید سے، آپ دکھاتے ہیں کہ واقعی آپ ہی مجھے شروع کرنے دیتے ہیں۔ کوئی taf یہ آپ کی جگہ نہیں کر سکتا، اور tafs بھی نہیں۔</string>
-    <string name="welcome_yes_body_phone">اپنی انگلی، چہرے یا فون کا لاک کھولنے والے کوڈ سے، آپ دکھاتے ہیں کہ واقعی آپ ہی مجھے شروع کرنے دیتے ہیں۔ کوئی taf یہ آپ کی جگہ نہیں کر سکتا، اور tafs بھی نہیں۔</string>
+    <string name="welcome_yes_body_phone">اپنی انگلی یا چہرے سے، آپ دکھاتے ہیں کہ واقعی آپ ہی مجھے شروع کرنے دیتے ہیں۔ کوئی taf یہ آپ کی جگہ نہیں کر سکتا، اور tafs بھی نہیں۔</string>
     <string name="welcome_yes_title">آپ کا فنگر پرنٹ آپ کی ہاں ہے</string>
     <string name="welcome_yes_title_key">آپ کی سیکیورٹی کلید آپ کی ہاں ہے</string>
     <string name="work_answer_within">اتنے میں جواب دیں</string>

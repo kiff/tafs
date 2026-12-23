@@ -23,7 +23,7 @@
   "welcome.why": "Zašto?",
   "welcome.yes_body_computer": "Prstom, licem ili kodom koji otključava ovaj računar pokazujete da ste zaista vi ti koji mi dozvoljavate da počnem. Nijedan taf to ne može da uradi umesto vas, a ni tafs.",
   "welcome.yes_body_key": "Pristupnim ključem ili bezbednosnim ključem pokazujete da ste zaista vi ti koji mi dozvoljavate da počnem. Nijedan taf to ne može da uradi umesto vas, a ni tafs.",
-  "welcome.yes_body_phone": "Prstom, licem ili kodom koji otključava vaš telefon pokazujete da ste zaista vi ti koji mi dozvoljavate da počnem. Nijedan taf to ne može da uradi umesto vas, a ni tafs.",
+  "welcome.yes_body_phone": "Prstom ili licem pokazujete da ste zaista vi ti koji mi dozvoljavate da počnem. Nijedan taf to ne može da uradi umesto vas, a ni tafs.",
   "welcome.yes_title": "Vaš otisak prsta je vaše da",
   "welcome.yes_title_key": "Vaš bezbednosni ključ je vaše da"
 }

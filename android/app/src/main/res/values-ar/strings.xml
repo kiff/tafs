@@ -4063,7 +4063,7 @@
     <string name="welcome_why">لماذا؟</string>
     <string name="welcome_yes_body_computer">بإصبعك أو وجهك أو الرمز الذي يفتح قفل هذا الحاسوب، تُظهر أنك أنت حقًا من يسمح لي بالبدء. لا يمكن لأي taf أن يفعل ذلك نيابةً عنك، ولا tafs أيضًا.</string>
     <string name="welcome_yes_body_key">بمفتاح المرور أو مفتاح الأمان، تُظهر أنك أنت حقًا من يسمح لي بالبدء. لا يمكن لأي taf أن يفعل ذلك نيابةً عنك، ولا tafs أيضًا.</string>
-    <string name="welcome_yes_body_phone">بإصبعك أو وجهك أو الرمز الذي يفتح قفل هاتفك، تُظهر أنك أنت حقًا من يسمح لي بالبدء. لا يمكن لأي taf أن يفعل ذلك نيابةً عنك، ولا tafs أيضًا.</string>
+    <string name="welcome_yes_body_phone">بإصبعك أو وجهك، تُظهر أنك أنت حقًا من يسمح لي بالبدء. لا يمكن لأي taf أن يفعل ذلك نيابةً عنك، ولا tafs أيضًا.</string>
     <string name="welcome_yes_title">بصمتك هي موافقتك</string>
     <string name="welcome_yes_title_key">مفتاح الأمان هو موافقتك</string>
     <string name="work_answer_within">الرد خلال</string>

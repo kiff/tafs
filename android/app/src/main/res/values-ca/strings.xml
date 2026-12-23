@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Per què?</string>
     <string name="welcome_yes_body_computer">Amb el dit, la cara o el codi que desbloqueja aquest ordinador, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.</string>
     <string name="welcome_yes_body_key">Amb la teva clau d’accés o clau de seguretat, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.</string>
-    <string name="welcome_yes_body_phone">Amb el dit, la cara o el codi que desbloqueja el teu telèfon, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.</string>
+    <string name="welcome_yes_body_phone">Amb el dit o la cara, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.</string>
     <string name="welcome_yes_title">La teva empremta és el teu sí</string>
     <string name="welcome_yes_title_key">La teva clau de seguretat és el teu sí</string>
     <string name="work_answer_within">Respon en</string>

@@ -23,7 +23,7 @@
   "welcome.why": "Kodėl?",
   "welcome.yes_body_computer": "Pirštu, veidu ar kodu, kuris atrakina šį kompiuterį, parodote, kad tikrai jūs leidžiate man pradėti. Joks taf negali to padaryti už jus, ir tafs taip pat.",
   "welcome.yes_body_key": "Prieigos raktu arba saugos raktu parodote, kad tikrai jūs leidžiate man pradėti. Joks taf negali to padaryti už jus, ir tafs taip pat.",
-  "welcome.yes_body_phone": "Pirštu, veidu ar kodu, kuris atrakina jūsų telefoną, parodote, kad tikrai jūs leidžiate man pradėti. Joks taf negali to padaryti už jus, ir tafs taip pat.",
+  "welcome.yes_body_phone": "Pirštu ar veidu parodote, kad tikrai jūs leidžiate man pradėti. Joks taf negali to padaryti už jus, ir tafs taip pat.",
   "welcome.yes_title": "Jūsų piršto atspaudas yra jūsų taip",
   "welcome.yes_title_key": "Jūsų saugos raktas yra jūsų taip"
 }

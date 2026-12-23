@@ -23,7 +23,7 @@
   "welcome.why": "為什麼？",
   "welcome.yes_body_computer": "用您的手指、臉孔或解鎖這台電腦的密碼，您表明真的是您讓我開始。沒有任何 taf 能代您這樣做，tafs 也不能。",
   "welcome.yes_body_key": "用您的通行密鑰或安全金鑰，您表明真的是您讓我開始。沒有任何 taf 能代您這樣做，tafs 也不能。",
-  "welcome.yes_body_phone": "用您的手指、臉孔或解鎖手機的密碼，您表明真的是您讓我開始。沒有任何 taf 能代您這樣做，tafs 也不能。",
+  "welcome.yes_body_phone": "用您的手指或臉孔，您表明真的是您讓我開始。沒有任何 taf 能代您這樣做，tafs 也不能。",
   "welcome.yes_title": "您的指紋就是您的同意",
   "welcome.yes_title_key": "您的安全金鑰就是您的同意"
 }

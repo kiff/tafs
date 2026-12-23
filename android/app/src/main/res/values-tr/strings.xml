@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Neden?</string>
     <string name="welcome_yes_body_computer">Parmağınızla, yüzünüzle ya da bu bilgisayarın kilidini açan kodla, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.</string>
     <string name="welcome_yes_body_key">Geçiş anahtarınız ya da güvenlik anahtarınızla, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.</string>
-    <string name="welcome_yes_body_phone">Parmağınızla, yüzünüzle ya da telefonunuzun kilidini açan kodla, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.</string>
+    <string name="welcome_yes_body_phone">Parmağınızla ya da yüzünüzle, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.</string>
     <string name="welcome_yes_title">Parmak iziniz sizin evetiniz</string>
     <string name="welcome_yes_title_key">Güvenlik anahtarınız sizin evetinizdir</string>
     <string name="work_answer_within">Yanıt süresi</string>

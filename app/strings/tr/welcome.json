@@ -23,7 +23,7 @@
   "welcome.why": "Neden?",
   "welcome.yes_body_computer": "Parmağınızla, yüzünüzle ya da bu bilgisayarın kilidini açan kodla, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.",
   "welcome.yes_body_key": "Geçiş anahtarınız ya da güvenlik anahtarınızla, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.",
-  "welcome.yes_body_phone": "Parmağınızla, yüzünüzle ya da telefonunuzun kilidini açan kodla, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.",
+  "welcome.yes_body_phone": "Parmağınızla ya da yüzünüzle, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz.",
   "welcome.yes_title": "Parmak iziniz sizin evetiniz",
   "welcome.yes_title_key": "Güvenlik anahtarınız sizin evetinizdir"
 }

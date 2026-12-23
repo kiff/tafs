@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Miért?</string>
     <string name="welcome_yes_body_computer">Az ujjaddal, az arcoddal vagy az ezt a számítógépet feloldó kóddal mutatod meg, hogy tényleg te engedsz elindulni. Egyetlen taf sem teheti meg helyetted, és a tafs sem.</string>
     <string name="welcome_yes_body_key">A jelkulcsoddal vagy biztonsági kulcsoddal mutatod meg, hogy tényleg te engedsz elindulni. Egyetlen taf sem teheti meg helyetted, és a tafs sem.</string>
-    <string name="welcome_yes_body_phone">Az ujjaddal, az arcoddal vagy a telefonodat feloldó kóddal mutatod meg, hogy tényleg te engedsz elindulni. Egyetlen taf sem teheti meg helyetted, és a tafs sem.</string>
+    <string name="welcome_yes_body_phone">Az ujjaddal vagy az arcoddal mutatod meg, hogy tényleg te engedsz elindulni. Egyetlen taf sem teheti meg helyetted, és a tafs sem.</string>
     <string name="welcome_yes_title">Az ujjlenyomatod a te igened</string>
     <string name="welcome_yes_title_key">A biztonsági kulcsod a te igened</string>
     <string name="work_answer_within">Válaszadási idő</string>

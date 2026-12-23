@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Защо?</string>
     <string name="welcome_yes_body_computer">С пръста си, лицето си или кода, който отключва този компютър, показвате, че наистина вие ме оставяте да започна. Никой taf не може да го направи вместо вас, нито пък tafs.</string>
     <string name="welcome_yes_body_key">С ключа си за достъп или ключа си за сигурност показвате, че наистина вие ме оставяте да започна. Никой taf не може да го направи вместо вас, нито пък tafs.</string>
-    <string name="welcome_yes_body_phone">С пръста си, лицето си или кода, който отключва телефона ви, показвате, че наистина вие ме оставяте да започна. Никой taf не може да го направи вместо вас, нито пък tafs.</string>
+    <string name="welcome_yes_body_phone">С пръста или лицето си показвате, че наистина вие ме оставяте да започна. Никой taf не може да го направи вместо вас, нито пък tafs.</string>
     <string name="welcome_yes_title">Вашият пръстов отпечатък е вашето „да“</string>
     <string name="welcome_yes_title_key">Вашият ключ за сигурност е вашето „да“</string>
     <string name="work_answer_within">Отговор в рамките на</string>

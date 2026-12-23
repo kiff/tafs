@@ -3760,7 +3760,7 @@
     <string name="welcome_why">Kāpēc?</string>
     <string name="welcome_yes_body_computer">Ar pirkstu, seju vai kodu, kas atbloķē šo datoru, tu parādi, ka tieši tu ļauj man sākt. Neviens taf to nevar izdarīt tavā vietā, un arī tafs ne.</string>
     <string name="welcome_yes_body_key">Ar piekļuves atslēgu vai drošības atslēgu tu parādi, ka tieši tu ļauj man sākt. Neviens taf to nevar izdarīt tavā vietā, un arī tafs ne.</string>
-    <string name="welcome_yes_body_phone">Ar pirkstu, seju vai kodu, kas atbloķē tavu tālruni, tu parādi, ka tieši tu ļauj man sākt. Neviens taf to nevar izdarīt tavā vietā, un arī tafs ne.</string>
+    <string name="welcome_yes_body_phone">Ar pirkstu vai seju tu parādi, ka tieši tu ļauj man sākt. Neviens taf to nevar izdarīt tavā vietā, un arī tafs ne.</string>
     <string name="welcome_yes_title">Tavs pirksta nospiedums ir tavs jā</string>
     <string name="welcome_yes_title_key">Tava drošības atslēga ir tavs jā</string>
     <string name="work_answer_within">Atbildēt laikā</string>

@@ -3760,7 +3760,7 @@
     <string name="welcome_why">למה?</string>
     <string name="welcome_yes_body_computer">עם האצבע, הפנים או הקוד שפותח את המחשב הזה, מראים שההחלטה לתת לי להתחיל היא באמת שלך. אף taf לא יכול לעשות את זה בשבילך, וגם לא tafs.</string>
     <string name="welcome_yes_body_key">עם מפתח הגישה או מפתח האבטחה, מראים שההחלטה לתת לי להתחיל היא באמת שלך. אף taf לא יכול לעשות את זה בשבילך, וגם לא tafs.</string>
-    <string name="welcome_yes_body_phone">עם האצבע, הפנים או הקוד שפותח את הטלפון, מראים שההחלטה לתת לי להתחיל היא באמת שלך. אף taf לא יכול לעשות את זה בשבילך, וגם לא tafs.</string>
+    <string name="welcome_yes_body_phone">עם האצבע או הפנים, מראים שההחלטה לתת לי להתחיל היא באמת שלך. אף taf לא יכול לעשות את זה בשבילך, וגם לא tafs.</string>
     <string name="welcome_yes_title">טביעת האצבע היא ה״כן״ שלך</string>
     <string name="welcome_yes_title_key">מפתח האבטחה הוא ה״כן״</string>
     <string name="work_answer_within">מענה בתוך</string>

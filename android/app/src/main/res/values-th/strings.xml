@@ -3558,7 +3558,7 @@
     <string name="welcome_why">ทำไม</string>
     <string name="welcome_yes_body_computer">ด้วยนิ้ว ใบหน้า หรือรหัสปลดล็อกคอมพิวเตอร์เครื่องนี้ คุณแสดงว่าคุณเองที่ให้ฉันเริ่ม ไม่มี taf ใดทำแทนคุณได้ และ tafs ก็ทำไม่ได้</string>
     <string name="welcome_yes_body_key">ด้วยพาสคีย์หรือกุญแจความปลอดภัย คุณแสดงว่าคุณเองที่ให้ฉันเริ่ม ไม่มี taf ใดทำแทนคุณได้ และ tafs ก็ทำไม่ได้</string>
-    <string name="welcome_yes_body_phone">ด้วยนิ้ว ใบหน้า หรือรหัสปลดล็อกโทรศัพท์ คุณแสดงว่าคุณเองที่ให้ฉันเริ่ม ไม่มี taf ใดทำแทนคุณได้ และ tafs ก็ทำไม่ได้</string>
+    <string name="welcome_yes_body_phone">ด้วยนิ้วหรือใบหน้า คุณแสดงว่าคุณเองที่ให้ฉันเริ่ม ไม่มี taf ใดทำแทนคุณได้ และ tafs ก็ทำไม่ได้</string>
     <string name="welcome_yes_title">ลายนิ้วมือของคุณคือคำว่าใช่ของคุณ</string>
     <string name="welcome_yes_title_key">กุญแจความปลอดภัยคือคำว่าใช่ของคุณ</string>
     <string name="work_answer_within">ตอบภายใน</string>

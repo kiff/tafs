@@ -3558,7 +3558,7 @@
     <string name="welcome_why">なぜ？</string>
     <string name="welcome_yes_body_computer">指、顔、またはこのコンピュータのロックを解除するコードで、私を始めさせるのが本当にあなたであることを示します。どの taf もあなたの代わりにはできず、tafs にもできません。</string>
     <string name="welcome_yes_body_key">パスキーまたはセキュリティキーで、私を始めさせるのが本当にあなたであることを示します。どの taf もあなたの代わりにはできず、tafs にもできません。</string>
-    <string name="welcome_yes_body_phone">指、顔、またはスマートフォンのロックを解除するコードで、私を始めさせるのが本当にあなたであることを示します。どの taf もあなたの代わりにはできず、tafs にもできません。</string>
+    <string name="welcome_yes_body_phone">指または顔で、私を始めさせるのが本当にあなたであることを示します。どの taf もあなたの代わりにはできず、tafs にもできません。</string>
     <string name="welcome_yes_title">指紋があなたの「はい」です</string>
     <string name="welcome_yes_title_key">セキュリティキーがあなたの「はい」です</string>
     <string name="work_answer_within">回答期限</string>

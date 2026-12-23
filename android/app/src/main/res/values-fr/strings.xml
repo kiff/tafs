@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Pourquoi ?</string>
     <string name="welcome_yes_body_computer">Avec votre doigt, votre visage ou le code qui déverrouille cet ordinateur, vous montrez que c’est bien vous qui me laissez commencer. Aucun taf ne peut le faire à votre place, et tafs non plus.</string>
     <string name="welcome_yes_body_key">Avec votre clé d’accès ou votre clé de sécurité, vous montrez que c’est bien vous qui me laissez commencer. Aucun taf ne peut le faire à votre place, et tafs non plus.</string>
-    <string name="welcome_yes_body_phone">Avec votre doigt, votre visage ou le code qui déverrouille votre téléphone, vous montrez que c’est bien vous qui me laissez commencer. Aucun taf ne peut le faire à votre place, et tafs non plus.</string>
+    <string name="welcome_yes_body_phone">Avec votre doigt ou votre visage, vous montrez que c’est bien vous qui me laissez commencer. Aucun taf ne peut le faire à votre place, et tafs non plus.</string>
     <string name="welcome_yes_title">Votre empreinte est votre oui</string>
     <string name="welcome_yes_title_key">Votre clé de sécurité est votre oui</string>
     <string name="work_answer_within">Répondre sous</string>

@@ -23,7 +23,7 @@
   "welcome.why": "Per què?",
   "welcome.yes_body_computer": "Amb el dit, la cara o el codi que desbloqueja aquest ordinador, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.",
   "welcome.yes_body_key": "Amb la teva clau d’accés o clau de seguretat, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.",
-  "welcome.yes_body_phone": "Amb el dit, la cara o el codi que desbloqueja el teu telèfon, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.",
+  "welcome.yes_body_phone": "Amb el dit o la cara, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs.",
   "welcome.yes_title": "La teva empremta és el teu sí",
   "welcome.yes_title_key": "La teva clau de seguretat és el teu sí"
 }

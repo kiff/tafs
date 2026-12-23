@@ -3861,7 +3861,7 @@
     <string name="welcome_why">Prečo?</string>
     <string name="welcome_yes_body_computer">Prstom, tvárou alebo kódom, ktorý odomyká tento počítač, ukážete, že ma naozaj necháte začať vy. Žiadny taf to za vás urobiť nemôže, a tafs tiež nie.</string>
     <string name="welcome_yes_body_key">Prístupovým kľúčom alebo bezpečnostným kľúčom ukážete, že ma naozaj necháte začať vy. Žiadny taf to za vás urobiť nemôže, a tafs tiež nie.</string>
-    <string name="welcome_yes_body_phone">Prstom, tvárou alebo kódom, ktorý odomyká váš telefón, ukážete, že ma naozaj necháte začať vy. Žiadny taf to za vás urobiť nemôže, a tafs tiež nie.</string>
+    <string name="welcome_yes_body_phone">Prstom alebo tvárou ukážete, že ma naozaj necháte začať vy. Žiadny taf to za vás urobiť nemôže, a tafs tiež nie.</string>
     <string name="welcome_yes_title">Váš odtlačok prsta je vaše áno</string>
     <string name="welcome_yes_title_key">Váš bezpečnostný kľúč je vaše áno</string>
     <string name="work_answer_within">Odpovedať do</string>

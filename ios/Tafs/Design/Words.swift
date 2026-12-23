@@ -7237,7 +7237,7 @@ enum Words {
         static var yesBodyComputer: String { Words.line("welcome.yes_body_computer") }
         /// With your passkey or security key, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
         static var yesBodyKey: String { Words.line("welcome.yes_body_key") }
-        /// With your finger, your face or the code that unlocks your phone, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
+        /// With your finger or your face, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
         static var yesBodyPhone: String { Words.line("welcome.yes_body_phone") }
         /// Your fingerprint is your yes
         static var yesTitle: String { Words.line("welcome.yes_title") }

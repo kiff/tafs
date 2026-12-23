@@ -3659,7 +3659,7 @@
     <string name="welcome_why">Ինչո՞ւ</string>
     <string name="welcome_yes_body_computer">Ձեր մատով, դեմքով կամ այս համակարգիչն ապակողպող կոդով ցույց եք տալիս, որ իսկապես դուք եք ինձ թույլ տալիս սկսել։ Ոչ մի taf չի կարող դա անել ձեր փոխարեն, ոչ էլ tafs-ը։</string>
     <string name="welcome_yes_body_key">Ձեր մուտքի բանալիով կամ անվտանգության բանալիով ցույց եք տալիս, որ իսկապես դուք եք ինձ թույլ տալիս սկսել։ Ոչ մի taf չի կարող դա անել ձեր փոխարեն, ոչ էլ tafs-ը։</string>
-    <string name="welcome_yes_body_phone">Ձեր մատով, դեմքով կամ հեռախոսն ապակողպող կոդով ցույց եք տալիս, որ իսկապես դուք եք ինձ թույլ տալիս սկսել։ Ոչ մի taf չի կարող դա անել ձեր փոխարեն, ոչ էլ tafs-ը։</string>
+    <string name="welcome_yes_body_phone">Ձեր մատով կամ դեմքով ցույց եք տալիս, որ իսկապես դուք եք ինձ թույլ տալիս սկսել։ Ոչ մի taf չի կարող դա անել ձեր փոխարեն, ոչ էլ tafs-ը։</string>
     <string name="welcome_yes_title">Ձեր մատնահետքը ձեր «այո»-ն է</string>
     <string name="welcome_yes_title_key">Ձեր անվտանգության բանալին ձեր «այո»-ն է</string>
     <string name="work_answer_within">Պատասխանեք մինչև</string>

@@ -23,7 +23,7 @@
   "welcome.why": "De ce?",
   "welcome.yes_body_computer": "Cu degetul, fața sau codul care deblochează acest computer, arătați că sunteți chiar dumneavoastră cel care mă lasă să încep. Niciun taf nu poate face asta în locul dumneavoastră, și nici tafs.",
   "welcome.yes_body_key": "Cu cheia de acces sau cheia de securitate, arătați că sunteți chiar dumneavoastră cel care mă lasă să încep. Niciun taf nu poate face asta în locul dumneavoastră, și nici tafs.",
-  "welcome.yes_body_phone": "Cu degetul, fața sau codul care deblochează telefonul, arătați că sunteți chiar dumneavoastră cel care mă lasă să încep. Niciun taf nu poate face asta în locul dumneavoastră, și nici tafs.",
+  "welcome.yes_body_phone": "Cu degetul sau fața, arătați că sunteți chiar dumneavoastră cel care mă lasă să încep. Niciun taf nu poate face asta în locul dumneavoastră, și nici tafs.",
   "welcome.yes_title": "Amprenta dumneavoastră este „da”-ul dumneavoastră",
   "welcome.yes_title_key": "Cheia de securitate este „da”-ul dumneavoastră"
 }

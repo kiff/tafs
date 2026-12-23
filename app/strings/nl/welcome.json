@@ -23,7 +23,7 @@
   "welcome.why": "Waarom?",
   "welcome.yes_body_computer": "Met je vinger, je gezicht of de code die deze computer ontgrendelt, laat je zien dat jij het echt bent die me laat beginnen. Geen taf kan het voor je doen, en tafs ook niet.",
   "welcome.yes_body_key": "Met je passkey of beveiligingssleutel laat je zien dat jij het echt bent die me laat beginnen. Geen taf kan het voor je doen, en tafs ook niet.",
-  "welcome.yes_body_phone": "Met je vinger, je gezicht of de code die je telefoon ontgrendelt, laat je zien dat jij het echt bent die me laat beginnen. Geen taf kan het voor je doen, en tafs ook niet.",
+  "welcome.yes_body_phone": "Met je vinger of je gezicht laat je zien dat jij het echt bent die me laat beginnen. Geen taf kan het voor je doen, en tafs ook niet.",
   "welcome.yes_title": "Je vingerafdruk is je ja",
   "welcome.yes_title_key": "Je beveiligingssleutel is je ja"
 }

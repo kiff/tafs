@@ -3659,7 +3659,7 @@
     <string name="welcome_why">কেন?</string>
     <string name="welcome_yes_body_computer">আপনার আঙুল, মুখ বা এই কম্পিউটারের লক খোলার কোড দিয়ে আপনি দেখান যে সত্যিই আপনিই আমাকে শুরু করতে দিচ্ছেন। কোনো taf আপনার হয়ে এটা করতে পারে না, tafs-ও না।</string>
     <string name="welcome_yes_body_key">আপনার পাসকি বা সিকিউরিটি কী দিয়ে আপনি দেখান যে সত্যিই আপনিই আমাকে শুরু করতে দিচ্ছেন। কোনো taf আপনার হয়ে এটা করতে পারে না, tafs-ও না।</string>
-    <string name="welcome_yes_body_phone">আপনার আঙুল, মুখ বা ফোনের লক খোলার কোড দিয়ে আপনি দেখান যে সত্যিই আপনিই আমাকে শুরু করতে দিচ্ছেন। কোনো taf আপনার হয়ে এটা করতে পারে না, tafs-ও না।</string>
+    <string name="welcome_yes_body_phone">আপনার আঙুল বা মুখ দিয়ে আপনি দেখান যে সত্যিই আপনিই আমাকে শুরু করতে দিচ্ছেন। কোনো taf আপনার হয়ে এটা করতে পারে না, tafs-ও না।</string>
     <string name="welcome_yes_title">আপনার আঙুলের ছাপই আপনার হ্যাঁ</string>
     <string name="welcome_yes_title_key">আপনার সিকিউরিটি কী-ই আপনার হ্যাঁ</string>
     <string name="work_answer_within">এর মধ্যে উত্তর দিন</string>

@@ -916630,259 +916630,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بإصبعك أو وجهك أو الرمز الذي يفتح قفل هاتفك، تُظهر أنك أنت حقًا من يسمح لي بالبدء. لا يمكن لأي taf أن يفعل ذلك نيابةً عنك، ولا tafs أيضًا."
+            "value": "بإصبعك أو وجهك، تُظهر أنك أنت حقًا من يسمح لي بالبدء. لا يمكن لأي taf أن يفعل ذلك نيابةً عنك، ولا tafs أيضًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barmağınızla, üzünüzlə və ya telefonunuzun kilidini açan kodla məni başladanın həqiqətən siz olduğunuzu göstərirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs də."
+            "value": "Barmağınızla və ya üzünüzlə məni başladanın həqiqətən siz olduğunuzu göstərirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs də."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "С пръста си, лицето си или кода, който отключва телефона ви, показвате, че наистина вие ме оставяте да започна. Никой taf не може да го направи вместо вас, нито пък tafs."
+            "value": "С пръста или лицето си показвате, че наистина вие ме оставяте да започна. Никой taf не може да го направи вместо вас, нито пък tafs."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার আঙুল, মুখ বা ফোনের লক খোলার কোড দিয়ে আপনি দেখান যে সত্যিই আপনিই আমাকে শুরু করতে দিচ্ছেন। কোনো taf আপনার হয়ে এটা করতে পারে না, tafs-ও না।"
+            "value": "আপনার আঙুল বা মুখ দিয়ে আপনি দেখান যে সত্যিই আপনিই আমাকে শুরু করতে দিচ্ছেন। কোনো taf আপনার হয়ে এটা করতে পারে না, tafs-ও না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amb el dit, la cara o el codi que desbloqueja el teu telèfon, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs."
+            "value": "Amb el dit o la cara, demostres que ets tu qui em deixa començar. Cap taf no ho pot fer per tu, ni tampoc tafs."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prstem, obličejem nebo kódem, který odemyká váš telefon, ukážete, že mě opravdu necháváte začít vy. Žádný taf to za vás udělat nemůže, a tafs také ne."
+            "value": "Prstem nebo obličejem ukážete, že mě opravdu necháváte začít vy. Žádný taf to za vás udělat nemůže, a tafs také ne."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit deinem Finger, deinem Gesicht oder dem Code, der dein Handy entsperrt, zeigst du, dass wirklich du mich starten lässt. Kein taf kann das für dich tun, und tafs auch nicht."
+            "value": "Mit deinem Finger oder deinem Gesicht zeigst du, dass wirklich du mich starten lässt. Kein taf kann das für dich tun, und tafs auch nicht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With your finger, your face or the code that unlocks your phone, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs."
+            "value": "With your finger or your face, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con tu dedo, tu cara o el código que desbloquea tu teléfono, demuestras que eres tú quien me deja empezar. Ningún taf puede hacerlo por ti, y tafs tampoco."
+            "value": "Con tu dedo o tu cara, demuestras que eres tú quien me deja empezar. Ningún taf puede hacerlo por ti, y tafs tampoco."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sõrme, näo või telefoni avava koodiga näitad, et just sina lased mul alustada. Ükski taf ei saa seda sinu eest teha, ega ka tafs."
+            "value": "Sõrme või näoga näitad, et just sina lased mul alustada. Ükski taf ei saa seda sinu eest teha, ega ka tafs."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec votre doigt, votre visage ou le code qui déverrouille votre téléphone, vous montrez que c’est bien vous qui me laissez commencer. Aucun taf ne peut le faire à votre place, et tafs non plus."
+            "value": "Avec votre doigt ou votre visage, vous montrez que c’est bien vous qui me laissez commencer. Aucun taf ne peut le faire à votre place, et tafs non plus."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "עם האצבע, הפנים או הקוד שפותח את הטלפון, מראים שההחלטה לתת לי להתחיל היא באמת שלך. אף taf לא יכול לעשות את זה בשבילך, וגם לא tafs."
+            "value": "עם האצבע או הפנים, מראים שההחלטה לתת לי להתחיל היא באמת שלך. אף taf לא יכול לעשות את זה בשבילך, וגם לא tafs."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपनी उंगली, चेहरे या फ़ोन का लॉक खोलने वाले कोड से, आप दिखाते हैं कि सच में आप ही मुझे शुरू करने देते हैं। कोई भी taf यह आपकी जगह नहीं कर सकता, और tafs भी नहीं।"
+            "value": "अपनी उंगली या चेहरे से, आप दिखाते हैं कि सच में आप ही मुझे शुरू करने देते हैं। कोई भी taf यह आपकी जगह नहीं कर सकता, और tafs भी नहीं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prstom, licem ili kodom koji otključava vaš telefon pokazujete da ste zaista vi ti koji mi dopuštate početi. Nijedan taf to ne može učiniti umjesto vas, a ni tafs."
+            "value": "Prstom ili licem pokazujete da ste zaista vi ti koji mi dopuštate početi. Nijedan taf to ne može učiniti umjesto vas, a ni tafs."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Az ujjaddal, az arcoddal vagy a telefonodat feloldó kóddal mutatod meg, hogy tényleg te engedsz elindulni. Egyetlen taf sem teheti meg helyetted, és a tafs sem."
+            "value": "Az ujjaddal vagy az arcoddal mutatod meg, hogy tényleg te engedsz elindulni. Egyetlen taf sem teheti meg helyetted, és a tafs sem."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր մատով, դեմքով կամ հեռախոսն ապակողպող կոդով ցույց եք տալիս, որ իսկապես դուք եք ինձ թույլ տալիս սկսել։ Ոչ մի taf չի կարող դա անել ձեր փոխարեն, ոչ էլ tafs-ը։"
+            "value": "Ձեր մատով կամ դեմքով ցույց եք տալիս, որ իսկապես դուք եք ինձ թույլ տալիս սկսել։ Ոչ մի taf չի կարող դա անել ձեր փոխարեն, ոչ էլ tafs-ը։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dengan jari, wajah, atau kode yang membuka kunci ponsel Anda, Anda menunjukkan bahwa memang Anda yang mengizinkan saya mulai. Tidak ada taf yang bisa melakukannya untuk Anda, begitu pula tafs."
+            "value": "Dengan jari atau wajah Anda, Anda menunjukkan bahwa memang Anda yang mengizinkan saya mulai. Tidak ada taf yang bisa melakukannya untuk Anda, begitu pula tafs."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con il dito, il viso o il codice che sblocca il telefono, dimostri che sei davvero tu a farmi iniziare. Nessun taf può farlo al posto tuo, e nemmeno tafs."
+            "value": "Con il dito o il viso, dimostri che sei davvero tu a farmi iniziare. Nessun taf può farlo al posto tuo, e nemmeno tafs."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "指、顔、またはスマートフォンのロックを解除するコードで、私を始めさせるのが本当にあなたであることを示します。どの taf もあなたの代わりにはできず、tafs にもできません。"
+            "value": "指または顔で、私を始めさせるのが本当にあなたであることを示します。どの taf もあなたの代わりにはできず、tafs にもできません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თითით, სახით ან ტელეფონის განბლოკვის კოდით აჩვენებთ, რომ ნამდვილად თქვენ მაძლევთ დაწყების ნებას. ვერცერთი taf ვერ გააკეთებს ამას თქვენ ნაცვლად, ვერც tafs."
+            "value": "თითით ან სახით აჩვენებთ, რომ ნამდვილად თქვენ მაძლევთ დაწყების ნებას. ვერცერთი taf ვერ გააკეთებს ამას თქვენ ნაცვლად, ვერც tafs."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ដោយម្រាមដៃ មុខ ឬលេខកូដដោះសោទូរសព្ទរបស់អ្នក អ្នកបង្ហាញថាពិតជាអ្នកដែលអនុញ្ញាតឱ្យខ្ញុំចាប់ផ្ដើម។ គ្មាន taf ណាអាចធ្វើវាជំនួសអ្នកបានទេ ហើយ tafs ក៏មិនអាចដែរ។"
+            "value": "ដោយម្រាមដៃ ឬមុខរបស់អ្នក អ្នកបង្ហាញថាពិតជាអ្នកដែលអនុញ្ញាតឱ្យខ្ញុំចាប់ផ្ដើម។ គ្មាន taf ណាអាចធ្វើវាជំនួសអ្នកបានទេ ហើយ tafs ក៏មិនអាចដែរ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "손가락, 얼굴 또는 휴대전화 잠금을 해제하는 코드로, 저를 시작하게 하는 사람이 정말 본인임을 보여 줍니다. 어떤 taf도 대신할 수 없고, tafs도 마찬가지입니다."
+            "value": "손가락이나 얼굴로, 저를 시작하게 하는 사람이 정말 본인임을 보여 줍니다. 어떤 taf도 대신할 수 없고, tafs도 마찬가지입니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ດ້ວຍນິ້ວມື, ໃບໜ້າ ຫຼືລະຫັດປົດລັອກໂທລະສັບຂອງທ່ານ, ທ່ານສະແດງວ່າແມ່ນທ່ານແທ້ທີ່ໃຫ້ຂ້ອຍເລີ່ມ. ບໍ່ມີ taf ໃດເຮັດແທນທ່ານໄດ້, tafs ກໍບໍ່ໄດ້."
+            "value": "ດ້ວຍນິ້ວມື ຫຼືໃບໜ້າຂອງທ່ານ, ທ່ານສະແດງວ່າແມ່ນທ່ານແທ້ທີ່ໃຫ້ຂ້ອຍເລີ່ມ. ບໍ່ມີ taf ໃດເຮັດແທນທ່ານໄດ້, tafs ກໍບໍ່ໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pirštu, veidu ar kodu, kuris atrakina jūsų telefoną, parodote, kad tikrai jūs leidžiate man pradėti. Joks taf negali to padaryti už jus, ir tafs taip pat."
+            "value": "Pirštu ar veidu parodote, kad tikrai jūs leidžiate man pradėti. Joks taf negali to padaryti už jus, ir tafs taip pat."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ar pirkstu, seju vai kodu, kas atbloķē tavu tālruni, tu parādi, ka tieši tu ļauj man sākt. Neviens taf to nevar izdarīt tavā vietā, un arī tafs ne."
+            "value": "Ar pirkstu vai seju tu parādi, ka tieši tu ļauj man sākt. Neviens taf to nevar izdarīt tavā vietā, un arī tafs ne."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Со прстот, лицето или кодот што го отклучува твојот телефон, покажуваш дека навистина ти ме пушташ да почнам. Ниеден taf не може да го направи тоа наместо тебе, а ни tafs."
+            "value": "Со прстот или лицето, покажуваш дека навистина ти ме пушташ да почнам. Ниеден taf не може да го направи тоа наместо тебе, а ни tafs."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хуруу, нүүр эсвэл утасны түгжээ тайлах кодоороо намайг эхлүүлж байгаа хүн үнэхээр та гэдгийг харуулна. Ямар ч taf үүнийг таны оронд хийж чадахгүй, tafs ч мөн адил."
+            "value": "Хуруу эсвэл нүүрээрээ намайг эхлүүлж байгаа хүн үнэхээр та гэдгийг харуулна. Ямар ч taf үүнийг таны оронд хийж чадахгүй, tafs ч мөн адил."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "आफ्नो औंला, अनुहार वा फोनको लक खोल्ने कोडले, तपाईं देखाउनुहुन्छ कि साँच्चै तपाईं नै मलाई सुरु गर्न दिनुहुन्छ। कुनै पनि taf ले तपाईंको सट्टा यो गर्न सक्दैन, tafs ले पनि सक्दैन।"
+            "value": "आफ्नो औंला वा अनुहारले, तपाईं देखाउनुहुन्छ कि साँच्चै तपाईं नै मलाई सुरु गर्न दिनुहुन्छ। कुनै पनि taf ले तपाईंको सट्टा यो गर्न सक्दैन, tafs ले पनि सक्दैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Met je vinger, je gezicht of de code die je telefoon ontgrendelt, laat je zien dat jij het echt bent die me laat beginnen. Geen taf kan het voor je doen, en tafs ook niet."
+            "value": "Met je vinger of je gezicht laat je zien dat jij het echt bent die me laat beginnen. Geen taf kan het voor je doen, en tafs ook niet."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Palcem, twarzą lub kodem, który odblokowuje Twój telefon, pokazujesz, że to naprawdę Ty pozwalasz mi zacząć. Żaden taf nie może zrobić tego za Ciebie, tafs też nie."
+            "value": "Palcem lub twarzą pokazujesz, że to naprawdę Ty pozwalasz mi zacząć. Żaden taf nie może zrobić tego za Ciebie, tafs też nie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Com o dedo, o rosto ou o código que desbloqueia o seu telemóvel, mostra que é mesmo quem me deixa começar. Nenhum taf o pode fazer por si, nem o tafs."
+            "value": "Com o dedo ou o rosto, mostra que é mesmo quem me deixa começar. Nenhum taf o pode fazer por si, nem o tafs."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Com seu dedo, seu rosto ou o código que desbloqueia seu celular, você mostra que é você mesmo quem me deixa começar. Nenhum taf pode fazer isso por você, nem o tafs."
+            "value": "Com seu dedo ou seu rosto, você mostra que é você mesmo quem me deixa começar. Nenhum taf pode fazer isso por você, nem o tafs."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cu degetul, fața sau codul care deblochează telefonul, arătați că sunteți chiar dumneavoastră cel care mă lasă să încep. Niciun taf nu poate face asta în locul dumneavoastră, și nici tafs."
+            "value": "Cu degetul sau fața, arătați că sunteți chiar dumneavoastră cel care mă lasă să încep. Niciun taf nu poate face asta în locul dumneavoastră, și nici tafs."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prstom, tvárou alebo kódom, ktorý odomyká váš telefón, ukážete, že ma naozaj necháte začať vy. Žiadny taf to za vás urobiť nemôže, a tafs tiež nie."
+            "value": "Prstom alebo tvárou ukážete, že ma naozaj necháte začať vy. Žiadny taf to za vás urobiť nemôže, a tafs tiež nie."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "S prstom, obrazom ali kodo, ki odklene vaš telefon, pokažete, da ste res vi tisti, ki mi dovolite začeti. Noben taf tega ne more narediti namesto vas, pa tudi tafs ne."
+            "value": "S prstom ali obrazom pokažete, da ste res vi tisti, ki mi dovolite začeti. Noben taf tega ne more narediti namesto vas, pa tudi tafs ne."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Me gishtin, fytyrën ose kodin që zhbllokon telefonin tuaj, tregoni se jeni vërtet ju që më lejoni të filloj. Asnjë taf nuk mund ta bëjë për ju, as tafs."
+            "value": "Me gishtin ose fytyrën, tregoni se jeni vërtet ju që më lejoni të filloj. Asnjë taf nuk mund ta bëjë për ju, as tafs."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prstom, licem ili kodom koji otključava vaš telefon pokazujete da ste zaista vi ti koji mi dozvoljavate da počnem. Nijedan taf to ne može da uradi umesto vas, a ni tafs."
+            "value": "Prstom ili licem pokazujete da ste zaista vi ti koji mi dozvoljavate da počnem. Nijedan taf to ne može da uradi umesto vas, a ni tafs."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ด้วยนิ้ว ใบหน้า หรือรหัสปลดล็อกโทรศัพท์ คุณแสดงว่าคุณเองที่ให้ฉันเริ่ม ไม่มี taf ใดทำแทนคุณได้ และ tafs ก็ทำไม่ได้"
+            "value": "ด้วยนิ้วหรือใบหน้า คุณแสดงว่าคุณเองที่ให้ฉันเริ่ม ไม่มี taf ใดทำแทนคุณได้ และ tafs ก็ทำไม่ได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barmagyňyz, ýüzüňiz ýa-da telefonyňyzy açýan kod bilen meni başladýanyň hakykatdanam siz bolýandygyňyzy görkezýärsiňiz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem."
+            "value": "Barmagyňyz ýa-da ýüzüňiz bilen meni başladýanyň hakykatdanam siz bolýandygyňyzy görkezýärsiňiz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parmağınızla, yüzünüzle ya da telefonunuzun kilidini açan kodla, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz."
+            "value": "Parmağınızla ya da yüzünüzle, beni başlatanın gerçekten siz olduğunuzu gösterirsiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs de yapamaz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اپنی انگلی، چہرے یا فون کا لاک کھولنے والے کوڈ سے، آپ دکھاتے ہیں کہ واقعی آپ ہی مجھے شروع کرنے دیتے ہیں۔ کوئی taf یہ آپ کی جگہ نہیں کر سکتا، اور tafs بھی نہیں۔"
+            "value": "اپنی انگلی یا چہرے سے، آپ دکھاتے ہیں کہ واقعی آپ ہی مجھے شروع کرنے دیتے ہیں۔ کوئی taf یہ آپ کی جگہ نہیں کر سکتا، اور tafs بھی نہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bằng ngón tay, khuôn mặt hoặc mã mở khóa điện thoại, bạn cho thấy chính bạn là người cho tôi bắt đầu. Không taf nào làm thay bạn được, tafs cũng vậy."
+            "value": "Bằng ngón tay hoặc khuôn mặt, bạn cho thấy chính bạn là người cho tôi bắt đầu. Không taf nào làm thay bạn được, tafs cũng vậy."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用您的手指、臉孔或解鎖手機的密碼，您表明真的是您讓我開始。沒有任何 taf 能代您這樣做，tafs 也不能。"
+            "value": "用您的手指或臉孔，您表明真的是您讓我開始。沒有任何 taf 能代您這樣做，tafs 也不能。"
           }
         }
       }
