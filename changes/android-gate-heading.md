@@ -1,1 +1,0 @@
-- **Android: a tool whose calls ask only when they could give someone access is headed by what its other calls do.** A new sheet reads "changes", with "it asks you for each call that can give someone access" beneath, not "asks you each time". ([docs/android-app.md](../docs/android-app.md))

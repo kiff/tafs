@@ -1,0 +1,1 @@
+- **On iPhone, iPad and Android, "What it may do" heads a tool by its ordinary calls:** a new sheet that's made on its own reads as a change that goes ahead, with "It asks you for each call that can give someone access." under it, not as something that asks every time. ([docs/ios-app.md](../docs/ios-app.md), [docs/android-app.md](../docs/android-app.md))

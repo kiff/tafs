@@ -220,7 +220,8 @@ enum ToolKinds {
     /// isn't known. A Card that counts it (limits, open) needs no why line.
     static func unknownWhy(_ row: ToolKindRow, app: String) -> String? {
         // A pick said to only read is asked about from the draft's gate: the preview's `limits` for it says nothing of why.
-        switch row.saidReads ? row.draftGate ?? row.gate : row.gate {
+        // The gate the row is headed by: for one headed by its ordinary calls, theirs, never the access calls' (`headGate`).
+        switch row.saidReads ? row.draftGate ?? row.headGate : row.headGate {
         case .asks: return row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite
         case .closed: return Words.MayDo.Kind.unknownWhyClosedWrite
         case .unknown: return Words.MayDo.Kind.unknownWhyHandsOut
