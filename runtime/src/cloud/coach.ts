@@ -61,7 +61,7 @@ const RUN = { type: "string", description: "The run's id, from tafs_state or an 
 export const TOOLS: ToolDef[] = [
   {
     name: "tafs_state", session: true, line: "See how your tafs are set up, their versions and their runs", read: true, properties: {}, required: [],
-    description: "Everything about the account's tafs in one read: each taf, its live version and versions (trying: the one the owner is trying now), a switch under way, " +
+    description: "Everything about the account's tafs in one read: each taf, what it's for (does), its live version and versions (trying: the one the owner is trying now), a switch under way, " +
       "its schedule or that it works from its chat, and its open runs with what each waits on (the held call, its arguments and deadline). " +
       "Each taf's kiff_agent is its KIFF agent: kiff_card {agent: kiff_agent} reads its live Cards, with what's used and left.",
   },
@@ -127,7 +127,7 @@ export const TOOLS: ToolDef[] = [
         type: "object",
         description: "The door, as the owner asked for it: {name: the application's name, fields: [{name, type: string (with max, at most 4000) | number | boolean | " +
           "enum (with values)}], 1 to 20 flat fields of data the application sends, never one named like an instruction; job: what the taf does with each request, " +
-          "in the owner's words; outcomes: 1 to 10 lowercase names the taf answers with (\"refunded\", \"refused\", \"needs_review\"); text: true only when the owner " +
+          "in the owner's words; outcomes: 1 to 10 lowercase names the taf answers with (\"done\", \"refused\", \"needs_review\"); text: true only when the owner " +
           "wants the taf's own words sent back too, after hearing the risk}.",
       },
     },
@@ -167,9 +167,9 @@ export const TOOLS: ToolDef[] = [
       when: { type: "object", properties: { busy: { type: "string", enum: ["skip", "latest"] } }, description: "What it does when a trigger fires while it works." },
       what: {
         type: "array", items: { type: "object" },
-        description: "The taf's recipe, its steps in order, for the dial's What ring: [{label: 2 or 3 words (\"Check\", \"Refund\", \"Log\"), words: one line, tool?: its KIFF tool}]. Few steps, each with a purpose.",
+        description: "The taf's recipe, its steps in order, for the dial's What ring: [{label: 2 or 3 words (\"Check\", \"Act\", \"Log\"), words: one line, tool?: its KIFF tool}]. Few steps, each with a purpose.",
       },
-      why: { type: "string", description: "The taf's purpose in 2 to 4 words, for the dial's face (\"Refund double charges\")." },
+      why: { type: "string", description: "The taf's purpose in 2 to 4 words, for the dial's face, in the owner's words." },
       check: {
         type: "object",
         description: "The read every schedule of the taf makes first, without the AI: {tool: the read tool that lists its open work, arguments: {…}, " +
@@ -198,7 +198,7 @@ export const TOOLS: ToolDef[] = [
     properties: {
       taf: { type: "string", description: "An existing taf's id, from tafs_state, or its name. Omit it for a new taf." },
       recipe: { type: "string", description: "A new taf built from a recipe: the recipe's id." },
-      lang: { type: "string", enum: [...LANGUAGES], description: "The owner's language, from the [tafs language] line; omitted, the account's." },
+      lang: { type: "string", enum: [...LANGUAGES], description: "The language you're answering them in; omitted, the account's." },
     },
     required: [],
     description: "A taf's likely credits a month, in one line for the owner, from records only, in credits as KIFF counts them: its own runs, a trial's, or the same job's in our tests. " +

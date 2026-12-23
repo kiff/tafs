@@ -2276,7 +2276,7 @@ Sheets account. Google Sheets may ask for broader access than this job needs, â€
 The approve flow asks with `signs` in `can` too, only from a card that carries the mark: a card read without
 it (no read proof, or tafs cloud's read timed out) never says it draws what it signs. Once the ask is back, and before any signature, a step
 that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card: true` takes only
-`cards`, `key_and_cards`, `tools_and_cards` or `built_cards`, and `card: false` only another step. On a mismatch the card says
+`cards`, `key_and_cards` or `tools_and_cards`, and `card: false` only another step. On a mismatch the card says
 "What you're asked to approve changed since it was shown. Read it again, then approve." and the thread
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
@@ -2328,41 +2328,10 @@ both hashes once (`AppModel.toolsAndCards`) and sends the approve, then, only on
 tools against the connection: a Card can span several of the agent's connections, and KIFF refuses a
 draft over tools that aren't declared.
 
-tafs cloud asks neither of the next two steps, whatever `can` says: KIFF writes a taf's Cards. The app still holds their code.
-
-**The Cards tafs cloud built from the agreed rules** (`built_cards`). Approve's
-`can` names `built_cards` beside `tools_and_cards`, under the same conditions (a Card's draft, the approval key held and not
-lost), and only for a grant that meets the built set's bar, the same on every app (`AppModel.builtOffered`), failing closed:
-this phone holds it; its digest is the hash of the request it shows (`digestMatches`) and is the one the owner was shown; it
-isn't a re-ask of Setup's reads (no `setup_reads_ask`); and its browser is none, or planque's hosted one (a browser with no
-driver). The owner's own Chrome, any other driver, a browser or a re-ask that doesn't read (the grant is dropped), a digest
-mismatch, or a digest not shown is never offered or signed, and the card's Approve signs Coach's Cards as before. A grant not
-yet in its list says nothing, so it's never offered. `PlanqueTest`'s must-not-offer rows pin each case. When tafs cloud answers it (and only where this phone asked: the step checks the same conditions again), the ask carries no
-message and one `request`, which
-must be KIFF's `POST /v1/me/agent-drafts` (`AppModel.expectedApprovalMessage`); anything else is never signed. The phone is the
-last check (`AppModel.builtCards`). It reads the card's own draft from KIFF for its agent and writes the built draft as its own
-canonical bytes (RFC 8785). It asks KIFF itself for its words for exactly those bytes (`KiffClient.previewDraft`), never using
-tafs cloud's `preview`, and holds them to that preview (`SignCheck.draft`): only a draft's keys, that agent at the top and on
-every Card, KIFF's digests, and every Card worded. A built set that takes the place of the card's draft (`replaces`) must
-name exactly that draft at the version the card showed the owner (`shown_draft`), as `{draft, version}`, both strings, and
-nothing else; KIFF decides whether the replacement counts. Anything else says "not this card" and signs nothing. KIFF's words then go on
-their own screen, after the card's Approve: KIFF's `card_title` (with none, nothing is shown or signed) and each Card's lines
-(`AppModel.askBuiltCards`, drawn in `RootView`). Cancel, or dismissing it, signs nothing and reports nothing. Its **Approve**
-has the approval key sign `kiff.request.v1` over the route and those bytes behind the fingerprint, as Coach's own start is
-signed, and sends them to KIFF. The report is `{result: "confirmed", draft: <the id KIFF answered>}`, or `failed` with why; tafs
-cloud approves it only on KIFF's record of that draft. A draft or preview KIFF doesn't answer says "Couldn't read what to
-approve" with why (`connect.approve_not_read`). The iPhone's is in review to the same rules.
-
-**The built set with the tools or the key** (`built_combined`). Approve's `can` names
-`built_combined` beside `tools_and_cards` (with `built_cards`, under the same conditions) and beside `key_and_cards` when the
-card has a draft and its grant is offered the built set (`builtOffered`). A combined step may then carry tafs cloud's built set in place of Coach's draft: `request` (KIFF's
-`POST /v1/me/agent-drafts`) and no `kiff`. One with both, or neither, is never signed (`AppModel.expectedApprovalMessage`). The
-built half goes through exactly the `built_cards` checks and screen first (`AppModel.builtDraftApproved`): the card's own
-draft's agent, this phone's canonical bytes, KIFF's own preview of them held by `SignCheck.draft`, KIFF's title and lines on
-their own screen; Cancel there signs nothing on either side. Its Approve has the approval key sign `kiff.requests.v1` once
-over planque's request (the approve body the card showed, or the key) and KIFF's draft request over those bytes
-(`AppModel.cardsHalf`), each sent with the one signature and the other's hash. The tools or the key go first; the built Cards
-are sent only once planque says connected (`AppModel.cardsTogether`), and the report names the draft KIFF made.
+**The Cards tafs cloud built** (`built_cards`, `built_combined`, docs/secure-connection.md): KIFF writes every Card, and this
+app signs KIFF's own draft only. Approve's `can` never names either step, and there is no screen for them. An ask for
+`built_cards`, or a combined step whose Card half isn't Coach's draft at the version shown (`kiff`), is not this card's
+(`AppModel.expectedApprovalMessage`): nothing is signed.
 
 A browser connection's sheet (on a taf's Setup) offers tafs cloud's `site_sign_in` action, to
 whoever manages the taf: its `title` ("Sign in to a site") and its line. A tap asks planque, signed

@@ -438,8 +438,8 @@ async function alsoFailing(grant: ApprovalGrant, others: ApprovalGrant[], draft:
  */
 export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
   refused_total: "its refused limits have no total over a window, and nothing in the rules asks below them: the rules need a day's total the owner signs, refused past it, or the owner's own \"ask me each time\" (a count of 0 a day that asks) beside the cap",
-  refused_bound: "its refused limits count its calls but limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need a most for each call's amount that is refused, beside the count (ask the owner for it)",
-  held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need each call's limit on the amount",
+  refused_bound: "its refused limits count its calls but limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need an amount beside the count, refused past it: a total over a window or a most for each call, whichever the owner says (ask the owner for it)",
+  held_bound: "its held Card would limit no amount, and KIFF needs every Card on a money tool to limit its amount: the rules need an amount beside the count: a total over a window or a limit on each call, that asks past it, or a most for each call that is refused, whichever the owner says (a total that only refuses isn't enough here)",
   held_total: "its held limits have no total of the owner's: the rules need a day's total the owner signs, or the owner's own \"ask me each time\" (a count of 0 a day that asks), which they agreed; never a figure of yours unsigned",
   unkept: "its Cards wouldn't hold each figure the rules state on its own over and nothing else: the rules need each figure said once, with what happens past it",
 };
@@ -1568,7 +1568,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     const unsaid = rulesUnsaid(rules, agreement.text);
     if (unsaid.length > 0) {
       console.log(`approval rules: figures the notice's words don't say: ${unsaid.join("; ")}`);
-      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say every limit its rules give, so the owner never read them: ${unsaid.join("; ")}. Show the rules again as a new notice, one line per limit with its figure in digits as the Card holds it ("up to 10 a day", "1 per order, ever", "€5 each"), in the owner's language, and draft again with the same Cards, changing nothing in the draft.`, note: W.rulesUnsaid, code: "rules_unsaid" };
+      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say every limit its rules give, so the owner never read them: ${unsaid.join("; ")}. Show the rules again as a new notice, one line per limit with its figure in digits as the Card holds it, a count or an amount with its currency, and its window (each, a day, ever), in the owner's language, and draft again with the same Cards, changing nothing in the draft.`, note: W.rulesUnsaid, code: "rules_unsaid" };
     }
     // Each rule's gate, said in the agreed notice's own words exactly as tafs cloud words it from the rule's data and KIFF's
     // class (rules.ts gatesUnsaid): what the owner agreed must say what every call will do, or a Card would hold a gate they
