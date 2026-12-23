@@ -1141,6 +1141,7 @@
         "id": "ce_h1",
         "subject": "refunds-1",
         "entity_id": "call_h1",
+        "proposal_id": "prop_h1",
         "status": "held",
         "action": "mail_send_message",
         "created_at": "2026-12-23T09:00:00Z",
@@ -1162,6 +1163,7 @@
         "id": "ce_h2",
         "subject": "refunds-1",
         "entity_id": "call_h2",
+        "proposal_id": "prop_h2",
         "status": "held",
         "action": "shop_pay",
         "created_at": "2026-12-23T09:00:00Z",
@@ -1184,6 +1186,7 @@
         "id": "ce_h3",
         "subject": "setup",
         "entity_id": "call_h3",
+        "proposal_id": "prop_h3",
         "status": "held",
         "action": "version_install",
         "created_at": "2026-12-23T09:00:00Z",
@@ -1194,7 +1197,7 @@
         "askable_reason": "install",
         "arguments": {
           "taf": "taf_refunds",
-          "n": "3"
+          "n": 3
         },
         "reason_text": "Your Card asks you first."
       },
