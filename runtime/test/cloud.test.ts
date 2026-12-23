@@ -6846,20 +6846,26 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }
   });
 
-  // kiff/agents tells a chat what a run nobody asked for held only on an account that is one person's, and only KIFF says so.
-  it("says whose account a person's message is from only when KIFF says it's one person's", async () => {
-    for (const [kind, said] of [["personal", true], ["company", undefined], [undefined, undefined]] as const) {
+  // kiff/agents tells a chat what a run nobody asked for held only where one person is on the account. KIFF's list is counted: an
+  // account called personal can have a colleague invited into it.
+  it("says that a person is alone on the account only when KIFF's list has nobody else", async () => {
+    const ana = { subject: ME.subject, status: "active" };
+    for (const [members, said] of [
+      [[ana], true], [[ana, { subject: "u_bo", status: "active" }], undefined], [[ana, { subject: "u_bo", status: "suspended" }], undefined],
+      [[ana, { status: "active" }], undefined], [[{ subject: "u_bo", status: "active" }], undefined], [[], undefined], [500, undefined],
+    ] as const) {
       const w = world();
       const base = depsOf(w);
       const at: Array<{ onePerson?: true }> = [];
       const deps = { ...base,
         agents: { ...base.agents, startRun: (async (...a: Parameters<Deps["agents"]["startRun"]>) => { at.push(a[3] ?? {}); return base.agents.startRun(...a); }) as Deps["agents"]["startRun"] },
         fetch: (async (url: string, init?: RequestInit) => {
+          if (String(url).endsWith("/v1/tenant/members")) return members === 500 ? new Response("{}", { status: 500 }) : new Response(JSON.stringify({ members }), { status: 200 });
           const r = await (base.fetch as typeof fetch)(url, init);
-          return String(url).endsWith("/v1/me") ? new Response(JSON.stringify({ ...(await r.json() as object), account_kind: kind }), { status: r.status }) : r;
+          return String(url).endsWith("/v1/me") ? new Response(JSON.stringify({ ...(await r.json() as object), account_kind: "personal" }), { status: r.status }) : r;
         }) as typeof fetch };
       expect((await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Is the trip in?" }, deps })).status).toBeLessThan(300);
-      expect(at.map((a) => a.onePerson)).toEqual([said]);
+      expect(at.map((a) => a.onePerson), JSON.stringify(members)).toEqual([said]);
     }
   });
 

@@ -472,8 +472,8 @@ export interface RunAt {
   aside?: string;
   asideTools?: readonly string[];
   /**
-   * The account is one person's own, as KIFF says it (kiff/agents' `one_person`): their chat with a taf then hears what a
-   * run nobody asked for held (a schedule's, a mail's). On a shared account, or where KIFF doesn't say, it hears that it was done.
+   * The person is the only one on the account, counted from KIFF's list (kiff/agents' `one_person`): their chat with a taf then hears what a
+   * run nobody asked for held (a schedule's, a mail's). On a shared account, or where it can't be counted, it hears that it was done.
    */
   onePerson?: true;
   /**
