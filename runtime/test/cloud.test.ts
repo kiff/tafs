@@ -28,7 +28,7 @@ import { firings } from "../src/cloud/calendar.js";
 import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls, resignCards, resignOnce, figuresCards, figuresOnce } from "../src/cloud/improve.js";
 import { DISCLOSURE_LINE, disclosureLines, jobById, OLD_DISCLOSURE_LINE, sourceLines } from "../src/jobs.js";
 import { buyingKey } from "../src/cloud/buying.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { asKIFFDraws, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { forgetRecorded, logoKey } from "../src/cloud/logos.js";
 import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
@@ -226,10 +226,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       if (!byToken[token]) return new Response("{}", { status: 401 });
       const d = account.drafts?.[decodeURIComponent(draft[1]!)];
       // As KIFF shows a draft: its cards always, null for none.
-      // KIFF draws each Card's own lines on it (kiff/cloud card_lines.go withLines), always.
-      const drawn = typeof d === "object" && Array.isArray((d as { cards?: unknown }).cards)
-        ? { cards: ((d as { cards: unknown[] }).cards).map((c, i) => ({ lines: [`KIFF: ${(c as { id?: string }).id ?? i}`, ...((c as { grants?: Array<{ action: string }> }).grants ?? []).map((g) => g.action)], ...(c as object) })) } : {};
-      return d ? new Response(JSON.stringify({ id: draft[1], cards: null, ...(typeof d === "string" ? { status: d } : { ...d, ...drawn }) }), { status: 200 }) : new Response("{}", { status: 404 });
+      return d ? new Response(JSON.stringify({ id: draft[1], cards: null, ...(typeof d === "string" ? { status: d } : asKIFFDraws(d as object)) }), { status: 200 }) : new Response("{}", { status: 404 });
     }
     if (url.endsWith("/v1/me/did-this-happen")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
