@@ -255,6 +255,9 @@ final class AppModel: ObservableObject {
     /// How many held calls KIFF listed that this app couldn't read: they still wait, and Needs you says so
     /// (`needs_you.held_unread`) without showing them.
     @Published private(set) var heldUnread = 0
+    /// The last read of the asks computers sent this phone (`GET /v1/me/asks?for=me`) failed: Needs you says so, with Try
+    /// again, and never draws an old list as if it were read. A read that answers clears it; a sign-out leaves nothing.
+    @Published private(set) var asksUnread = false
     @Published private(set) var record: [RecordEntry] = []
     @Published private(set) var refreshing = false
     /// The tafs tafs cloud runs for this account, by the KIFF agent they act as.
@@ -1101,7 +1104,7 @@ final class AppModel: ObservableObject {
         voice.signedOut()
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; asksUnread = false; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         alertsReady = nil
         canAnswerHolds = nil
         // The first run, in the same step that shows Home, so it never comes later over a screen already in use: once per
@@ -2310,7 +2313,7 @@ final class AppModel: ObservableObject {
         Keychain.delete(Self.alertHandoffAccount)
         store?.clear()
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; asksUnread = false; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         scriptPosition = [:]; templateOf = [:]
         mode = .signedOut
         notifyHeld()
@@ -3689,7 +3692,10 @@ final class AppModel: ObservableObject {
     func loadAsks() async {
         guard mode == .kiff else { return }
         let gen = accountGeneration
-        guard let read = try? await kiff.asksForMe() else { return }
+        guard let read = try? await kiff.asksForMe() else {
+            if gen == accountGeneration { asksUnread = true }
+            return
+        }
         var frames: [String: AskFrame] = [:]
         var unchecked: Set<String> = []
         for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked) { frames[ask.id] = frame } }
@@ -3697,6 +3703,7 @@ final class AppModel: ObservableObject {
         askFrames = frames
         askUnchecked = unchecked
         asks = read
+        asksUnread = false
     }
 
     /// The asks for a connection whose digest this phone couldn't work out over planque's own words: no frame, and the card says
@@ -3713,7 +3720,11 @@ final class AppModel: ObservableObject {
                 guard let fields = Asks.bodyFields(ask), fields.keys.allSatisfy({ $0 == "version" }),
                       let named = (fields["version"] as? String) ?? (fields["version"] as? NSNumber)?.stringValue else { return nil }
                 let draft = try await kiff.draft(id: id)
-                guard !(draft.cards ?? []).isEmpty, draft.version == named else { return nil }
+                guard let cards = draft.cards, draft.version == named else { return nil }
+                // A taf with no app: its Cards read and none, still a draft at the version named, is approved as the phone's own
+                // Coach approves it (the shared table's N1). Cards unread (null or absent) get no frame (N2), and nor does a draft
+                // signed or ended another way.
+                if cards.isEmpty, draft.status != "draft" { return nil }
                 return .draft(draft)
             // A switch's `stop_blocking` or `redraft`, and going live's `check`, aren't drawn: a body that asks for any of
             // them, or for anything else, gets no frame.
@@ -3957,6 +3968,9 @@ final class AppModel: ObservableObject {
             }
         } catch {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
+            // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
             return false
         }
         await loadAsks()
@@ -3979,6 +3993,9 @@ final class AppModel: ObservableObject {
             try await kiff.declineAsk(ask.id, signedBy: { try signer.signConfirmed($0) })
         } catch {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
+            // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
             return false
         }
         await loadAsks()

@@ -1531,14 +1531,17 @@ Account → Devices → **Add a device** pairs one of the person's computers, or
 
 A computer this phone added as `phone` (design/add-this-mac.md) approves nothing itself: it sends KIFF the exact request it would
 send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?for=me`, `AppModel.loadAsks`), and a
-`computer_ask` push reads them again with the phone's own session, trusting nothing from the push.
+`computer_ask` push reads them again with the phone's own session, trusting nothing from the push. A read that fails is said on Needs you
+(`needs_you.asks_unread`, `AppModel.asksUnread`) with Try again, never drawn as nothing asked; a read that answers clears it.
 
 - **Which asks are drawn** (`Asks.act`, every case of the shared `vectors/asks-act.json` in `AsksTests`): a POST in plain https on
   port 443, with no user info, query or fragment, on the host of the one service that owns the route (KIFF's for a draft confirm, a
   new Card and extra room; tafs cloud's for a version's switch and live, and a trial's install). The path is read as
   written, never decoded, and its body must hash to the `body_sha256` KIFF stored. Anything else is no act.
 - **What's shown before it's signed** (`AppModel.AskFrame`): a draft confirm shows its draft, when the body names only the drawn
-  draft version; a switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
+  draft version. A taf with no app, its draft unsigned at that version with its Cards read and none (never null or absent, the
+  shared table's N1 and N2, `vectors/cards-for-the-phone.json`), is titled `approval.no_app.title` and says
+  `approval.no_app.text` in place of the Card's lines. A switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
   act, or one whose frame can't be read, says it can't be approved here (`approval.ask_cant_approve_here`) and offers Decline only.
   A connection's approve is read by the ask's own digest (`PlanqueClient.grant(_:digest:)`, `GET …/grants?grant=&digest=`):
   planque answers in the words that digest is of, which are the computer's language when it reads planque in another. The
@@ -1550,7 +1553,8 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes
   (`KIFFClient.answerAsk`), to tafs cloud for a version's or a trial's (`TafsCloud.answerAsk`). **Declining** is
-  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android.
+  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android. A refused answer, approve or decline (most often an ask that changed or ended meanwhile), is said and the asks are read
+  again, so a row that's gone doesn't stay.
 
 ## Pairing a Chrome
 
