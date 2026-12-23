@@ -1,5 +1,5 @@
 {
-  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A card with no app and no `text` is over KIFF's own lines (`category_lines`): the Card is asked where every line came with a group the app draws and all of them are drawn, and never where the draft holds a Card with no lines, or one line can't be placed. A draft may name the connections its one approval also makes (`connections`): the Card is then asked though its apps aren't connected, where the draft names this card's app at the digest planque has. That's read from KIFF's draft and never from the card's marks: tafs cloud marks the same card `takes: none` on a computer with a key. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `own_key` is the same rows for a computer that signs with a key of its own: `asks` null is a card it signs itself, and `card` one that only the phone's key can sign, so it has the phone's button there too. `held` is the same for a call that waits in Needs you, as KIFF serves it in /v1/me/exceptions: `held` where the phone is asked to approve that call once, by its id, and null where it isn't (`askable` is KIFF's word, `askable_reason` why not). `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one.",
+  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A draft may name the connections its one approval also makes (`connections`): the Card is then asked though its apps aren't connected, where the draft names this card's app at the digest planque has. That's read from KIFF's draft and never from the card's marks: tafs cloud marks the same card `takes: none` on a computer with a key. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `own_key` is the same rows for a computer that signs with a key of its own: `asks` null is a card it signs itself, and `card` one that only the phone's key can sign, so it has the phone's button there too. `card_key` is the same rows again for a computer whose key signs a Card and never an app's connection (Linux, with a security key): that one goes to the phone. `held` is the same for a call that waits in Needs you, as KIFF serves it in /v1/me/exceptions: `held` where the phone is asked to approve that call once, by its id, and null where it isn't (`askable` is KIFF's word, `askable_reason` why not). `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one. `history` is about a card that's over: true when nothing is left on it to approve or decline, so it's folded and says where to look. That's a newer card for the same connection; or, for a card that didn't go through, a later card of the same draft that signed it, which only the settled answers `approved` and `already approved` say, never the words drawn for them. A card with no app and no `text` is over KIFF's own lines (`category_lines`): the Card is asked where every line came with a group the app draws and all of them are drawn, and never where the draft holds a Card with no lines, or one line can't be placed. Where the connections come from: the row behind most connections with no tools yet, and J1, J6 and J7, are answers of planque's own list, read in production on 23 December 2026 on a test account and kept whole, each id, account, address and hash made up afterwards and its sums made again (a row changes the one field it's about). The other connections are made up, in the same form: `digest_v` 2, over `lang`, `request` and `text`.",
   "cards": [
     {
       "name": "C1 an app connected for the first time",
@@ -21,16 +21,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": "connection"
@@ -57,7 +122,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -71,7 +136,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": null,
       "asks": "connection"
@@ -96,16 +163,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": [],
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ],
         "signed_in": true
       },
       "draft": null,
@@ -133,7 +265,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "connected",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -147,7 +279,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": null,
       "asks": null
@@ -172,16 +306,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "approved",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": null
@@ -215,7 +414,9 @@
           "tools": []
         },
         "vendor": "Mail",
-        "events": []
+        "events": [],
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": null,
       "asks": null
@@ -262,16 +463,81 @@
       ],
       "grant": {
         "id": "grt_BBBBBBBBBBBBBBBB",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "26ef0e25225ad0e339279d430f9bba75e0bef1d25d7f8653533d3ceab2cbad35",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_BBBBBBBBBBBBBBBB",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_BBBBBBBBBBBBBBBB",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": null
@@ -296,16 +562,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": [],
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ],
         "setup_reads_ask": {
           "tools": [
             "mail_list_messages"
@@ -338,7 +669,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "b1d1e2dd2bda5940a04eedd15b03e8c788faad5d72e9ebe31c96d473a7576d2c",
+        "digest": "041c88ee15f1e8b604d1e7dbc303fb52498bde99b780983409d51e9d0e0117f1",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -350,7 +681,9 @@
           }
         },
         "vendor": "Mail",
-        "events": []
+        "events": [],
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": null,
       "asks": "connection"
@@ -377,7 +710,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "9867928487f2c035bf86dd585602bf9951f8db840c4814b9de7543401b2917a5",
+        "digest": "7ba3750dac133641bc2d74dd499b5c86ebd20f218097434d1ce68b66e2254cc1",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -390,7 +723,9 @@
           }
         },
         "vendor": "Mail",
-        "events": []
+        "events": [],
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": null,
       "asks": null
@@ -419,16 +754,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": null
@@ -453,16 +853,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": null
@@ -499,16 +964,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": null
@@ -545,16 +1075,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": "connection"
@@ -579,16 +1174,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": null,
       "asks": "connection"
@@ -622,7 +1282,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -636,7 +1296,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -690,7 +1352,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "connected",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -704,7 +1366,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -758,7 +1422,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "connected",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -772,7 +1436,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -824,16 +1490,81 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
+        "vendor": "Google Drive",
+        "title": "Google Drive",
+        "since": "2026-12-23",
         "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "0ac1a2ec85d4123c8f99e7dba5938a348ad17d6a6edeae745d8d3fe5ec14ef97",
+        "entry": "connector:composio:googledrive",
+        "provider": "composio",
+        "status_words": "Waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "Connect Google Drive for Packing list in Drive. Your Google Drive sign-in is kept by our sign-in partner; the taf never sees it. Google Drive is asked only for what this taf's actions need. Sign in, then approve its actions: the taf gets only those, nothing before.",
+        "lang": "en",
+        "digest": "9bf6ea8bf10a2d4071c8a2accebd4d28c759cee85df0bb6471d2cd4893e8de30",
+        "digest_v": 2,
         "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
-          "tools": []
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "packing-list-in-drive-aaaaaaaa",
+          "agent_name": "Packing list in Drive",
+          "tools": [],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T14:11:44Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "catalog_entry": "connector:composio:googledrive",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "googledrive",
+            "title": "Google Drive",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "asked_tools": [
+              "GOOGLEDRIVE_CREATE_FILE_FROM_TEXT"
+            ],
+            "scopes": [
+              "https://www.googleapis.com/auth/drive"
+            ]
+          }
         },
-        "vendor": "Mail",
-        "events": []
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "sign_in_tap": true,
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T14:11:44.48760174Z",
+            "what": "connection requested"
+          }
+        ],
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": {
         "id": "d_1",
@@ -887,7 +1618,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "connected",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -901,7 +1632,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": null,
       "asks": null
@@ -936,7 +1669,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "connected",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -950,7 +1683,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_2",
@@ -1004,7 +1739,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "connected",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -1018,7 +1753,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -1058,36 +1795,342 @@
       ],
       "grant": {
         "id": "grt_AAAAAAAAAAAAAAAA",
-        "status": "pending",
-        "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
-        "request": {
-          "server": "https://mcp.mail.example",
-          "agent": "mail-digest",
+        "job_connection": {
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "digest": "c4e4fafdb6a441227bca0365a0a145f11ae9c360e038370782e5674ed31bad67",
+          "app": "Outlook",
+          "account": "sam@mail.example",
+          "profile": "757bed7a8e077c62d8816c15aa7df590d5b80e82b8cec77eca90d352cb436c3c",
           "tools": [
-            {
-              "tool": "list_messages",
-              "name": "mail_list_messages",
-              "read_only": true
-            }
+            "outlook_query_emails_aaaa"
           ]
         },
-        "vendor": "Mail",
-        "events": [],
-        "signed_in": true
+        "vendor": "Outlook",
+        "title": "Outlook · sam@mail.example",
+        "since": "2026-12-23",
+        "status": "pending",
+        "entry": "connector:composio:outlook",
+        "provider": "composio",
+        "status_words": "Signed in · tools waiting for your approval",
+        "vendor_revoke": "revoke_requested",
+        "text": "You're already signed in, to the account sam@mail.example: no second sign-in.\n\nConnect Outlook for Fechas del colegio al calendario. Your Outlook sign-in is kept by our sign-in partner; the taf never sees it. Use only your connected Outlook account. Approve these actions: Leer los correos recibidos.",
+        "terms": [
+          "Leer los correos recibidos (connector_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+          "Only the connected account ca_AAAAAAAAAAAA",
+          "Query Emails (OUTLOOK_QUERY_EMAILS, 20261219_00)"
+        ],
+        "lang": "en",
+        "digest": "3a1f01831540e7c3bddd73f5bea62ccbebd9dd46bf409697212a84682ee98a84",
+        "digest_v": 2,
+        "request": {
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "fechas-del-colegio-al-calendari-aaaaaaaa",
+          "agent_name": "Fechas del colegio al calendario",
+          "tools": [
+            {
+              "tool": "connector_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "outlook_query_emails_aaaa",
+              "title": "Leer los correos recibidos",
+              "read_only": true
+            }
+          ],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T01:58:41Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "reuse": "grt_CCCCCCCCCCCCCCCC",
+          "profile": {
+            "v": "kiff.profile.v1",
+            "vendor": "Outlook",
+            "transport": "rest",
+            "pin": {
+              "kind": "none"
+            },
+            "source": "drafted",
+            "test_proven": false,
+            "operations": [
+              {
+                "tool": "outlook_query_emails_aaaa",
+                "title": "Leer los correos recibidos",
+                "kind": "read",
+                "shape": "single"
+              }
+            ]
+          },
+          "catalog_entry": "connector:composio:outlook",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "outlook",
+            "title": "Outlook",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "account": "ca_AAAAAAAAAAAA",
+            "tools": [
+              {
+                "slug": "OUTLOOK_QUERY_EMAILS",
+                "toolkit": "outlook",
+                "version": "20261219_00",
+                "name": "Query Emails",
+                "description": "Query one Outlook mail folder using a validated OData filter, with field selection, sorting, offset, and continuation-token pagination. Requests up to 100 messages by default and up to 1,000 per page; sorting may be dropped if Graph rejects it as inefficient. Use OUTLOOK_QUERY_EMAILS for bulk moves out of a known source folder. Query with top=20, move the returned IDs with OUTLOOK_BATCH_MOVE_MESSAGES, then rerun the same source-folder query from the first page without page_token. Repeat until the query returns no matches; do not paginate while moving from the result set.",
+                "input_schema": {
+                  "type": "object",
+                  "title": "QueryEmailsRequest",
+                  "properties": {
+                    "top": {
+                      "type": "integer",
+                      "title": "Top",
+                      "default": 100,
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "examples": [
+                        10,
+                        50,
+                        100,
+                        500
+                      ],
+                      "description": "Maximum number of messages to return per request (1-1000). Default is 100. IMPORTANT: For large mailboxes, paginate using `next_page_token`. Pagination example: 1) Call with top=100, 2) Read `next_page_token` from the response, 3) If present, call again passing it back as `page_token`, 4) Repeat until `next_page_token` is absent.",
+                      "human_parameter_name": "Max Results",
+                      "human_parameter_description": "How many messages to return in this request. Use a smaller number for faster responses; you can page for more if needed."
+                    },
+                    "skip": {
+                      "type": "integer",
+                      "title": "Skip",
+                      "default": 0,
+                      "minimum": 0,
+                      "examples": [
+                        0,
+                        100,
+                        200
+                      ],
+                      "description": "Number of messages to skip for pagination. NOTE: For large result sets, prefer the returned `next_page_token` (pass it back as `page_token`) over manual skip.",
+                      "human_parameter_name": "Skip",
+                      "human_parameter_description": "How many messages to skip from the start, useful for paging through results. Usually you can leave this at 0 and use the returned page token instead."
+                    },
+                    "filter": {
+                      "type": "string",
+                      "title": "Filter",
+                      "examples": [
+                        "isRead eq false",
+                        "importance eq 'high'",
+                        "hasAttachments eq true",
+                        "receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "receivedDateTime ge 2025-10-01T00:00:00Z and receivedDateTime lt 2025-10-08T00:00:00Z",
+                        "isRead eq false and receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "importance eq 'high' and hasAttachments eq true",
+                        "startswith(subject, '[Task Update]')",
+                        "startswith(subject, 'Re:') and hasAttachments eq true",
+                        "subject eq 'Weekly Report'",
+                        "conversationId eq 'AQQkADAwATY3ZmYAZS1hYQAzNC1lODkwLTAwAi0wMAoAEADJzjh8m93SQbP6BUCZcIuc'",
+                        "sentDateTime gt 2025-10-01T14:30:00Z and sentDateTime lt 2025-10-01T18:00:00Z",
+                        "isDraft eq false and isRead eq false and importance eq 'high'",
+                        "(isRead eq false or importance eq 'high') and receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "(isRead eq false or importance eq 'high') and hasAttachments eq true",
+                        "from/emailAddress/address eq 'sam@mail.example'",
+                        "startswith(from/emailAddress/address, 'support@')",
+                        "from/emailAddress/address eq 'sam@mail.example' and isRead eq false",
+                        "categories/any(a:a eq 'Priority')",
+                        "categories/any(a:a eq 'Priority') or categories/any(b:b eq 'Urgent')",
+                        "categories/any(a:a eq 'Priority') and isRead eq false"
+                      ],
+                      "description": "OData $filter query string to filter email messages. Syntax: 'field operator value' combined with 'and', 'or', 'not'.\n\n        **Operators:** eq, ne, lt, le, gt, ge, startswith(), contains(), any()\n\n        **String Functions:**\n        - subject: contains(), startswith()\n        - from/sender: startswith() and eq only. contains() is NOT supported on sender/from fields\n        - endswith() is NOT reliably supported by Microsoft Graph API for message filtering\n\n        **Filterable Fields:**\n        - `isRead` - Boolean: true/false\n        - `importance` - String: 'low', 'normal', 'high'\n        - `subject` - String (exact match or startswith)\n        - `hasAttachments` - Boolean: true/false\n        - `receivedDateTime`, `sentDateTime` - DateTime (ISO 8601: 2025-10-01T00:00:00Z, NOT enclosed in quotes)\n        - `conversationId` - String (exact match)\n        - `categories` - Array (use any() operator: `categories/any(a:a eq 'CategoryName')`)\n        - `isDraft`, `flag/flagStatus` - Boolean/String flags\n        - `from/emailAddress/address`, `sender/emailAddress/address` - Sender email (ONLY 'address' is filterable, NOT 'name')\n\n        **NOT filterable:** toRecipients, ccRecipients, bccRecipients, body/content, id — use OUTLOOK_SEARCH_MESSAGES for these.\n\n        **Categories Filtering:**\n        - Single: `categories/any(a:a eq 'CategoryName')`\n        - Multiple (OR): Use SEPARATE any() calls: `categories/any(a:a eq 'Cat1') or categories/any(b:b eq 'Cat2')`\n        - For category names containing single quotes, escape them by doubling: `categories/any(a:a eq 'Owner''s Category')`\n\n        **Date Filtering:**\n        - ISO 8601 format: 2025-10-01T00:00:00Z (no quotes around datetime values)\n        - Operators: ge, gt, le, lt\n",
+                      "human_parameter_name": "Filter Query",
+                      "human_parameter_description": "Use a simple expression to narrow results by things like unread status, dates, subject, or attachments. For example: isRead eq false or receivedDateTime ge 2025-10-01T00:00:00Z. Note: Datetime values should NOT have quotes around them."
+                    },
+                    "folder": {
+                      "type": "string",
+                      "title": "Folder",
+                      "default": "inbox",
+                      "examples": [
+                        "inbox",
+                        "sentitems",
+                        "drafts",
+                        "AAMkAGI0ZjExAAA="
+                      ],
+                      "description": "SINGLE mail folder to search within (cannot search across all folders). Well-known names (case-insensitive): 'inbox', 'sentitems', 'drafts', 'deleteditems', 'outbox', 'junkemail', 'archive', 'clutter', 'recoverableitemsdeletions'. For custom folders (e.g., 'Billing', 'Projects'), you MUST provide the folder ID (a long base64-like string like 'AAMkAGU0NTRiNDA4...'). Use OUTLOOK_LIST_MAIL_FOLDERS to get folder IDs for custom folders. Do NOT pass folder URLs or display names. IMPORTANT: To search across ALL folders, use OUTLOOK_SEARCH_MESSAGES instead (searches entire mailbox without folder restriction). For a bulk move out of one source folder, use this action with top=20, move the returned IDs with OUTLOOK_BATCH_MOVE_MESSAGES, then rerun the same query from the first page without page_token until no matches remain. NOTE: This parameter also accepts 'folder_id' as an alias for backwards compatibility.",
+                      "human_parameter_name": "Folder",
+                      "human_parameter_description": "The specific mail folder to search within. Use 'inbox', 'sentitems', 'drafts', etc. for standard folders. For custom folders, first use 'List mail folders' to find the folder ID. Note: To search across all folders, use 'Search messages' instead."
+                    },
+                    "select": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "title": "Select",
+                      "examples": [
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "receivedDateTime"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "receivedDateTime",
+                          "webLink"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "toRecipients",
+                          "receivedDateTime",
+                          "hasAttachments",
+                          "webLink"
+                        ],
+                        [
+                          "subject",
+                          "from",
+                          "bodyPreview",
+                          "receivedDateTime",
+                          "internetMessageHeaders"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "body",
+                          "receivedDateTime"
+                        ]
+                      ],
+                      "description": "List of message properties to include in the response (accepts comma-separated string or list). Field names are automatically normalized to correct camelCase (e.g., 'bodypreview' -> 'bodyPreview', 'hasattachments' -> 'hasAttachments'). Valid fields: id, subject, from, sender, toRecipients, ccRecipients, bccRecipients, replyTo, receivedDateTime, sentDateTime, createdDateTime, lastModifiedDateTime, hasAttachments, importance, isRead, isDraft, body, bodyPreview, uniqueBody, categories, conversationId, conversationIndex, parentFolderId, changeKey, internetMessageId, internetMessageHeaders, webLink, flag, attachments, inferenceClassification, isReadReceiptRequested, isDeliveryReceiptRequested. NOTE: 'inReplyTo' is NOT a valid property for email messages in Microsoft Graph v1.0. When not specified, returns metadata without body. Include 'body' for full content. Pass [] for all fields.",
+                      "human_parameter_name": "Select Fields",
+                      "human_parameter_description": "Choose which fields to include so the response stays concise. Leave blank for a sensible default (metadata without full body). To get email bodies, include 'body' in the list."
+                    },
+                    "orderby": {
+                      "type": "string",
+                      "title": "Orderby",
+                      "default": "receivedDateTime desc",
+                      "examples": [
+                        "receivedDateTime desc",
+                        "sentDateTime desc",
+                        "subject asc",
+                        "importance desc,receivedDateTime desc",
+                        "receivedDateTime asc"
+                      ],
+                      "description": "Sort order as comma-separated string or list (accepts 'field asc/desc' format or JSON-serialized arrays). Input is automatically normalized to correct format. Common fields: receivedDateTime, sentDateTime, subject, importance, from. NOTE: Ordering may be automatically disabled by Microsoft Graph API when using certain filters (e.g., subject exact match, conversationId) to avoid 'InefficientFilter' errors. In those cases, results will be unsorted.",
+                      "human_parameter_name": "Order By",
+                      "human_parameter_description": "Set how to sort the results, like 'receivedDateTime desc' for newest first. In some cases sorting may be ignored by Microsoft when certain filters are used."
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "title": "User Id",
+                      "default": "me",
+                      "examples": [
+                        "me",
+                        "sam@mail.example"
+                      ],
+                      "description": "Target user's email or 'me' for authenticated user. IMPORTANT: 'me' uses the currently connected account. For shared or delegated mailbox access, ensure the connected user has mailbox access and the app has Mail.Read.Shared. 403 errors indicate insufficient delegated/application permissions.",
+                      "human_parameter_name": "User ID",
+                      "human_parameter_description": "The email address or identifier of the mailbox you want to query. Use 'me' to search your own currently connected account."
+                    },
+                    "page_token": {
+                      "type": "string",
+                      "title": "Page Token",
+                      "description": "Opaque continuation token for the next page. Omit for the first page; then pass back the `next_page_token` from the previous response, unmodified, until it is absent. Do not construct or edit it. When set, it drives pagination; resend any required identifier fields from the first call (the token supersedes their values). Optional filter, sort and timezone params need not be repeated; the token carries them."
+                    },
+                    "include_sensitivity_label": {
+                      "type": "boolean",
+                      "title": "Include Sensitivity Label",
+                      "default": false,
+                      "description": "When true, retrieves and normalizes Microsoft Purview sensitivity labels in the same Graph request. Requires Mail.Read or Mail.ReadWrite. Treat status unknown as fail-closed before using a message's content. The setting is preserved in next_page_token."
+                    }
+                  }
+                },
+                "read_only": true,
+                "scopes": [
+                  "Mail.ReadBasic",
+                  "Mail.Read",
+                  "Mail.ReadWrite",
+                  "Mail.Read.Shared"
+                ]
+              }
+            ],
+            "asked_tools": [
+              "OUTLOOK_LIST_MESSAGES"
+            ],
+            "usual_access": true
+          }
+        },
+        "account": "ca_AAAAAAAAAAAA",
+        "tools": [
+          "outlook_query_emails_aaaa"
+        ],
+        "declared": true,
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "signed_in": true,
+        "held_until": "2026-12-24T01:58:41.453553769Z",
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T01:58:41.453553769Z",
+            "what": "requested by setup for agent fechas-del-colegio-al-calendari-aaaaaaaa, on the sign-in of grt_CCCCCCCCCCCCCCCC: no second sign-in; the tools come next"
+          },
+          {
+            "at": "2026-12-23T01:59:03.503294453Z",
+            "what": "tools set by setup; waiting for the owner's approval"
+          },
+          {
+            "at": "2026-12-23T01:59:04.475004359Z",
+            "what": "Declared in KIFF, waiting for the owner's approval: Leer los correos recibidos; nothing is usable until approved"
+          }
+        ],
+        "account_name": "sam@mail.example",
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [
+          {
+            "grant": "grt_DDDDDDDDDDDDDDDD",
+            "agent": "mail-digest-aaaaaaaa",
+            "taf": "Mail digest"
+          },
+          {
+            "grant": "grt_EEEEEEEEEEEEEEEE",
+            "agent": "quote-requests-aaaaaaaa",
+            "taf": "Quote requests"
+          }
+        ],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Signed in · tools waiting for your approval"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Remove unfinished connection",
+            "how": "delete",
+            "stops": "No taf uses it, so nothing stops."
+          }
+        ]
       },
       "draft": {
         "id": "d_1",
-        "agent_id": "mail-digest",
+        "agent_id": "fechas-del-colegio-al-calendari-aaaaaaaa",
         "status": "draft",
         "version": "v3",
         "cards": [
           {
-            "id": "mail-digest-read",
-            "subject": "mail-digest",
+            "id": "fechas-del-colegio-al-calendari-aaaaaaaa-read",
+            "subject": "fechas-del-colegio-al-calendari-aaaaaaaa",
             "grants": [
               {
-                "action": "mail_list_messages"
+                "action": "outlook_query_emails_aaaa"
               },
               {
                 "action": "sheets_add_row"
@@ -1102,12 +2145,12 @@
         "connections": [
           {
             "grant": "grt_AAAAAAAAAAAAAAAA",
-            "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
-            "app": "Mail",
+            "digest": "c4e4fafdb6a441227bca0365a0a145f11ae9c360e038370782e5674ed31bad67",
+            "app": "Outlook",
             "account": "sam@mail.example",
-            "profile": "",
+            "profile": "757bed7a8e077c62d8816c15aa7df590d5b80e82b8cec77eca90d352cb436c3c",
             "tools": [
-              "mail_list_messages"
+              "outlook_query_emails_aaaa"
             ]
           },
           {
@@ -1125,12 +2168,12 @@
           {
             "group": "goes_ahead",
             "category": "connection",
-            "words": "Connects Mail (sam@mail.example): List messages"
+            "words": "Connects Outlook (sam@mail.example), to use: Leer los correos recibidos"
           },
           {
             "group": "goes_ahead",
             "category": "connection",
-            "words": "Connects Sheets (sam@sheets.example): Add row"
+            "words": "Connects Sheets (sam@sheets.example), to use: Add row"
           }
         ]
       },
@@ -1167,7 +2210,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -1181,7 +2224,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -1259,7 +2304,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -1273,7 +2318,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -1366,7 +2413,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -1380,7 +2427,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -1441,6 +2490,941 @@
         ]
       },
       "asks": null
+    },
+    {
+      "name": "J5 one card for the whole job, this card's app connected already",
+      "why": "another app of the job still waits, and the one yes on the Card connects it: this card's own app being connected changes nothing",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Mail digest",
+            "text": "It reads your mail and sends nothing.",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint",
+              "words": "Mail · Sheets"
+            }
+          }
+        }
+      ],
+      "grant": {
+        "id": "grt_AAAAAAAAAAAAAAAA",
+        "status": "connected",
+        "text": "Mail digest asks to connect Mail.",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
+        "request": {
+          "server": "https://mcp.mail.example",
+          "agent": "mail-digest",
+          "tools": [
+            {
+              "tool": "list_messages",
+              "name": "mail_list_messages",
+              "read_only": true
+            }
+          ]
+        },
+        "vendor": "Mail",
+        "events": [],
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
+      },
+      "draft": {
+        "id": "d_1",
+        "agent_id": "mail-digest",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "id": "mail-digest-read",
+            "subject": "mail-digest",
+            "grants": [
+              {
+                "action": "mail_list_messages"
+              },
+              {
+                "action": "sheets_add_row"
+              }
+            ],
+            "lines": [
+              "Read mail",
+              "Add a row"
+            ]
+          }
+        ],
+        "connections": [
+          {
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+            "app": "Mail",
+            "account": "sam@mail.example",
+            "profile": "",
+            "tools": [
+              "mail_list_messages"
+            ]
+          },
+          {
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "digest": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+            "app": "Sheets",
+            "account": "sam@sheets.example",
+            "profile": "",
+            "tools": [
+              "sheets_add_row"
+            ]
+          }
+        ],
+        "category_lines": [
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connects Mail (sam@mail.example): List messages"
+          },
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connects Sheets (sam@sheets.example): Add row"
+          }
+        ]
+      },
+      "asks": "card"
+    },
+    {
+      "name": "J6 the same job for somebody who reads French",
+      "why": "planque's list in French: its digest is over the French words, and the draft names the connection by the digest of the request alone, the same in every language",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Mail digest",
+            "text": "It reads your mail and sends nothing.",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint",
+              "words": "Mail · Sheets"
+            }
+          }
+        }
+      ],
+      "grant": {
+        "id": "grt_AAAAAAAAAAAAAAAA",
+        "job_connection": {
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "digest": "c4e4fafdb6a441227bca0365a0a145f11ae9c360e038370782e5674ed31bad67",
+          "app": "Outlook",
+          "account": "sam@mail.example",
+          "profile": "757bed7a8e077c62d8816c15aa7df590d5b80e82b8cec77eca90d352cb436c3c",
+          "tools": [
+            "outlook_query_emails_aaaa"
+          ]
+        },
+        "vendor": "Outlook",
+        "title": "Outlook · sam@mail.example",
+        "since": "2026-12-23",
+        "status": "pending",
+        "entry": "connector:composio:outlook",
+        "provider": "composio",
+        "status_words": "Connexion faite · des outils attendent votre approbation",
+        "vendor_revoke": "revoke_requested",
+        "text": "Vous êtes déjà connecté, au compte sam@mail.example : pas de seconde connexion.\n\nConnectez Outlook pour Fechas del colegio al calendario. Votre connexion à Outlook est conservée par notre partenaire de connexion ; le taf ne la voit jamais. Utiliser uniquement votre compte Outlook connecté. Approuver ces actions : Leer los correos recibidos.",
+        "terms": [
+          "Leer los correos recibidos (connector_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+          "Only the connected account ca_AAAAAAAAAAAA",
+          "Query Emails (OUTLOOK_QUERY_EMAILS, 20261219_00)"
+        ],
+        "lang": "fr",
+        "digest": "1094019c2d5d054c94201b5b1c25c5392a3cccbc2e57b0b8e2562f0e8706eb4c",
+        "digest_v": 2,
+        "request": {
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "fechas-del-colegio-al-calendari-aaaaaaaa",
+          "agent_name": "Fechas del colegio al calendario",
+          "tools": [
+            {
+              "tool": "connector_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "outlook_query_emails_aaaa",
+              "title": "Leer los correos recibidos",
+              "read_only": true
+            }
+          ],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T01:58:41Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "reuse": "grt_CCCCCCCCCCCCCCCC",
+          "profile": {
+            "v": "kiff.profile.v1",
+            "vendor": "Outlook",
+            "transport": "rest",
+            "pin": {
+              "kind": "none"
+            },
+            "source": "drafted",
+            "test_proven": false,
+            "operations": [
+              {
+                "tool": "outlook_query_emails_aaaa",
+                "title": "Leer los correos recibidos",
+                "kind": "read",
+                "shape": "single"
+              }
+            ]
+          },
+          "catalog_entry": "connector:composio:outlook",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "outlook",
+            "title": "Outlook",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "account": "ca_AAAAAAAAAAAA",
+            "tools": [
+              {
+                "slug": "OUTLOOK_QUERY_EMAILS",
+                "toolkit": "outlook",
+                "version": "20261219_00",
+                "name": "Query Emails",
+                "description": "Query one Outlook mail folder using a validated OData filter, with field selection, sorting, offset, and continuation-token pagination. Requests up to 100 messages by default and up to 1,000 per page; sorting may be dropped if Graph rejects it as inefficient. Use OUTLOOK_QUERY_EMAILS for bulk moves out of a known source folder. Query with top=20, move the returned IDs with OUTLOOK_BATCH_MOVE_MESSAGES, then rerun the same source-folder query from the first page without page_token. Repeat until the query returns no matches; do not paginate while moving from the result set.",
+                "input_schema": {
+                  "type": "object",
+                  "title": "QueryEmailsRequest",
+                  "properties": {
+                    "top": {
+                      "type": "integer",
+                      "title": "Top",
+                      "default": 100,
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "examples": [
+                        10,
+                        50,
+                        100,
+                        500
+                      ],
+                      "description": "Maximum number of messages to return per request (1-1000). Default is 100. IMPORTANT: For large mailboxes, paginate using `next_page_token`. Pagination example: 1) Call with top=100, 2) Read `next_page_token` from the response, 3) If present, call again passing it back as `page_token`, 4) Repeat until `next_page_token` is absent.",
+                      "human_parameter_name": "Max Results",
+                      "human_parameter_description": "How many messages to return in this request. Use a smaller number for faster responses; you can page for more if needed."
+                    },
+                    "skip": {
+                      "type": "integer",
+                      "title": "Skip",
+                      "default": 0,
+                      "minimum": 0,
+                      "examples": [
+                        0,
+                        100,
+                        200
+                      ],
+                      "description": "Number of messages to skip for pagination. NOTE: For large result sets, prefer the returned `next_page_token` (pass it back as `page_token`) over manual skip.",
+                      "human_parameter_name": "Skip",
+                      "human_parameter_description": "How many messages to skip from the start, useful for paging through results. Usually you can leave this at 0 and use the returned page token instead."
+                    },
+                    "filter": {
+                      "type": "string",
+                      "title": "Filter",
+                      "examples": [
+                        "isRead eq false",
+                        "importance eq 'high'",
+                        "hasAttachments eq true",
+                        "receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "receivedDateTime ge 2025-10-01T00:00:00Z and receivedDateTime lt 2025-10-08T00:00:00Z",
+                        "isRead eq false and receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "importance eq 'high' and hasAttachments eq true",
+                        "startswith(subject, '[Task Update]')",
+                        "startswith(subject, 'Re:') and hasAttachments eq true",
+                        "subject eq 'Weekly Report'",
+                        "conversationId eq 'AQQkADAwATY3ZmYAZS1hYQAzNC1lODkwLTAwAi0wMAoAEADJzjh8m93SQbP6BUCZcIuc'",
+                        "sentDateTime gt 2025-10-01T14:30:00Z and sentDateTime lt 2025-10-01T18:00:00Z",
+                        "isDraft eq false and isRead eq false and importance eq 'high'",
+                        "(isRead eq false or importance eq 'high') and receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "(isRead eq false or importance eq 'high') and hasAttachments eq true",
+                        "from/emailAddress/address eq 'sam@mail.example'",
+                        "startswith(from/emailAddress/address, 'support@')",
+                        "from/emailAddress/address eq 'sam@mail.example' and isRead eq false",
+                        "categories/any(a:a eq 'Priority')",
+                        "categories/any(a:a eq 'Priority') or categories/any(b:b eq 'Urgent')",
+                        "categories/any(a:a eq 'Priority') and isRead eq false"
+                      ],
+                      "description": "OData $filter query string to filter email messages. Syntax: 'field operator value' combined with 'and', 'or', 'not'.\n\n        **Operators:** eq, ne, lt, le, gt, ge, startswith(), contains(), any()\n\n        **String Functions:**\n        - subject: contains(), startswith()\n        - from/sender: startswith() and eq only. contains() is NOT supported on sender/from fields\n        - endswith() is NOT reliably supported by Microsoft Graph API for message filtering\n\n        **Filterable Fields:**\n        - `isRead` - Boolean: true/false\n        - `importance` - String: 'low', 'normal', 'high'\n        - `subject` - String (exact match or startswith)\n        - `hasAttachments` - Boolean: true/false\n        - `receivedDateTime`, `sentDateTime` - DateTime (ISO 8601: 2025-10-01T00:00:00Z, NOT enclosed in quotes)\n        - `conversationId` - String (exact match)\n        - `categories` - Array (use any() operator: `categories/any(a:a eq 'CategoryName')`)\n        - `isDraft`, `flag/flagStatus` - Boolean/String flags\n        - `from/emailAddress/address`, `sender/emailAddress/address` - Sender email (ONLY 'address' is filterable, NOT 'name')\n\n        **NOT filterable:** toRecipients, ccRecipients, bccRecipients, body/content, id — use OUTLOOK_SEARCH_MESSAGES for these.\n\n        **Categories Filtering:**\n        - Single: `categories/any(a:a eq 'CategoryName')`\n        - Multiple (OR): Use SEPARATE any() calls: `categories/any(a:a eq 'Cat1') or categories/any(b:b eq 'Cat2')`\n        - For category names containing single quotes, escape them by doubling: `categories/any(a:a eq 'Owner''s Category')`\n\n        **Date Filtering:**\n        - ISO 8601 format: 2025-10-01T00:00:00Z (no quotes around datetime values)\n        - Operators: ge, gt, le, lt\n",
+                      "human_parameter_name": "Filter Query",
+                      "human_parameter_description": "Use a simple expression to narrow results by things like unread status, dates, subject, or attachments. For example: isRead eq false or receivedDateTime ge 2025-10-01T00:00:00Z. Note: Datetime values should NOT have quotes around them."
+                    },
+                    "folder": {
+                      "type": "string",
+                      "title": "Folder",
+                      "default": "inbox",
+                      "examples": [
+                        "inbox",
+                        "sentitems",
+                        "drafts",
+                        "AAMkAGI0ZjExAAA="
+                      ],
+                      "description": "SINGLE mail folder to search within (cannot search across all folders). Well-known names (case-insensitive): 'inbox', 'sentitems', 'drafts', 'deleteditems', 'outbox', 'junkemail', 'archive', 'clutter', 'recoverableitemsdeletions'. For custom folders (e.g., 'Billing', 'Projects'), you MUST provide the folder ID (a long base64-like string like 'AAMkAGU0NTRiNDA4...'). Use OUTLOOK_LIST_MAIL_FOLDERS to get folder IDs for custom folders. Do NOT pass folder URLs or display names. IMPORTANT: To search across ALL folders, use OUTLOOK_SEARCH_MESSAGES instead (searches entire mailbox without folder restriction). For a bulk move out of one source folder, use this action with top=20, move the returned IDs with OUTLOOK_BATCH_MOVE_MESSAGES, then rerun the same query from the first page without page_token until no matches remain. NOTE: This parameter also accepts 'folder_id' as an alias for backwards compatibility.",
+                      "human_parameter_name": "Folder",
+                      "human_parameter_description": "The specific mail folder to search within. Use 'inbox', 'sentitems', 'drafts', etc. for standard folders. For custom folders, first use 'List mail folders' to find the folder ID. Note: To search across all folders, use 'Search messages' instead."
+                    },
+                    "select": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "title": "Select",
+                      "examples": [
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "receivedDateTime"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "receivedDateTime",
+                          "webLink"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "toRecipients",
+                          "receivedDateTime",
+                          "hasAttachments",
+                          "webLink"
+                        ],
+                        [
+                          "subject",
+                          "from",
+                          "bodyPreview",
+                          "receivedDateTime",
+                          "internetMessageHeaders"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "body",
+                          "receivedDateTime"
+                        ]
+                      ],
+                      "description": "List of message properties to include in the response (accepts comma-separated string or list). Field names are automatically normalized to correct camelCase (e.g., 'bodypreview' -> 'bodyPreview', 'hasattachments' -> 'hasAttachments'). Valid fields: id, subject, from, sender, toRecipients, ccRecipients, bccRecipients, replyTo, receivedDateTime, sentDateTime, createdDateTime, lastModifiedDateTime, hasAttachments, importance, isRead, isDraft, body, bodyPreview, uniqueBody, categories, conversationId, conversationIndex, parentFolderId, changeKey, internetMessageId, internetMessageHeaders, webLink, flag, attachments, inferenceClassification, isReadReceiptRequested, isDeliveryReceiptRequested. NOTE: 'inReplyTo' is NOT a valid property for email messages in Microsoft Graph v1.0. When not specified, returns metadata without body. Include 'body' for full content. Pass [] for all fields.",
+                      "human_parameter_name": "Select Fields",
+                      "human_parameter_description": "Choose which fields to include so the response stays concise. Leave blank for a sensible default (metadata without full body). To get email bodies, include 'body' in the list."
+                    },
+                    "orderby": {
+                      "type": "string",
+                      "title": "Orderby",
+                      "default": "receivedDateTime desc",
+                      "examples": [
+                        "receivedDateTime desc",
+                        "sentDateTime desc",
+                        "subject asc",
+                        "importance desc,receivedDateTime desc",
+                        "receivedDateTime asc"
+                      ],
+                      "description": "Sort order as comma-separated string or list (accepts 'field asc/desc' format or JSON-serialized arrays). Input is automatically normalized to correct format. Common fields: receivedDateTime, sentDateTime, subject, importance, from. NOTE: Ordering may be automatically disabled by Microsoft Graph API when using certain filters (e.g., subject exact match, conversationId) to avoid 'InefficientFilter' errors. In those cases, results will be unsorted.",
+                      "human_parameter_name": "Order By",
+                      "human_parameter_description": "Set how to sort the results, like 'receivedDateTime desc' for newest first. In some cases sorting may be ignored by Microsoft when certain filters are used."
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "title": "User Id",
+                      "default": "me",
+                      "examples": [
+                        "me",
+                        "sam@mail.example"
+                      ],
+                      "description": "Target user's email or 'me' for authenticated user. IMPORTANT: 'me' uses the currently connected account. For shared or delegated mailbox access, ensure the connected user has mailbox access and the app has Mail.Read.Shared. 403 errors indicate insufficient delegated/application permissions.",
+                      "human_parameter_name": "User ID",
+                      "human_parameter_description": "The email address or identifier of the mailbox you want to query. Use 'me' to search your own currently connected account."
+                    },
+                    "page_token": {
+                      "type": "string",
+                      "title": "Page Token",
+                      "description": "Opaque continuation token for the next page. Omit for the first page; then pass back the `next_page_token` from the previous response, unmodified, until it is absent. Do not construct or edit it. When set, it drives pagination; resend any required identifier fields from the first call (the token supersedes their values). Optional filter, sort and timezone params need not be repeated; the token carries them."
+                    },
+                    "include_sensitivity_label": {
+                      "type": "boolean",
+                      "title": "Include Sensitivity Label",
+                      "default": false,
+                      "description": "When true, retrieves and normalizes Microsoft Purview sensitivity labels in the same Graph request. Requires Mail.Read or Mail.ReadWrite. Treat status unknown as fail-closed before using a message's content. The setting is preserved in next_page_token."
+                    }
+                  }
+                },
+                "read_only": true,
+                "scopes": [
+                  "Mail.ReadBasic",
+                  "Mail.Read",
+                  "Mail.ReadWrite",
+                  "Mail.Read.Shared"
+                ]
+              }
+            ],
+            "asked_tools": [
+              "OUTLOOK_LIST_MESSAGES"
+            ],
+            "usual_access": true
+          }
+        },
+        "account": "ca_AAAAAAAAAAAA",
+        "tools": [
+          "outlook_query_emails_aaaa"
+        ],
+        "declared": true,
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "signed_in": true,
+        "held_until": "2026-12-24T01:58:41.453553769Z",
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T01:58:41.453553769Z",
+            "what": "requested by setup for agent fechas-del-colegio-al-calendari-aaaaaaaa, on the sign-in of grt_CCCCCCCCCCCCCCCC: no second sign-in; the tools come next"
+          },
+          {
+            "at": "2026-12-23T01:59:03.503294453Z",
+            "what": "tools set by setup; waiting for the owner's approval"
+          },
+          {
+            "at": "2026-12-23T01:59:04.475004359Z",
+            "what": "Declared in KIFF, waiting for the owner's approval: Leer los correos recibidos; nothing is usable until approved"
+          }
+        ],
+        "account_name": "sam@mail.example",
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [
+          {
+            "grant": "grt_DDDDDDDDDDDDDDDD",
+            "agent": "mail-digest-aaaaaaaa",
+            "taf": "Mail digest"
+          },
+          {
+            "grant": "grt_EEEEEEEEEEEEEEEE",
+            "agent": "quote-requests-aaaaaaaa",
+            "taf": "Quote requests"
+          }
+        ],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Connexion faite · des outils attendent votre approbation"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Retirer la connexion inachevée",
+            "how": "delete",
+            "stops": "Aucun taf ne l'utilise, donc rien ne s'arrête."
+          }
+        ]
+      },
+      "draft": {
+        "id": "d_1",
+        "agent_id": "fechas-del-colegio-al-calendari-aaaaaaaa",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "id": "fechas-del-colegio-al-calendari-aaaaaaaa-read",
+            "subject": "fechas-del-colegio-al-calendari-aaaaaaaa",
+            "grants": [
+              {
+                "action": "outlook_query_emails_aaaa"
+              },
+              {
+                "action": "sheets_add_row"
+              }
+            ],
+            "lines": [
+              "Read mail",
+              "Add a row"
+            ]
+          }
+        ],
+        "connections": [
+          {
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "digest": "c4e4fafdb6a441227bca0365a0a145f11ae9c360e038370782e5674ed31bad67",
+            "app": "Outlook",
+            "account": "sam@mail.example",
+            "profile": "757bed7a8e077c62d8816c15aa7df590d5b80e82b8cec77eca90d352cb436c3c",
+            "tools": [
+              "outlook_query_emails_aaaa"
+            ]
+          },
+          {
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "digest": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+            "app": "Sheets",
+            "account": "sam@sheets.example",
+            "profile": "",
+            "tools": [
+              "sheets_add_row"
+            ]
+          }
+        ],
+        "category_lines": [
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connecte Outlook (sam@mail.example), pour utiliser : Leer los correos recibidos"
+          },
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connecte Sheets (sam@sheets.example), pour utiliser : Add row"
+          }
+        ]
+      },
+      "asks": "card"
+    },
+    {
+      "name": "J7 the same job for somebody who reads German",
+      "why": "the same in German",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Mail digest",
+            "text": "It reads your mail and sends nothing.",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint",
+              "words": "Mail · Sheets"
+            }
+          }
+        }
+      ],
+      "grant": {
+        "id": "grt_AAAAAAAAAAAAAAAA",
+        "job_connection": {
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "digest": "c4e4fafdb6a441227bca0365a0a145f11ae9c360e038370782e5674ed31bad67",
+          "app": "Outlook",
+          "account": "sam@mail.example",
+          "profile": "757bed7a8e077c62d8816c15aa7df590d5b80e82b8cec77eca90d352cb436c3c",
+          "tools": [
+            "outlook_query_emails_aaaa"
+          ]
+        },
+        "vendor": "Outlook",
+        "title": "Outlook · sam@mail.example",
+        "since": "2026-12-23",
+        "status": "pending",
+        "entry": "connector:composio:outlook",
+        "provider": "composio",
+        "status_words": "Angemeldet · Tools warten auf deine Genehmigung",
+        "vendor_revoke": "revoke_requested",
+        "text": "Du bist schon angemeldet, beim Konto sam@mail.example: keine zweite Anmeldung.\n\nVerbinde Outlook für Fechas del colegio al calendario. Deine Anmeldung bei Outlook bewahrt unser Anmeldepartner auf; der taf sieht sie nie. Nur dein verbundenes Outlook-Konto nutzen. Diese Aktionen genehmigen: Leer los correos recibidos.",
+        "terms": [
+          "Leer los correos recibidos (connector_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+          "Only the connected account ca_AAAAAAAAAAAA",
+          "Query Emails (OUTLOOK_QUERY_EMAILS, 20261219_00)"
+        ],
+        "lang": "de",
+        "digest": "a312c772e90425162fa0ce37f997c5b8ff2c0030814d26fbc550187a0b2f2934",
+        "digest_v": 2,
+        "request": {
+          "v": "planque.grant.v1",
+          "grant": "grt_AAAAAAAAAAAAAAAA",
+          "tenant": "01aaaaaaaaaaaaaaaaaaaaaaaa",
+          "server": "https://backend.composio.dev/api/v3.1",
+          "sign_in_at": "https://backend.composio.dev/api/v3.1",
+          "agent": "fechas-del-colegio-al-calendari-aaaaaaaa",
+          "agent_name": "Fechas del colegio al calendario",
+          "tools": [
+            {
+              "tool": "connector_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "name": "outlook_query_emails_aaaa",
+              "title": "Leer los correos recibidos",
+              "read_only": true
+            }
+          ],
+          "asked_by": "setup",
+          "created_at": "2026-12-23T01:58:41Z",
+          "kind": "connector",
+          "api": {
+            "url": "https://backend.composio.dev/api/v3.1",
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "base": "https://backend.composio.dev/api/v3.1",
+            "auth": {
+              "in": "",
+              "name": ""
+            },
+            "source_kind": "connector"
+          },
+          "reuse": "grt_CCCCCCCCCCCCCCCC",
+          "profile": {
+            "v": "kiff.profile.v1",
+            "vendor": "Outlook",
+            "transport": "rest",
+            "pin": {
+              "kind": "none"
+            },
+            "source": "drafted",
+            "test_proven": false,
+            "operations": [
+              {
+                "tool": "outlook_query_emails_aaaa",
+                "title": "Leer los correos recibidos",
+                "kind": "read",
+                "shape": "single"
+              }
+            ]
+          },
+          "catalog_entry": "connector:composio:outlook",
+          "connector": {
+            "provider": "composio",
+            "toolkit": "outlook",
+            "title": "Outlook",
+            "auth_config": "ac_AAAAAAAAAAAA",
+            "auth_scheme": "OAUTH2",
+            "account": "ca_AAAAAAAAAAAA",
+            "tools": [
+              {
+                "slug": "OUTLOOK_QUERY_EMAILS",
+                "toolkit": "outlook",
+                "version": "20261219_00",
+                "name": "Query Emails",
+                "description": "Query one Outlook mail folder using a validated OData filter, with field selection, sorting, offset, and continuation-token pagination. Requests up to 100 messages by default and up to 1,000 per page; sorting may be dropped if Graph rejects it as inefficient. Use OUTLOOK_QUERY_EMAILS for bulk moves out of a known source folder. Query with top=20, move the returned IDs with OUTLOOK_BATCH_MOVE_MESSAGES, then rerun the same source-folder query from the first page without page_token. Repeat until the query returns no matches; do not paginate while moving from the result set.",
+                "input_schema": {
+                  "type": "object",
+                  "title": "QueryEmailsRequest",
+                  "properties": {
+                    "top": {
+                      "type": "integer",
+                      "title": "Top",
+                      "default": 100,
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "examples": [
+                        10,
+                        50,
+                        100,
+                        500
+                      ],
+                      "description": "Maximum number of messages to return per request (1-1000). Default is 100. IMPORTANT: For large mailboxes, paginate using `next_page_token`. Pagination example: 1) Call with top=100, 2) Read `next_page_token` from the response, 3) If present, call again passing it back as `page_token`, 4) Repeat until `next_page_token` is absent.",
+                      "human_parameter_name": "Max Results",
+                      "human_parameter_description": "How many messages to return in this request. Use a smaller number for faster responses; you can page for more if needed."
+                    },
+                    "skip": {
+                      "type": "integer",
+                      "title": "Skip",
+                      "default": 0,
+                      "minimum": 0,
+                      "examples": [
+                        0,
+                        100,
+                        200
+                      ],
+                      "description": "Number of messages to skip for pagination. NOTE: For large result sets, prefer the returned `next_page_token` (pass it back as `page_token`) over manual skip.",
+                      "human_parameter_name": "Skip",
+                      "human_parameter_description": "How many messages to skip from the start, useful for paging through results. Usually you can leave this at 0 and use the returned page token instead."
+                    },
+                    "filter": {
+                      "type": "string",
+                      "title": "Filter",
+                      "examples": [
+                        "isRead eq false",
+                        "importance eq 'high'",
+                        "hasAttachments eq true",
+                        "receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "receivedDateTime ge 2025-10-01T00:00:00Z and receivedDateTime lt 2025-10-08T00:00:00Z",
+                        "isRead eq false and receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "importance eq 'high' and hasAttachments eq true",
+                        "startswith(subject, '[Task Update]')",
+                        "startswith(subject, 'Re:') and hasAttachments eq true",
+                        "subject eq 'Weekly Report'",
+                        "conversationId eq 'AQQkADAwATY3ZmYAZS1hYQAzNC1lODkwLTAwAi0wMAoAEADJzjh8m93SQbP6BUCZcIuc'",
+                        "sentDateTime gt 2025-10-01T14:30:00Z and sentDateTime lt 2025-10-01T18:00:00Z",
+                        "isDraft eq false and isRead eq false and importance eq 'high'",
+                        "(isRead eq false or importance eq 'high') and receivedDateTime ge 2025-10-01T00:00:00Z",
+                        "(isRead eq false or importance eq 'high') and hasAttachments eq true",
+                        "from/emailAddress/address eq 'sam@mail.example'",
+                        "startswith(from/emailAddress/address, 'support@')",
+                        "from/emailAddress/address eq 'sam@mail.example' and isRead eq false",
+                        "categories/any(a:a eq 'Priority')",
+                        "categories/any(a:a eq 'Priority') or categories/any(b:b eq 'Urgent')",
+                        "categories/any(a:a eq 'Priority') and isRead eq false"
+                      ],
+                      "description": "OData $filter query string to filter email messages. Syntax: 'field operator value' combined with 'and', 'or', 'not'.\n\n        **Operators:** eq, ne, lt, le, gt, ge, startswith(), contains(), any()\n\n        **String Functions:**\n        - subject: contains(), startswith()\n        - from/sender: startswith() and eq only. contains() is NOT supported on sender/from fields\n        - endswith() is NOT reliably supported by Microsoft Graph API for message filtering\n\n        **Filterable Fields:**\n        - `isRead` - Boolean: true/false\n        - `importance` - String: 'low', 'normal', 'high'\n        - `subject` - String (exact match or startswith)\n        - `hasAttachments` - Boolean: true/false\n        - `receivedDateTime`, `sentDateTime` - DateTime (ISO 8601: 2025-10-01T00:00:00Z, NOT enclosed in quotes)\n        - `conversationId` - String (exact match)\n        - `categories` - Array (use any() operator: `categories/any(a:a eq 'CategoryName')`)\n        - `isDraft`, `flag/flagStatus` - Boolean/String flags\n        - `from/emailAddress/address`, `sender/emailAddress/address` - Sender email (ONLY 'address' is filterable, NOT 'name')\n\n        **NOT filterable:** toRecipients, ccRecipients, bccRecipients, body/content, id — use OUTLOOK_SEARCH_MESSAGES for these.\n\n        **Categories Filtering:**\n        - Single: `categories/any(a:a eq 'CategoryName')`\n        - Multiple (OR): Use SEPARATE any() calls: `categories/any(a:a eq 'Cat1') or categories/any(b:b eq 'Cat2')`\n        - For category names containing single quotes, escape them by doubling: `categories/any(a:a eq 'Owner''s Category')`\n\n        **Date Filtering:**\n        - ISO 8601 format: 2025-10-01T00:00:00Z (no quotes around datetime values)\n        - Operators: ge, gt, le, lt\n",
+                      "human_parameter_name": "Filter Query",
+                      "human_parameter_description": "Use a simple expression to narrow results by things like unread status, dates, subject, or attachments. For example: isRead eq false or receivedDateTime ge 2025-10-01T00:00:00Z. Note: Datetime values should NOT have quotes around them."
+                    },
+                    "folder": {
+                      "type": "string",
+                      "title": "Folder",
+                      "default": "inbox",
+                      "examples": [
+                        "inbox",
+                        "sentitems",
+                        "drafts",
+                        "AAMkAGI0ZjExAAA="
+                      ],
+                      "description": "SINGLE mail folder to search within (cannot search across all folders). Well-known names (case-insensitive): 'inbox', 'sentitems', 'drafts', 'deleteditems', 'outbox', 'junkemail', 'archive', 'clutter', 'recoverableitemsdeletions'. For custom folders (e.g., 'Billing', 'Projects'), you MUST provide the folder ID (a long base64-like string like 'AAMkAGU0NTRiNDA4...'). Use OUTLOOK_LIST_MAIL_FOLDERS to get folder IDs for custom folders. Do NOT pass folder URLs or display names. IMPORTANT: To search across ALL folders, use OUTLOOK_SEARCH_MESSAGES instead (searches entire mailbox without folder restriction). For a bulk move out of one source folder, use this action with top=20, move the returned IDs with OUTLOOK_BATCH_MOVE_MESSAGES, then rerun the same query from the first page without page_token until no matches remain. NOTE: This parameter also accepts 'folder_id' as an alias for backwards compatibility.",
+                      "human_parameter_name": "Folder",
+                      "human_parameter_description": "The specific mail folder to search within. Use 'inbox', 'sentitems', 'drafts', etc. for standard folders. For custom folders, first use 'List mail folders' to find the folder ID. Note: To search across all folders, use 'Search messages' instead."
+                    },
+                    "select": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "title": "Select",
+                      "examples": [
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "receivedDateTime"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "receivedDateTime",
+                          "webLink"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "toRecipients",
+                          "receivedDateTime",
+                          "hasAttachments",
+                          "webLink"
+                        ],
+                        [
+                          "subject",
+                          "from",
+                          "bodyPreview",
+                          "receivedDateTime",
+                          "internetMessageHeaders"
+                        ],
+                        [
+                          "id",
+                          "subject",
+                          "from",
+                          "body",
+                          "receivedDateTime"
+                        ]
+                      ],
+                      "description": "List of message properties to include in the response (accepts comma-separated string or list). Field names are automatically normalized to correct camelCase (e.g., 'bodypreview' -> 'bodyPreview', 'hasattachments' -> 'hasAttachments'). Valid fields: id, subject, from, sender, toRecipients, ccRecipients, bccRecipients, replyTo, receivedDateTime, sentDateTime, createdDateTime, lastModifiedDateTime, hasAttachments, importance, isRead, isDraft, body, bodyPreview, uniqueBody, categories, conversationId, conversationIndex, parentFolderId, changeKey, internetMessageId, internetMessageHeaders, webLink, flag, attachments, inferenceClassification, isReadReceiptRequested, isDeliveryReceiptRequested. NOTE: 'inReplyTo' is NOT a valid property for email messages in Microsoft Graph v1.0. When not specified, returns metadata without body. Include 'body' for full content. Pass [] for all fields.",
+                      "human_parameter_name": "Select Fields",
+                      "human_parameter_description": "Choose which fields to include so the response stays concise. Leave blank for a sensible default (metadata without full body). To get email bodies, include 'body' in the list."
+                    },
+                    "orderby": {
+                      "type": "string",
+                      "title": "Orderby",
+                      "default": "receivedDateTime desc",
+                      "examples": [
+                        "receivedDateTime desc",
+                        "sentDateTime desc",
+                        "subject asc",
+                        "importance desc,receivedDateTime desc",
+                        "receivedDateTime asc"
+                      ],
+                      "description": "Sort order as comma-separated string or list (accepts 'field asc/desc' format or JSON-serialized arrays). Input is automatically normalized to correct format. Common fields: receivedDateTime, sentDateTime, subject, importance, from. NOTE: Ordering may be automatically disabled by Microsoft Graph API when using certain filters (e.g., subject exact match, conversationId) to avoid 'InefficientFilter' errors. In those cases, results will be unsorted.",
+                      "human_parameter_name": "Order By",
+                      "human_parameter_description": "Set how to sort the results, like 'receivedDateTime desc' for newest first. In some cases sorting may be ignored by Microsoft when certain filters are used."
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "title": "User Id",
+                      "default": "me",
+                      "examples": [
+                        "me",
+                        "sam@mail.example"
+                      ],
+                      "description": "Target user's email or 'me' for authenticated user. IMPORTANT: 'me' uses the currently connected account. For shared or delegated mailbox access, ensure the connected user has mailbox access and the app has Mail.Read.Shared. 403 errors indicate insufficient delegated/application permissions.",
+                      "human_parameter_name": "User ID",
+                      "human_parameter_description": "The email address or identifier of the mailbox you want to query. Use 'me' to search your own currently connected account."
+                    },
+                    "page_token": {
+                      "type": "string",
+                      "title": "Page Token",
+                      "description": "Opaque continuation token for the next page. Omit for the first page; then pass back the `next_page_token` from the previous response, unmodified, until it is absent. Do not construct or edit it. When set, it drives pagination; resend any required identifier fields from the first call (the token supersedes their values). Optional filter, sort and timezone params need not be repeated; the token carries them."
+                    },
+                    "include_sensitivity_label": {
+                      "type": "boolean",
+                      "title": "Include Sensitivity Label",
+                      "default": false,
+                      "description": "When true, retrieves and normalizes Microsoft Purview sensitivity labels in the same Graph request. Requires Mail.Read or Mail.ReadWrite. Treat status unknown as fail-closed before using a message's content. The setting is preserved in next_page_token."
+                    }
+                  }
+                },
+                "read_only": true,
+                "scopes": [
+                  "Mail.ReadBasic",
+                  "Mail.Read",
+                  "Mail.ReadWrite",
+                  "Mail.Read.Shared"
+                ]
+              }
+            ],
+            "asked_tools": [
+              "OUTLOOK_LIST_MESSAGES"
+            ],
+            "usual_access": true
+          }
+        },
+        "account": "ca_AAAAAAAAAAAA",
+        "tools": [
+          "outlook_query_emails_aaaa"
+        ],
+        "declared": true,
+        "audience": "https://planque.kiff.dev/mcp/01aaaaaaaaaaaaaaaaaaaaaaaa/grt_AAAAAAAAAAAAAAAA",
+        "signed_in": true,
+        "held_until": "2026-12-24T01:58:41.453553769Z",
+        "custody": "provider",
+        "events": [
+          {
+            "at": "2026-12-23T01:58:41.453553769Z",
+            "what": "requested by setup for agent fechas-del-colegio-al-calendari-aaaaaaaa, on the sign-in of grt_CCCCCCCCCCCCCCCC: no second sign-in; the tools come next"
+          },
+          {
+            "at": "2026-12-23T01:59:03.503294453Z",
+            "what": "tools set by setup; waiting for the owner's approval"
+          },
+          {
+            "at": "2026-12-23T01:59:04.475004359Z",
+            "what": "Declared in KIFF, waiting for the owner's approval: Leer los correos recibidos; nothing is usable until approved"
+          }
+        ],
+        "account_name": "sam@mail.example",
+        "mode": "unknown",
+        "mode_words": "Mode not known yet: treated as live",
+        "used_by": [],
+        "shares_sign_in": [
+          {
+            "grant": "grt_DDDDDDDDDDDDDDDD",
+            "agent": "mail-digest-aaaaaaaa",
+            "taf": "Mail digest"
+          },
+          {
+            "grant": "grt_EEEEEEEEEEEEEEEE",
+            "agent": "quote-requests-aaaaaaaa",
+            "taf": "Quote requests"
+          }
+        ],
+        "health": {
+          "state": "waiting",
+          "ok": false,
+          "words": "Angemeldet · Tools warten auf deine Genehmigung"
+        },
+        "actions": [
+          {
+            "id": "remove_unfinished",
+            "words": "Unvollständige Verbindung entfernen",
+            "how": "delete",
+            "stops": "Kein taf nutzt sie, also hört nichts auf."
+          }
+        ]
+      },
+      "draft": {
+        "id": "d_1",
+        "agent_id": "fechas-del-colegio-al-calendari-aaaaaaaa",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "id": "fechas-del-colegio-al-calendari-aaaaaaaa-read",
+            "subject": "fechas-del-colegio-al-calendari-aaaaaaaa",
+            "grants": [
+              {
+                "action": "outlook_query_emails_aaaa"
+              },
+              {
+                "action": "sheets_add_row"
+              }
+            ],
+            "lines": [
+              "Read mail",
+              "Add a row"
+            ]
+          }
+        ],
+        "connections": [
+          {
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "digest": "c4e4fafdb6a441227bca0365a0a145f11ae9c360e038370782e5674ed31bad67",
+            "app": "Outlook",
+            "account": "sam@mail.example",
+            "profile": "757bed7a8e077c62d8816c15aa7df590d5b80e82b8cec77eca90d352cb436c3c",
+            "tools": [
+              "outlook_query_emails_aaaa"
+            ]
+          },
+          {
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "digest": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+            "app": "Sheets",
+            "account": "sam@sheets.example",
+            "profile": "",
+            "tools": [
+              "sheets_add_row"
+            ]
+          }
+        ],
+        "category_lines": [
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Verbindet Outlook (sam@mail.example), zur Nutzung von: Leer los correos recibidos"
+          },
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Verbindet Sheets (sam@sheets.example), zur Nutzung von: Add row"
+          }
+        ]
+      },
+      "asks": "card"
     },
     {
       "name": "N1 a taf with no app, its Cards read and none",
@@ -2260,7 +4244,7 @@
     },
     {
       "name": "V1 a new version of a taf, on its card in Coach",
-      "why": "KIFF takes no ask for an install yet, so the card says where the yes is: on the phone, in Needs you",
+      "why": "this card names a version and no held call, and an ask names the held call: the yes is given on the phone, in Needs you",
       "card": "knob-v3",
       "thread": [
         {
@@ -2312,7 +4296,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -2326,7 +4310,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -2418,7 +4404,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "connected",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -2432,7 +4418,9 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": {
         "id": "d_1",
@@ -2478,7 +4466,7 @@
         "id": "grt_AAAAAAAAAAAAAAAA",
         "status": "pending",
         "text": "Mail digest asks to connect Mail.",
-        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
         "request": {
           "server": "https://mcp.mail.example",
           "agent": "mail-digest",
@@ -2492,10 +4480,236 @@
         },
         "vendor": "Mail",
         "events": [],
-        "signed_in": true
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
       },
       "draft": null,
       "asks": null
+    }
+  ],
+  "card_key": [
+    {
+      "name": "L1 one card for the whole job",
+      "why": "planque takes the job's one yes from the phone's key alone",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Mail digest",
+            "text": "It reads your mail and sends nothing.",
+            "signs": {
+              "card": false,
+              "takes": "none",
+              "words": "Approve this one in tafs on your phone"
+            }
+          }
+        }
+      ],
+      "grant": {
+        "id": "grt_AAAAAAAAAAAAAAAA",
+        "status": "pending",
+        "text": "Mail digest asks to connect Mail.",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
+        "request": {
+          "server": "https://mcp.mail.example",
+          "agent": "mail-digest",
+          "tools": [
+            {
+              "tool": "list_messages",
+              "name": "mail_list_messages",
+              "read_only": true
+            }
+          ]
+        },
+        "vendor": "Mail",
+        "events": [],
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
+      },
+      "draft": {
+        "id": "d_1",
+        "agent_id": "mail-digest",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "id": "mail-digest-read",
+            "subject": "mail-digest",
+            "grants": [
+              {
+                "action": "mail_list_messages"
+              },
+              {
+                "action": "sheets_add_row"
+              }
+            ],
+            "lines": [
+              "Read mail",
+              "Add a row"
+            ]
+          }
+        ],
+        "connections": [
+          {
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+            "app": "Mail",
+            "account": "sam@mail.example",
+            "profile": "",
+            "tools": [
+              "mail_list_messages"
+            ]
+          },
+          {
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "digest": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+            "app": "Sheets",
+            "account": "sam@sheets.example",
+            "profile": "",
+            "tools": [
+              "sheets_add_row"
+            ]
+          }
+        ],
+        "category_lines": [
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connects Mail (sam@mail.example): List messages"
+          },
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connects Sheets (sam@sheets.example): Add row"
+          }
+        ]
+      },
+      "asks": "card"
+    },
+    {
+      "name": "L2 a taf's Card, its app connected",
+      "why": "this computer's own key signs it",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Mail digest",
+            "text": "It reads your mail and sends nothing.",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint"
+            }
+          }
+        }
+      ],
+      "grant": {
+        "id": "grt_AAAAAAAAAAAAAAAA",
+        "status": "connected",
+        "text": "Mail digest asks to connect Mail.",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
+        "request": {
+          "server": "https://mcp.mail.example",
+          "agent": "mail-digest",
+          "tools": [
+            {
+              "tool": "list_messages",
+              "name": "mail_list_messages",
+              "read_only": true
+            }
+          ]
+        },
+        "vendor": "Mail",
+        "events": [],
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
+      },
+      "draft": {
+        "id": "d_1",
+        "agent_id": "mail-digest",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "id": "mail-digest-read",
+            "subject": "mail-digest",
+            "grants": [
+              {
+                "action": "mail_list_messages"
+              }
+            ],
+            "lines": [
+              "Read mail"
+            ]
+          }
+        ]
+      },
+      "asks": null
+    },
+    {
+      "name": "L3 an app's connection",
+      "why": "this computer's key signs a Card and never a connection, so the phone is asked",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example"
+          }
+        }
+      ],
+      "grant": {
+        "id": "grt_AAAAAAAAAAAAAAAA",
+        "status": "pending",
+        "text": "Mail digest asks to connect Mail.",
+        "digest": "bdc98c015be3301aee55dea6fb54580209a49ab84dfb9cbf20da027b7b7b6495",
+        "request": {
+          "server": "https://mcp.mail.example",
+          "agent": "mail-digest",
+          "tools": [
+            {
+              "tool": "list_messages",
+              "name": "mail_list_messages",
+              "read_only": true
+            }
+          ]
+        },
+        "vendor": "Mail",
+        "events": [],
+        "signed_in": true,
+        "lang": "en",
+        "digest_v": 2
+      },
+      "draft": null,
+      "asks": "connection"
     }
   ],
   "held": [
@@ -2508,6 +4722,7 @@
         "entity_id": "call_h1",
         "proposal_id": "prop_h1",
         "status": "held",
+        "breaches": [],
         "action": "mail_send_message",
         "created_at": "2026-12-23T09:00:00Z",
         "expires_at": "2026-12-23T19:00:00Z",
@@ -2530,6 +4745,7 @@
         "entity_id": "call_h2",
         "proposal_id": "prop_h2",
         "status": "held",
+        "breaches": [],
         "action": "shop_pay",
         "created_at": "2026-12-23T09:00:00Z",
         "expires_at": "2026-12-23T19:00:00Z",
@@ -2546,13 +4762,14 @@
     },
     {
       "name": "H3 a new version of a taf that Coach asks to install",
-      "why": "KIFF takes no ask for an install yet, so the card says where the yes is: on the phone, in Needs you",
+      "why": "no phone this computer may ask draws a version yet (`askable_reason` install), so the yes is given on the phone, in Needs you",
       "held": {
         "id": "ce_h3",
         "subject": "setup",
         "entity_id": "call_h3",
         "proposal_id": "prop_h3",
         "status": "held",
+        "breaches": [],
         "action": "version_install",
         "created_at": "2026-12-23T09:00:00Z",
         "expires_at": "2026-12-23T19:00:00Z",
@@ -2567,6 +4784,436 @@
         "reason_text": "Your Card asks you first."
       },
       "asks": null
+    },
+    {
+      "name": "H4 the same, and the phone draws a version",
+      "why": "KIFF says the phone may be asked: the ask names the held call alone, and the phone reads the version and its Card itself",
+      "held": {
+        "id": "ce_h4",
+        "subject": "setup",
+        "entity_id": "call_h4",
+        "proposal_id": "prop_h4",
+        "status": "held",
+        "breaches": [],
+        "action": "version_install",
+        "created_at": "2026-12-23T09:00:00Z",
+        "expires_at": "2026-12-23T19:00:00Z",
+        "accounting_version": 1,
+        "can_approve_once": true,
+        "askable": true,
+        "arguments": {
+          "taf": "taf_refunds",
+          "n": 3
+        },
+        "reason_text": "Your Card asks you first."
+      },
+      "asks": "held"
+    }
+  ],
+  "history": [
+    {
+      "name": "F1 didn't go through, and a later card signed the same draft",
+      "why": "the job's Card is signed on the other app's card, so nothing is left on this one",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        }
+      ],
+      "history": true
+    },
+    {
+      "name": "F2 the same, signed earlier",
+      "why": "the draft was signed before this tap, on the phone say: it's a signature all the same",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Already approved",
+            "answer": "already approved"
+          }
+        }
+      ],
+      "history": true
+    },
+    {
+      "name": "F3 the later card only connected its app",
+      "why": "`connected` is an app connected with its Card still a draft: nothing is signed, so this one keeps its Decline",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "connected"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F4 the later card was declined",
+      "why": "a no signs nothing",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Declined",
+            "answer": "declined"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F5 the later card didn't go through either",
+      "why": "nothing is signed",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: again"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F6 the later card waits",
+      "why": "nothing is signed yet",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F7 the later card signed another draft",
+      "why": "another taf's Card says nothing of this one",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_2",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F8 this card went through, and a later one signed the same draft",
+      "why": "only its own connection's newer card makes it history: it says what was approved",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F9 a newer card for the same connection",
+      "why": "it's asked again below, whatever became of this one",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          }
+        }
+      ],
+      "history": true
     }
   ],
   "phones": [

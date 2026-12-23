@@ -110,6 +110,9 @@
           "type": "result",
           "id": "done",
           "text": "Refunds is ready.",
+          "tools": [
+            "list_requests_k3f9"
+          ],
           "taf": {
             "agent": "refunds-x",
             "name": "Refunds",
@@ -255,6 +258,9 @@
             "type": "result",
             "id": "done",
             "text": "Refunds is ready.",
+            "tools": [
+              "list_requests_k3f9"
+            ],
             "taf": {
               "agent": "refunds-x",
               "name": "Refunds",
