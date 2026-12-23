@@ -4529,6 +4529,30 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     return { s, w, rules, tap };
   }
 
+  // A second app whose sign-in is held already goes with the Card under one yes. A Card refused for a closed tool then keeps
+  // that app from ever connecting, and its own approval is refused without the Card: the refusal has to say what opens it.
+  it("lets a second app's yes through once the Card opens the class its refusal named", async () => {
+    const rows = { tool: "append_row", name: "append_row_k3", title: "Add a row" };
+    const theTools = [{ tool: "send_mail", name: "send_mail_k3", title: "Send an email" }];
+    const sheet = grant({ id: "g_2", vendor: "Sheets", status: "pending", signed_in: true, declared: true }, { tools: [rows] });
+    const world2 = async (row: Record<string, unknown>) => {
+      const t = await setUp("refuse", theTools);
+      t.s.grants = [t.s.grants[0]!, sheet];
+      t.s.connections = [{ name: "send_mail_k3", class: "write" }, { name: "append_row_k3", class: "delete" }];
+      const each = (tool: string) => ({ tool, over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] });
+      t.rules("rules-1", [each("send_mail"), each("append_row")], true, "Each one asks you first: 0 a day without asking.");
+      t.s.drafts.drf_1!.cards = [{ id: "c1", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_mail_k3", gate: "asks" }, { action: "append_row_k3", tool_class: "delete", ...row }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+      const events = t.w.agents.events.get(t.w.stored.session)!;
+      const card = events.map((e) => e.body as { component?: { id?: string; grant?: string }; id?: string; grant?: string }).find((b) => (b.component ?? b).id === "a1")!;
+      (card.component ?? card).grant = "g_2";
+      return (await t.w.call("POST", ASK, { grant: "g_2", shown_digest: sheet.digest, draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "signs"] })).body;
+    };
+    const refused = await world2({ gate: "closed" });
+    expect(refused).toMatchObject({ outcome: "answered", note: WORDS.gateClosed("Add a row") });
+    expect(String(refused.answer)).toContain('Put opens: [{"class": "delete"}] on that one grant');
+    expect(await world2({ gate: "asks", opens: [{ class: "delete" }] })).toMatchObject({ outcome: "sign", ask: { step: "tools_and_cards", planque: { grant: "g_2" } } });
+  });
+
   // Coach writes a notice's words and rules alone: `cards`, `card_title`, `rows_digest` or `lines_error` it brings are never
   // served, on a rules notice or on one with no rules (notice-rows.ts withoutRows).
   it("never serves the rows, title, digest or lines_error a notice of Coach's brings", async () => {
@@ -5186,6 +5210,21 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const r = await tap(asked, "closed");
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.gateClosed("Delete a note") });
     expect(String(r.answer)).toContain(GATE_CLOSED("Delete a note", "delete_note_k3"));
+    // With the class KIFF's draft says, which its title doesn't (a row added to a sheet is a delete to KIFF): that class, and the
+    // words that open it. Opened already, or money, which needs its amount too: never told to open it.
+    const told = async (grant: Record<string, unknown>) => {
+      const t = await setUp("refuse", theTools);
+      t.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "delete_note_k3", class: "delete" }];
+      t.rules("rules-1", [...RULES, asked], true, undefined, undefined, undefined, false);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "delete_note_k3", gate: "closed", ...grant }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+      return String((await t.tap()).answer ?? "");
+    };
+    for (const cls of ["delete", "irreversible"]) expect(await told({ tool_class: cls })).toContain(`Put opens: [{"class": "${cls}"}] on that one grant`);
+    for (const grant of [{ tool_class: "delete", opens: [{ class: "delete" }] }, { tool_class: "write" }]) {
+      const said = await told(grant);
+      expect(said).toContain("as closed on this draft");
+      expect(said).not.toContain("Put opens:");
+    }
     // KIFF asks, as the rule says: not this refusal.
     expect(String((await tap(asked, "asks")).answer ?? "")).not.toContain("as closed on this draft");
     // Closed only for the calls that hand out access, the others asking (gate_else): not every call is refused, so not this.

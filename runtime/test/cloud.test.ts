@@ -6852,6 +6852,29 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }
   });
 
+  // kiff/agents tells a chat what a run nobody asked for held only where one person is on the account. KIFF's list is counted: an
+  // account called personal can have a colleague invited into it.
+  it("says that a person is alone on the account only when KIFF's list has nobody else", async () => {
+    const ana = { subject: ME.subject, status: "active" };
+    for (const [members, said] of [
+      [[ana], true], [[ana, { subject: "u_bo", status: "active" }], undefined], [[ana, { subject: "u_bo", status: "suspended" }], undefined],
+      [[ana, { status: "active" }], undefined], [[{ subject: "u_bo", status: "active" }], undefined], [[], undefined], [500, undefined],
+    ] as const) {
+      const w = world();
+      const base = depsOf(w);
+      const at: Array<{ onePerson?: true }> = [];
+      const deps = { ...base,
+        agents: { ...base.agents, startRun: (async (...a: Parameters<Deps["agents"]["startRun"]>) => { at.push(a[3] ?? {}); return base.agents.startRun(...a); }) as Deps["agents"]["startRun"] },
+        fetch: (async (url: string, init?: RequestInit) => {
+          if (String(url).endsWith("/v1/tenant/members")) return members === 500 ? new Response("{}", { status: 500 }) : new Response(JSON.stringify({ members }), { status: 200 });
+          const r = await (base.fetch as typeof fetch)(url, init);
+          return String(url).endsWith("/v1/me") ? new Response(JSON.stringify({ ...(await r.json() as object), account_kind: "personal" }), { status: r.status }) : r;
+        }) as typeof fetch };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Is the trip in?" }, deps })).status).toBeLessThan(300);
+      expect(at.map((a) => a.onePerson), JSON.stringify(members)).toEqual([said]);
+    }
+  });
+
   // View-only changes nothing of which version runs: not a switch begun (it stops the taf's runs, and can withdraw a held
   // call), nor a version whose Card the owner already confirmed made live. Only a session that approves does either.
   it("begins no switch and makes no version live from a view-only session, its Card confirmed or not", async () => {

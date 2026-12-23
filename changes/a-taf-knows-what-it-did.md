@@ -1,0 +1,1 @@
+- **Ask a taf whether something was done, and it knows.** What it did on its schedule, from a mail or when you tapped "Run now" is told in its chat too, with when and how it ended. Before, a chat knew only what was done in that chat. Where several people are on the account, each hears that a thing was done, and the details of their own requests.
