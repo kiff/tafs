@@ -1597,8 +1597,8 @@ final class KIFFClient {
         var retires: [Retired]?
         /// The held call a draft was made from (KIFF's allow-draft), when KIFF says.
         var fromHold: String?
-        /// Its Cards exactly as KIFF sent them, every key, for a check that reads them whole (`ItemCards.only`): set by
-        /// `draft(id:)` from the same answer, never decoded leniently.
+        /// Its Cards exactly as KIFF sent them, every key, so a no-app check knows they were all read (`noAppApprovable`):
+        /// set by `draft(id:)` from the same answer, never decoded leniently.
         var rawCards: [JSONValue]? = nil
         /// What its owner reads, by category (KIFF's `category_lines`, design/card-lines.md, cloud#733): each line's group,
         /// category and served words. Nil from a draft with none, or none that reads: KIFF's own lines for each Card are
@@ -1964,7 +1964,7 @@ final class KIFFClient {
         let raw: RawBody = try await send("GET", path)
         var draft = try Self.decoder.decode(AgentDraft.self, from: raw.data)
         if draft.refusedUnworded { throw CardWordsMissing() }
-        // Its Cards as KIFF sent them, for the no-app check that reads every key (`ItemCards.only`).
+        // Its Cards as KIFF sent them, for the no-app check that knows each was read (`noAppApprovable`).
         struct Cards: Decodable { let cards: [JSONValue]? }
         draft.rawCards = (try? Self.decoder.decode(Cards.self, from: raw.data))?.cards
         return draft
