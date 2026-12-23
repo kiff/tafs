@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">Túl sok próbálkozás után zárolva: %1$s. Zárold le ezt az eszközt (%2$s), oldd fel a jelkódjával, majd ellenőrizd újra.</string>
     <string name="approval_locked_unlock_device">Túl sok próbálkozás után zárolva: %1$s. Oldd fel ezt az eszközt a jelkódjával, majd próbáld újra.</string>
     <string name="approval_new_fingerprint">Ha később újabb ujjlenyomatot adsz hozzá, a jóváhagyás ezen a telefonon leáll, amíg újra jóvá nem hagyod.</string>
+    <string name="approval_no_app_text">Nincs csatlakoztatott alkalmazás, és nincs Cardja, így egyetlen alkalmazásban sem tud műveletet végezni, és pénzt sem mozgathat. Hagyd jóvá a beállításhoz.</string>
+    <string name="approval_no_app_title">Taf beállítása app nélkül</string>
     <string name="approval_no_fingerprint">Adj hozzá ujjlenyomatot ehhez a telefonhoz, hogy jóváhagyhass róla. Az elutasítás továbbra is működik.</string>
     <string name="approval_no_key">Nincs kulcs az aláíráshoz</string>
     <string name="approval_not_confirmed">Nincs megerősítve</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">Ez ki van kapcsolva a tafs számára: %1$s. Nyisd meg a Beállításokat, és kapcsold be ezt a tafs számára: %2$s.</string>
     <string name="approval_turned_off_tafs_turn_tafs">Ez ki van kapcsolva a tafs számára: %1$s. A jóváhagyáshoz kapcsold be a tafs beállításaiban.</string>
+    <string name="approval_unpaired_asked">Egy olyan számítógép kéri, amely be van jelentkezve a fiókodba, de nincs párosítva ezzel a telefonnal.</string>
+    <string name="approval_unpaired_computer">%1$s · bejelentkezés: %2$s</string>
+    <string name="approval_unpaired_declined">Elutasítva, és az a számítógép ki lett jelentkeztetve.</string>
+    <string name="approval_unpaired_not_me">Nem én voltam</string>
     <string name="approval_view_only">A jóváhagyáshoz jelentkezz be újra ezen a telefonon, vagy hagyd jóvá a másik telefonodról.</string>
     <string name="approval_view_only_mac">Ez a Mac csak megtekinteni tud. Ha itt akarsz jóváhagyni, add hozzá a telefonodról: Fiók › Eszközök › Eszköz hozzáadása.</string>
     <string name="approval_why">Minden jóváhagyásodat a tafsben, legyen az Card, kapcsolat vagy limit feletti fizetés, ezen a telefonon írod alá egy kulccsal, amelyet csak az ujjlenyomatod old fel. A PIN-kódod vagy mintád nem tud jóváhagyni.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Kérés a csevegésből: %1$s</string>
     <string name="needs_you_asked_in_coach">Kérés a csevegésből: Coach</string>
     <string name="needs_you_asks_lapses">%1$s kéri: %2$s. %3$s. Lejár ekkor: %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">A számítógépeid kéréseit nem sikerült beolvasni. Semmi sem történik meg a jóváhagyásod nélkül.</string>
     <string name="needs_you_card_unit_changed">Ez a kérés megváltozott. Elvetés előtt olvasd el újra.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Elvetés: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">A kérés nem lett elvetve. %1$s</string>

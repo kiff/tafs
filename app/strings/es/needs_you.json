@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Pedido en el chat de {taf}",
   "needs_you.asked_in_coach": "Pedido en Coach",
   "needs_you.asks_lapses": "{taf} pide: {what}. {reason}. Caduca: {time}. {nothing_sent}",
+  "needs_you.asks_unread": "No se pudieron leer las solicitudes de tus ordenadores. Nada de lo que piden sigue adelante sin tu aprobación.",
   "needs_you.card_unit.changed": "Esta solicitud cambió. Vuelve a leerla antes de descartarla.",
   "needs_you.card_unit.dismiss_prompt": "Descartar {title}",
   "needs_you.card_unit.not_dismissed": "La solicitud no se descartó. {why}",

@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "მოთხოვნილია ჩატში: {taf}",
   "needs_you.asked_in_coach": "მოთხოვნილია ჩატში: Coach",
   "needs_you.asks_lapses": "{taf} კითხულობს: {what}. {reason}. ვადა ეწურება: {time}. {nothing_sent}",
+  "needs_you.asks_unread": "თქვენი კომპიუტერებიდან მოთხოვნების წაკითხვა ვერ მოხერხდა. თქვენი დადასტურების გარეშე არცერთი არ შესრულდება.",
   "needs_you.card_unit.changed": "ეს მოთხოვნა შეიცვალა. წაიკითხეთ ხელახლა, სანამ უარყოფთ.",
   "needs_you.card_unit.dismiss_prompt": "უარყავით: {title}",
   "needs_you.card_unit.not_dismissed": "მოთხოვნა არ უარყოფილა. {why}",

@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">Liiga palju katseid, seega on lukus: %1$s. Lukusta see %2$s, ava see pääsukoodiga ja kontrolli siis uuesti.</string>
     <string name="approval_locked_unlock_device">Liiga palju katseid, seega on lukus: %1$s. Ava see seade pääsukoodiga ja proovi siis uuesti.</string>
     <string name="approval_new_fingerprint">Kui lisad hiljem veel ühe sõrmejälje, ei saa selles telefonis kinnitada enne, kui kinnitad selle uuesti.</string>
+    <string name="approval_no_app_text">Ühtegi rakendust pole ühendatud ja tal pole Cardi, seega ei saa ta üheski rakenduses tegutseda ega raha liigutada. Kinnita, et see seadistada.</string>
+    <string name="approval_no_app_title">Seadista taf ilma rakenduseta</string>
     <string name="approval_no_fingerprint">Sellest telefonist kinnitamiseks lisa sellele sõrmejälg. Keeldumine töötab ikka.</string>
     <string name="approval_no_key">Pole võtit, millega allkirjastada</string>
     <string name="approval_not_confirmed">Kinnitamata</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">Tafsi jaoks on välja lülitatud: %1$s. Ava seaded ja lülita tafsi jaoks sisse: %2$s.</string>
     <string name="approval_turned_off_tafs_turn_tafs">Tafsi jaoks on välja lülitatud: %1$s. Kinnitamiseks lülita see tafsi seadetes sisse.</string>
+    <string name="approval_unpaired_asked">Taotlus arvutist, mis on sinu kontole sisse logitud, kuid pole selle telefoniga seotud.</string>
+    <string name="approval_unpaired_computer">%1$s · sisse logitud alates %2$s</string>
+    <string name="approval_unpaired_declined">Keeldutud ja see arvuti on välja logitud.</string>
+    <string name="approval_unpaired_not_me">See polnud mina</string>
     <string name="approval_view_only">Kinnitamiseks logi selles telefonis uuesti sisse või kinnita oma teisest telefonist.</string>
     <string name="approval_view_only_mac">See Mac saab ainult vaadata. Siin kinnitamiseks lisa see telefonist: Konto › Seadmed › Lisa seade.</string>
     <string name="approval_why">Iga kinnitus, mille tafsis annad, olgu Card, ühendus või limiiti ületav makse, allkirjastatakse selles telefonis võtmega, mille avab ainult sinu sõrmejälg. Sinu PIN-kood või muster ei saa kinnitada.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Küsiti vestluses: %1$s</string>
     <string name="needs_you_asked_in_coach">Küsiti vestluses: Coach</string>
     <string name="needs_you_asks_lapses">%1$s küsib: %2$s. %3$s. Aegub %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Sinu arvutite taotlusi ei õnnestunud lugeda. Midagi neist ei lähe edasi ilma sinu kinnituseta.</string>
     <string name="needs_you_card_unit_changed">See päring muutus. Loe see enne kõrvaldamist uuesti läbi.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Kõrvalda: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Päringut ei kõrvaldatud. %1$s</string>

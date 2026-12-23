@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Küsiti vestluses: {taf}",
   "needs_you.asked_in_coach": "Küsiti vestluses: Coach",
   "needs_you.asks_lapses": "{taf} küsib: {what}. {reason}. Aegub {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Sinu arvutite taotlusi ei õnnestunud lugeda. Midagi neist ei lähe edasi ilma sinu kinnituseta.",
   "needs_you.card_unit.changed": "See päring muutus. Loe see enne kõrvaldamist uuesti läbi.",
   "needs_you.card_unit.dismiss_prompt": "Kõrvalda: {title}",
   "needs_you.card_unit.not_dismissed": "Päringut ei kõrvaldatud. {why}",

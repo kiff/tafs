@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Žádost z chatu: {taf}",
   "needs_you.asked_in_coach": "Žádost z chatu: Coach",
   "needs_you.asks_lapses": "{taf} žádá: {what}. {reason}. Vyprší v {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Žádosti z vašich počítačů se nepodařilo načíst. Nic z toho, oč žádají, neproběhne bez vašeho schválení.",
   "needs_you.card_unit.changed": "Tato žádost se změnila. Před zamítnutím si ji přečtěte znovu.",
   "needs_you.card_unit.dismiss_prompt": "Zamítnout {title}",
   "needs_you.card_unit.not_dismissed": "Žádost se nezamítla. {why}",

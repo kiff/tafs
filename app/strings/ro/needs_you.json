@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Cerut în conversația cu {taf}",
   "needs_you.asked_in_coach": "Cerut în Coach",
   "needs_you.asks_lapses": "{taf} cere: {what}. {reason}. Expiră la {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Cererile de la computerele tale nu au putut fi citite. Nimic din ce cer nu merge mai departe fără aprobarea ta.",
   "needs_you.card_unit.changed": "Această solicitare s-a schimbat. Citiți-o din nou înainte de a o respinge.",
   "needs_you.card_unit.dismiss_prompt": "Respingeți: {title}",
   "needs_you.card_unit.not_dismissed": "Solicitarea nu a fost respinsă. {why}",

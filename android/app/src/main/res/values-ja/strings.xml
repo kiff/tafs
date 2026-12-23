@@ -132,6 +132,8 @@
     <string name="approval_locked_after_too_many_tries">試行回数が多すぎるため、%1$sがロックされています。この%2$sをロックし、パスコードでロックを解除してから、もう一度確認してください。</string>
     <string name="approval_locked_unlock_device">試行回数が多すぎるため、%1$sがロックされています。パスコードでこのデバイスのロックを解除してから、もう一度お試しください。</string>
     <string name="approval_new_fingerprint">後で別の指紋を追加すると、もう一度承認するまで、このスマートフォンでの承認は停止します。</string>
+    <string name="approval_no_app_text">つながっているアプリはなく、Cardもないため、どのアプリでも操作できず、お金を動かすこともできません。設定するには承認してください。</string>
+    <string name="approval_no_app_title">アプリなしのtafを設定</string>
     <string name="approval_no_fingerprint">このスマートフォンから承認するには、指紋を追加してください。拒否は引き続きできます。</string>
     <string name="approval_no_key">署名するキーがありません</string>
     <string name="approval_not_confirmed">確認されていません</string>
@@ -198,6 +200,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafsの%1$sがオフになっています。設定を開き、tafsの%2$sをオンにしてください。</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafsの%1$sがオフになっています。承認するには、tafsの設定でオンにしてください。</string>
+    <string name="approval_unpaired_asked">あなたのアカウントにサインインしているものの、このスマートフォンとペアリングされていないコンピューターからの依頼です。</string>
+    <string name="approval_unpaired_computer">%1$s · %2$sからサインイン中</string>
+    <string name="approval_unpaired_declined">拒否しました。そのコンピューターはサインアウトされました。</string>
+    <string name="approval_unpaired_not_me">自分ではありません</string>
     <string name="approval_view_only">承認するには、このスマートフォンでもう一度サインインするか、もう一台のスマートフォンから承認してください。</string>
     <string name="approval_view_only_mac">Macは表示のみ可能です。ここで承認するには、スマートフォンから追加してください：アカウント › デバイス › デバイスを追加。</string>
     <string name="approval_why">Card、接続、上限を超える支払いなど、tafsで行うすべての承認は、あなたの指紋でしか解除できないキーでこのスマートフォン上で署名されます。PINやパターンでは承認できません。</string>
@@ -1966,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">%1$sのチャットで依頼</string>
     <string name="needs_you_asked_in_coach">Coachで依頼</string>
     <string name="needs_you_asks_lapses">%1$sからのリクエスト：%2$s。%3$s。%4$sに期限切れになります。%5$s</string>
+    <string name="needs_you_asks_unread">コンピューターからの依頼を読み込めませんでした。あなたが承認しない限り、どの依頼も進みません。</string>
     <string name="needs_you_card_unit_changed">このリクエストは変更されました。閉じる前にもう一度確認してください。</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$sを閉じる</string>
     <string name="needs_you_card_unit_not_dismissed">リクエストを閉じられませんでした。%1$s</string>

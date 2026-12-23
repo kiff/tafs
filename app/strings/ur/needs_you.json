@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "{taf} کی چیٹ میں پوچھا گیا",
   "needs_you.asked_in_coach": "Coach میں پوچھا گیا",
   "needs_you.asks_lapses": "{taf} مانگتا ہے: {what}۔ {reason}۔ یہ {time} پر ختم ہو جاتا ہے۔ {nothing_sent}",
+  "needs_you.asks_unread": "آپ کے کمپیوٹرز سے آنے والی درخواستیں پڑھی نہیں جا سکیں۔ آپ کی منظوری کے بغیر ان میں سے کوئی آگے نہیں بڑھتی۔",
   "needs_you.card_unit.changed": "یہ درخواست بدل گئی۔ اسے ہٹانے سے پہلے دوبارہ پڑھیں۔",
   "needs_you.card_unit.dismiss_prompt": "{title} ہٹائیں",
   "needs_you.card_unit.not_dismissed": "درخواست نہیں ہٹی۔ {why}",
