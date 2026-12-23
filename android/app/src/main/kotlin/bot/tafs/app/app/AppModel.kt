@@ -6454,7 +6454,8 @@ class AppModel(
     _askError.value = null
     try {
       kiff.tenant = tenant
-      approvalReason = reason
+      // The fingerprint's own sheet says what Decline does, and to which computer: it approves nothing.
+      approvalReason = bot.tafs.app.views.askComputer(ask).takeIf { it.isNotBlank() }?.let(Words.Approval::askDeclineSheet) ?: reason
       val signer = signer
       kiff.setupSigner = { signer.signConfirmed(it) }
       try { kiff.declineAsk(ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }

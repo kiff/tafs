@@ -963,6 +963,8 @@ internal fun AskPanel(
     if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    // An ask for a Card says whose it is, by the taf its draft is for, as this phone lists it; nothing when the phone doesn't list it.
+    askTafName(frame, state)?.let { Text(Words.Approval.askForTaf(it), style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_FOR_TAF + ask.id)) }
     // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
     if (frame == null && unchecked) Text(Words.Approval.digestUnchecked, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_UNCHECKED + ask.id))
     // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
@@ -1028,6 +1030,13 @@ internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
 
 /** The most of a computer's name an ask draws. */
 internal const val ASK_COMPUTER_MAX = 64
+
+/** The taf a computer's ask for a Card is for: its draft's agent, as this phone lists it; none for any other ask. */
+internal fun askTafName(frame: bot.tafs.app.kiff.AskFrame?, state: AppState?): String? =
+  (frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.agentId?.takeIf { it.isNotBlank() }?.let { agent -> state?.tafs?.firstOrNull { it.id == agent }?.name }
+    ?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotBlank() }
+
+internal const val ASK_FOR_TAF = "ask-for-taf-"
 
 /**
  * A held call as a computer's ask draws it: what Needs you's own card shows of it, from this phone's read of KIFF's record
