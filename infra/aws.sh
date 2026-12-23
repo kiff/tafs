@@ -319,7 +319,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_PHONE_ONE_APPROVAL (accounts joined with "+", or on), TAFS_NOTICE_ROWS, TAFS_BUILT_CARDS (the same), TAFS_PHONE_LIVE (the same): each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# tafs cloud's feature flags (TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_PHONE_ONE_APPROVAL (accounts joined with "+", or on), TAFS_PHONE_LIVE (the same): each "on" or unset; TAFS_QONTO_ACCOUNTS, the
 # accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_KINDS, the kinds of account it's on for
@@ -334,7 +334,7 @@ done
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_TEST_TENANTS TAFS_PHONE_TENANTS TAFS_PHONE_ONE_APPROVAL TAFS_NOTICE_ROWS TAFS_BUILT_CARDS TAFS_PHONE_LIVE TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
+for v in TAFS_TEST_TENANTS TAFS_PHONE_TENANTS TAFS_PHONE_ONE_APPROVAL TAFS_PHONE_LIVE TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -358,12 +358,6 @@ case "${TAFS_PHONE_TENANTS:-}" in
 esac
 case "${TAFS_PHONE_ONE_APPROVAL:-}" in
   *,*|*=*) echo "TAFS_PHONE_ONE_APPROVAL can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
-esac
-case "${TAFS_NOTICE_ROWS:-}" in
-  *,*|*=*) echo "TAFS_NOTICE_ROWS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
-esac
-case "${TAFS_BUILT_CARDS:-}" in
-  *,*|*=*) echo "TAFS_BUILT_CARDS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
 case "${TAFS_PHONE_LIVE:-}" in
   *,*|*=*) echo "TAFS_PHONE_LIVE can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;

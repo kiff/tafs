@@ -2328,7 +2328,9 @@ both hashes once (`AppModel.toolsAndCards`) and sends the approve, then, only on
 tools against the connection: a Card can span several of the agent's connections, and KIFF refuses a
 draft over tools that aren't declared.
 
-**The Cards tafs cloud built from the agreed rules** (`built_cards`, 3.2 step 4, docs/secure-connection.md). Approve's
+tafs cloud asks neither of the next two steps, whatever `can` says: KIFF writes a taf's Cards. The app still holds their code.
+
+**The Cards tafs cloud built from the agreed rules** (`built_cards`). Approve's
 `can` names `built_cards` beside `tools_and_cards`, under the same conditions (a Card's draft, the approval key held and not
 lost), and only for a grant that meets the built set's bar, the same on every app (`AppModel.builtOffered`), failing closed:
 this phone holds it; its digest is the hash of the request it shows (`digestMatches`) and is the one the owner was shown; it
@@ -2351,7 +2353,7 @@ signed, and sends them to KIFF. The report is `{result: "confirmed", draft: <the
 cloud approves it only on KIFF's record of that draft. A draft or preview KIFF doesn't answer says "Couldn't read what to
 approve" with why (`connect.approve_not_read`). The iPhone's is in review to the same rules.
 
-**The built set with the tools or the key** (`built_combined`, docs/secure-connection.md). Approve's `can` names
+**The built set with the tools or the key** (`built_combined`). Approve's `can` names
 `built_combined` beside `tools_and_cards` (with `built_cards`, under the same conditions) and beside `key_and_cards` when the
 card has a draft and its grant is offered the built set (`builtOffered`). A combined step may then carry tafs cloud's built set in place of Coach's draft: `request` (KIFF's
 `POST /v1/me/agent-drafts`) and no `kiff`. One with both, or neither, is never signed (`AppModel.expectedApprovalMessage`). The

@@ -645,7 +645,8 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     any approval.
   - It reports what came of both, and tafs cloud answers "approved" only when the tools are in and the Card is
     issued. Tools in with a Card that didn't follow leave the card asking for the Card alone.
-  **The Cards tafs cloud built from what the owner agreed** (`built_cards`, [secure-connection.md](secure-connection.md);
+  tafs cloud asks neither of the next two steps, whatever `can` says: KIFF writes a taf's Cards. The app still holds their code.
+  **The Cards tafs cloud built from what the owner agreed** (`built_cards`;
   `AppModel.approveBuiltCards`), from Approve on Coach's card for a connected app with the taf's Card drafted:
   - The phone says it can sign the step (`can: ["built_cards"]`) on the same condition as `tools_and_cards` (`cardDrawn`),
     and on Setup's thread read, so the card is marked as taking Face ID.
