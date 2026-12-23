@@ -9,7 +9,12 @@ every app reads are in [`vectors/buying-profile.json`](../vectors/buying-profile
 
 Nothing on its own. It's what Coach drafts a buying taf's Card from, and the Card the owner signs is what holds:
 
-- KIFF refuses a purchase delivered anywhere but the Card's `deliver_to` (each of the profile's addresses can be one).
+- KIFF refuses a purchase delivered anywhere but the Card's `deliver_to` (each of the profile's addresses can be one), and
+  every purchase on a Card with none.
+- With one address kept, it goes on the Card by itself: tafs cloud sends it beside each of the person's messages to Coach
+  (`RunAt.deliverTo`), kiff/agents' draft tool writes it on a purchase drafted with none, and Approve takes it as agreed
+  where the rules name no address (`payRulesOff`). KIFF's line says it above the yes. Coach is told how many addresses are
+  kept, and never reads one. With several, Coach asks which; an address the person names for a taf stands over the saved one.
 - Only the Card's grants decide where a document may be filed.
 - A change to the profile is a new draft of each buying taf's Card, signed again. A taf can never change it.
 
