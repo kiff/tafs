@@ -89,8 +89,10 @@
     <string name="approval_ask_approved_on">تمت الموافقة من %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">تمت الموافقة من هاتفك.</string>
     <string name="approval_ask_cant_approve_here">لا يمكن الموافقة على هذا الطلب هنا. يمكنك رفضه.</string>
+    <string name="approval_ask_decline_sheet">يرفض الطلب من %1$s. لا تتم الموافقة على شيء.</string>
     <string name="approval_ask_declined_on">رُفض الطلب من %1$s. لم يُرسل شيء.</string>
     <string name="approval_ask_declined_on_unnamed">رُفض الطلب من هاتفك. لم يُرسل شيء.</string>
+    <string name="approval_ask_for_taf">لـ %1$s.</string>
     <string name="approval_ask_no_answer">لا رد من %1$s. لم يُرسل شيء.</string>
     <string name="approval_ask_no_answer_unnamed">لا رد من هاتفك. لم يُرسل شيء.</string>
     <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا.</string>
@@ -101,6 +103,7 @@
     <string name="approval_ask_stale_unnamed">تغيّر الطلب أثناء انتظاره على هاتفك. لم تتم الموافقة على شيء: اطلب مرة أخرى لرؤية الطلب الجديد.</string>
     <string name="approval_ask_too_late">فات الأوان: كانت مهلة الطلب من %1$s قد انتهت. لم تتم الموافقة على شيء: اطلب مرة أخرى من %1$s.</string>
     <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
+    <string name="approval_ask_waiting_home">%1$s ينتظر موافقتك.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
     <string name="approval_biometry_face">فتح القفل بالوجه</string>
     <string name="approval_biometry_face_or_fingerprint">وجهك أو بصمتك</string>

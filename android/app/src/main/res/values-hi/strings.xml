@@ -85,8 +85,10 @@
     <string name="approval_ask_approved_on">%1$s पर मंज़ूर किया गया।</string>
     <string name="approval_ask_approved_on_unnamed">आपके फ़ोन पर मंज़ूर किया गया।</string>
     <string name="approval_ask_cant_approve_here">इस अनुरोध को यहाँ स्वीकृत नहीं किया जा सकता। आप इसे अस्वीकार कर सकते हैं।</string>
+    <string name="approval_ask_decline_sheet">%1$s से आए अनुरोध को अस्वीकार करता है। कुछ भी मंज़ूर नहीं होता।</string>
     <string name="approval_ask_declined_on">%1$s पर अस्वीकार किया गया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_declined_on_unnamed">आपके फ़ोन पर अस्वीकार किया गया। कुछ नहीं भेजा गया।</string>
+    <string name="approval_ask_for_taf">%1$s के लिए।</string>
     <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_no_answer_unnamed">आपके फ़ोन से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता।</string>
@@ -97,6 +99,7 @@
     <string name="approval_ask_stale_unnamed">आपके फ़ोन पर प्रतीक्षा करते समय अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए फिर से माँगें।</string>
     <string name="approval_ask_too_late">बहुत देर हो गई: %1$s से आए अनुरोध का समय पहले ही खत्म हो चुका था। कुछ मंज़ूर नहीं हुआ: %1$s से फिर से माँगें।</string>
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
+    <string name="approval_ask_waiting_home">%1$s आपकी मंज़ूरी का इंतज़ार कर रहा है।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>
     <string name="approval_biometry_face_or_fingerprint">आपका चेहरा या फ़िंगरप्रिंट</string>

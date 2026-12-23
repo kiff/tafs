@@ -85,8 +85,10 @@
     <string name="approval_ask_approved_on">Aprovat a %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Aprovat al teu telèfon.</string>
     <string name="approval_ask_cant_approve_here">Aquesta sol·licitud no es pot aprovar aquí. La pots rebutjar.</string>
+    <string name="approval_ask_decline_sheet">Rebutja la sol·licitud de %1$s. No s\'aprova res.</string>
     <string name="approval_ask_declined_on">Rebutjat a %1$s. No s\'ha enviat res.</string>
     <string name="approval_ask_declined_on_unnamed">Rebutjat al teu telèfon. No s\'ha enviat res.</string>
+    <string name="approval_ask_for_taf">Per a %1$s.</string>
     <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha enviat res.</string>
     <string name="approval_ask_no_answer_unnamed">Cap resposta del teu telèfon. No s\'ha enviat res.</string>
     <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s.</string>
@@ -97,6 +99,7 @@
     <string name="approval_ask_stale_unnamed">La sol·licitud ha canviat mentre esperava al teu telèfon. No s\'ha aprovat res: torna a demanar per veure la nova.</string>
     <string name="approval_ask_too_late">Massa tard: la sol·licitud de %1$s ja havia vençut. No s\'ha aprovat res: torna a demanar des de %1$s.</string>
     <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
+    <string name="approval_ask_waiting_home">%1$s espera la teva aprovació.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
     <string name="approval_biometry_face_or_fingerprint">la teva cara o la teva empremta</string>

@@ -85,8 +85,10 @@
     <string name="approval_ask_approved_on">Genehmigt auf %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Auf deinem Telefon genehmigt.</string>
     <string name="approval_ask_cant_approve_here">Diese Anfrage lässt sich hier nicht genehmigen. Du kannst sie ablehnen.</string>
+    <string name="approval_ask_decline_sheet">Lehnt die Anfrage von %1$s ab. Nichts wird genehmigt.</string>
     <string name="approval_ask_declined_on">Auf %1$s abgelehnt. Nichts wurde gesendet.</string>
     <string name="approval_ask_declined_on_unnamed">Auf deinem Telefon abgelehnt. Nichts wurde gesendet.</string>
+    <string name="approval_ask_for_taf">Für %1$s.</string>
     <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde gesendet.</string>
     <string name="approval_ask_no_answer_unnamed">Keine Antwort von deinem Telefon. Nichts wurde gesendet.</string>
     <string name="approval_ask_paused">Dieser Computer kann %1$s vorerst nicht fragen.</string>
@@ -97,6 +99,7 @@
     <string name="approval_ask_stale_unnamed">Die Anfrage hat sich geändert, während sie auf deinem Telefon wartete. Nichts wurde genehmigt: Frag erneut, um die neue zu sehen.</string>
     <string name="approval_ask_too_late">Zu spät: Die Anfrage von %1$s war schon abgelaufen. Nichts wurde genehmigt: Frag erneut von %1$s aus.</string>
     <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
+    <string name="approval_ask_waiting_home">%1$s wartet auf deine Genehmigung.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
     <string name="approval_biometry_face">der Entsperrung per Gesicht</string>
     <string name="approval_biometry_face_or_fingerprint">deinem Gesicht oder Fingerabdruck</string>

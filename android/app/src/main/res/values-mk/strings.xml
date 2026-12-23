@@ -85,8 +85,10 @@
     <string name="approval_ask_approved_on">Одобрено на %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Одобрено на твојот телефон.</string>
     <string name="approval_ask_cant_approve_here">Ова барање не може да се одобри тука. Можеш да го одбиеш.</string>
+    <string name="approval_ask_decline_sheet">Го одбива барањето од %1$s. Ништо не се одобрува.</string>
     <string name="approval_ask_declined_on">Одбиено на %1$s. Ништо не е испратено.</string>
     <string name="approval_ask_declined_on_unnamed">Одбиено на твојот телефон. Ништо не е испратено.</string>
+    <string name="approval_ask_for_taf">За %1$s.</string>
     <string name="approval_ask_no_answer">Нема одговор од %1$s. Ништо не е испратено.</string>
     <string name="approval_ask_no_answer_unnamed">Нема одговор од твојот телефон. Ништо не е испратено.</string>
     <string name="approval_ask_paused">Овој компјутер засега не може да бара од %1$s.</string>
@@ -97,6 +99,7 @@
     <string name="approval_ask_stale_unnamed">Барањето се промени додека чекаше на твојот телефон. Ништо не е одобрено: побарај повторно за да го видиш новото.</string>
     <string name="approval_ask_too_late">Предоцна: барањето од %1$s веќе беше истечено. Ништо не е одобрено: побарај повторно од %1$s.</string>
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
+    <string name="approval_ask_waiting_home">%1$s чека твое одобрување.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
     <string name="approval_biometry_face_or_fingerprint">твоето лице или отисок</string>

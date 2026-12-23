@@ -85,8 +85,10 @@
     <string name="approval_ask_approved_on">%1$s enjamynda tassyklandy.</string>
     <string name="approval_ask_approved_on_unnamed">Telefonyňyzda tassyklandy.</string>
     <string name="approval_ask_cant_approve_here">Bu haýyşy şu ýerde tassyklap bolmaýar. Ony ret edip bilersiňiz.</string>
+    <string name="approval_ask_decline_sheet">%1$s enjamyndan gelen haýyşy ret edýär. Hiç zat tassyklanmaýar.</string>
     <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_declined_on_unnamed">Telefonyňyzda ret edildi. Hiç zat iberilmedi.</string>
+    <string name="approval_ask_for_taf">%1$s üçin.</string>
     <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär.</string>
@@ -97,6 +99,7 @@
     <string name="approval_ask_stale_unnamed">Haýyş telefonyňyzda garaşyp durka üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin täzeden soraň.</string>
     <string name="approval_ask_too_late">Gijä galdy: %1$s enjamyndan gelen haýyşyň möhleti eýýäm gutarypdy. Hiç zat tassyklanmady: %1$s enjamyndan täzeden soraň.</string>
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
+    <string name="approval_ask_waiting_home">%1$s enjamy siziň tassyklamagyňyza garaşýar.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
     <string name="approval_biometry_face_or_fingerprint">ýüzüňiz ýa-da barmak yzyňyz</string>

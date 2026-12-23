@@ -185,10 +185,14 @@ enum Words {
         static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
+        /// Declines the request from {device}. Nothing is approved.
+        static func askDeclineSheet(device: String) -> String { Words.line("approval.ask_decline_sheet", device) }
         /// Declined on {device}. Nothing was sent.
         static func askDeclinedOn(device: String) -> String { Words.line("approval.ask_declined_on", device) }
         /// Declined on your phone. Nothing was sent.
         static var askDeclinedOnUnnamed: String { Words.line("approval.ask_declined_on_unnamed") }
+        /// For {taf}.
+        static func askForTaf(taf: String) -> String { Words.line("approval.ask_for_taf", taf) }
         /// No answer from {device}. Nothing was sent.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
         /// No answer from your phone. Nothing was sent.
@@ -209,6 +213,8 @@ enum Words {
         static func askTooLate(device: String) -> String { Words.line("approval.ask_too_late", device) }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
+        /// {device} is waiting for your approval.
+        static func askWaitingHome(device: String) -> String { Words.line("approval.ask_waiting_home", device) }
         /// This comes from {device}.
         static func askedFromDevice(device: String) -> String { Words.line("approval.asked_from_device", device) }
         enum Biometry {
