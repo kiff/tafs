@@ -29,7 +29,8 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, dropped, issued, KIFF_API, KIFFError } from "./kiff.js";
+import { connectJob } from "./connections.js";
+import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type DraftRead, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, LANGUAGES, wordsIn } from "./words/index.js";
 import { money } from "./allow.js";
@@ -152,23 +153,31 @@ export function rulesFirstAnswer(answer: string): boolean {
  * The Card's draft, read and checked for signing: KIFF has it, it still waits at the version the card showed, and its
  * Cards pass every check (cardsChecked). A refusal of the Cards says the approval is closed, wherever Coach hears it
  * (closedRefusal): a new draft mends it. One of another app's approval first doesn't: the same draft is shown there.
+ * `job` is a draft that names the apps its one approval connects, read already, with their grants (jobChecks).
  */
-async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = []): Promise<CardsChecked> {
+async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], job?: { draft: DraftRead; named: Set<string> }): Promise<CardsChecked> {
   const W = titledWords(ctx.lang, [grant, ...others]);
-  const draft = await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+  const draft = job?.draft ?? await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no Card draft ${draftID} on this account`, note: `KIFF has no Card draft for this. Ask Coach for a new one.`, code: "no_draft" };
   // Its Card confirmed already: a real approval, signed earlier (another phone, or a tap before this one).
   if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.alreadyApproved, code: "already_approved" };
-  // Still on its way (being confirmed on another phone, or undone): neither approved nor refused, so it's read again.
-  if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
-  if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the Card draft is ${draft.status}`, note: `The Card draft is ${draft.status}. Ask Coach for a new one.`, code: "draft_status" };
+  const past = draftPast(draft.status, W);
+  if (past) return past;
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   const since = await rulesShownSince(ctx, W);
   if (since) return since;
-  const refused = await cardsChecked(draftID, draft, grant, ctx, others);
+  const refused = await cardsChecked(draftID, draft, grant, ctx, others, job?.named);
   if (!refused) return { draft: { ...draft, version: draft.version } };
   if (refused.outcome !== "answered" || refused.waitsFor) return refused;
   return { ...refused, answer: closedRefusal(refused.answer, refused.code ?? "", grant) };
+}
+
+/** What a Card draft that isn't issued and no longer waits answers; nothing for one that waits. */
+function draftPast(status: string, W: { outOfDate: string }): Unsigned | undefined {
+  if (status === "draft") return undefined;
+  // Still on its way (being confirmed on another phone, or undone): neither approved nor refused, so it's read again.
+  if (!dropped(status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
+  return { outcome: "answered", answer: `failed: the Card draft is ${status}`, note: `The Card draft is ${status}. Ask Coach for a new one.`, code: "draft_status" };
 }
 
 /**
@@ -200,8 +209,8 @@ export function unwordedCard(cards: readonly unknown[]): string | undefined {
   return undefined;
 }
 
-/** Why a draft's Cards can't be signed as KIFF shows them; nothing when they can. */
-async function cardsChecked(draftID: string, draft: NonNullable<Awaited<ReturnType<typeof draftInfo>>>, grant: ApprovalGrant, ctx: DecideContext, others: ApprovalGrant[]): Promise<Unsigned | undefined> {
+/** Why a draft's Cards can't be signed as KIFF shows them; nothing when they can. `named` are the grants its own approval connects. */
+async function cardsChecked(draftID: string, draft: DraftRead, grant: ApprovalGrant, ctx: DecideContext, others: ApprovalGrant[], named: ReadonlySet<string> = new Set()): Promise<Unsigned | undefined> {
   const W = titledWords(ctx.lang, [grant, ...others]);
   // The conversation's rules are read once, for the money Cards and for the rules' own checks.
   if (ctx.rulesAgreement) {
@@ -304,7 +313,13 @@ async function cardsChecked(draftID: string, draft: NonNullable<Awaited<ReturnTy
     // approved. That app's own approval goes first; the Card comes with the last one.
     // On a step that would carry this app's tools with the Card, it's this app's connect alone instead (`waitsFor`: the
     // Card comes with the last app): refusing both would leave each card sending the person to the other.
-    const waiting = appsWaiting(grant, others, draft.cards);
+    // The apps the draft's own approval connects wait for nothing else. Any other app its Cards cover has no approval to
+    // go first, since the job has one yes: it's signed in and the job drafted again with it.
+    const waiting = appsWaiting(grant, others.filter((g) => !named.has(g.id)), draft.cards);
+    if (waiting.length && named.size) {
+      const first = waiting[0]!;
+      return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), and ${first.name} isn't among the connections this draft's one approval makes, so it would stay closed. Once the owner is signed in to ${first.name}, draft the job again with that connection too.`, note: W.appNotYet(first.name), code: "app_unnamed" };
+    }
     if (waiting.length) {
       const first = waiting[0]!;
       // Named so it differs from this app (Eval 18, intros: two key apps on one host were both "the host", and Coach put the
@@ -322,7 +337,8 @@ async function cardsChecked(draftID: string, draft: NonNullable<Awaited<ReturnTy
         new Date(ctx.now.getTime() + WAITING_DRAFT_KEPT_MS)).catch(() => undefined);
       return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), which still wait for their own approval. The Card comes with the last app's approval: ${next}.`, note: W.otherAppFirst(first.name), code: "other_app_first", waitsFor: first.name };
     }
-    const left = uncoveredTool(grant, draft.cards, inForce);
+    const cards = draft.cards;
+    const left = [grant, ...others.filter((g) => named.has(g.id))].map((g) => uncoveredTool(g, cards, inForce)).find((tool) => tool);
     if (left) {
       return { outcome: "answered", answer: `failed: no Card covers "${left}", which the taf's connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${left}" on a Card (a read goes on the reads' Card, with no total: KIFF adds its own count there, never the owner's).`, note: W.uncovered(left), code: "uncovered" };
     }
@@ -1165,8 +1181,8 @@ export interface Signing {
 }
 
 export type Decision =
-  /** `waitsFor`: another app's approval goes first, by its name. */
-  | { outcome: "answered"; answer: string; note: string; code?: string; waitsFor?: string }
+  /** `waitsFor`: another app's approval goes first, by its name. `connection`: the tools a job's apps gave the taf (Outcome.connection). */
+  | { outcome: "answered"; answer: string; note: string; code?: string; waitsFor?: string; connection?: Outcome["connection"] }
   | { outcome: "read_again"; note: string; code?: string }
   | { outcome: "sign"; ask: Signing };
 /** A decision that asks for no signature. */
@@ -1186,6 +1202,8 @@ interface Pending {
   reask?: string;
   /** The re-ask's reads, as planque named them: the read Card KIFF issues for an approve of it holds exactly these. */
   reaskTools?: string[];
+  /** The apps the draft's one approval connects (decideJob): approved once planque says every one is in. */
+  connects?: JobConnect[];
 }
 
 /** An ask waits this long for the phone's report. */
@@ -1224,6 +1242,10 @@ export function approvalWords(lang: Lang = "en") {
     cardsNotIssued: w.approval_cards_not_issued,
     connectedCardNext: w.approval_connected_card_next,
     otherAppFirst: w.approval_other_app_first,
+    connecting: w.approval_connecting,
+    onPhone: w.approval_on_phone,
+    appChanged: w.approval_app_changed,
+    appNotYet: w.approval_app_not_yet,
     withItsCard: w.approval_with_its_card,
     draftIs: (status: string) => w.approval_draft_is(w.approval_status(status)),
     noDraft: w.approval_no_draft,
@@ -1702,6 +1724,8 @@ export interface DecideContext {
   newID: () => string;
   /** The approving request's language (its Accept-Language): the notes and the reasons in an answer are in it. */
   lang?: Lang;
+  /** The session signs with a passkey (a computer's): a job's one approval takes the phone's own key, so it's sent there. */
+  passkey?: boolean;
   /** A taf's name by its KIFF agent, as its owner reads it: what the phone's signing prompt names, never the agent id. */
   tafName?: (agent?: string) => Promise<string | undefined>;
   /**
@@ -1786,9 +1810,10 @@ async function removedOrUnread(ctx: DecideContext, agent: string, askedOn?: stri
  * An approval that would sign over the wrong agent is refused before anything is signed: a grant asked for a taf
  * that was removed (its connection still held), or a Card drafted for another agent than the grant's. 14 Nov: one
  * fingerprint signed a removed taf's Gmail connection with a new taf's Card, and the new taf ran as the removed one.
- * Coach hears what to do instead: connect the app for this taf, reusing the sign-in on a new request.
+ * Coach hears what to do instead: connect the app for this taf, reusing the sign-in on a new request. `read` is the
+ * ask's draft, where the caller read it already.
  */
-async function agentRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: string, ctx: DecideContext): Promise<Decision | undefined> {
+async function agentRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: string, ctx: DecideContext, read?: DraftRead): Promise<Decision | undefined> {
   const W = approvalWords(ctx.lang);
   const agent = typeof grant.request.agent === "string" ? grant.request.agent : "";
   const askedOn = typeof (grant.request as { created_at?: unknown }).created_at === "string" ? (grant.request as { created_at: string }).created_at : undefined;
@@ -1802,9 +1827,9 @@ async function agentRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: stri
   if (ask.draft && agent) {
     // A draft that can't be read is never "the same taf": nothing is signed until it reads (a later read of the Cards
     // doesn't compare the agent again).
-    let draft: Awaited<ReturnType<typeof draftInfo>>;
+    let draft: DraftRead | undefined;
     try {
-      draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+      draft = read ?? await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
     } catch {
       return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
     }
@@ -1870,9 +1895,10 @@ export function toolsAddedInSession(events: ReadonlyArray<{ kind: string; body: 
  * - its tools are this conversation's Card's: every tool it asks for (what the phone signs) is on the draft's Cards;
  * - a fresh tap signs it, as every approval here does: nothing approved earlier is reused.
  * Each refusal tells Coach to ask for the app again for this taf, never naming another taf or the grant. A grant of this
- * conversation, or one connected already (a new version's Card over it), isn't resumed and isn't touched.
+ * conversation, or one connected already (a new version's Card over it), isn't resumed and isn't touched. `read` is the
+ * ask's draft, where the caller read it already.
  */
-async function resumedRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: string, ctx: DecideContext): Promise<Decision | undefined> {
+async function resumedRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: string, ctx: DecideContext, read?: DraftRead): Promise<Decision | undefined> {
   if (!ctx.sessionStarted || (grant.status !== "pending" && grant.status !== "approved")) return undefined;
   // A tools addition this conversation made to a grant from an earlier chat: its pending part was asked here, whenever the
   // grant itself was first made (its created_at). The rest of decide checks it as any of this conversation's asks.
@@ -1907,7 +1933,7 @@ async function resumedRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: st
     ({ outcome: "answered", note: W.earlierConnection(vendor), code, answer: `failed: this ${vendor} connection was started in an earlier conversation, and ${why}, so it isn't resumed here; ${again}` });
   if (ctx.now.getTime() - askedAt > RESUME_WITHIN_MS) return refuse("resumed_expired", "it was asked over seven days ago");
   if (!ask.draft) return refuse("resumed_without_card", "it comes back only with this conversation's Card draft over it");
-  const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => undefined);
+  const draft = read ?? await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => undefined);
   const agent = typeof grant.request.agent === "string" ? grant.request.agent : "";
   if (!draft?.agent || !agent || draft.agent !== agent) return refuse("resumed_other_taf", "this conversation's Card draft isn't for its taf");
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
@@ -1996,17 +2022,18 @@ export function signsOf(step: SignStep, draft: string | undefined, lang: Lang = 
  * Decides an approval: what the card needs signed, if anything. Reads planque's
  * grant as the phone, and KIFF's draft with the person's session.
  */
-/** A decision as the apps get it: its reason code, and the app it waits for, are the check's and the log's, never in an app's answer. */
+/** A decision as the apps get it: its reason code, the app it waits for and the tools it connected are the check's and the log's, never in an app's answer. */
 export function withoutCode(d: Decision): Decision {
   if (d.outcome === "sign") return d;
-  const { code: _code, waitsFor: _waitsFor, ...rest } = d as Unsigned & { waitsFor?: string };
+  const { code: _code, waitsFor: _waitsFor, connection: _connection, ...rest } = d as Unsigned & { waitsFor?: string; connection?: unknown };
   return rest as Decision;
 }
 
-/** What the check route answers: the draft passes every check Approve makes before signing, or why not. */
-export type DraftCheck =
+/** What the check route answers: the draft passes every check Approve makes before signing, or why not. `job` on a draft that names the apps its one approval connects. */
+export type DraftCheck = (
   | { outcome: "ok"; version: string }
-  | (Exclude<Decision, { outcome: "sign" }> & { code: string });
+  | (Exclude<Decision, { outcome: "sign" }> & { code: string })
+) & { job?: true };
 
 /**
  * Whether Coach hears a check's answer as the chat is read, before the person signs: every refusal it finds, whatever its
@@ -2027,13 +2054,17 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
   const W = approvalWords(ctx.lang);
   // The grants the caller read already with the same proof (the chat's read), or read now.
   const grants = read ?? await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
+  const draftRead = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).then((draft) => ({ draft }), () => undefined);
+  const draft = draftRead?.draft;
+  if (isJob(draft)) return jobCheck(ask, draft, grants, ctx);
   const grant = grants.find((g) => g.id === ask.grant);
   if (!grant) return { outcome: "answered", answer: `failed: ${W.noGrant}`, note: W.noGrant, code: "no_grant" };
+  if (!draftRead) return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
   const vendor = vendorOf(grant);
   const coded = (d: Decision, fallback: string): DraftCheck => (d.outcome === "sign" ? { outcome: "read_again", note: W.outOfDate, code: fallback } : { ...d, code: d.code ?? fallback });
-  const resumed = await resumedRefusal(ask, grant, vendor, ctx);
+  const resumed = await resumedRefusal(ask, grant, vendor, ctx, draft);
   if (resumed) return coded(resumed, "refused");
-  const refused = await agentRefusal(ask, grant, vendor, ctx);
+  const refused = await agentRefusal(ask, grant, vendor, ctx, draft);
   if (refused) return coded(refused, "refused");
   const redraft = await redraftRefusal(ask, vendor, ctx);
   if (redraft) return coded(redraft, "refused");
@@ -2073,7 +2104,13 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
  * approval card the caller shows for this draft, from the conversation it sends: a card with no grant whose draft is this
  * one, or the check is refused as Approve refuses another card's draft (`other_draft`).
  */
-export async function checkNoApp(ask: { draft: string; shown_draft: string; card?: { draft?: string; grant?: string } }, ctx: DecideContext): Promise<DraftCheck> {
+export async function checkNoApp(ask: { draft: string; shown_draft: string; card?: { draft?: string; grant?: string } }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
+  // A draft that names apps isn't a taf with no app, whether or not its card names one of their grants.
+  const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+  if (isJob(draft)) {
+    const grants = read ?? await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
+    return jobCheck({ grant: draft.job.connects[0]?.grant ?? "", draft: ask.draft, shown_draft: ask.shown_draft }, draft, grants, ctx);
+  }
   const checked = await noAppChecks({ grant: "", draft: ask.draft, shown_draft: ask.shown_draft, ...(ask.card ? { card: ask.card } : {}) }, ctx);
   if (!("outcome" in checked)) return { outcome: "ok", version: checked.draft.version };
   if (checked.outcome === "sign") return { outcome: "read_again", note: approvalWords(ctx.lang).outOfDate, code: "out_of_date" };
@@ -2111,6 +2148,8 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   }
   const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
+  // One that names apps is never signed as a taf with none: its own checks are the job's (jobChecks).
+  if (isJob(draft)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.alreadyApproved, code: "already_approved" };
   if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
@@ -2162,22 +2201,26 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
 
 /** What Approve does with the tapped card's connection and Cards, its hand-off apart (decideCoded): the step to sign, or why not. */
 async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
-  if (!ask.grant) return decideNoApp(ask, ctx);
   const W = approvalWords(ctx.lang);
+  // The draft first: one that names the apps its approval connects is one yes for the whole job, whatever grant its card
+  // names (decideJob). Unread, it could be that, so nothing is signed over a card with a grant until it reads.
+  const draftRead = !ask.draft ? { draft: undefined }
+    : await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).then((draft) => ({ draft }), (err: unknown) => {
+      if (!ask.grant) throw err;
+      return undefined;
+    });
+  const draft = draftRead?.draft;
+  if (isJob(draft)) return decideJob(ask, draft, ctx);
+  if (!ask.grant) return decideNoApp(ask, ctx);
   const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
   const grant = grants.find((g) => g.id === ask.grant);
   if (!grant) return { outcome: "answered", answer: `failed: ${W.noGrant}`, note: W.noGrant, code: "no_grant" };
+  if (!draftRead) return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
   // A card that names its draft alone, whose grant tafs cloud named on the chat's read (cardGrantOf): the tap is held to
   // that naming, from this same read of planque and KIFF's draft, never to the phone's word.
   if (ask.card && !ask.card.grant) {
     if (!ask.draft || ask.card.draft !== ask.draft) {
       return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own grant and draft", note: W.outOfDate, code: "other_draft" };
-    }
-    let draft: Awaited<ReturnType<typeof draftInfo>>;
-    try {
-      draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
-    } catch {
-      return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
     }
     if (!draft || !Array.isArray(draft.cards) || draft.cards.length === 0 || cardGrantOf(draft.agent, grants) !== grant.id) {
       return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
@@ -2185,19 +2228,12 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   }
   const vendor = vendorOf(grant);
   // A half-made connection from an earlier conversation first: its refusals ask for the app again, never another taf's.
-  const resumed = await resumedRefusal(ask, grant, vendor, ctx);
+  const resumed = await resumedRefusal(ask, grant, vendor, ctx, draft);
   if (resumed) return resumed;
-  const refused = await agentRefusal(ask, grant, vendor, ctx);
+  const refused = await agentRefusal(ask, grant, vendor, ctx, draft);
   if (refused) return refused;
-  // A browser connection that takes pictures of websites goes only to an account whose picture yes holds (consent
-  // version 3): the grant carries `look`, the phone signs it, planque offers pictures only under it.
-  // Keyed on the request alone, never on planque's view `provider` (unset in older views, a Telegram grant's own word):
-  // a grant whose request carries any `look` (the hosted browser) or `shots` (the owner's Chrome, whose screenshots
-  // the AI may also see) but a plain false takes pictures, whatever else it says.
-  const takes = (v: unknown) => v !== undefined && v !== false;
-  if ((takes(grant.request.browser?.look) || takes(grant.request.browser?.shots)) && !(await ctx.pictures?.().catch(() => false))) {
-    return { outcome: "answered", answer: `failed: ${W.lookNotConsented}`, note: W.lookNotConsented, code: "look_not_consented" };
-  }
+  const looks = await picturesRefusal(grant, ctx);
+  if (looks) return looks;
   // Setup's reads asked again on a connected grant (planque's re-ask): the card shows the re-ask, and its approve names
   // the re-ask's digest, never the grant's. It has KIFF issue Setup's read Card again, so it takes the approval key behind
   // the fingerprint, as every step that issues a Card does, never a tap inside the window. tafs cloud asks for {digest}
@@ -2325,6 +2361,186 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
     },
   };
+}
+
+/**
+ * A browser connection that takes pictures of websites goes only to an account whose picture yes holds (consent
+ * version 3): the grant carries `look`, the phone signs it, planque offers pictures only under it.
+ * Keyed on the request alone, never on planque's view `provider` (unset in older views, a Telegram grant's own word):
+ * a grant whose request carries any `look` (the hosted browser) or `shots` (the owner's Chrome, whose screenshots
+ * the AI may also see) but a plain false takes pictures, whatever else it says.
+ */
+async function picturesRefusal(grant: ApprovalGrant, ctx: DecideContext): Promise<Unsigned | undefined> {
+  const takes = (v: unknown) => v !== undefined && v !== false;
+  if ((!takes(grant.request.browser?.look) && !takes(grant.request.browser?.shots)) || await ctx.pictures?.().catch(() => false)) return undefined;
+  const W = approvalWords(ctx.lang);
+  return { outcome: "answered", answer: `failed: ${W.lookNotConsented}`, note: W.lookNotConsented, code: "look_not_consented" };
+}
+
+/** A draft that names the apps its one approval connects (DraftRead.job), read or not. */
+type JobDraft = DraftRead & { job: NonNullable<DraftRead["job"]> };
+export const isJob = (draft: DraftRead | undefined): draft is JobDraft => !!draft?.job;
+
+/** The words an app draws on an approval card take this many characters (HANDS_OFF_WORDS_MAX): names past it are counted. */
+function appsSaid(say: (apps: string) => string, apps: string[], lang?: Lang): string {
+  const all = say(new Intl.ListFormat(lang ?? "en", { type: "conjunction" }).format(apps));
+  return all.length <= HANDS_OFF_WORDS_MAX || apps.length < 2 ? all : say(`${apps[0]} +${apps.length - 1}`);
+}
+
+/** Each connection's app as the person reads it, with its account where the job connects two of the same app. */
+function jobApp(c: JobConnect, all: readonly JobConnect[]): string {
+  return c.account && all.some((o) => o.grant !== c.grant && o.app === c.app) ? `${c.app} (${c.account})` : c.app;
+}
+
+/**
+ * The first connection of a job's draft that isn't, value by value, one planque holds for its taf and still waits on: the
+ * same grant and agent, signed in and never connected, with the digest KIFF worded for the person, recomputed here from
+ * planque's view as it is for any connection. Undefined when every one is.
+ */
+export function jobChange(draft: { agent: string; job: { connects: JobConnect[] } }, grants: ApprovalGrant[]): JobConnect | undefined {
+  return draft.job.connects.find((c) => {
+    const g = grants.find((x) => x.id === c.grant);
+    return !g || !draft.agent || g.request.agent !== draft.agent || g.status !== "pending" || g.signed_in !== true || g.digest !== c.digest || grantDigest(g) !== c.digest;
+  });
+}
+
+/**
+ * Every check a job's one approval passes before it's signed, for the tap (decideJob) and for the reads before it
+ * (checkDraft, checkNoApp): the draft waits at the version the card showed, KIFF worded each connection, each is what
+ * planque holds now, and each passes what its own approval would have. Then its Cards, over all of them at once.
+ */
+async function jobChecks(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGrant[], ctx: DecideContext): Promise<Unsigned | { draft: JobDraft & { version: string }; named: ApprovalGrant[] }> {
+  const W = approvalWords(ctx.lang);
+  const again = (note: string, code: string): Unsigned => ({ outcome: "read_again", note, code });
+  const past = draftPast(draft.status, W);
+  if (past) return past;
+  // Replaced by a newer draft: KIFF takes no yes under this id, and the newer one has its own card.
+  if (draft.replacedBy) return again(W.outOfDate, "out_of_date");
+  const { connects, worded } = draft.job;
+  if (!connects.length || !worded || !draft.cards) return again(W.cardsUnread, "connects_unread");
+  if (!draft.version || draft.version !== ask.shown_draft || !connects.some((c) => c.grant === ask.grant)) return again(W.outOfDate, "out_of_date");
+  const changed = jobChange(draft, grants);
+  if (changed) {
+    const app = jobApp(changed, connects);
+    return { outcome: "answered", note: W.appChanged(app), code: "connect_changed",
+      answer: `failed: the ${app} connection in this draft (grant ${changed.grant}) isn't as KIFF read it any more, so the owner would sign another connection than the one they read. Draft the job again with its connections as they are now.${closedTail("connect_changed", TOOLS_CARRIED)}` };
+  }
+  const named = connects.map((c) => grants.find((g) => g.id === c.grant)!);
+  for (const g of named) {
+    const each = { ...ask, grant: g.id };
+    const refused = await resumedRefusal(each, g, vendorOf(g), ctx, draft) ?? await agentRefusal(each, g, vendorOf(g), ctx, draft) ?? await redraftRefusal(each, vendorOf(g), ctx);
+    if (refused) return refused as Unsigned;
+  }
+  const first = named.find((g) => g.id === ask.grant)!;
+  const checked = await cardsReady(ask, ask.draft!, first, vendorOf(first), ctx, sameTafOf(first, grants), { draft, named: new Set(connects.map((c) => c.grant)) });
+  if ("outcome" in checked) return checked as Unsigned;
+  return { draft: { ...draft, version: checked.draft.version }, named };
+}
+
+/** jobChecks for a check that signs nothing (checkDraft, checkNoApp). */
+async function jobCheck(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGrant[], ctx: DecideContext): Promise<DraftCheck> {
+  // Confirmed already: the read after it has planque connect its apps, so this check has nothing to say of it.
+  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the job's rules are approved", note: approvalWords(ctx.lang).alreadyApproved, code: "already_approved", job: true };
+  const checked = await jobChecks(ask, draft, grants, ctx);
+  if (!("outcome" in checked)) return { outcome: "ok", version: checked.draft.version, job: true };
+  if (checked.outcome === "answered") return { ...checked, code: checked.code ?? "refused", job: true };
+  return { ...checked, code: checked.code ?? "refused", job: true };
+}
+
+/**
+ * The one approval of a whole job: a new taf's draft that names the apps it connects, each signed in already. The person
+ * reads KIFF's lines for its rules and for every connection, and one signature over the draft at its version approves them
+ * all: KIFF confirms it, then planque connects each app by KIFF's record of that approval (connectApproved). Its key is
+ * always the fingerprint's, since it opens connections. A draft confirmed already (another device, or a report that never
+ * came) signs nothing: its apps are connected, or asked for again.
+ */
+async function decideJob(ask: ApprovalAsk, draft: JobDraft, ctx: DecideContext): Promise<Decision> {
+  const W = approvalWords(ctx.lang);
+  // The draft is the tapped card's own: never another card's, nor another conversation's.
+  if (ask.card?.draft !== ask.draft) {
+    return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own draft", note: W.outOfDate, code: "other_draft" };
+  }
+  const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
+  if (issued(draft.status)) {
+    const got = await connectApproved(ask.draft!, draft, draft.job.connects, grants, ctx);
+    if (got.state === "connecting") return { outcome: "read_again", note: got.note, code: "connecting" };
+    const connection = got.connection ? { connection: got.connection } : {};
+    if (got.state === "failed") return { outcome: "answered", answer: got.answer, note: got.note, code: "connect_failed", ...connection };
+    return { outcome: "answered", answer: "already approved: the job's rules are approved and its apps are connected", note: W.alreadyApproved, code: "already_approved", ...connection };
+  }
+  const checked = await jobChecks(ask, draft, grants, ctx);
+  if ("outcome" in checked) return checked;
+  for (const g of checked.named) {
+    const looks = await picturesRefusal(g, ctx);
+    if (looks) return looks;
+  }
+  // A passkey signs a connection or a Card, each at its own service, never one yes over both: that takes the phone's key.
+  if (ctx.passkey) return { outcome: "read_again", note: W.onPhone, code: "phone_only" };
+  const grant = checked.named.find((g) => g.id === ask.grant)!;
+  const { version, agent, label } = checked.draft;
+  const id = ctx.newID();
+  const pending: Pending = { step: "cards", grant: grant.id, vendor: vendorOf(grant), draft: ask.draft, version, made: ctx.now.toISOString(), key: "critical", connects: checked.draft.job.connects };
+  await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+  for (const g of checked.named) await noteSending(g, ctx);
+  return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${ask.draft}|${version}`, reason: W.reasonCard(await nameOf(ctx, agent, label, grant.agent_name)), key: "critical", kiff: { draft: ask.draft!, version } } };
+}
+
+/** What became of an approved job's apps: all in, still being connected (said again on the next read), or closed for good. */
+export type JobConnected =
+  | { state: "in"; connection?: Outcome["connection"] }
+  | { state: "connecting"; note: string; open: string[] }
+  | { state: "failed"; answer: `failed: ${string}`; note: string; connection?: Outcome["connection"] };
+
+/**
+ * Has planque connect the apps of a job KIFF issued, and says what became of them: "approved" is said only when every
+ * connection the approval named is in. `connects` are the draft's (or the pending ask's, when the draft's can't be read).
+ * planque decides from KIFF's own record of the approval, so asking it again is safe: a grant this approval connected reads
+ * `connected` again. One that isn't as the person read it stays closed, and has its own approval; nothing is drafted again,
+ * since the rules are approved. `grants` is planque's list where it was read, for each connection's note.
+ */
+export async function connectApproved(draftID: string, draft: DraftRead, connects: readonly JobConnect[], grants: ApprovalGrant[], ctx: DecideContext, timeoutMs?: number): Promise<JobConnected> {
+  const W = approvalWords(ctx.lang);
+  // Connections nobody can read aren't known to be all in, whatever planque connects.
+  if (!connects.length) return { state: "connecting", note: W.cardsUnread, open: [] };
+  const got = await connectJob(ctx.fetch, ctx.planqueBase, ctx.tenant, draft.replacedBy ?? draftID, ctx.token, timeoutMs);
+  const holds = (c: JobConnect) => grants.some((g) => g.id === c.grant && g.status === "connected");
+  const statusOf = (c: JobConnect) => {
+    if (got.outcome === "again") return "failed";
+    // No approval that opens them (or one over a day old): only what's connected by now is in.
+    if (got.outcome === "not_agreed") return holds(c) ? "connected" : "closed";
+    return got.connections.find((x) => x.grant === c.grant)?.status ?? "failed";
+  };
+  const by = (status: string) => connects.filter((c) => statusOf(c) === status);
+  const said = (cs: JobConnect[]) => cs.map((c) => jobApp(c, connects));
+  const open = by("failed");
+  if (open.length) return { state: "connecting", note: appsSaid(W.connecting, said(open), ctx.lang), open: open.map((c) => c.grant) };
+  const connected = by("connected");
+  for (const c of connected) {
+    const g = grants.find((x) => x.id === c.grant);
+    if (g) await noteConnected(ctx.store, ctx.tenant, { ...g, status: "connected" }, ctx.now);
+  }
+  // Its Card is approved for every app of the job, so this conversation approves no other draft over any (redraftRefusal).
+  if (ctx.session) {
+    for (const c of connects) {
+      await ctx.store.put(approvedDraftKey(ctx.tenant, ctx.taf, ctx.session, c.grant), { draft: draftID, at: ctx.now.toISOString() }, new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS));
+    }
+  }
+  const tools = [...new Set(connected.flatMap((c) => connectionOf(grants.find((g) => g.id === c.grant)).connection?.tools ?? c.tools))];
+  const connection = draft.agent && tools.length ? { connection: { agent: draft.agent, tools } } : {};
+  const listed = (cs: JobConnect[]) => cs.map((c) => `${jobApp(c, connects)} (grant ${c.grant})`).join(", ");
+  const inNow = connected.length ? ` and ${listed(connected)} ${connected.length === 1 ? "is" : "are"} connected` : "";
+  const alone = (cs: JobConnect[]) => `Show ${cs.length === 1 ? "its approval" : "each one's approval"} alone, with its grant and no draft, then hand the taf over with draft ${draftID}. Never draft it again: its rules are approved`;
+  const changed = by("changed");
+  if (changed.length) {
+    return { state: "failed", note: appsSaid(W.appChanged, said(changed), ctx.lang), ...connection,
+      answer: `failed: the job's rules are approved${inNow}, but ${listed(changed)} ${changed.length === 1 ? "isn't" : "aren't"} as the owner read it, so planque left it closed. ${alone(changed)}` };
+  }
+  const closed = by("closed");
+  if (closed.length) {
+    return { state: "failed", note: appsSaid(W.appNotYet, said(closed), ctx.lang), ...connection,
+      answer: `failed: the job's rules are approved${inNow}, but that approval no longer connects ${listed(closed)}. ${alone(closed)}` };
+  }
+  return { state: "in", ...connection };
 }
 
 /**
@@ -2744,6 +2960,18 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   }
   if (pending.step === "cards") {
     const draft = pending.draft ? await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
+    // A job's one approval: KIFF issued its rules, and planque connects its apps now. Until every one is in it's "not yet",
+    // never approved and never failed: the ask waits again, and the chat's next read goes on with it (handler.ts markJob).
+    if (pending.draft && draft && issued(draft.status) && (pending.connects || draft.job)) {
+      const connects = draft.job?.connects.length ? draft.job.connects : pending.connects ?? [];
+      const got = await connectApproved(pending.draft, draft, connects, await readOnce().catch(() => []), ctx);
+      if (got.state === "connecting") {
+        await ctx.store.put(key, pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+        await ctx.store.remove(`${key}#taken`);
+        throw new ApprovalError(409, got.note, "sign_in_not_confirmed");
+      }
+      return { answer: got.state === "in" ? "approved" : got.answer, ...(got.state === "failed" ? { note: got.note } : {}), ...(got.connection ? { connection: got.connection } : {}) };
+    }
     if (draft && issued(draft.status) && draft.cards) {
       const grants = await readOnce();
       const own = grants.find((g) => g.id === pending.grant);
