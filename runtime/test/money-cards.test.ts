@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
-import { cardsFromRules, cardsKeepRule, moneyCardsOf, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { GRAMMAR } from "../src/cloud/card-grammar.js";
+import { cardsFromRules, cardsKeepRule, moneyCardsOf, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
 // a day at most". Coach drafted the refund's Cards by hand eleven times, KIFF or tafs cloud refused each, and Coach went
@@ -464,12 +465,54 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map((c) => ({ ...gated(c), gate: "limits" }))], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
+  // Since kiff/cloud#935 KIFF writes how long a question waits on each new Card that asks. Read as a field of its own kind, it
+  // refused every draft that moves money and asks, the prescribed Cards included.
+  it("the Cards a refusal prescribes pass with the wait KIFF writes on the ones that ask", () => {
+    const waits = (c: MoneyCard) => { const card = shown(c); return card.on_exceed === "owner" ? { ...card, hold_expiry: "24h" } : card; };
+    expect(built().map(waits).filter((c) => "hold_expiry" in c)).toHaveLength(1);
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(waits)], agreed, AGENT)).toBeUndefined();
+    expect(unreadFields(built().map(waits))).toEqual([]);
+    // Any wait KIFF takes, and none it doesn't.
+    for (const [wait, ok] of [["10m", true], ["1h30m", true], ["168h", true], ["169h", false], ["59s", false], ["a day", false], [86_400, false]] as const) {
+      const cards = built().map(waits).map((c) => ("hold_expiry" in c ? { ...c, hold_expiry: wait } : c));
+      expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT) === undefined, String(wait)).toBe(ok);
+    }
+    // The wait excuses nothing else: a limit changed beside it is still refused.
+    const wider = built().map(waits).map((c) => ({ ...c, aggregates: c.aggregates.map((l) => ({ ...l, limit: 999_999 })) }));
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...wider], agreed, AGENT)).toMatchObject({ action: "create_refund" });
+  });
+
+  // What KIFF's grammar bounds on a Card, each decided on here: a bound KIFF adds has no answer yet, and fails this test
+  // before it refuses a person's yes.
+  it("every bound KIFF's grammar has is of a field this comparison has decided on", () => {
+    const decided: Record<string, "known" | "refused" | "no field"> = {
+      hold_expiry_min_seconds: "known", hold_expiry_max_seconds: "known", hold_expiry_default_seconds: "known", title_max_characters: "known",
+      grants_min: "known", totals_min: "known", per_action_max_min: "known", opens_max: "known", opening_value_max_bytes: "known",
+      zero_count_asks_every_call_on: "no field", holders_max: "refused", resource_values_max: "refused", resource_value_max_bytes: "refused",
+    };
+    expect(Object.keys(GRAMMAR.bounds).filter((b) => !(b in decided))).toEqual([]);
+    const off = (edit: (c: Record<string, unknown> & { grants: Array<Record<string, unknown>> }) => void) => {
+      const cards = built().map(shown) as unknown as Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }>;
+      for (const c of cards) edit(c);
+      return moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT) !== undefined;
+    };
+    expect(off((c) => { c.title = "Refunds"; c.hold_expiry = "24h"; })).toBe(false);
+    expect(off((c) => { c.subjects = [AGENT]; })).toBe(true);
+    expect(off((c) => { c.grants[0]!.resources = { parameter: "charge", values: ["ch_1"] }; })).toBe(true);
+  });
+
+  it("a Card's field neither known nor set aside is refused, and named", () => {
+    const next = built().map(shown).map((c) => ({ ...c, valid_until: "2027-01-01T00:00:00Z" }));
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT)).toMatchObject({ action: "create_refund" });
+    expect(unreadFields(next)).toEqual(["valid_until"]);
+  });
+
   it("a grant field neither read nor set aside is named, never set aside: the next one KIFF adds shows by name", () => {
     const gated = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, gate: "limits", tool_class: "money" })) }));
-    expect(unreadGrantFields(gated)).toEqual([]);
+    expect(unreadFields(gated)).toEqual([]);
     // `opens` is read (a money write's grant opens money, as the built Cards do), so it's never named.
     const next = gated.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, may_do: "asks", widens: true })) }));
-    expect(unreadGrantFields(next)).toEqual(["may_do", "widens"]);
+    expect(unreadFields(next)).toEqual(["may_do", "widens"]);
     // Still refused: a field the check doesn't read is never let through, whatever it's called.
     expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
@@ -478,7 +521,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     // The draft's keys are the model's, so 50 long ones still make one short line.
     const keys = Array.from({ length: 50 }, (_, i) => `field_${String(i).padStart(2, "0")}_${"x".repeat(100)}`);
     const wide = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, ...Object.fromEntries(keys.map((k) => [k, 1])) })) }));
-    const names = unreadGrantFields(wide);
+    const names = unreadFields(wide);
     expect(names).toHaveLength(10);
     expect(names.every((n) => n.length <= 40)).toBe(true);
     expect(names[0]).toBe(keys[0].slice(0, 40));

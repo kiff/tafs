@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">یہ آلہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور آلے پر منظور کریں۔</string>
     <string name="approval_device_can_not_approve_phone">یہ آلہ اسے منظور نہیں کر سکتا۔ اسے اپنے فون پر منظور کریں۔</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s نے آپ کو نہیں پہچانا، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
+    <string name="approval_digest_lang">اسی زبان میں دکھایا گیا ہے جس میں آپ کے کمپیوٹر نے پوچھا: %1$s۔</string>
+    <string name="approval_digest_unchecked">اس درخواست کی اس فون پر جانچ نہیں ہو سکی، اس لیے یہ نہیں دکھائی گئی۔ کچھ بھی منظور نہیں کیا گیا۔</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID یا Touch ID</string>
     <string name="approval_first_taf">taf بنانے کے لیے منظوریاں چاہییں: Coach آپ سے اس کے ٹولز اور taf کا Card منظور کرنے کو کہتا ہے۔</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">آپ کے اکاؤنٹ میں سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔</string>
     <string name="approval_unpaired_computer">%1$s · سائن ان کا وقت: %2$s</string>
     <string name="approval_unpaired_declined">مسترد کر دیا گیا، اور اس کمپیوٹر کو سائن آؤٹ کر دیا گیا۔</string>
+    <string name="approval_unpaired_declined_still_signed_in">مسترد کر دیا گیا، لیکن وہ کمپیوٹر اب بھی سائن ان ہے۔ اسے ڈیوائسز میں جا کر سائن آؤٹ کریں۔</string>
     <string name="approval_unpaired_not_me">یہ میری طرف سے نہیں تھا</string>
     <string name="approval_view_only">منظور کرنے کے لیے اس فون پر دوبارہ سائن اِن کریں، یا اپنے دوسرے فون سے منظور کریں۔</string>
     <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ › آلات › آلہ شامل کریں۔</string>

@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">ამ მოწყობილობას დამტკიცება არ შეუძლია. დაამტკიცეთ სხვა მოწყობილობაზე, რომელიც თქვენს ანგარიშშია შესული.</string>
     <string name="approval_device_can_not_approve_phone">ამ მოწყობილობას ამის დამტკიცება არ შეუძლია. დაამტკიცეთ ტელეფონზე.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s-მა ვერ გიცნოთ, ამიტომ არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.</string>
+    <string name="approval_digest_lang">ნაჩვენებია იმ ენაზე, რომელზეც თქვენმა კომპიუტერმა იკითხა: %1$s.</string>
+    <string name="approval_digest_unchecked">ამ მოთხოვნის შემოწმება ამ ტელეფონზე ვერ მოხერხდა, ამიტომ ის არ ჩანს. არაფერი დამტკიცებულა.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ან Touch ID</string>
     <string name="approval_first_taf">taf-ის დაყენებას დამტკიცებები სჭირდება: Coach გთხოვთ, დაამტკიცოთ მისი ინსტრუმენტები და taf-ის Card.</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">მოთხოვნა კომპიუტერიდან, რომელიც შესულია თქვენს ანგარიშზე, მაგრამ არ არის დაწყვილებული ამ ტელეფონთან.</string>
     <string name="approval_unpaired_computer">%1$s · შესვლის დრო: %2$s</string>
     <string name="approval_unpaired_declined">უარყოფილია და ის კომპიუტერი გამოყვანილია ანგარიშიდან.</string>
+    <string name="approval_unpaired_declined_still_signed_in">უარყოფილია, მაგრამ ის კომპიუტერი ჯერ კიდევ შესულია ანგარიშზე. გამოიყვანეთ ის მოწყობილობებში.</string>
     <string name="approval_unpaired_not_me">ეს მე არ ვყოფილვარ</string>
     <string name="approval_view_only">კვლავ შედით ამ ტელეფონზე დასამტკიცებლად ან დაამტკიცეთ სხვა ტელეფონიდან.</string>
     <string name="approval_view_only_mac">ამ Mac-ს მხოლოდ ნახვა შეუძლია. აქ დასამტკიცებლად დაამატეთ ის ტელეფონიდან: ანგარიში › მოწყობილობები › მოწყობილობის დამატება.</string>

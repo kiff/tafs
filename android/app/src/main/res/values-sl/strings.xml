@@ -117,6 +117,8 @@
     <string name="approval_device_can_not_approve_approve">Ta naprava ne more odobravati. Odobrite na drugi napravi, prijavljeni v vaš račun.</string>
     <string name="approval_device_can_not_approve_phone">Ta naprava tega ne more odobriti. Odobrite v telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
+    <string name="approval_digest_lang">Prikazano v jeziku, v katerem je vprašal vaš računalnik: %1$s.</string>
+    <string name="approval_digest_unchecked">Te zahteve v tem telefonu ni bilo mogoče preveriti, zato ni prikazana. Nič ni bilo odobreno.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ali Touch ID</string>
     <string name="approval_first_taf">Nastavitev tafa potrebuje odobritve: Coach vas prosi, da odobrite njegova orodja in Card tafa.</string>
@@ -213,6 +215,7 @@
     <string name="approval_unpaired_asked">Zahteva iz računalnika, ki je prijavljen v vaš račun in ni seznanjen s tem telefonom.</string>
     <string name="approval_unpaired_computer">%1$s · prijavljen od %2$s</string>
     <string name="approval_unpaired_declined">Zavrnjeno, ta računalnik je odjavljen.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Zavrnjeno, vendar je ta računalnik še vedno prijavljen. Odjavite ga v Napravah.</string>
     <string name="approval_unpaired_not_me">To ni bilo moje</string>
     <string name="approval_view_only">Za odobravanje se v tem telefonu znova prijavite ali odobrite z drugega telefona.</string>
     <string name="approval_view_only_mac">Ta Mac lahko samo prikazuje. Za odobravanje tukaj ga dodajte s telefona: Račun › Naprave › Dodaj napravo.</string>

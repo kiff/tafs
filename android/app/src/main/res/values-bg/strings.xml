@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Това устройство не може да одобрява. Одобрявайте на друго устройство, влязло в акаунта ви.</string>
     <string name="approval_device_can_not_approve_phone">Това устройство не може да одобри това. Одобрете го от телефона си.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s не ви разпозна, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
+    <string name="approval_digest_lang">Показано на езика, на който попита вашият компютър: %1$s.</string>
+    <string name="approval_digest_unchecked">Тази заявка не можа да бъде проверена на този телефон, затова не се показва. Нищо не е одобрено.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>
     <string name="approval_first_taf">Настройването на taf изисква одобрения: Coach ви моли да одобрите инструментите му и Card на taf.</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">Иска го компютър, влязъл във вашия профил, но несдвоен с този телефон.</string>
     <string name="approval_unpaired_computer">%1$s · влязъл от %2$s</string>
     <string name="approval_unpaired_declined">Отказано и този компютър е изведен от профила.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Отказано, но този компютър все още е влязъл в профила. Изведете го от Устройства.</string>
     <string name="approval_unpaired_not_me">Не бях аз</string>
     <string name="approval_view_only">Влезте отново на този телефон, за да одобрявате, или одобрявайте от другия си телефон.</string>
     <string name="approval_view_only_mac">Този Mac може само да преглежда. За да одобрявате тук, добавете го от телефона си: Акаунт › Устройства › Добавяне на устройство.</string>

@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">यो उपकरणले स्वीकृत गर्न सक्दैन। तपाईंको खातामा साइन इन भएको अर्को उपकरणमा स्वीकृत गर्नुहोस्।</string>
     <string name="approval_device_can_not_approve_phone">यो उपकरणले यसलाई स्वीकृत गर्न सक्दैन। यसलाई आफ्नो फोनमा स्वीकृत गर्नुहोस्।</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s ले तपाईंलाई चिनेन, त्यसैले केही स्वीकृत भएन। अनुरोध राखिएको छ: तयार हुँदा फेरि स्वीकृत गर्नुहोस्।</string>
+    <string name="approval_digest_lang">तपाईंको कम्प्युटरले सोधेको भाषामा देखाइएको छ: %1$s।</string>
+    <string name="approval_digest_unchecked">यो अनुरोध यो फोनमा जाँच गर्न सकिएन, त्यसैले देखाइएको छैन। केही पनि स्वीकृत भएको छैन।</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID वा Touch ID</string>
     <string name="approval_first_taf">taf सेट गर्न स्वीकृति चाहिन्छ: Coach ले तपाईंलाई यसका उपकरण र taf को Card स्वीकृत गर्न भन्छ।</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">तपाईंको खातामा साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।</string>
     <string name="approval_unpaired_computer">%1$s · साइन इन समय: %2$s</string>
     <string name="approval_unpaired_declined">अस्वीकार गरियो, र त्यो कम्प्युटर साइन आउट गरियो।</string>
+    <string name="approval_unpaired_declined_still_signed_in">अस्वीकार गरियो, तर त्यो कम्प्युटर अझै साइन इन छ। उपकरणहरूमा गएर साइन आउट गर्नुहोस्।</string>
     <string name="approval_unpaired_not_me">यो म होइन</string>
     <string name="approval_view_only">स्वीकृत गर्न यो फोनमा फेरि साइन इन गर्नुहोस्, वा आफ्नो अर्को फोनबाट स्वीकृत गर्नुहोस्।</string>
     <string name="approval_view_only_mac">यो Mac ले हेर्न मात्र मिल्छ। यहाँ स्वीकृत गर्न आफ्नो फोनबाट थप्नुहोस्: खाता › उपकरणहरू › उपकरण थप्नुहोस्।</string>

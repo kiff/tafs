@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Bu cihaz onay veremez. Hesabınızda oturum açık olan başka bir cihazdan onaylayın.</string>
     <string name="approval_device_can_not_approve_phone">Bu cihaz bunu onaylayamaz. Telefonunuzdan onaylayın.</string>
     <string name="approval_did_not_recognise_you_nothing">Tanıma başarısız (%1$s), bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
+    <string name="approval_digest_lang">Bilgisayarınızın sorduğu dilde gösteriliyor: %1$s.</string>
+    <string name="approval_digest_unchecked">Bu istek bu telefonda doğrulanamadı, bu yüzden gösterilmiyor. Hiçbir şey onaylanmadı.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID veya Touch ID</string>
     <string name="approval_first_taf">Bir taf kurmak onay gerektirir: Coach, araçlarını ve taf\'ın Card\'ını onaylamanızı ister.</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">Hesabınızda oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi.</string>
     <string name="approval_unpaired_computer">%1$s · oturum açılış: %2$s</string>
     <string name="approval_unpaired_declined">Reddedildi ve o bilgisayarın oturumu kapatıldı.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Reddedildi, ancak o bilgisayarda oturum hâlâ açık. Cihazlar bölümünden oturumu kapatın.</string>
     <string name="approval_unpaired_not_me">Bu ben değildim</string>
     <string name="approval_view_only">Onaylamak için bu telefonda tekrar oturum açın veya diğer telefonunuzdan onaylayın.</string>
     <string name="approval_view_only_mac">Bu Mac yalnızca görüntüleyebilir. Burada onaylamak için telefonunuzdan ekleyin: Hesap › Cihazlar › Cihaz ekle.</string>

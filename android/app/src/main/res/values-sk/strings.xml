@@ -117,6 +117,8 @@
     <string name="approval_device_can_not_approve_approve">Toto zariadenie nemôže schvaľovať. Schváľte na inom zariadení prihlásenom k vášmu účtu.</string>
     <string name="approval_device_can_not_approve_phone">Toto zariadenie to nemôže schváliť. Schváľte to v telefóne.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vás nerozpoznalo, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
+    <string name="approval_digest_lang">Zobrazené v jazyku, v ktorom sa opýtal váš počítač: %1$s.</string>
+    <string name="approval_digest_unchecked">Túto žiadosť sa v tomto telefóne nepodarilo overiť, preto sa nezobrazuje. Nič nebolo schválené.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID alebo Touch ID</string>
     <string name="approval_first_taf">Nastavenie tafu potrebuje schvaľovanie: Coach vás požiada o schválenie svojich nástrojov a Card tafu.</string>
@@ -213,6 +215,7 @@
     <string name="approval_unpaired_asked">Žiadosť z počítača prihláseného do vášho účtu, ktorý nie je spárovaný s týmto telefónom.</string>
     <string name="approval_unpaired_computer">%1$s · prihlásený od %2$s</string>
     <string name="approval_unpaired_declined">Zamietnuté a ten počítač bol odhlásený.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Zamietnuté, ale ten počítač je stále prihlásený. Odhláste ho v časti Zariadenia.</string>
     <string name="approval_unpaired_not_me">Nebolo to odo mňa</string>
     <string name="approval_view_only">Na schvaľovanie sa v tomto telefóne prihláste znova, alebo schváľte z druhého telefónu.</string>
     <string name="approval_view_only_mac">Tento Mac môže len prezerať. Ak chcete tu schvaľovať, pridajte ho z telefónu: Účet › Zariadenia › Pridať zariadenie.</string>

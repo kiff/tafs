@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">This device can\'t approve. Approve on another device signed in to your account.</string>
     <string name="approval_device_can_not_approve_phone">This device can\'t approve this. Approve it on your phone.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s didn\'t recognise you, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
+    <string name="approval_digest_lang">Shown in the language your computer asked in: %1$s.</string>
+    <string name="approval_digest_unchecked">This request couldn\'t be checked on this phone, so it isn\'t shown. Nothing was approved.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID or Touch ID</string>
     <string name="approval_first_taf">Setting up a taf needs approvals: Coach asks you to approve its tools and the taf\'s Card.</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">Asked from a computer signed in to your account, and not paired with this phone.</string>
     <string name="approval_unpaired_computer">%1$s · signed in since %2$s</string>
     <string name="approval_unpaired_declined">Declined, and that computer is signed out.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Declined, but that computer is still signed in. Sign it out in Devices.</string>
     <string name="approval_unpaired_not_me">This wasn\'t me</string>
     <string name="approval_view_only">Sign in again on this phone to approve, or approve from your other phone.</string>
     <string name="approval_view_only_mac">This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.</string>

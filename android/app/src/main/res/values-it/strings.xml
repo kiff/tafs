@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Questo dispositivo non può approvare. Approva su un altro dispositivo connesso al tuo account.</string>
     <string name="approval_device_can_not_approve_phone">Questo dispositivo non può approvarlo. Approvalo sul telefono.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
+    <string name="approval_digest_lang">Mostrato nella lingua in cui ha chiesto il tuo computer: %1$s.</string>
+    <string name="approval_digest_unchecked">Non è stato possibile verificare questa richiesta su questo telefono, quindi non viene mostrata. Non è stato approvato nulla.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>
     <string name="approval_first_taf">Configurare un taf richiede approvazioni: Coach ti chiede di approvare i suoi strumenti e la Card del taf.</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">Richiesto da un computer che ha effettuato l’accesso al tuo account e non è associato a questo telefono.</string>
     <string name="approval_unpaired_computer">%1$s · connesso da %2$s</string>
     <string name="approval_unpaired_declined">Rifiutato, e quel computer è stato disconnesso.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Rifiutato, ma quel computer ha ancora l’accesso. Disconnettilo in Dispositivi.</string>
     <string name="approval_unpaired_not_me">Non ero io</string>
     <string name="approval_view_only">Accedi di nuovo su questo telefono per approvare, oppure approva dall\'altro telefono.</string>
     <string name="approval_view_only_mac">Questo Mac può solo visualizzare. Per approvare qui, aggiungilo dal tuo telefono: Account › Dispositivi › Aggiungi un dispositivo.</string>

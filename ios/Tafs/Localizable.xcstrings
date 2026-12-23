@@ -30352,6 +30352,532 @@
         }
       }
     },
+    "approval.digest_lang": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معروض باللغة التي طلب بها جهاز الكمبيوتر لديك: %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompüterinizin soruşduğu dildə göstərilir: %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показано на езика, на който попита вашият компютър: %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার কম্পিউটার যে ভাষায় জানতে চেয়েছে সেই ভাষায় দেখানো হচ্ছে: %1$@।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es mostra en la llengua en què ho va demanar el teu ordinador: %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazeno v jazyce, ve kterém se zeptal váš počítač: %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angezeigt in der Sprache, in der dein Computer gefragt hat: %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown in the language your computer asked in: %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra en el idioma en que preguntó tu ordenador: %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näidatud keeles, milles sinu arvuti küsis: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiché dans la langue de la demande de votre ordinateur : %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוצג בשפה שבה המחשב שלך ביקש: %1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कंप्यूटर ने जिस भाषा में पूछा, उसी में दिखाया गया है: %1$@।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikazano na jeziku na kojem je pitalo vaše računalo: %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A számítógéped kérésének nyelvén látható: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ցուցադրված է այն լեզվով, որով հարցրել է ձեր համակարգիչը՝ %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditampilkan dalam bahasa yang diminta komputer Anda: %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrato nella lingua in cui ha chiesto il tuo computer: %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピューターが依頼した言語で表示しています: %1$@。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ნაჩვენებია იმ ენაზე, რომელზეც თქვენმა კომპიუტერმა იკითხა: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បង្ហាញជាភាសាដែលកុំព្យូទ័ររបស់អ្នកបានស្នើ៖ %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터가 요청한 언어로 표시됩니다: %1$@."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສະແດງເປັນພາສາທີ່ຄອມພິວເຕີຂອງທ່ານຂໍ: %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodoma kalba, kuria paklausė jūsų kompiuteris: %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parādīts valodā, kurā jautāja tavs dators: %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прикажано на јазикот на кој праша твојот компјутер: %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны компьютерын асуусан хэлээр харуулж байна: %1$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको कम्प्युटरले सोधेको भाषामा देखाइएको छ: %1$@।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getoond in de taal waarin je computer het vroeg: %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyświetlono w języku, w którym zapytał Twój komputer: %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrado no idioma em que o seu computador pediu: %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrado no idioma em que seu computador pediu: %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișat în limba în care a cerut computerul tău: %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazené v jazyku, v ktorom sa opýtal váš počítač: %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikazano v jeziku, v katerem je vprašal vaš računalnik: %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shfaqet në gjuhën në të cilën pyeti kompjuteri yt: %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikazano na jeziku na kojem je pitao vaš računar: %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แสดงในภาษาที่คอมพิวเตอร์ของคุณใช้ขอ: %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompýuteriňiziň soran dilinde görkezilýär: %1$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarınızın sorduğu dilde gösteriliyor: %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسی زبان میں دکھایا گیا ہے جس میں آپ کے کمپیوٹر نے پوچھا: %1$@۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị bằng ngôn ngữ mà máy tính của bạn đã yêu cầu: %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以你的電腦提出請求時的語言顯示：%1$@。"
+          }
+        }
+      }
+    },
+    "approval.digest_unchecked": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق من هذا الطلب على هذا الهاتف، لذا لا يُعرض. لم تتم الموافقة على أي شيء."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sorğunu bu telefonda yoxlamaq mümkün olmadı, ona görə göstərilmir. Heç nə təsdiqlənmədi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази заявка не можа да бъде проверена на този телефон, затова не се показва. Нищо не е одобрено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফোনে অনুরোধটি যাচাই করা যায়নি, তাই এটি দেখানো হচ্ছে না। কিছুই অনুমোদন করা হয়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s’ha pogut comprovar aquesta sol·licitud en aquest telèfon, així que no es mostra. No s’ha aprovat res."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuto žádost se v tomto telefonu nepodařilo ověřit, proto se nezobrazuje. Nic nebylo schváleno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anfrage konnte auf diesem Handy nicht geprüft werden und wird deshalb nicht angezeigt. Nichts wurde genehmigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request couldn't be checked on this phone, so it isn't shown. Nothing was approved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo comprobar esta solicitud en este teléfono, así que no se muestra. No se aprobó nada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda taotlust ei õnnestunud selles telefonis kontrollida, seega seda ei näidata. Midagi ei kinnitatud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette demande n’a pas pu être vérifiée sur ce téléphone, elle n’est donc pas affichée. Rien n’a été approuvé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לבדוק את הבקשה הזו בטלפון הזה, ולכן היא לא מוצגת. שום דבר לא אושר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस अनुरोध की इस फ़ोन पर जाँच नहीं हो सकी, इसलिए इसे दिखाया नहीं गया है। कुछ भी मंज़ूर नहीं किया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj zahtjev nije bilo moguće provjeriti na ovom telefonu pa se ne prikazuje. Ništa nije odobreno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a kérést ezen a telefonon nem sikerült ellenőrizni, ezért nem jelenik meg. Semmi sem lett jóváhagyva."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս հարցումը հնարավոր չեղավ ստուգել այս հեռախոսում, ուստի այն չի ցուցադրվում։ Ոչինչ չի հաստատվել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini tidak dapat diperiksa di ponsel ini, jadi tidak ditampilkan. Tidak ada yang disetujui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile verificare questa richiesta su questo telefono, quindi non viene mostrata. Non è stato approvato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンではこの依頼を確認できなかったため、表示されません。何も承認されていません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ მოთხოვნის შემოწმება ამ ტელეფონზე ვერ მოხერხდა, ამიტომ ის არ ჩანს. არაფერი დამტკიცებულა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចពិនិត្យសំណើនេះនៅលើទូរសព្ទនេះបានទេ ដូច្នេះវាមិនត្រូវបានបង្ហាញទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 이 요청을 확인할 수 없어 표시하지 않습니다. 승인된 것은 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ສາມາດກວດສອບຄຳຂໍນີ້ໃນໂທລະສັບນີ້ໄດ້ ຈຶ່ງບໍ່ສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šio prašymo nepavyko patikrinti šiame telefone, todėl jis nerodomas. Niekas nepatvirtinta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šo pieprasījumu neizdevās pārbaudīt šajā tālrunī, tāpēc tas netiek rādīts. Nekas netika apstiprināts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова барање не можеше да се провери на овој телефон, па не се прикажува. Ништо не е одобрено."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ хүсэлтийг энэ утсан дээр шалгаж чадаагүй тул харуулахгүй. Юу ч батлагдаагүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो अनुरोध यो फोनमा जाँच गर्न सकिएन, त्यसैले देखाइएको छैन। केही पनि स्वीकृत भएको छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit verzoek kon op deze telefoon niet worden gecontroleerd, dus het wordt niet getoond. Er is niets goedgekeurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się sprawdzić tej prośby na tym telefonie, więc nie jest wyświetlana. Nic nie zostało zatwierdzone."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar este pedido neste telemóvel, por isso não é mostrado. Nada foi aprovado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar este pedido neste celular, por isso ele não é mostrado. Nada foi aprovado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această cerere nu a putut fi verificată pe acest telefon, așa că nu este afișată. Nu s-a aprobat nimic."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túto žiadosť sa v tomto telefóne nepodarilo overiť, preto sa nezobrazuje. Nič nebolo schválené."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te zahteve v tem telefonu ni bilo mogoče preveriti, zato ni prikazana. Nič ni bilo odobreno."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo kërkesë nuk u verifikua dot në këtë telefon, prandaj nuk shfaqet. Asgjë nuk u miratua."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj zahtev nije bilo moguće proveriti na ovom telefonu, pa se ne prikazuje. Ništa nije odobreno."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตรวจสอบคำขอนี้บนโทรศัพท์เครื่องนี้ไม่ได้ จึงไม่แสดง ยังไม่มีการอนุมัติใดๆ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu haýyşy bu telefonda barlap bolmady, şonuň üçin görkezilmeýär. Hiç zat tassyklanmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu istek bu telefonda doğrulanamadı, bu yüzden gösterilmiyor. Hiçbir şey onaylanmadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس درخواست کی اس فون پر جانچ نہیں ہو سکی، اس لیے یہ نہیں دکھائی گئی۔ کچھ بھی منظور نہیں کیا گیا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể kiểm tra yêu cầu này trên điện thoại này nên yêu cầu không được hiển thị. Chưa có gì được phê duyệt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法在這支手機上驗證此請求，因此不會顯示。沒有任何項目被核准。"
+          }
+        }
+      }
+    },
     "approval.face_id": {
       "extractionState": "manual",
       "localizations": {
@@ -35242,7 +35768,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобрете за да го поставите."
+            "value": "Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобри за да го поставиш."
           }
         },
         "mn": {
@@ -42080,7 +42606,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој компјутер не може да користи безбедносен клуч додека не се инсталира libfido2 1.14 или понов (на Ubuntu, пакетот libfido2-1), па ништо не е одобрено. Инсталирајте го, па одобрете повторно. Барањето се чува."
+            "value": "Овој компјутер не може да користи безбедносен клуч додека не се инсталира libfido2 1.14 или понов (на Ubuntu, пакетот libfido2-1), па ништо не е одобрено. Инсталирај го, па одобри повторно. Барањето се чува."
           }
         },
         "mn": {
@@ -42343,7 +42869,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој компјутер не може да користи безбедносен клуч додека не се инсталира libfido2 1.14 или понов (на Ubuntu, пакетот libfido2-1). За да го додадете клучот, откажете, инсталирајте го и спарете повторно. Или спарете сега без клуч."
+            "value": "Овој компјутер не може да користи безбедносен клуч додека не се инсталира libfido2 1.14 или понов (на Ubuntu, пакетот libfido2-1). За да го додадеш клучот, откажи, инсталирај го и спари повторно. Или спари сега без клуч."
           }
         },
         "mn": {
@@ -52999,7 +53525,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Барање од компјутер најавен на вашата сметка, а не спарен со овој телефон."
+            "value": "Барање од компјутер најавен на твојата сметка, а не спарен со овој телефон."
           }
         },
         "mn": {
@@ -53628,6 +54154,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "已拒絕，該電腦已被登出。"
+          }
+        }
+      }
+    },
+    "approval.unpaired.declined_still_signed_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الرفض، لكن ذلك الكمبيوتر لا يزال مسجّل الدخول. سجّل خروجه من الأجهزة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rədd edildi, amma həmin kompüter hələ də daxil olub. Ondan Cihazlar bölməsində çıxış edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказано, но този компютър все още е влязъл в профила. Изведете го от Устройства."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রত্যাখ্যান করা হয়েছে, কিন্তু সেই কম্পিউটারটি এখনও সাইন ইন করা আছে। ডিভাইস থেকে এটি সাইন আউট করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’ha rebutjat, però aquest ordinador encara té la sessió iniciada. Tanca-la a Dispositius."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odmítnuto, ale ten počítač je stále přihlášený. Odhlaste ho v části Zařízení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelehnt, aber dieser Computer ist noch angemeldet. Melde ihn unter Geräte ab."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Declined, but that computer is still signed in. Sign it out in Devices."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazado, pero ese ordenador sigue con la sesión iniciada. Ciérrala en Dispositivos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeldutud, kuid see arvuti on endiselt sisse logitud. Logi see välja jaotises Seadmed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refusé, mais cet ordinateur est toujours connecté. Déconnectez-le dans Appareils."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדחה, אבל המחשב הזה עדיין מחובר. אפשר לנתק אותו בהתקנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकार किया गया, लेकिन वह कंप्यूटर अब भी साइन इन है। डिवाइस में जाकर उसे साइन आउट करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, ali to je računalo još uvijek prijavljeno. Odjavite ga u Uređajima."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elutasítva, de az a számítógép még be van jelentkezve. Jelentkeztesd ki az Eszközök között."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մերժված է, բայց այդ համակարգիչը դեռ մուտք գործած է։ Դուրս բերեք այն Սարքեր բաժնում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditolak, tetapi komputer itu masih masuk. Keluarkan di Perangkat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rifiutato, ma quel computer ha ancora l’accesso. Disconnettilo in Dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否しましたが、そのコンピューターはまだサインインしたままです。デバイスでサインアウトしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უარყოფილია, მაგრამ ის კომპიუტერი ჯერ კიდევ შესულია ანგარიშზე. გამოიყვანეთ ის მოწყობილობებში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានបដិសេធ ប៉ុន្តែកុំព្យូទ័រនោះនៅតែចូលគណនី។ សូមចាកចេញវានៅក្នុងឧបករណ៍។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절했지만 그 컴퓨터는 아직 로그인되어 있습니다. 기기에서 로그아웃하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປະຕິເສດແລ້ວ ແຕ່ຄອມພິວເຕີນັ້ນຍັງເຂົ້າສູ່ລະບົບຢູ່. ອອກຈາກລະບົບໃນອຸປະກອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmesta, bet tas kompiuteris vis dar prisijungęs. Atjunkite jį skiltyje „Įrenginiai“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noraidīts, bet šis dators joprojām ir pierakstījies. Izraksti to sadaļā Ierīces."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одбиено, но тој компјутер сè уште е најавен. Одјави го во Уреди."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Татгалзсан ч тэр компьютер нэвтэрсэн хэвээр байна. Төхөөрөмжүүд хэсгээс гаргана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकार गरियो, तर त्यो कम्प्युटर अझै साइन इन छ। उपकरणहरूमा गएर साइन आउट गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geweigerd, maar die computer is nog ingelogd. Log hem uit bij Apparaten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucono, ale ten komputer jest nadal zalogowany. Wyloguj go w sekcji Urządzenia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusado, mas esse computador ainda tem sessão iniciada. Termine-a em Dispositivos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusado, mas esse computador ainda está conectado. Desconecte-o em Dispositivos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuzat, dar acel computer este încă conectat. Deconectează-l din Dispozitive."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamietnuté, ale ten počítač je stále prihlásený. Odhláste ho v časti Zariadenia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrnjeno, vendar je ta računalnik še vedno prijavljen. Odjavite ga v Napravah."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U refuzua, por ai kompjuter është ende i hyrë në llogari. Nxirre nga Pajisjet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, ali taj računar je još uvek prijavljen. Odjavite ga u Uređajima."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปฏิเสธแล้ว แต่คอมพิวเตอร์เครื่องนั้นยังลงชื่อเข้าใช้อยู่ ลงชื่อออกได้ในอุปกรณ์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ret edildi, ýöne ol kompýuter henizem ulgamda. Ony Enjamlar bölüminde ulgamdan çykaryň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddedildi, ancak o bilgisayarda oturum hâlâ açık. Cihazlar bölümünden oturumu kapatın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسترد کر دیا گیا، لیکن وہ کمپیوٹر اب بھی سائن ان ہے۔ اسے ڈیوائسز میں جا کر سائن آؤٹ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã từ chối, nhưng máy tính đó vẫn đang đăng nhập. Hãy đăng xuất nó trong Thiết bị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕，但該電腦仍處於登入狀態。請在「裝置」中將其登出。"
           }
         }
       }
@@ -67990,7 +68779,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кредитите ги плаќаат извршувањата на вашите tafs; мирна проверка, кога нема ништо ново, не троши ниту еден. Solo го вклучува Coach за поставување околу 4 нови работи месечно."
+            "value": "Кредитите ги плаќаат извршувањата на твоите tafs; мирна проверка, кога нема ништо ново, не троши ниту еден. Solo го вклучува Coach за поставување околу 4 нови работи месечно."
           }
         },
         "mn": {
@@ -71944,7 +72733,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "За едно лице: 500 кредити секој месец за извршувањата на вашите tafs, а Coach е вклучен за поставување околу 4 нови работи месечно. Кредитите од еден месец не се пренесуваат; пакетите додаваат уште кога ќе се потрошат и никогаш не истекуваат."
+            "value": "За едно лице: 500 кредити секој месец за извршувањата на твоите tafs, а Coach е вклучен за поставување околу 4 нови работи месечно. Кредитите од еден месец не се пренесуваат; пакетите додаваат уште кога ќе се потрошат и никогаш не истекуваат."
           }
         },
         "mn": {
@@ -79308,7 +80097,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo е вклучен: 500 кредити секој месец за извршувањата на вашите tafs, Coach е вклучен."
+            "value": "Solo е вклучен: 500 кредити секој месец за извршувањата на твоите tafs, Coach е вклучен."
           }
         },
         "mn": {
@@ -203108,7 +203897,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вашиот Chrome е спарен. Вашите tafs можат да работат таму на сајтовите што ќе ги одобрите. Не треба ништо да менувате во Chrome."
+            "value": "Твојот Chrome е спарен. Твоите tafs можат да работат таму на сајтовите што ќе ги одобриш. Не треба ништо да менуваш во Chrome."
           }
         },
         "mn": {
@@ -203897,7 +204686,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вашите tafs сè уште не прават слики во Chrome."
+            "value": "Твоите tafs сè уште не прават слики во Chrome."
           }
         },
         "mn": {
@@ -205738,7 +206527,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "За да ги вклучите, одете во %1$@."
+            "value": "За да ги вклучиш, оди во %1$@."
           }
         },
         "mn": {
@@ -206790,7 +207579,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Никогаш не го напушта вашиот Chrome. tafs не ја гледа."
+            "value": "Никогаш не го напушта твојот Chrome. tafs не ја гледа."
           }
         },
         "mn": {
@@ -207053,7 +207842,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој Chrome не сте го поврзале со оваа страница, па не може да се дозволи."
+            "value": "Овој Chrome не е поврзан со оваа страница, па не може да се дозволи."
           }
         },
         "mn": {
@@ -208894,7 +209683,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ова е чувствителна страница што не сте ја дозволиле за овој Chrome, па не може да се дозволи."
+            "value": "Ова е чувствителна страница што не е дозволена за овој Chrome, па не може да се дозволи."
           }
         },
         "mn": {
@@ -209420,7 +210209,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оваа апликација не дозволува пополнување зачувана најава, па овој чекор не може да се дозволи. Сѐ уште можете да го одбиете."
+            "value": "Оваа апликација не дозволува пополнување зачувана најава, па овој чекор не може да се дозволи. Сѐ уште можеш да го одбиеш."
           }
         },
         "mn": {
@@ -257812,7 +258601,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобрите."
+            "value": "Дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобриш."
           }
         },
         "mn": {
@@ -258075,7 +258864,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобрите"
+            "value": "дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобриш"
           }
         },
         "mn": {
@@ -258601,7 +259390,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach може да дејствува само во рамките на она што ќе го одобрите."
+            "value": "Coach може да дејствува само во рамките на она што ќе го одобриш."
           }
         },
         "mn": {
@@ -306349,7 +307138,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Апликациите се поврзуваат преку Coach: ве води, така што секој taf ги добива само дејствата што му требаат за работата, а не сè во вашата сметка."
+            "value": "Апликациите се поврзуваат преку Coach: те води, така што секој taf ги добива само дејствата што му требаат за работата, а не сè во твојата сметка."
           }
         },
         "mn": {
@@ -317336,7 +318125,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не е проверен од нас. Неговиот сопственик гледа што му испраќаат вашите tafs. Вие избирате на Card-от што смее да прави сам."
+            "value": "Не е проверен од нас. Неговиот сопственик гледа што му испраќаат твоите tafs. Ти избираш на Card-от што смее да прави сам."
           }
         },
         "mn": {
@@ -333651,7 +334440,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изберете до кои датотеки пристапува"
+            "value": "Избери до кои датотеки пристапува"
           }
         },
         "mn": {
@@ -334177,7 +334966,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изберете ги датотеките во прелистувачот, па кликнете Готово."
+            "value": "Избери ги датотеките во прелистувачот, па кликни Готово."
           }
         },
         "mn": {
@@ -335229,7 +336018,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дозволете %1$@ да пристапува само до: %2$@"
+            "value": "Дозволи %1$@ да пристапува само до: %2$@"
           }
         },
         "mn": {
@@ -347064,7 +347853,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs на телефонот прикажува %1$@ за %2$@. Одобрете го таму, па најавете се."
+            "value": "tafs на телефонот прикажува %1$@ за %2$@. Одобри го таму, па најави се."
           }
         },
         "mn": {
@@ -347590,7 +348379,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Што можат да користат вашите tafs."
+            "value": "Што можат да користат твоите tafs."
           }
         },
         "mn": {
@@ -348116,7 +348905,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Каде прелистуваат вашите tafs."
+            "value": "Каде прелистуваат твоите tafs."
           }
         },
         "mn": {
@@ -350746,7 +351535,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Секоја страница освен банки, плаќања, здравство, државна управа, страници за најава и сметка, вашите поврзани апликации и нашите."
+            "value": "Секоја страница освен банки, плаќања, здравство, државна управа, страници за најава и сметка, твоите поврзани апликации и нашите."
           }
         },
         "mn": {
@@ -351009,7 +351798,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вашиот Chrome користи список на страници. Целосниот пристап е само за прелистувачот во облак."
+            "value": "Твојот Chrome користи список на страници. Целосниот пристап е само за прелистувачот во облак."
           }
         },
         "mn": {
@@ -351272,7 +352061,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плаќа само на страниците што ги наведувате."
+            "value": "Плаќа само на страниците што ги наведуваш."
           }
         },
         "mn": {
@@ -351535,7 +352324,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Целосниот пристап е само за taf што не ја чита вашата пошта, датотеки, банка или други апликации."
+            "value": "Целосниот пристап е само за taf што не ја чита твојата пошта, датотеки, банка или други апликации."
           }
         },
         "mn": {
@@ -352061,7 +352850,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs го чува вашиот клуч шифриран. Само tafs што ја користат оваа врска можат да го користат. Го креирате на %1$@ и таму можете да го избришете во секое време."
+            "value": "tafs го чува твојот клуч шифриран. Само tafs што ја користат оваа врска можат да го користат. Го креираш на %1$@ и таму можеш да го избришеш во секое време."
           }
         },
         "mn": {
@@ -355022,7 +355811,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Една страница по ред. Оставете празно и нема да може да плаќа."
+            "value": "Една страница по ред. Остави празно и нема да може да плаќа."
           }
         },
         "mn": {
@@ -355548,7 +356337,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изберете го taf-от, па најавете се."
+            "value": "Избери го taf-от, па најави се."
           }
         },
         "mn": {
@@ -357126,7 +357915,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ го задржува стариот список додека не го одобрите новиот."
+            "value": "%1$@ го задржува стариот список додека не го одобриш новиот."
           }
         },
         "mn": {
@@ -381866,7 +382655,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задржано од причина што оваа апликација не можеше да ја прочита. Проверете го одговорот пред да го испратите."
+            "value": "Задржано од причина што оваа апликација не можеше да ја прочита. Провери го одговорот пред да го испратиш."
           }
         },
         "mn": {
@@ -431981,7 +432770,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Преземањето за целата ваша сметка се започнува од tafs на телефонот, на таблетот или на компјутерот. Кога ќе биде подготвено, може да го зачувате тука."
+            "value": "Преземањето за целата твоја сметка се започнува од tafs на телефонот, на таблетот или на компјутерот. Кога ќе биде подготвено, можеш да го зачуваш тука."
           }
         },
         "mn": {
@@ -455728,7 +456517,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спарете го проширувањето на tafs со телефонот и еден taf може да работи во вашиот Chrome, само на страниците што ќе ги дозволите. Работи во свои јазичиња, а сè што бара вашето одобрение ве чека во %1$@."
+            "value": "Спари го проширувањето на tafs со телефонот и еден taf може да работи во твојот Chrome, само на страниците што ќе ги дозволиш. Работи во свои јазичиња, а сè што бара твое одобрение те чека во %1$@."
           }
         },
         "mn": {
@@ -455991,7 +456780,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ › %2$@ ги прикажува вашите Chrome и за што се користи секој. Раздвојувањето на Chrome ги завршува неговите врски."
+            "value": "%1$@ › %2$@ ги прикажува твоите Chrome и за што се користи секој. Раздвојувањето на Chrome ги завршува неговите врски."
           }
         },
         "mn": {
@@ -456254,7 +457043,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs може да работи во вашиот Chrome"
+            "value": "tafs може да работи во твојот Chrome"
           }
         },
         "mn": {
@@ -456517,7 +457306,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вклучете го во %1$@ › %2$@. Потоа, кога ќе побарате, KIFF праќа по е-пошта код што важи еднаш, 10 минути, во прелистувачот што го побарал."
+            "value": "Вклучи го во %1$@ › %2$@. Потоа, кога ќе побараш, KIFF праќа по е-пошта код што важи еднаш, 10 минути, во прелистувачот што го побарал."
           }
         },
         "mn": {
@@ -505970,7 +506759,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Барањата од вашите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без ваше одобрување."
+            "value": "Барањата од твоите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без твое одобрување."
           }
         },
         "mn": {
@@ -512350,7 +513139,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ова задржано барање не може да се прочита, па не може да се одобри. Сѐ уште можете да го одбиете."
+            "value": "Ова задржано барање не може да се прочита, па не може да се одобри. Сѐ уште можеш да го одбиеш."
           }
         },
         "mn": {
@@ -512659,7 +513448,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задржани барања што не можат да се прикажат тука: %1$@. Ништо задржано не продолжува без ваше одобрување."
+            "value": "Задржани барања што не можат да се прикажат тука: %1$@. Ништо задржано не продолжува без твое одобрување."
           }
         },
         "mn": {
@@ -512904,7 +513693,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задржани барања што не можат да се прикажат тука: %1$@. Ништо задржано не продолжува без ваше одобрување."
+            "value": "Задржани барања што не можат да се прикажат тука: %1$@. Ништо задржано не продолжува без твое одобрување."
           }
         },
         "mn": {
@@ -566800,7 +567589,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Испрати ги вашите податоци"
+            "value": "Испрати ги твоите податоци"
           }
         },
         "mn": {
@@ -568115,7 +568904,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој вид чекор на %1$@, во секоја задача. Можете да го исклучите во секое време."
+            "value": "Овој вид чекор на %1$@, во секоја задача. Можеш да го исклучиш во секое време."
           }
         },
         "mn": {
@@ -568904,7 +569693,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој вид чекор на сајтовите на оваа задача, додека задачата не заврши или сајтовите не се сменат. Испраќањето податоци од вашата пошта или датотеки, или до некој нов, сè уште прашува."
+            "value": "Овој вид чекор на сајтовите на оваа задача, додека задачата не заврши или сајтовите не се сменат. Испраќањето податоци од твојата пошта или датотеки, или до некој нов, сè уште прашува."
           }
         },
         "mn": {
@@ -570219,7 +571008,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Застана на овој чекор: чекорот бараше ваш одговор и без него не продолжува."
+            "value": "Застана на овој чекор: чекорот бараше твој одговор и без него не продолжува."
           }
         },
         "mn": {
@@ -571008,7 +571797,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Погледнете што испраќа"
+            "value": "Погледни што испраќа"
           }
         },
         "mn": {
@@ -576794,7 +577583,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ стигна до чекор за плаќање, и тој останува кај вас."
+            "value": "%1$@ стигна до чекор за плаќање, и тој останува кај тебе."
           }
         },
         "mn": {
@@ -577320,7 +578109,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ побара проверка дека не сте робот."
+            "value": "%1$@ побара проверка дека не си робот."
           }
         },
         "mn": {
@@ -577583,7 +578372,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ сака да сте најавени."
+            "value": "%1$@ сака да се најавиш."
           }
         },
         "mn": {
@@ -577846,7 +578635,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Најавете се на %1$@, па допрете Готово."
+            "value": "Најави се на %1$@, па допри Готово."
           }
         },
         "mn": {
@@ -578109,7 +578898,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вашето Готово на %1$@ сè уште не пристигна, па и понатаму ве чека таму."
+            "value": "Твоето Готово на %1$@ сè уште не пристигна, па и понатаму те чека таму."
           }
         },
         "mn": {
@@ -578372,7 +579161,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Престана да ве чека на %1$@."
+            "value": "Престана да те чека на %1$@."
           }
         },
         "mn": {
@@ -578898,7 +579687,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ве чека на %1$@."
+            "value": "Те чека на %1$@."
           }
         },
         "mn": {
@@ -579161,7 +579950,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ве бара вас за овој чекор."
+            "value": "%1$@ те бара тебе за овој чекор."
           }
         },
         "mn": {
@@ -579424,7 +580213,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Направете го на %1$@, па допрете Готово."
+            "value": "Направи го на %1$@, па допри Готово."
           }
         },
         "mn": {
@@ -628283,7 +629072,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одбиено, со вашите зборови за tafот: „%1$@“"
+            "value": "Одбиено, со твоите зборови за tafот: „%1$@“"
           }
         },
         "mn": {

@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Kjo pajisje nuk mund të miratojë. Miratoni në një pajisje tjetër të hyrë në llogarinë tuaj.</string>
     <string name="approval_device_can_not_approve_phone">Kjo pajisje nuk mund ta miratojë këtë. Miratojeni në telefonin tuaj.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s nuk ju njohu, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
+    <string name="approval_digest_lang">Shfaqet në gjuhën në të cilën pyeti kompjuteri yt: %1$s.</string>
+    <string name="approval_digest_unchecked">Kjo kërkesë nuk u verifikua dot në këtë telefon, prandaj nuk shfaqet. Asgjë nuk u miratua.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ose Touch ID</string>
     <string name="approval_first_taf">Konfigurimi i një taf kërkon miratime: Coach ju kërkon të miratoni mjetet e tij dhe Card-in e taf-it.</string>
@@ -207,6 +209,7 @@
     <string name="approval_unpaired_asked">Kërkesë nga një kompjuter i hyrë në llogarinë tënde, por i paçiftuar me këtë telefon.</string>
     <string name="approval_unpaired_computer">%1$s · i hyrë që nga %2$s</string>
     <string name="approval_unpaired_declined">U refuzua dhe ai kompjuter u nxor nga llogaria.</string>
+    <string name="approval_unpaired_declined_still_signed_in">U refuzua, por ai kompjuter është ende i hyrë në llogari. Nxirre nga Pajisjet.</string>
     <string name="approval_unpaired_not_me">Nuk isha unë</string>
     <string name="approval_view_only">Hyni sërish në këtë telefon për të miratuar, ose miratoni nga telefoni juaj tjetër.</string>
     <string name="approval_view_only_mac">Ky Mac mund vetëm të shikojë. Për të miratuar këtu, shtojeni nga telefoni juaj: Llogaria › Pajisjet › Shtoni një pajisje.</string>

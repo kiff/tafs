@@ -249,6 +249,10 @@ enum Words {
         static var deviceCanNotApprovePhone: String { Words.line("approval.device_can_not_approve_phone") }
         /// {either} didn't recognise you, so nothing was approved. The request is kept: approve again when you're ready.
         static func didNotRecogniseYouNothing(either: String) -> String { Words.line("approval.did_not_recognise_you_nothing", either) }
+        /// Shown in the language your computer asked in: {language}.
+        static func digestLang(language: String) -> String { Words.line("approval.digest_lang", language) }
+        /// This request couldn't be checked on this phone, so it isn't shown. Nothing was approved.
+        static var digestUnchecked: String { Words.line("approval.digest_unchecked") }
         /// Face ID
         static var faceId: String { Words.line("approval.face_id") }
         /// Face ID or Touch ID
@@ -434,6 +438,8 @@ enum Words {
             static func computer(computer: String, when: String) -> String { Words.line("approval.unpaired.computer", computer, when) }
             /// Declined, and that computer is signed out.
             static var declined: String { Words.line("approval.unpaired.declined") }
+            /// Declined, but that computer is still signed in. Sign it out in Devices.
+            static var declinedStillSignedIn: String { Words.line("approval.unpaired.declined_still_signed_in") }
             /// This wasn't me
             static var notMe: String { Words.line("approval.unpaired.not_me") }
         }
