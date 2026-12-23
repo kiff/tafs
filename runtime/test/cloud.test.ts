@@ -9369,7 +9369,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(checked.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { q: "new" } }]);
     const none = await made([], { look: { none: true } });
     expect(none.w.agents.looks.made).toEqual([]);
-    expect(none.answer).toEqual({ taf_id: NEW, waits_for_start: true });
+    expect(none.answer).toEqual({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/nothing was tried on its app.*never that it's ready/) });
   });
 
   it("makes a taf with the job Coach drafted, outside the five, and runs it (kiff/tafs#476)", async () => {
@@ -14776,7 +14776,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const value = await t.start();
     const key = `t_acme#${t.BO}`;
     const refused = { looked: false, reason: "read_not_made", refused: true, vendor: "403" } as const;
-    const since = (ms: number) => ({ look: { tool: "crm__list" }, at: new Date(t.w.now.getTime() - ms).toISOString(), why: "403" });
+    const since = (ms: number) => ({ look: { tool: "crm__list" }, at: new Date(t.w.now.getTime() - ms).toISOString(), why: "403", version: 1 });
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(10_000) });
     // Just looked: said as it was, and not asked of the app again.
     const card = (await t.read()).component;
@@ -14791,11 +14791,32 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     t.w.agents.looks.answers.push(refused);
     expect((await t.read()).component.options).toHaveLength(1);
     expect(t.w.tafs.held.get(key)!.lookRefused!.at).toBe(t.w.now.toISOString());
+    // It can't be made just now: what the app said last stands.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push({ checked: false });
+    expect((await t.read()).component.options).toHaveLength(1);
+    expect(t.w.tafs.held.get(key)!.lookRefused!.why).toBe("403");
     // The app answers: the same tap starts it.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     expect(await t.start()).toBe(value);
     expect(t.w.tafs.held.get(key)).not.toHaveProperty("lookRefused");
     expect((await t.answer(value)).status).toBe(200);
+  });
+
+  // The look is Coach's, and may have asked for what isn't there: a taf put right has its Start back.
+  it("has its Start back once another version is live than the one whose look was refused, with no look made", async () => {
+    const t = await waiting();
+    const key = `t_acme#${t.BO}`;
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: { look: { tool: "crm__get", arguments: { id: "made-up" } }, at: t.w.now.toISOString(), why: "404", version: 1 } });
+    expect((await t.read()).component.options).toHaveLength(1);
+    t.w.agents.versions.set(`t_acme|${t.BO}`, [
+      { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: false },
+      { n: 2, note: "The right one", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: true }]);
+    const value = await t.start();
+    expect(value).toMatch(/^start:/);
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.started).toHaveLength(1);
+    expect(t.w.agents.looks.made).toEqual([]);
   });
 
   it("starts nothing on an older card, another taf's, or one that carries nothing", async () => {
@@ -14915,7 +14936,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
         Object.assign(t.deps, { aiConsent: true });
         await t.coach.put("t_acme#ai-consent#u_ana", { version: "5", at: t.w.now.toISOString() }, new Date(t.w.now.getTime() + 86_400_000));
       }
-      if (c.refusedLook) t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, lookRefused: { look: { tool: "crm__list" }, at: t.w.now.toISOString(), why: "403" } });
+      if (c.refusedLook) t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, lookRefused: { look: { tool: "crm__list" }, at: t.w.now.toISOString(), why: "403", version: 1 } });
       if (c.manages === false) t.w.account.access = { "bo-x": { use: true, oversee: false, manage: false } };
       const { text, options } = (await t.read({}, c.token)).component as { text: string; options: Array<{ value: string }> };
       expect(text, code).toMatch(/^Start Bo\? .*Once you start it, its work is real\. /);

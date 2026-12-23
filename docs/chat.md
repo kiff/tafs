@@ -851,7 +851,8 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   Card and without the model, of the tool its job begins with. That's its check's, or the one Coach names in `taf.look`;
   none is guessed. When the app refuses, its card has only **Not now** and says so, a tap is 409 `look_refused`, and Coach is
   told how the app answered (its status and code, never its words), to say what to do. The look is made again when the card
-  is read, at most once a minute, so Start is back as soon as the app answers. An empty answer is an answer. A look that
+  is read, at most once a minute, so Start is back as soon as the app answers; and with another version live than the one it
+  was made for, since the look may have asked for the wrong thing. An empty answer is an answer. A look that
   couldn't be made (KIFF makes some reads only after the Start) holds nothing back: Coach says it hasn't been tried yet,
   and never that the taf is ready.
 

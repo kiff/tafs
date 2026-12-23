@@ -579,8 +579,12 @@ export interface Taf {
    * result, or a dial version once live. Absent on a taf from before, whose schedules wake it every time.
    */
   check?: Check;
-  /** Its app refused its first look (firstLook), so its Start card has no Start: the read, when it was last made, and how the app answered. */
-  lookRefused?: { look: Look; at: string; why: string };
+  /**
+   * Its app refused its first look (firstLook), so its Start card has no Start: the read, when it was last made, how the app
+   * answered, and the version it was made for. What takes it off: the app answers, the taf hasn't that tool any more, another
+   * version is live (stillRefused), or it's started.
+   */
+  lookRefused?: { look: Look; at: string; why: string; version: number };
   /** Its first check couldn't read the app, so its schedule runs as plain timing without one: when, and why. */
   checkDropped?: { at: string; why: string; check?: Check };
   /**
@@ -2597,10 +2601,11 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // It waits for its person's Start: nothing is fired, and no plan is asked for until then. It looks once, so its person
   // hears whether its app answers before they rely on it.
   if (waits) {
+    const none = !workCheck && (body.look as { none?: unknown } | undefined)?.none === true;
     const look = workCheck ? { tool: workCheck.tool, ...(workCheck.arguments ? { arguments: workCheck.arguments } : {}) } : lookOf(body.look);
     const seen = look && await firstLook(me.tenantID, tafID, look, deps);
-    const kept = seen?.refused ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: seen.why } }), deps) : taf;
-    return { taf: await view(kept, me, deps), session: null, ...(seen ? { not_ready: notReady(look!.tool, seen) } : {}) };
+    const kept = seen?.refused ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: seen.why, version: 1 } }), deps) : taf;
+    return { taf: await view(kept, me, deps), session: null, ...(seen ? { not_ready: notReady(look!.tool, seen) } : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}) };
   }
   // It runs once now as well, unless it works from its chat: then it waits for the owner. Its schedule fires
   // once, through kiff/agents' trigger: a checked taf's first check hands it the open queue (`first: "all"`),
@@ -2623,17 +2628,18 @@ function lookOf(raw: unknown): Look | undefined {
 /**
  * A new taf's first look: one read, through its own Card and without the model. Undefined when its app answered, whatever
  * it answered: an empty list is a good answer. Otherwise why it isn't known to work: `refused`, its app's side answered with
- * an error; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is: its key may
+ * an error; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is: its key may
  * only just have been claimed.
  */
-async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<{ refused: boolean; why: string } | undefined> {
+async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<{ refused: boolean; gone?: true; why: string } | undefined> {
   const wait = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let i = 1; ; i++) {
     let r: Looked;
     try { r = await deps.agents.look(tenant, id, look); } catch (err) {
       console.warn(JSON.stringify({ event: "first_look", taf: id, looked: false, error: errorKind(err) }));
-      return { refused: false, why: err instanceof AgentsError && err.code === "no_tool" ? "it has no tool by that name"
-        : err instanceof AgentsError && err.code === "not_a_read" ? "that tool isn't one that only reads" : "it couldn't be made just now" };
+      const code = err instanceof AgentsError ? err.code : undefined;
+      return code === "no_tool" ? { refused: false, gone: true, why: "it has no tool by that name" }
+        : code === "not_a_read" ? { refused: false, gone: true, why: "that tool isn't one that only reads" } : { refused: false, why: "it couldn't be made just now" };
     }
     if (r.checked === false && i < tries) { await wait(FIRST_CHECK_WAIT_MS * i); continue; }
     console.log(JSON.stringify({ event: "first_look", taf: id, looked: r.looked === true, ...(r.refused ? { refused: true } : {}), ...(r.vendor ? { vendor: r.vendor } : {}) }));
@@ -2645,26 +2651,32 @@ async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tri
 
 /** What Coach reads of a look its app didn't answer: never a reason to call the taf ready. */
 const notReady = (tool: string, l: { refused: boolean; why: string }): string => l.refused
-  ? `its app refused its first look, ${tool}: ${l.why}. It isn't ready, and its card has no Start until the app answers. planque's guide for the app says what that answer means: tell its person that, and what to do.`
+  ? `its app refused its first look, ${tool}: ${l.why}. It isn't ready, and its card has no Start until the app answers. planque's guide for the app says what that answer means: tell its person that, and what to do. When it means the read asked for something that isn't there, it's the taf that's put right, not their app: a new version with the right one brings its Start back.`
   : `its first look, ${tool}, couldn't be made: ${l.why}. Say it hasn't been tried on its app yet, and never that it's ready.`;
+
+/** What Coach reads of a taf none of whose tools reads: nothing was tried on its app. */
+const NOTHING_TO_LOOK_AT = "none of its tools only reads, so nothing was tried on its app. Say that, and never that it's ready.";
 
 /** How long a refused look stands before a Start card read makes it again. */
 const LOOK_AGAIN_MS = 60_000;
 
 /**
  * Whether a waiting taf's app still refuses it, for its Start card: the look its app refused is made again, at most once a
- * minute, so the Start is back as soon as the app answers, whatever its person did about it. No look that couldn't be made
- * holds a Start.
+ * minute, so the Start is back as soon as the app answers, whatever its person did about it. The look is Coach's, and may have
+ * asked for the wrong thing: with another version live than the one it was made for, it says nothing of the taf any more. One
+ * that can't be made again leaves things as they were.
  */
-async function stillRefused(tenant: string, taf: Taf, deps: Deps): Promise<boolean> {
+async function stillRefused(tenant: string, taf: Taf, version: number, deps: Deps): Promise<boolean> {
   const was = taf.lookRefused;
   if (!was) return false;
   const now = deps.now?.() ?? new Date();
-  if (now.getTime() - Date.parse(was.at) < LOOK_AGAIN_MS) return true;
-  const seen = await firstLook(tenant, taf.id, was.look, deps, 1);
-  await changeTaf(tenant, taf.id, ({ lookRefused: _was, ...cur }) => seen?.refused ? { ...cur, lookRefused: { look: was.look, at: now.toISOString(), why: seen.why } } : cur, deps)
+  const same = version === was.version;
+  if (same && now.getTime() - Date.parse(was.at) < LOOK_AGAIN_MS) return true;
+  const seen = same ? await firstLook(tenant, taf.id, was.look, deps, 1) : undefined;
+  const refused = seen !== undefined && !seen.gone;
+  await changeTaf(tenant, taf.id, ({ lookRefused: _was, ...cur }) => refused ? { ...cur, lookRefused: { ...was, at: now.toISOString(), ...(seen.refused ? { why: seen.why } : {}) } } : cur, deps)
     .catch((err) => console.error(`look kept ${taf.id}: ${errorKind(err)}`));
-  return seen?.refused === true;
+  return refused;
 }
 
 /** A new taf's first firing, as its start answers it: the taf (its check dropped, when that check couldn't read the app) and what's said. */
@@ -6513,7 +6525,7 @@ async function startingOf(token: string | undefined, me: KIFFIdentity, id: strin
     return version ? { version, digest: startDigest(taf.id, version, cards), manages: access.get(taf.kiffAgent)?.manage === true } : undefined;
   };
   const now = await read().catch((err) => { console.error(`start of ${taf.id} unread: ${errorKind(err)}`); return undefined; });
-  const needs = await startNeeds(token, me, taf, now?.manages, deps, lang);
+  const needs = await startNeeds(token, me, taf, now, deps, lang);
   const tapped = now && await deps.coach?.get(startChangedKey(tenant, me.subject, taf.id)).catch(() => undefined) as { digest?: string } | undefined;
   return {
     name: taf.name, ...(now ? { version: now.version, digest: now.digest } : {}), ...(needs ? { needs } : {}),
@@ -6526,19 +6538,19 @@ const startChangedKey = (tenant: string, person: string, taf: string): string =>
 
 /**
  * What keeps a taf from starting for this person, as things stand: the one answer its card says before the tap and the tap
- * is refused with, so a card never offers in silence what a tap can't do. `manages`: whether they manage it, as KIFF says;
- * undefined when it, its version or its Cards couldn't be read. Undefined when a tap starts it, or it's started.
+ * is refused with, so a card never offers in silence what a tap can't do. `now`: its live version, and whether they manage it, as
+ * KIFF says; undefined when that or its Cards couldn't be read. Undefined when a tap starts it, or it's started.
  */
-async function startNeeds(token: string, me: KIFFIdentity, taf: Taf, manages: boolean | undefined, deps: Deps, lang: Lang): Promise<StartNeed | undefined> {
+async function startNeeds(token: string, me: KIFFIdentity, taf: Taf, now: { manages: boolean; version: number } | undefined, deps: Deps, lang: Lang): Promise<StartNeed | undefined> {
   const w = wordsIn(lang);
   if (!APPROVING_MODES.has(me.approvalMode ?? "")) return { status: 403, code: VIEW_ONLY, words: w.start_on_phone, elsewhere: true };
   // Their own yes comes before any answer they send (requireAIConsent), so the card asks for it before the rest.
   if (deps.aiConsent && !await aiConsentOf(deps.coach, me.tenantID, me.subject)) return { status: 403, code: AI_CONSENT_CODE, words: w.ai_consent_needed };
-  if (manages === undefined) return { status: 503, code: "cards_unread", words: w.cards_unread };
+  if (!now) return { status: 503, code: "cards_unread", words: w.cards_unread };
   if (!taf.waits) return undefined;
   // KIFF lets only whoever manages it start it.
-  if (!manages || !me.capabilities.includes("cards.manage")) return { status: 403, code: "manage_needed", words: w.start_by_manager, elsewhere: true };
-  if (await stillRefused(me.tenantID, taf, deps)) return { status: 409, code: "look_refused", words: w.start_look_refused, elsewhere: true };
+  if (!now.manages || !me.capabilities.includes("cards.manage")) return { status: 403, code: "manage_needed", words: w.start_by_manager, elsewhere: true };
+  if (await stillRefused(me.tenantID, taf, now.version, deps)) return { status: 409, code: "look_refused", words: w.start_look_refused, elsewhere: true };
   const plan = await planNow(token, deps, lang).catch((err) => {
     console.error(`start of ${taf.id}, plan unread: ${errorKind(err)}`);
     return undefined;
