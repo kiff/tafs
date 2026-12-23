@@ -276,4 +276,12 @@ describe("a taf's reply language", () => {
     await send(en, COACH, "en", { text: "yes", session: e.body.session });
     expect(await lastSaid(en, e.body.session as string)).not.toContain("in this chat");
   });
+
+  it("on an English app, 39 letters of English have the way out and 40 are firm", async () => {
+    const w = await world();
+    const a = await send(w, COACH, "en", { text: "Please check each new invoice today and tell me.", new_chat: true });
+    expect(await lastSaid(w, a.body.session as string)).toContain("[tafs language] Their message reads as English: answer in English, unless");
+    const b = await send(w, COACH, "en", { text: "Please check every new invoice today and tell me.", new_chat: true });
+    expect(await lastSaid(w, b.body.session as string)).toContain("[tafs language] They write in English: answer in English.");
+  });
 });

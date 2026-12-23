@@ -38,4 +38,14 @@ describe("the language a person's words are in", () => {
     }
     expect(toldLanguage(mail)).toEqual({ told: "fr", whole: true });
   });
+
+  // Each floor, from just under to just over (23 Dec): 19 and 20 letters, 39 and 40, read by letters, not characters.
+  it("reads from 20 letters, and is whole only from 40", () => {
+    expect(toldLanguage("Remind me every Friday.")).toEqual({ short: true });                                  // 19
+    expect(toldLanguage("Remind me every Tuesday.")).toEqual({ told: "en", whole: false });                   // 20
+    expect(toldLanguage("Please check each new invoice today and tell me.")).toEqual({ told: "en", whole: false });  // 39
+    expect(toldLanguage("Please check every new invoice today and tell me.")).toEqual({ told: "en", whole: true });  // 40
+    expect(toldLanguage("Bitte prüfe meine neuen Rechnungen und sag mir.")).toEqual({ told: "de", whole: false });  // 39
+    expect(toldLanguage("Bitte prüfe jede neue Rechnung heute und sag mir.")).toEqual({ told: "de", whole: true });  // 40
+  });
 });

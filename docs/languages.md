@@ -1653,9 +1653,11 @@ screen is **"Conta"**.
   no word about which language it's in (12 Dec, an English message to an inbox taf from a Spanish app began in French
   and then said it was answering in English).
 - **When tafs cloud knows, it names the language** (23 Dec, `words/told.ts`, `chatLangSaid`): an English sentence was
-  answered in French twice of twice with the rule above whole. Each paragraph of the person's own words of 40 letters or more
+  answered in French twice of twice with the rule above whole. Each paragraph of the person's own words of 20 letters or more
   is read by two libraries, eld and franc; a language is told only when both are sure of the same one for every such
-  paragraph. **Firm only where tafs cloud already has that language for this person:** the app's, the one this chat kept, or
+  paragraph. Under 40 letters it's only ever said with the way out, never firm, never kept: on our own catalogs, two
+  agreeing libraries name the wrong language for 0.14% of lines from 40 letters, 0.34% from 30, 0.57% from 20 and 1.28%
+  under 20. **Firm only where tafs cloud already has that language for this person:** the app's, the one this chat kept, or
   the taf's own. Then the line says "They write in English: answer in English.", and the chat keeps it (Coach's store, by
   the chat, 90 days, as its zone). **Any other told language, or one read beside a shorter part,** is said with the
   person's way out and never kept: "Their message reads as French: answer in French, unless what they ask is plainly in

@@ -12348,7 +12348,8 @@ describe("the account's connections a Coach conversation starts with", () => {
     const text = (await firstMessage(w, first.session))!;
     // tafs' own opening stays first, the language line comes before the owner's words, and the thread shows only theirs.
     expect(text.startsWith("[tafs connections]\n")).toBe(true);
-    expect(text).toContain("\n[tafs language] Answer in the language of the person's message");
+    // 36 letters, both read German: named with the way out (23 Dec, 20 to 39 letters), never firm.
+    expect(text).toContain("\n[tafs language] Their message reads as German: answer in German, unless what they ask is plainly in another language");
     expect(text.indexOf("[tafs language]")).toBeLessThan(text.indexOf("\nThe owner says: "));
     expect(ownerWords(text)).toBe("Ich möchte einen taf für offene Rechnungen");
     // Every message in the chat says it, not only the first.

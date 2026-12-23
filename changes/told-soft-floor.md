@@ -1,0 +1,1 @@
+- **A short sentence is named too, with its way out:** from 20 letters, a message both libraries read as one language is said as "Their message reads as English: answer in English, unless…", never firmly and never kept; "Remind me every Friday to send the timesheets." on a German app was answered in German.
