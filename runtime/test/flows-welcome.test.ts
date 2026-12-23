@@ -15,7 +15,7 @@ type Way = { words?: string; to: string };
 type Page = Partial<Said> & { id: string; when: string; on?: Record<string, Said>; back?: string; leave: Way; go: Way; other?: Way; chat?: { from: string; words: string }[] };
 type Yes = { id: string; given: { answer?: Answer; tapped?: string }; expect: { shows?: boolean; sends?: { method: string; path: string; body: unknown } | null; goes_on?: boolean } };
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
-const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string } }; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
+const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string } }; decided_within_ms: number; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
 const cloud = read<{ cases: { name: string; method: string; path: string; sent?: unknown; status: number; body: unknown }[] }>("../../contracts/welcome.json");
 
 // The rule as the file writes it: the welcome only for a 200 whose `welcome.show` is exactly true, in time, for the same session.
@@ -65,6 +65,11 @@ describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
   it("shows the welcome in one case only, and opens nothing for a session that has ended", () => {
     expect(flow.reads.filter((r) => r.expect.next === "celebrate").length).toBe(1);
     expect(flow.reads.some((r) => !r.given.same_session && r.expect.next === "nothing")).toBe(true);
+  });
+
+  it("says how long every app waits, one number, and a late answer opens the app", () => {
+    expect(flow.decided_within_ms).toBe(2000);
+    expect(flow.reads.filter((r) => r.given.answer === "late").map((r) => r.expect.next)).toEqual(["app"]);
   });
 
   it("starts the read before the account's load", () => {
