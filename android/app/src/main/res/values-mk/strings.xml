@@ -115,7 +115,7 @@
     <string name="approval_device_can_not_approve_approve">Овој уред не може да одобрува. Одобри на друг уред најавен на твојата сметка.</string>
     <string name="approval_device_can_not_approve_phone">Овој уред не може да го одобри ова. Одобри го на телефонот.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
-    <string name="approval_digest_lang">Прикажано на јазикот на кој праша вашиот компјутер: %1$s.</string>
+    <string name="approval_digest_lang">Прикажано на јазикот на кој праша твојот компјутер: %1$s.</string>
     <string name="approval_digest_unchecked">Ова барање не можеше да се провери на овој телефон, па не се прикажува. Ништо не е одобрено.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>
@@ -206,10 +206,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s е исклучен за tafs. Отвори Поставки и вклучи %2$s за tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s е исклучен за tafs. Вклучи го во поставките на tafs за да одобруваш.</string>
-    <string name="approval_unpaired_asked">Барање од компјутер најавен на вашата сметка, а не спарен со овој телефон.</string>
+    <string name="approval_unpaired_asked">Барање од компјутер најавен на твојата сметка, а не спарен со овој телефон.</string>
     <string name="approval_unpaired_computer">%1$s · најавен од %2$s</string>
     <string name="approval_unpaired_declined">Одбиено, а тој компјутер е одјавен.</string>
-    <string name="approval_unpaired_declined_still_signed_in">Одбиено, но тој компјутер сè уште е најавен. Одјавете го во Уреди.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Одбиено, но тој компјутер сè уште е најавен. Одјави го во Уреди.</string>
     <string name="approval_unpaired_not_me">Ова не бев јас</string>
     <string name="approval_view_only">Најави се повторно на овој телефон за да одобруваш, или одобри од твојот друг телефон.</string>
     <string name="approval_view_only_mac">Овој Mac може само да гледа. За да одобруваш тука, додај го од твојот телефон: Сметка › Уреди › Додај уред.</string>
@@ -2046,7 +2046,7 @@
     <string name="needs_you_asked_in_chat">Побарано во разговорот со %1$s</string>
     <string name="needs_you_asked_in_coach">Побарано во Coach</string>
     <string name="needs_you_asks_lapses">%1$s бара: %2$s. %3$s. Истекува во %4$s. %5$s</string>
-    <string name="needs_you_asks_unread">Барањата од вашите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без ваше одобрување.</string>
+    <string name="needs_you_asks_unread">Барањата од твоите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без твое одобрување.</string>
     <string name="needs_you_card_unit_changed">Ова барање се промени. Прочитај го повторно пред да го отфрлиш.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Отфрли %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Барањето не е отфрлено. %1$s</string>

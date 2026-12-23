@@ -20,7 +20,7 @@
   "needs_you.asked_in_chat": "Побарано во разговорот со {taf}",
   "needs_you.asked_in_coach": "Побарано во Coach",
   "needs_you.asks_lapses": "{taf} бара: {what}. {reason}. Истекува во {time}. {nothing_sent}",
-  "needs_you.asks_unread": "Барањата од вашите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без ваше одобрување.",
+  "needs_you.asks_unread": "Барањата од твоите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без твое одобрување.",
   "needs_you.card_unit.changed": "Ова барање се промени. Прочитај го повторно пред да го отфрлиш.",
   "needs_you.card_unit.dismiss_prompt": "Отфрли {title}",
   "needs_you.card_unit.not_dismissed": "Барањето не е отфрлено. {why}",
