@@ -1103,7 +1103,7 @@ export const lt: Words = {
   runs_more: "Rodyti visus paleidimus",
   runs_end: "Išlaikytuose paleidimuose senesnių nėra",
   tz_words: (zone: string) => `Laikas: ${zone}`,
-  tz_schedule: (zone: string) => `Jo tvarkaraštis vis dar naudoja ${zone}. Pritaikykite paskyros laiko juostą dar kartą, kad atnaujintumėte.`,
+  card_day: (place: string) => `Diena jo Card prasideda vidurnaktį (${place}).`,
   steps_done: (n: number) => `Atlikta · ${n} iš ${n}`,
   steps_at: (i: number, n: number, label: string) => `${i} žingsnis iš ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Vis dar skaito",

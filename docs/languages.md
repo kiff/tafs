@@ -1657,10 +1657,10 @@ screen is **"Conta"**.
   got a French taf. **What stays in the device's language** is what the app and tafs cloud draw themselves (buttons, the Start card's "Start Bo?"), and KIFF's lines on a Card: a person signs in the language their own phone is set to. A message a taf sends a customer
   keeps the customer's language. A line the person types that starts as one of tafs' own (`[tafs language]`, `[tafs time zone]`, `[tafs usage]`) is
   dropped from their message, so only tafs cloud's rule reaches the taf. A taf's message sent again under its `client_message_id` matches
-  kiff/agents' digest with the line or without it (one sent before the line). For an account outside UTC, a
-  `[tafs time zone]` line beside it says the account's zone and the time there now, and that every
-  time Coach writes (a cron, an at, a time in a message) is in it, as the owner says it: kiff/agents'
-  own date line is in UTC, and a cron converted to it ran an hour early.
+  kiff/agents' digest with the line or without it (one sent before the line). A `[tafs time zone]`
+  line beside it says the person's own zone, UTC too, and the time there now, that every time Coach
+  writes (a cron, an at, a time in a message) is in it, as they say it, and that an hour is said with
+  its place: kiff/agents' own date line is in UTC, and a cron converted to it ran an hour early.
 - **A taf** follows the person writing in its chat. Its reports and alerts to its owner go in the
   account's language, as tafs cloud keeps it from the person's Coach chats: its instructions say so
   from its build, or its next Upgrade once the language changes. A message to a customer keeps the

@@ -1449,6 +1449,15 @@ export function isKiffsGuard(a: unknown): boolean {
   return isGuard(a) && fold(x.quantity) === KIFF_GUARD.quantity && fold(x.window) === KIFF_GUARD.window && !fold(x.per) && x.limit === KIFF_GUARD.limit;
 }
 
+/** Whether one of these Cards limits a day at a figure of the owner's: not KIFF's own ceiling, nor a 0, which asks each time. */
+export function limitsADay(cards: readonly unknown[]): boolean {
+  return cards.some((c) => {
+    const totals = (c as { aggregates?: unknown } | null)?.aggregates;
+    return Array.isArray(totals) && totals.some((a: { window?: unknown; limit?: unknown } | null) =>
+      !!a && !isKiffsGuard(a) && fold(a.window) === "calendar_day" && typeof a.limit === "number" && a.limit > 0);
+  });
+}
+
 /**
  * Whether `a` is KIFF's own count on `card`, never a figure of the owner's: a count of KIFF_COUNT_A_DAY a calendar day,
  * for no item, as the only total of a Card that holds what's past it (not one that refuses), and, for each tool the Card

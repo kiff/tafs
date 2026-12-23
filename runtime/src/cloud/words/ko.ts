@@ -1107,7 +1107,7 @@ export const ko: Words = {
   runs_more: "모든 실행 보기",
   runs_end: "보관된 실행 중 더 오래된 것이 없습니다",
   tz_words: (zone: string) => `시간대: ${zone}`,
-  tz_schedule: (zone: string) => `일정은 아직 ${zone}을(를) 사용합니다. 업데이트하려면 계정의 시간대를 다시 적용하세요.`,
+  card_day: (place: string) => `Card의 하루는 자정(${place})에 시작됩니다.`,
   steps_done: (n: number) => `완료 · ${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `${n}단계 중 ${i}단계${label ? ` · ${label}` : ""}`,
   loop_title: "아직 읽는 중",

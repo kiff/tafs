@@ -499,7 +499,6 @@ export const ptBR: Words = {
   install_not_a_read: (n) => `A versão ${n} não foi instalada: sua verificação prevista alteraria algo, e uma verificação só pode ler. Pode pedir ao Coach para mudar a verificação para uma que só leia e depois instalar essa versão.`,
   coach_line_answered: "Terminou: abra sua execução para ver a resposta.",
   runs_end: "Nada mais antigo nas execuções salvas",
-  tz_schedule: (zone) => `Seu agendamento ainda usa ${zone}. Aplique novamente o fuso horário da conta para o atualizar.`,
   check_found: (n, form) => (form === "one" ? `Sua verificação encontrou ${n} item novo.` : `Sua verificação encontrou ${n} itens novos.`),
   ct_tafs_state: "Ver como seus tafs estão configurados, as versões e as execuções",
   ct_taf_check: "Verificar o que está acontecendo com um taf",
