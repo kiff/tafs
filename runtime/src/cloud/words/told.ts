@@ -75,17 +75,28 @@ export const PIECE_MIN_LETTERS = 10;
  * PIECE_MIN_LETTERS or more reads as a language when eld's first answer is that language, and eld is sure of it or franc
  * has it in its first three. The person's own words win over what they paste: "Was will dieser Kunde?" over an English
  * mail, on a German app, is German (the count's rows 7 and 14, 23 Dec: named as the mail's, with a way out, the answer
- * followed the mail both ways). Measured: of thirteen ways of asking over a mail in four languages, twelve right, the
- * one left "translate" with no mark between it and the mail; a whole message in another language taken for the app's, 5
- * of 4,642 on an English app and 0 of 4,465 on a German one.
+ * followed the mail both ways). **What's asked is the shorter side:** where pieces eld is sure are another language are
+ * there too, and the known language's pieces have more letters, the known language is the paste ("What does this customer
+ * want?" over a French mail, on a French app), and nothing is named. Measured, 23 Dec: of thirteen ways of asking over a
+ * mail in four languages, twelve right, the one left "translate" with no mark between it and the mail; of 29 asks in
+ * another language over a mail in the app's, 3 still named as the mail's, against 29 without the count; ordinary messages
+ * in the app's language of 20 letters or more named firmly, 99.25%; short whole messages in another language taken for
+ * English, 1.28% from 10 to 19 letters (nearly all labels) and 0.36% from 20 to 39.
  */
 export function ownWordsIn(words: string, known: readonly (string | undefined)[]): string | undefined {
   const pieces = words.split(/\n|[.!?:。！？：]|\s-\s|[–—]/u).map((p) => p.trim()).filter((p) => letters(p) >= PIECE_MIN_LETTERS);
-  for (const p of pieces) {
+  const read = pieces.map((p) => {
     const byEld = eld.detect(p);
     const lang = byEld.language;
-    if (!lang || !known.includes(lang) || !TOLD_NAMES[lang] || NEVER_TOLD.has(lang)) continue;
-    if (byEld.isReliable() || francFirstThree(p).includes(lang)) return lang;
+    const sure = byEld.isReliable();
+    const reads = !!lang && known.includes(lang) && !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && (sure || francFirstThree(p).includes(lang));
+    return { lang, sure, reads, n: letters(p) };
+  });
+  for (const lang of new Set(read.filter((r) => r.reads).map((r) => r.lang))) {
+    const ours = read.filter((r) => r.reads && r.lang === lang).reduce((n, r) => n + r.n, 0);
+    const other = read.filter((r) => r.sure && r.lang && r.lang !== lang).reduce((n, r) => n + r.n, 0);
+    if (other > 0 && ours > other) continue;
+    return lang;
   }
   return undefined;
 }

@@ -1662,7 +1662,10 @@ screen is **"Conta"**.
   message is cut at each line, sentence end, colon and dash, and a piece of 10 letters or more reads as a language when eld's
   first answer is that language and eld is sure of it or franc has it in its first three. What the person asks wins over
   what they paste: "Was will dieser Kunde?" over an English mail, on a German app, is German (the count's rows 7 and 14, 23
-  Dec: with the mail named, even with a way out, the answer followed the mail both ways). Measured: thirteen ways of asking
+  Dec: with the mail named, even with a way out, the answer followed the mail both ways). **What's asked is the shorter side:** where
+  pieces eld is sure are another language are there too and the known language's pieces have more letters, the known
+  language is the paste ("What does this customer want?" over a French mail, on a French app), and nothing is named firmly:
+  of 29 such asks, 3 still named as the mail's, against 29 without the count. Measured: thirteen ways of asking
   over a mail in four languages, twelve right, the one left "translate" with no mark between it and the mail; a whole message
   in another language taken for the app's, 5 of 4,642 on an English app and 0 of 4,465 on a German one. Then the line says
   "They write in English: answer in English.", and the chat keeps it (Coach's store, by the chat, 90 days, as its zone).

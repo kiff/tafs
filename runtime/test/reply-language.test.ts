@@ -298,4 +298,16 @@ describe("a taf's reply language", () => {
       expect(await lastSaid(w, r.body.session as string), name).toContain(`[tafs language] They write in ${name}: answer in ${name}.`);
     }
   });
+
+  // The other way round (23 Dec, a must on the review): an ask in another language over a mail in the app's; the mail is
+  // the longer side, so it's the paste, and its language isn't named firmly.
+  it("over a mail in the app's language, an ask in another language never makes the mail's firm", async () => {
+    const fr = "Bonjour, je n'ai toujours pas reçu ma commande passée la semaine dernière, pouvez-vous vérifier où elle en est ?";
+    const de = "Guten Tag, ich habe meine Bestellung von letzter Woche immer noch nicht erhalten, können Sie bitte nachsehen, wo sie ist?";
+    for (const [app, text, name] of [["fr", `What does this customer want?\n\n${fr}`, "French"], ["de", `What does this customer want?\n\n${de}`, "German"]] as const) {
+      const w = await world();
+      const r = await send(w, COACH, app, { text, new_chat: true });
+      expect(await lastSaid(w, r.body.session as string), name).not.toContain(`They write in ${name}`);
+    }
+  });
 });
