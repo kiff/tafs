@@ -185,11 +185,13 @@ jobs:
         run: |
           case "$SCREENS" in *[!A-Za-z0-9.*_]*) echo "screens must be a test-name pattern (letters, digits, '.', '*', '_')"; exit 1;; esac
           ./gradlew :app:testDebugUnitTest -PphoneScreenshots --tests "$SCREENS" --stacktrace
-          ls app/build/outputs/roborazzi/*.png
+          ls app/build/outputs/roborazzi/*.png play/phone-screenshots/*/*.png 2>/dev/null | head -3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-screens
-          path: android/app/build/outputs/roborazzi/*.png
+          path: |
+            android/app/build/outputs/roborazzi/*.png
+            android/play/phone-screenshots/
           retention-days: 7
           if-no-files-found: error
 
