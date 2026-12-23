@@ -1063,6 +1063,7 @@ export const fr: Words = {
   door_concern_off_list_link: (host: string) => `elle contient un lien vers un site que cette porte n'autorise pas (${host})`,
   door_concern_record: "le registre montre un appel qui n'est pas passé, ou dont le résultat est inconnu",
   door_concern_record_post: (text: string) => `une publication de cette tâche n'a pas été envoyée : « ${text} »`,
+  door_concern_owner_line: "il avait laissé quelque chose pour vous, et son dernier message ne le dit plus",
   door_cant_do_partial: (taf: string, who: string) => `${taf} a répondu à une partie de ce que ${who} a demandé. Le reste vous attend ici.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} a répondu à une partie de ce que ${who} a demandé${about}. Le reste vous attend : ouvrez l'app tafs pour y répondre.`,
   door_api_label: "Depuis une autre application",

@@ -1058,6 +1058,7 @@ export const ro: Words = {
   door_concern_off_list_link: (host: string) => `conține un link către un site pe care această ușă nu îl permite (${host})`,
   door_concern_record: "Registrul arată un apel care nu a trecut sau al cărui rezultat este necunoscut",
   door_concern_record_post: (text: string) => `o postare din această sarcină nu a fost trimisă: „${text}”`,
+  door_concern_owner_line: "lăsase ceva pentru dvs., iar ultimul lui mesaj nu mai spune asta",
   door_cant_do_partial: (taf: string, who: string) => `${taf} a răspuns la o parte din ce a întrebat ${who}. Restul vă așteaptă aici.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} a răspuns la o parte din ce a întrebat ${who}${about}. Restul vă așteaptă: deschideți aplicația tafs pentru a răspunde.`,
   door_api_label: "Dintr-o altă aplicație",
