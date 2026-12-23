@@ -65,6 +65,9 @@ the terms below, so a word on a button is the word in a notification, an email a
 - **A server picks** the best of the languages it speaks by `q`, else English.
 - **With no request** (an email, an alert for a scheduled run, Coach's line once a task ends), a server
   uses the person's last language, kept from their signed-in requests. English until one is seen.
+- **A taf's own language** (`ownerLang`, what it writes for its owner on a run nobody wrote to: a schedule, a door,
+  a tap) is the language Coach answered them in, which Coach names on its result (`owner_lang`). It's the taf's alone: a
+  model's word never changes the account's setting. Without one, or with a code tafs doesn't have, the account's. The phone's language alone made a Spanish chat's taf report in English.
 
 ## The voice
 
