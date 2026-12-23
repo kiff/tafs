@@ -243,6 +243,7 @@ object Words {
       val asked: String get() = Res.s(R.string.approval_unpaired_asked)
       fun computer(computer: String, `when`: String): String = Res.s(R.string.approval_unpaired_computer, computer, `when`)
       val declined: String get() = Res.s(R.string.approval_unpaired_declined)
+      val declinedStillSignedIn: String get() = Res.s(R.string.approval_unpaired_declined_still_signed_in)
       val notMe: String get() = Res.s(R.string.approval_unpaired_not_me)
     }
     val viewOnly: String get() = Res.s(R.string.approval_view_only)

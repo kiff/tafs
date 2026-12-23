@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Таны бүртгэлд нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ.</string>
     <string name="approval_unpaired_computer">%1$s · нэвтэрсэн цаг: %2$s</string>
     <string name="approval_unpaired_declined">Татгалзлаа, тэр компьютерийг гаргалаа.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Татгалзсан ч тэр компьютер нэвтэрсэн хэвээр байна. Төхөөрөмжүүд хэсгээс гаргана уу.</string>
     <string name="approval_unpaired_not_me">Энэ би биш</string>
     <string name="approval_view_only">Зөвшөөрөхийн тулд энэ утсан дээр дахин нэвтэрнэ үү, эсвэл өөр утаснаасаа зөвшөөрнө үү.</string>
     <string name="approval_view_only_mac">Энэ Mac зөвхөн харах боломжтой. Энд зөвшөөрөхийн тулд утсаасаа нэмнэ үү: Бүртгэл › Төхөөрөмжүүд › Төхөөрөмж нэмэх.</string>

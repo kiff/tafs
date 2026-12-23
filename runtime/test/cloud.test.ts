@@ -4236,7 +4236,7 @@ describe("Setup (kiff/agents#91)", () => {
     expect(cardsOnly.card.body).toMatchObject({ agent_id: "setup-acme", label: "Coach" });
     expect(cardsOnly.card.body.cards.map((c: { id: string }) => c.id)).toEqual(COACH_CARDS.map((c) => c.id));
     expect((cardsOnly.coach_tools_step.groups as Array<{ tools: Array<{ in_draft: boolean }> }>).flatMap((g) => g.tools).every((t) => t.in_draft)).toBe(true);
-    expect(cardsOnly.card.body.cards[1]).toEqual({ id: "coach-taf-task", subject: "setup-acme", domain: "gateway", on_exceed: "owner", hold_expiry: "10m", grants: [{ action: "taf_task" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] });
+    expect(cardsOnly.card.body.cards[1]).toEqual({ id: "coach-taf-task", subject: "setup-acme", domain: "gateway", on_exceed: "owner", hold_expiry: "24h", grants: [{ action: "taf_task" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] });
     expect(cardsOnly.card.body.cards[0]).not.toHaveProperty("hold_expiry");
     expect(cardsOnly.card.card_title).toBe("Coach's Card");
     expect(cardsOnly.card.cards[0]).toEqual({ id: "coach-reads", lines: ["KIFF's line for coach-reads"] });
@@ -4268,7 +4268,7 @@ describe("Setup (kiff/agents#91)", () => {
     const heldAs = (id: string, on_exceed: string, aggregates: unknown[]) =>
       coachCards(true).map((m) => (m.id === id ? { ...m, on_exceed, aggregates } : m)) as unknown as Mandate[];
     w.account.mandates = heldAs("coach-run-stop", "refuse", [day(50)]);
-    expect((await tools()).card.body.cards).toEqual([{ id: "coach-run-stop", subject: "setup-acme", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+    expect((await tools()).card.body.cards).toEqual([{ id: "coach-run-stop", subject: "setup-acme", domain: "gateway", on_exceed: "owner", hold_expiry: "24h",
       grants: [{ action: "run_stop" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }]);
     // Only the count changed (labels at 100 a day), or only the ask (a pause refused past 0): each drafted again.
     w.account.mandates = heldAs("coach-labels", "owner", [day(100)]);

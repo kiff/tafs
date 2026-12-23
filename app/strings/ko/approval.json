@@ -134,6 +134,7 @@
   "approval.unpaired.asked": "계정에 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다.",
   "approval.unpaired.computer": "{computer} · {when}부터 로그인됨",
   "approval.unpaired.declined": "거절했고, 그 컴퓨터는 로그아웃되었습니다.",
+  "approval.unpaired.declined_still_signed_in": "거절했지만 그 컴퓨터는 아직 로그인되어 있습니다. 기기에서 로그아웃하세요.",
   "approval.unpaired.not_me": "제가 아니에요",
   "approval.view_only": "승인하려면 이 휴대폰에서 다시 로그인하거나, 다른 휴대폰에서 승인하세요.",
   "approval.view_only_mac": "Mac에서는 보기만 할 수 있습니다. 여기서 승인하려면 휴대폰에서 이 Mac을 추가하세요: 계정 › 기기 › 기기 추가.",

@@ -1,0 +1,1 @@
+- **On iPhone and iPad, a taf with no app can be approved from a computer's request**, and when the phone couldn't read what its computers asked, Needs you says so, with Try again. ([docs/ios-app.md](../docs/ios-app.md#a-computers-asks))

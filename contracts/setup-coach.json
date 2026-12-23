@@ -528,7 +528,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_task"
@@ -547,7 +547,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "version_try"
@@ -566,7 +566,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "run_stop"
@@ -585,7 +585,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_pause"
@@ -604,7 +604,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_resume"
@@ -623,7 +623,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "version_install"
@@ -642,7 +642,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_results"
@@ -823,7 +823,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_labels"
@@ -842,7 +842,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "business_context"
@@ -861,7 +861,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "mission"
@@ -880,7 +880,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "mission_create"

@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Hesabınızda oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi.",
   "approval.unpaired.computer": "{computer} · oturum açılış: {when}",
   "approval.unpaired.declined": "Reddedildi ve o bilgisayarın oturumu kapatıldı.",
+  "approval.unpaired.declined_still_signed_in": "Reddedildi, ancak o bilgisayarda oturum hâlâ açık. Cihazlar bölümünden oturumu kapatın.",
   "approval.unpaired.not_me": "Bu ben değildim",
   "approval.view_only": "Onaylamak için bu telefonda tekrar oturum açın veya diğer telefonunuzdan onaylayın.",
   "approval.view_only_mac": "Bu Mac yalnızca görüntüleyebilir. Burada onaylamak için telefonunuzdan ekleyin: Hesap › Cihazlar › Cihaz ekle.",
