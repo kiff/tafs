@@ -1893,11 +1893,12 @@ kiff/cloud `handlers/card_gate.go`), never worked out on the phone and never fro
 draws the kind's own rule (reads, changes); `closed` **closed**; `asks` **asks you every time** for money, **asks you each
 time** otherwise; `limits` **open, within the Card's limits**, or `opened_guard_limit` when its only count is KIFF's own daily
 safety limit (`gate_limit: guard`); `open` `opened_no_limit`. With `gate_when`, KIFF's own words for the values an opening holds
-for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access`, lines under the row
-say the calls that can give someone access ask (`access_asks`) or are closed (`access_closed`), then what the tool's other calls
-get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). They
-say the access calls ask or are closed only where KIFF serves `asks` or `closed`: under a gate KIFF can't say yet, or one this
-app doesn't know, only the other calls' line is drawn, never a softer one. A `gate_why` other than `access` says the gate
+for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access` and a `gate_else`, the
+row is headed by what the tool's other calls get, in their own group (a tool whose other calls go as they come, `gate_else:
+none`, reads as a change, whatever its class), and the one line under it says the calls that can give someone access ask
+(`access_asks`) or are closed (`access_closed`): a new sheet reads "changes", with its one ask beneath (`ToolKinds.headGate`,
+`headKind`, `accessLines`). When every call can give someone access, `access_every` alone. Under a gate KIFF can't say yet, or
+one this app doesn't know, the row reads not known and only the other calls' line is drawn (`access_else`), never a softer one. A `gate_why` other than `access` says the gate
 covers only some calls in a way not drawn here, so the row reads not known. A gate
 KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind
 stricter than a change (a signed kind below KIFF's floor drawn at its class), reads **? not known**, never a
