@@ -1700,7 +1700,7 @@
     },
     {
       "name": "V1 a new version of a taf, on its card in Coach",
-      "why": "KIFF takes no ask for an install yet, so the card says where the yes is: on the phone, in Needs you",
+      "why": "this card names a version and no held call, and an ask names the held call: the yes is given on the phone, in Needs you",
       "card": "knob-v3",
       "thread": [
         {
@@ -2206,7 +2206,7 @@
     },
     {
       "name": "H3 a new version of a taf that Coach asks to install",
-      "why": "KIFF takes no ask for an install yet, so the card says where the yes is: on the phone, in Needs you",
+      "why": "no phone this computer may ask draws a version yet (`askable_reason` install), so the yes is given on the phone, in Needs you",
       "held": {
         "id": "ce_h3",
         "subject": "setup",
@@ -2228,6 +2228,30 @@
         "reason_text": "Your Card asks you first."
       },
       "asks": null
+    },
+    {
+      "name": "H4 the same, and the phone draws a version",
+      "why": "KIFF says the phone may be asked: the ask names the held call alone, and the phone reads the version and its Card itself",
+      "held": {
+        "id": "ce_h4",
+        "subject": "setup",
+        "entity_id": "call_h4",
+        "proposal_id": "prop_h4",
+        "status": "held",
+        "breaches": [],
+        "action": "version_install",
+        "created_at": "2026-12-23T09:00:00Z",
+        "expires_at": "2026-12-23T19:00:00Z",
+        "accounting_version": 1,
+        "can_approve_once": true,
+        "askable": true,
+        "arguments": {
+          "taf": "taf_refunds",
+          "n": 3
+        },
+        "reason_text": "Your Card asks you first."
+      },
+      "asks": "held"
     }
   ],
   "history": [
