@@ -3556,7 +3556,7 @@
     <string name="version_now">Zdaj</string>
     <string name="version_number">Različica %1$s</string>
     <string name="version_number_note">Različica %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Kar morate odobriti, se je spremenilo, odkar je bilo prikazano. Preberite znova, nato odobrite.</string>
+    <string name="version_out_of_date_card">Kar morate odobriti, se je spremenilo, odkar je bilo prikazano. Nič ni bilo odobreno. Preberite znova, nato odobrite.</string>
     <string name="version_prompt_install">Namesti različico %1$s tafa %2$s z njeno Card</string>
     <string name="version_prompt_use">Uporabi različico %1$s tafa %2$s</string>
     <string name="version_prompt_use_coach">Uporabi različico %1$s tafa %2$s, kot je prosil Coach</string>

@@ -3286,7 +3286,7 @@
     <string name="version_now">目前</string>
     <string name="version_number">版本 %1$s</string>
     <string name="version_number_note">版本 %1$s：%2$s</string>
-    <string name="version_out_of_date_card">要請您核准的內容，自顯示以來已變更。請重新閱讀，然後核准。</string>
+    <string name="version_out_of_date_card">要請您核准的內容，自顯示以來已變更。未核准任何項目。請重新閱讀，然後核准。</string>
     <string name="version_prompt_install">安裝 %2$s 的版本 %1$s，連同它的 Card</string>
     <string name="version_prompt_use">使用 %2$s 的版本 %1$s</string>
     <string name="version_prompt_use_coach">依 Coach 的要求，使用 %2$s 的版本 %1$s</string>

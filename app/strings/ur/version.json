@@ -49,7 +49,7 @@
   "version.now": "ابھی",
   "version.number": "ورژن {version}",
   "version.number_note": "ورژن {version}: {note}",
-  "version.out_of_date_card": "آپ سے جو منظور کرنے کو کہا گیا وہ دکھائے جانے کے بعد بدل گیا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
+  "version.out_of_date_card": "آپ سے جو منظور کرنے کو کہا گیا وہ دکھائے جانے کے بعد بدل گیا۔ کچھ منظور نہیں ہوا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
   "version.prompt.install": "{taf} کا ورژن {n} اس کے Card کے ساتھ انسٹال کریں",
   "version.prompt.use": "{taf} کا ورژن {n} استعمال کریں",
   "version.prompt.use_coach": "{taf} کا ورژن {n} استعمال کریں، جیسا Coach نے کہا",

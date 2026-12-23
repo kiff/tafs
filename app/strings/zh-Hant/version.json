@@ -49,7 +49,7 @@
   "version.now": "目前",
   "version.number": "版本 {version}",
   "version.number_note": "版本 {version}：{note}",
-  "version.out_of_date_card": "要請您核准的內容，自顯示以來已變更。請重新閱讀，然後核准。",
+  "version.out_of_date_card": "要請您核准的內容，自顯示以來已變更。未核准任何項目。請重新閱讀，然後核准。",
   "version.prompt.install": "安裝 {taf} 的版本 {n}，連同它的 Card",
   "version.prompt.use": "使用 {taf} 的版本 {n}",
   "version.prompt.use_coach": "依 Coach 的要求，使用 {taf} 的版本 {n}",

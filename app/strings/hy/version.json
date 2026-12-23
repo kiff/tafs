@@ -49,7 +49,7 @@
   "version.now": "Հիմա",
   "version.number": "Տարբերակ {version}",
   "version.number_note": "Տարբերակ {version}․ {note}",
-  "version.out_of_date_card": "Այն, ինչ խնդրվում է հաստատել, փոխվել է ցուցադրվելուց հետո։ Կարդացեք նորից, ապա հաստատեք։",
+  "version.out_of_date_card": "Այն, ինչ խնդրվում է հաստատել, փոխվել է ցուցադրվելուց հետո։ Ոչինչ չհաստատվեց։ Կարդացեք նորից, ապա հաստատեք։",
   "version.prompt.install": "Տեղադրեք {taf}-ի տարբերակ {n}-ը՝ նրա Card-ով",
   "version.prompt.use": "Օգտագործեք {taf}-ի տարբերակ {n}-ը",
   "version.prompt.use_coach": "Օգտագործեք {taf}-ի տարբերակ {n}-ը, ինչպես խնդրեց Coach-ը",

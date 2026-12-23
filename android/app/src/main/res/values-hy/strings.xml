@@ -3376,7 +3376,7 @@
     <string name="version_now">Հիմա</string>
     <string name="version_number">Տարբերակ %1$s</string>
     <string name="version_number_note">Տարբերակ %1$s․ %2$s</string>
-    <string name="version_out_of_date_card">Այն, ինչ խնդրվում է հաստատել, փոխվել է ցուցադրվելուց հետո։ Կարդացեք նորից, ապա հաստատեք։</string>
+    <string name="version_out_of_date_card">Այն, ինչ խնդրվում է հաստատել, փոխվել է ցուցադրվելուց հետո։ Ոչինչ չհաստատվեց։ Կարդացեք նորից, ապա հաստատեք։</string>
     <string name="version_prompt_install">Տեղադրեք %2$s-ի տարբերակ %1$s-ը՝ նրա Card-ով</string>
     <string name="version_prompt_use">Օգտագործեք %2$s-ի տարբերակ %1$s-ը</string>
     <string name="version_prompt_use_coach">Օգտագործեք %2$s-ի տարբերակ %1$s-ը, ինչպես խնդրեց Coach-ը</string>

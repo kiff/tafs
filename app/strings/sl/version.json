@@ -49,7 +49,7 @@
   "version.now": "Zdaj",
   "version.number": "Različica {version}",
   "version.number_note": "Različica {version}: {note}",
-  "version.out_of_date_card": "Kar morate odobriti, se je spremenilo, odkar je bilo prikazano. Preberite znova, nato odobrite.",
+  "version.out_of_date_card": "Kar morate odobriti, se je spremenilo, odkar je bilo prikazano. Nič ni bilo odobreno. Preberite znova, nato odobrite.",
   "version.prompt.install": "Namesti različico {n} tafa {taf} z njeno Card",
   "version.prompt.use": "Uporabi različico {n} tafa {taf}",
   "version.prompt.use_coach": "Uporabi različico {n} tafa {taf}, kot je prosil Coach",

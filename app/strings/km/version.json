@@ -49,7 +49,7 @@
   "version.now": "ឥឡូវនេះ",
   "version.number": "កំណែ {version}",
   "version.number_note": "កំណែ {version}៖ {note}",
-  "version.out_of_date_card": "អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរតាំងពីវាត្រូវបានបង្ហាញ។ អានវាម្តងទៀត រួចអនុម័ត។",
+  "version.out_of_date_card": "អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរតាំងពីវាត្រូវបានបង្ហាញ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ អានវាម្តងទៀត រួចអនុម័ត។",
   "version.prompt.install": "ដំឡើងកំណែ {n} របស់ {taf} ជាមួយ Card របស់វា",
   "version.prompt.use": "ប្រើកំណែ {n} របស់ {taf}",
   "version.prompt.use_coach": "ប្រើកំណែ {n} របស់ {taf} តាមការស្នើរបស់ Coach",

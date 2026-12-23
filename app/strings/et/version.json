@@ -49,7 +49,7 @@
   "version.now": "Praegu",
   "version.number": "Versioon {version}",
   "version.number_note": "Versioon {version}: {note}",
-  "version.out_of_date_card": "See, mida sul palutakse kinnitada, on pärast näitamist muutunud. Loe see uuesti läbi ja kinnita siis.",
+  "version.out_of_date_card": "See, mida sul palutakse kinnitada, on pärast näitamist muutunud. Midagi ei kinnitatud. Loe see uuesti läbi ja kinnita siis.",
   "version.prompt.install": "Paigalda tafi {taf} versioon {n} koos selle Cardiga",
   "version.prompt.use": "Kasuta tafi {taf} versiooni {n}",
   "version.prompt.use_coach": "Kasuta tafi {taf} versiooni {n}, nagu Coach palus",

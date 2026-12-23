@@ -1,0 +1,1 @@
+- **A card whose words changed while it was open says that nothing was approved, in every language.** "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve." Before, it said to read again, and a person who had just tapped Approve couldn't tell whether the tap had counted.

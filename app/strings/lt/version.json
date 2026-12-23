@@ -49,7 +49,7 @@
   "version.now": "Dabar",
   "version.number": "{version} versija",
   "version.number_note": "{version} versija: {note}",
-  "version.out_of_date_card": "Tai, ką prašoma patvirtinti, pasikeitė nuo tada, kai buvo parodyta. Perskaitykite dar kartą, tada patvirtinkite.",
+  "version.out_of_date_card": "Tai, ką prašoma patvirtinti, pasikeitė nuo tada, kai buvo parodyta. Niekas nepatvirtinta. Perskaitykite dar kartą, tada patvirtinkite.",
   "version.prompt.install": "Įdiegti {taf} {n} versiją su jos Card",
   "version.prompt.use": "Naudoti {taf} {n} versiją",
   "version.prompt.use_coach": "Naudoti {taf} {n} versiją, kaip paprašė Coach",

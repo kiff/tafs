@@ -3286,7 +3286,7 @@
     <string name="version_now">ດຽວນີ້</string>
     <string name="version_number">ເວີຊັນ %1$s</string>
     <string name="version_number_note">ເວີຊັນ %1$s: %2$s</string>
-    <string name="version_out_of_date_card">ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດປ່ຽນໄປຕັ້ງແຕ່ມັນຖືກສະແດງ. ອ່ານອີກ ແລ້ວອະນຸມັດ.</string>
+    <string name="version_out_of_date_card">ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດປ່ຽນໄປຕັ້ງແຕ່ມັນຖືກສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ອ່ານອີກ ແລ້ວອະນຸມັດ.</string>
     <string name="version_prompt_install">ຕິດຕັ້ງເວີຊັນ %1$s ຂອງ %2$s ພ້ອມ Card ຂອງມັນ</string>
     <string name="version_prompt_use">ໃຊ້ເວີຊັນ %1$s ຂອງ %2$s</string>
     <string name="version_prompt_use_coach">ໃຊ້ເວີຊັນ %1$s ຂອງ %2$s ຕາມທີ່ Coach ຂໍ</string>

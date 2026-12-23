@@ -3376,7 +3376,7 @@
     <string name="version_now">Tani</string>
     <string name="version_number">Versioni %1$s</string>
     <string name="version_number_note">Versioni %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Ajo që kërkohet të miratoni ndryshoi që kur u shfaq. Lexojeni sërish, pastaj miratoni.</string>
+    <string name="version_out_of_date_card">Ajo që kërkohet të miratoni ndryshoi që kur u shfaq. Asgjë nuk u miratua. Lexojeni sërish, pastaj miratoni.</string>
     <string name="version_prompt_install">Instaloni versionin %1$s të %2$s, me Card-in e tij</string>
     <string name="version_prompt_use">Përdorni versionin %1$s të %2$s</string>
     <string name="version_prompt_use_coach">Përdorni versionin %1$s të %2$s, siç kërkoi Coach</string>

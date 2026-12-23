@@ -3376,7 +3376,7 @@
     <string name="version_now">Aktuell</string>
     <string name="version_number">Version %1$s</string>
     <string name="version_number_note">Version %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Lies es erneut und genehmige dann.</string>
+    <string name="version_out_of_date_card">Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Nichts wurde genehmigt. Lies es erneut und genehmige dann.</string>
     <string name="version_prompt_install">Version %1$s von %2$s mit ihrer Card installieren</string>
     <string name="version_prompt_use">Version %1$s von %2$s verwenden</string>
     <string name="version_prompt_use_coach">Version %1$s von %2$s verwenden, wie Coach gebeten hat</string>

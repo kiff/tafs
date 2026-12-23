@@ -6717,7 +6717,7 @@ enum Words {
         static func number(version: String) -> String { Words.line("version.number", version) }
         /// Version {version}: {note}
         static func numberNote(version: String, note: String) -> String { Words.line("version.number_note", version, note) }
-        /// What you're asked to approve changed since it was shown. Read it again, then approve.
+        /// What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.
         static var outOfDateCard: String { Words.line("version.out_of_date_card") }
         enum Prompt {
             /// Install version {n} of {taf}, with its Card

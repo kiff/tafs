@@ -3556,7 +3556,7 @@
     <string name="version_now">Teraz</string>
     <string name="version_number">Verzia %1$s</string>
     <string name="version_number_note">Verzia %1$s: %2$s</string>
-    <string name="version_out_of_date_card">To, čo máte schváliť, sa zmenilo od chvíle, keď sa to zobrazilo. Prečítajte si to znova a schváľte.</string>
+    <string name="version_out_of_date_card">To, čo máte schváliť, sa zmenilo od chvíle, keď sa to zobrazilo. Nič sa neschválilo. Prečítajte si to znova a schváľte.</string>
     <string name="version_prompt_install">Inštalovať verziu %1$s tafu %2$s s jej Card</string>
     <string name="version_prompt_use">Použiť verziu %1$s tafu %2$s</string>
     <string name="version_prompt_use_coach">Použiť verziu %1$s tafu %2$s, ako žiadal Coach</string>

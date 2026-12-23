@@ -3376,7 +3376,7 @@
     <string name="version_now">ابھی</string>
     <string name="version_number">ورژن %1$s</string>
     <string name="version_number_note">ورژن %1$s: %2$s</string>
-    <string name="version_out_of_date_card">آپ سے جو منظور کرنے کو کہا گیا وہ دکھائے جانے کے بعد بدل گیا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔</string>
+    <string name="version_out_of_date_card">آپ سے جو منظور کرنے کو کہا گیا وہ دکھائے جانے کے بعد بدل گیا۔ کچھ منظور نہیں ہوا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔</string>
     <string name="version_prompt_install">%2$s کا ورژن %1$s اس کے Card کے ساتھ انسٹال کریں</string>
     <string name="version_prompt_use">%2$s کا ورژن %1$s استعمال کریں</string>
     <string name="version_prompt_use_coach">%2$s کا ورژن %1$s استعمال کریں، جیسا Coach نے کہا</string>

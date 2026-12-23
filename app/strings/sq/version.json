@@ -49,7 +49,7 @@
   "version.now": "Tani",
   "version.number": "Versioni {version}",
   "version.number_note": "Versioni {version}: {note}",
-  "version.out_of_date_card": "Ajo që kërkohet të miratoni ndryshoi që kur u shfaq. Lexojeni sërish, pastaj miratoni.",
+  "version.out_of_date_card": "Ajo që kërkohet të miratoni ndryshoi që kur u shfaq. Asgjë nuk u miratua. Lexojeni sërish, pastaj miratoni.",
   "version.prompt.install": "Instaloni versionin {n} të {taf}, me Card-in e tij",
   "version.prompt.use": "Përdorni versionin {n} të {taf}",
   "version.prompt.use_coach": "Përdorni versionin {n} të {taf}, siç kërkoi Coach",

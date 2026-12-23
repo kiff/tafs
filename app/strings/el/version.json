@@ -49,7 +49,7 @@
   "version.now": "Τώρα",
   "version.number": "Έκδοση {version}",
   "version.number_note": "Έκδοση {version}: {note}",
-  "version.out_of_date_card": "Αυτό που σου ζητείται να εγκρίνεις άλλαξε από τότε που εμφανίστηκε. Διάβασέ το ξανά και μετά έγκρινε.",
+  "version.out_of_date_card": "Αυτό που σου ζητείται να εγκρίνεις άλλαξε από τότε που εμφανίστηκε. Δεν εγκρίθηκε τίποτα. Διάβασέ το ξανά και μετά έγκρινε.",
   "version.prompt.install": "Εγκατάσταση της έκδοσης {n} του {taf}, με την Card της",
   "version.prompt.use": "Χρήση της έκδοσης {n} του {taf}",
   "version.prompt.use_coach": "Χρήση της έκδοσης {n} του {taf}, όπως ζήτησε ο Coach",

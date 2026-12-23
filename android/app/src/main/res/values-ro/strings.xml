@@ -3466,7 +3466,7 @@
     <string name="version_now">Acum</string>
     <string name="version_number">Versiunea %1$s</string>
     <string name="version_number_note">Versiunea %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Ce vi se cere să aprobați s-a schimbat de când a fost afișat. Citiți din nou, apoi aprobați.</string>
+    <string name="version_out_of_date_card">Ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați.</string>
     <string name="version_prompt_install">Instalați versiunea %1$s a %2$s, cu Cardul său</string>
     <string name="version_prompt_use">Folosiți versiunea %1$s a %2$s</string>
     <string name="version_prompt_use_coach">Folosiți versiunea %1$s a %2$s, cum a cerut Coach</string>
