@@ -56,10 +56,14 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
   private val sample by lazy { phoneWords("sample") }
   private val taf by lazy { phoneWords("taf") }
 
-  /** No line of text crosses the screen's top or bottom edge: the middle half of the first and last rows is black. */
+  /** Nothing is drawn outside the round face: no pixel beyond the circle the watch shows is lit, so no letter is lost on it. */
   private fun whole(): Boolean {
     val img = compose.onRoot().captureToImage().asAndroidBitmap()
-    for (y in listOf(0, 1, 2, img.height - 3, img.height - 2, img.height - 1)) for (x in img.width / 4 until img.width * 3 / 4) {
+    val r = img.width / 2f
+    for (y in 0 until img.height) for (x in 0 until img.width) {
+      val dx = x + 0.5f - r
+      val dy = y + 0.5f - r
+      if (dx * dx + dy * dy <= (r - 1f) * (r - 1f)) continue
       val p = img.getPixel(x, y)
       if ((android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p)) / 3 > 60) return false
     }
@@ -72,7 +76,7 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
     Res.install(ApplicationProvider.getApplicationContext())
     // The watch's window is black (Theme.DeviceDefault on Wear OS); the JVM has no window, so it's drawn here as the watch shows it.
     compose.setContent { WatchTheme { Box(Modifier.fillMaxSize().background(Color.Black)) { content() } } }
-    // A screen longer than the watch's face is scrolled, a few pixels at a time, to where no line is cut
+    // A screen longer than the watch's face is scrolled, a few pixels at a time, to where nothing falls outside the round face
     // at its edge (Play refused 0.4.0 for content cut off on a round watch).
     if (scrollToWhole) {
       var tries = 0
@@ -80,7 +84,7 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
         compose.onAllNodes(hasScrollAction()).onFirst().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 3f) }
         compose.waitForIdle()
       }
-      assertTrue("$name: no place where every line stands whole", whole())
+      assertTrue("$name: no place where every line stands inside the round face", whole())
     }
     val out = File(repo, "android/play/wear-screenshots/$playLocale/$name.png")
     compose.onRoot().captureRoboImage(out.path)
