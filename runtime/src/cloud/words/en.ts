@@ -140,17 +140,8 @@ export const en = {
   doing_titled: (title: string) => `${title}…`,
   // A sign-in card's buttons: the app's chrome, in the app's language (withLine), whatever language Coach wrote the card in.
   signin_yes: "Sign in",
-  // A rules notice's gate for each rule, said by tafs cloud from the rule's data after Coach's line (rules.ts withGateWords).
-  gate_ask_each: "Asks you before each use.",
-  gate_waits_past: "Past this limit, it waits for you.",
-  gate_refused_past: "Past this limit, it's refused.",
-  gate_never: "Never allowed.",
-  gate_within: "Within these limits, it goes ahead without asking you.",
-  gate_goes_ahead: "Goes ahead without asking you.",
+  // Whose idea a figure on a rules notice was, where it wasn't the person's (rules.ts servedNotice).
   suggest_label: (term: string) => `Coach's suggestion: ${term}`,
-  gate_waits_past_figure: (figure: string) => `Past ${figure}, it waits for you.`,
-  gate_refused_past_figure: (figure: string) => `Past ${figure}, it's refused.`,
-  gate_delivers_to: (address: string) => `Delivers to ${address}.`,
   // A limit on each use ends its figure ("€5 each"), as window_words' `each` does a window's.
   gate_each: "each",
   signin_no: "Not now",
@@ -199,8 +190,6 @@ export const en = {
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
-  notice_rows_none: "KIFF's lines for these rules couldn't be shown, so nothing was agreed. Read the rules again in a moment.",
-  notice_rows_changed: "These rules changed after they were shown to you, so nothing was agreed. Read them again, then agree.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",
   check_dropped: "Its check couldn't read the app, so it runs at its set times without the check for now. Coach can fix the check.",
@@ -222,17 +211,12 @@ export const en = {
   approval_opens_unneeded: (tool: string) => `This Card would let "${tool}" do more than read, but it only reads. Nothing was approved. Coach drafts it again.`,
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
-  approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
   // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
   // reads the 409's `error`, which says how to draft it again.
   version_lookups_own_card: "This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.",
   version_pay_limits: "This version can't be used yet: its Card limits a payment in a way KIFF can't apply. Coach can draft its Card again. Nothing was changed.",
   version_money_write_closed: "This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.",
-  approval_rules_line_figure: (figure: string) => `The rules you agreed say ${figure}, but no limit in them is ${figure}, so no Card would hold it. Nothing was approved. Coach shows the rules again, for you to agree first.`,
-  approval_rules_unsaid: "The rules you agreed didn't say every limit this Card holds. Nothing was approved. Coach shows the rules again with each limit in them.",
-  approval_rules_gates_unsaid: "The rules you agreed to didn't say when each tool asks you, goes ahead or is refused, as this Card does. Nothing was approved. Coach will show you the rules again with this included, for you to agree to first.",
-  approval_rules_kiff_asks: "The rules you agreed to didn't say that you're asked before each use of a tool KIFF always asks you about. Nothing was approved. Coach will show you the rules again with this included, for you to agree to first.",
   approval_rules_required: "Coach drafted this without showing you the rules to agree to. Nothing was approved. Coach shows you the rules first.",
   approval_rules_first: "Rules first: Coach shows them, then the approval.",
   setup_every_call_asks: "Needs your approval for every call",
@@ -387,6 +371,8 @@ export const en = {
   approval_no_app_title: (taf: string) => `Set up ${taf}`,
   approval_no_app_title_unnamed: "Set up the taf",
   approval_no_app_text: "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+  // An approval whose lines this app can't draw yet: nothing to sign on it until the app is updated.
+  approval_update_app: "This version of tafs can't show everything this approval covers. Update tafs to approve it.",
   approval_no_app_old_iphone: "This version of tafs for iPhone can't approve a taf with no app. Approve it in tafs on Android.",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
@@ -1349,25 +1335,10 @@ export const en = {
   // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
-  // A taf's phone line to approve (doors/phone-connect.ts, phone_connect): the step's title, intro, the callers' notice to
-  // confirm first, and a line per relay tool to connect. The number is drawn from the step's line, never from these words.
-  pl_title: (taf: string) => `Give ${taf} a phone number`,
-  pl_intro: (credits: number) => `This number costs ${credits} credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.`,
-  pl_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
-  pl_claim: "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
-  pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
-  // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
-  pl_confirm: "I'll publish this notice",
-  pl_claim_button: "Get this number",
-  pl_open: "Open the phone step",
-  pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
+  // A taf's phone line, approved on the one card in Coach's chat (doors/phone-connect.ts): while its number is being claimed,
+  // and why it wasn't.
+  pl_claiming: (last4: string) => `Claiming the number ending in ${last4}…`,
   pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
-  pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
-  // The phone line's one approval (phoneApproveStep): its intro, the notice as signed, the claim's Card line, and a claim
-  // that failed after it. Beside the step-by-step flow's pl_* lines, which still serve the apps that draw that flow.
-  pl_one_intro: (credits: number, taf: string) => `This number costs ${credits} credits a month. Approving claims it for ${taf} and covers this month, and nothing is charged until the claim goes through.`,
-  pl_one_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
-  pl_one_claim: (taf: string, credits: number) => `Claim: takes this one number for ${taf}'s phone door, once, for this month's ${credits} credits.`,
   pl_claim_failed: "The number couldn't be claimed, and nothing was charged. Coach can propose another.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:

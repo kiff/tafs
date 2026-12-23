@@ -191,7 +191,8 @@ object ToolKinds {
       ToolKindRow.Gate.entries.flatMap { gate ->
         // A read KIFF marks the person said sits under its class, never under Reads: KIFF classes it by its class, and only
         // the person's word makes it count as a read.
-        rows.filter { (if (it.saidReads) it.toolClass else it.kind) == k && it.gate == gate }
+        // Headed by what the tool's ordinary calls get, where KIFF says (headGate, headKind).
+        rows.filter { headKind(it, if (it.saidReads) it.toolClass else it.kind) == k && headGate(it) == gate }
           .groupBy { listOf(it.gateWhen, it.access, it.gateElse, it.guardLimit) }.values
           .map { k to it }
       }
@@ -213,7 +214,7 @@ object ToolKinds {
    * "not known", never a softer line.
    */
   fun rule(row: ToolKindRow): String {
-    val rule = ruleOf(row.gate, row.kind, row.guardLimit)
+    val rule = ruleOf(headGate(row), headKind(row, row.kind), row.guardLimit)
     return row.gateWhen?.let { Words.MayDo.Kind.ruleWhen(rule = rule, `when` = it) } ?: rule
   }
 
@@ -245,8 +246,27 @@ object ToolKinds {
       else -> null
     }
     val other = row.gateElse ?: return if (first == null) emptyList() else listOf(Words.MayDo.Kind.accessEvery)
+    // Headed by the other calls: the access ask, or refusal, is the one line under it.
+    if (headGate(row) != row.gate) return listOfNotNull(first)
     return listOfNotNull(first, Words.MayDo.Kind.accessElse(ruleOf(other, row.kind, row.guardLimit)))
   }
+
+  /**
+   * The gate a row is headed by: for an access gate that asks or is closed, what KIFF says the tool's other calls get
+   * (`gate_else`), the access ask or refusal being the one line under it ([accessLines]); else its own. A gate KIFF can't say
+   * yet heads its row "not known", with what the other calls get under it.
+   */
+  private fun headGate(row: ToolKindRow): ToolKindRow.Gate {
+    val other = row.gateElse
+    return if (row.access && other != null && (row.gate == ToolKindRow.Gate.asks || row.gate == ToolKindRow.Gate.closed)) other else row.gate
+  }
+
+  /**
+   * The kind a row's heading is said for: a tool's other calls KIFF lets through as they come (`gate_else: none`) are only ever
+   * a read or a plain change, whatever the tool's class (kiff/cloud card_gate.go), so a stricter kind reads as a change.
+   */
+  private fun headKind(row: ToolKindRow, base: ToolKind): ToolKind =
+    if (headGate(row) != row.gate && row.gateElse == ToolKindRow.Gate.none && base > ToolKind.write) ToolKind.write else base
 
   /**
    * Why a tool KIFF doesn't know runs as its gate says, under the row: asks says it asks each time, closed that KIFF refuses it,
@@ -254,7 +274,7 @@ object ToolKinds {
    * a read and counts it (limits, open) needs no why line. "{app} marks it as read-only: you can say so" only where this card
    * offers that pick ([offersReads]); on a card that can't change, it just asks each time.
    */
-  fun unknownWhy(row: ToolKindRow, app: String, offersReads: Boolean = row.mayBeSaidToRead): String? = when (row.gate) {
+  fun unknownWhy(row: ToolKindRow, app: String, offersReads: Boolean = row.mayBeSaidToRead): String? = when (headGate(row)) {
     ToolKindRow.Gate.asks -> if (offersReads && row.mayBeSaidToRead) Words.MayDo.Kind.unknownWhy(app) else Words.MayDo.Kind.unknownWhyWrite
     ToolKindRow.Gate.closed -> Words.MayDo.Kind.unknownWhyClosedWrite
     ToolKindRow.Gate.unknown -> Words.MayDo.Kind.unknownWhyHandsOut

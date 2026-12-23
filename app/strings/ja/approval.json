@@ -22,6 +22,7 @@
   "approval.ask_stale": "{device} で待っている間にリクエストが変わりました。何も承認されていません。新しいリクエストを見るにはもう一度依頼してください。",
   "approval.ask_stale_asker": "{device} が依頼した後にこのリクエストが変わりました。何も承認されていません。新しいリクエストを見るには {device} からもう一度依頼してください。",
   "approval.ask_stale_unnamed": "スマートフォンで待っている間にリクエストが変わりました。何も承認されていません。新しいリクエストを見るにはもう一度依頼してください。",
+  "approval.ask_too_late": "間に合いませんでした。{device} からのリクエストはすでに期限切れでした。何も承認されていません。{device} からもう一度依頼してください。",
   "approval.ask_wait_left": "顔または指紋で確認してください。残り{time}。",
   "approval.asked_from_device": "{device} からのリクエストです。",
   "approval.biometry.face": "顔認証",

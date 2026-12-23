@@ -1,0 +1,164 @@
+{
+ "cards": [
+  {
+   "aggregates": [
+    {
+     "limit": 1,
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "lifetime"
+    }
+   ],
+   "domain": "gateway",
+   "grants": [
+    {
+     "action": "phone_number_claim",
+     "gate": "limits",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "class": "money",
+       "within": true
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 2000,
+       "quantity": "sum(credits)",
+       "quantity_of": {
+        "kind": "sum",
+        "parameter": "credits"
+       },
+       "scale": 0,
+       "unit": "credits"
+      }
+     ],
+     "resources": {
+      "parameter": "number",
+      "values": [
+       "+5716011234"
+      ]
+     },
+     "tool_class": "money"
+    }
+   ],
+   "hold_expiry": "24h",
+   "id": "phone-claim-dddd0000000000000000",
+   "lines": [
+    "+5716011234: 2,000 credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours.",
+    "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+    "May move money",
+    "1 call in total, then it asks you",
+    "so at most 2,000 credits in total",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ],
+   "on_exceed": "owner",
+   "subject": "agt_desk",
+   "valid_until": "2026-12-16T10:30:00Z"
+  },
+  {
+   "aggregates": [
+    {
+     "limit": 0,
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "domain": "gateway",
+   "grants": [
+    {
+     "action": "phone_number_release",
+     "gate": "asks",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "resources": {
+      "parameter": "number",
+      "values": [
+       "+5716011234"
+      ]
+     },
+     "tool_class": "money"
+    }
+   ],
+   "hold_expiry": "24h",
+   "id": "phone-release-dddd0000000000000000",
+   "lines": [
+    "Giving +5716011234 back asks you each time, and can't be undone.",
+    "May move money",
+    "Each call asks you first",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ],
+   "on_exceed": "owner",
+   "subject": "agt_desk"
+  }
+ ],
+ "category_lines": [
+  {
+   "category": "money",
+   "group": "goes_ahead",
+   "words": "Get a phone number: goes ahead"
+  },
+  {
+   "category": "money",
+   "group": "asks_first",
+   "words": "Give a phone number back: asks you first"
+  },
+  {
+   "category": "limit",
+   "group": "goes_ahead",
+   "words": "+5716011234: 2,000 credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours."
+  },
+  {
+   "category": "limit",
+   "group": "goes_ahead",
+   "words": "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number."
+  },
+  {
+   "category": "limit",
+   "group": "asks_first",
+   "words": "1 call in total, then it asks you"
+  },
+  {
+   "category": "limit",
+   "group": "asks_first",
+   "words": "so at most 2,000 credits in total"
+  },
+  {
+   "category": "limit",
+   "group": "asks_first",
+   "words": "A call that asks you is refused if you don't answer within 1 day"
+  },
+  {
+   "category": "limit",
+   "group": "asks_first",
+   "words": "Giving +5716011234 back asks you each time, and can't be undone."
+  },
+  {
+   "category": "unclear",
+   "group": "cant",
+   "words": "If it can't tell what a step would do, it doesn't do it."
+  },
+  {
+   "category": "closed",
+   "group": "cant",
+   "words": "Anything else that changes something, sends or shares data: can't"
+  }
+ ]
+}

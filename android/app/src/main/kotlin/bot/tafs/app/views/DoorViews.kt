@@ -132,8 +132,6 @@ class DoorActions(
   val addToSetup: ((String, String) -> Unit)? = null,
   /** The taf's door tools, or their Cards (`send_connect`), given behind the fingerprint (taf). */
   val giveDoorTools: suspend (String) -> Boolean = { false },
-  /** The one step a taf's proposed phone line still needs (`phone_connect`): [AppModel.givePhoneStep]. */
-  val givePhoneStep: suspend (String) -> Boolean = { false },
   /**
    * An email door's answer settings (taf, door, replies, proven senders, the fingerprint's words): on behind the fingerprint, off a
    * tap. Only one of the two is given at a time.
@@ -189,9 +187,6 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
   val checks = actions.draftChecks?.collectAsState()?.value.orEmpty()
   doors.sendConnect?.let { step ->
     SendConnectStep(step, doors.busy, doors.sendError, step.card?.let { card -> bot.tafs.app.kiff.SignCheck.keyOf(card.body)?.let { checks[it] } }) { scope.launch { actions.giveDoorTools(taf.id) } }
-  }
-  doors.phoneConnect?.let { step ->
-    PhoneConnectStep(step, doors.busy, doors.phoneError, step.card?.let { card -> bot.tafs.app.kiff.SignCheck.keyOf(card.body)?.let { checks[it] } }) { scope.launch { actions.givePhoneStep(taf.id) } }
   }
 
   editing?.let { id -> doors.doors.firstOrNull { it.id == id } }?.let { door ->
@@ -257,39 +252,6 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
  * words: the step's title and why, then a line for each tool to connect, or each Card in KIFF's own lines, and what any other
  * address does. One button gives it behind the fingerprint; the app decides nothing about what's offered.
  */
-
-/**
- * A phone line Coach proposed for the taf (`phone_connect`, docs/doors.md, "A line proposed, signed and claimed"), one step at a
- * time, every word tafs cloud's or KIFF's: the callers' notice to confirm; the relay tools' lines; the phone Card in KIFF's words;
- * then the claim. Connect and card are approved with the fingerprint, as a door's tools are; the notice and the claim are the
- * person's press. The claim's own yes comes after, from KIFF, in Needs you.
- */
-@Composable
-internal fun PhoneConnectStep(step: bot.tafs.app.kiff.PhoneConnect, busy: Boolean, error: String?, check: bot.tafs.app.kiff.SignCheck.Out?, give: () -> Unit) {
-  // A Card step draws only KIFF's lines from this phone's own preview of its exact bytes, and offers to sign only on a passed check.
-  val signs = check as? bot.tafs.app.kiff.SignCheck.Out.Sign
-  val cardHolds = step.card == null || signs != null
-  Column(Modifier.fillMaxWidth().testTag(PHONE_CONNECT), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Text(step.words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
-    if (step.words.intro.isNotBlank()) Text(step.words.intro, style = scaled(13, color = Theme.soft))
-    step.notice?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.ink), modifier = Modifier.testTag(PHONE_NOTICE)) }
-    step.connect?.lines?.forEach { Text("\u00b7 $it", style = scaled(13, color = Theme.ink)) }
-    if (step.card != null) signs?.lines?.forEach { lines -> lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) } }
-    val label = when {
-      !step.notice.isNullOrBlank() -> step.words.confirm.ifBlank { Words.Common.`continue` }
-      step.claim -> step.words.claim.ifBlank { Words.Common.`continue` }
-      else -> Words.Approval.approveWith(bot.tafs.app.design.LocalBiometry.current)
-    }
-    bot.tafs.app.design.PrimaryButton(label, give, enabled = !busy && cardHolds, modifier = Modifier.confirms().testTag(PHONE_CONNECT_GIVE))
-    if (!cardHolds && check != null) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
-    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
-  }
-}
-
-const val PHONE_CONNECT = "phone-connect"
-const val PHONE_NOTICE = "phone-notice"
-const val PHONE_CONNECT_GIVE = "phone-connect-give"
-
 @Composable
 internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Boolean, error: String?, check: bot.tafs.app.kiff.SignCheck.Out?, give: () -> Unit) {
   val signs = check as? bot.tafs.app.kiff.SignCheck.Out.Sign

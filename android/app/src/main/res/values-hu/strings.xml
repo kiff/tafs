@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">A kérés megváltozott, amíg ezen várt: %1$s. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat.</string>
     <string name="approval_ask_stale_asker">Ez a kérés megváltozott, miután ez kérte: %1$s. Semmi sem lett jóváhagyva: kérd újra innen: %1$s, hogy lásd az újat.</string>
     <string name="approval_ask_stale_unnamed">A kérés megváltozott, amíg a telefonodon várt. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat.</string>
+    <string name="approval_ask_too_late">Túl késő: a kérés ideje már lejárt, innen: %1$s. Semmi sem lett jóváhagyva: kérd újra innen: %1$s.</string>
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
@@ -2112,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">válasz: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Jelezd, hogy nem történt meg: %1$s</string>
     <string name="needs_you_prompt_happened">Jelezd, hogy megtörtént: %1$s</string>
+    <string name="needs_you_ran_out_asked">Kérdés: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Végrehajtás most</string>
+    <string name="needs_you_ran_out_label">Nem érkezett válasz időben</string>
+    <string name="needs_you_ran_out_leave_it">Hagyd</string>
+    <string name="needs_you_ran_out_no_money_moved">Nem mozdult pénz.</string>
+    <string name="needs_you_ran_out_nothing_done">Semmi sem történt.</string>
+    <string name="needs_you_ran_out_nothing_paid">Semmi sem lett kifizetve.</string>
+    <string name="needs_you_ran_out_nothing_sent">Semmi sem lett elküldve.</string>
+    <string name="needs_you_ran_out_ran_out">Lejárt: %1$s</string>
     <string name="needs_you_refuse">Elutasítás</string>
     <string name="needs_you_refused_approver_only">Ebben a fiókban a visszatartott hívásokra csak jóváhagyó válaszolhat.</string>
     <string name="needs_you_refused_card_changer">Te módosítottad a Cardot, amely alapján ez vissza lett tartva, ezért egy másik jóváhagyó válaszol rá.</string>

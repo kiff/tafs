@@ -16,6 +16,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -315,7 +316,7 @@ class ToolKindsTest {
 
   /**
    * "It only reads" is offered only where the drafted kind is above a read. A Card that already signs the tool a read (KIFF's
-   * access shape, or handing out not read) offers no such pick, and its why is the change's: the access calls do ask.
+   * access shape, or handing out not read) offers no such pick; headed by its other calls (gate_else), it needs no why.
    */
   @Test fun itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead() {
     val rows = ToolKinds.rows(cards(
@@ -330,7 +331,8 @@ class ToolKindsTest {
     assertFalse(handsOut.mayBeSaidToRead)
     assertTrue("still a read floor: the class's choices stay", signed.readFloor)
     assertEquals(Words.MayDo.Kind.unknownWhy("Stripe"), ToolKinds.unknownWhy(drafted, "Stripe"))
-    assertEquals("its why is the change's, never \"you can say so\"", Words.MayDo.Kind.unknownWhyWrite, ToolKinds.unknownWhy(signed, "Stripe"))
+    // Headed by its other calls, within the Card's limits (gate_else), which need no why: the access ask is its one line.
+    assertNull("headed by its other calls, so no why, never \"you can say so\"", ToolKinds.unknownWhy(signed, "Stripe"))
     assertEquals(Words.MayDo.Kind.unknownWhyHandsOut, ToolKinds.unknownWhy(handsOut, "Stripe"))
     val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
     assertTrue(section.contains("val label = if (k == ToolKind.read && drafted.mayBeSaidToRead) Words.MayDo.Kind.sayReads else ToolKinds.name(k)"))

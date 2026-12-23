@@ -1,0 +1,2 @@
+- **The purchases page says what happens past a limit:** a purchase past one of its Card's limits is refused, in either mode, and never held for you. Asking for a purchase above a figure, with the ones under it going ahead, is a need written down for KIFF. ([docs/purchases.md](../docs/purchases.md), [docs/needs-from-kiff.md](../docs/needs-from-kiff.md))
+- **Android signs no draft that names another to replace,** as the iPhone and the Mac already do: nothing sends one. ([vectors/sign-check.json](../vectors/sign-check.json))

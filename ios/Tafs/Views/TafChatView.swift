@@ -620,6 +620,13 @@ struct TafChatView: View {
                 .accessibilityLabel(held ? (model.failedFileWords(key) ?? (uploading ? Words.Chat.sendOnceFilesUp : Words.Chat.sendFilesOnceDone(taf: "\(name)")))
                                     : thinking ? Words.Chat.sendWhileWorks(taf: "\(name)") : Words.Common.send)
             }
+            if Screenshots.sampleReplyStepped {
+                // For the UI test only: the sample taf goes to its next part when the test has seen the one before.
+                Button { model.sampleNextStep() } label: {
+                    Image(systemName: "forward.frame").frame(width: 40, height: 40)
+                }
+                .accessibilityIdentifier("sample-next")
+            }
         }
             }.padding(.horizontal, 8).padding(.bottom, 8)
         .background(Theme.panel)

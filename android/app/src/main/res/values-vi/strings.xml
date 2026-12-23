@@ -94,6 +94,7 @@
     <string name="approval_ask_stale">Yêu cầu đã thay đổi trong lúc chờ trên %1$s. Không có gì được phê duyệt: hãy yêu cầu lại để xem yêu cầu mới.</string>
     <string name="approval_ask_stale_asker">Yêu cầu này đã thay đổi sau khi %1$s yêu cầu. Không có gì được phê duyệt: hãy yêu cầu lại từ %1$s để xem yêu cầu mới.</string>
     <string name="approval_ask_stale_unnamed">Yêu cầu đã thay đổi trong lúc chờ trên điện thoại của bạn. Không có gì được phê duyệt: hãy yêu cầu lại để xem yêu cầu mới.</string>
+    <string name="approval_ask_too_late">Quá muộn: yêu cầu từ %1$s đã hết hạn. Không có gì được phê duyệt: hãy yêu cầu lại từ %1$s.</string>
     <string name="approval_ask_wait_left">Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn %1$s.</string>
     <string name="approval_asked_from_device">Yêu cầu này đến từ %1$s.</string>
     <string name="approval_biometry_face">mở khóa bằng khuôn mặt</string>
@@ -2038,6 +2039,15 @@
     <string name="needs_you_prompt_answer_mac">trả lời %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Nói rằng nó đã không xảy ra: %1$s</string>
     <string name="needs_you_prompt_happened">Nói rằng nó đã xảy ra: %1$s</string>
+    <string name="needs_you_ran_out_asked">Đã hỏi %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Làm ngay</string>
+    <string name="needs_you_ran_out_label">Không được trả lời kịp thời</string>
+    <string name="needs_you_ran_out_leave_it">Bỏ qua</string>
+    <string name="needs_you_ran_out_no_money_moved">Không có khoản tiền nào được chuyển.</string>
+    <string name="needs_you_ran_out_nothing_done">Chưa có gì được thực hiện.</string>
+    <string name="needs_you_ran_out_nothing_paid">Chưa có gì được thanh toán.</string>
+    <string name="needs_you_ran_out_nothing_sent">Chưa có gì được gửi.</string>
+    <string name="needs_you_ran_out_ran_out">Hết hạn %1$s</string>
     <string name="needs_you_refuse">Từ chối</string>
     <string name="needs_you_refused_approver_only">Chỉ người phê duyệt mới trả lời các lệnh gọi bị giữ trên tài khoản này.</string>
     <string name="needs_you_refused_card_changer">Bạn đã đổi Card mà việc này bị giữ theo, nên một người phê duyệt khác sẽ trả lời.</string>

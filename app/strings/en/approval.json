@@ -22,6 +22,7 @@
   "approval.ask_stale": "The request changed while it waited on {device}. Nothing was approved: ask again to see the new one.",
   "approval.ask_stale_asker": "This request changed after {device} asked. Nothing was approved: ask again from {device} to see the new one.",
   "approval.ask_stale_unnamed": "The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.",
+  "approval.ask_too_late": "Too late: the request from {device} had already run out. Nothing was approved: ask again from {device}.",
   "approval.ask_wait_left": "Confirm it with your face or fingerprint. {time} left.",
   "approval.asked_from_device": "This comes from {device}.",
   "approval.biometry.face": "face unlock",

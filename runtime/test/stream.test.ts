@@ -1485,20 +1485,19 @@ describe("Coach's words over a card the person answered leave the thread", () =>
   });
 });
 
-// Option 3: a rules notice is recorded in the account's language (agreedNotice), so the live stream serves it in that
-// language too, whatever the reading app's, as the answered, resumed and again streams already do: the owner reads the
-// text that is kept as agreed, never another.
+// What tafs cloud says on a rules notice, whose idea a figure was, is in the account's language (noticeAsServed), so the live
+// stream serves it in that language too, whatever the reading app's: the person's tap is held to the text they read.
 describe("a streamed rules notice reads as it's recorded: in the account's language", () => {
-  it("serves its gate lines in the account's language to an app reading in another", async () => {
+  it("says whose idea it was in the account's language to an app reading in another", async () => {
     const w = world();
     await w.coach.put("t_acme#lang", "fr", new Date(NOW.getTime() + 86_400_000));
     const notice = { type: "notice", id: "rules-1", text: "Reads a charge to check it before refunding.",
-      rules: [{ tool: "read_charge", over: "ask" }] };
+      rules: [{ tool: "read_charge", over: "ask", suggested: true }] };
     w.agents.streamed.push({ event: "delta", data: { kind: "component", component: notice } });
     const r = await stream(w, PATH, { token: "ana", body: { text: "Show me the rules" }, language: "en" });
     const served = r.events.find((e) => e.event === "component")!.data.component as { text: string };
-    expect(served.text).toContain("Read charge: Vous demande avant chaque utilisation.");
-    expect(served.text).not.toContain("Asks you before each use.");
+    expect(served.text).toBe(`${notice.text}\n${wordsIn("fr").suggest_label("Read charge")}`);
+    expect(served).not.toHaveProperty("rules");
   });
 });
 

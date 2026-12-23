@@ -1,0 +1,1 @@
+- **An app's card says when signing in needs no fingerprint.** Signing in to an app gives a taf nothing yet, so a tap is enough to open the app's page, and a computer that only views can do it too. The one fingerprint is for what the taf may do, once you can read it. Each app draws it in its next version; until then it asks as before. ([docs/chat.md](../docs/chat.md))

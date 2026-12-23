@@ -1731,9 +1731,10 @@ the thread still reads.
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept. Where tafs
 cloud serves KIFF's rows (`cards`, or a `lines_error`), the `text` is only the lead-in, and KIFF's `card_title` (left out under a
 `lines_error`), each rule's `title` and KIFF's lines for its Cards are drawn under it (`NoticeRows`). Its `lines` are data for
-tafs cloud's checks and are never drawn. Whether a confirm offers Agree is tafs
-cloud's answer, served on the confirm as `agreeable`: the same check its Agree meets (the notice it agrees to, drawn above
-it in this conversation with its rules). The app draws that answer and never works it out. With no answer (a tafs cloud
+tafs cloud's checks and are never drawn. tafs cloud
+serves a rules notice as Coach's sentence alone, with no rules, rows or lines on it: what each tool may do is KIFF's lines, on
+the approval. Whether a confirm offers Agree is tafs cloud's answer, served on the confirm as `agreeable`, and it's always
+`false`: the approval is the one yes. The app draws that answer and never works it out. With no answer (a tafs cloud
 from before it serves `agreeable`), only a confirm that agrees to no rules and offers no `agree` is offered. Otherwise it
 draws no Agree, so nothing is agreed to unseen, and says why under its question. Under rules drawn above it (`agreedNotice`):
 "These rules can't be agreed to yet." (`coach.rules_not_agreeable`); under rules this phone didn't draw: "The rules didn't
@@ -1745,23 +1746,10 @@ at its new time with the server's answer for it (`CoachWords.fold`, as the iPhon
 one's time, the new rules were drawn far above and the confirm stood alone (30 Nov). With its rules missing, a confirm
 offers no Agree but keeps "Change something", which agrees to nothing. Tests: `RulesNoticeTest`.
 
-## A proposed phone line
-
-When Coach proposes a phone line, tafs cloud adds its own card to Coach's chat (`phone_line`), and Home lists the line in
-Needs you (`phone_lines`) while it waits, counted once. Android draws both from tafs cloud's words alone (`title`, `line`,
-`open`, through `KiffMapping.visible`): no words, no card (`SetupComponent.phoneLine`, `HomePhoneLine.drawable`). The button
-opens the `route` tafs cloud names (`taf/<id>/setup/starts-when`, the doors step with the notice, Connect, the Card and "Get
-this number") through `AppModel.open`, so the app writes no rule of its own for where it goes, and Coach closes only once it
-opened. Once the line is claimed or its offer lapsed, the card comes answered, with tafs cloud's words and no button. Only
-the last four digits are ever shown. An app before this skips the card type (`SetupComponent.KINDS`).
-
-A line is drawn only with its taf, and its row is keyed by its taf, its last four digits and its route (`HomePhoneLine.key`),
-with one row per key, so two lines tafs cloud lists can never share a row.
-
 ## Sign in again
 
 A connection a taf uses that needs its owner to sign in again (planque's `needs_reconnect`) is one of Your brief's urgent
-decisions (`connection`), and Needs you lists it too: Home is read with `can=reconnect` (beside `phone_line`, `HOME_CAN`),
+decisions (`connection`), and Needs you lists it too: Home is read with `can=reconnect` (`HOME_CAN`),
 and tafs cloud then lists `reconnects` ([api.md](api.md), Home), one per taf and app, counted in `needs_you`. Each row
 (`ReconnectPanel`, `views/NeedsYouView.kt`) is tafs cloud's words alone (`title`, `line`, `sign_in`, the brief's own), drawn
 only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has none.
@@ -1892,11 +1880,12 @@ kiff/cloud `handlers/card_gate.go`), never worked out on the phone and never fro
 draws the kind's own rule (reads, changes); `closed` **closed**; `asks` **asks you every time** for money, **asks you each
 time** otherwise; `limits` **open, within the Card's limits**, or `opened_guard_limit` when its only count is KIFF's own daily
 safety limit (`gate_limit: guard`); `open` `opened_no_limit`. With `gate_when`, KIFF's own words for the values an opening holds
-for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access`, lines under the row
-say the calls that can give someone access ask (`access_asks`) or are closed (`access_closed`), then what the tool's other calls
-get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). They
-say the access calls ask or are closed only where KIFF serves `asks` or `closed`: under a gate KIFF can't say yet, or one this
-app doesn't know, only the other calls' line is drawn, never a softer one. A `gate_why` other than `access` says the gate
+for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access` and a `gate_else`, the
+row is headed by what the tool's other calls get, in their own group (a tool whose other calls go as they come, `gate_else:
+none`, reads as a change, whatever its class), and the one line under it says the calls that can give someone access ask
+(`access_asks`) or are closed (`access_closed`): a new sheet reads "changes", with its one ask beneath (`ToolKinds.headGate`,
+`headKind`, `accessLines`). When every call can give someone access, `access_every` alone. Under a gate KIFF can't say yet, or
+one this app doesn't know, the row reads not known and only the other calls' line is drawn (`access_else`), never a softer one. A `gate_why` other than `access` says the gate
 covers only some calls in a way not drawn here, so the row reads not known. A gate
 KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind
 stricter than a change (a signed kind below KIFF's floor drawn at its class), reads **? not known**, never a
