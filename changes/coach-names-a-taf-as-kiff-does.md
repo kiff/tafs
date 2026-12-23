@@ -1,0 +1,1 @@
+- **Coach can read the rules of any taf you ask it about.** After checking how a taf's job went, it asked for the taf's rules by the wrong name, heard there was no such taf, and said it couldn't read them.
