@@ -1,0 +1,1 @@
+- Android: the screen for Cards tafs cloud built is gone, and Approve no longer offers to sign them (`built_cards`, `built_combined`). Nothing changes for people: that screen never showed in production, and the app signs KIFF's own draft as before (docs/android-app.md).

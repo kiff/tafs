@@ -25,6 +25,18 @@ export function runSourceOK(source: string): boolean {
   return source.length >= 1 && source.length <= RUN_START.max_source && [...source].every((c) => RUN_START.source_chars.includes(c));
 }
 
+/** The answers kiff/agents takes to a card whose answer is a word (contracts/card-answers.json, the same file on its side). */
+const CARD_ANSWERS = JSON.parse(readFileSync(new URL("../../contracts/card-answers.json", import.meta.url), "utf8")) as Record<string, { alone: string[]; with_why: string[] }> & { why_max: number };
+
+/** Whether kiff/agents takes this answer to a card of this type. A type that isn't answered with a word has its own check. */
+export function takesAnswer(type: string | undefined, answer: unknown): boolean {
+  if (type !== "approval" && type !== "sign_in" && type !== "drive") return true;
+  if (typeof answer !== "string") return false;
+  const { alone, with_why } = CARD_ANSWERS[type]!;
+  const why = with_why.filter((w) => answer.startsWith(w)).map((w) => [...answer.slice(w.length).trim()].length)[0];
+  return alone.includes(answer) || (why !== undefined && why > 0 && why <= CARD_ANSWERS.why_max);
+}
+
 /**
  * kiff/agents in memory, per tenant, as its server behaves where tafs cloud
  * relies on it: a run starts in the session named or a new one (a chat for
@@ -788,6 +800,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (shown.type === "ask_owner" && session !== r.session) throw new AgentsError(409, "a question is answered from its own chat", undefined, "other_session");
       const option = shown.options?.find((o) => o.value === answer);
       if (shown.type === "confirm" && !option) throw new AgentsError(400, `${JSON.stringify(answer)} isn't one of the card's options`);
+      if (!takesAnswer(shown.type, answer)) throw new AgentsError(400, `kiff/agents takes no such answer to a ${shown.type}: ${JSON.stringify(answer)}`);
       const words = option?.label ?? (typeof answer === "string" ? answer : JSON.stringify(answer));
       q.answered = now().toISOString();
       q.result = { answer, words };
