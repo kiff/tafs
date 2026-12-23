@@ -112,7 +112,8 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
           }
         }
         // What's for its owner goes in the account's language as kept now: a change reaches each taf at its next Upgrade.
-        if (record.job !== SETUP_JOB) {
+        // Not a taf whose owner wrote to Coach in another language (ownerLangFrom): that one is theirs, and stays.
+        if (record.job !== SETUP_JOB && record.ownerLangFrom !== "owner") {
           const lang = await languageKept(tenant, deps);
           if ((record.ownerLang ?? "en") !== lang) {
             const { ownerLang: _was, ...rest } = record;

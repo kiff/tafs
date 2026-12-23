@@ -566,6 +566,11 @@ export interface Taf {
   writesForFrom?: "account";
   /** Its owner's language when it isn't English (docs/languages.md): the account's, as kept when it was built or upgraded. */
   ownerLang?: Lang;
+  /**
+   * "owner": its language is the one its owner wrote to Coach in, not the account's (the result's owner_lang), so an
+   * Upgrade leaves it as it is. Absent: it's the account's, and an Upgrade takes the account's as kept then.
+   */
+  ownerLangFrom?: "owner";
   /** What it does in one word, for its dial's face ("Refund"), as Coach's result said it. */
   does?: string;
   /**
@@ -2537,8 +2542,12 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // the taf is on record, and only then is the name freed: a definition or a
   // schedule nobody can see would otherwise run, or block the name for good.
   if (writesFor) job = { ...job, writesFor };
-  // What's for its owner goes in the account's language, as kept from their Coach chats (docs/languages.md).
-  const ownerLang = await languageKept(me.tenantID, deps);
+  // What's for its owner goes in the language Coach answered them in (the result's owner_lang), else the account's as
+  // kept: a Spanish chat on an English phone made an English taf (docs/languages.md). It's the taf's alone: a model's
+  // word never changes the account's setting.
+  const accountLanguage = await languageKept(me.tenantID, deps);
+  const ownerLang = saidLang(body.owner_lang) ?? accountLanguage;
+  const ownerLangFrom = ownerLang !== accountLanguage ? "owner" as const : undefined;
   if (ownerLang !== "en") job = { ...job, ownerLang };
   // Its approved tools: the setup's connection, approved before the taf was made, kept by its agent until now.
   const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
@@ -2550,7 +2559,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
     ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
-    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
+    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(ownerLangFrom ? { ownerLangFrom } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
     ...(handsOff.length ? { actionResults: handsOff } : {}), zone: timezone,
   };
@@ -8008,6 +8017,11 @@ async function openDoor(deps: Deps, tenant: string, taf: string): Promise<boolea
   return doorsOf(deps.doors.store, tenant, taf).then((ds) => ds.some((d) => d.open), () => false);
 }
 
+/** A result's owner_lang, the language Coach answered its owner in, when it's one of tafs'; else none. */
+function saidLang(v: unknown): Lang | undefined {
+  return typeof v === "string" && (LANGUAGES as readonly string[]).includes(v) ? (v as Lang) : undefined;
+}
+
 /** The account's kept language (keepLanguage): its rules notices' gate lines are in it (agreed-text.ts), for every reader. */
 async function accountLang(tenant: string, deps: Deps, fallback: Lang): Promise<Lang> {
   try {
@@ -8985,7 +8999,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
     // A new version speaks the account's language as kept now; the live taf takes it once it's installed (keepNotes).
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.approvedTools)) });
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: saidLang(body.owner_lang) ?? await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.approvedTools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
@@ -10337,6 +10351,8 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number
     // Its owner's language is the live version's, as its instructions say it.
     const ownerLang = typeof live.instructions === "string" ? ownerLanguageIn(live.instructions) : undefined;
     if (ownerLang) named.ownerLang = ownerLang; else delete named.ownerLang;
+    // One that isn't the account's is its owner's own, as Coach heard it: an Upgrade leaves it be.
+    if ((ownerLang ?? "en") !== await languageKept(me.tenantID, deps)) named.ownerLangFrom = "owner"; else delete named.ownerLangFrom;
     // What it works from is the live version's, when an improvement set it ("add this to the setup").
     const sources = taf.sourcesBy?.[String(n)];
     if (sources && named.work) named.work = { ...named.work, ...(sources.length ? { sources } : { sources: undefined }) };
@@ -10356,7 +10372,7 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number
     // What it does now is what the live version does, when Coach said so for it.
     const summary = taf.summaries?.[String(n)];
     if (summary) next.summary = summary; else if (summary === "") delete next.summary;
-    if (next.ownerNotes !== taf.ownerNotes || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang ||
+    if (next.ownerNotes !== taf.ownerNotes || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom ||
       JSON.stringify(next.work?.sources ?? []) !== JSON.stringify(taf.work?.sources ?? []) || JSON.stringify(next.browse) !== JSON.stringify(taf.browse) ||
       (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
   } catch (err) {
@@ -17060,7 +17076,7 @@ function openResult(r: Pick<Run, "requirements">): boolean {
  * the card with. Throws only what may pass on a retry (a server error).
  */
 /** What an improvement result names: the taf it improves, and the version it describes. */
-interface ImprovedTaf { agent?: string; name?: string; draft?: string; improves?: string; note?: string; notes?: string; how?: string; try?: string; summary?: string; disclose?: unknown; writes_for?: unknown; sources?: unknown; browse?: unknown; keep_both?: unknown; repoints?: unknown; withdraws?: unknown; tools?: string[] }
+interface ImprovedTaf { agent?: string; name?: string; owner_lang?: string; draft?: string; improves?: string; note?: string; notes?: string; how?: string; try?: string; summary?: string; disclose?: unknown; writes_for?: unknown; sources?: unknown; browse?: unknown; keep_both?: unknown; repoints?: unknown; withdraws?: unknown; tools?: string[] }
 
 /**
  * The version an improvement result hands over, made once per result for the person whose run it
@@ -17125,6 +17141,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
       ...(typeof want.how === "string" ? { how: want.how } : {}),
       ...(want.browse !== undefined ? { browse: want.browse } : {}),
       ...(typeof want.summary === "string" ? { summary: want.summary } : {}),
+      ...(typeof want.owner_lang === "string" ? { owner_lang: want.owner_lang } : {}),
       ...(want.keep_both !== undefined ? { keep_both: want.keep_both } : {}),
     }, me, taf, deps);
     return { version };
@@ -17196,7 +17213,7 @@ const madeOutcome = (taf: { id: string; waits?: boolean }, not_ready?: string): 
  * (kiff/tafs#476): `summary`, `kickoff`, `instructions`, and `cron` with the `check` its schedule reads first, or `unscheduled`. A `job` naming
  * one of the five starter jobs is refused (makeTaf), and Coach is told why.
  */
-interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; unscheduled?: boolean; timed?: boolean; summary?: string; kickoff?: string; instructions?: string; sources?: unknown; cron?: string; check?: unknown; look?: unknown; disclose?: unknown; writes_for?: unknown; browse?: unknown; tools?: string[]; recipe?: unknown }
+interface NewTaf { agent?: string; name?: string; owner_lang?: string; job?: string; draft?: string; unscheduled?: boolean; timed?: boolean; summary?: string; kickoff?: string; instructions?: string; sources?: unknown; cron?: string; check?: unknown; look?: unknown; disclose?: unknown; writes_for?: unknown; browse?: unknown; tools?: string[]; recipe?: unknown }
 
 async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
@@ -17235,6 +17252,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       ...(Array.isArray((taf as { hands_off?: unknown }).hands_off) ? { hands_off: (taf as { hands_off: unknown[] }).hands_off } : {}), ...(taf.unscheduled ? { unscheduled: true } : {}), ...(taf.timed === true ? { timed: true } : {}),
       ...(typeof taf.job === "string" ? { job: taf.job } : {}),
       ...(typeof taf.summary === "string" ? { summary: taf.summary } : {}),
+      ...(typeof taf.owner_lang === "string" ? { owner_lang: taf.owner_lang } : {}),
       ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),
       ...(typeof taf.instructions === "string" ? { instructions: taf.instructions } : {}),
       ...(taf.sources !== undefined ? { sources: taf.sources } : {}),
