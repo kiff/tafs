@@ -5867,12 +5867,14 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
     expect((await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_2", shown_digest: books().digest })).status).toBe(409);
   });
 
-  it("with the draft unread in time, still never marks the Card while another app's approval waits (tafs#1355's follow-up)", async () => {
+  it("with the draft unread in time, says so and signs nothing, whether or not another app waits, as its tap answers", async () => {
     const { s, w } = await twoCards();
     s.draftDown = 503;
     const r = await w.call("GET", CHAT, undefined, {}, CAN);
-    expect(card(r, "a1")?.component.signs?.card).toBe(false);
-    // Once the draft reads again, the mark is the same, and the tap asks what the mark says.
+    expect(card(r, "a1")?.component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    const early = await w.call("POST", ASK, { grant: "g_1", shown_digest: mailbox().digest, draft: "drf_1", shown_draft: "v3", can: ["key_and_cards", "tools_and_cards"] });
+    expect(early.body).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+    // Once the draft reads again, the card connects its app alone, and the tap asks what the mark says.
     delete s.draftDown;
     const again = await w.call("GET", CHAT, undefined, {}, CAN);
     expect(card(again, "a1")?.component.signs?.card).toBe(false);
@@ -5880,14 +5882,15 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
     expect(tap.body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
   });
 
-  it("with the draft unread in time and no other app waiting, marks the combined step as before", async () => {
+  it("with the draft unread in time and no other app waiting, says so too, and marks the combined step once it reads", async () => {
     const s = services();
     s.grants = [mailbox(), { ...books(), status: "connected" }];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: both };
     s.draftDown = 503;
     const w = await world(s, { grant: "g_1", draft: "drf_1" });
-    const r = await w.call("GET", CHAT, undefined, {}, CAN);
-    expect(card(r, "a1")?.component.signs?.card).toBe(true);
+    expect(card(await w.call("GET", CHAT, undefined, {}, CAN), "a1")?.component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    delete s.draftDown;
+    expect(card(await w.call("GET", CHAT, undefined, {}, CAN), "a1")?.component.signs?.card).toBe(true);
   });
 
   // The other app's approval goes first, so this card is drawn, connects its app alone, and Coach is told nothing yet. Once
@@ -7009,10 +7012,14 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   });
 
   it("the draft unread on the tap: it may be a whole job's, so no connection is signed by itself", async () => {
-    const { s, tap, w } = await job(undefined, { card: { grant: "grt_gmail" } });
+    const { s, read, tap, w } = await job(undefined, { card: { grant: "grt_gmail" } });
     s.draftDown = 503;
     expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
     expect(w.told()).toBeUndefined();
+    // The card says the same before the tap, never one app's connection with the Card to come, whichever phone reads it.
+    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    delete s.draftDown;
+    expect((await read()).component.signs).toMatchObject({ card: true, takes: "fingerprint" });
   });
 
   it("a computer's passkey session: nothing to sign there, and the card says it's approved on the phone", async () => {

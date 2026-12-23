@@ -5389,7 +5389,13 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   const { grants } = read;
   // Each card's draft, read once for all its marks below.
   const drafts = new Map<string, Promise<DraftRead | undefined>>();
-  const draftOf: ReadDraft = (id) => drafts.get(id) ?? drafts.set(id, within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined)).get(id)!;
+  // One that couldn't be read, or not in time, isn't one KIFF doesn't have: nothing is known of what its card would sign.
+  const unread = new Set<string>();
+  const draftOf: ReadDraft = (id) => drafts.get(id) ?? drafts.set(id, within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase).then((draft) => ({ draft })), SIGNS_READ_MS)
+    .catch(() => undefined).then((read) => {
+      if (!read) unread.add(id);
+      return read?.draft;
+    })).get(id)!;
   // A draft that names the apps its one approval connects is a whole job's card, whatever grant Coach named on it or none:
   // it's marked as such, and never as one connection's approval nor as a taf with no app's.
   // A phone line's draft is shown alone whether or not its taf has an app, and Coach names no grant for it.
@@ -5449,6 +5455,14 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       if (grant) c.component = { ...card, signs: { card: false, takes: "none" } };
       continue;
     }
+    // Its draft unread, the card could be a whole job's (markJob), or its Cards wait for another app: Approve signs nothing
+    // over it and has the card read again (decideStep), so the card says that before the tap, never the step it would be if
+    // it were one app's alone.
+    if (draft && unread.has(draft)) {
+      console.log(JSON.stringify({ event: "card_unsigned", why: "draft_unread" }));
+      c.component = { ...card, signs: { card: false, takes: "none", words: wordsIn(lang).approval_cards_unread } };
+      continue;
+    }
     // A step that signs the Card (alone, or with the tools or key it covers) reads its draft, in the same time: a Card
     // alone takes the key KIFF names for it, or nothing is said of the key.
     const signsCard = checkedOnReadFor(grant, draft, can);
@@ -5456,16 +5470,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // Another app the Cards cover still waiting: the tap asks for this app's step alone (decide's waitsFor), so it's marked
     // so. The precheck below still runs on the draft: it keeps the waiting app's note (other_app_first), so that app's
     // approval shown without the draft is answered (splitApproval).
-    // The draft unread in time (KIFF slow), the Cards can't say whether another app still waits: while another app's
-    // approval of the same taf waits in this read, the card is marked with its own app's step, never the Card. A mark
-    // narrower than the tap is refused by the phone and read again; one wider says it signs a Card it doesn't.
-    const othersWait = signsCard && !info && waiting.some((o) => {
-      const other = grants.find((g) => g.id === (o.component as { grant: string }).grant);
-      return other !== undefined && other.id !== grant.id && other.status === "pending" && !!other.request.agent && other.request.agent === grant.request.agent;
-    });
-    const step = othersWait && (asked === "tools_and_cards" || asked === "key_and_cards")
-      ? stepFor(grant, { draft, can: [] })
-      : stepWithWaiting(asked, grant, grants, info?.cards ?? undefined, { draft });
+    const step = stepWithWaiting(asked, grant, grants, info?.cards ?? undefined, { draft });
     if (!step) continue;
     const confirmKey = step === "cards" && draft ? (info ? info.confirmKey ?? null : undefined) : null;
     // Its Cards checked before the card is drawn: a draft Approve would refuse is never shown with Approve. On the
