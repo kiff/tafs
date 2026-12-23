@@ -1031,8 +1031,10 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
   when {
     words != null -> {
       Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NO_APP_TITLE))
-      Text(words.text, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT))
+      words.text?.let { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT)) }
       ServedWords(c)
+      // Its Cards, in KIFF's own lines (a phone line's number and price): what the fingerprint signs, drawn as any Card's.
+      if (draft != null && !draft.cards.isNullOrEmpty() && noAppOffered(c, draft) != null) Box(Modifier.testTag(NO_APP_CARDS)) { DraftCardsView(draft) }
       // And the phone's own read of KIFF's draft, which the fingerprint signs: until it's read, or if it isn't what the words say
       // (a Card, signed already, another version), no Approve.
       val id = c.draft
@@ -1095,6 +1097,7 @@ private fun ServedWords(c: SetupComponent) {
   }
 }
 internal const val NO_APP_TEXT = "approval.no-app-text"
+internal const val NO_APP_CARDS = "approval.no-app-cards"
 internal const val NO_APP_DRAFT_DIFFERS = "approval.no-app-draft-differs"
 
 /** A no-app card tafs cloud marked as nothing to sign: said at once ([AppModel.unsignableNoAppCard]). */

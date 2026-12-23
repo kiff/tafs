@@ -3942,7 +3942,7 @@ class AppModel(
       else if (tafId == COACH_CHAT) {
         // With this phone's read proof and the steps it signs, so each approval card says whether it signs the Card (`signs`).
         val proof = coachReadProof()
-        cloud.conversation(cloudId, session = _state.value.coachChat, proof = proof, can = if (proof != null && sessionHasApprovalKey) listOf("tools_and_cards", "key_and_cards", "signs") else emptyList())
+        cloud.conversation(cloudId, session = _state.value.coachChat, proof = proof, can = if (proof != null && sessionHasApprovalKey) listOf("tools_and_cards", "key_and_cards", "signs", "no_app_cards") else emptyList())
       } else cloud.conversation(cloudId)
     } catch (e: CancellationException) {
       throw e
@@ -13626,25 +13626,28 @@ class AppModel(
       if (!isNoAppCard(c) || c.signs?.card != true || c.signs?.nothingToSign == true) return null
       // Words that show nothing once drawn (blank, or only characters that draw nothing) are none: no Approve under them.
       fun line(s: String?): String? = s?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }
-      return NoAppWords(line(c.title) ?: return null, line(c.text) ?: return null, line(c.draftVersion) ?: return null)
+      // No text of its own when KIFF's lines say what it sets up (a phone line's card): those are drawn instead, never nothing.
+      return NoAppWords(line(c.title) ?: return null, line(c.text), line(c.draftVersion) ?: return null)
     }
 
     /**
      * What a no-app card is approved under, or none: both checks, neither alone. tafs cloud's checked words ([noAppWords]), and
-     * KIFF's draft as this phone read it, the card's own, unsigned and at the words' version, holding no Card, or only tafs cloud's
-     * item Cards, each exactly as tafs cloud gives it for the draft's own agent ([bot.tafs.app.kiff.ItemCards.only], read on KIFF's
-     * Cards as sent). Read, never unknown. So what the fingerprint approves is never vouched for by the words' writer only. As
-     * the iPhone's `noAppApprovable`.
+     * KIFF's draft as this phone read it, the card's own, unsigned and at the words' version, holding no Card, or Cards whose lines
+     * KIFF sent whole and this phone draws ([noAppDraft]). Read, never unknown. A card with no text of its own needs those lines:
+     * with no Card and no text, nothing would say what it sets up. So what the fingerprint approves is never vouched for by the
+     * words' writer only. As the iPhone's `noAppApprovable`.
      */
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
-      return words.takeIf { noAppDraft(draft, c.draft, words.draftVersion) }
+      if (!noAppDraft(draft, c.draft, words.draftVersion)) return null
+      return words.takeIf { it.text != null || !draft?.cards.isNullOrEmpty() }
     }
 
     /**
      * The draft half of a taf with no app's approval, alone: KIFF's draft [id] as this phone read it, unsigned, at [version],
-     * holding no Card, or only tafs cloud's item Cards ([bot.tafs.app.kiff.ItemCards.only], read on KIFF's Cards as sent). Read,
-     * never unknown: Cards null or absent is false. The phone's own no-app card ([noAppApprovable]) and a computer's ask to
+     * holding no Card, or Cards whose lines KIFF sent (`category_lines`), every one placed, so the card draws them as any other
+     * Card's ([bot.tafs.app.kiff.DraftLines]: one line it can't place, and there are none). Read, never unknown: Cards null or absent
+     * is false, and so are Cards with terms and no words of KIFF's ([bot.tafs.app.kiff.AgentDraft.opensUnworded]). The phone's own no-app card ([noAppApprovable]) and a computer's ask to
      * confirm such a draft (`AskFrame.NoApp`) both stand on it, so the rule is written once.
      */
     fun noAppDraft(draft: bot.tafs.app.kiff.AgentDraft?, id: String?, version: String): Boolean {
@@ -13652,9 +13655,8 @@ class AppModel(
       if (draft.signed || draft.version.isBlank() || draft.version != version) return false
       val cards = draft.cards ?: return false
       if (cards.isEmpty()) return true
-      // Item Cards only: every one checked on KIFF's own Cards, and the same Cards the typed read has, one for one.
-      val raw = draft.rawCards ?: return false
-      return raw.size == cards.size && bot.tafs.app.kiff.ItemCards.only(raw, draft.agentId)
+      // Cards: drawn only from KIFF's own lines, read whole, never from the Cards' terms.
+      return draft.lines != null && !draft.opensUnworded
     }
 
     /**
@@ -13668,9 +13670,10 @@ class AppModel(
         draft.signed -> "signed"
         draft.version.isBlank() || draft.version != words.draftVersion -> "version"
         draft.cards == null -> "cards_not_read"
-        draft.cards.isEmpty() -> null
-        draft.rawCards == null || draft.rawCards.size != draft.cards.size -> "cards_read_differently"
-        else -> bot.tafs.app.kiff.ItemCards.refusal(draft.rawCards, draft.agentId)?.let { "item Cards: $it" }
+        draft.cards.isEmpty() -> if (words.text == null) "no_text_no_card" else null
+        draft.lines == null -> "lines_not_read"
+        draft.opensUnworded -> "card_words_missing"
+        else -> null
       }
     }
 
@@ -13960,7 +13963,7 @@ internal fun endpointOn(base: String, address: String): String {
 private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
 
 /** A taf with no app's approval, in tafs cloud's checked words ([AppModel.noAppWords]): what its one fingerprint approves. */
-data class NoAppWords(val title: String, val text: String, val draftVersion: String)
+data class NoAppWords(val title: String, val text: String?, val draftVersion: String)
 
 /** tafs cloud's code for a Go back whose version is live already (install line B). */
 

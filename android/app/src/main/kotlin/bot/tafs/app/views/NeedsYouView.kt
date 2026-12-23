@@ -973,7 +973,8 @@ internal fun AskPanel(
       is bot.tafs.app.kiff.AskFrame.Draft -> Box(Modifier.testTag(ASK_FRAME + ask.id)) { DraftCardsView(frame.draft) }
       // No Card to draw: the phone's own line says what a taf with no app can't do.
       is bot.tafs.app.kiff.AskFrame.NoApp -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
-        Text(Words.Approval.NoApp.text, style = scaled(14, color = Theme.ink))
+        // Its Cards in KIFF's own lines when it holds some (a phone line's), else the phone's own line for a taf with no app.
+        if (frame.draft.cards.isNullOrEmpty()) Text(Words.Approval.NoApp.text, style = scaled(14, color = Theme.ink)) else DraftCardsView(frame.draft)
       }
       is bot.tafs.app.kiff.AskFrame.Version -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
