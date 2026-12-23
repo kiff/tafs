@@ -310,8 +310,8 @@ struct SetupComponent: Decodable, Equatable {
     func noAppApprovable(draft: KIFFClient.AgentDraft?) -> NoAppWords? {
         guard let words = noAppWords, let draft, draft.id == self.draft, !draft.signed,
               draft.version == words.draftVersion, Self.cardsRefusal(draft) == nil else { return nil }
-        // No text, and nothing of KIFF's to draw in its place: nothing would say what's approved.
-        if words.text == nil && Self.lines(draft) == nil { return nil }
+        // No text: only Cards in KIFF's lines say what's approved. With no Card, the lines sign nothing.
+        if words.text == nil && !Self.cardsInLines(draft) { return nil }
         return words
     }
 
@@ -319,6 +319,12 @@ struct SetupComponent: Decodable, Equatable {
     static func lines(_ draft: KIFFClient.AgentDraft) -> KIFFClient.AgentDraft.MayDoLines? {
         guard let lines = draft.mayDo, !lines.lines.isEmpty else { return nil }
         return lines
+    }
+
+    /// Whether the draft holds Cards and KIFF's lines for them, read whole: what a card with no text of tafs cloud's is read
+    /// and approved by.
+    static func cardsInLines(_ draft: KIFFClient.AgentDraft) -> Bool {
+        lines(draft) != nil && !(draft.cards ?? []).isEmpty
     }
 
     /// Which check refuses a no-app draft's Cards, by name, or nil when it holds no Card, or Cards with KIFF's lines for them

@@ -1981,7 +1981,7 @@ struct SetupApproval: View {
                             .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                     }
                 }
-            } else if let words = component.noAppWords, words.text != nil || kiffDraft.flatMap(SetupComponent.lines) != nil {
+            } else if let words = component.noAppWords, words.text != nil || (kiffDraft.map(SetupComponent.cardsInLines) ?? false) {
                 // A taf with no app: nothing of planque's to draw, so tafs cloud's checked words say what this
                 // fingerprint approves ("Set up …", no app and no Card). Only these: never words the card came with.
                 VStack(alignment: .leading, spacing: 6) {

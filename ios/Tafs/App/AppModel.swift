@@ -12021,7 +12021,7 @@ final class AppModel: ObservableObject {
         if c.isNoApp {
             guard let words = c.noAppWords else { return true }
             // No text of tafs cloud's: KIFF's lines are its reading, so it waits for them as for words.
-            return words.text == nil && c.draft.flatMap({ setupDrafts[$0] }).flatMap(SetupComponent.lines) == nil
+            return words.text == nil && !(c.draft.flatMap({ setupDrafts[$0] }).map(SetupComponent.cardsInLines) ?? false)
         }
         guard let g = c.grant else { return true }
         return !grants.contains { $0.id == g }

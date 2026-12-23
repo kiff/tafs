@@ -926,7 +926,8 @@ cloud's checked words, and this phone's own read of KIFF's draft, unsigned and a
 (`SetupComponent.noAppApprovable`). That draft may hold no Card, or **Cards whose lines KIFF sent and this phone draws
 whole** (`category_lines`, read whole or not at all as `AgentDraft.mayDo`: one line in a group the phone doesn't draw and
 none is kept), as any Card it signs; a phone line's card is one. The lines are drawn on the card, under its title, and a
-card with no text of tafs cloud's is approved only over them. The draft's Cards are read whole for this
+card with no text of tafs cloud's is approved only over them, and only when the draft holds Cards: with none, they sign
+nothing. The draft's Cards are read whole for this
 (`AgentDraft.rawCards`, kept by `KIFFClient.draft(id:)`), so a Card that didn't read is never taken for none. The phone
 says it draws these with `no_app_cards` in the chat read's `can`; tafs cloud marks such a card signable only then. A card
 that isn't approvable says which check refused in the diagnostics line, never a word of its Cards (`notDrawnWhy`).

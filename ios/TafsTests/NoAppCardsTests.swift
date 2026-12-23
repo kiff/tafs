@@ -78,6 +78,14 @@ final class NoAppCardsTests: XCTestCase {
         unread.cards = nil
         XCTAssertEqual(SetupComponent.cardsRefusal(unread), "no_cards", "unread is never none")
         XCTAssertNil(card.noAppApprovable(draft: unread))
+
+        // No Card, no text, and KIFF's lines: the lines sign nothing, so nothing says what's approved. Refused, as Android.
+        var noCard = draft
+        noCard.cards = []
+        noCard.rawCards = []
+        XCTAssertNil(SetupComponent.cardsRefusal(noCard), "no Card is a shape a no-app card may have")
+        XCTAssertFalse(SetupComponent.cardsInLines(noCard))
+        XCTAssertNil(card.noAppApprovable(draft: noCard), "no Card, no text: no Approve, whatever lines came")
     }
 
     /// The chat is read saying the phone draws these, so tafs cloud marks such a card signable on it.
