@@ -45,12 +45,18 @@ KINDS = {
     "featureGraphic": "feature-graphic",
 }
 
+# Whether the Wear OS watch is on Play beside the phone. Off for now: Play's Wear review refused the listing twice for a tile
+# and a complication its full description names, and a listing goes out only with every change in it approved, so the
+# phone waited behind the watch. The watch app, its two lines in each full description and its screenshots leave Play
+# together, the watch app first (Play won't save a listing that has the Wear OS form factor and no Wear OS screenshots:
+# "Cannot opt-in to Android Wear without screenshots", a 403 at the commit, 14 Dec), and come back together with its next
+# version (docs/watch-wear.md).
+WEAR_ON_PLAY = False
+
 # Kinds the listing sends none of: an apply deletes Play's images of the kind in every listing language and puts none
-# up, and a plan says how many would go. The folder stays here, unchecked and unsent, until the kind comes back. None now:
-# Play won't save a listing that has the Wear OS form factor and no Wear OS screenshots ("Cannot opt-in to Android Wear
-# without screenshots", a 403 at the commit, 14 Dec), so while a Wear build is live its screenshots stay
-# (docs/android-app.md, "The listing's images and text").
-CLEARED = set()
+# up, and a plan says how many would go. The folder stays here, unchecked and unsent, until the kind comes back: the Wear
+# OS screenshots while the watch is off Play (docs/android-app.md, "The listing's images and text").
+CLEARED = set() if WEAR_ON_PLAY else {"wearScreenshots"}
 
 # A listing's text: Play's field, its file here, and Play's limit in characters.
 TEXT = "listing"

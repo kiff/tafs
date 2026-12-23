@@ -507,6 +507,14 @@ nothing kept, sample then sign-in, a restart, acts staying on the watch, the tag
 
 ## Versions
 
+**Off Play for now, with its lines and its screenshots** (23 Dec): Play's Wear review refused the listing a second time,
+for a tile and a complication its full description names in every language, and a listing goes out only with every change
+in it approved, so the phone's update waited behind the watch's. The watch app leaves Play first (a listing with the Wear OS
+form factor and no Wear screenshots isn't saved), then the listing's two watch lines in each `full_description.txt`, and its
+screenshots (`WEAR_ON_PLAY` false in `android/play/play_images.py`, so `wearScreenshots` is sent as none).
+It comes back with its next version, the app, its lines and its screenshots together,
+`WEAR_ON_PLAY` true again: the listing's test then asks each language for its tile and complication in Google's words.
+
 The watch shares the phone's package, and Play needs every `versionCode` on the listing to be unique across the phone's and
 the watch's builds. The phone counts up by one from 1 (docs/android-app.md, Versions). **The watch has its own band: it
 counts up by one from 400,000,001** (`android/wear/build.gradle.kts`), so the two never meet. Its `versionName` is its own

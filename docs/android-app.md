@@ -3328,7 +3328,10 @@ is left as Play has it. It never touches a track or a release.
 
 **A kind can be sent as none** (`CLEARED` in `play_images.py`): **apply** then deletes Play's images of that kind in every
 listing language and puts none up, **plan** says per language how many would go ("would be removed"), the folder stays
-here, neither checked nor sent, and the removal is in the digest. **Nothing is cleared now.** On 14 Dec the Wear OS
+here, neither checked nor sent, and the removal is in the digest. **The Wear OS screenshots are cleared while the watch is
+off Play** (`WEAR_ON_PLAY` false, 23 Dec): Play's Wear review refused the listing twice for a tile and a complication its
+full description names, and a listing goes out only with every change in it approved, so the watch app, its two lines and
+its screenshots leave Play together, the watch app first, and come back together with its next version. On 14 Dec the Wear OS
 screenshots were cleared after Play rejected Wear 0.4.15, and Play refused the commit: "Cannot opt-in to Android Wear
 without screenshots" (403). A listing with the Wear OS form factor must keep at least one Wear screenshot, so while a Wear
 build is live (0.4.12) the listing sends `wear-screenshots/`, the five frames per language of 0.4.12's own screens, in

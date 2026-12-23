@@ -1,0 +1,1 @@
+- Google Play: the Wear OS watch app is off Play for now, with its two lines in every listing language and its screenshots, so the phone's update goes for review by itself; it comes back with the watch's next version.

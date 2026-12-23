@@ -131,9 +131,13 @@ class PlayImages(unittest.TestCase):
         self.assertEqual([(l, k, len(ps)) for l, k, ps in sets],
                          [("en-US", "phoneScreenshots", 2), ("en-US", "wearScreenshots", 1), ("en-US", "featureGraphic", 1)])
 
+    def test_the_wear_screenshots_go_with_the_watch(self):
+        # Sent while the watch is on Play, which refuses a listing with the Wear OS form factor and none; cleared while it's off.
+        self.assertEqual(p.CLEARED, set() if p.WEAR_ON_PLAY else {"wearScreenshots"})
+
     def test_the_listing_sends_the_wear_screenshots_play_requires(self):
-        # Play refuses a listing with the Wear OS form factor and no Wear screenshots, so none is cleared.
-        self.assertEqual(p.CLEARED, set())
+        # With the watch on Play, as when it comes back: its screenshots are checked and sent.
+        p.CLEARED = set()
         self.phone("en-US")
         png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450)
         wear = [(l, len(ps)) for l, k, ps in p.checked(self.root) if k == "wearScreenshots"]
@@ -141,7 +145,8 @@ class PlayImages(unittest.TestCase):
 
     def test_apply_puts_the_repositorys_wear_set_in_place_of_plays(self):
         # Whatever Play's edit holds for Wear (a set staged in the console, say) is replaced by these files, in order,
-        # so the digest pins the Wear set the commit carries.
+        # so the digest pins the Wear set the commit carries, with the watch on Play.
+        p.CLEARED = set()
         self.phone("en-US")
         for i in range(5):
             png(os.path.join(self.root, "wear-screenshots", "en-US", f"{i + 1}.png"), 450, 450, colour=2)
@@ -444,6 +449,7 @@ class WearWords(unittest.TestCase):
         self.assertTrue(at and at[0] + 1 < len(lines), f"{locale}: no line names Wear OS, with the complication's after it")
         return lines[at[0]], lines[at[0] + 1]
 
+    @unittest.skipUnless(p.WEAR_ON_PLAY, "the watch is off Play, and so are its two lines")
     def test_each_full_description_names_the_tile_and_the_complication_in_googles_words(self):
         # Each word is matched in its own Wear line, so the same word elsewhere ("carte", "tarjeta") can't hold it.
         for locale, (_, tile, complication, was) in WEAR_WORDS.items():
@@ -455,6 +461,13 @@ class WearWords(unittest.TestCase):
                 for old in was:
                     self.assertNotIn(old.casefold(), text, f"{locale}: {old!r} was the word before Google's")
 
+
+    @unittest.skipIf(p.WEAR_ON_PLAY, "the watch is on Play, and its two lines with it")
+    def test_while_the_watch_is_off_play_no_full_description_names_it(self):
+        # Its lines leave with it: Play's Wear review reads the description, and a line for a watch that isn't there is untrue.
+        for locale in WEAR_WORDS:
+            with self.subTest(locale=locale):
+                self.assertFalse([l for l in self.description(locale).splitlines() if re.search(r"wear[\s-]os", l)], locale)
 
 if __name__ == "__main__":
     unittest.main()
