@@ -1667,6 +1667,14 @@ class AppModel(
   val asksUnread: StateFlow<Boolean> = _asksUnread
 
   /**
+   * The asks for a connection whose digest this phone couldn't work out over planque's own words for it, read by that digest
+   * (planque refused it, or it didn't check here): no frame, and the card says so (`approval.digest_unchecked`) in place of
+   * "can't be approved here". As the iPhone's `askUnchecked`.
+   */
+  private val _askUnchecked = MutableStateFlow<Set<String>>(emptySet())
+  val askUnchecked: StateFlow<Set<String>> = _askUnchecked
+
+  /**
    * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
    * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
    */
@@ -2088,6 +2096,7 @@ class AppModel(
     _reconnects.value = emptyList()
     _asks.value = emptyList()
     _asksUnread.value = false
+    _askUnchecked.value = emptySet()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
@@ -2823,6 +2832,7 @@ class AppModel(
     _reconnects.value = emptyList()
     _asks.value = emptyList()
     _asksUnread.value = false
+    _askUnchecked.value = emptySet()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
@@ -6193,10 +6203,12 @@ class AppModel(
       if (generation == accountGeneration) _asksUnread.value = true
       return
     }
-    val frames = asks.mapNotNull { ask -> askFrame(ask)?.let { ask.id to it } }.toMap()
+    val unchecked = mutableSetOf<String>()
+    val frames = asks.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
     runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} drawn") }
     _askFrames.value = frames
+    _askUnchecked.value = unchecked
     _asks.value = asks
     _asksUnread.value = false
   }
@@ -6212,7 +6224,7 @@ class AppModel(
     return null
   }
 
-  private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
+  private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask, unchecked: MutableSet<String>? = null): bot.tafs.app.kiff.AskFrame? {
     val act = askAct(ask) ?: return notDrawn(null, "no_act")
     return try {
       when (act) {
@@ -6239,7 +6251,7 @@ class AppModel(
         is bot.tafs.app.kiff.AskAct.ApproveOnce -> bot.tafs.app.kiff.AskFrame.Held(act.exception)
         // Coach's tools step: drawn from this phone's own start and KIFF's own lines for its draft, never from the ask.
         bot.tafs.app.kiff.AskAct.CoachTools -> coachToolsAsked(ask)
-        is bot.tafs.app.kiff.AskAct.PlanqueGrant -> planqueGrantAsked(ask, act)
+        is bot.tafs.app.kiff.AskAct.PlanqueGrant -> planqueGrantAsked(ask, act, unchecked)
         else -> null
       }
     } catch (e: CancellationException) {
@@ -6303,19 +6315,32 @@ class AppModel(
     bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl, kiff.gatewayUrl, planque.baseUrl)
 
   /**
-   * A connection's approve a computer asked for, drawn from this phone's own read of planque on its own account: a request nobody
-   * answered, its digest planque's, and this phone's own approve body byte for byte the ask's. Anything else gets no frame, so
-   * the ask offers Decline only.
+   * A connection's approve a computer asked for, drawn from this phone's own read of planque on its own account, by the ask's own
+   * digest: a request nobody answered, in the words that digest is of, worked out again here, and this phone's own approve body
+   * byte for byte the ask's. Anything else gets no frame, so the ask offers Decline only; one whose digest planque refused or
+   * that didn't check here is put in [unchecked], and the card says so.
    */
-  private suspend fun planqueGrantAsked(ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant): bot.tafs.app.kiff.AskFrame? {
+  private suspend fun planqueGrantAsked(
+    ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant, unchecked: MutableSet<String>? = null,
+  ): bot.tafs.app.kiff.AskFrame? {
     if (act.tenant != kiffTenant) return notDrawn(act, "other_account")
     // planque is read first, then asked whether it's ready: at a start the asks are read before planque is, and judged by the
     // state before that read, a connection asked for was never drawn, however long it waited.
     refreshConnections()
     if (!_state.value.planqueReady) return notDrawn(act, "planque_not_ready")
-    val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return notDrawn(act, "grant_not_read")
+    val digest = askedDigest(ask) ?: return notDrawn(act, "no_digest")
+    // Read by the ask's own digest (kiff/planque#1010): planque answers in the words that digest is of, which are the computer's
+    // language when it reads planque in another, and this phone works the digest out again over them. A digest planque refuses,
+    // or one that doesn't check here, is never drawn: the card says so.
+    val read = try {
+      grantByDigest(act.grant, digest)
+    } catch (e: PlanqueError.Server) {
+      if (e.status != 404) throw e
+      unchecked?.add(ask.id)
+      return notDrawn(act, "digest_not_this")
+    }
+    val grant = askedGrant(read, digest) ?: run { unchecked?.add(ask.id); return notDrawn(act, "digest_unchecked") }
     if (grant.status != "pending") return notDrawn(act, "grant_not_waiting")
-    if (!grant.digestMatches) return notDrawn(act, "digest_differs")
     val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return notDrawn(act, "no_body_here")
     if (!mine.contentEquals(ask.body.toByteArray())) return notDrawn(act, "body_differs")
     // A profile is drawn, and signed, only with KIFF's words for exactly it: unread, the ask offers Decline only.
@@ -6323,6 +6348,19 @@ class AppModel(
     loadProfileWords(grant.id)
     val words = _state.value.profileWordsFor(grant) ?: return notDrawn(act, "profile_words_unread")
     return bot.tafs.app.kiff.AskFrame.Grant(grant, words)
+  }
+
+  /** The digest a connection's ask approves, from its body (`digest`), or null. */
+  private fun askedDigest(ask: bot.tafs.app.kiff.Ask): String? =
+    (bot.tafs.app.kiff.Asks.bodyFields(ask)?.get("digest") as? kotlinx.serialization.json.JsonPrimitive)
+      ?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() }
+
+  /** planque's grant [id] in the words of [digest], read signed by this device, as the list is ([refreshConnections]). */
+  private suspend fun grantByDigest(id: String, digest: String): Grant? {
+    planque.tenant = kiffTenant ?: return null
+    planque.deviceLoader = { kiff.thisDeviceId() }
+    val signer = signer
+    return planque.grant(id, digest) { signer.signConfirmed(it) }
   }
 
   /**
@@ -7497,7 +7535,11 @@ class AppModel(
       val grant: Grant
       var draft: AgentDraft? = null
       try {
-        grant = planque.grants().firstOrNull { it.id == grantId } ?: return Connected.Failed(Words.Connect.noSuchConnection, told = "There's no connection with that id.")
+        // A computer's ask is read by the digest it was drawn by (planqueGrantAsked), in the words that digest is of: the list is in
+        // this phone's language, and where the computer read planque in another, its grant's digest isn't the ask's. The checks
+        // below hold it as they hold the list's: its digest worked out again here, the one drawn, and the approve body the ask's.
+        val read = if (ask != null && shownDigest != null) planque.grant(grantId, shownDigest) else planque.grants().firstOrNull { it.id == grantId }
+        grant = read ?: return Connected.Failed(Words.Connect.noSuchConnection, told = "There's no connection with that id.")
         if (draftId != null && grant.connected) draft = kiff.draft(draftId)
       } catch (e: CancellationException) {
         throw e
@@ -13540,6 +13582,12 @@ class AppModel(
   }
 
   companion object {
+    /**
+     * The grant planque answered for an ask's [digest], only where this phone worked that same digest out again over the words
+     * that came ([Grant.digestMatches]): never one whose words it couldn't check, nor another digest than the ask's. As the iPhone's.
+     */
+    internal fun askedGrant(read: Grant?, digest: String): Grant? = read?.takeIf { it.digestMatches && it.digest == digest }
+
     /** The log tag of this phone's asks reads: their outcome and status, never their content. */
     const val ASKS_LOG = "tafs.asks"
 
