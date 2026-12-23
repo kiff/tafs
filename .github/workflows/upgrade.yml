@@ -195,5 +195,10 @@ jobs:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}
           aws-region: eu-west-1
+      # Red without it, never skipped: a green job of this name is what the next run counts from.
+      - name: The gate said every account
+        env:
+          GO: ${{ steps.gate.outputs.go }}
+        run: test "$GO" = every
       - name: Write every account
         run: bash .github/upgrade/write.sh every real

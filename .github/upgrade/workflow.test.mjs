@@ -31,6 +31,11 @@ test("a job writes only its own accounts, once the check says so and after askin
   // A step that could be skipped or forgiven would leave a green job that wrote nobody.
   assert.doesNotMatch(jobs[EVERY], /^ {8}if:|^ {6}- if:|continue-on-error/m);
 });
+test("every account is written only on the gate's own word, said again right before the write", () => {
+  const steps = jobs[EVERY].split(/^ {6}- /m);
+  assert.match(steps.at(-2), /GO: \$\{\{ steps\.gate\.outputs\.go \}\}\n {8}run: test "\$GO" = every\n/);
+  assert.match(steps.at(-1), /run: bash \.github\/upgrade\/write\.sh every real/);
+});
 test("every job that calls tafs cloud has the upgrade environment and its own role, never the deploy one", () => {
   for (const name of ["check", FIVE, EVERY]) {
     assert.equal(environment(jobs[name]), "upgrade");
