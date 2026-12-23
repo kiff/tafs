@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
 import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteStatusReads, noteWords, NOTE_STATUS_READS, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
+import { scheduleWords } from "../src/cloud/calendar.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -1502,6 +1503,9 @@ describe("a streamed Start card", () => {
     const w = world();
     w.tafs.held.set("t_acme#taf-bo", { id: "taf-bo", name: "Bo", job: "custom", kiffAgent: "bo-x", nameClaim: "b", created: "2026-10-29T09:00:00Z", waits: true } as Taf);
     await w.agents.api.putAgent("t_acme", "taf-bo", {} as never);
+    // Its own timetable, off until the tap, as every new taf that works by the hour is made with.
+    const own = { id: "taf-bo", agent: "taf-bo", cron: "0 9 * * *", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false };
+    await w.agents.api.createSchedule("t_acme", own);
     w.agents.streamed.push(card("go", "taf-bo"), card("gone", "taf-none"));
     const COACH = "taf-c0ac4000000000000000";
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
@@ -1514,7 +1518,8 @@ describe("a streamed Start card", () => {
       .events.filter((e) => e.event === "component").map((e) => e.data.component as { text: string; options: Array<{ value: string; label: string }> });
     const [go, gone] = await cards(`/v1/tafs/${COACH}/messages/stream`);
     // What its Start still needs is said here too, as the conversation says it: the plan can't be read here.
-    const says = (need: string) => [wordsIn("fr").start_title("Bo"), wordsIn("fr").start_line(1), need].join(" ");
+    const first = wordsIn("fr").start_first_run(scheduleWords(own, own.time_zone, "fr"));
+    const says = (need: string) => [wordsIn("fr").start_title("Bo"), wordsIn("fr").start_line(1), first, need].join(" ");
     expect(go!.text).toBe(says(wordsIn("fr").cr_unreadable));
     expect(go).not.toHaveProperty("starts");
     expect(go!.options[0]!.value).toMatch(/^start:[0-9a-f]{64}$/);
