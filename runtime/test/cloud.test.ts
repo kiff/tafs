@@ -12111,9 +12111,11 @@ describe("the account's connections a Coach conversation starts with", () => {
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and now", session: started.session });
     expect(sent).toEqual([undefined, home, undefined]);
     await keep([home], 3);
+    const other = `taf-${"b".repeat(20)}`;
+    w.tafs.held.set(`t_acme#${other}`, { ...w.tafs.held.get(`t_acme#${CHARGEBACKS}`)!, id: other });
     w.account.access = { "chargebacks-k1": { use: true, oversee: true, manage: true } };
-    await w.agents.api.putAgent("t_acme", CHARGEBACKS, {} as never);
-    await send(deps, `/v1/tafs/${CHARGEBACKS}/messages`, { text: "Refund the last one", new_chat: true });
+    await w.agents.api.putAgent("t_acme", other, {} as never);
+    await send(deps, `/v1/tafs/${other}/messages`, { text: "Refund the last one", new_chat: true });
     expect(sent.at(-1)).toBeUndefined();
     expect(sent).toHaveLength(4);
     expect(JSON.stringify((await w.agents.api.session("t_acme", started.session)).events)).not.toContain("rue des Lilas");
