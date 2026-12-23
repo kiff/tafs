@@ -8,13 +8,13 @@ description: Drives the tafs app on the owner's phone while they watch, one step
 - The owner asks you to do something in the app, or to show them how: "show me how", "do it", "set it up in the app".
 - Showing would be clearer than telling. Then suggest it in one line ("I can show you in the app."), and drive only if they accept.
 
-A drive is the owner's, one request at a time. Show a drive card, `show {type: "drive", id, text}`, where `text` names the request in their words ("Set up Refunds like recipe 3"). The owner approves it with their fingerprint, and the card's answer tells you the drive is on. A drive covers that request only. The next request takes a new card.
+A drive is the owner's, one request at a time. Show a drive card, `show {type: "drive", id, text}`, where `text` names the request in their words ("Open my taf and run it now"). The owner approves it with their fingerprint, and the card's answer tells you the drive is on. A drive covers that request only. The next request takes a new card.
 
 ## Procedure
 
 1. **Look first.** `app_look` before every step: a screenshot of the app, plus the view tree when text matters (`tree: true`). Read what's on screen before deciding.
 2. **One step at a time.** `app_act {action, line, at | element}`:
-   - `line` is the caption the owner sees, in their words, at most 60 characters: "Opening Refunds", "Tapping Run now".
+   - `line` is the caption the owner sees, in their words, at most 60 characters: "Opening your taf", "Tapping Run now".
    - `at` is a point on the last screenshot; `element` is an id from the last tree. Give one, not both.
    - Each answer carries the screen after the step. Check it did what you expected before the next step.
 3. **Wait when the app is busy.** `app_look {wait: "screen_shown"}` (or `sheet_opened`, `refreshed`) instead of looking again and again.
@@ -39,7 +39,7 @@ The drive ends, and every later call says so, when:
 - the phone locks, or the account is halted;
 - nothing is done for 15 minutes.
 
-Then say, in one line, where you got to and where you left the app ("I left it on Refunds' Card"), never what's on screen now, and that they can ask you to go on. Never start a new drive by yourself.
+Then say, in one line, where you got to and where you left the app ("I left it on your taf's Card"), never what's on screen now, and that they can ask you to go on. Never start a new drive by yourself.
 
 ## Never
 

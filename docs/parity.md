@@ -428,12 +428,13 @@ What landed on 23 Nov, device by device, read again against each repo's main on 
 | "Allow this from now on" checks its own `matches`: a revision Card's `current.id`, when sent, must equal `revises`; and a Card key the check doesn't read is refused (`vectors/agent-draft-keys.json`, over KIFF's draft pinned in `contracts/kiff-agent-draft-from-hold.json`) | done (tafs#1891, tafs#2006) | done (tafs#1893, tafs#2006) | done (tafs-macos#222, tafs-macos#265) | done (tafs-windows#330, tafs-windows#343) | done (tafs-linux#121, tafs-linux#137) | — |
 | A connection's own page from planque's row, with its actions | done | done | done: its approvals are the phone's, since planque takes no security key (its checklist's ConnectAppsView) | done (tafs-windows#269) | done: Remove access with the security key, Sign in again drawn up to the phone's signature | — |
 | An approval that lands after its run ended says so (tafs cloud's `run_ended`, tafs#1812) | done (tafs#1814: the chat's line, with Retry) | done (tafs#1816: the chat's line, with Retry) | done (tafs-macos#263: said on Needs you, not in the chat) | done (tafs-windows#271: said on Needs you, not in the chat) | done (tafs-linux#99) | — |
+| An app's key and the taf's Card under one signature (`key_and_cards`, [secure-connection.md](secure-connection.md)) | done | done | not yet: two approvals, the connection's given on the phone | not yet: two approvals | not yet: two approvals, the connection's given on the phone | — |
 | An API door's example safe to paste into a shell (a plain path only, quoted; `vectors/api-door-endpoint.json`, tafs#1877) | done (tafs#1875) | done (tafs#1874) | done (tafs-macos#205) | done (tafs-windows#323) | done (tafs-linux#111) | — |
 | The side panel is the taf in this Chrome (tafs#1799), no client named (tafs#1810), the read after an act waits for its navigation (tafs#1811) | — | — | — | — | — | done |
 | Try again under a failed run's line, shown only when tafs cloud's `failed` says `retry`, in its `retry_label` (`contracts/conversation-failed.json`) | not yet: Retry shows on every failed run and sends the message again, even after the run acted; `retry` isn't read (`AppModel.retryChatRun`) | done (tafs#2084) | not yet: the pin has `retry` since tafs-macos#271, nothing reads it | done (tafs-windows#351): until then nothing read `failed` at all | not yet: the pin has `retry` since tafs-linux#141, nothing reads it | done (0.2.22, tafs#2077) |
 | A door read begun before a change never wipes the change's answer (a read a change from this device overtook drops its answer and its failure) | done (tafs#2659) | done (tafs#2657) | not yet: `TafDoorsModel.load()` has no guard; its PR is coming | not yet: `TafPage.LoadDoorsAsync` reads again after each change, but an older read can still land after it | not checked | — |
 
-**Still open:** Try again on a failed run's line, on the iPhone and iPad and on the three desktops; the door-read guard on macOS 12, Windows and Linux. Every other row above is done on each device it's for, except the sealed sign-in fill's release card, which stays held and off.
+**Still open:** Try again on a failed run's line, on the iPhone and iPad and on the three desktops; the door-read guard on macOS 12, Windows and Linux; one signature for a key and its Card on the three desktops. Every other row above is done on each device it's for, except the sealed sign-in fill's release card, which stays held and off.
 
 ## The chat, on every surface that draws it
 
@@ -458,6 +459,15 @@ The chat is one thing drawn in several places: Coach's chat and a taf's on the p
 **macOS 12** (the Mac app, tafs-macos) draws Coach's chat and a taf's too, and isn't a column in this table. Two of its rows are done there:
 - Every other time of day on a screen in the same clock as the chat's stamps: done (tafs-macos#281). Every time follows the Mac's own 12- or 24-hour setting, in the app language's pattern (`HourCycle`).
 - A chat refused for no plan keeps tafs cloud's words as a prompt, with Solo's line, Choose a plan and Not now: done (tafs-macos#282), in Coach's chat and a taf's.
+
+**22 Dec: what's typed, attached and seen in a chat.** Each cell names the version that brings it; a version still in our own testing isn't with people yet.
+
+| What a person gets | iPhone/iPad, Mac 13+ | macOS 12 | Windows | Linux | Android |
+| :- | :- | :- | :- | :- | :- |
+| Words typed and photos picked, not sent yet, stay in their own conversation, Coach's and each taf's | 1.3.8 (tafs#3960, tafs#3967) | v0.1-28 (tafs-macos#533, tafs-macos#535) | v1.2.30 (tafs-windows#600) | partial, v1.2.22 (tafs-linux#376): in a taf's chat the words stay and a picked photo doesn't; the version after | 204 (tafs#3945, tafs#3970) |
+| A message that couldn't be sent waits in its conversation, ready to send | the same versions | the same | the same | v1.2.22 | the same |
+| A photo that didn't upload holds its message, says why, and has Try again | the same | the same | the same | v1.2.22 | partial: it says why, but the message goes without it, and there is no Try again |
+| A photo in a chat is a picture, and opens at a tap with Zoom, Download, Share and Close; Share gives the photo itself, never a link | not started: the version after | not started: the version after | not started: the version after | partial: a tap opens it in the computer's own viewer, and nothing says so when there's none; the rest in the version after, with Copy in Share's place, since Linux has no share window | not started: the version after |
 
 ## 25 Nov, device by device
 
