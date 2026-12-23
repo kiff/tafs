@@ -330,8 +330,6 @@ then shows its plan. Then, each step behind the owner's yes:
    taf does, `kickoff`, what each run is asked to do, `instructions`, how it works,
    `sources`, the form, sheet, folder or board the job names, each by its id, and
    `cron`, when it runs, with `check`, the read that lists its open work, or `unscheduled`.
-   Its `tools` are for tafs cloud: an app is sent a new taf's card without them, since they're names no person
-   reads, and an improvement's with them, which it makes the version from.
    Coach finds each source's id while the owner is there: by name from
    the connection's list, else it asks the owner which one or for its link. tafs cloud
    refuses a source with no id, and a job that leaves an id to fill in (`[form ID]`), so a
