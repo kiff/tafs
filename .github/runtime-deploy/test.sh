@@ -63,14 +63,16 @@ expect "no functions named: nothing deployed" "exit 1 0" "$got"
 
 # The workflow: the test stack first, automatically; production after it, behind its environment; both through the script,
 # with the bundle built once and handed on.
+# A job's text is read whole before it's searched: `job | grep -q` ends the pipe at the first match, and with pipefail
+# the job's own end was then the answer, a "no" for a line that is there.
 job() { awk -v j="  $1:" '$0==j{f=1;next} f&&/^  [a-z-]+:$/{f=0} f' "$wf"; }
-expect "deploy-test runs the script" yes "$(job deploy-test | grep -q 'bash ../.github/runtime-deploy.sh' && echo yes || echo no)"
-expect "deploy-test says whether it deployed, from its newest-commit check" yes "$(job deploy-test | grep -qE "^      deployed: \\$\\{\\{ steps\\.newest\\.outputs\\.deploy \\}\\}$" && echo yes || echo no)"
-expect "deploy-production runs only where deploy-test deployed" yes "$(job deploy-production | grep -qE "^    if: needs\\.deploy-test\\.outputs\\.deployed == 'true'$" && echo yes || echo no)"
-expect "deploy-production needs deploy-test" yes "$(job deploy-production | grep -qE '^    needs: \[?deploy-test' && echo yes || echo no)"
-expect "deploy-production waits on the production environment" yes "$(job deploy-production | grep -qE '^    environment: production$' && echo yes || echo no)"
-expect "deploy-production runs the script" yes "$(job deploy-production | grep -q 'bash ../.github/runtime-deploy.sh' && echo yes || echo no)"
-expect "deploy-production deploys the bundle deploy-test built" yes "$(job deploy-production | grep -q 'actions/download-artifact' && job deploy-test | grep -q 'actions/upload-artifact' && echo yes || echo no)"
-expect "deploy-production checks main's newest commit again" yes "$(job deploy-production | grep -q 'runtime-newest.sh' && echo yes || echo no)"
+expect "deploy-test runs the script" yes "$(grep -q 'bash ../.github/runtime-deploy.sh' <<<"$(job deploy-test)" && echo yes || echo no)"
+expect "deploy-test says whether it deployed, from its newest-commit check" yes "$(grep -qE "^      deployed: \\$\\{\\{ steps\\.newest\\.outputs\\.deploy \\}\\}$" <<<"$(job deploy-test)" && echo yes || echo no)"
+expect "deploy-production runs only where deploy-test deployed" yes "$(grep -qE "^    if: needs\\.deploy-test\\.outputs\\.deployed == 'true'$" <<<"$(job deploy-production)" && echo yes || echo no)"
+expect "deploy-production needs deploy-test" yes "$(grep -qE '^    needs: \[?deploy-test' <<<"$(job deploy-production)" && echo yes || echo no)"
+expect "deploy-production waits on the production environment" yes "$(grep -qE '^    environment: production$' <<<"$(job deploy-production)" && echo yes || echo no)"
+expect "deploy-production runs the script" yes "$(grep -q 'bash ../.github/runtime-deploy.sh' <<<"$(job deploy-production)" && echo yes || echo no)"
+expect "deploy-production deploys the bundle deploy-test built" yes "$(grep -q 'actions/download-artifact' <<<"$(job deploy-production)" && grep -q 'actions/upload-artifact' <<<"$(job deploy-test)" && echo yes || echo no)"
+expect "deploy-production checks main's newest commit again" yes "$(grep -q 'runtime-newest.sh' <<<"$(job deploy-production)" && echo yes || echo no)"
 expect "no job deploys to production but deploy-production" 1 "$(grep -c 'cloud.tafs.kiff.dev' "$wf")"
 [ "$fail" = 0 ] && echo "runtime-deploy: all pass" || exit 1
