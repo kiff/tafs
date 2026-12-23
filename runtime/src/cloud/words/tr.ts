@@ -498,6 +498,8 @@ export const tr: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Bu taf sürüm değiştiriyor: değişiklik bittiğinde ya da iptal edildiğinde yeniden çalışır.",
   refusal_run_changed: "Bu sohbet bu arada değişti. Yeniden okuyun ve mesajınızı bir kez daha gönderin.",
+  refusal_making_paused: (time: string) => `Coach bugün çok şey hazırladı, bu yüzden yeni tafs hazırlamak ${time} saatine kadar duraklatıldı. Şimdiye kadar hazırlanan her şey saklanır.`,
+  refusal_making_paused_running: (time: string) => `Başka işler biterken Coach bugünün sınırında. Birkaç dakika sonra yeniden deneyin; hâlâ duraklatılmışsa ${time} saatinde devam eder. Şimdiye kadar hazırlanan her şey saklanır.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Coach modu tarafından",
   version_by_you: "Sizin tarafınızdan",

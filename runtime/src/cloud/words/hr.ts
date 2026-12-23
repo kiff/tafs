@@ -498,6 +498,8 @@ export const hr: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Ovaj taf mijenja verzije: ponovno radi kad promjena završi ili bude otkazana.",
   refusal_run_changed: "Ovaj se razgovor u međuvremenu promijenio. Pročitajte ga ponovno i pošaljite poruku još jednom.",
+  refusal_making_paused: (time: string) => `Coach je danas napravio puno, pa je izrada novih tafs pauzirana do ${time}. Sve dosad napravljeno ostaje.`,
+  refusal_making_paused_running: (time: string) => `Coach je na današnjem ograničenju dok drugi posao završava. Pokušajte ponovno za nekoliko minuta; ako je i dalje pauzirano, nastavlja se u ${time}. Sve dosad napravljeno ostaje.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Od načina rada Coach",
   version_by_you: "Od vas",

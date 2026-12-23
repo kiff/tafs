@@ -61,9 +61,10 @@ type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
 
 /**
  * The lines a partial language writes first, by key prefix: the AI consent's, Home's, push titles, Activity's details, the
- * approval card's. The consent comes first of all: a language that writes nothing else still asks for it in its own words.
+ * approval card's, and Coach's pause at the day's ceiling, which is all a person reads when it stops them. The consent
+ * comes first of all: a language that writes nothing else still asks for it in its own words.
  */
-export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_"] as const;
+export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_", "refusal_making_paused"] as const;
 
 /** A region's own lines over its base language's. Pure, so a build that shows no words (the Upgrade gate's) leaves them all out. */
 function over(base: Words, own: Partial<Words>): Words {

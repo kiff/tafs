@@ -12143,7 +12143,7 @@ function agentsFailure(err: unknown): unknown {
   if (!(err instanceof AgentsError)) return err;
   const code = err.status < 500 ? err.code : undefined;
   const words = code ? REFUSAL_WORDS[code] : undefined;
-  return new HTTPError(err.status >= 500 ? 502 : err.status, err.message, code ? { code, ...(words ? { words } : {}) } : undefined);
+  return new HTTPError(err.status >= 500 ? 502 : err.status, err.message, code ? { code, ...(err.running ? { running: true } : {}), ...(words ? { words } : {}) } : undefined);
 }
 
 /** The codes of a run refused for credits: the account's tafs wait. */
@@ -12159,6 +12159,7 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
+  if (code === "making_paused") return { ...err.extra, words: await makingPausedWords(event, err.extra?.running === true, deps) };
   // Export my chats past its cap: what happened and what to do, in the person's words, so no app says "check your connection".
   if (code === "export_too_many_chats") return { ...err.extra, words: wordsIn(langOf(event)).chats_export_too_many };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
@@ -12188,6 +12189,21 @@ async function haltedRefusal(event: HTTPEvent, deps: Deps): Promise<{ words: str
     // Not known which is halted: no `halted`, so the app offers no Resume that might be the wrong one.
     return { words: w.refusal_halted_taf };
   }
+}
+
+/**
+ * A message to Coach refused by the day's ceiling for making tafs, which KIFF pays for: neither credits nor a plan, so
+ * the words name none. It goes on at midnight UTC, said as the hour where the person is, never as "tomorrow", which
+ * would be wrong for whoever is far from UTC. The message isn't kept here, so no word says that it waits.
+ */
+async function makingPausedWords(event: HTTPEvent, running: boolean, deps: Deps): Promise<string> {
+  const lang = langOf(event);
+  const w = wordsIn(lang);
+  const now = deps.now?.() ?? new Date();
+  const on = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  const zone = await person(event, deps).then((me) => personZone(event, me), () => undefined);
+  const time = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone ?? "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(on);
+  return running ? w.refusal_making_paused_running(time) : w.refusal_making_paused(time);
 }
 
 /** What a refusal means, in the words the apps show as they are: tafs cloud's, never an app's own. */

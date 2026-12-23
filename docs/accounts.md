@@ -572,6 +572,9 @@ the spend limit, which the samples here leave out:
 `{error, code, words}`. `code` is `credits_used_up`, `limit_reached` or `no_plan`, and `words` is as
 above. The app shows the words. Builds from before this show `words` as for any refusal.
 
+A message to Coach can also answer `making_paused`: the day's ceiling for making tafs, which KIFF pays for. It's
+neither credits nor a plan, so its words name none, only the hour it goes on ([api.md](api.md)).
+
 ### In the apps
 
 - **Plan & usage** opens on the balance: `words`, `detail`, a bar at `meter_pct` (none when it's

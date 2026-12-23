@@ -309,6 +309,8 @@ export const ptBR: Partial<Words> = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Este taf está mudando de versão: ele volta a funcionar quando a mudança terminar ou for cancelada.",
   refusal_run_changed: "Esta conversa mudou nesse meio-tempo. Leia de novo e envie sua mensagem outra vez.",
+  refusal_making_paused: (time: string) => `O Coach fez muita coisa hoje, então criar mais tafs fica em pausa até ${time}. Tudo o que foi feito até agora continua salvo.`,
+  refusal_making_paused_running: (time: string) => `O Coach está no limite de hoje enquanto outro trabalho termina. Tente de novo em alguns minutos; se ainda estiver em pausa, volta às ${time}. Tudo o que foi feito até agora continua salvo.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Pelo modo Coach",
   version_by_you: "Por você",

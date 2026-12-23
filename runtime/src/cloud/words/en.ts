@@ -564,6 +564,9 @@ export const en = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "This taf is switching versions: it runs again once the switch is done or cancelled.",
   refusal_run_changed: "This chat changed meanwhile. Read it again and send your message once more.",
+  // A message to Coach refused by the day's ceiling for making tafs; and when only other work holds what's left of it.
+  refusal_making_paused: (time: string) => `Coach has made a lot today, so making more tafs pauses until ${time}. Everything made so far is kept.`,
+  refusal_making_paused_running: (time: string) => `Coach is at today's limit while other work finishes. Try again in a few minutes; if it's still paused, it goes on at ${time}. Everything made so far is kept.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "By Coach mode",
   version_by_you: "By you",
