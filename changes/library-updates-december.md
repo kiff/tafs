@@ -1,0 +1,1 @@
+- **Eight library updates in one go:** the AWS clients for calls and accounts, the test runner, Android's fragments, codes and screenshots, and two of the actions our builds use, each still pinned to its release's own commit.
