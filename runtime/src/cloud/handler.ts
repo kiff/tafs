@@ -96,7 +96,7 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
-import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, CHROME_OFFLINE, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalCode, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWhy, unansweredWords, waitsForCredits, START_CODE } from "./doors/hold.js";
 import { plain, showsWords, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
@@ -126,7 +126,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
+import { answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -4691,7 +4691,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       const whys = [...(whysOf.get(id) ?? [])];
       for (const p of w.parts) {
         // A connection refused and not connected since is said on the message, taken before a retry folds its step away.
-        const { steps: attached, refused } = takeRefused(attachWhys(p.tools, whys));
+        const { steps: attached, refused } = takeRefused(attachWhys(p.tools, whys, taf.job === SETUP_JOB));
         const steps = foldRetried(attached).map(({ inputHash: _hash, ...step }) => step);
         if (p.first && p.tools.length > 0 && p.last !== undefined && !Number.isNaN(p.start)) {
           p.first.work = { ms: p.before + Math.max(0, p.last - p.start), steps };
@@ -5447,7 +5447,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // Its Cards checked before the card is drawn: a draft Approve would refuse is never shown with Approve. On the
     // combined steps too (Eval 13's Refunds: the owner approved the tools with the Card, and the Card was then refused).
     if (signsCard && info?.version) {
-      const refused = await precheck(event, me, taf, c, { grant: card.grant, draft: draft!, version: info.version }, grants, deps);
+      const refused = await precheck(event, me, taf, c, { grant: card.grant, draft: draft!, version: info.version, step }, grants, deps);
       if (refused) {
         c.answer = refused;
         continue;
@@ -5490,14 +5490,15 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
         !info ? "draft_unread" : info.status !== "draft" ? "draft_status" : !info.version || !info.agent || !Array.isArray(info.cards) ? "draft_incomplete"
           : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : "has_cards";
       console.log(JSON.stringify({ event: "no_app_card_unsigned", why }));
-      // Coach hears it whatever it is, and shows one that can be approved: the person never waits on a card with no way on.
-      if ((why === "has_cards" || why === "has_grant") && info?.version) {
-        const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version }, grants, deps, true);
-        if (told) {
-          c.answer = told;
-          c.component = { ...card, signs: { card: false, takes: "none" } } as ThreadComponent["component"];
-          continue;
-        }
+    }
+    // Coach hears a refusal whatever it is, and shows one that can be approved: the person never waits on a card with no
+    // way on, nor signs one Approve would then refuse.
+    if (info?.version) {
+      const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version, step: "cards" }, grants, deps);
+      if (told) {
+        c.answer = told;
+        c.component = { ...card, signs: { card: false, takes: "none" } } as ThreadComponent["component"];
+        continue;
       }
     }
     const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
@@ -5724,15 +5725,15 @@ async function fillApprovalNotes(event: HTTPEvent, me: KIFFIdentity, components:
  * A Card draft checked as the phone reads the chat, before its card is drawn (Eval 43690861487's Refunds: the owner
  * approved a Card that Approve then refused, and approved the redraft, two Card approvals for one app). The check is
  * Approve's own (approval.ts checkDraft), read with this phone's planque proof and the grants the read has already. A
- * refusal a new draft mends (REDRAFT_CODES) is Coach's to hear now, as the person's answer to the card, as a tap would
- * have given it: the card is drawn answered, never with Approve, and Coach drafts again. Once per draft version and showing,
- * across phones and reads (a claim, then the answer kept). Anything else draws the card as before, and the tap checks it again:
- * a draft that passes, a refusal Coach can't mend with a redraft, a read past its time, or a person whose role can't
- * manage Cards or who hasn't agreed to AI use (Coach would take a turn on the answer). The log has the code only.
+ * refusal it finds (toldOnRead) is Coach's to hear now, as the person's answer to the card, as a tap would have given it:
+ * the card is drawn answered, never with Approve, and Coach goes on. Once per draft version and showing, across phones and
+ * reads (a claim, then the answer kept). Anything else draws the card as before: a draft that passes, a read past its
+ * time, or a person whose role can't manage Cards or who hasn't agreed to AI use (Coach would take a turn on the answer).
+ * The tap runs the whole check again, whatever this one said. The log has the code only.
  * Once per showing of the card, too: an approval shown again over the same draft is checked afresh (precheckKeys).
  */
-async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, ask: { grant: string; draft: string; version: string },
-  grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps, noApp = false): Promise<CardAnswer | undefined> {
+async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, ask: { grant: string; draft: string; version: string; step: SignStep },
+  grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps): Promise<CardAnswer | undefined> {
   if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
   const component = String((c.component as { id?: unknown })?.id ?? "");
   if (!component) return undefined;
@@ -5740,8 +5741,10 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   const lang = langOf(event);
   const shown = (t: PrecheckTold): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
     ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) });
-  const claim = precheckKeys.claim(me.tenantID, ask.draft, ask.version, c.session, showingOf(component, c));
-  const toldKey = precheckKeys.told(me.tenantID, ask.draft, ask.version, c.session, showingOf(component, c));
+  // Once more when the card's step changes: one that connected its app alone while another app waited carries the Card later.
+  const showing = `${showingOf(component, c)}${ask.step === "connect" ? "#connect" : ""}`;
+  const claim = precheckKeys.claim(me.tenantID, ask.draft, ask.version, c.session, showing);
+  const toldKey = precheckKeys.told(me.tenantID, ask.draft, ask.version, c.session, showing);
   const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
   if (!(await deps.coach.once(claim, kept).catch(() => false))) {
     // Checked already (another phone, an earlier read), or being checked: drawn answered once Coach was told.
@@ -5756,8 +5759,8 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
     return undefined;
   }
   // A taf with no app's card (no grant) is checked as Approve checks it (decideNoApp's checks), else as a Card's approval.
-  const ctx = withRules(checkContext(event, me, deps), me, c.session, deps);
-  const out = await within(noApp ? checkNoApp({ draft: ask.draft, shown_draft: ask.version, card: { draft: ask.draft } }, ctx)
+  const ctx = withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps);
+  const out = await within(!ask.grant ? checkNoApp({ draft: ask.draft, shown_draft: ask.version, card: { draft: ask.draft } }, ctx)
     : checkDraft({ grant: ask.grant, draft: ask.draft, shown_draft: ask.version }, ctx, grants), PRECHECK_MS).catch(() => undefined);
   if (!out || out.outcome === "read_again") {
     // Not read in time, or not read whole: the next read checks again.
@@ -5765,7 +5768,7 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
     return undefined;
   }
   console.log(`approval precheck: ${out.outcome === "ok" ? "ok" : out.code}`);
-  if (out.outcome !== "answered" || !REDRAFT_CODES.has(out.code)) return undefined;
+  if (!toldOnRead(out)) return undefined;
   try {
     await tellCoach(me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
   } catch (err) {
@@ -6942,13 +6945,13 @@ async function draftCheckRoute(event: HTTPEvent, grant: string, me: KIFFIdentity
   })().catch(approvalFailure);
   const checkedOnRead = checkedOnReadFor(read?.find((g) => g.id === grant), draft, can);
   console.log(`approval check: ${out.outcome === "ok" ? "ok" : out.code}`);
-  // A refusal a new draft mends says so (`redraft`): the one Coach hears on the chat's read, before the card is drawn
-  // (precheck), so a caller that draws no card (the e2e) hands Coach the same refusals at the same moment, from this list.
+  // A refusal Coach hears on the chat's read, before the card is drawn (precheck), says so (`redraft`), by the same rule
+  // (toldOnRead), so a caller that draws no card (the e2e) hands Coach the same refusals at the same moment.
   // Whether the chat's read checks this card at all (`checked_on_read`) is said too, by the same rule (markSigns), so the
   // caller never keeps its own copy of it. The rules the owner agreed are checked only with the card's conversation
   // (`conversation`): with none, the route says it didn't check them (`rules_unchecked`), and an ok here is never taken
   // for "the rules hold".
-  const answered = out.outcome === "answered" && REDRAFT_CODES.has(out.code) ? { ...out, redraft: true } : out;
+  const answered = checkAnswer(out);
   return { ...answered, checked_on_read: checkedOnRead, ...(conversation ? {} : { rules_unchecked: true }) };
 }
 
@@ -6978,7 +6981,14 @@ async function noAppCheckRoute(event: HTTPEvent, draft: string, me: KIFFIdentity
   const ctx = withShownRules(checkContext(event, me, deps), events, await accountLang(me.tenantID, deps, langOf(event)));
   const out = await checkNoApp({ draft, shown_draft: shown, ...(card ? { card } : {}) }, ctx).catch(approvalFailure);
   console.log(`approval check: ${out.outcome === "ok" ? "ok" : out.code}`);
-  return out.outcome === "answered" && REDRAFT_CODES.has(out.code) ? { ...out, redraft: true } : out;
+  return checkAnswer(out);
+}
+
+/** A check's answer as its routes give it: `redraft` on what Coach hears as the chat is read (toldOnRead). */
+function checkAnswer(out: DraftCheck): DraftCheck & { redraft?: true } {
+  if (out.outcome !== "answered") return out;
+  const { waitsFor: _waitsFor, ...answer } = out;
+  return toldOnRead(out) ? { ...answer, redraft: true } : answer;
 }
 
 /** The latest approval card in events whose draft is draft, as Approve reads the tapped card (`ask.card`): its draft and grant. */
@@ -11956,7 +11966,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
       throw err;
     }
     // Once the answer ends, what the person wrote that waited for it goes (docs/chat.md).
-    const body = settleAfter(timing.watch(relay(run, first, at, titles, Date.now, whyKeeper(me, deps, taf), "", langOf(event), pageTurn, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event)), asksReadFor(me, taf, event, deps))), () => settleChats(event, me, taf, deps));
+    const body = settleAfter(timing.watch(relay(run, first, at, titles, Date.now, whyKeeper(me, deps, taf), "", langOf(event), pageTurn, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event)), asksReadFor(me, taf, event, deps), taf.job === SETUP_JOB)), () => settleChats(event, me, taf, deps));
     return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body };
   } catch (err) {
     const status = err instanceof HTTPError || err instanceof KIFFError || err instanceof PushError ? err.status : 500;
@@ -12008,7 +12018,7 @@ async function answeredStream(me: KIFFIdentity, taf: Taf, answered: Run, deps: D
   async function* body(): AsyncGenerator<string> {
     yield sse("session", { session: answered.session, new_session: false, run: answered.id });
     yield sse("taken", {});
-    yield* relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, answered.session), answered.id, lang, false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, lang), asksRead);
+    yield* relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, answered.session), answered.id, lang, false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, lang), asksRead, taf.job === SETUP_JOB);
   }
   return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: body() };
 }
@@ -12172,7 +12182,7 @@ async function resumeStream(event: HTTPEvent, tafID: string, runID: string, deps
   } catch (err) {
     throw agentsFailure(err);
   }
-  const body = settleAfter(relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf), runID, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event)), asksReadFor(me, taf, event, deps)), () => settleChats(event, me, taf, deps));
+  const body = settleAfter(relay(run, first, undefined, titles, Date.now, whyKeeper(me, deps, taf), runID, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event)), asksReadFor(me, taf, event, deps), taf.job === SETUP_JOB), () => settleChats(event, me, taf, deps));
   return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body };
 }
 
@@ -12381,7 +12391,7 @@ class Pace {
 }
 
 /** Keeps a failed step's reason for its run's thread (kiff/tafs#476, gap 9): by run and call, with the call's tool. */
-type WhyKeeper = ((run: string, call: string, tool: string, why: string, refusal?: string, refused?: StepWhys[number]["refused"], notMade?: boolean, wouldAsk?: boolean) => void)
+type WhyKeeper = ((run: string, call: string, tool: string, why: string, refusal?: string, refused?: StepWhys[number]["refused"], notMade?: boolean, wouldAsk?: boolean, code?: string) => void)
   & { connected?: (run: string, through: { vendor: string; key?: string }) => void; asked?: (run: string, agent: string) => void; session?: string };
 
 /**
@@ -12399,12 +12409,16 @@ function whyKeeper(me: KIFFIdentity, deps: Deps, taf: Taf, session?: string): Wh
   // One write at a time for this stream: a refusal and the connection that follows it touch the same list.
   let queue: Promise<unknown> = Promise.resolve();
   const then = (f: () => Promise<unknown>): void => { queue = queue.then(f).catch(() => undefined); };
-  const keeper: WhyKeeper = (run, call, tool, why, refusal, refused, notMade, wouldAsk) => {
+  const keeper: WhyKeeper = (run, call, tool, why, refusal, refused, notMade, wouldAsk, code) => {
     const key = stepWhyKey(me.tenantID, run);
     const at = deps.now?.() ?? new Date();
     then(() => store.get(key).then(async (kept) => {
       const whys = Array.isArray(kept) ? kept as StepWhys : [];
       if (whys.some((w) => w.call === call)) return undefined;
+      // Coach's to handle: the person reads nothing of it and Coach has the reason in its own turn, so only the log keeps it,
+      // by planque's code when it gave one.
+      if (notMade && refusal) console.log(JSON.stringify({ event: "coach_connection_refused", tenant: me.tenantID, run, call, not_made: true, ...(code ? { code } : { refusal }) }));
+      if (notMade) refusal = undefined;
       await store.put(key, [...whys, { call, tool, why, ...(refusal ? { refusal } : {}), ...(refused ? { refused } : {}), ...(notMade ? { not_made: true as const } : {}), ...(wouldAsk ? { would_ask: true as const } : {}), v: 2 as const }].slice(-STEP_WHYS_KEPT), new Date(at.getTime() + STEP_WHY_KEPT_MS));
       // A refused connection whose server words scrubbed to nothing is still said in the log, so a red line on the phone
       // is never without its trace (14 Nov, 13:13 UTC: a false red with no refusal logged).
@@ -12517,7 +12531,7 @@ function asksReadFor(me: KIFFIdentity, chat: Taf, event: HTTPEvent, deps: Deps):
   };
 }
 
-async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC", agreeOf?: AgreeReader, account?: Lang, asksRead?: AsksRead): AsyncGenerator<string> {
+async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC", agreeOf?: AgreeReader, account?: Lang, asksRead?: AsksRead, coach = false): AsyncGenerator<string> {
   const steps = new Steps(titles, lang);
   const pace = new Pace(now);
   let turns = 0; // a resumed run's model turns so far
@@ -12607,9 +12621,9 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
   };
   // A failed step's reason, in the owner's words, kept for the run's thread (kiff/tafs#476, gap 9):
   // the stored thread knows only that the call failed, and the tool's words end with the run.
-  const keepWhy = (callID: string, why: string | undefined, refusal?: string, refused?: StepWhys[number]["refused"], notMade?: boolean, wouldAsk?: boolean): void => {
+  const keepWhy = (callID: string, why: string | undefined, refusal?: string, refused?: StepWhys[number]["refused"], notMade?: boolean, wouldAsk?: boolean, code?: string): void => {
     const tool = toolOf.get(callID);
-    if (why && tool && callID && runID && keep) keep(runID, callID, tool, why, refusal, refused, notMade, wouldAsk);
+    if (why && tool && callID && runID && keep) keep(runID, callID, tool, why, refusal, refused, notMade, wouldAsk, code);
   };
   // How a call ended. Where KIFF held it, the app shows the owner's card there in the
   // answer: only KIFF's keys for it, never what the tool answered, but why it failed, in words.
@@ -12647,13 +12661,6 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
-    // A Card read Coach asked KIFF for and KIFF refused (an agent named by a word, not an id; a Card it couldn't read just then):
-    // nothing was made or sent, and no Card changed. It's Coach's to handle, never a red line for the person (the Refunds desk
-    // test, 13 Dec: kiff_card {agent: "it"} on a taf with no Card yet). Its reason is kept for Coach and the thread.
-    if (toolOf.get(id) === CARD_READ_TOOL) {
-      keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
-      return sse("step", { call_id: id, status: "not_made" });
-    }
     // A trial's call that would ask the owner first (KIFF's own trial_would_ask refusal, by its state and form, never by a
     // mention of the code in a tool's answer): a trial never waits on anyone, so it isn't
     // done and nothing was sent. Not a failure, never red: not made, and its line says why in tafs cloud's words, never
@@ -12666,16 +12673,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // A connection call's refusal is about Coach's request: its reason is tafs cloud's words, never the server's.
     // The server's own reason is kept beside it, for Coach and the log (keepWhy), never shown as the step's.
     const plain = steps.connectionWhy(callID, r.text, r.code);
-    // A connection call refused for how Coach wrote it (its order or its shape) isn't a failure of the person's app: nothing
-    // was made, and Coach asks again. It ends not made, never "Coach couldn't connect" in red (Android 85, 14 Nov).
-    // One refused after this run's answers showed its app signed in or connected isn't a connection that failed either
-    // (connectedBefore): not made, and Coach, which reads the reason, tries again or says what happened. Nor is a refused
-    // lookup (isLookup: a search, a guide, a describe, the grants, a withdraw of declined tools), which signs in or connects nothing: unless it's the person's
-    // paired Chrome that's off, whose own line follows.
-    // A setup read KIFF holds closed until the owner approves it again (closedRead) isn't one either: Coach asks for it again
-    // and shows that approval, so the step ends not made, never red under its own card.
-    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code) || steps.closedRead(callID, r.text) || (steps.isLookup(callID) && r.code !== CHROME_OFFLINE))) {
-      keepWhy(id, plain, undefined, undefined, true);
+    // One that's Coach's to handle (Steps.coachs) ends not made, never "Coach couldn't connect" in red: nothing in it is for
+    // the person to do. So does any other step of Coach's own that failed (a draft KIFF sent back, a read of a taf's Cards):
+    // Coach reads the reason and tries again, goes another way, or says what happened, once, in its answer. Never the
+    // person's paired Chrome being off, whose own line follows.
+    if (plain ? steps.coachs(callID, r.text, r.code) : coach && r.code !== CHROME_OFFLINE) {
+      keepWhy(id, plain ?? whyOf(r.text) ?? "not made", plain ? whyOf(r.text) : undefined, undefined, true, undefined, refusalCode(r.code));
       return sse("step", { call_id: id, status: "not_made" });
     }
     // A step planque refused because the person's paired Chrome isn't connected, with nothing sent: by planque's code,
@@ -17600,7 +17603,7 @@ async function streamAgain(event: HTTPEvent, me: KIFFIdentity, taf: Taf, run: Ru
     throw agentsFailure(err);
   }
   const opening = sse("session", { ...messageAnswer(event, run), repeat: true });
-  const rest = settleAfter(relay(resumed, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, run.session), run.id, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event)), asksReadFor(me, taf, event, deps)), () => settleChats(event, me, taf, deps));
+  const rest = settleAfter(relay(resumed, first, undefined, titles, Date.now, whyKeeper(me, deps, taf, run.session), run.id, langOf(event), false, me.timeZone ?? "UTC", agreeReader(me, deps, taf), await accountLang(me.tenantID, deps, langOf(event)), asksReadFor(me, taf, event, deps), taf.job === SETUP_JOB), () => settleChats(event, me, taf, deps));
   const body = (async function* () {
     yield opening;
     yield* rest;
