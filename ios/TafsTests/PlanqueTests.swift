@@ -853,6 +853,38 @@ final class PlanqueTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// A computer's ask drawn in another language than this phone's is approved in the words it was drawn in: `connect` reads
+    /// the grant by the ask's digest (kiff/planque#1010), never by planque's list, which is in this phone's language and whose
+    /// digest isn't the drawn one, so the yes would be refused. Fails when an ask's approval reads the list (plant: the
+    /// `ask != nil` branch in `connect` taken out).
+    func testAnAsksApprovalReadsItsGrantByTheDrawnDigest() async throws {
+        let model = await model(signer: FaceIDSigner(), vendor: StubVendor())
+        model.planqueSetUp(for: "t_01")
+        var entry = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Self.grantJSONFor("g_01").utf8)) as? [String: Any])
+        entry["digest_v"] = 2
+        entry["lang"] = "fr"
+        entry["text"] = "Se connecter à Gmail."
+        entry["digest"] = "PLACEHOLDER"
+        let unsigned = String(decoding: try JSONSerialization.data(withJSONObject: entry), as: UTF8.self)
+        let covers = try XCTUnwrap(PlanqueClient.digestCovers(try JCS.parse(Data(unsigned.utf8))))
+        let french = SHA256.hash(data: try JCS.canonical(covers)).map { String(format: "%02x", $0) }.joined()
+        StubProtocol.responses["GET /v1/accounts/t_01/grants?grant=g_01&digest=\(french)"] =
+            (200, #"{"grants":[\#(unsigned.replacingOccurrences(of: "PLACEHOLDER", with: french))]}"#)
+        // The list, in this phone's language: another digest than the drawn one.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(Self.grantJSONFor("g_01"))]}"#)
+        StubProtocol.sent = []
+
+        _ = await model.connect(grantID: "g_01", shown: french, ask: Ask(id: "ask_1", body: "{}"))
+        let reads = StubProtocol.sent.filter { $0.url?.host == "planque.test" && $0.httpMethod == "GET" && $0.url?.path == "/v1/accounts/t_01/grants" }
+        XCTAssertEqual(reads.map { $0.url?.query }, ["grant=g_01&digest=\(french)"], "read by the drawn digest, never the list")
+        XCTAssertNotEqual(model.lastError, PlanqueClient.PlanqueError.digestMismatch.errorDescription, "the drawn words are the read ones")
+
+        // Connect apps' own path, with no ask, still reads the list.
+        StubProtocol.sent = []
+        _ = await model.connect(grantID: "g_01", shown: Self.digest)
+        XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/accounts/t_01/grants" && $0.url?.query == nil })
+    }
+
     /// One Face ID approves the grant; the vendor's sign-in comes back with planque's code,
     /// and the phone confirms it. A draft named with a grant not yet connected isn't read:
     /// KIFF takes a taf's Cards only once its tools are connected.

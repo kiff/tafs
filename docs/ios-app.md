@@ -1548,7 +1548,8 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
   phone works the digest out again over the words that came (`AppModel.askedGrant`), shows them as they are, never
   translated, and says so above them when they aren't in the phone's language (`approval.digest_lang`). A digest planque
   refuses (`404 digest_not_this`), or one that doesn't check here, is never drawn: the card says it couldn't be checked
-  (`approval.digest_unchecked`), and offers Decline only.
+  (`approval.digest_unchecked`), and offers Decline only. Its Approve reads the grant by that same digest again
+  (`connect(…, ask:)`), never planque's list, which is in the phone's language, so what's signed is what was drawn.
   "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes

@@ -9232,7 +9232,15 @@ final class AppModel: ObservableObject {
         let grant: PlanqueClient.Grant
         var draft: KIFFClient.AgentDraft?
         do {
-            guard let found = try await planque.grants().first(where: { $0.id == grantID }) else {
+            // A computer's ask is read by the digest drawn for it (kiff/planque#1010), in the words that digest is of: planque's
+            // list is in this phone's language, whose digest isn't the one drawn when the computer asked in another.
+            let read: PlanqueClient.Grant?
+            if ask != nil, let shown {
+                read = try await planque.grant(grantID, digest: shown, signedBy: { try signer.signConfirmed($0) })
+            } else {
+                read = try await planque.grants().first(where: { $0.id == grantID })
+            }
+            guard let found = read else {
                 lastError = Words.Connect.noSuchConnection
                 return nil
             }
