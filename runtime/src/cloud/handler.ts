@@ -569,6 +569,11 @@ export interface Taf {
   writesForFrom?: "account";
   /** Its owner's language when it isn't English (docs/languages.md): the account's, as kept when it was built or upgraded. */
   ownerLang?: Lang;
+  /**
+   * "owner": its language is the one its owner wrote to Coach in, not the account's (the result's owner_lang), so an
+   * Upgrade leaves it as it is. Absent: it's the account's, and an Upgrade takes the account's as kept then.
+   */
+  ownerLangFrom?: "owner";
   /** What it does in one word, for its dial's face ("Refund"), as Coach's result said it. */
   does?: string;
   /**
@@ -2543,7 +2548,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // What's for its owner goes in the language Coach answered them in (the result's owner_lang), else the account's as
   // kept: a Spanish chat on an English phone made an English taf (docs/languages.md). It's the taf's alone: a model's
   // word never changes the account's setting.
-  const ownerLang = saidLang(body.owner_lang) ?? await languageKept(me.tenantID, deps);
+  const accountLanguage = await languageKept(me.tenantID, deps);
+  const ownerLang = saidLang(body.owner_lang) ?? accountLanguage;
+  const ownerLangFrom = ownerLang !== accountLanguage ? "owner" as const : undefined;
   if (ownerLang !== "en") job = { ...job, ownerLang };
   // Its approved tools: the setup's connection, approved before the taf was made, kept by its agent until now.
   const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
@@ -2555,7 +2562,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
     ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
-    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
+    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(ownerLangFrom ? { ownerLangFrom } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
     ...(handsOff.length ? { actionResults: handsOff } : {}), zone: timezone,
   };
@@ -10413,6 +10420,8 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number
     // Its owner's language is the live version's, as its instructions say it.
     const ownerLang = typeof live.instructions === "string" ? ownerLanguageIn(live.instructions) : undefined;
     if (ownerLang) named.ownerLang = ownerLang; else delete named.ownerLang;
+    // One that isn't the account's is its owner's own, as Coach heard it: an Upgrade leaves it be.
+    if ((ownerLang ?? "en") !== await languageKept(me.tenantID, deps)) named.ownerLangFrom = "owner"; else delete named.ownerLangFrom;
     // What it works from is the live version's, when an improvement set it ("add this to the setup").
     const sources = taf.sourcesBy?.[String(n)];
     if (sources && named.work) named.work = { ...named.work, ...(sources.length ? { sources } : { sources: undefined }) };
@@ -10432,7 +10441,7 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number
     // What it does now is what the live version does, when Coach said so for it.
     const summary = taf.summaries?.[String(n)];
     if (summary) next.summary = summary; else if (summary === "") delete next.summary;
-    if (next.ownerNotes !== taf.ownerNotes || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang ||
+    if (next.ownerNotes !== taf.ownerNotes || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom ||
       JSON.stringify(next.work?.sources ?? []) !== JSON.stringify(taf.work?.sources ?? []) || JSON.stringify(next.browse) !== JSON.stringify(taf.browse) ||
       (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
   } catch (err) {
