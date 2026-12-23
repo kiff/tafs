@@ -1223,11 +1223,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (wider && !me.capabilities.includes("cards.manage")) throw new HTTPError(403, "only someone who manages this account's tafs can turn a choice on", { code: "manage_needed" });
     // Turning a choice on widens what runs may do in that Chrome: the approval key, behind the fingerprint, each time.
     if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
-    if (signature || passkey) {
-      const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-      await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-        signed: { method: "PUT", uri, body: rawBody(event), signature, passkey } }, "approval").catch(approvalFailure);
-    }
+    if (signature || passkey) await actSigned(event, deps);
     const kept = await keepChromeChoices(deps.coach, me.tenantID, id, before, asked.choices, !!(signature || passkey), nowOf(deps));
     // Another change landed between the read and the write: refused, as a stale `after` is.
     if (!kept) throw new HTTPError(409, "this Chrome's choices changed since they were read: read them again", { code: "choices_changed", chrome: chromeChoicesView(chrome, await chromeChoicesOf(deps.coach, me.tenantID, id)) });
@@ -1248,11 +1244,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const wider = hostedWidens(hostedAnswered(before) ? before!.choices : undefined, asked.choices);
     if (wider && !me.capabilities.includes("cards.manage")) throw new HTTPError(403, "only someone who manages this account's tafs can turn a choice on", { code: "manage_needed" });
     if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
-    if (signature || passkey) {
-      const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-      await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-        signed: { method: "PUT", uri, body: rawBody(event), signature, passkey } }, "approval").catch(approvalFailure);
-    }
+    if (signature || passkey) await actSigned(event, deps);
     const kept = await keepHostedChoices(deps.coach, me.tenantID, before, asked.choices, !!(signature || passkey), nowOf(deps));
     if (!kept) throw new HTTPError(409, "the hosted browser's choice changed since it was read: read it again", { code: "choices_changed", hosted: hostedChoicesView(await hostedChoicesOf(deps.coach, me.tenantID)) });
     return { hosted: hostedChoicesView(kept) };
@@ -3549,6 +3541,38 @@ function signedBy(event: HTTPEvent): { signature: string; passkey: string } {
   return { signature: event.headers?.["kiff-device-signature"] ?? "", passkey: event.headers?.["kiff-passkey-assertion"] ?? "" };
 }
 
+/** How an act that needs a signature is refused without the right one, and what its signature may be. */
+interface SignedAct {
+  /** The act's own words where it isn't signed, or not by the approval key; absent: the approvals' words, as KIFF refused it. */
+  said?: string;
+  /** Unsigned is `signature_missing`, as checkSigned says it, and not the act's own `signature_required`. */
+  missingAsChecked?: true;
+  /** The computer's ask this request answers (kiffAskOf): KIFF closes it with the signature. */
+  ask?: string;
+  /** Takes the device's signature alone: a passkey sent with it isn't read. */
+  deviceOnly?: true;
+  /** The device key does, inside no window either (the watch's request, from its phone); absent: the approval key alone, behind the screen lock each time. */
+  key?: "window";
+}
+
+/**
+ * The one place a request's signature is asked for: whether this person's device signed exactly this method, path and
+ * body, each signature taken once (`checkSigned`; KIFF checks it, tafs cloud holds no key). Refused with a 403 or a 400
+ * and its code. An approval's own report is checked by `settle`, the one other caller of checkSigned.
+ */
+async function actSigned(event: HTTPEvent, deps: Deps, act: SignedAct = {}): Promise<void> {
+  const { signature, passkey } = signedBy(event);
+  if (act.said && !act.missingAsChecked && !signature && !passkey) throw new HTTPError(403, act.said, { code: "signature_required" });
+  const signed = { method: event.requestContext.http.method.toUpperCase(), uri: event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : ""), body: rawBody(event),
+    signature, ...(act.deviceOnly ? {} : { passkey }), ...(act.ask ? { ask: act.ask } : {}) };
+  try {
+    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event), signed }, act.key ?? "approval");
+  } catch (err) {
+    if (act.said && err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, act.said, { code: err.code });
+    return approvalFailure(err);
+  }
+}
+
 /**
  * A removal is the phone's act: its DELETE comes signed by the phone (KIFF-Device-Signature, as a setup call is
  * signed; a computer's passkey assertion, KIFF-Passkey-Assertion, in its place), and KIFF says whether this phone signed it, each signature taken once (`checkSigned`). tafs cloud holds
@@ -3559,17 +3583,7 @@ function signedBy(event: HTTPEvent): { signature: string; passkey: string } {
  */
 async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<void> {
   if (taf.removing) return;
-  const { signature, passkey } = signedBy(event);
-  if (!signature && !passkey) {
-    throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
-  }
-  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  // The approval key, behind the screen lock, each time: never the device key, nor an earlier unlock's window.
-  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-    signed: { method: "DELETE", uri, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
-    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "critical_key_required" });
-    return approvalFailure(err);
-  });
+  await actSigned(event, deps, { said: wordsIn(langOf(event)).remove_signed });
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
 }
 
@@ -3602,17 +3616,10 @@ function kiffAskOf(event: HTTPEvent): string {
  * what it shows, even where a tap would do. KIFF checks the approval key's
  * signature and closes the ask with it. A request with no ask is untouched.
  */
-async function askedSigned(event: HTTPEvent, method: string, deps: Deps): Promise<void> {
+async function askedSigned(event: HTTPEvent, deps: Deps): Promise<void> {
   const ask = kiffAskOf(event);
   if (!ask || askChecked.has(event)) return;
-  const { signature, passkey } = signedBy(event);
-  if (!signature && !passkey) throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
-  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-    signed: { method, uri, body: rawBody(event), signature, passkey, ask } }, "approval").catch((err) => {
-    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
-    return approvalFailure(err);
-  });
+  await actSigned(event, deps, { said: wordsIn(langOf(event)).version_signed, ask });
   askChecked.add(event);
   console.log(JSON.stringify({ event: "asked_signed", route: event.rawPath.split("/").at(-1) }));
 }
@@ -3667,7 +3674,7 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
   // An asked install is signed and checked whatever its change allows (askedSigned, once per request): a tap is only the
   // device's own.
   if (kiffAskOf(event)) {
-    await askedSigned(event, "POST", deps);
+    await askedSigned(event, deps);
     return log(true);
   }
   if (change.confirm === "tap") return log("tap");
@@ -3678,13 +3685,7 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
     console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
     throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
   }
-  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  // The approval key, behind the screen lock: never the device key, nor an approval window's tap.
-  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-    signed: { method: "POST", uri, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
-    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
-    return approvalFailure(err);
-  });
+  await actSigned(event, deps, { said: wordsIn(langOf(event)).version_signed });
   log(true);
 }
 
@@ -6704,11 +6705,7 @@ async function driveRoute(event: HTTPEvent, method: string, parts: string[], me:
     // A drive sends what's on the person's screen to Coach's model (docs/drive.md). Pause and stop are never refused.
     await requireAIConsent(event, me, deps);
     const body = parseBody(event);
-    const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-    const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
-    // Only the approval key, behind the fingerprint, starts a drive: never the device key, never a window's tap.
-    await checkSigned({ tenant: me.tenantID, taf: "", component: "", token: bearer(event), proof: "", store, planqueBase: deps.planqueBase ?? "", kiffBase: deps.kiffBase,
-      fetch: deps.fetch ?? fetch, now, newID: () => "", signed, lang: langOf(event) }, "approval").catch(approvalFailure);
+    await actSigned(event, deps);
     // The card first: a start for a card that isn't there starts nothing (#554). Without
     // one, the session must be one of the person's own chats with Coach (#554).
     const component = str(body.component).trim();
@@ -8457,7 +8454,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   }
   if (sub === "switch") {
     approvingSession(event, me, "switch");
-    await askedSigned(event, "POST", deps);
+    await askedSigned(event, deps);
     if (version.live) throw new HTTPError(409, "that version is live already");
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
@@ -8513,7 +8510,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // anything else is read or begun. A mismatch refuses the whole install, so no install is ever half-tied to another door.
     const pair = await doorPairChecked(event, me, taf, n, deps);
     // Asked by a computer: signed and checked now, before anything is read or begun, whatever the install needs after.
-    await askedSigned(event, "POST", deps);
+    await askedSigned(event, deps);
     // The draft the switch waits for: prepared by switch, or the version's own.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
@@ -8698,7 +8695,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
   }
   if (sub === "install" && method === "POST") {
     approvingSession(event, me, "trial_install");
-    await askedSigned(event, "POST", deps);
+    await askedSigned(event, deps);
     const open = await openTrialOf(me, taf, deps);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
@@ -9305,12 +9302,7 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
     if ((own && (own.grant !== pair.grant || own.channel !== pair.channel)) || (held && held.taf !== taf.id)) {
       throw new PairError("door_taken", "this taf's Slack door is on another channel, or that channel is another taf's: change the door first");
     }
-    const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-      signed: { method: "POST", uri, body: rawBody(event), signature, ...(kiffAskOf(event) ? { ask: kiffAskOf(event) } : {}) } }, "approval").catch((err) => {
-      if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
-      return approvalFailure(err);
-    });
+    await actSigned(event, deps, { said: wordsIn(langOf(event)).version_signed, deviceOnly: true, ...(kiffAskOf(event) ? { ask: kiffAskOf(event) } : {}) });
     if (kiffAskOf(event)) askChecked.add(event);
     console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
@@ -13814,16 +13806,7 @@ const DISCARD_REREAD_MS = 700;
 
 /** A discard is signed by the phone as a removal is: unsigned, it's refused. */
 async function discardSigned(event: HTTPEvent, agent: string, deps: Deps): Promise<void> {
-  const { signature, passkey } = signedBy(event);
-  if (!signature && !passkey) {
-    throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "signature_required" });
-  }
-  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-    signed: { method: "POST", uri, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
-    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).remove_signed, { code: "critical_key_required" });
-    return approvalFailure(err);
-  });
+  await actSigned(event, deps, { said: wordsIn(langOf(event)).remove_signed });
 }
 
 /** Where tafs cloud keeps the name Coach gave an agent whose taf wasn't made, so it outlives the chat's result. */
@@ -17902,15 +17885,8 @@ async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: 
  * replayed New key makes no second key (409 `signature_taken`). Unsigned is 403 `signature_missing`.
  */
 async function doorSigned(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<void> {
-  const { signature, passkey } = signedBy(event);
-  const method = event.requestContext.http.method.toUpperCase();
-  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-    signed: { method, uri, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
-    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).door_api_signed, { code: "critical_key_required" });
-    return approvalFailure(err);
-  });
-  console.log(JSON.stringify({ event: "door_api_signed", tenant: me.tenantID, method }));
+  await actSigned(event, deps, { said: wordsIn(langOf(event)).door_api_signed, missingAsChecked: true });
+  console.log(JSON.stringify({ event: "door_api_signed", tenant: me.tenantID, method: event.requestContext.http.method.toUpperCase() }));
 }
 
 /**
@@ -18518,14 +18494,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (fields.logo_sha256 && !(await store.get(brandKeys.logo(me.tenantID, fields.logo_sha256)))) {
       throw new HTTPError(400, w.refused.logo_unknown, { code: "brand_logo_unknown" });
     }
-    const { signature, passkey } = signedBy(event);
-    if (!signature && !passkey) throw new HTTPError(403, w.refused.signed, { code: "signature_required" });
-    // The approval key, behind the screen lock, each time (or a computer's passkey): never the device key or a window.
-    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang,
-      signed: { method: "PUT", uri: event.rawPath, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
-      if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, w.refused.signed, { code: "critical_key_required" });
-      return approvalFailure(err);
-    });
+    await actSigned(event, deps, { said: w.refused.signed });
     const next: Kit = { ...kitForm(fields), version: (kit?.version ?? 0) + 1, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: me.subject } };
     if (next.logo_sha256) {
       const logo = await store.get(brandKeys.logo(me.tenantID, next.logo_sha256));
@@ -18668,12 +18637,9 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
     throw new HTTPError(400, "a watch request is {client_id, text, reply_to?, taf_id?}");
   }
   // The phone's device key signed it (checks 2 and 5): a removed phone's key is refused by KIFF.
-  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  const signed = { method: "POST", uri, body: rawBody(event), signature: event.headers?.["kiff-device-signature"] ?? "" };
   // A retry signs again (a signature is taken once), so the client's id is looked up first: the same request comes back.
   const known = (await store.get(watchKeys.client(me.tenantID, me.subject, client))) as string | undefined;
-  await checkSigned({ tenant: me.tenantID, taf: "", component: "", token: bearer(event), proof: "", store, planqueBase: deps.planqueBase ?? "", kiffBase: deps.kiffBase,
-    fetch: deps.fetch ?? fetch, now, newID: () => "", signed, lang }).catch(approvalFailure);
+  await actSigned(event, deps, { key: "window", deviceOnly: true });
   if (known) {
     const kept = await ownAsk(store, me.tenantID, me.subject, known);
     if (kept) return { ask: shownAsk(kept, lang) };
