@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s хэт олон оролдлогын дараа түгжигдсэн. Энэ %2$s-ийг түгжээд, нууц кодоор нь тайлж, дараа нь дахин шалгана уу.</string>
     <string name="approval_locked_unlock_device">%1$s хэт олон оролдлогын дараа түгжигдсэн. Энэ төхөөрөмжийн түгжээг нууц кодоор нь тайлаад дахин оролдоно уу.</string>
     <string name="approval_new_fingerprint">Хэрэв дараа нь өөр хурууны хээ нэмбэл та дахин зөвшөөрөх хүртэл энэ утсан дээр зөвшөөрөх боломжгүй болно.</string>
+    <string name="approval_no_app_text">Ямар ч апп холбогдоогүй бөгөөд Card байхгүй тул аль ч апп дээр үйлдэл хийх, мөнгө шилжүүлэх боломжгүй. Тохируулахын тулд зөвшөөрнө үү.</string>
+    <string name="approval_no_app_title">Аппгүй taf тохируулах</string>
     <string name="approval_no_fingerprint">Энэ утсаар зөвшөөрөхийн тулд хурууны хээ нэмнэ үү. Татгалзах нь одоо ч ажиллана.</string>
     <string name="approval_no_key">Гарын үсэг зурах түлхүүр алга</string>
     <string name="approval_not_confirmed">Баталгаажаагүй</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs-д унтраастай байна. Тохиргоог нээгээд tafs-д %2$s-ийг асаана уу.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs-д унтраастай байна. Зөвшөөрөхийн тулд tafs-ын тохиргоонд асаана уу.</string>
+    <string name="approval_unpaired_asked">Таны бүртгэлд нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ.</string>
+    <string name="approval_unpaired_computer">%1$s · нэвтэрсэн цаг: %2$s</string>
+    <string name="approval_unpaired_declined">Татгалзлаа, тэр компьютерийг гаргалаа.</string>
+    <string name="approval_unpaired_not_me">Энэ би биш</string>
     <string name="approval_view_only">Зөвшөөрөхийн тулд энэ утсан дээр дахин нэвтэрнэ үү, эсвэл өөр утаснаасаа зөвшөөрнө үү.</string>
     <string name="approval_view_only_mac">Энэ Mac зөвхөн харах боломжтой. Энд зөвшөөрөхийн тулд утсаасаа нэмнэ үү: Бүртгэл › Төхөөрөмжүүд › Төхөөрөмж нэмэх.</string>
     <string name="approval_why">Таны tafs дотор өгдөг зөвшөөрөл бүр, Card, холболт эсвэл хязгаараас хэтэрсэн төлбөр нь энэ утсан дээр зөвхөн таны хурууны хээгээр тайлагддаг түлхүүрээр гарын үсэг зурагддаг. Таны PIN эсвэл хээ зөвшөөрч чадахгүй.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Чатад хүссэн: %1$s</string>
     <string name="needs_you_asked_in_coach">Чатад хүссэн: Coach</string>
     <string name="needs_you_asks_lapses">%1$s асууж байна: %2$s. %3$s. %4$s-д хугацаа дуусна. %5$s</string>
+    <string name="needs_you_asks_unread">Таны компьютерүүдээс ирсэн хүсэлтийг уншиж чадсангүй. Таны зөвшөөрөлгүйгээр аль нь ч үргэлжлэхгүй.</string>
     <string name="needs_you_card_unit_changed">Энэ хүсэлт өөрчлөгдсөн. Хаахаасаа өмнө дахин уншина уу.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s-ийг хаах</string>
     <string name="needs_you_card_unit_not_dismissed">Хүсэлтийг хаасангүй. %1$s</string>

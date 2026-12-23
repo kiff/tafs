@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Được yêu cầu trong cuộc trò chuyện với {taf}",
   "needs_you.asked_in_coach": "Được yêu cầu trong Coach",
   "needs_you.asks_lapses": "{taf} hỏi: {what}. {reason}. Hết hạn lúc {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Không thể đọc các yêu cầu từ máy tính của bạn. Không yêu cầu nào được thực hiện khi chưa có sự chấp thuận của bạn.",
   "needs_you.card_unit.changed": "Yêu cầu này đã thay đổi. Hãy đọc lại trước khi bỏ qua.",
   "needs_you.card_unit.dismiss_prompt": "Bỏ qua {title}",
   "needs_you.card_unit.not_dismissed": "Yêu cầu chưa được bỏ qua. {why}",

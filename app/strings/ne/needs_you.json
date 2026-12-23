@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "{taf} को च्याटमा सोधिएको",
   "needs_you.asked_in_coach": "Coach मा सोधिएको",
   "needs_you.asks_lapses": "{taf} सोध्दैछ: {what}। {reason}। यो {time} मा सकिन्छ। {nothing_sent}",
+  "needs_you.asks_unread": "तपाईंका कम्प्युटरबाट आएका अनुरोधहरू पढ्न सकिएन। तपाईंको स्वीकृतिबिना कुनै पनि अगाडि बढ्दैन।",
   "needs_you.card_unit.changed": "यो अनुरोध परिवर्तन भयो। हटाउनुअघि फेरि पढ्नुहोस्।",
   "needs_you.card_unit.dismiss_prompt": "{title} हटाउनुहोस्",
   "needs_you.card_unit.not_dismissed": "अनुरोध हटाइएन। {why}",

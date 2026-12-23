@@ -134,6 +134,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s je zaključan posle previše pokušaja. Zaključajte ovaj uređaj (%2$s), otključajte ga šifrom, pa proverite ponovo.</string>
     <string name="approval_locked_unlock_device">%1$s je zaključan posle previše pokušaja. Otključajte ovaj uređaj šifrom, pa pokušajte ponovo.</string>
     <string name="approval_new_fingerprint">Ako kasnije dodate još jedan otisak prsta, odobravanje na ovom telefonu prestaje dok ga ponovo ne odobrite.</string>
+    <string name="approval_no_app_text">Nijedna aplikacija nije povezana i nema Card, pa ne može da deluje ni u jednoj aplikaciji niti da pomera novac. Odobrite da biste ga podesili.</string>
+    <string name="approval_no_app_title">Podesi taf bez aplikacije</string>
     <string name="approval_no_fingerprint">Dodajte otisak prsta na ovaj telefon da biste odobravali sa njega. Odbijanje i dalje radi.</string>
     <string name="approval_no_key">Nema ključa za potpisivanje</string>
     <string name="approval_not_confirmed">Nije potvrđeno</string>
@@ -204,6 +206,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s je isključen za tafs. Otvorite Podešavanja i uključite: %2$s za tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s je isključen za tafs. Uključite ga u podešavanjima tafsa da biste odobravali.</string>
+    <string name="approval_unpaired_asked">Traži računar prijavljen na vaš nalog koji nije uparen sa ovim telefonom.</string>
+    <string name="approval_unpaired_computer">%1$s · prijavljen od %2$s</string>
+    <string name="approval_unpaired_declined">Odbijeno, a taj računar je odjavljen.</string>
+    <string name="approval_unpaired_not_me">Ovo nije bilo moje</string>
     <string name="approval_view_only">Prijavite se ponovo na ovom telefonu da biste odobravali ili odobrite sa drugog telefona.</string>
     <string name="approval_view_only_mac">Ovaj Mac može samo da prikazuje. Da biste odobravali ovde, dodajte ga sa telefona: Nalog › Uređaji › Dodaj uređaj.</string>
     <string name="approval_why">Svako odobravanje koje date u tafsu, Card, veza ili plaćanje preko ograničenja, potpisuje se na ovom telefonu ključem koji otključava samo vaš otisak prsta. Vaš PIN ili šablon ne može da odobrava.</string>
@@ -2106,6 +2112,7 @@
     <string name="needs_you_asked_in_chat">Zatraženo u razgovoru: %1$s</string>
     <string name="needs_you_asked_in_coach">Zatraženo u razgovoru: Coach</string>
     <string name="needs_you_asks_lapses">%1$s pita: %2$s. %3$s. Prestaje važiti u %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Zahteve sa vaših računara nije bilo moguće pročitati. Ništa od onoga što traže ne ide dalje bez vašeg odobrenja.</string>
     <string name="needs_you_card_unit_changed">Ovaj se zahtev promenio. Pročitajte ga ponovo pre odbacivanja.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Odbacite: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Zahtev nije odbačen. %1$s</string>

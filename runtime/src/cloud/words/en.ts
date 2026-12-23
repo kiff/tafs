@@ -168,6 +168,12 @@ export const en = {
   approval_cards_not_issued: (why: string) => `KIFF didn't issue the taf's Cards: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} is connected. Next, its Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} still waits for its own approval. Approve ${vendor} first; this Card comes with the last app.`,
+  /** One approval for a whole job (approval.ts, decideJob): its apps by name, already joined as the language lists them. */
+  approval_connecting: (apps: string) => `Connecting ${apps}…`,
+  /** On a session that signs with a passkey, in a job card's Approve's place: that one approval signs with the phone's own key. */
+  approval_on_phone: "Approve this one in tafs on your phone.",
+  approval_app_changed: (app: string) => `${app} changed since you read it, so it isn't connected. Coach shows it again.`,
+  approval_app_not_yet: (apps: string) => `Not connected yet: ${apps}. Coach asks for your approval again.`,
   approval_with_its_card: (vendor: string) => `${vendor} is approved together with its Card. Coach shows it again with the Card.`,
   approval_draft_is: (status: string) => `the draft is ${status}`,
   approval_no_draft: "KIFF has no such draft",

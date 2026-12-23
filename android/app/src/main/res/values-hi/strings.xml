@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">बहुत सारी कोशिशों के बाद %1$s लॉक हो गया। इस %2$s को लॉक करें, उसके पासकोड से अनलॉक करें, फिर फिर जाँचें।</string>
     <string name="approval_locked_unlock_device">बहुत सारी कोशिशों के बाद %1$s लॉक हो गया। इस डिवाइस को उसके पासकोड से अनलॉक करें, फिर फिर कोशिश करें।</string>
     <string name="approval_new_fingerprint">यदि आप बाद में दूसरा फ़िंगरप्रिंट जोड़ते हैं, तो इस फ़ोन पर मंज़ूरी तब तक रुक जाती है जब तक आप इसे फिर मंज़ूर न करें।</string>
+    <string name="approval_no_app_text">कोई ऐप कनेक्ट नहीं है और इसका कोई Card नहीं है, इसलिए यह किसी ऐप में कुछ नहीं कर सकता और न पैसे भेज सकता है। इसे सेट अप करने के लिए स्वीकृत करें।</string>
+    <string name="approval_no_app_title">बिना ऐप वाला taf सेट अप करें</string>
     <string name="approval_no_fingerprint">इससे मंज़ूर करने के लिए इस फ़ोन में फ़िंगरप्रिंट जोड़ें। अस्वीकार करना फिर भी काम करता है।</string>
     <string name="approval_no_key">हस्ताक्षर करने के लिए कोई कुंजी नहीं</string>
     <string name="approval_not_confirmed">पुष्टि नहीं हुई</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs के लिए %1$s बंद है। सेटिंग खोलें और tafs के लिए %2$s चालू करें।</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs के लिए %1$s बंद है। मंज़ूर करने के लिए उसे tafs की सेटिंग में चालू करें।</string>
+    <string name="approval_unpaired_asked">आपके खाते में साइन इन किए गए, लेकिन इस फ़ोन से पेयर न किए गए कंप्यूटर से अनुरोध।</string>
+    <string name="approval_unpaired_computer">%1$s · साइन इन का समय: %2$s</string>
+    <string name="approval_unpaired_declined">अस्वीकार किया गया, और उस कंप्यूटर को साइन आउट कर दिया गया।</string>
+    <string name="approval_unpaired_not_me">यह मेरी ओर से नहीं था</string>
     <string name="approval_view_only">मंज़ूर करने के लिए इस फ़ोन पर फिर साइन इन करें, या अपने दूसरे फ़ोन से मंज़ूर करें।</string>
     <string name="approval_view_only_mac">यह Mac केवल देख सकता है। यहाँ मंज़ूर करने के लिए इसे अपने फ़ोन से जोड़ें: खाता › डिवाइस › डिवाइस जोड़ें।</string>
     <string name="approval_why">tafs में आपकी हर मंज़ूरी, Card, कनेक्शन या सीमा से ऊपर का भुगतान, इस फ़ोन पर एक कुंजी से हस्ताक्षरित होती है जिसे केवल आपका फ़िंगरप्रिंट खोलता है। आपका PIN या पैटर्न मंज़ूर नहीं कर सकता।</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">%1$s की चैट में पूछा गया</string>
     <string name="needs_you_asked_in_coach">Coach में पूछा गया</string>
     <string name="needs_you_asks_lapses">%1$s पूछता है: %2$s। %3$s। यह %4$s पर खत्म हो जाता है। %5$s</string>
+    <string name="needs_you_asks_unread">आपके कंप्यूटरों से आए अनुरोध पढ़े नहीं जा सके। आपकी स्वीकृति के बिना इनमें से कोई आगे नहीं बढ़ता।</string>
     <string name="needs_you_card_unit_changed">यह अनुरोध बदल गया। इसे खारिज करने से पहले फिर पढ़ें।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s खारिज करें</string>
     <string name="needs_you_card_unit_not_dismissed">अनुरोध खारिज नहीं हुआ। %1$s</string>

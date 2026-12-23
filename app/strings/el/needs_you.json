@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Ερώτηση στη συνομιλία του {taf}",
   "needs_you.asked_in_coach": "Ερώτηση στον Coach",
   "needs_you.asks_lapses": "Το {taf} ζητά: {what}. {reason}. Λήγει στις {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Δεν ήταν δυνατή η ανάγνωση των αιτημάτων από τους υπολογιστές σας. Τίποτα από όσα ζητούν δεν προχωρά χωρίς την έγκρισή σας.",
   "needs_you.card_unit.changed": "Αυτό το αίτημα άλλαξε. Διάβασέ το ξανά πριν το παραβλέψεις.",
   "needs_you.card_unit.dismiss_prompt": "Παράβλεψη: {title}",
   "needs_you.card_unit.not_dismissed": "Το αίτημα δεν παραβλέφθηκε. {why}",

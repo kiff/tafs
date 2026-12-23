@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s is vergrendeld na te veel pogingen. Vergrendel deze %2$s, ontgrendel hem met de toegangscode en controleer het opnieuw.</string>
     <string name="approval_locked_unlock_device">%1$s is vergrendeld na te veel pogingen. Ontgrendel dit apparaat met de toegangscode en probeer het opnieuw.</string>
     <string name="approval_new_fingerprint">Voeg je later nog een vingerafdruk toe, dan stopt goedkeuren op deze telefoon tot je hem opnieuw goedkeurt.</string>
+    <string name="approval_no_app_text">Er is geen app gekoppeld en het heeft geen Card, dus het kan in geen enkele app iets doen of geld verplaatsen. Keur goed om het in te stellen.</string>
+    <string name="approval_no_app_title">Een taf zonder app instellen</string>
     <string name="approval_no_fingerprint">Voeg een vingerafdruk toe aan deze telefoon om ermee goed te keuren. Weigeren werkt nog steeds.</string>
     <string name="approval_no_key">Geen sleutel om mee te ondertekenen</string>
     <string name="approval_not_confirmed">Niet bevestigd</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s staat uit voor tafs. Open Instellingen en zet %2$s aan voor tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s staat uit voor tafs. Zet het aan in de instellingen van tafs om goed te keuren.</string>
+    <string name="approval_unpaired_asked">Gevraagd vanaf een computer die op je account is ingelogd en niet aan deze telefoon is gekoppeld.</string>
+    <string name="approval_unpaired_computer">%1$s · ingelogd sinds %2$s</string>
+    <string name="approval_unpaired_declined">Geweigerd, en die computer is uitgelogd.</string>
+    <string name="approval_unpaired_not_me">Dit was ik niet</string>
     <string name="approval_view_only">Log opnieuw in op deze telefoon om goed te keuren, of keur goed vanaf je andere telefoon.</string>
     <string name="approval_view_only_mac">Deze Mac kan alleen bekijken. Om hier goed te keuren, voeg je hem toe vanaf je telefoon: Account › Apparaten › Apparaat toevoegen.</string>
     <string name="approval_why">Elke goedkeuring die je in tafs geeft, een Card, een koppeling of een betaling boven een limiet, wordt op deze telefoon ondertekend met een sleutel die alleen je vingerafdruk ontgrendelt. Je pincode of patroon kan niet goedkeuren.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Gevraagd in de chat van %1$s</string>
     <string name="needs_you_asked_in_coach">Gevraagd in Coach</string>
     <string name="needs_you_asks_lapses">%1$s vraagt: %2$s. %3$s. Het vervalt om %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Verzoeken van je computers konden niet worden gelezen. Niets wat ze vragen gaat door zonder je goedkeuring.</string>
     <string name="needs_you_card_unit_changed">Dit verzoek is gewijzigd. Lees het opnieuw voordat je het negeert.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s negeren</string>
     <string name="needs_you_card_unit_not_dismissed">Het verzoek is niet genegeerd. %1$s</string>

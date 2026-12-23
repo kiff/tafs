@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s gaty köp synanyşykdan soň gulplandy. Bu %2$s-i gulplaň, ony paroly bilen açyň, soňra täzeden barlaň.</string>
     <string name="approval_locked_unlock_device">%1$s gaty köp synanyşykdan soň gulplandy. Bu enjamy paroly bilen açyň, soňra täzeden synanyşyň.</string>
     <string name="approval_new_fingerprint">Soňra başga barmak yzy goşsaňyz, bu telefonda tassyklamak siz täzeden tassyklaýançaňyz durýar.</string>
+    <string name="approval_no_app_text">Hiç bir programma birikdirilmedik we onuň Card-y ýok, şonuň üçin hiç bir programmada hereket edip ýa-da pul geçirip bilmez. Gurnamak üçin tassyklaň.</string>
+    <string name="approval_no_app_title">Programmasyz taf gurnaň</string>
     <string name="approval_no_fingerprint">Bu telefondan tassyklamak üçin oňa barmak yzy goşuň. Ret etmek henizem işleýär.</string>
     <string name="approval_no_key">Gol çekmek üçin açar ýok</string>
     <string name="approval_not_confirmed">Tassyklanmady</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs üçin öçürilen. Sazlamalary açyp, tafs üçin %2$s açyň.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs üçin öçürilen. Tassyklamak üçin ony tafs-yň sazlamalarynda açyň.</string>
+    <string name="approval_unpaired_asked">Hasabyňyza giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş.</string>
+    <string name="approval_unpaired_computer">%1$s · giriş wagty: %2$s</string>
+    <string name="approval_unpaired_declined">Ret edildi we ol kompýuter ulgamdan çykaryldy.</string>
+    <string name="approval_unpaired_not_me">Bu men däldim</string>
     <string name="approval_view_only">Tassyklamak üçin bu telefonda täzeden giriň, ýa-da başga telefonyňyzdan tassyklaň.</string>
     <string name="approval_view_only_mac">Bu Mac diňe görüp bilýär. Bu ýerde tassyklamak üçin ony telefonyňyzdan goşuň: Hasap › Enjamlar › Enjam goşuň.</string>
     <string name="approval_why">tafs-da berýän her tassyklamaňyz, Card, birikme ýa-da çäkden geçýän töleg, bu telefonda diňe barmak yzyňyzyň açýan açary bilen gol çekilýär. PIN-iňiz ýa-da şekiliňiz tassyklap bilmeýär.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Söhbetdeşlikde soraldy: %1$s</string>
     <string name="needs_you_asked_in_coach">Söhbetdeşlikde soraldy: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soraýar: %2$s. %3$s. Ol %4$s möhleti gutarýar. %5$s</string>
+    <string name="needs_you_asks_unread">Kompýuterleriňizden gelen haýyşlary okap bolmady. Siziň tassyklamaňyz bolmasa, hiç biri dowam etmeýär.</string>
     <string name="needs_you_card_unit_changed">Bu haýyş üýtgedi. Ony ýapmazdan öň täzeden okaň.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ýapyň</string>
     <string name="needs_you_card_unit_not_dismissed">Haýyş ýapylmady. %1$s</string>

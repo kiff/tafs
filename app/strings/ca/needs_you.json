@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Demanat al xat de {taf}",
   "needs_you.asked_in_coach": "Demanat a Coach",
   "needs_you.asks_lapses": "{taf} pregunta: {what}. {reason}. Caduca a les {time}. {nothing_sent}",
+  "needs_you.asks_unread": "No s’han pogut llegir les sol·licituds dels teus ordinadors. Res del que demanen no tira endavant sense la teva aprovació.",
   "needs_you.card_unit.changed": "Aquesta sol·licitud ha canviat. Torna-la a llegir abans de descartar-la.",
   "needs_you.card_unit.dismiss_prompt": "Descarta {title}",
   "needs_you.card_unit.not_dismissed": "La sol·licitud no s'ha descartat. {why}",

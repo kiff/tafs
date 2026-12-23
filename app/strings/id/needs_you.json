@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Diminta di obrolan {taf}",
   "needs_you.asked_in_coach": "Diminta di Coach",
   "needs_you.asks_lapses": "{taf} bertanya: {what}. {reason}. Kedaluwarsa pada {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Permintaan dari komputer Anda tidak dapat dibaca. Tidak ada yang berjalan tanpa persetujuan Anda.",
   "needs_you.card_unit.changed": "Permintaan ini berubah. Baca lagi sebelum mengabaikannya.",
   "needs_you.card_unit.dismiss_prompt": "Abaikan {title}",
   "needs_you.card_unit.not_dismissed": "Permintaan tidak diabaikan. {why}",

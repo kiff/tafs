@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s is locked after too many tries. Lock this %2$s, unlock it with its passcode, then check again.</string>
     <string name="approval_locked_unlock_device">%1$s is locked after too many tries. Unlock this device with its passcode, then try again.</string>
     <string name="approval_new_fingerprint">If you add another fingerprint later, approving on this phone stops until you approve it again.</string>
+    <string name="approval_no_app_text">No app is connected and it has no Card, so it can\'t act in any app or move money. Approve to set it up.</string>
+    <string name="approval_no_app_title">Set up a taf with no app</string>
     <string name="approval_no_fingerprint">Add a fingerprint to this phone to approve from it. Refusing still works.</string>
     <string name="approval_no_key">No key to sign with</string>
     <string name="approval_not_confirmed">Not confirmed</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s is turned off for tafs. Open Settings and turn on %2$s for tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s is turned off for tafs. Turn it on in tafs\' settings to approve.</string>
+    <string name="approval_unpaired_asked">Asked from a computer signed in to your account, and not paired with this phone.</string>
+    <string name="approval_unpaired_computer">%1$s · signed in since %2$s</string>
+    <string name="approval_unpaired_declined">Declined, and that computer is signed out.</string>
+    <string name="approval_unpaired_not_me">This wasn\'t me</string>
     <string name="approval_view_only">Sign in again on this phone to approve, or approve from your other phone.</string>
     <string name="approval_view_only_mac">This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.</string>
     <string name="approval_why">Every approval you give in tafs, a Card, a connection or a payment over a limit, is signed on this phone with a key only your fingerprint unlocks. Your PIN or pattern can\'t approve.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Asked in %2$s chat</string>
     <string name="needs_you_asked_in_coach">Asked in Coach</string>
     <string name="needs_you_asks_lapses">%1$s asks: %2$s. %3$s. It lapses at %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Requests from your computers couldn\'t be read. Nothing they ask goes ahead without your approval.</string>
     <string name="needs_you_card_unit_changed">This request changed. Read it again before dismissing it.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Dismiss %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">The request wasn\'t dismissed. %1$s</string>

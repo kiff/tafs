@@ -827,6 +827,15 @@ Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
+**A whole job's card** (a draft that names its apps, [coach.md](coach.md)) is marked for all of
+them at once (`markJob`): `{"card": true, "takes": "fingerprint", "words": "Gmail · Google Sheets"}`. Its `grant` is the first
+app the draft names, whichever Coach wrote, and it carries no `connection`. When there's nothing to sign it's
+`{"card": false, "takes": "none", "words"}`, and `words` always say why: its Card couldn't be checked yet, what's asked changed
+since it was shown, it's approved on the phone (a computer with a passkey), or "Connecting …" once KIFF issued the draft. That last
+line is the card's `title` too, since Android draws no `words` over a Card KIFF already issued. Any other `title`, and any `text`,
+is dropped. This same read asks planque to connect the apps, one read at a time and for at most 5 s, for a person who can manage
+Cards and has agreed to AI use.
+
 ### The Start card
 
 A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's

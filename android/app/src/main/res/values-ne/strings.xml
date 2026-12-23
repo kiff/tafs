@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">धेरै प्रयासपछि %1$s लक भयो। यो %2$s लक गर्नुहोस्, यसको पासकोडले अनलक गर्नुहोस्, अनि फेरि जाँच्नुहोस्।</string>
     <string name="approval_locked_unlock_device">धेरै प्रयासपछि %1$s लक भयो। यो उपकरण यसको पासकोडले अनलक गर्नुहोस्, अनि फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_new_fingerprint">पछि अर्को फिंगरप्रिन्ट थप्नुभयो भने तपाईंले फेरि स्वीकृत नगरेसम्म यो फोनमा स्वीकृति रोकिन्छ।</string>
+    <string name="approval_no_app_text">कुनै एप जोडिएको छैन र यसको कुनै Card छैन, त्यसैले यसले कुनै पनि एपमा काम गर्न वा पैसा सार्न सक्दैन। यसलाई सेट अप गर्न स्वीकृत गर्नुहोस्।</string>
+    <string name="approval_no_app_title">एप बिनाको taf सेट अप गर्नुहोस्</string>
     <string name="approval_no_fingerprint">यो फोनबाट स्वीकृत गर्न यसमा फिंगरप्रिन्ट थप्नुहोस्। अस्वीकार गर्न अझै मिल्छ।</string>
     <string name="approval_no_key">हस्ताक्षर गर्ने कुञ्जी छैन</string>
     <string name="approval_not_confirmed">पुष्टि भएन</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs का लागि बन्द छ। सेटिङ खोल्नुहोस् र tafs का लागि %2$s खोल्नुहोस्।</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs का लागि बन्द छ। स्वीकृत गर्न tafs का सेटिङमा खोल्नुहोस्।</string>
+    <string name="approval_unpaired_asked">तपाईंको खातामा साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।</string>
+    <string name="approval_unpaired_computer">%1$s · साइन इन समय: %2$s</string>
+    <string name="approval_unpaired_declined">अस्वीकार गरियो, र त्यो कम्प्युटर साइन आउट गरियो।</string>
+    <string name="approval_unpaired_not_me">यो म होइन</string>
     <string name="approval_view_only">स्वीकृत गर्न यो फोनमा फेरि साइन इन गर्नुहोस्, वा आफ्नो अर्को फोनबाट स्वीकृत गर्नुहोस्।</string>
     <string name="approval_view_only_mac">यो Mac ले हेर्न मात्र मिल्छ। यहाँ स्वीकृत गर्न आफ्नो फोनबाट थप्नुहोस्: खाता › उपकरणहरू › उपकरण थप्नुहोस्।</string>
     <string name="approval_why">tafs मा तपाईंले दिने हरेक स्वीकृति, Card, जडान वा सीमाभन्दा बढीको भुक्तानी, यो फोनमा तपाईंको फिंगरप्रिन्टले मात्र खुल्ने कुञ्जीले हस्ताक्षर गरिन्छ। तपाईंको PIN वा प्याटर्नले स्वीकृत गर्न सक्दैन।</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">%1$s को च्याटमा सोधिएको</string>
     <string name="needs_you_asked_in_coach">Coach मा सोधिएको</string>
     <string name="needs_you_asks_lapses">%1$s सोध्दैछ: %2$s। %3$s। यो %4$s मा सकिन्छ। %5$s</string>
+    <string name="needs_you_asks_unread">तपाईंका कम्प्युटरबाट आएका अनुरोधहरू पढ्न सकिएन। तपाईंको स्वीकृतिबिना कुनै पनि अगाडि बढ्दैन।</string>
     <string name="needs_you_card_unit_changed">यो अनुरोध परिवर्तन भयो। हटाउनुअघि फेरि पढ्नुहोस्।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s हटाउनुहोस्</string>
     <string name="needs_you_card_unit_not_dismissed">अनुरोध हटाइएन। %1$s</string>

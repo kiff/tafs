@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "{taf}-এর চ্যাটে চাওয়া হয়েছে",
   "needs_you.asked_in_coach": "Coach-এ চাওয়া হয়েছে",
   "needs_you.asks_lapses": "{taf} জিজ্ঞেস করছে: {what}। {reason}। এটি {time}-এ শেষ হয়ে যায়। {nothing_sent}",
+  "needs_you.asks_unread": "আপনার কম্পিউটার থেকে পাঠানো অনুরোধগুলো পড়া যায়নি। আপনার অনুমোদন ছাড়া কোনোটিই এগোবে না।",
   "needs_you.card_unit.changed": "এই অনুরোধ বদলেছে। বাতিল করার আগে আবার পড়ুন।",
   "needs_you.card_unit.dismiss_prompt": "{title} বাতিল করুন",
   "needs_you.card_unit.not_dismissed": "অনুরোধ বাতিল হয়নি। {why}",

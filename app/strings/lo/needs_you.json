@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "ຂໍໃນການສົນທະນາຂອງ {taf}",
   "needs_you.asked_in_coach": "ຂໍໃນ Coach",
   "needs_you.asks_lapses": "{taf} ຖາມ: {what}. {reason}. ມັນໝົດອາຍຸເວລາ {time}. {nothing_sent}",
+  "needs_you.asks_unread": "ບໍ່ສາມາດອ່ານຄຳຂໍຈາກຄອມພິວເຕີຂອງທ່ານໄດ້. ບໍ່ມີຄຳຂໍໃດດຳເນີນຕໍ່ໂດຍບໍ່ມີການອະນຸມັດຂອງທ່ານ.",
   "needs_you.card_unit.changed": "ຄຳຂໍນີ້ປ່ຽນແປງ. ອ່ານມັນອີກກ່ອນປິດ.",
   "needs_you.card_unit.dismiss_prompt": "ປິດ {title}",
   "needs_you.card_unit.not_dismissed": "ຄຳຂໍບໍ່ໄດ້ຖືກປິດ. {why}",
