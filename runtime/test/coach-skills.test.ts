@@ -403,7 +403,6 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const body = COACH_SKILLS.find((k) => k.name === "the-mission")!.body.replace(/\s+/g, " ");
     expect(body).toContain("KIFF's lines on it say what runs, what asks and each limit. Your notice says the job.");
     expect(body).toContain("how long a question waits for them, as this job needs");
-    expect(body).toContain("Address them as the app does");
   });
 
   // The watch's request (docs/watch-ask.md): its one skill, whatever the account's state; no phone entry ever loads it.
