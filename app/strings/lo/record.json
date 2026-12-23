@@ -63,7 +63,6 @@
   "record.extra_room": "ທ່ານເພີ່ມພື້ນທີ່ · {at} · {summary}",
   "record.extra_room_detail": "Card ຂອງມັນໄດ້ພື້ນທີ່ສຳລັບຍອດລວມນີ້ ຈົນກວ່າຈະຕັ້ງໃໝ່. ຖ້າເກີນຂີດຈຳກັດຕໍ່ການໂທໜຶ່ງເທື່ອນຳ ການໂທຖືກພັກໄວ້ອີກສຳລັບອັນນັ້ນ",
   "record.filter.all": "ທັງໝົດ",
-  "record.filter.all_activity": "ກິດຈະກຳທັງໝົດ",
   "record.filter.done": "ສຳເລັດ",
   "record.filter.held": "ພັກໄວ້",
   "record.filter.money_moved": "ເງິນເຄື່ອນ",

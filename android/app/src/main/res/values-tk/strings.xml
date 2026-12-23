@@ -634,7 +634,6 @@
     <string name="card_window_this_week">şu hepde</string>
     <string name="card_window_today">şu gün</string>
     <string name="card_within_card">Card-yň çäginde</string>
-    <string name="card_words_unread">Bu Card üçin KIFF-iň sözleri okalyp bilinmedi.</string>
     <string name="chat_answer_copy_label">Bu jogaby göçüriň</string>
     <string name="chat_answer_more">Has köp hereket</string>
     <string name="chat_answered_card_above">Muňa derek ýazdyňyz</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Siz goşmaça ýer berdiňiz · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Onuň Card-y bu jem üçin, täzeden başlanýança, ýer aldy. Bir çagyryş üçin çäkden hem artyk bolsa, çagyryş ol üçin täzeden saklanýar</string>
     <string name="record_filter_all">Hemmesi</string>
-    <string name="record_filter_all_activity">Ähli işjeňlik</string>
     <string name="record_filter_done">Edildi</string>
     <string name="record_filter_held">Saklanan</string>
     <string name="record_filter_money_moved">Pul geçdi</string>

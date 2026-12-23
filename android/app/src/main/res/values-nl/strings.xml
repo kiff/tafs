@@ -634,7 +634,6 @@
     <string name="card_window_this_week">deze week</string>
     <string name="card_window_today">vandaag</string>
     <string name="card_within_card">binnen de Card</string>
-    <string name="card_words_unread">De woorden van KIFF voor deze Card konden niet worden gelezen.</string>
     <string name="chat_answer_copy_label">Dit antwoord kopiëren</string>
     <string name="chat_answer_more">Meer acties</string>
     <string name="chat_answered_card_above">Je schreef in plaats daarvan</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Extra ruimte door jou · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Zijn Card kreeg de ruimte voor dit totaal, tot het wordt gereset. Gaat de aanroep ook boven een limiet voor één aanroep, dan wordt hij daarvoor opnieuw vastgehouden</string>
     <string name="record_filter_all">Alles</string>
-    <string name="record_filter_all_activity">Alle activiteit</string>
     <string name="record_filter_done">Klaar</string>
     <string name="record_filter_held">Vastgehouden</string>
     <string name="record_filter_money_moved">Geld verplaatst</string>

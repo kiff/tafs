@@ -37,7 +37,6 @@
     "extension.step_refused_site_refused_captcha",
     "extension.step_refused_site_refused_denied",
     "extension.step_refused_site_refused_empty",
-    "record.filter.all_activity",
     "voice.call.audio",
     "voice.call.bar_label",
     "voice.call.dont_ask_again",

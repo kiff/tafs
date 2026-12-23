@@ -67,7 +67,6 @@
   "record.extra_room": "Dodatni prostor od vas · {at} · {summary}",
   "record.extra_room_detail": "Njegov je Card dobio prostor za ovaj ukupni iznos, do ponovnog postavljanja. Ako je i iznad ograničenja za jedan poziv, poziv se zbog toga ponovno zadržava",
   "record.filter.all": "Sve",
-  "record.filter.all_activity": "Sva aktivnost",
   "record.filter.done": "Gotovo",
   "record.filter.held": "Zadržano",
   "record.filter.money_moved": "Novac premješten",

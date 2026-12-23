@@ -754,7 +754,7 @@ export function asksEachTime(rule: AgreedRule | undefined): boolean {
  * gate on the draft decides; a rule that is never allowed (a count of 0 refused) agrees with it. A checkout's pay is its
  * purchase rule's, never this check's.
  */
-export function gateClosedOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string } | undefined {
+export function gateClosedOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): { tool: string; action: string; unopened?: string } | undefined {
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
@@ -763,16 +763,22 @@ export function gateClosedOff(grants: readonly ApprovalGrant[], cards: readonly 
       if (!name) continue;
       const rule = ruleOf(t, suffix, rules);
       if (!rule || gatesOf(rule).some((x) => x.gate === "gate_never")) continue;
-      const closed = cards.some((raw) => {
+      const closed = cards.flatMap((raw) => {
         const gs = (raw as { grants?: unknown }).grants;
         // Every call closed: a gate "closed" for the calls that hand out access alone (gate_why "access") closes only those, and
         // the others take gate_else.
-        return (Array.isArray(gs) ? gs : []).some((x) => {
-          const v = x as { action?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown };
-          return fold(v.action) === name && fold(v.gate) === "closed" && (fold(v.gate_why) !== "access" || fold(v.gate_else) === "closed");
+        return (Array.isArray(gs) ? gs : []).flatMap((x) => {
+          const v = x as { action?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown; tool_class?: unknown; opens?: unknown };
+          return fold(v.action) === name && fold(v.gate) === "closed" && (fold(v.gate_why) !== "access" || fold(v.gate_else) === "closed") ? [v] : [];
         });
-      });
-      if (closed) return { tool: t.title || t.name || t.tool || name, action: name };
+      })[0];
+      if (closed) {
+        // The class KIFF's own draft says, only where opening it is what's missing: never money, which needs its amount too.
+        const cls = fold(closed.tool_class);
+        const opened = (Array.isArray(closed.opens) ? closed.opens : []).some((o) => fold((o as { class?: unknown })?.class) === cls);
+        const unopened = (cls === "irreversible" || cls === "delete") && !opened ? { unopened: cls } : {};
+        return { tool: t.title || t.name || t.tool || name, action: name, ...unopened };
+      }
     }
   }
   return undefined;

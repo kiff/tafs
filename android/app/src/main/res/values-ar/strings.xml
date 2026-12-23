@@ -734,7 +734,6 @@
     <string name="card_window_this_week">هذا الأسبوع</string>
     <string name="card_window_today">اليوم</string>
     <string name="card_within_card">ضمن الـ Card</string>
-    <string name="card_words_unread">تعذّرت قراءة كلمات KIFF لهذه الـ Card.</string>
     <string name="chat_answer_copy_label">نسخ هذا الرد</string>
     <string name="chat_answer_more">إجراءات أخرى</string>
     <string name="chat_answered_card_above">كُتبت رسالة بدلًا من ذلك</string>
@@ -2793,7 +2792,6 @@
     <string name="record_extra_room">مساحة إضافية منك · %1$s · %2$s</string>
     <string name="record_extra_room_detail">حصلت Card الخاصة به على المساحة لهذا الإجمالي، حتى يُعاد ضبطه. وإن تجاوز أيضًا حد الاستدعاء الواحد، يُعلَّق الاستدعاء مرة أخرى بسبب ذلك</string>
     <string name="record_filter_all">الكل</string>
-    <string name="record_filter_all_activity">كل النشاط</string>
     <string name="record_filter_done">تم</string>
     <string name="record_filter_held">معلّق</string>
     <string name="record_filter_money_moved">جرى تحويل مال</string>

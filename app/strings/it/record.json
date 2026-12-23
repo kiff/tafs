@@ -65,7 +65,6 @@
   "record.extra_room": "Margine extra da te · {at} · {summary}",
   "record.extra_room_detail": "La sua Card ha ricevuto il margine per questo totale, finché non si azzera. Se supera anche un limite per singola chiamata, la chiamata viene trattenuta di nuovo per quello",
   "record.filter.all": "Tutte",
-  "record.filter.all_activity": "Tutta l'attività",
   "record.filter.done": "Fatte",
   "record.filter.held": "Trattenute",
   "record.filter.money_moved": "Denaro trasferito",

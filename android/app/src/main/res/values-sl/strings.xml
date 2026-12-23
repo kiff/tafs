@@ -684,7 +684,6 @@
     <string name="card_window_this_week">ta teden</string>
     <string name="card_window_today">danes</string>
     <string name="card_within_card">znotraj Card</string>
-    <string name="card_words_unread">Besed KIFF za to Card ni bilo mogoče prebrati.</string>
     <string name="chat_answer_copy_label">Kopiraj ta odgovor</string>
     <string name="chat_answer_more">Več dejanj</string>
     <string name="chat_answered_card_above">Namesto tega ste napisali</string>
@@ -2639,7 +2638,6 @@
     <string name="record_extra_room">Dodaten prostor od vas · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Njegova Card je dobila prostor za to skupno vsoto, dokler se ne ponastavi. Če klic presega tudi omejitev za en klic, je zaradi tega znova zadržan</string>
     <string name="record_filter_all">Vse</string>
-    <string name="record_filter_all_activity">Vsa dejavnost</string>
     <string name="record_filter_done">Opravljeno</string>
     <string name="record_filter_held">Zadržano</string>
     <string name="record_filter_money_moved">Premaknjen denar</string>

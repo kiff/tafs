@@ -684,7 +684,6 @@
     <string name="card_window_this_week">w tym tygodniu</string>
     <string name="card_window_today">dziś</string>
     <string name="card_within_card">w ramach Card</string>
-    <string name="card_words_unread">Nie udało się odczytać opisu KIFF dla tej Card.</string>
     <string name="chat_answer_copy_label">Kopiuj tę odpowiedź</string>
     <string name="chat_answer_more">Więcej akcji</string>
     <string name="chat_answered_card_above">Wiadomość zamiast odpowiedzi</string>
@@ -2639,7 +2638,6 @@
     <string name="record_extra_room">Dodatkowy zapas od Ciebie · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jego Card dostała zapas na tę sumę, do jej wyzerowania. Jeśli przekracza też limit na jedno wywołanie, wywołanie znowu jest z tego powodu oczekujące</string>
     <string name="record_filter_all">Wszystkie</string>
-    <string name="record_filter_all_activity">Cała aktywność</string>
     <string name="record_filter_done">Gotowe</string>
     <string name="record_filter_held">Oczekujące</string>
     <string name="record_filter_money_moved">Przelane środki</string>

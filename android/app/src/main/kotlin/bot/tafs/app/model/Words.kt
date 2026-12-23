@@ -649,7 +649,6 @@ object Words {
       val today: String get() = Res.s(R.string.card_window_today)
     }
     val withinCard: String get() = Res.s(R.string.card_within_card)
-    val wordsUnread: String get() = Res.s(R.string.card_words_unread)
   }
   object Chat {
     object Answer {
@@ -2601,7 +2600,6 @@ object Words {
     val extraRoomDetail: String get() = Res.s(R.string.record_extra_room_detail)
     object Filter {
       val all: String get() = Res.s(R.string.record_filter_all)
-      val allActivity: String get() = Res.s(R.string.record_filter_all_activity)
       val done: String get() = Res.s(R.string.record_filter_done)
       val held: String get() = Res.s(R.string.record_filter_held)
       val moneyMoved: String get() = Res.s(R.string.record_filter_money_moved)

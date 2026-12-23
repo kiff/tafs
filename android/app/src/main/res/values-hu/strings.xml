@@ -634,7 +634,6 @@
     <string name="card_window_this_week">ezen a héten</string>
     <string name="card_window_today">ma</string>
     <string name="card_within_card">a Cardon belül</string>
-    <string name="card_words_unread">A KIFF szövegét ehhez a Cardhoz nem sikerült beolvasni.</string>
     <string name="chat_answer_copy_label">A válasz másolása</string>
     <string name="chat_answer_more">További műveletek</string>
     <string name="chat_answered_card_above">Helyette írtál</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Extra keret tőled · %1$s · %2$s</string>
     <string name="record_extra_room_detail">A Cardja megkapta a keretet ehhez az összesítőhöz, amíg le nem nullázódik. Ha az egy hívásra szóló limitet is túllépi, a hívás emiatt újra vissza lesz tartva</string>
     <string name="record_filter_all">Összes</string>
-    <string name="record_filter_all_activity">Összes tevékenység</string>
     <string name="record_filter_done">Kész</string>
     <string name="record_filter_held">Visszatartva</string>
     <string name="record_filter_money_moved">Pénzmozgás</string>

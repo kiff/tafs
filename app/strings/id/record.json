@@ -63,7 +63,6 @@
   "record.extra_room": "Ruang tambahan dari Anda · {at} · {summary}",
   "record.extra_room_detail": "Card-nya mendapat ruang untuk total ini, sampai diatur ulang. Jika juga melebihi batas satu panggilan, panggilan itu ditahan lagi karenanya",
   "record.filter.all": "Semua",
-  "record.filter.all_activity": "Semua aktivitas",
   "record.filter.done": "Selesai",
   "record.filter.held": "Ditahan",
   "record.filter.money_moved": "Uang dipindahkan",

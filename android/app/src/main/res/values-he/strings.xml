@@ -659,7 +659,6 @@
     <string name="card_window_this_week">השבוע</string>
     <string name="card_window_today">היום</string>
     <string name="card_within_card">בתוך ה-Card</string>
-    <string name="card_words_unread">לא ניתן היה לקרוא את המילים של KIFF ל-Card הזה.</string>
     <string name="chat_answer_copy_label">העתקת התשובה הזו</string>
     <string name="chat_answer_more">פעולות נוספות</string>
     <string name="chat_answered_card_above">נכתבה הודעה במקום זאת</string>
@@ -2562,7 +2561,6 @@
     <string name="record_extra_room">מקום נוסף על ידך · %1$s · %2$s</string>
     <string name="record_extra_room_detail">ה-Card שלו קיבל את המקום לסכום הכולל הזה, עד שיתאפס. אם הקריאה חורגת גם ממגבלה לקריאה אחת, היא מוחזקת שוב בגללה</string>
     <string name="record_filter_all">הכול</string>
-    <string name="record_filter_all_activity">כל הפעילות</string>
     <string name="record_filter_done">בוצע</string>
     <string name="record_filter_held">מוחזק</string>
     <string name="record_filter_money_moved">כסף הועבר</string>

@@ -65,7 +65,6 @@
   "record.extra_room": "आपने अतिरिक्त जगह दी · {at} · {summary}",
   "record.extra_room_detail": "उसके Card को इस कुल के लिए, रीसेट होने तक, जगह मिली। एक कॉल की सीमा से भी ऊपर हो, तो कॉल उसके लिए फिर रोकी जाती है",
   "record.filter.all": "सभी",
-  "record.filter.all_activity": "सारी गतिविधि",
   "record.filter.done": "हुए",
   "record.filter.held": "रोके गए",
   "record.filter.money_moved": "पैसा गया",

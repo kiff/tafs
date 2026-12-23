@@ -65,7 +65,6 @@
   "record.extra_room": "तपाईंले थप ठाउँ दिनुभयो · {at} · {summary}",
   "record.extra_room_detail": "यसको Card ले यो जम्माका लागि ठाउँ पायो, रिसेट नभएसम्म। एउटा कलको सीमाभन्दा पनि बढी भए, कल त्यसका लागि फेरि रोकिन्छ",
   "record.filter.all": "सबै",
-  "record.filter.all_activity": "सबै गतिविधि",
   "record.filter.done": "सम्पन्न",
   "record.filter.held": "रोकिएको",
   "record.filter.money_moved": "पैसा सरेको",

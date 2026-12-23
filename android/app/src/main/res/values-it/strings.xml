@@ -634,7 +634,6 @@
     <string name="card_window_this_week">questa settimana</string>
     <string name="card_window_today">oggi</string>
     <string name="card_within_card">entro la Card</string>
-    <string name="card_words_unread">Non è stato possibile leggere le parole di KIFF per questa Card.</string>
     <string name="chat_answer_copy_label">Copia questa risposta</string>
     <string name="chat_answer_more">Altre azioni</string>
     <string name="chat_answered_card_above">Hai scritto invece</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Margine extra da te · %1$s · %2$s</string>
     <string name="record_extra_room_detail">La sua Card ha ricevuto il margine per questo totale, finché non si azzera. Se supera anche un limite per singola chiamata, la chiamata viene trattenuta di nuovo per quello</string>
     <string name="record_filter_all">Tutte</string>
-    <string name="record_filter_all_activity">Tutta l\'attività</string>
     <string name="record_filter_done">Fatte</string>
     <string name="record_filter_held">Trattenute</string>
     <string name="record_filter_money_moved">Denaro trasferito</string>

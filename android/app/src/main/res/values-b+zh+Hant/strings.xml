@@ -609,7 +609,6 @@
     <string name="card_window_this_week">本週</string>
     <string name="card_window_today">今天</string>
     <string name="card_within_card">在 Card 範圍內</string>
-    <string name="card_words_unread">無法讀取 KIFF 針對此 Card 的文字。</string>
     <string name="chat_answer_copy_label">拷貝此回覆</string>
     <string name="chat_answer_more">更多操作</string>
     <string name="chat_answered_card_above">您改為輸入了訊息</string>
@@ -2408,7 +2407,6 @@
     <string name="record_extra_room">由您增加額度 · %1$s · %2$s</string>
     <string name="record_extra_room_detail">它的 Card 取得了這個總額的額度，直到重設為止。若同時超過單次呼叫的上限，這次呼叫會因此再次被保留</string>
     <string name="record_filter_all">全部</string>
-    <string name="record_filter_all_activity">所有活動</string>
     <string name="record_filter_done">已完成</string>
     <string name="record_filter_held">已保留</string>
     <string name="record_filter_money_moved">金額異動</string>

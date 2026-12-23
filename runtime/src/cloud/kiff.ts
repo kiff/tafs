@@ -689,6 +689,16 @@ export async function membersOf(token: string, doFetch: Fetch = fetch, base = KI
   }] : []);
 }
 
+/**
+ * Whether subject is the one person on the account, counted from KIFF's list of its people: never read from the account's
+ * kind, which its owner picks and which stops nobody being invited. A second row of any status, or one KIFF names no person in, is
+ * another person.
+ */
+export async function onlyMember(subject: string, token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
+  const out = await ask<{ members?: Array<{ subject?: unknown; status?: unknown }> }>(token, "GET", "/v1/tenant/members", undefined, doFetch, base);
+  return !!subject && Array.isArray(out.members) && out.members.length === 1 && out.members[0]?.subject === subject && out.members[0]?.status === "active";
+}
+
 /** The account's people as KIFF lists them (GET /v1/tenant/members): the subjects whose membership is active. */
 export async function activeMembers(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Set<string>> {
   const out = await ask<{ members?: Array<{ subject?: unknown; status?: unknown }> }>(token, "GET", "/v1/tenant/members", undefined, doFetch, base);

@@ -609,7 +609,6 @@
     <string name="card_window_this_week">minggu ini</string>
     <string name="card_window_today">hari ini</string>
     <string name="card_within_card">dalam Card</string>
-    <string name="card_words_unread">Kata-kata KIFF untuk Card ini tidak dapat dibaca.</string>
     <string name="chat_answer_copy_label">Salin jawaban ini</string>
     <string name="chat_answer_more">Tindakan lainnya</string>
     <string name="chat_answered_card_above">Anda menulis sebagai gantinya</string>
@@ -2408,7 +2407,6 @@
     <string name="record_extra_room">Ruang tambahan dari Anda · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-nya mendapat ruang untuk total ini, sampai diatur ulang. Jika juga melebihi batas satu panggilan, panggilan itu ditahan lagi karenanya</string>
     <string name="record_filter_all">Semua</string>
-    <string name="record_filter_all_activity">Semua aktivitas</string>
     <string name="record_filter_done">Selesai</string>
     <string name="record_filter_held">Ditahan</string>
     <string name="record_filter_money_moved">Uang dipindahkan</string>

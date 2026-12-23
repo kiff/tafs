@@ -634,7 +634,6 @@
     <string name="card_window_this_week">aquesta setmana</string>
     <string name="card_window_today">avui</string>
     <string name="card_within_card">dins del Card</string>
-    <string name="card_words_unread">No s\'han pogut llegir les paraules de KIFF per a aquest Card.</string>
     <string name="chat_answer_copy_label">Copia aquesta resposta</string>
     <string name="chat_answer_more">Més accions</string>
     <string name="chat_answered_card_above">Has escrit en lloc d\'això</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Marge addicional per tu · %1$s · %2$s</string>
     <string name="record_extra_room_detail">El seu Card ha rebut el marge per a aquest total, fins que es reiniciï. Si també supera un límit per a una crida, la crida es reté de nou per això</string>
     <string name="record_filter_all">Tot</string>
-    <string name="record_filter_all_activity">Tota l\'activitat</string>
     <string name="record_filter_done">Fets</string>
     <string name="record_filter_held">Retinguts</string>
     <string name="record_filter_money_moved">Diners moguts</string>

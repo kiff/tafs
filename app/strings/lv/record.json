@@ -67,7 +67,6 @@
   "record.extra_room": "Tu devi papildu rezervi · {at} · {summary}",
   "record.extra_room_detail": "Tā Card saņēma rezervi šai kopsummai, līdz tā tiek atiestatīta. Ja tiek pārsniegts arī viena izsaukuma limits, izsaukums tiek atkal aizturēts tā dēļ",
   "record.filter.all": "Visi",
-  "record.filter.all_activity": "Visas aktivitātes",
   "record.filter.done": "Izdarīts",
   "record.filter.held": "Aizturēts",
   "record.filter.money_moved": "Naudas kustība",
