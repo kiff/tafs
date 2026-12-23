@@ -297,29 +297,45 @@ struct SetupComponent: Decodable, Equatable {
     /// character. None, and the card offers no Approve: no words drawn, no signature.
     struct NoAppWords: Equatable {
         let title: String
-        let text: String
+        /// None on a card whose words are KIFF's lines for its Cards alone (a phone line): those are what's drawn and read.
+        let text: String?
         let draftVersion: String
     }
 
     /// The words a no-app card may be approved under: tafs cloud's checked words, and the phone's own read of KIFF's draft
-    /// agreeing with them, unsigned, at the very version the words were read at (`draft_version`), holding no Card or only
-    /// tafs cloud's item Cards, each exactly as tafs cloud gives it, for the draft's own agent (`ItemCards.only`, judged on
-    /// the phone's own read of every key). Two sources, so what the fingerprint approves with no app is never vouched for
-    /// by tafs cloud alone. None, and no Approve.
+    /// agreeing with them, unsigned, at the very version the words were read at (`draft_version`), holding no Card, or Cards
+    /// whose lines KIFF sent and this phone draws whole (`category_lines`, read whole or not at all: `mayDo`), as any other
+    /// Card is drawn. Two sources, so what the fingerprint approves with no app is never vouched for by tafs cloud alone.
+    /// A card with no text of tafs cloud's is approved only over KIFF's lines. None, and no Approve.
     func noAppApprovable(draft: KIFFClient.AgentDraft?) -> NoAppWords? {
         guard let words = noAppWords, let draft, draft.id == self.draft, !draft.signed,
-              draft.version == words.draftVersion else { return nil }
-        return Self.cardsRefusal(draft) == nil ? words : nil
+              draft.version == words.draftVersion, Self.cardsRefusal(draft) == nil else { return nil }
+        // No text: only Cards in KIFF's lines say what's approved. With no Card, the lines sign nothing.
+        if words.text == nil && !Self.cardsInLines(draft) { return nil }
+        return words
     }
 
-    /// Which check refuses a no-app draft's Cards, by name (`ItemCards.refusal`), or nil when it holds no Card or only
-    /// the item Cards. For the diagnostics line (`notDrawnWhy`), never a word of the Cards.
+    /// KIFF's lines for a no-app draft's Cards, read whole (`mayDo`), or nil when there are none to draw.
+    static func lines(_ draft: KIFFClient.AgentDraft) -> KIFFClient.AgentDraft.MayDoLines? {
+        guard let lines = draft.mayDo, !lines.lines.isEmpty else { return nil }
+        return lines
+    }
+
+    /// Whether the draft holds Cards and KIFF's lines for them, read whole: what a card with no text of tafs cloud's is read
+    /// and approved by.
+    static func cardsInLines(_ draft: KIFFClient.AgentDraft) -> Bool {
+        lines(draft) != nil && !(draft.cards ?? []).isEmpty
+    }
+
+    /// Which check refuses a no-app draft's Cards, by name, or nil when it holds no Card, or Cards with KIFF's lines for them
+    /// read whole. For the diagnostics line (`notDrawnWhy`), never a word of the Cards.
     static func cardsRefusal(_ draft: KIFFClient.AgentDraft) -> String? {
+        guard let cards = draft.cards else { return "no_cards" }
         let raw = draft.rawCards ?? []
-        if draft.cards?.isEmpty == true && raw.isEmpty { return nil }
-        // Item Cards only, judged whole on the phone's own read of every key.
-        if let why = ItemCards.refusal(raw, agent: draft.agentID) { return why }
-        return (draft.cards ?? []).count == raw.count ? nil : "cards_read_differently"
+        if cards.isEmpty && raw.isEmpty { return nil }
+        guard cards.count == raw.count else { return "cards_read_differently" }
+        // Cards: only with KIFF's lines for them, each in a group this phone draws, as any Card it signs.
+        return lines(draft) == nil ? "lines_not_drawn" : nil
     }
 
     /// A no-app card tafs cloud read and marked as nothing this fingerprint can sign: `signs` sent, `card` false, and no
@@ -351,8 +367,8 @@ struct SetupComponent: Decodable, Equatable {
             let v = KIFFMapping.shownText(s ?? "")
             return v.isEmpty ? nil : v
         }
-        guard let title = line(title), let text = line(text), let version = line(draftVersion) else { return nil }
-        return NoAppWords(title: title, text: text, draftVersion: version)
+        guard let title = line(title), let version = line(draftVersion) else { return nil }
+        return NoAppWords(title: title, text: line(text), draftVersion: version)
     }
 
     /// Where a sign-in goes, as the app shows it: from the card's service, never from

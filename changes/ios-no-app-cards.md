@@ -1,0 +1,1 @@
+- **On iPhone and iPad, a taf with no app whose Cards KIFF words can be approved, over KIFF's own lines for them,** such as a phone line's number, its monthly price and the callers' notice. tafs cloud's old item Cards are no longer a shape that's approved.
