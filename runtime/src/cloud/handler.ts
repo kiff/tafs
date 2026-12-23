@@ -3156,6 +3156,8 @@ const CHAT_LANG_KEPT_MS = 90 * 24 * 3600_000;
  */
 async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner: string, taf: Taf, deps: Deps, keep = true): Promise<LangSaid> {
   const said = toldLanguage(owner);
+  // A told language is firm, and kept, only when the whole message was read; beside a short ask it's "most of it", kept never.
+  if ("told" in said && !said.whole) return { most: said.told };
   if ("told" in said) {
     if (keep) {
       langTold.set(me, said.told);

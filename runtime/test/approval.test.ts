@@ -929,6 +929,18 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await none.kept()).toBeUndefined();
   });
 
+  // A rename between the card and the tap never points a hand-off at another taf: Approve holds it to the ids the card drew.
+  it("a hand-off by name whose taf was renamed, and another took the name, after the card was drawn: read again, never the other", async () => {
+    const OTHER = "taf-oooo0000000000000000";
+    const named = await handOffWorld(services(), { draft: "drf_1", hands_off: ["Refunds"] });
+    expect(named.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
+    const was = named.w.tafs.held.get(`t_acme#${HANDS}`)!;
+    named.w.tafs.held.set(`t_acme#${HANDS}`, { ...was, name: "Old refunds" });
+    named.w.tafs.held.set(`t_acme#${OTHER}`, { ...was, id: OTHER, name: "Refunds" });
+    expect((await named.ask()).body).toMatchObject({ outcome: "read_again" });
+    expect(await named.kept()).toBeUndefined();
+  });
+
   // A hand-off gives a taf work, so it names only tafs KIFF lets this person use. One it hides from them, or lets them only
   // oversee, is never named to them, whatever id the card carries.
   it("a setup's hand-off to a taf this person can't give work to: its name is never drawn, and Approve refuses it", async () => {

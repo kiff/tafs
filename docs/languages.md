@@ -1658,8 +1658,10 @@ screen is **"Conta"**.
   "They write in English: answer in English.", and that language is kept with the chat (Coach's store, by the chat, 90 days,
   as its zone). A short message or a yes in that chat names the kept one, "unless their message is plainly in another
   language". In a taf's own chat where nothing was told, the language the taf was set up in is said as a fact, with a message
-  plainly in another answered in that one; a taf made before that was kept has none, and the rule chooses. Paragraphs that
-  differ (an English ask over a French mail), or none read: the rule above, word for word. Close pairs (Croatian and Serbian,
+  plainly in another answered in that one; a taf made before that was kept has none, and the rule chooses. A message with a
+  short part beside the long one (a short ask over a pasted mail: "What does this customer want?" over French) is never
+  firm and never kept: "Most of their message is in French: answer in French, unless what they ask is plainly in another
+  language". Paragraphs that differ, or none read: the rule above, word for word. Close pairs (Croatian and Serbian,
   Indonesian and Malay) are never named. What a message means is never read: only which language it's in.
 - **What Coach writes for the person goes with its answer:** questions, cards, a version's note, a taf's name and summary. Until
   22 Dec they were in the app's language, and the line opened by naming it as the person's: an English sentence typed in a French app

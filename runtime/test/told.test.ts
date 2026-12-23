@@ -5,10 +5,10 @@ import { TOLD_MIN_LETTERS, toldLanguage } from "../src/cloud/words/told.js";
 // which language a person writes in, when two libraries agree, and names it.
 describe("the language a person's words are in", () => {
   it("tells a sentence's language when both libraries read it the same", () => {
-    expect(toldLanguage("I want a taf that chases overdue invoices every morning and tells me who paid")).toEqual({ told: "en" });
-    expect(toldLanguage("Quiero un taf que persiga las facturas vencidas cada mañana y me diga quién pagó")).toEqual({ told: "es" });
-    expect(toldLanguage("Ich möchte einen taf, der jeden Morgen überfällige Rechnungen nachverfolgt und mir sagt, wer bezahlt hat")).toEqual({ told: "de" });
-    expect(toldLanguage("Je veux un taf qui relance les factures impayées chaque matin et me dit qui a payé")).toEqual({ told: "fr" });
+    expect(toldLanguage("I want a taf that chases overdue invoices every morning and tells me who paid")).toEqual({ told: "en", whole: true });
+    expect(toldLanguage("Quiero un taf que persiga las facturas vencidas cada mañana y me diga quién pagó")).toEqual({ told: "es", whole: true });
+    expect(toldLanguage("Ich möchte einen taf, der jeden Morgen überfällige Rechnungen nachverfolgt und mir sagt, wer bezahlt hat")).toEqual({ told: "de", whole: true });
+    expect(toldLanguage("Je veux un taf qui relance les factures impayées chaque matin et me dit qui a payé")).toEqual({ told: "fr", whole: true });
   });
 
   it("says nothing of a short line: a yes, a time, an order of three words", () => {
@@ -23,7 +23,16 @@ describe("the language a person's words are in", () => {
 
   it("never names a close pair it can't tell apart", () => {
     const hr = "Želim tafa koji svako jutro provjerava neplaćene račune i javlja mi tko je platio";
-    expect(toldLanguage(hr)).not.toEqual({ told: "hr" });
-    expect(toldLanguage(hr)).not.toEqual({ told: "sr" });
+    expect(toldLanguage(hr)).not.toMatchObject({ told: "hr" });
+    expect(toldLanguage(hr)).not.toMatchObject({ told: "sr" });
+  });
+
+  // 23 Dec, a must on the review: a short ask over a long pasted mail read as the mail's language, firmly, and kept.
+  it("reads a short ask over a long pasted mail as the mail's, and says it isn't the whole message", () => {
+    const mail = "Bonjour, je n'ai toujours pas reçu ma commande passée la semaine dernière, pouvez-vous vérifier où elle en est ?";
+    for (const ask of ["What does this customer want?", "Translate this", "Summarise:", "Is this a refund?"]) {
+      expect(toldLanguage(`${ask}\n\n${mail}`), ask).toEqual({ told: "fr", whole: false });
+    }
+    expect(toldLanguage(mail)).toEqual({ told: "fr", whole: true });
   });
 });

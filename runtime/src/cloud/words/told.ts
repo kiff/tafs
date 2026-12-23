@@ -42,8 +42,11 @@ function paragraphTold(p: string): string | undefined {
   return byFranc && byFranc === byEld.language && TOLD_NAMES[byFranc] && !NEVER_TOLD.has(byFranc) ? byFranc : undefined;
 }
 
-/** What the person's words say of their language: told, untold (long enough, and the two or the paragraphs disagree), or short. */
-export type Told = { told: string } | { untold: true } | { short: true };
+/**
+ * What the person's words say of their language: told (`whole` when every paragraph was read, none left out for being
+ * short), untold (long enough, and the two or the paragraphs disagree), or short.
+ */
+export type Told = { told: string; whole: boolean } | { untold: true } | { short: true };
 
 /**
  * The language of the person's own words: told when every paragraph of TOLD_MIN_LETTERS or more is read as one language by
@@ -51,9 +54,11 @@ export type Told = { told: string } | { untold: true } | { short: true };
  * ("yes", "7h30", "Do it now.").
  */
 export function toldLanguage(words: string): Told {
-  const long = words.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => letters(p) >= TOLD_MIN_LETTERS);
+  const paragraphs = words.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => letters(p) > 0);
+  const long = paragraphs.filter((p) => letters(p) >= TOLD_MIN_LETTERS);
   if (!long.length) return { short: true };
   const each = long.map(paragraphTold);
   const first = each[0];
-  return first && each.every((l) => l === first) ? { told: first } : { untold: true };
+  // A short ask over a long pasted mail ("What does this customer want?" over French) reads as the mail's: never whole.
+  return first && each.every((l) => l === first) ? { told: first, whole: long.length === paragraphs.length } : { untold: true };
 }

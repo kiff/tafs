@@ -237,4 +237,18 @@ describe("a taf's reply language", () => {
     await send(w, COACH, "fr-FR", { text: "yes", session });
     expect(await lastSaid(w, session)).toContain("[tafs language] They write in English in this chat: answer in English, unless");
   });
+
+  it("a short English ask over a French mail: the mail's language as most of it, the ask's way out, and nothing kept", async () => {
+    const w = await world();
+    const text = "What does this customer want?\n\nBonjour, je n'ai toujours pas reçu ma commande passée la semaine dernière, pouvez-vous vérifier où elle en est ?";
+    const r = await send(w, ROWS, "en", { text, new_chat: true });
+    const session = r.body.session as string;
+    const said = await lastSaid(w, session);
+    expect(said).toBe(withReplyLanguage(text, "en", { most: "fr" }));
+    expect(said.startsWith("[tafs language] Most of their message is in French: answer in French, unless what they ask is plainly in another language: then in that one.")).toBe(true);
+    expect(said).not.toContain("They write in French");
+    // Nothing was kept: the chat's next short line isn't named French.
+    await send(w, ROWS, "en", { text: "thanks", session });
+    expect(await lastSaid(w, session)).toBe(withReplyLanguage("thanks", "en"));
+  });
 });
