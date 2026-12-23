@@ -22,8 +22,8 @@ export const PLANQUE = "https://planque.kiff.dev";
  * infra/aws.sh with TAFS_STACK=test, which refuses a kiff.dev host there). Coach's definition and account deletions read
  * it alike, so a test stack never asks production's planque for a grant.
  */
-export function planqueURL(env: Record<string, string | undefined> = process.env): string {
-  return (env.PLANQUE_URL ?? "").trim().replace(/\/+$/, "") || PLANQUE;
+export function planqueURL(url: string | undefined = process.env.PLANQUE_URL): string {
+  return (url ?? "").trim().replace(/\/+$/, "") || PLANQUE;
 }
 
 /**
