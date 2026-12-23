@@ -18,8 +18,6 @@ const OWNER = { tenant_id: "t_desk", subject: "u_ana", api_key: false, capabilit
 const VIEWER = { ...OWNER, subject: "u_vi", capabilities: ["read"] };
 // Manages the taf but may not manage Cards: the approval needs both.
 const NO_CARDS = { ...OWNER, subject: "u_mo", capabilities: ["read"], manage: true };
-/** Manages Cards on the account, and not this taf. */
-const NOT_THEIRS = { ...OWNER, subject: "u_ty", manage: false };
 const COACH = "taf-cccc0000000000000000";
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
 const TOOLS = ["phone_number_claim", "phone_number_release"];
@@ -168,18 +166,17 @@ async function world(opts: Opts = {}) {
   await agents.api.putAgent("t_desk", TAF, {} as never);
   await agents.api.putAgent("t_desk", COACH, {} as never);
   agents.access.set("u_ana", { cards_manage: true });
-  agents.access.set("u_ty", { cards_manage: true });
   const run = await agents.api.startRun("t_desk", COACH, "A number people can call", { requester: { kind: "member", id: "u_ana" } });
   const stored = agents.runs.find((r) => r.id === run.id)!;
-  agents.ask(stored, { type: "approval", id: "a1", draft: "drf_1" });
+  agents.ask(stored, { type: "approval", id: "a1", draft: "drf_1", title: "Coach's title", text: "Coach's own words" });
   agents.calls.length = 0;
   const coach = memoryCoach(now);
-  const byToken: Record<string, object> = { ana: OWNER, vi: VIEWER, mo: NO_CARDS, ty: NOT_THEIRS };
+  const byToken: Record<string, object> = { ana: OWNER, vi: VIEWER, mo: NO_CARDS };
   /** KIFF as the test sets it: the draft, the Card in force once approved, and the relay's tools. */
   const kiff = {
     draft: { status: "draft", version: "v1", agent_id: "agt_desk", label: "Desk", ...(byKIFF() as object), confirm_key: "critical" } as Record<string, unknown>,
     inForce: undefined as string | undefined, active: true, tools: opts.connected ? [...TOOLS] : [] as string[],
-    connects: [] as unknown[], connectDown: 0, passkey: false, role: undefined as string[] | undefined,
+    connects: [] as unknown[], connectDown: 0, passkey: false, role: undefined as string[] | undefined, manages: true,
   };
   const issue = (number = LINE.number) => { kiff.draft = { ...kiff.draft, status: "confirmed" }; kiff.inForce = number; };
   const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
@@ -188,7 +185,7 @@ async function world(opts: Opts = {}) {
     if (u.startsWith("https://planque.test/")) return ok({ grants: [] });
     const me = byToken[String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "")] as { manage?: boolean; capabilities: string[] } | undefined;
     if (!me) return new Response("{}", { status: 401 });
-    if (u.endsWith("/v1/me/access")) return ok({ agents: { agt_desk: { use: true, oversee: false, manage: me.manage ?? me.capabilities.includes("cards.manage") }, "setup-desk": { use: true, oversee: false, manage: true } } });
+    if (u.endsWith("/v1/me/access")) return ok({ agents: { agt_desk: { use: true, oversee: false, manage: kiff.manages && (me.manage ?? me.capabilities.includes("cards.manage")) }, "setup-desk": { use: true, oversee: false, manage: true } } });
     if (u.endsWith("/v1/connections/coach")) {
       if (kiff.connectDown) return new Response("{}", { status: kiff.connectDown });
       const asked = (JSON.parse(String(init?.body)) as { connections: Array<{ name: string }> }).connections;
@@ -251,6 +248,23 @@ describe("the line's card in the chat", () => {
     expect(w.claims()).toEqual([]);
   });
 
+  it("is served as the shared table's rows have it, over KIFF's lines in the person's own language (vectors/cards-for-the-phone.json)", async () => {
+    const table = JSON.parse(readFileSync(new URL("../../vectors/cards-for-the-phone.json", import.meta.url), "utf8")) as { cards: Array<{ name: string; asks: string | null; thread: Array<{ component: object }>; draft: Record<string, unknown> | null }> };
+    const rowOf = (n: string) => table.cards.find((r) => r.name.startsWith(`${n} `))!;
+    expect(rowOf("N5").draft).toMatchObject(byKIFF());
+    // N6's line stands in a group no app draws yet: tafs cloud serves the card all the same, and the app that can't place it offers no Approve.
+    for (const [name, lang, asks] of [["N5", "en", "card"], ["N6", "en", null], ["N7", "de", "card"]] as const) {
+      const row = rowOf(name);
+      expect(row.asks, name).toBe(asks);
+      const w = await world();
+      await w.propose();
+      w.kiff.draft = { ...w.kiff.draft, ...row.draft, id: "drf_1" };
+      const r = await w.call("GET", `/v1/tafs/${COACH}/conversation?can=no_app_cards`, "ana", {}, { "accept-language": lang });
+      const c = (r.body.components as Shown[]).find((x) => x.component.id === "a1")!;
+      expect({ ...c.component, id: "ap1", draft: "d_1" }, name).toEqual(row.thread[0]!.component);
+    }
+  });
+
   it("offers nothing to sign, in words that say why, where the person couldn't read or sign it here", async () => {
     const cases: Array<[string, string, (w: Awaited<ReturnType<typeof world>>) => void, string?]> = [
       ["an app that doesn't draw KIFF's lines", en.approval_update_app, () => undefined, "steps"],
@@ -307,7 +321,7 @@ describe("the line's card in the chat", () => {
     }
   });
 
-  it("a tap signs nothing for a line proposed again since, and none for a person who doesn't manage the taf", async () => {
+  it("a tap signs nothing for a line proposed again since, and none for a person who no longer manages the taf", async () => {
     const again = await world();
     await again.propose();
     again.at("2026-12-16T10:05:00Z");
@@ -317,9 +331,10 @@ describe("the line's card in the chat", () => {
     expect(r.body.ask).toBeUndefined();
     const other = await world();
     await other.propose();
-    const theirs = await other.tap("ty");
+    other.kiff.manages = false;
+    const theirs = await other.tap();
+    expect(theirs.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/phone numbers aren't offered for this draft's taf/) });
     expect(theirs.body.ask).toBeUndefined();
-    expect(theirs.body.outcome).not.toBe("sign");
   });
 
   it("a tap where phone lines aren't this account's any more signs nothing", async () => {

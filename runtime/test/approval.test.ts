@@ -351,7 +351,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
       ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
   });
-  const call = async (method: string, path: string, body: unknown, headers: Record<string, string> = {}, query?: string, token = "ana") => {
+  const call = async (method: string, path: string, body: unknown, headers: Record<string, string> = {}, query?: string, token = "ana", through: typeof handle = handle) => {
     agreeDefault(body);
     rulesAboveApproval();
     await readFirst(method, path);
@@ -360,7 +360,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       headers: { authorization: `Bearer ${token}`, "planque-device-signature": PROOF, ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
     };
-    const r = await handle(event, deps());
+    const r = await through(event, deps());
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
   /** What Coach heard for the card, if anything. */
@@ -3455,6 +3455,20 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     w.at(new Date(NOW.getTime() + 11 * 60_000));
     s.grantsDelayMs = 1800;
     expect(await signs(w)).toBeUndefined();
+  }, 20_000);
+
+  it("marks it so on another instance too, from the copy the first one kept in the store they share", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending" })];
+    const w = await world(s);
+    expect(await signs(w)).toMatchObject({ takes: "tap" });
+    // Another instance of tafs cloud: nothing in its memory, and planque late.
+    vi.resetModules();
+    const another = (await import("../src/cloud/handler.js")).handle as typeof handle;
+    expect(another).not.toBe(handle);
+    s.grantsDelayMs = 1800;
+    const r = await w.call("GET", CHAT, undefined, {}, undefined, "ana", another);
+    expect((r.body.components as Array<{ component: { id?: string; signs?: unknown } }>).find((c) => c.component.id === "a1")?.component.signs).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
   }, 20_000);
 
   it("leaves the card as it was without the phone's proof, when the connections can't be read, or once answered", async () => {
@@ -6739,6 +6753,25 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(kept()).toEqual(["read_mail"]);
   });
 
+  it("an app that failed for good, or whose sign-in ran out, after the yes is closed, and never told as changed since it was read", async () => {
+    // Each is the connection the person read, and planque's `changed` says no more than that this yes can't open it.
+    const since: Array<[string, G]> = [
+      ["tried and failed for good", { ...sheets({ status: "failed" }), job_connection: undefined }],
+      ["its sign-in ran out", { ...sheets({ signed_in: false }), job_connection: undefined }],
+    ];
+    for (const [why, now] of since) {
+      const { s, w, tap, report, issue, kept } = await job();
+      const r = await tap();
+      issue();
+      s.grants = [gmail(), now];
+      const out = await report(askID(r));
+      expect(out.body.answer, why).toMatch(/^failed: the job's rules are approved and Gmail \(grant grt_gmail\) is connected, but that approval no longer connects Google Sheets \(grant grt_sheets\)/);
+      expect(out.body.note, why).toBe(en.approval_app_not_yet("Google Sheets"));
+      expect(String(w.told()?.answer), why).not.toContain("isn't as the owner read it");
+      expect(kept(), why).toEqual(["read_mail"]);
+    }
+  });
+
   it("an app another approval connected between the signature and planque is in, and isn't asked for again", async () => {
     const { s, w, tap, report, issue, kept } = await job();
     const r = await tap();
@@ -6964,6 +6997,36 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     const looks = sheets({ provider: "browser" }, { browser: { sites: ["shop.example"], look: true } });
     const { tap } = await job([gmail(), looks]);
     expect((await tap()).body).toMatchObject({ outcome: "answered", answer: `failed: ${WORDS.lookNotConsented}` });
+  });
+
+  it("says before the tap that an app's pictures need the account's yes, on a job's card and on one app's own", async () => {
+    const said = `failed: ${WORDS.lookNotConsented}`;
+    const looks = sheets({ provider: "browser" }, { browser: { sites: ["shop.example"], look: true } });
+    const whole = await job([gmail(), looks]);
+    expect((await whole.read()).answer).toMatchObject({ state: "answered" });
+    expect(whole.w.told()?.answer).toBe(said);
+    // One app's card with a draft that names no connections.
+    const one = gmail({ provider: "browser", declared: true }, { browser: { sites: ["shop.example"], look: true } });
+    const alone = await job([one], { card: { grant: "grt_gmail" }, draft: draftOver([one], ["read_mail"], { connections: undefined, category_lines: undefined }) });
+    const shown = ((await alone.w.call("GET", CHAT, undefined, {}, "can=tools_and_cards,signs")).body.components as Shown[]).find((c) => c.component.id === "a1")!;
+    expect(shown.answer).toMatchObject({ state: "answered" });
+    expect(alone.w.told()?.answer).toBe(said);
+  });
+
+  it("marks its card as the shared table's rows have it (vectors/cards-for-the-phone.json)", async () => {
+    const table = JSON.parse(readFileSync(new URL("../../vectors/cards-for-the-phone.json", import.meta.url), "utf8")) as { cards: Array<{ name: string; thread: Array<{ component: { signs?: unknown } }> }> };
+    const row = (id: string) => table.cards.find((r) => r.name.startsWith(`${id} `))!.thread.at(-1)!.component.signs;
+    const two = () => [app("grt_mail", "Mail", "read_mail"), app("grt_sheets", "Sheets", "read_rows")];
+    // Read by somebody whose read tells Coach nothing, so each card is served as it stands.
+    const seen = async (j: Awaited<ReturnType<typeof job>>) => ((await j.w.call("GET", CHAT, undefined, {}, undefined, "ana-ro")).body.components as Shown[]).find((c) => c.component.id === "a1")!.component.signs;
+    const fresh = await job(two());
+    expect(await seen(fresh)).toEqual(row("J1"));
+    const changed = await job(two());
+    changed.s.grants = [app("grt_mail", "Mail", "read_mail", {}, { server: "moved.example" }), two()[1]];
+    expect(await seen(changed)).toEqual(row("J3"));
+    const confirmed = await job(two());
+    confirmed.issue();
+    expect(await seen(confirmed)).toEqual(row("J4"));
   });
 
   it("the check route holds a job's draft to the same checks, and says every read checks it", async () => {
