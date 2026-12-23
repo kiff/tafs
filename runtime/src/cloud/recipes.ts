@@ -13,7 +13,7 @@ import { baseLanguage, type Lang, wordsIn } from "./words/index.js";
  * (recipes/README.md orders them). No list here: a recipe with a new category brings it, and its title
  * comes from the words, `recipes_category_<id>`, which a test holds in every language.
  */
-const CATEGORY_IDS: readonly string[] = [...new Set(RECIPES.map((r) => r.category as string))];
+export const CATEGORY_IDS: readonly string[] = [...new Set(RECIPES.map((r) => r.category as string))];
 
 /** A category's title in a language: its words, or its id when they're missing. */
 export function categoryTitle(id: string, lang: Lang): string {
@@ -25,9 +25,6 @@ export function categoryTitle(id: string, lang: Lang): string {
 export function categoriesIn(lang: Lang): Array<{ id: string; title: string }> {
   return CATEGORY_IDS.map((id) => ({ id, title: categoryTitle(id, lang) }));
 }
-
-/** The categories in English. */
-export const CATEGORIES: ReadonlyArray<{ id: string; title: string }> = categoriesIn("en");
 
 /** One recipe as the apps draw it, in the person's language. */
 export interface Recipe {

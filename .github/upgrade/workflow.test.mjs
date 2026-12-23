@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { EVERY, FIVE, LOOK, LOOK_FIRST } from "./gate.mjs";
+
+const text = readFileSync(new URL("../workflows/upgrade.yml", import.meta.url), "utf8");
+const code = text.split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
+const [head, body] = code.split(/^jobs:$/m);
+const jobs = Object.fromEntries(body.split(/^(?=  [a-z]+:$)/m).filter((j) => j.trim()).map((j) => [/^ {4}name: (.+)$/m.exec(j)[1], j]));
+const environment = (j) => /^ {4}environment: (.+)$/m.exec(j)?.[1];
+
+test("the jobs have the names the gate looks for", () => assert.deepEqual(Object.keys(jobs), ["check", FIVE, LOOK, EVERY]));
+test("only the look waits on its environment, with no secret, no role and nothing it could write with", () => {
+  assert.deepEqual(Object.entries(jobs).filter(([, j]) => environment(j) === LOOK_FIRST).map(([n]) => n), [LOOK]);
+  assert.match(jobs[LOOK], /^ {4}permissions: \{\}$/m);
+  assert.doesNotMatch(jobs[LOOK], /secrets\.|vars\.|uses:|write\.sh|aws/);
+  assert.match(jobs[LOOK], /^ {4}needs: five$/m);
+  assert.match(jobs[LOOK], /^ {4}if: github\.event_name == 'workflow_dispatch'$/m);
+});
+test("a job writes only its own accounts, once the check says so and after asking again, one at a time", () => {
+  const writes = Object.entries(jobs).filter(([, j]) => /write\.sh .*real/.test(j));
+  assert.deepEqual(writes.map(([n]) => n), [FIVE, EVERY]);
+  for (const [name, who] of [[FIVE, "five"], [EVERY, "every"]]) {
+    const j = jobs[name];
+    assert.deepEqual(j.match(/write\.sh .*/g), [`write.sh ${who} real`]);
+    assert.match(j, new RegExp(`^ {4}if: needs\\.check\\.outputs\\.go == '${who}'$`, "m"));
+    assert.ok(j.indexOf("run.mjs") > 0 && j.indexOf("run.mjs") < j.indexOf("write.sh"));
+    assert.match(j, /^ {4}concurrency:\n {6}group: upgrade-writes\n {6}cancel-in-progress: false$/m);
+  }
+  assert.doesNotMatch(head, /^concurrency:/m);
+  // A step that could be skipped or forgiven would leave a green job that wrote nobody.
+  assert.doesNotMatch(jobs[EVERY], /^ {8}if:|^ {6}- if:|continue-on-error/m);
+});
+test("every account is written only on the gate's own word, said again right before the write", () => {
+  const steps = jobs[EVERY].split(/^ {6}- /m);
+  assert.match(steps.at(-2), /GO: \$\{\{ steps\.gate\.outputs\.go \}\}\n {8}run: test "\$GO" = every\n/);
+  assert.match(steps.at(-1), /run: bash \.github\/upgrade\/write\.sh every real/);
+});
+test("every job that calls tafs cloud has the upgrade environment and its own role, never the deploy one", () => {
+  for (const name of ["check", FIVE, EVERY]) {
+    assert.equal(environment(jobs[name]), "upgrade");
+    assert.ok(jobs[name].includes("role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}") && jobs[name].includes("TEST_URL: ${{ vars.TAFS_TEST_URL }}"));
+  }
+  assert.doesNotMatch(text, /AWS_DEPLOY_ROLE/);
+  assert.match(jobs.check, /^ {4}if: github\.ref == 'refs\/heads\/main' && vars\.TAFS_CLOUD == 'on'$/m);
+});
+test("it takes these inputs and no other, dry unless told, and none goes into a script but by its environment", () => {
+  const inputs = head.slice(head.indexOf("    inputs:"), head.indexOf("\npermissions:"));
+  assert.deepEqual([...inputs.matchAll(/^ {6}(\w+):$/gm)].map((m) => m[1]), ["dry_run", "test_accounts_only", "owner_go", "owner_go_commit", "look_run"]);
+  assert.match(inputs, /dry_run:\n.*\n.*\n {8}default: true/);
+  for (const run of code.match(/^ +(- )?run: .*$/gm)) assert.doesNotMatch(run, /\$\{\{|run: [|>]/);
+});
+test("nothing in front of a write reads another repository", () => {
+  for (const f of ["gate.mjs", "git.mjs", "read.mjs", "run.mjs", "sources.mjs", "who.mjs"]) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), "utf8"), /kiff\/agents/);
+  assert.doesNotMatch(code, /kiff\/agents/);
+});
