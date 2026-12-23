@@ -90,7 +90,7 @@ interface Services {
   /** How long planque takes to answer the grants read, as when it's slow past the chat's read (27 Nov: 1.8 to 4 s). */
   grantsDelayMs?: number;
   /** What planque answers for one connection by its id (GET …/grants/{id}), where it isn't the list's: a status, or how long it takes. */
-  grantsByID?: Record<string, { status?: number; ms?: number }>;
+  grantsByID?: Record<string, { status?: number; ms?: number; as?: string }>;
   /** The connections read by their id, in order. */
   readByID?: string[];
   /** planque refusing the grants read (a status). */
@@ -141,8 +141,8 @@ function net(s: Services) {
       if (byID && (init?.method ?? "GET") === "GET") {
         if (!headers.authorization?.startsWith("Bearer ") || headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
         (s.readByID ??= []).push(byID);
-        const { status, ms } = s.grantsByID?.[byID] ?? {};
-        const found = s.grants.find((g) => g.id === byID);
+        const { status, ms, as } = s.grantsByID?.[byID] ?? {};
+        const found = s.grants.find((g) => g.id === (as ?? byID));
         if (ms) await new Promise((resolve) => setTimeout(resolve, ms));
         return status || !found ? new Response("{}", { status: status ?? 404 }) : new Response(JSON.stringify(found), { status: 200 });
       }
@@ -3500,6 +3500,35 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     }
     expect(w.told()).toBeUndefined();
   }, 40_000);
+
+  it("with the list late, a card that names its draft alone isn't named for one app while its Card holds another's tools", async () => {
+    const s = services();
+    const of = (id: string, status: string, tool: string) => ({ ...grant({ status }, { tools: [{ tool, name: tool }] }), id });
+    s.grants = [of("g_1", "connected", "refund_k3f9"), of("g_0", "pending", "send_mail_k9")];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ grants: [{ action: "refund_k3f9" }, { action: "send_mail_k9" }], on_exceed: "owner", aggregates: ASKS_EACH }] };
+    const w = await world(s, { grant: undefined, draft: "drf_1" });
+    w.agents.show(w.stored, { type: "sign_in", id: "s1", grant: "g_1" });
+    const card = async () => ((await w.call("GET", CHAT, undefined)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    s.grantsDelayMs = 4000;
+    const late = await card();
+    expect(s.readByID).toEqual(["g_1"]);
+    expect(late).not.toHaveProperty("grant");
+    expect(late.signs).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    expect(w.told()).toBeUndefined();
+    // Every tool on it is that app's: it's named for it.
+    s.drafts.drf_1 = { status: "draft", version: "v4", agent_id: "refunds-x", cards: [{ grants: [{ action: "refund_k3f9" }], on_exceed: "owner", aggregates: ASKS_EACH }] };
+    expect(await card()).toMatchObject({ grant: "g_1", signs: { card: true } });
+    s.grantsDelayMs = 0;
+    expect(await card()).toMatchObject({ grant: "g_0" });
+  }, 20_000);
+
+  it("takes no other connection's answer for the one it asked for", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending" }), { ...grant({ status: "connected" }), id: "g_other" }];
+    s.grantsDelayMs = 4000;
+    s.grantsByID = { g_1: { as: "g_other" } };
+    expect(await signs(await world(s))).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+  }, 20_000);
 
   it("reads no connection by its id when the list came in time, or when planque refuses this device's read", async () => {
     const s = services();
@@ -6917,6 +6946,24 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     late.s.grantsByID = { grt_sheets: { status: 502 } };
     expect((await late.read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
     expect(late.w.told()).toBeUndefined();
+  }, 20_000);
+
+  // Invariant: a connection nobody could read is asked again, and never told as closed
+  // Category: reliability
+  // Attack: a job is approved, its apps are connected, the list is late and one of them can't be read by its id
+  // Refused: Coach hears nothing and the card says it's connecting, until a read has them all
+  it("an approved job with a connection that wasn't read tells nobody that it's closed", async () => {
+    for (const set of [{}, { connectDown: 403 }]) {
+      const { s, w, read, issue } = await job([gmail({ status: "connected" }), sheets({ status: "connected" })], { set });
+      issue();
+      s.grantsDelayMs = 4000;
+      s.grantsByID = { grt_gmail: { status: 502 } };
+      const seen = await read();
+      expect(seen.answer).toBeUndefined();
+      expect(seen.component.signs).toMatchObject({ card: false, takes: "none" });
+      expect(w.told()).toBeUndefined();
+      expect(s.connects).toBeUndefined();
+    }
   }, 20_000);
 
   // The German office's third card: it names a draft and no connection, and its account's list came late.

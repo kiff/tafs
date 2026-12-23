@@ -5412,7 +5412,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   for (const [c, draft] of jobs) await markJob(event, me, taf, c, draft, read, deps);
   // A Card's approval Coach showed with its draft alone, for a taf with an app: named its grant here, and then marked as
   // any Card's approval is. The rest are a taf with no app's.
-  const named = await nameCardGrants(noApp, grants, draftOf);
+  const named = await nameCardGrants(noApp, read, draftOf);
   waiting.push(...named);
   noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
@@ -5546,6 +5546,11 @@ async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadCo
     unmark(c);
   };
   if (issued(draft.status)) {
+    // One that wasn't read isn't one that's closed: nothing is asked or told of the job until a read has them all.
+    if (some && connects.some((x) => !grants.some((g) => g.id === x.grant))) {
+      const note = connectingNote(connects, grants, lang);
+      return mark({ card: false, takes: "none", words: note }, connects, note);
+    }
     const connecting = await connectOnRead(event, me, taf, c, draft, grants, deps);
     if ("answer" in connecting) return answered(connecting.answer);
     // The line is the card's title too: once KIFF issued the draft, Android draws the title and not the Card's words.
@@ -5686,9 +5691,9 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
  * holds a Card, and planque, read with this phone's proof, holds a live grant for the draft's agent
  * (cardGrantOf: one of several, by its rule). Each gets that grant on its read, as if Coach had named it, and Approve holds the tap to the same naming
  * (decideCoded). A card that already names a grant is never touched; with no live grant, two that wait, or a draft that can't be
- * read in time, nothing is named. Returns the cards named.
+ * read in time, nothing is named; nor is it for a connection read by its id while the Card holds tools of one that wasn't. Returns the cards named.
  */
-async function nameCardGrants(cards: ThreadComponent[], grants: ApprovalGrant[], draftOf: ReadDraft): Promise<ThreadComponent[]> {
+async function nameCardGrants(cards: ThreadComponent[], { grants, some }: MarksRead, draftOf: ReadDraft): Promise<ThreadComponent[]> {
   const named: ThreadComponent[] = [];
   for (const c of cards) {
     const card = c.component as { grant?: unknown; draft: string };
@@ -5697,6 +5702,8 @@ async function nameCardGrants(cards: ThreadComponent[], grants: ApprovalGrant[],
     if (!info || !Array.isArray(info.cards) || info.cards.length === 0) continue;
     const grant = cardGrantOf(info.agent, grants);
     if (!grant) continue;
+    // Its Card holds tools of a connection that wasn't read: that one may be the card's.
+    if (some && coversMore(grants.find((g) => g.id === grant)!, grants, info.cards)) continue;
     c.component = { ...card, grant } as ThreadComponent["component"];
     named.push(c);
   }
