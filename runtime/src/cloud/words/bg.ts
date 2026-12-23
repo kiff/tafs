@@ -1059,6 +1059,7 @@ export const bg: Words = {
   door_concern_off_list_link: (host: string) => `съдържа връзка към сайт, който тази врата не позволява (${host})`,
   door_concern_record: "Записът показва повикване, което не е преминало, или чийто изход е неизвестен",
   door_concern_record_post: (text: string) => `публикация от тази задача не е изпратена: „${text}“`,
+  door_concern_owner_line: "беше оставил нещо за вас, а последното му съобщение вече не го казва",
   door_cant_do_partial: (taf: string, who: string) => `${taf} отговори на част от това, което попита ${who}. Останалото ви чака тук.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} отговори на част от това, което попита ${who}${about}. Останалото ви чака: отворете приложението tafs, за да отговорите.`,
   door_api_label: "От друго приложение",

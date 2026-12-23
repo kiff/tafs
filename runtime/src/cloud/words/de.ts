@@ -1064,6 +1064,7 @@ export const de: Words = {
   door_concern_off_list_link: (host: string) => `sie verlinkt eine Website, die diese Tür nicht erlaubt (${host})`,
   door_concern_record: "das Protokoll zeigt einen Aufruf, der nicht durchging oder dessen Ergebnis unbekannt ist",
   door_concern_record_post: (text: string) => `ein Beitrag aus dieser Aufgabe wurde nicht gesendet: „${text}“`,
+  door_concern_owner_line: "er hatte etwas für dich offengelassen, und seine letzte Nachricht sagt das nicht mehr",
   door_cant_do_partial: (taf: string, who: string) => `${taf} hat einen Teil dessen beantwortet, was ${who} gefragt hat. Der Rest wartet hier auf dich.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} hat einen Teil dessen beantwortet, was ${who}${about} gefragt hat. Der Rest wartet auf dich: Öffne die tafs-App, um zu antworten.`,
   door_api_label: "Aus einer anderen Anwendung",

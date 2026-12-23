@@ -1059,6 +1059,7 @@ export const hr: Words = {
   door_concern_off_list_link: (host: string) => `sadrži poveznicu na web-mjesto koje ova vrata ne dopuštaju (${host})`,
   door_concern_record: "Zapis pokazuje poziv koji nije prošao ili čiji je ishod nepoznat",
   door_concern_record_post: (text: string) => `objava iz ovog zadatka nije poslana: „${text}”`,
+  door_concern_owner_line: "nešto je ostavio vama, a njegova posljednja poruka to više ne kaže",
   door_cant_do_partial: (taf: string, who: string) => `${taf} je odgovorio na dio pitanja pošiljatelja ${who}. Ostatak vas čeka ovdje.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} je odgovorio na dio pitanja pošiljatelja ${who}${about}. Ostatak vas čeka: otvorite aplikaciju tafs da biste odgovorili.`,
   door_api_label: "Iz druge aplikacije",

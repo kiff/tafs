@@ -656,6 +656,7 @@ export const ptBR: Partial<Words> = {
   door_concern_off_list_link: (host: string) => `tem um link para um site que esta porta não permite (${host})`,
   door_concern_record: "o registro mostra uma chamada que não foi concluída ou cujo resultado é desconhecido",
   door_concern_record_post: (text: string) => `uma publicação desta tarefa não foi enviada: «${text}»`,
+  door_concern_owner_line: "ele tinha deixado algo para você, e a última mensagem dele não diz mais isso",
   door_cant_do_partial: (taf: string, who: string) => `${taf} respondeu parte do que ${who} perguntou. O resto está esperando você aqui.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} respondeu parte do que ${who} perguntou${about}. O resto está esperando você: abra o app tafs para responder.`,
   door_link_door_missing: (channel: string) => `A porta do Slack do seu taf não está configurada, então ele não consegue ouvir #${channel}.`,

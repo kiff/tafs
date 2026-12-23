@@ -17633,6 +17633,7 @@ function doorContext(deps: Deps): DoorsContext {
   const agents: DoorsContext["agents"] = {
     getRun: (...a) => deps.agents.getRun(...a),
     runs: (...a) => deps.agents.runs(...a),
+    session: (...a) => deps.agents.session(...a),
     // An app's event answering a run that waits on it: the run goes on to its next model turn, with no person (consent.ts).
     answerWait: async (tenant, ...rest) => {
       await requireUnattended(deps, tenant, rest[0]);
