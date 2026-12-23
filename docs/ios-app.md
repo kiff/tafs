@@ -1547,6 +1547,13 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
   shared table's N1 and N2, `vectors/cards-for-the-phone.json`), is titled `approval.no_app.title` and says
   `approval.no_app.text` in place of the Card's lines. A switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
   act, or one whose frame can't be read, says it can't be approved here (`approval.ask_cant_approve_here`) and offers Decline only.
+  A connection's approve is read by the ask's own digest (`PlanqueClient.grant(_:digest:)`, `GET …/grants?grant=&digest=`):
+  planque answers in the words that digest is of, which are the computer's language when it reads planque in another. The
+  phone works the digest out again over the words that came (`AppModel.askedGrant`), shows them as they are, never
+  translated, and says so above them when they aren't in the phone's language (`approval.digest_lang`). A digest planque
+  refuses (`404 digest_not_this`), or one that doesn't check here, is never drawn: the card says it couldn't be checked
+  (`approval.digest_unchecked`), and offers Decline only. Its Approve reads the grant by that same digest again
+  (`connect(…, ask:)`), never planque's list, which is in the phone's language, so what's signed is what was drawn.
   "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes
