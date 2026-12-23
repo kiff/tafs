@@ -1,3 +1,4 @@
 - Android: a computer's ask to approve a connection is drawn and signed in the words of the ask's own digest, so a computer that reads planque in another language than the phone can have its connection approved there; words in another language are said to be in it, and an ask whose words can't be checked here says so.
 - Android: a taf with no app whose draft holds Cards, such as a phone line's number and its month, is approved on its card, under KIFF's own lines drawn whole; a line the phone can't place, or a Card with no words of KIFF's, and there's no Approve. The phone says so to tafs cloud (`no_app_cards`). The old item Cards' check is gone.
 - Android: a computer's ask stands first on Needs you, above every older card.
+- Android: while a computer waits for the phone's yes, Home says which one, and a tap opens Needs you; an ask for a Card says which taf it's for; Decline's fingerprint sheet says it declines the computer's request and approves nothing.
