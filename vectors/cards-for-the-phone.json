@@ -1,5 +1,5 @@
 {
-  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one.",
+  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `held` is the same for a call that waits in Needs you, as KIFF serves it in /v1/me/exceptions: `held` where the phone is asked to approve that call once, by its id, and null where it isn't (`askable` is KIFF's word, `askable_reason` why not). `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one.",
   "cards": [
     {
       "name": "C1 an app connected for the first time",
@@ -1108,6 +1108,104 @@
         "status": "draft",
         "version": "v4",
         "cards": []
+      },
+      "asks": null
+    },
+    {
+      "name": "V1 a new version of a taf, on its card in Coach",
+      "why": "KIFF takes no ask for an install yet, so the card says where the yes is: on the phone, in Needs you",
+      "card": "knob-v3",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "knob",
+            "id": "knob-v3",
+            "version": 3,
+            "taf_id": "taf_refunds"
+          }
+        }
+      ],
+      "grant": null,
+      "draft": null,
+      "asks": null
+    }
+  ],
+  "held": [
+    {
+      "name": "H1 a call that waits for a yes",
+      "why": "KIFF says the phone may be asked",
+      "held": {
+        "id": "ce_h1",
+        "subject": "refunds-1",
+        "entity_id": "call_h1",
+        "status": "held",
+        "action": "mail_send_message",
+        "created_at": "2026-12-23T09:00:00Z",
+        "expires_at": "2026-12-23T19:00:00Z",
+        "accounting_version": 1,
+        "can_approve_once": true,
+        "askable": true,
+        "proposed": {
+          "action": "mail_send_message",
+          "arguments": {
+            "to": "client@example.com"
+          }
+        },
+        "reason_text": "Your Card asks you first."
+      },
+      "asks": "held"
+    },
+    {
+      "name": "H2 a call only the phone answers",
+      "why": "a purchase is answered on the phone, over what it drew",
+      "held": {
+        "id": "ce_h2",
+        "subject": "refunds-1",
+        "entity_id": "call_h2",
+        "status": "held",
+        "action": "shop_pay",
+        "created_at": "2026-12-23T09:00:00Z",
+        "expires_at": "2026-12-23T19:00:00Z",
+        "accounting_version": 1,
+        "can_approve_once": true,
+        "askable": false,
+        "askable_reason": "phone_only",
+        "proposed": {
+          "action": "shop_pay",
+          "arguments": {
+            "order": "A-1"
+          }
+        },
+        "reason_text": "Your Card asks you first."
+      },
+      "asks": null
+    },
+    {
+      "name": "H3 a new version of a taf that Coach asks to install",
+      "why": "KIFF takes no ask for an install yet, so the card says where the yes is: on the phone, in Needs you",
+      "held": {
+        "id": "ce_h3",
+        "subject": "setup",
+        "entity_id": "call_h3",
+        "status": "held",
+        "action": "version_install",
+        "created_at": "2026-12-23T09:00:00Z",
+        "expires_at": "2026-12-23T19:00:00Z",
+        "accounting_version": 1,
+        "can_approve_once": true,
+        "askable": false,
+        "askable_reason": "install",
+        "proposed": {
+          "action": "version_install",
+          "arguments": {
+            "taf": "taf_refunds",
+            "n": "3"
+          }
+        },
+        "reason_text": "Your Card asks you first."
       },
       "asks": null
     }
