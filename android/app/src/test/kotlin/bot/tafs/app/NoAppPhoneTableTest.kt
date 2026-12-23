@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A taf with no app, against the no-app rows of the table the iPhone reads too (vectors/cards-for-the-phone.json, N1 to N7):
+ * A taf with no app, against the no-app rows of the table the iPhone reads too (vectors/cards-for-the-phone.json, N1 to N8):
  * this phone offers Approve exactly where a computer hands the card to it (`asks` is `card`): with no Card, or with Cards and
  * KIFF's own lines for them drawn whole, in English and in German. A line in a group this phone doesn't draw, a Card unread or
  * with no lines, or another version: no Approve. Both phones answer each row the same, or one of them is wrong.
@@ -40,7 +40,7 @@ class NoAppPhoneTableTest {
   }
 
   @Test fun eachNoAppRowIsApprovedOnThisPhoneExactlyWhereAComputerHandsItOver() {
-    assertTrue("N1 to N7", rows.size >= 7)
+    assertTrue("N1 to N8", rows.size >= 8)
     val approved = rows.mapNotNull { row ->
       val name = row.getValue("name").jsonPrimitive.content
       val want = (row["asks"]?.takeUnless { it is JsonNull }?.jsonPrimitive?.content) == "card"

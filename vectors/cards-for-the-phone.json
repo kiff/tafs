@@ -2174,6 +2174,91 @@
       "asks": "card"
     },
     {
+      "name": "N8 a draft with no app, no Card and no text, and KIFF's lines all the same",
+      "why": "no Card for the lines to sign and no text of tafs cloud's: nothing says what the yes approves, so no phone offers it",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Desk",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint"
+            }
+          }
+        }
+      ],
+      "grant": null,
+      "draft": {
+        "id": "d_1",
+        "agent_id": "agt_desk",
+        "status": "draft",
+        "version": "v3",
+        "cards": [],
+        "category_lines": [
+          {
+            "category": "money",
+            "group": "goes_ahead",
+            "words": "Get a phone number: goes ahead"
+          },
+          {
+            "category": "money",
+            "group": "asks_first",
+            "words": "Give a phone number back: asks you first"
+          },
+          {
+            "category": "limit",
+            "group": "goes_ahead",
+            "words": "+5716011234: 2,000 credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours."
+          },
+          {
+            "category": "limit",
+            "group": "goes_ahead",
+            "words": "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number."
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "1 call in total, then it asks you"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "so at most 2,000 credits in total"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "A call that asks you is refused if you don't answer within 1 day"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "Giving +5716011234 back asks you each time, and can't be undone."
+          },
+          {
+            "category": "unclear",
+            "group": "cant",
+            "words": "If it can't tell what a step would do, it doesn't do it."
+          },
+          {
+            "category": "closed",
+            "group": "cant",
+            "words": "Anything else that changes something, sends or shares data: can't"
+          }
+        ]
+      },
+      "asks": null
+    },
+    {
       "name": "V1 a new version of a taf, on its card in Coach",
       "why": "KIFF takes no ask for an install yet, so the card says where the yes is: on the phone, in Needs you",
       "card": "knob-v3",

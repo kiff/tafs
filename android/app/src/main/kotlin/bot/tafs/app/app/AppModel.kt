@@ -13627,7 +13627,9 @@ class AppModel(
       // Words that show nothing once drawn (blank, or only characters that draw nothing) are none: no Approve under them.
       fun line(s: String?): String? = s?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }
       // No text of its own when KIFF's lines say what it sets up (a phone line's card): those are drawn instead, never nothing.
-      return NoAppWords(line(c.title) ?: return null, line(c.text), line(c.draftVersion) ?: return null)
+      // A text that's sent and draws nothing is no words at all, as a title or version that draws nothing is.
+      val text = c.text?.let { line(it) ?: return null }
+      return NoAppWords(line(c.title) ?: return null, text, line(c.draftVersion) ?: return null)
     }
 
     /**
