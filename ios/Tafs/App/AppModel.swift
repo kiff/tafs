@@ -12018,7 +12018,11 @@ final class AppModel: ObservableObject {
     private func grantUnread(_ c: SetupComponent) -> Bool {
         // A taf with no app has no grant to read: tafs cloud's checked words are its reading. Without them it still waits,
         // and a minute on it says it couldn't be read, with no Approve.
-        if c.isNoApp { return c.noAppWords == nil }
+        if c.isNoApp {
+            guard let words = c.noAppWords else { return true }
+            // No text of tafs cloud's: KIFF's lines are its reading, so it waits for them as for words.
+            return words.text == nil && c.draft.flatMap({ setupDrafts[$0] }).flatMap(SetupComponent.lines) == nil
+        }
         guard let g = c.grant else { return true }
         return !grants.contains { $0.id == g }
     }
@@ -12703,7 +12707,8 @@ final class AppModel: ObservableObject {
     /// What this phone says it can do beyond connect and cards: sign a key and its Card from the key's sheet,
     /// and an app's tools and its Card from Coach's card; and draw tafs cloud's mark of what a fingerprint
     /// signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
-    nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.signs]
+    nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.signs,
+                                              RequestsTogether.noAppCards]
 
     /// Whether a `tools_and_cards` ask is this card's, for what the person was shown: its grant,
     /// planque's approve exactly as this phone builds it for the digest shown (and KIFF's words for

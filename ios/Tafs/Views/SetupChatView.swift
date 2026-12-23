@@ -1981,16 +1981,23 @@ struct SetupApproval: View {
                             .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                     }
                 }
-            } else if let words = component.noAppWords {
+            } else if let words = component.noAppWords, words.text != nil || kiffDraft.flatMap(SetupComponent.lines) != nil {
                 // A taf with no app: nothing of planque's to draw, so tafs cloud's checked words say what this
                 // fingerprint approves ("Set up …", no app and no Card). Only these: never words the card came with.
                 VStack(alignment: .leading, spacing: 6) {
                     Text(words.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("approval.no-app-title")
-                    Text(words.text).scaledFont(15).foregroundColor(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("approval.no-app-text")
+                    if let text = words.text {
+                        Text(text).scaledFont(15).foregroundColor(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("approval.no-app-text")
+                    }
+                    // Its Cards, in KIFF's own lines, drawn whole as on any card that signs one (a phone line's number,
+                    // price and callers' notice): what the fingerprint approves when no app is named.
+                    if let draft = kiffDraft, draft.id == component.draft, let lines = SetupComponent.lines(draft) {
+                        MayDoLinesView(lines: lines).accessibilityIdentifier("approval.no-app-lines")
+                    }
                     // Approve waits for KIFF's own draft to agree (`noAppApprovable`): said, never a silent missing button.
                     if component.noAppApprovable(draft: kiffDraft) == nil, let id = component.draft, !replaced, !answered {
                         if let why = model.setupDraftErrors[id] {

@@ -919,23 +919,19 @@ it, in tafs cloud's words.
   on the chip and the card's edge. One the app can't read is no colour, never a guess
   (`RecipeGalleryTests`).
 
-## A taf with no app that keeps items
+## A taf with no app, and its Cards
 
 Coach's approval card for a taf with no app (it names KIFF's draft and no grant) is approved only on two sources: tafs
 cloud's checked words, and this phone's own read of KIFF's draft, unsigned and at the words' version
-(`SetupComponent.noAppApprovable`). That draft may hold no Card, or **tafs cloud's two item Cards and nothing else**,
-judged on the phone with the terms held in the app (`KIFF/ItemCards.swift`, tafs cloud's `itemCardsRefusal`):
-`items-write` (`tafs_create_item`, `tafs_update_item`, 500 a calendar day) and `items-read` (`tafs_list_items`,
-`tafs_read_item`, 2,000 a calendar day), each once, by its id or that id under the draft's own agent; exactly those
-grants, each with no key but `action` and `title`; `on_exceed: "refuse"` and no `hold_expiry`; one count at that limit
-and window; no Card key outside KIFF's view (`subject` the draft's own agent, `domain` `gateway`, `revises` its own id).
-KIFF's `lines` and `current` are words and change nothing checked. The draft's Cards are read whole for this, every key
-(`AgentDraft.rawCards`, kept by `KIFFClient.draft(id:)`). A card that isn't approvable says which check refused in the
-diagnostics line, never a word of its Cards (`notDrawnWhy`). Tests: `ItemCardsTests`, fed KIFF's real view
-(`runtime/test/fixtures/kiff-item-draft-view.json`) and one refusal per broken term.
-
-tafs cloud no longer makes item Cards, since a taf keeps its own list with none: it answers a no-app draft that holds one
-itself, so no such card reaches Approve. The check stays until the app deletes its copy.
+(`SetupComponent.noAppApprovable`). That draft may hold no Card, or **Cards whose lines KIFF sent and this phone draws
+whole** (`category_lines`, read whole or not at all as `AgentDraft.mayDo`: one line in a group the phone doesn't draw and
+none is kept), as any Card it signs; a phone line's card is one. The lines are drawn on the card, under its title, and a
+card with no text of tafs cloud's is approved only over them. The draft's Cards are read whole for this
+(`AgentDraft.rawCards`, kept by `KIFFClient.draft(id:)`), so a Card that didn't read is never taken for none. The phone
+says it draws these with `no_app_cards` in the chat read's `can`; tafs cloud marks such a card signable only then. A card
+that isn't approvable says which check refused in the diagnostics line, never a word of its Cards (`notDrawnWhy`).
+Tests: `NoAppCardsTests`, on the no-app rows of the table every app reads (`vectors/cards-for-the-phone.json`, N1 to N7),
+and `ApproveOfferedVectorTests`. tafs cloud's two item Cards, which no taf gets any more, are no longer a shape approved.
 
 ## Coach's tools
 
