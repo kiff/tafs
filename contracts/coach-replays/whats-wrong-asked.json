@@ -23,6 +23,7 @@
           },
           "result": {
             "taf": "Shop price check",
+            "kiff_agent": "price",
             "runs_read": 0,
             "not_done": [],
             "reading": "The taf has no runs you may read yet: nothing to check."
