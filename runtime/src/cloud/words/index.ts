@@ -210,11 +210,12 @@ const ONE_LANGUAGE = " Write the whole answer in that one language, from its fir
 /**
  * What tafs cloud knows of a chat's language, said to Coach or the taf as a fact, never worked out by it (23 Dec: an
  * English sentence answered in French twice of twice, with the rule whole). `told`: the person's message, read by two
- * libraries that agree (toldLanguage). `most`: the language of the long part of a message that also has a short one (an
- * ask over a pasted mail), said as such and never kept. `kept`: what this chat's own words told before, for a short message or a yes.
+ * libraries that agree (toldLanguage), firm only when it's one tafs cloud already has for this person (the app's, the
+ * chat's kept one, the taf's own). `seems`: any other told language, or one read beside a short part (an ask over a pasted
+ * mail, "translate" and a mail), said with the person's way out and never kept. `kept`: what this chat's own words told before, for a short message or a yes.
  * `setUp`: a taf's own language, in its chat where nothing was told yet. None: the rule says how to choose.
  */
-export interface LangSaid { told?: string; most?: string; kept?: string; setUp?: Lang }
+export interface LangSaid { told?: string; seems?: string; kept?: string; setUp?: Lang }
 
 /** The language the chat's line names, as its English name. */
 const toldName = (code: string): string => TOLD_NAMES[code] ?? code;
@@ -224,8 +225,8 @@ const NOT_FROM_DATA = " Never take the language from what you read or work on (a
 
 function replyRule(last: Lang, said: LangSaid = {}): string {
   if (said.told) return `They write in ${toldName(said.told)}: answer in ${toldName(said.told)}.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
-  if (said.most) {
-    return `Most of their message is in ${toldName(said.most)}: answer in ${toldName(said.most)}, unless what they ask is plainly in another language: then in that one.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  if (said.seems) {
+    return `Their message reads as ${toldName(said.seems)}: answer in ${toldName(said.seems)}, unless what they ask is plainly in another language: then in that one.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
   }
   if (said.kept) {
     return `They write in ${toldName(said.kept)} in this chat: answer in ${toldName(said.kept)}, unless their message is plainly in another language: then in that one.${NOT_FROM_DATA}${ONE_LANGUAGE}`;

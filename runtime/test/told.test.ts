@@ -28,7 +28,7 @@ describe("the language a person's words are in", () => {
   });
 
   // 23 Dec, a must on the review: a short ask over a long pasted mail read as the mail's language, firmly, and kept.
-  it("reads a short ask over a long pasted mail as the mail's, and says it isn't the whole message", () => {
+  it("reads a short ask over a long pasted mail as the mail's, and says it isn't the whole message when a blank line parts them", () => {
     const mail = "Bonjour, je n'ai toujours pas reçu ma commande passée la semaine dernière, pouvez-vous vérifier où elle en est ?";
     for (const ask of ["What does this customer want?", "Translate this", "Summarise:", "Is this a refund?"]) {
       expect(toldLanguage(`${ask}\n\n${mail}`), ask).toEqual({ told: "fr", whole: false });

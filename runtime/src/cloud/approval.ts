@@ -2561,7 +2561,7 @@ async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<De
   if (unknown) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}`, note: W.handsOffRefused, code: "hands_off_unknown" };
   // A line too long for the apps to draw whole is never approved: the owner would sign one cut short. Coach names fewer.
   const line = W.handsOff(ids.map((id) => live.find((t) => t.id === id)!.name));
-  if (line.length > HANDS_OFF_WORDS_MAX) return { outcome: "answered", answer: `failed: ${HANDS_OFF_REFUSED}`, note: W.handsOffRefused, code: "hands_off_long" };
+  if (line.length > HANDS_OFF_WORDS_MAX) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}`, note: W.handsOffRefused, code: "hands_off_long" };
   // The owner approves a hand-off only once the card's read drew its whole line for them (markHandsOff): a read with no
   // signs, or none yet, drew nothing, so the card is read again, never approved over words never shown.
   const shown = (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { hands_off?: unknown } | undefined;

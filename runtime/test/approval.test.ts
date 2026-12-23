@@ -864,7 +864,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     long.tafs.held.set(`t_acme#${OTHER}`, { ...long.tafs.held.get(`t_acme#${REFUNDS}`)!, id: OTHER, name: `${LONG}!` });
     const longRead = await long.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     expect(((longRead.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "")).not.toContain("hands its result");
-    expect((await long.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    const longAsk = (await long.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body as { answer?: string };
+    expect(longAsk).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    // The refusal lists the tafs it may name, as the one for an unknown name does.
+    expect(longAsk.answer).toContain("The tafs this person can give work to, each name and id");
     // A first connection's card already says the Card comes next: the hand-off line goes first, whole, within 160.
     const first = services();
     first.grants = [grant()];

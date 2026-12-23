@@ -32,6 +32,9 @@ export const TOLD_NAMES: Readonly<Record<string, string>> = {
   mk: "Macedonian", mn: "Mongolian", ne: "Nepali", km: "Khmer", lo: "Lao", tk: "Turkmen", hi: "Hindi", ur: "Urdu",
 };
 
+/** A tafs language as these codes name it: its first part ("pt-BR" → "pt", "zh-Hant" → "zh", "sr-Latn" → "sr"). */
+export const toldCodeOf = (lang: string): string => lang.split("-")[0]!;
+
 const letters = (s: string): number => (s.match(/\p{L}/gu) ?? []).length;
 
 /** One paragraph's language, when both say the same and it's one this tells; else none. */
