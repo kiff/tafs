@@ -1059,7 +1059,9 @@ the failure colour, and add none of their own (`RefusedLines`). The live stream'
 
 - A job run's first message is the job's instruction, shown as a small note. When its schedule's check handed it
   items, the note says how many after the instruction ("Its check found 2 new items.", `checkStart`), never the
-  items themselves: they're the app's data, kept whole in the run's input for the taf, not the owner's words.
+  items themselves: they're the app's data, kept whole in the run's input for the taf, not the owner's words. Nor does
+  it show the line kiff/agents adds last for the taf alone ("[From the runtime, not your notes: …]", when its last run
+  ended and how).
 - **The loop card**, kiff/agents' `confirm` with id `tafs-loop-N` and `loop: {tool, pages}`, shown when a run read
   page after page of one list, comes in tafs cloud's words in the person's language: "Still reading", the read by
   its KIFF title (else "the same list", never its tool name), and **Read on** / **Stop here**, whose values stay

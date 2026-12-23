@@ -430,7 +430,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       créditos: ["crédito"], concluído: ["concluídas"], aprovar: ["aprove"], falhou: ["falhas"],
       "perguntar ao coach": ["pedir ao coach"], "tentar novamente": ["tente novamente", "tente mais tarde"],
     },
-    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw"] },
+    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw", "probeer het over een paar minuten opnieuw"] },
     pl: {
       kredyty: ["kredyt"], aktywność: ["aktywności"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
       pukanie: ["zapuka"], "zapytaj coacha": ["poproś coacha"], "spróbuj ponownie": ["spróbuj później"],

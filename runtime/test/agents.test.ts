@@ -256,6 +256,11 @@ describe("kiff/agents client", () => {
     expect(err).toBeInstanceOf(AgentsError);
     expect(err).toMatchObject({ status: 400, message: "registry: a run needs a cost cap" });
     await expect(agents.cancelRun("t_acme", "taf1", "r1")).rejects.toMatchObject({ status: 409, message: "kiff/agents answered 409" });
+    // The day's ceiling for making tafs, and whether only other runs hold what's left of it.
+    for (const running of [true, false]) {
+      const paused = server(() => new Response(JSON.stringify({ error: "making_paused", message: "paused", ...(running ? { running } : {}) }), { status: 409 }));
+      await expect(paused.agents.cancelRun("t_acme", "taf1", "r1")).rejects.toMatchObject({ status: 409, code: "making_paused", running });
+    }
     expect(await agents.getAgent("t_acme", "gone")).toBeUndefined();
     await expect(agents.deleteAgent("t_acme", "gone")).resolves.toBeUndefined();
     await expect(agents.deleteAgent("t_acme", "taf1")).resolves.toBeUndefined();

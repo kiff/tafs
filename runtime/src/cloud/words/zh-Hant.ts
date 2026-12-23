@@ -498,6 +498,8 @@ export const zhHant: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "這個 taf 正在切換版本：切換完成或取消後就會再次執行。",
   refusal_run_changed: "這段對話在此期間有變動。請再讀一次，然後重新傳送您的訊息。",
+  refusal_making_paused: (time: string) => `Coach 今天已經做了很多，所以製作更多 tafs 會暫停到 ${time}。目前做好的內容都會保留。`,
+  refusal_making_paused_running: (time: string) => `其他工作完成前，Coach 已達今天的上限。請幾分鐘後再試；如果仍然暫停，會在 ${time} 繼續。目前做好的內容都會保留。`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "由 Coach 模式建立",
   version_by_you: "由您建立",

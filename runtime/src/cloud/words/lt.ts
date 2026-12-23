@@ -498,6 +498,8 @@ export const lt: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Šis taf keičia versiją: jis vėl veiks, kai keitimas baigsis arba bus atšauktas.",
   refusal_run_changed: "Šis pokalbis tuo metu pasikeitė. Perskaitykite jį dar kartą ir išsiųskite žinutę iš naujo.",
+  refusal_making_paused: (time: string) => `Coach šiandien sukūrė daug, todėl naujų tafs kūrimas sustabdytas iki ${time}. Viskas, kas sukurta iki šiol, išlieka.`,
+  refusal_making_paused_running: (time: string) => `Coach pasiekė šiandienos ribą, kol baigiamas kitas darbas. Pabandykite dar kartą po kelių minučių; jei vis dar sustabdyta, tęsis ${time}. Viskas, kas sukurta iki šiol, išlieka.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Sukūrė Coach režimas",
   version_by_you: "Sukūrėte jūs",
