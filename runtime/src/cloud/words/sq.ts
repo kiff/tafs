@@ -29,4 +29,6 @@ export const sq: Partial<Words> = {
   ai_consent_paused_not_given: "Pezulluar: përdorimi i AI për ekzekutimet e këtij taf-i u tërhoq. Vazhdon sapo të lejohet sërish, ose sapo ta marrë përsipër dikush që menaxhon tafs-et.",
   ai_consent_paused_left: "Pezulluar: personi, pëlqimi për AI i të cilit përdorej nga ekzekutimet e tij, nuk është më në llogari. Vazhdon sapo ta marrë përsipër dikush që menaxhon tafs-et.",
   push_ask_body: "Kompjuteri juaj kërkon miratimin tuaj. Hapni tafs për të parë se për çfarë bëhet fjalë.",
+  // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
+  approval_no_app_text: "Asnjë aplikacion nuk është i lidhur dhe nuk ka Card, ndaj nuk mund të veprojë në asnjë aplikacion as të lëvizë para. Mirato për ta konfiguruar.",
 };
