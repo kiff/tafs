@@ -2112,6 +2112,7 @@
     <string name="needs_you_asked_in_chat">התבקש בשיחה עם %1$s</string>
     <string name="needs_you_asked_in_coach">התבקש ב-Coach</string>
     <string name="needs_you_asks_lapses">%1$s שואל: %2$s. %3$s. תוקף הבקשה פג ב-%4$s. %5$s</string>
+    <string name="needs_you_asks_unread">לא ניתן היה לקרוא את הבקשות מהמחשבים שלך. שום דבר מהן לא מתקדם בלי האישור שלך.</string>
     <string name="needs_you_card_unit_changed">הבקשה הזו השתנתה. יש לקרוא אותה שוב לפני שמבטלים אותה.</string>
     <string name="needs_you_card_unit_dismiss_prompt">ביטול %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">הבקשה לא בוטלה. %1$s</string>

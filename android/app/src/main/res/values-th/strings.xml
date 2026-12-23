@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">ขอในแชตของ %1$s</string>
     <string name="needs_you_asked_in_coach">ขอใน Coach</string>
     <string name="needs_you_asks_lapses">%1$s ถามว่า: %2$s %3$s จะหมดอายุเมื่อ %4$s %5$s</string>
+    <string name="needs_you_asks_unread">อ่านคำขอจากคอมพิวเตอร์ของคุณไม่ได้ ไม่มีคำขอใดดำเนินต่อหากคุณไม่อนุมัติ</string>
     <string name="needs_you_card_unit_changed">คำขอนี้เปลี่ยนไป อ่านอีกครั้งก่อนปิด</string>
     <string name="needs_you_card_unit_dismiss_prompt">ปิด %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">ยังไม่ได้ปิดคำขอ %1$s</string>

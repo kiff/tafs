@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">បានស្នើក្នុងការសន្ទនារបស់ %1$s</string>
     <string name="needs_you_asked_in_coach">បានស្នើក្នុង Coach</string>
     <string name="needs_you_asks_lapses">%1$s សួរ៖ %2$s។ %3$s។ វាផុតកំណត់នៅ %4$s។ %5$s</string>
+    <string name="needs_you_asks_unread">មិនអាចអានសំណើពីកុំព្យូទ័ររបស់អ្នកបានទេ។ គ្មានសំណើណាមួយដំណើរការដោយគ្មានការយល់ព្រមរបស់អ្នកទេ។</string>
     <string name="needs_you_card_unit_changed">សំណើនេះបានផ្លាស់ប្តូរ។ អានវាម្តងទៀតមុនពេលបដិសេធចោល។</string>
     <string name="needs_you_card_unit_dismiss_prompt">បដិសេធចោល %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">សំណើមិនត្រូវបានបដិសេធចោលទេ។ %1$s</string>

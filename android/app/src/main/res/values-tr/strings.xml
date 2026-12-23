@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Sohbette istendi: %1$s</string>
     <string name="needs_you_asked_in_coach">Sohbette istendi: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soruyor: %2$s. %3$s. Süresi şu saatte dolar: %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Bilgisayarlarınızdan gelen istekler okunamadı. Onay vermeden hiçbiri ilerlemez.</string>
     <string name="needs_you_card_unit_changed">Bu istek değişti. Kapatmadan önce tekrar okuyun.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Kapat: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">İstek kapatılmadı. %1$s</string>

@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Gefragt im Chat von %1$s</string>
     <string name="needs_you_asked_in_coach">Gefragt in Coach</string>
     <string name="needs_you_asks_lapses">%1$s fragt: %2$s. %3$s. Läuft um %4$s ab. %5$s</string>
+    <string name="needs_you_asks_unread">Anfragen deiner Computer konnten nicht gelesen werden. Nichts davon geht ohne deine Genehmigung weiter.</string>
     <string name="needs_you_card_unit_changed">Diese Anfrage hat sich geändert. Lies sie erneut, bevor du sie verwirfst.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s verwerfen</string>
     <string name="needs_you_card_unit_not_dismissed">Die Anfrage wurde nicht verworfen. %1$s</string>

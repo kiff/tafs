@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Demandé dans le chat de %1$s</string>
     <string name="needs_you_asked_in_coach">Demandé dans Coach</string>
     <string name="needs_you_asks_lapses">%1$s demande : %2$s. %3$s. Expire à %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Les demandes de vos ordinateurs n’ont pas pu être lues. Rien de ce qu’ils demandent ne se fait sans votre approbation.</string>
     <string name="needs_you_card_unit_changed">Cette demande a changé. Relisez-la avant de l\'ignorer.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Ignorer %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">La demande n\'a pas été ignorée. %1$s</string>

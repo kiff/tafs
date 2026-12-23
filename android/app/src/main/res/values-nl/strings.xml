@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Gevraagd in de chat van %1$s</string>
     <string name="needs_you_asked_in_coach">Gevraagd in Coach</string>
     <string name="needs_you_asks_lapses">%1$s vraagt: %2$s. %3$s. Het vervalt om %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Verzoeken van je computers konden niet worden gelezen. Niets wat ze vragen gaat door zonder je goedkeuring.</string>
     <string name="needs_you_card_unit_changed">Dit verzoek is gewijzigd. Lees het opnieuw voordat je het negeert.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s negeren</string>
     <string name="needs_you_card_unit_not_dismissed">Het verzoek is niet genegeerd. %1$s</string>

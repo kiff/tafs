@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Chiesto nella chat di %1$s</string>
     <string name="needs_you_asked_in_coach">Chiesto in Coach</string>
     <string name="needs_you_asks_lapses">%1$s chiede: %2$s. %3$s. Scade alle %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Non è stato possibile leggere le richieste dei tuoi computer. Nulla di ciò che chiedono va avanti senza la tua approvazione.</string>
     <string name="needs_you_card_unit_changed">Questa richiesta è cambiata. Rileggila prima di ignorarla.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Ignora %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">La richiesta non è stata ignorata. %1$s</string>

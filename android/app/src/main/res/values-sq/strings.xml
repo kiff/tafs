@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Kërkuar në bisedë: %1$s</string>
     <string name="needs_you_asked_in_coach">Kërkuar në Coach</string>
     <string name="needs_you_asks_lapses">%1$s pyet: %2$s. %3$s. Skadon në %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Kërkesat nga kompjuterët e tu nuk u lexuan dot. Asgjë nga ato që kërkojnë nuk vazhdon pa miratimin tënd.</string>
     <string name="needs_you_card_unit_changed">Kjo kërkesë ndryshoi. Lexojeni sërish para se ta hidhni poshtë.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Hidhni poshtë: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Kërkesa nuk u hodh poshtë. %1$s</string>

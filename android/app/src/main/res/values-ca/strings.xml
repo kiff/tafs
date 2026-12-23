@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Demanat al xat de %1$s</string>
     <string name="needs_you_asked_in_coach">Demanat a Coach</string>
     <string name="needs_you_asks_lapses">%1$s pregunta: %2$s. %3$s. Caduca a les %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">No s’han pogut llegir les sol·licituds dels teus ordinadors. Res del que demanen no tira endavant sense la teva aprovació.</string>
     <string name="needs_you_card_unit_changed">Aquesta sol·licitud ha canviat. Torna-la a llegir abans de descartar-la.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Descarta %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">La sol·licitud no s\'ha descartat. %1$s</string>

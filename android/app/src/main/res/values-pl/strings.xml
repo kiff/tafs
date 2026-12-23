@@ -2182,6 +2182,7 @@
     <string name="needs_you_asked_in_chat">Prośba z czatu: %1$s</string>
     <string name="needs_you_asked_in_coach">Prośba z czatu: Coach</string>
     <string name="needs_you_asks_lapses">%1$s pyta: %2$s. %3$s. Wygasa: %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Nie udało się odczytać próśb z Twoich komputerów. Nic, o co proszą, nie zostanie wykonane bez Twojej zgody.</string>
     <string name="needs_you_card_unit_changed">Ta prośba się zmieniła. Odczytaj ją ponownie, zanim ją odrzucisz.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Odrzuć %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Prośba nie została odrzucona. %1$s</string>

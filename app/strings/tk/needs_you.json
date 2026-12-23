@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Söhbetdeşlikde soraldy: {taf}",
   "needs_you.asked_in_coach": "Söhbetdeşlikde soraldy: Coach",
   "needs_you.asks_lapses": "{taf} soraýar: {what}. {reason}. Ol {time} möhleti gutarýar. {nothing_sent}",
+  "needs_you.asks_unread": "Kompýuterleriňizden gelen haýyşlary okap bolmady. Siziň tassyklamaňyz bolmasa, hiç biri dowam etmeýär.",
   "needs_you.card_unit.changed": "Bu haýyş üýtgedi. Ony ýapmazdan öň täzeden okaň.",
   "needs_you.card_unit.dismiss_prompt": "{title} ýapyň",
   "needs_you.card_unit.not_dismissed": "Haýyş ýapylmady. {why}",

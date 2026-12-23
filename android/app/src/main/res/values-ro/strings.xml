@@ -2112,6 +2112,7 @@
     <string name="needs_you_asked_in_chat">Cerut în conversația cu %1$s</string>
     <string name="needs_you_asked_in_coach">Cerut în Coach</string>
     <string name="needs_you_asks_lapses">%1$s cere: %2$s. %3$s. Expiră la %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Cererile de la computerele tale nu au putut fi citite. Nimic din ce cer nu merge mai departe fără aprobarea ta.</string>
     <string name="needs_you_card_unit_changed">Această solicitare s-a schimbat. Citiți-o din nou înainte de a o respinge.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Respingeți: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Solicitarea nu a fost respinsă. %1$s</string>

@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">%1$s-এর চ্যাটে চাওয়া হয়েছে</string>
     <string name="needs_you_asked_in_coach">Coach-এ চাওয়া হয়েছে</string>
     <string name="needs_you_asks_lapses">%1$s জিজ্ঞেস করছে: %2$s। %3$s। এটি %4$s-এ শেষ হয়ে যায়। %5$s</string>
+    <string name="needs_you_asks_unread">আপনার কম্পিউটার থেকে পাঠানো অনুরোধগুলো পড়া যায়নি। আপনার অনুমোদন ছাড়া কোনোটিই এগোবে না।</string>
     <string name="needs_you_card_unit_changed">এই অনুরোধ বদলেছে। বাতিল করার আগে আবার পড়ুন।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s বাতিল করুন</string>
     <string name="needs_you_card_unit_not_dismissed">অনুরোধ বাতিল হয়নি। %1$s</string>

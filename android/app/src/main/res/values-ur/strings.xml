@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">%1$s کی چیٹ میں پوچھا گیا</string>
     <string name="needs_you_asked_in_coach">Coach میں پوچھا گیا</string>
     <string name="needs_you_asks_lapses">%1$s مانگتا ہے: %2$s۔ %3$s۔ یہ %4$s پر ختم ہو جاتا ہے۔ %5$s</string>
+    <string name="needs_you_asks_unread">آپ کے کمپیوٹرز سے آنے والی درخواستیں پڑھی نہیں جا سکیں۔ آپ کی منظوری کے بغیر ان میں سے کوئی آگے نہیں بڑھتی۔</string>
     <string name="needs_you_card_unit_changed">یہ درخواست بدل گئی۔ اسے ہٹانے سے پہلے دوبارہ پڑھیں۔</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ہٹائیں</string>
     <string name="needs_you_card_unit_not_dismissed">درخواست نہیں ہٹی۔ %1$s</string>

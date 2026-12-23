@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">%1$s 채팅에서 요청함</string>
     <string name="needs_you_asked_in_coach">Coach에서 요청함</string>
     <string name="needs_you_asks_lapses">%1$s의 요청: %2$s. %3$s. %4$s에 만료됩니다. %5$s</string>
+    <string name="needs_you_asks_unread">컴퓨터에서 보낸 요청을 읽을 수 없습니다. 승인하지 않으면 어떤 요청도 진행되지 않습니다.</string>
     <string name="needs_you_card_unit_changed">이 요청이 바뀌었습니다. 닫기 전에 다시 읽어 보세요.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s 닫기</string>
     <string name="needs_you_card_unit_not_dismissed">요청을 닫지 못했습니다. %1$s</string>

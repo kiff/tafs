@@ -505551,6 +505551,269 @@
         }
       }
     },
+    "needs_you.asks_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة الطلبات من أجهزة الكمبيوتر لديك. لا يتم أي منها دون موافقتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompüterlərinizdən gələn sorğuları oxumaq mümkün olmadı. Təsdiqiniz olmadan heç biri irəliləmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заявките от вашите компютри не можаха да бъдат прочетени. Нищо от тях не продължава без вашето одобрение."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার কম্পিউটার থেকে পাঠানো অনুরোধগুলো পড়া যায়নি। আপনার অনুমোদন ছাড়া কোনোটিই এগোবে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s’han pogut llegir les sol·licituds dels teus ordinadors. Res del que demanen no tira endavant sense la teva aprovació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádosti z vašich počítačů se nepodařilo načíst. Nic z toho, oč žádají, neproběhne bez vašeho schválení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen deiner Computer konnten nicht gelesen werden. Nichts davon geht ohne deine Genehmigung weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer las solicitudes de tus ordenadores. Nada de lo que piden sigue adelante sin tu aprobación."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu arvutite taotlusi ei õnnestunud lugeda. Midagi neist ei lähe edasi ilma sinu kinnituseta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les demandes de vos ordinateurs n’ont pas pu être lues. Rien de ce qu’ils demandent ne se fait sans votre approbation."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לקרוא את הבקשות מהמחשבים שלך. שום דבר מהן לא מתקדם בלי האישור שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कंप्यूटरों से आए अनुरोध पढ़े नहीं जा सके। आपकी स्वीकृति के बिना इनमें से कोई आगे नहीं बढ़ता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahtjeve s vaših računala nije bilo moguće pročitati. Ništa od onoga što traže ne ide dalje bez vašeg odobrenja."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A számítógépeid kéréseit nem sikerült beolvasni. Semmi sem történik meg a jóváhagyásod nélkül."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր համակարգիչներից ստացված հարցումները չհաջողվեց կարդալ։ Առանց ձեր հաստատման դրանցից ոչ մեկը չի կատարվի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan dari komputer Anda tidak dapat dibaca. Tidak ada yang berjalan tanpa persetujuan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere le richieste dei tuoi computer. Nulla di ciò che chiedono va avanti senza la tua approvazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピューターからの依頼を読み込めませんでした。あなたが承認しない限り、どの依頼も進みません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი კომპიუტერებიდან მოთხოვნების წაკითხვა ვერ მოხერხდა. თქვენი დადასტურების გარეშე არცერთი არ შესრულდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចអានសំណើពីកុំព្យូទ័ររបស់អ្នកបានទេ។ គ្មានសំណើណាមួយដំណើរការដោយគ្មានការយល់ព្រមរបស់អ្នកទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터에서 보낸 요청을 읽을 수 없습니다. 승인하지 않으면 어떤 요청도 진행되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ສາມາດອ່ານຄຳຂໍຈາກຄອມພິວເຕີຂອງທ່ານໄດ້. ບໍ່ມີຄຳຂໍໃດດຳເນີນຕໍ່ໂດຍບໍ່ມີການອະນຸມັດຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepavyko perskaityti jūsų kompiuterių prašymų. Niekas, ko jie prašo, nevyksta be jūsų patvirtinimo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavu datoru pieprasījumus neizdevās nolasīt. Nekas no tā, ko tie lūdz, nenotiek bez tava apstiprinājuma."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барањата од вашите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без ваше одобрување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны компьютерүүдээс ирсэн хүсэлтийг уншиж чадсангүй. Таны зөвшөөрөлгүйгээр аль нь ч үргэлжлэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंका कम्प्युटरबाट आएका अनुरोधहरू पढ्न सकिएन। तपाईंको स्वीकृतिबिना कुनै पनि अगाडि बढ्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzoeken van je computers konden niet worden gelezen. Niets wat ze vragen gaat door zonder je goedkeuring."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odczytać próśb z Twoich komputerów. Nic, o co proszą, nie zostanie wykonane bez Twojej zgody."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler os pedidos dos seus computadores. Nada do que pedem avança sem a sua aprovação."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler os pedidos dos seus computadores. Nada do que eles pedem avança sem a sua aprovação."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cererile de la computerele tale nu au putut fi citite. Nimic din ce cer nu merge mai departe fără aprobarea ta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadosti z vašich počítačov sa nepodarilo načítať. Nič z toho, o čo žiadajú, sa nevykoná bez vášho schválenia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahtev iz vaših računalnikov ni bilo mogoče prebrati. Nič od tega, kar prosijo, se ne zgodi brez vaše odobritve."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kërkesat nga kompjuterët e tu nuk u lexuan dot. Asgjë nga ato që kërkojnë nuk vazhdon pa miratimin tënd."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahteve sa vaših računara nije bilo moguće pročitati. Ništa od onoga što traže ne ide dalje bez vašeg odobrenja."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่านคำขอจากคอมพิวเตอร์ของคุณไม่ได้ ไม่มีคำขอใดดำเนินต่อหากคุณไม่อนุมัติ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompýuterleriňizden gelen haýyşlary okap bolmady. Siziň tassyklamaňyz bolmasa, hiç biri dowam etmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarlarınızdan gelen istekler okunamadı. Onay vermeden hiçbiri ilerlemez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے کمپیوٹرز سے آنے والی درخواستیں پڑھی نہیں جا سکیں۔ آپ کی منظوری کے بغیر ان میں سے کوئی آگے نہیں بڑھتی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể đọc các yêu cầu từ máy tính của bạn. Không yêu cầu nào được thực hiện khi chưa có sự chấp thuận của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取你的電腦傳來的請求。未經你核准，任何請求都不會進行。"
+          }
+        }
+      }
+    },
     "needs_you.card_unit.changed": {
       "extractionState": "manual",
       "localizations": {

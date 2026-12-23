@@ -2112,6 +2112,7 @@
     <string name="needs_you_asked_in_chat">Jautāts sarunā: %1$s</string>
     <string name="needs_you_asked_in_coach">Jautāts sarunā: Coach</string>
     <string name="needs_you_asks_lapses">%1$s lūdz: %2$s. %3$s. Derīgs līdz %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Tavu datoru pieprasījumus neizdevās nolasīt. Nekas no tā, ko tie lūdz, nenotiek bez tava apstiprinājuma.</string>
     <string name="needs_you_card_unit_changed">Šis pieprasījums mainījās. Pirms to noraidi, izlasi to vēlreiz.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Noraidīt: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Pieprasījums netika noraidīts. %1$s</string>

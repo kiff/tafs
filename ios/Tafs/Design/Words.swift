@@ -3931,6 +3931,8 @@ enum Words {
         static var askedInCoach: String { Words.line("needs_you.asked_in_coach") }
         /// {taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}
         static func asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String) -> String { Words.line("needs_you.asks_lapses", taf, what, reason, time, nothingSent) }
+        /// Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval.
+        static var asksUnread: String { Words.line("needs_you.asks_unread") }
         enum CardUnit {
             /// This request changed. Read it again before dismissing it.
             static var changed: String { Words.line("needs_you.card_unit.changed") }

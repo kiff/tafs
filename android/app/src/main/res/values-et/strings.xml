@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Küsiti vestluses: %1$s</string>
     <string name="needs_you_asked_in_coach">Küsiti vestluses: Coach</string>
     <string name="needs_you_asks_lapses">%1$s küsib: %2$s. %3$s. Aegub %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Sinu arvutite taotlusi ei õnnestunud lugeda. Midagi neist ei lähe edasi ilma sinu kinnituseta.</string>
     <string name="needs_you_card_unit_changed">See päring muutus. Loe see enne kõrvaldamist uuesti läbi.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Kõrvalda: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Päringut ei kõrvaldatud. %1$s</string>

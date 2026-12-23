@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Paprašyta pokalbyje: {taf}",
   "needs_you.asked_in_coach": "Paprašyta pokalbyje: Coach",
   "needs_you.asks_lapses": "{taf} prašo: {what}. {reason}. Nebegalios {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Nepavyko perskaityti jūsų kompiuterių prašymų. Niekas, ko jie prašo, nevyksta be jūsų patvirtinimo.",
   "needs_you.card_unit.changed": "Šis prašymas pasikeitė. Prieš atsisakydami perskaitykite jį dar kartą.",
   "needs_you.card_unit.dismiss_prompt": "Atsisakyti: {title}",
   "needs_you.card_unit.not_dismissed": "Prašymo neatsisakyta. {why}",

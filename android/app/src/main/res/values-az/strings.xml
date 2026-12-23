@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Söhbətdə istənib: %1$s</string>
     <string name="needs_you_asked_in_coach">Söhbətdə istənib: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soruşur: %2$s. %3$s. Vaxtı %4$s-da bitir. %5$s</string>
+    <string name="needs_you_asks_unread">Kompüterlərinizdən gələn sorğuları oxumaq mümkün olmadı. Təsdiqiniz olmadan heç biri irəliləmir.</string>
     <string name="needs_you_card_unit_changed">Bu sorğu dəyişdi. Onu bağlamazdan əvvəl yenidən oxuyun.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s bağlansın</string>
     <string name="needs_you_card_unit_not_dismissed">Sorğu bağlanmadı. %1$s</string>

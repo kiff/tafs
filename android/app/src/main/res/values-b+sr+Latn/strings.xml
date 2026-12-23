@@ -2112,6 +2112,7 @@
     <string name="needs_you_asked_in_chat">Zatraženo u razgovoru: %1$s</string>
     <string name="needs_you_asked_in_coach">Zatraženo u razgovoru: Coach</string>
     <string name="needs_you_asks_lapses">%1$s pita: %2$s. %3$s. Prestaje važiti u %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Zahteve sa vaših računara nije bilo moguće pročitati. Ništa od onoga što traže ne ide dalje bez vašeg odobrenja.</string>
     <string name="needs_you_card_unit_changed">Ovaj se zahtev promenio. Pročitajte ga ponovo pre odbacivanja.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Odbacite: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Zahtev nije odbačen. %1$s</string>

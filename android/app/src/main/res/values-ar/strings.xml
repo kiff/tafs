@@ -2322,6 +2322,7 @@
     <string name="needs_you_asked_in_chat">طُلب في محادثة %1$s</string>
     <string name="needs_you_asked_in_coach">طُلب في Coach</string>
     <string name="needs_you_asks_lapses">%1$s يسأل: %2$s. %3$s. ينتهي في %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">تعذّرت قراءة الطلبات من أجهزة الكمبيوتر لديك. لا يتم أي منها دون موافقتك.</string>
     <string name="needs_you_card_unit_changed">تغيّر هذا الطلب. اقرأه مرة أخرى قبل تجاهله.</string>
     <string name="needs_you_card_unit_dismiss_prompt">تجاهل %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">لم يتم تجاهل الطلب. %1$s</string>

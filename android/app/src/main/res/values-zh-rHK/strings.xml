@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">在 %1$s 的對話中提出</string>
     <string name="needs_you_asked_in_coach">在 Coach 中提出</string>
     <string name="needs_you_asks_lapses">%1$s 詢問：%2$s。%3$s。將於 %4$s 失效。%5$s</string>
+    <string name="needs_you_asks_unread">無法讀取你的電腦傳來的請求。未經你核准，任何請求都不會進行。</string>
     <string name="needs_you_card_unit_changed">此請求已變更。請重新閱讀後再關閉。</string>
     <string name="needs_you_card_unit_dismiss_prompt">關閉%1$s</string>
     <string name="needs_you_card_unit_not_dismissed">未能關閉此請求。%1$s</string>

@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "{taf} 채팅에서 요청함",
   "needs_you.asked_in_coach": "Coach에서 요청함",
   "needs_you.asks_lapses": "{taf}의 요청: {what}. {reason}. {time}에 만료됩니다. {nothing_sent}",
+  "needs_you.asks_unread": "컴퓨터에서 보낸 요청을 읽을 수 없습니다. 승인하지 않으면 어떤 요청도 진행되지 않습니다.",
   "needs_you.card_unit.changed": "이 요청이 바뀌었습니다. 닫기 전에 다시 읽어 보세요.",
   "needs_you.card_unit.dismiss_prompt": "{title} 닫기",
   "needs_you.card_unit.not_dismissed": "요청을 닫지 못했습니다. {why}",

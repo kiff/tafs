@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "បានស្នើក្នុងការសន្ទនារបស់ {taf}",
   "needs_you.asked_in_coach": "បានស្នើក្នុង Coach",
   "needs_you.asks_lapses": "{taf} សួរ៖ {what}។ {reason}។ វាផុតកំណត់នៅ {time}។ {nothing_sent}",
+  "needs_you.asks_unread": "មិនអាចអានសំណើពីកុំព្យូទ័ររបស់អ្នកបានទេ។ គ្មានសំណើណាមួយដំណើរការដោយគ្មានការយល់ព្រមរបស់អ្នកទេ។",
   "needs_you.card_unit.changed": "សំណើនេះបានផ្លាស់ប្តូរ។ អានវាម្តងទៀតមុនពេលបដិសេធចោល។",
   "needs_you.card_unit.dismiss_prompt": "បដិសេធចោល {title}",
   "needs_you.card_unit.not_dismissed": "សំណើមិនត្រូវបានបដិសេធចោលទេ។ {why}",

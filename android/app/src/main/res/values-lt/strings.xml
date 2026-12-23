@@ -2182,6 +2182,7 @@
     <string name="needs_you_asked_in_chat">Paprašyta pokalbyje: %1$s</string>
     <string name="needs_you_asked_in_coach">Paprašyta pokalbyje: Coach</string>
     <string name="needs_you_asks_lapses">%1$s prašo: %2$s. %3$s. Nebegalios %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Nepavyko perskaityti jūsų kompiuterių prašymų. Niekas, ko jie prašo, nevyksta be jūsų patvirtinimo.</string>
     <string name="needs_you_card_unit_changed">Šis prašymas pasikeitė. Prieš atsisakydami perskaitykite jį dar kartą.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Atsisakyti: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Prašymo neatsisakyta. %1$s</string>

@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Поискано в чата на %1$s</string>
     <string name="needs_you_asked_in_coach">Поискано в Coach</string>
     <string name="needs_you_asks_lapses">%1$s иска: %2$s. %3$s. Изтича в %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Заявките от вашите компютри не можаха да бъдат прочетени. Нищо от тях не продължава без вашето одобрение.</string>
     <string name="needs_you_card_unit_changed">Тази заявка се промени. Прочетете я отново, преди да я отхвърлите.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Отхвърляне: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Заявката не беше отхвърлена. %1$s</string>

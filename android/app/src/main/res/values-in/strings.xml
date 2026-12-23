@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">Diminta di obrolan %1$s</string>
     <string name="needs_you_asked_in_coach">Diminta di Coach</string>
     <string name="needs_you_asks_lapses">%1$s bertanya: %2$s. %3$s. Kedaluwarsa pada %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Permintaan dari komputer Anda tidak dapat dibaca. Tidak ada yang berjalan tanpa persetujuan Anda.</string>
     <string name="needs_you_card_unit_changed">Permintaan ini berubah. Baca lagi sebelum mengabaikannya.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Abaikan %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Permintaan tidak diabaikan. %1$s</string>

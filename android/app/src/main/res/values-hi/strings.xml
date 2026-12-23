@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">%1$s की चैट में पूछा गया</string>
     <string name="needs_you_asked_in_coach">Coach में पूछा गया</string>
     <string name="needs_you_asks_lapses">%1$s पूछता है: %2$s। %3$s। यह %4$s पर खत्म हो जाता है। %5$s</string>
+    <string name="needs_you_asks_unread">आपके कंप्यूटरों से आए अनुरोध पढ़े नहीं जा सके। आपकी स्वीकृति के बिना इनमें से कोई आगे नहीं बढ़ता।</string>
     <string name="needs_you_card_unit_changed">यह अनुरोध बदल गया। इसे खारिज करने से पहले फिर पढ़ें।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s खारिज करें</string>
     <string name="needs_you_card_unit_not_dismissed">अनुरोध खारिज नहीं हुआ। %1$s</string>

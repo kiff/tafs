@@ -2104,6 +2104,7 @@ object Words {
     fun askedInChat(taf: String): String = Res.s(R.string.needs_you_asked_in_chat, taf, Words.possessive(taf))
     val askedInCoach: String get() = Res.s(R.string.needs_you_asked_in_coach)
     fun asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String): String = Res.s(R.string.needs_you_asks_lapses, taf, what, reason, time, nothingSent)
+    val asksUnread: String get() = Res.s(R.string.needs_you_asks_unread)
     object CardUnit {
       val changed: String get() = Res.s(R.string.needs_you_card_unit_changed)
       fun dismissPrompt(title: String): String = Res.s(R.string.needs_you_card_unit_dismiss_prompt, title)

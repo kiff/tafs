@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">%1$sのチャットで依頼</string>
     <string name="needs_you_asked_in_coach">Coachで依頼</string>
     <string name="needs_you_asks_lapses">%1$sからのリクエスト：%2$s。%3$s。%4$sに期限切れになります。%5$s</string>
+    <string name="needs_you_asks_unread">コンピューターからの依頼を読み込めませんでした。あなたが承認しない限り、どの依頼も進みません。</string>
     <string name="needs_you_card_unit_changed">このリクエストは変更されました。閉じる前にもう一度確認してください。</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$sを閉じる</string>
     <string name="needs_you_card_unit_not_dismissed">リクエストを閉じられませんでした。%1$s</string>

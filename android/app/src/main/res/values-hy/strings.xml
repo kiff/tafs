@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Խնդրվել է զրույցում՝ %1$s</string>
     <string name="needs_you_asked_in_coach">Խնդրվել է զրույցում՝ Coach</string>
     <string name="needs_you_asks_lapses">%1$s-ը հարցնում է՝ %2$s։ %3$s։ Ժամկետը լրանում է %4$s։ %5$s</string>
+    <string name="needs_you_asks_unread">Ձեր համակարգիչներից ստացված հարցումները չհաջողվեց կարդալ։ Առանց ձեր հաստատման դրանցից ոչ մեկը չի կատարվի։</string>
     <string name="needs_you_card_unit_changed">Այս հարցումը փոխվել է։ Նորից կարդացեք այն, նախքան մերժելը։</string>
     <string name="needs_you_card_unit_dismiss_prompt">Մերժեք՝ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Հարցումը չմերժվեց։ %1$s</string>

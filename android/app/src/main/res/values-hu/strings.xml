@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Kérés a csevegésből: %1$s</string>
     <string name="needs_you_asked_in_coach">Kérés a csevegésből: Coach</string>
     <string name="needs_you_asks_lapses">%1$s kéri: %2$s. %3$s. Lejár ekkor: %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">A számítógépeid kéréseit nem sikerült beolvasni. Semmi sem történik meg a jóváhagyásod nélkül.</string>
     <string name="needs_you_card_unit_changed">Ez a kérés megváltozott. Elvetés előtt olvasd el újra.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Elvetés: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">A kérés nem lett elvetve. %1$s</string>

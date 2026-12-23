@@ -2182,6 +2182,7 @@
     <string name="needs_you_asked_in_chat">Žiadosť z chatu: %1$s</string>
     <string name="needs_you_asked_in_coach">Žiadosť z chatu: Coach</string>
     <string name="needs_you_asks_lapses">%1$s žiada: %2$s. %3$s. Vyprší o %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Žiadosti z vašich počítačov sa nepodarilo načítať. Nič z toho, o čo žiadajú, sa nevykoná bez vášho schválenia.</string>
     <string name="needs_you_card_unit_changed">Táto žiadosť sa zmenila. Pred zamietnutím si ju prečítajte znova.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Zamietnuť %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Žiadosť sa nezamietla. %1$s</string>

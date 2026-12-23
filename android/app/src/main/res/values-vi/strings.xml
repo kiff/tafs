@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">Được yêu cầu trong cuộc trò chuyện với %1$s</string>
     <string name="needs_you_asked_in_coach">Được yêu cầu trong Coach</string>
     <string name="needs_you_asks_lapses">%1$s hỏi: %2$s. %3$s. Hết hạn lúc %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Không thể đọc các yêu cầu từ máy tính của bạn. Không yêu cầu nào được thực hiện khi chưa có sự chấp thuận của bạn.</string>
     <string name="needs_you_card_unit_changed">Yêu cầu này đã thay đổi. Hãy đọc lại trước khi bỏ qua.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Bỏ qua %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Yêu cầu chưa được bỏ qua. %1$s</string>

@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "התבקש בשיחה עם {taf}",
   "needs_you.asked_in_coach": "התבקש ב-Coach",
   "needs_you.asks_lapses": "{taf} שואל: {what}. {reason}. תוקף הבקשה פג ב-{time}. {nothing_sent}",
+  "needs_you.asks_unread": "לא ניתן היה לקרוא את הבקשות מהמחשבים שלך. שום דבר מהן לא מתקדם בלי האישור שלך.",
   "needs_you.card_unit.changed": "הבקשה הזו השתנתה. יש לקרוא אותה שוב לפני שמבטלים אותה.",
   "needs_you.card_unit.dismiss_prompt": "ביטול {title}",
   "needs_you.card_unit.not_dismissed": "הבקשה לא בוטלה. {why}",

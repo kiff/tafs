@@ -1972,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">ຂໍໃນການສົນທະນາຂອງ %1$s</string>
     <string name="needs_you_asked_in_coach">ຂໍໃນ Coach</string>
     <string name="needs_you_asks_lapses">%1$s ຖາມ: %2$s. %3$s. ມັນໝົດອາຍຸເວລາ %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">ບໍ່ສາມາດອ່ານຄຳຂໍຈາກຄອມພິວເຕີຂອງທ່ານໄດ້. ບໍ່ມີຄຳຂໍໃດດຳເນີນຕໍ່ໂດຍບໍ່ມີການອະນຸມັດຂອງທ່ານ.</string>
     <string name="needs_you_card_unit_changed">ຄຳຂໍນີ້ປ່ຽນແປງ. ອ່ານມັນອີກກ່ອນປິດ.</string>
     <string name="needs_you_card_unit_dismiss_prompt">ປິດ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">ຄຳຂໍບໍ່ໄດ້ຖືກປິດ. %1$s</string>

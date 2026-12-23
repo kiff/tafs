@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Söhbetdeşlikde soraldy: %1$s</string>
     <string name="needs_you_asked_in_coach">Söhbetdeşlikde soraldy: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soraýar: %2$s. %3$s. Ol %4$s möhleti gutarýar. %5$s</string>
+    <string name="needs_you_asks_unread">Kompýuterleriňizden gelen haýyşlary okap bolmady. Siziň tassyklamaňyz bolmasa, hiç biri dowam etmeýär.</string>
     <string name="needs_you_card_unit_changed">Bu haýyş üýtgedi. Ony ýapmazdan öň täzeden okaň.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ýapyň</string>
     <string name="needs_you_card_unit_not_dismissed">Haýyş ýapylmady. %1$s</string>

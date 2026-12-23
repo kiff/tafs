@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Побарано во разговорот со %1$s</string>
     <string name="needs_you_asked_in_coach">Побарано во Coach</string>
     <string name="needs_you_asks_lapses">%1$s бара: %2$s. %3$s. Истекува во %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Барањата од вашите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без ваше одобрување.</string>
     <string name="needs_you_card_unit_changed">Ова барање се промени. Прочитај го повторно пред да го отфрлиш.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Отфрли %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Барањето не е отфрлено. %1$s</string>

@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">%1$s को च्याटमा सोधिएको</string>
     <string name="needs_you_asked_in_coach">Coach मा सोधिएको</string>
     <string name="needs_you_asks_lapses">%1$s सोध्दैछ: %2$s। %3$s। यो %4$s मा सकिन्छ। %5$s</string>
+    <string name="needs_you_asks_unread">तपाईंका कम्प्युटरबाट आएका अनुरोधहरू पढ्न सकिएन। तपाईंको स्वीकृतिबिना कुनै पनि अगाडि बढ्दैन।</string>
     <string name="needs_you_card_unit_changed">यो अनुरोध परिवर्तन भयो। हटाउनुअघि फेरि पढ्नुहोस्।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s हटाउनुहोस्</string>
     <string name="needs_you_card_unit_not_dismissed">अनुरोध हटाइएन। %1$s</string>

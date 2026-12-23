@@ -2182,6 +2182,7 @@
     <string name="needs_you_asked_in_chat">Prošnja iz klepeta: %1$s</string>
     <string name="needs_you_asked_in_coach">Prošnja iz klepeta: Coach</string>
     <string name="needs_you_asks_lapses">%1$s prosi: %2$s. %3$s. Poteče ob %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Zahtev iz vaših računalnikov ni bilo mogoče prebrati. Nič od tega, kar prosijo, se ne zgodi brez vaše odobritve.</string>
     <string name="needs_you_card_unit_changed">Ta zahteva se je spremenila. Preden jo opustite, jo znova preberite.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Opusti %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Zahteva ni bila opuščena. %1$s</string>

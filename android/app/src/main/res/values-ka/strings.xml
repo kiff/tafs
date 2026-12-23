@@ -2042,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">მოთხოვნილია ჩატში: %1$s</string>
     <string name="needs_you_asked_in_coach">მოთხოვნილია ჩატში: Coach</string>
     <string name="needs_you_asks_lapses">%1$s კითხულობს: %2$s. %3$s. ვადა ეწურება: %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">თქვენი კომპიუტერებიდან მოთხოვნების წაკითხვა ვერ მოხერხდა. თქვენი დადასტურების გარეშე არცერთი არ შესრულდება.</string>
     <string name="needs_you_card_unit_changed">ეს მოთხოვნა შეიცვალა. წაიკითხეთ ხელახლა, სანამ უარყოფთ.</string>
     <string name="needs_you_card_unit_dismiss_prompt">უარყავით: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">მოთხოვნა არ უარყოფილა. %1$s</string>
