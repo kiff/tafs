@@ -81,6 +81,8 @@ export interface ApprovalGrant {
   setup_reads_ask?: { tools?: string[]; digest?: string };
   /** planque holds a confirmed sign-in for it (a reused one, or one made earlier): approving its tools needs no sign-in. */
   signed_in?: boolean;
+  /** Signing in to it gives nothing by itself, as planque says: the person's own tap opens it there, with no signature. */
+  sign_in_tap?: boolean;
   /** Its tools are declared in KIFF while they wait for approval, so a Card can be drafted and confirmed over them. */
   declared?: boolean;
   /** The connection as its taf's draft names it, whole (JobConnect): there only while it's signed in and waits for nothing but the yes. */
@@ -1187,6 +1189,12 @@ export interface Signing {
    * the report's check here refuses a key short of it; the hint only saves the app a round trip.
    */
   key: "window" | "critical";
+  /**
+   * The connect step of an app whose sign-in gives nothing by itself (`sign_in_tap`): the person's own session opens and
+   * finishes it at planque (`…/sign-in/open`, `…/sign-in/confirm`), with the same body and no signature, and the report is
+   * taken unsigned. An app that doesn't know it signs `message` as before.
+   */
+  tap?: true;
   /** The connect step: planque's approve, its body as the phone sends it. */
   planque?: { grant: string; body: { digest: string; kiff_profile?: KiffProfile } };
   /** The cards step: KIFF's draft to confirm, at this version. */
@@ -1217,6 +1225,8 @@ interface Pending {
   reaskTools?: string[];
   /** The apps the draft's one approval connects (decideJob): approved once planque says every one is in. */
   connects?: JobConnect[];
+  /** The ask said a tap is enough (Signing.tap). */
+  tap?: true;
 }
 
 /** An ask waits this long for the phone's report. */
@@ -1887,6 +1897,11 @@ export function takesOf(step: SignStep, confirmKey?: "window" | "critical" | nul
   return "fingerprint";
 }
 
+/** Whether an app's card needs no fingerprint at all: it opens a sign-in that gives nothing by itself, as planque says. */
+export function opensByTap(step: SignStep | undefined, grant: Pick<ApprovalGrant, "sign_in_tap">): boolean {
+  return step === "connect" && grant.sign_in_tap === true;
+}
+
 /**
  * What an approval card's fingerprint will sign, for the apps to draw before Approve: the Card, or the connection alone.
  * The connection alone says the Card comes next (`words`) when the card carries the Card's draft, or when it's an app's
@@ -2233,13 +2248,14 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   // Connecting an app is routine (kiff/tafs#494): a tap inside an approval window. A card that also carries a
   // draft keeps it here, unsigned: the connection alone is signed, and the report never answers it approved
   // while that draft isn't issued, so Coach asks for its Card rather than hand over a taf no Card covers.
-  const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "window", ...(ask.draft ? { draft: ask.draft, ...(ask.shown_draft ? { version: ask.shown_draft } : {}) } : {}) };
+  const tap = opensByTap(step, grant) ? { tap: true as const } : {};
+  const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "window", ...tap, ...(ask.draft ? { draft: ask.draft, ...(ask.shown_draft ? { version: ask.shown_draft } : {}) } : {}) };
   await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
   await noteSending(grant, ctx);
   return {
     outcome: "sign",
     ask: {
-      id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${grant.digest}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "window",
+      id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${grant.digest}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "window", ...tap,
       planque: { grant: grant.id, body: { digest: grant.digest, ...(kiffProfile ? { kiff_profile: kiffProfile } : {}) } },
     },
   };
@@ -2555,6 +2571,16 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
   if (out.key === "device" && out.window.open !== true) throw new ApprovalError(403, W.windowClosed, "window_required");
 }
 
+/**
+ * A report's signature, but for a sign-in opened by a tap: nobody signed that, so its report may come unsigned, in the
+ * person's own session (a computer that only views signs nothing KIFF takes). What holds is read from planque, never from
+ * the report. One that comes signed is checked as any.
+ */
+async function checkReport(ctx: ReportContext, key: "window" | "critical" | "approval", tap?: boolean): Promise<void> {
+  if (tap && !ctx.signed.signature && !ctx.signed.passkey) return;
+  await checkSigned(ctx, key);
+}
+
 /** The outcome of a reported approval: Coach's answer and the card's note. */
 export interface Outcome {
   answer: "approved" | `failed: ${string}`;
@@ -2598,7 +2624,7 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
   const signedWith = pending?.reask ? "window" : pending?.key ?? "window";
   // `told` once Coach has it (approvalTold), never before: the telling can fail, and the next report then tells it.
   const until = ctx.now.getTime() + ASK_KEPT_MS;
-  await ctx.store.put(`${key}#settled`, { ...said, key: signedWith, told: false, until }, new Date(until)).catch(() => undefined);
+  await ctx.store.put(`${key}#settled`, { ...said, key: signedWith, told: false, until, ...(pending?.tap ? { tap: true } : {}) }, new Date(until)).catch(() => undefined);
   // The Card this conversation approved for the connection: no other draft over it is approved here (redraftRefusal).
   // The waiting app approved with the draft it waited for: its note has done its work (liveWaitingDraft would also see
   // the draft confirmed; this saves the read).
@@ -2809,11 +2835,11 @@ export async function reaskNothingOpensOnRead(grant: ApprovalGrant, ctx: Pick<Re
 }
 
 /** The outcome an earlier report of this ask settled it with, while an ask is kept; none for an ask never settled. */
-async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome: Outcome; key: "window" | "critical" | "approval" } | undefined> {
-  const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown; told?: unknown }) | undefined;
+async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome: Outcome; key: "window" | "critical" | "approval"; tap?: true } | undefined> {
+  const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown; told?: unknown; tap?: unknown }) | undefined;
   if (typeof kept?.answer !== "string" || !(kept.answer === "approved" || kept.answer.startsWith("failed: "))) return undefined;
   const signedWith = kept.key === "critical" || kept.key === "approval" ? kept.key : "window";
-  return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true, ...(kept.told === false ? { untold: true as const } : {}) }, key: signedWith };
+  return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true, ...(kept.told === false ? { untold: true as const } : {}) }, key: signedWith, ...(kept.tap === true ? { tap: true as const } : {}) };
 }
 
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
@@ -2825,7 +2851,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     // Settled by an earlier report of it: that outcome again, once KIFF says this phone signed this report too.
     const settled = await settledBefore(key, ctx);
     if (settled) {
-      await checkSigned(ctx, settled.key);
+      await checkReport(ctx, settled.key, settled.tap);
       return settled.outcome;
     }
     throw new ApprovalError(404, "no approval waits for that answer");
@@ -2833,7 +2859,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   // Setup's reads asked again: the approval key signs planque's approve, which KIFF checks before it issues the read Card
   // again, and that Card is the proof below. The report only says what happened, so it's checked as a connect step's
   // report is: a device signature KIFF takes, outside a window or in an open one.
-  await checkSigned(ctx, pending.reask ? "window" : pending.key ?? "window");
+  await checkReport(ctx, pending.reask ? "window" : pending.key ?? "window", pending.tap);
   // Taken once, atomically, before Coach hears anything: two signed reports of one ask that
   // arrive together settle it once; the other finds nothing waiting. A report KIFF refused
   // above spends nothing, so the phone can report again.

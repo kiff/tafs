@@ -827,6 +827,12 @@ Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
+**An app's sign-in may need no fingerprint at all:** `signs.sign_in: "tap"`, beside `takes`, where planque says that signing
+in gives nothing by itself (`sign_in_tap` on its grant). The ask then carries `tap: true`, and the app opens and finishes the
+sign-in with the person's own session (planque's `…/sign-in/open` and `…/sign-in/confirm`, with the ask's `planque.body`),
+signing nothing. Its report may come unsigned too, and Coach hears "approved" only on planque's own record. An app that doesn't
+know the mark signs as before. What the taf may do there is approved with its Card.
+
 **A whole job's card** (a draft that names its apps, [coach.md](coach.md)) is marked for all of
 them at once (`markJob`): `{"card": true, "takes": "fingerprint", "words": "Gmail · Google Sheets"}`. Its `grant` is the first
 app the draft names, whichever Coach wrote, and it carries no `connection`. When there's nothing to sign it's
