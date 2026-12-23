@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Adaugă telefonul meu",
+  "guide.add_title": "Adăugați-vă telefonul, o singură dată",
+  "guide.done_body": "De acum, telefonul vibrează când ceva are nevoie de dumneavoastră.",
+  "guide.done_title": "Totul e gata",
+  "guide.goes_on": "„{what}” este acum pe telefonul dumneavoastră.",
+  "guide.later": "Mai târziu",
+  "guide.phone_body": "Continuați să lucrați aici. Când ceva are nevoie de „da”-ul dumneavoastră, telefonul vibrează, confirmați cu fața sau cu amprenta, iar acest computer continuă. Ca la banca dumneavoastră.",
+  "guide.phone_title": "Acest computer nu o poate citi. Telefonul dumneavoastră poate.",
+  "guide.step_here": "Confirmați aici cu fața sau cu amprenta.",
+  "guide.step_open": "Deschideți tafs pe telefon. Nu aveți încă tafs? Descărcați-l din App Store sau Google Play.",
+  "guide.step_path": "Accesați {account}, {devices}, {pair}.",
+  "guide.step_scan": "Scanați acest cod și confirmați pe telefon cu fața sau cu amprenta.",
+  "guide.yes_body": "Tafs-urile dumneavoastră lucrează pentru dumneavoastră, dar doar dumneavoastră decideți ce au voie să facă. O spuneți cu amprenta sau cu fața. Niciun taf nu poate face asta în locul dumneavoastră, nici tafs.",
+  "guide.yes_title": "Amprenta dumneavoastră este „da”-ul dumneavoastră"
+}

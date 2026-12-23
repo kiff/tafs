@@ -1838,6 +1838,22 @@ object Words {
     val type: String get() = Res.s(R.string.files_type)
     val whoSees: String get() = Res.s(R.string.files_who_sees)
   }
+  object Guide {
+    val addMyPhone: String get() = Res.s(R.string.guide_add_my_phone)
+    val addTitle: String get() = Res.s(R.string.guide_add_title)
+    val doneBody: String get() = Res.s(R.string.guide_done_body)
+    val doneTitle: String get() = Res.s(R.string.guide_done_title)
+    fun goesOn(what: String): String = Res.s(R.string.guide_goes_on, what)
+    val later: String get() = Res.s(R.string.guide_later)
+    val phoneBody: String get() = Res.s(R.string.guide_phone_body)
+    val phoneTitle: String get() = Res.s(R.string.guide_phone_title)
+    val stepHere: String get() = Res.s(R.string.guide_step_here)
+    val stepOpen: String get() = Res.s(R.string.guide_step_open)
+    fun stepPath(account: String, devices: String, pair: String): String = Res.s(R.string.guide_step_path, account, devices, pair)
+    val stepScan: String get() = Res.s(R.string.guide_step_scan)
+    val yesBody: String get() = Res.s(R.string.guide_yes_body)
+    val yesTitle: String get() = Res.s(R.string.guide_yes_title)
+  }
   object Halt {
     val again: String get() = Res.s(R.string.halt_again)
     val allNow: String get() = Res.s(R.string.halt_all_now)

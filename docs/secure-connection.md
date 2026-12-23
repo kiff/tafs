@@ -230,7 +230,7 @@ its next read. A mark that names a cloud's host (a worker's address under `on.aw
 
 A connected app's Card can be approved over the Cards tafs cloud builds from the brief, never the ones Coach drafted
 (`approval.ts`: `briefAtApproval`, `builtAtApproval`; `cards.ts`: `cardsFor`, `builtDraftRequest`). Off for every phone until
-its app says it can sign it.
+its app says it can sign it. The Android app never says so, for either step: it signs KIFF's own draft only.
 
 - **Only to a phone that says so.** Approve sends `can: ["built_cards"]`; any other phone gets the `cards` step as before
   (`stepFor`). An answer to `built_cards` from an ask that wasn't one is refused like any unknown ask.

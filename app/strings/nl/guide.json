@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Mijn telefoon toevoegen",
+  "guide.add_title": "Voeg je telefoon toe, één keer",
+  "guide.done_body": "Vanaf nu trilt je telefoon als iets je nodig heeft.",
+  "guide.done_title": "Klaar",
+  "guide.goes_on": "‘{what}’ staat nu op je telefoon.",
+  "guide.later": "Later",
+  "guide.phone_body": "Je werkt hier gewoon verder. Als iets je ja nodig heeft, trilt je telefoon, bevestig je met je gezicht of vingerafdruk, en gaat deze computer verder. Net als bij je bank.",
+  "guide.phone_title": "Deze computer kan hem niet lezen. Je telefoon wel.",
+  "guide.step_here": "Bevestig hier met je gezicht of vingerafdruk.",
+  "guide.step_open": "Open tafs op je telefoon. Nog geen tafs? Download het in de App Store of Google Play.",
+  "guide.step_path": "Ga naar {account}, {devices}, {pair}.",
+  "guide.step_scan": "Scan deze code en bevestig op je telefoon met je gezicht of vingerafdruk.",
+  "guide.yes_body": "Je tafs werken voor jou, maar alleen jij beslist wat ze mogen doen. Dat zeg je met je vingerafdruk of je gezicht. Geen taf kan het voor je doen, en tafs ook niet.",
+  "guide.yes_title": "Je vingerafdruk is je ja"
+}

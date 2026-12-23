@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Lisa minu telefon",
+  "guide.add_title": "Lisa oma telefon, üks kord",
+  "guide.done_body": "Nüüdsest vibreerib sinu telefon, kui miski sind vajab.",
+  "guide.done_title": "Kõik on valmis",
+  "guide.goes_on": "„{what}“ on nüüd sinu telefonis.",
+  "guide.later": "Hiljem",
+  "guide.phone_body": "Töötad siin edasi. Kui miski vajab sinu jah-i, sinu telefon vibreerib, kinnitad näo või sõrmejäljega ja see arvuti jätkab. Nagu sinu pangas.",
+  "guide.phone_title": "See arvuti ei saa seda lugeda. Sinu telefon saab.",
+  "guide.step_here": "Kinnita siin näo või sõrmejäljega.",
+  "guide.step_open": "Ava telefonis tafs. Tafsi veel pole? Laadi see App Store’ist või Google Playst.",
+  "guide.step_path": "Mine: {account}, {devices}, {pair}.",
+  "guide.step_scan": "Skanni see kood ja kinnita telefonis näo või sõrmejäljega.",
+  "guide.yes_body": "Sinu tafsid töötavad sinu heaks, aga ainult sina otsustad, mida nad teha võivad. Ütled seda oma sõrmejälje või näoga. Ükski taf ei saa seda sinu eest teha, ega ka tafs.",
+  "guide.yes_title": "Sinu sõrmejälg on sinu jah"
+}
