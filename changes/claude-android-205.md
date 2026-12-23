@@ -1,0 +1,1 @@
+- Android 205 (1.105.0): a computer that can't approve on its own can ask this phone, now also when the phone and the computer use different languages.
