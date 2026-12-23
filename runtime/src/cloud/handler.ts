@@ -18,6 +18,7 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { ROW_KEYS, withError, withoutRows } from "./notice-rows.js";
+import { TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -44,7 +45,7 @@ import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
 import { START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
-import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -73,7 +74,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsLine, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, qontoLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -3141,8 +3142,53 @@ async function coachZone(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promis
   return zone;
 }
 
+/** Where a chat's language is kept, once its person's own words told it (toldLanguage): with the chat, and gone with it. */
+const chatLangKey = (tenant: string, session: string) => `${tenant}#chat-lang#${session}`;
+/** The language this request's own words told, kept with the chat once its session is known (keepChatZone). */
+const langTold = new WeakMap<KIFFIdentity, string>();
+/** How long a chat's language is kept: as its zone is. */
+const CHAT_LANG_KEPT_MS = 90 * 24 * 3600_000;
+
+/**
+ * What tafs cloud says of a chat's language (LangSaid), from the person's own words: told when two libraries agree, and kept
+ * with the chat; for a short message or a yes, what this chat told before; in a taf's chat where nothing was told, the taf's
+ * own language; else nothing, and the rule says how to choose. `keep` false reads it again as it was, writing nothing.
+ */
+async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner: string, taf: Taf, last: Lang, deps: Deps, keep = true): Promise<LangSaid> {
+  // tafs cloud's own lines (a tap on Continue) are never the person's words: they tell nothing.
+  const said = owner === CONTINUE_SAID ? { short: true as const } : toldLanguage(owner);
+  if ("untold" in said) return {};
+  const kept = session && deps.coach ? await deps.coach.get(chatLangKey(me.tenantID, session)).catch(() => undefined) as { lang?: unknown } | undefined : undefined;
+  const keptLang = typeof kept?.lang === "string" && TOLD_NAMES[kept.lang] ? kept.lang : undefined;
+  if ("told" in said) {
+    // Firm, and kept, only for a whole message in a language tafs cloud already has for this person: no cut of a message
+    // finds every ask over a pasted mail ("translate" and the mail has no mark between them), and this needs none.
+    const known = [toldCodeOf(last), keptLang, taf.job !== SETUP_JOB && taf.ownerLang ? toldCodeOf(taf.ownerLang) : undefined];
+    if (!said.whole || !known.includes(said.told)) return { seems: said.told };
+    if (keep) {
+      langTold.set(me, said.told);
+      if (session) await keepChatLang(me, session, deps);
+    }
+    return { told: said.told };
+  }
+  if (keptLang) return { kept: keptLang };
+  // Only a language the taf keeps as a fact: one made before it was kept (kiff/tafs#3991) has none, and the rule chooses.
+  if (taf.job !== SETUP_JOB && taf.ownerLang) return { setUp: taf.ownerLang };
+  return {};
+}
+
+/** Keeps the language a chat's own words told with it, for its next short message (chatLangSaid). */
+async function keepChatLang(me: KIFFIdentity, session: unknown, deps: Deps): Promise<void> {
+  const lang = langTold.get(me);
+  if (!lang || !deps.coach || typeof session !== "string" || !session) return;
+  const now = deps.now?.() ?? new Date();
+  await deps.coach.put(chatLangKey(me.tenantID, session), { lang, at: now.toISOString() }, new Date(now.getTime() + CHAT_LANG_KEPT_MS))
+    .catch((err) => console.error(`chat language: ${errorKind(err)}`));
+}
+
 /** Keeps the zone Coach was told with the chat it was told in: what the person agrees there stays there, wherever they write from next. */
 async function keepChatZone(me: KIFFIdentity, session: unknown, deps: Deps): Promise<void> {
+  await keepChatLang(me, session, deps);
   const zone = zoneTold.get(me);
   if (!zone || !deps.coach || typeof session !== "string" || !session) return;
   const now = deps.now?.() ?? new Date();
@@ -5165,21 +5211,24 @@ async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: Thre
   for (const c of cards) {
     const { hands_off_words: _said, ...card } = c.component as { hands_off?: unknown; hands_off_words?: unknown };
     c.component = card as ThreadComponent["component"];
-    const ids = handsOffOf(card.hands_off);
-    if (!ids.length) continue;
+    const said = handsOffOf(card.hands_off);
+    if (!said.length) continue;
     live ??= await handOffTafs(event, me, deps).catch(() => []);
+    // A taf as the person names it is the one taf it is, or none: one that names none or two gets no line (handsOffIds).
+    const ids = handsOffIds(said, live);
+    if (!ids) continue;
     const named = ids.map((id) => live!.find((t) => t.id === id));
     if (ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || named.some((t) => !t)) continue;
     // A line the apps would cut is never drawn (nor approved, handsOffRefused).
     if (wordsIn(lang).approval_hands_off(named.map((t) => t!.name)).length > HANDS_OFF_WORDS_MAX) continue;
     const words = wordsIn(lang);
-    c.component = { ...card, hands_off_words: words.approval_hands_off(named.map((t) => t!.name)) } as ThreadComponent["component"];
+    c.component = { ...card, hands_off: ids, hands_off_words: words.approval_hands_off(named.map((t) => t!.name)) } as ThreadComponent["component"];
   }
 }
 
-/** A card's `hands_off`: the taf ids it names, as strings; anything else names none. */
+/** A card's `hands_off`: the tafs it names, by id or as the person names them, each one line of text; anything else names none. */
 function handsOffOf(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_.:-]{1,128}$/.test(x)) : [];
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "" && x.length <= 128 && !/\p{Cc}/u.test(x)) : [];
 }
 
 /**
@@ -5199,14 +5248,14 @@ async function handsOffAt(tenant: string, draft: string, named: unknown, deps: D
   }
   const approved = handsOffOf(kept?.hands_off);
   if (approved.length > HANDS_OFF_MAX || new Set(approved).size !== approved.length) throw new HTTPError(409, "the hand-off approved with this draft isn't one tafs cloud makes: show the approval again", { code: "hands_off_unapproved" });
+  const live = (await deps.tafs.list(tenant)).filter(takesWork);
   if (named !== undefined) {
-    const said = handsOffOf(named);
-    if (!sameHandsOff(said, approved)) {
+    const said = handsOffIds(handsOffOf(named), live.map((t) => ({ id: t.id, name: tafNameLine(t.name) })));
+    if (!said || !sameHandsOff(said, approved)) {
       throw new HTTPError(409, "the result names a hand-off the owner didn't approve with this draft: show the approval with that hand-off, or name the approved one", { code: "hands_off_unapproved" });
     }
   }
   if (!approved.length) return [];
-  const live = (await deps.tafs.list(tenant)).filter(takesWork);
   const places = approved.map((id) => live.find((t) => t.id === id));
   if (places.some((t) => !t)) throw new HTTPError(409, "a taf the owner approved handing the result to was removed since: show the approval again", { code: "hands_off_removed" });
   return places.map((t) => ({ place: "taf" as const, taf: t!.id, name: tafNameLine(t!.name) }));
@@ -7158,7 +7207,10 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   const kind = approval ? "approval" : "sign_in";
   // What the tapped card carries, read here, never the phone's word: an approval with no grant is held to its card's own draft.
-  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(approval.hands_off?.length ? { hands_off: approval.hands_off } : {}) };
+  // A hand-off as the person named it is held by the ids it names (handsOffIds); one that names none or two stays as said,
+  // and Approve refuses it with the tafs listed (handsOffRefused).
+  const handsOff = approval?.hands_off?.length ? handsOffIds(approval.hands_off, await handOffTafs(event, me, deps).catch(() => [])) ?? approval.hands_off : undefined;
+  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
@@ -7813,16 +7865,17 @@ const START_LINES_ROOM = 1000;
 
 async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
   // A taf's chat answer follows the person's message, else their app's language, never a data source's (docs/languages.md).
-  if (taf.job !== SETUP_JOB) return withReplyLanguage(text, lastLangOf(event));
-  return setupStartLines(await coachZone(event, me, deps), await coachStart(me, taf, at, text, event, langOf(event), deps), lastLangOf(event), deps);
+  const said = await chatLangSaid(me, at.session, ownerWords(text), taf, lastLangOf(event), deps);
+  if (taf.job !== SETUP_JOB) return withReplyLanguage(text, lastLangOf(event), said);
+  return setupStartLines(await coachZone(event, me, deps), await coachStart(me, taf, at, text, event, langOf(event), deps), lastLangOf(event), deps, said);
 }
 
 /**
  * A Setup chat's first message as Coach reads it: which language to answer in, said on every Coach message, and
  * their own time zone (Coach's own clock line is in UTC, the hours they say aren't).
  */
-function setupStartLines(zone: string, start: string, last: Lang, deps: Deps): string {
-  return withZone(withLanguage(start, last), zone, deps.now?.() ?? new Date());
+function setupStartLines(zone: string, start: string, last: Lang, deps: Deps, said?: LangSaid): string {
+  return withZone(withLanguage(start, last, said), zone, deps.now?.() ?? new Date());
 }
 
 /**
@@ -7860,12 +7913,12 @@ async function chatTafs(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise
 
 /**
  * What tafs cloud's own records tell a Coach chat, by what each line is of: how many delivery addresses are kept
- * (BUYING_LINES), and the tafs this person may give work to (tafsLine), so a new taf can hand its result to one they name whether
+ * (BUYING_LINES), and how many tafs this person may give work to (tafsCountLine), so a new taf can hand its result to one they name whether
  * or not Coach has its own tools. One that can't be read has no line, and Coach asks. One place for a start and a chat that goes on.
  */
 async function chatFacts(me: KIFFIdentity, deps: Deps, tafs: Promise<ChatTafs>): Promise<Record<string, string>> {
   const [buying, named] = await Promise.all([buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined),
-    tafs.then((t) => tafsLine(t.takes), () => undefined)]);
+    tafs.then((t) => tafsCountLine(t.takes.length), () => undefined)]);
   return { ...(buying ? { buying } : {}), ...(named ? { tafs: named } : {}) };
 }
 
@@ -10991,8 +11044,8 @@ async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: s
     if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
     // Every message says the reply-language rule, a chat's next one too: the person may switch language mid-chat.
     const said = taf.job === SETUP_JOB
-      ? withZone(withLanguage(await withChatNotes(me, session, lines.text(text), deps), lastLangOf(event)), await coachZone(event, me, deps), deps.now?.() ?? new Date())
-      : withReplyLanguage(withStart(withOwnCredits(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits), lastLangOf(event));
+      ? withZone(withLanguage(await withChatNotes(me, session, lines.text(text), deps), lastLangOf(event), await chatLangSaid(me, session, text, taf, lastLangOf(event), deps)), await coachZone(event, me, deps), deps.now?.() ?? new Date())
+      : withReplyLanguage(withStart(withOwnCredits(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits), lastLangOf(event), await chatLangSaid(me, session, text, taf, lastLangOf(event), deps));
     return await deps.agents.startRun(me.tenantID, taf.id, said, at, ai);
   } catch (err) {
     await lines.putBack();
@@ -17566,8 +17619,10 @@ async function sentBefore(event: HTTPEvent, me: KIFFIdentity, taf: Taf, key: str
     // No digest of tafs cloud's own: kiff/agents' is of what it was sent, the person's words for a taf. Coach's carry
     // the start's lines and waiting lines too, so a Coach message that differs can't be told: it's taken as sent again.
     // A taf's message went with its reply-language line (withCoachSkills); one sent before that line, without it.
-    const sent = withReplyLanguage(owner, lastLangOf(event));
-    if (!kept?.said && found.input_sha256 !== textDigest(sent) && found.input_sha256 !== textDigest(owner) && taf.job !== SETUP_JOB) throw keyConflict();
+    const sent = withReplyLanguage(owner, lastLangOf(event), await chatLangSaid(me, found.session_id, owner, taf, lastLangOf(event), deps, false));
+    // One sent before the chat's language was named (23 Dec) went with the rule alone.
+    const before = withReplyLanguage(owner, lastLangOf(event));
+    if (!kept?.said && ![sent, before, owner].some((t) => found.input_sha256 === textDigest(t)) && taf.job !== SETUP_JOB) throw keyConflict();
     if (found.steered) return { steered: { run: found.id, session: found.session_id } };
     // A run no invocation took yet (the first send went away before it began) is handed on once more, by
     // kiff/agents' own answer to a request sent again: one run, never two.
@@ -18723,7 +18778,7 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   const notify = watchNotify(event, ref, deps);
   let started: Run;
   try {
-    started = await deps.agents.startRun(me.tenantID, setup.id, withZone(withLanguage(text, lang), await coachZone(event, me, deps), now), run, await aiBound(event, deps), notify);
+    started = await deps.agents.startRun(me.tenantID, setup.id, withZone(withLanguage(text, lang, await chatLangSaid(me, before?.session, text, setup, lang, deps)), await coachZone(event, me, deps), now), run, await aiBound(event, deps), notify);
   } catch (err) {
     await store.remove(`${watchKeys.client(me.tenantID, me.subject, client)}#claim`).catch(() => undefined);
     throw agentsFailure(err);
