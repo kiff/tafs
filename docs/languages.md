@@ -1652,6 +1652,19 @@ screen is **"Conta"**.
   French Google account came back in French). The whole answer is in that one language, from its first word, with
   no word about which language it's in (12 Dec, an English message to an inbox taf from a Spanish app began in French
   and then said it was answering in English).
+- **When tafs cloud knows, it names the language** (23 Dec, `words/told.ts`, `chatLangSaid`): an English sentence was
+  answered in French twice of twice with the rule above whole. Each paragraph of the person's own words of 40 letters or more
+  is read by two libraries, eld and franc; a language is told only when both are sure of the same one for every such
+  paragraph. **Firm only where tafs cloud already has that language for this person:** the app's, the one this chat kept, or
+  the taf's own. Then the line says "They write in English: answer in English.", and the chat keeps it (Coach's store, by
+  the chat, 90 days, as its zone). **Any other told language, or one read beside a shorter part,** is said with the
+  person's way out and never kept: "Their message reads as French: answer in French, unless what they ask is plainly in
+  another language: then in that one." No cut of a message finds every ask over a pasted mail ("translate" and the mail
+  has no mark between them), and this needs none. A short message or a yes in a chat that kept one names it, "unless their
+  message is plainly in another language". In a taf's own chat where nothing was told, the language the taf was set up in
+  is said as a fact; a taf made before that was kept has none, and the rule chooses. Paragraphs that differ, or none read:
+  the rule above, word for word. tafs cloud's own lines (a tap on Continue) tell nothing. Close pairs (Croatian and
+  Serbian, Indonesian and Malay) are never named. What a message means is never read: only which language it's in.
 - **What Coach writes for the person goes with its answer:** questions, cards, a version's note, a taf's name and summary. Until
   22 Dec they were in the app's language, and the line opened by naming it as the person's: an English sentence typed in a French app
   got a French taf. **What stays in the device's language** is what the app and tafs cloud draw themselves (buttons, the Start card's "Start Bo?"), and KIFF's lines on a Card: a person signs in the language their own phone is set to. A message a taf sends a customer
