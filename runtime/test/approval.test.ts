@@ -876,12 +876,12 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "confirmed" }, SIGNED)).body).toMatchObject({ answer: "approved" });
     expect(await w.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toMatchObject({ hands_off: [REFUNDS] });
     // Approve takes a hand-off only once a read drew its whole line for the owner: with no read yet, or after one that drew
-    // no signs (planque's grants unread), the card is read again, never approved over words never shown.
+    // no signs (planque refuses this device's read), the card is read again, never approved over words never shown.
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
     const unread = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
     expect((await unread.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
     await unread.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-    s.grantsDown = 503;
+    s.grantsDown = 403;
     const dark = await unread.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     s.grantsDown = undefined;
     const darkCard = (dark.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!;
@@ -3527,6 +3527,28 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_1"))).toMatchObject({ id: "g_1" });
     expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_other"))).toBeUndefined();
   });
+
+  // Invariant: planque's own fault never takes a card's Approve away, and its no to a device always does
+  // Category: reliability
+  // Attack: the list answers a fault (its table refuses one record), and each card stood with no mark
+  // Refused: a card is marked from its own connection then, as when the list is late
+  it("marks a card from its own connection when planque's list failed, and not when it was refused", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending" })];
+    const w = await world(s);
+    for (const status of [500, 503]) {
+      s.grantsDown = status;
+      expect(await signs(w), String(status)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
+    }
+    // Late, and then a fault: the same.
+    s.grantsDelayMs = 1800;
+    expect(await signs(w)).toMatchObject({ takes: "tap" });
+    s.grantsDelayMs = 0;
+    for (const status of [401, 403, 409]) {
+      s.grantsDown = status;
+      expect(await signs(w), String(status)).toBeUndefined();
+    }
+  }, 20_000);
 
   it("reads no connection by its id when the list came in time, or when planque refuses this device's read", async () => {
     const s = services();
@@ -6343,6 +6365,17 @@ describe("a taf with no app whose draft holds a Card", () => {
   };
   const chat = (w: Awaited<ReturnType<typeof world>>) => w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
   const a1 = (r: { body: Record<string, unknown> }) => (r.body.components as Array<{ component: Record<string, unknown>; answer?: { state?: string } }>).find((x) => x.component.id === "a1")!;
+
+  it("has its Approve while planque's list is late, and the tap reads the whole list before it signs", async () => {
+    const s = holding([]);
+    s.grantsDelayMs = 4000;
+    const w = await world(s, CARD);
+    expect(a1(await chat(w)).component).toMatchObject({ title: "Set up Kettle cleaning reminder", signs: { card: true } });
+    // What the few can't say, the tap does: planque holds a connection for its agent.
+    s.grantsDelayMs = 0;
+    s.grants = [grant({ status: "connected" }, { agent: VIEW.agent_id })];
+    expect((await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body).toMatchObject({ outcome: "answered" });
+  }, 20_000);
 
   it("signs the same draft with no Card, on one fingerprint, with the words that say it has none", async () => {
     const w = await world(holding([]), CARD);

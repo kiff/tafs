@@ -126,7 +126,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5352,22 +5352,25 @@ const OWN_GRANTS_MAX = 12;
 /**
  * The connections the cards are marked from. planque's list, read with the phone's proof, is waited for `SIGNS_READ_MS`; one
  * that's late is a person with many apps, and never a reason for a card with no Approve. So the connections `own` names are
- * read then, each by its id, as they stand now. The list still wins if it comes first, and one planque refuses marks nothing:
- * the device isn't one it takes.
+ * read then, each by its id, as they stand now. So it is with a list that failed. The list still wins if it comes first,
+ * and one planque refuses marks nothing: the device isn't one it takes.
  *
  * `some` says that the account may hold others. A mark made of it says what the tap would ask; it tells Coach nothing, and
  * the tap reads the whole list before anything is signed.
  */
 async function grantsForMarks(me: KIFFIdentity, proof: string, token: string, own: () => Promise<string[]>, deps: Deps): Promise<MarksRead | undefined> {
   const net = deps.fetch ?? fetch;
-  const list = readGrants(deps.planqueBase!, me.tenantID, proof, net).then((grants) => ({ grants }), () => "refused" as const);
   const began = Date.now();
-  const read = await within(list, SIGNS_READ_MS) ?? await Promise.race([list, own().then(async (ids) => {
+  let few: Promise<MarksRead> | undefined;
+  const byID = () => few ??= own().then(async (ids) => {
     const grants = (await Promise.all(ids.map((id) => within(readGrant(deps.planqueBase!, me.tenantID, token, id, net), SIGNS_READ_MS).catch(() => undefined)))).filter((g) => g !== undefined);
     console.log(JSON.stringify({ event: "signs_from_own", named: ids.length, read: grants.length, ms: Date.now() - began }));
     return { grants, some: true as const };
-  })]);
-  return read === "refused" ? undefined : read;
+  });
+  // Undefined when planque refused it; a list that failed says nothing of the device, and is made up for as a late one is.
+  const list = readGrants(deps.planqueBase!, me.tenantID, proof, net).then((grants): { read?: MarksRead } => ({ read: { grants } }),
+    async (err: unknown) => (err instanceof ListFailed ? { read: await byID() } : {}));
+  return (await within(list, SIGNS_READ_MS) ?? await Promise.race([list, byID().then((read) => ({ read }))])).read;
 }
 
 async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, messages: ThreadMessage[] = []): Promise<void> {
