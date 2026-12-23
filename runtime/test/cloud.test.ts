@@ -9366,7 +9366,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
 
     // A checked taf's look is its check's read; a taf none of whose tools reads makes none.
     const checked = await made([], { timed: undefined, look: undefined, check: { tool: "cal__list", items: "", cursor: "updated", arguments: { q: "new" } } });
-    expect(checked.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { q: "new" } }]);
+    expect(checked.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { q: "new" }, cursor: "updated" }]);
+    // Its app answered, and the check can't find its work there: Coach's to put right, and its Start stands.
+    const misfit = await made([{ looked: false, reason: "no_cursor_field", check: `the check's items have no "updated" field; those that hold a time are "receivedDateTime"` }],
+      { timed: undefined, look: undefined, check: { tool: "cal__list", items: "data.value", cursor: "updated" } });
+    expect(misfit.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: {}, items: "data.value", cursor: "updated" }]);
+    expect(misfit.answer.check).toMatch(/its app answered.*no "updated" field; those that hold a time are "receivedDateTime"\. The app is fine and its person has nothing to do: put the check right/);
+    expect(misfit.kept).not.toHaveProperty("lookRefused");
     const none = await made([], { look: { none: true } });
     expect(none.w.agents.looks.made).toEqual([]);
     expect(none.answer).toEqual({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/nothing was tried on its app.*never that it's ready/) });
@@ -14796,6 +14802,11 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     t.w.agents.looks.answers.push({ checked: false });
     expect((await t.read()).component.options).toHaveLength(1);
     expect(t.w.tafs.held.get(key)!.lookRefused!.why).toBe("403");
+    // It answers, and only the check is wrong: the app no longer holds its Start.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push({ looked: false, reason: "no_cursor_field", check: "the check's items have no \"updated\" field" });
+    expect((await t.read()).component.options).toHaveLength(2);
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     // The app answers: the same tap starts it.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     expect(await t.start()).toBe(value);

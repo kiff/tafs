@@ -10,9 +10,13 @@ type Read = { id: string; given: { answer: Answer; same_session: boolean }; expe
 type LetsGo = { id: string; given: { answer: Answer }; expect: { sends: { method: string; path: string; body: unknown }; sheet_closes: boolean } };
 type Start = { id: string; given: { account_load: string; answer: Answer; same_session: boolean }; expect: { next: Read["expect"]["next"]; decided_before_account_load: boolean } };
 type Open = { id: string; question: string };
+type Said = { title: string; body: string[]; note?: { title: string; body: string } };
+type Way = { words?: string; to: string };
+type Page = Partial<Said> & { id: string; when: string; on?: Record<string, Said>; back?: string; leave: Way; go: Way; other?: Way; chat?: { from: string; words: string }[] };
+type Yes = { id: string; given: { answer?: Answer; tapped?: string }; expect: { shows?: boolean; sends?: { method: string; path: string; body: unknown } | null; goes_on?: boolean } };
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
-const flow = read<{ flow: string; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; open: Open[] }>("../../contracts/flows/welcome.json");
-const cloud = read<{ cases: { name: string; method: string; path: string; status: number; body: unknown }[] }>("../../contracts/welcome.json");
+const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string } }; decided_within_ms: number; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
+const cloud = read<{ cases: { name: string; method: string; path: string; sent?: unknown; status: number; body: unknown }[] }>("../../contracts/welcome.json");
 
 // The rule as the file writes it: the welcome only for a 200 whose `welcome.show` is exactly true, in time, for the same session.
 const decided = (answer: Answer, sameSession: boolean): Read["expect"]["next"] => {
@@ -21,23 +25,31 @@ const decided = (answer: Answer, sameSession: boolean): Read["expect"]["next"] =
   const welcome = (answer.body as { welcome?: unknown } | null)?.welcome;
   return typeof welcome === "object" && welcome !== null && (welcome as { show?: unknown }).show === true ? "celebrate" : "app";
 };
+// Only "seen", read whole, hides what a fingerprint says (welcome.ts, yesOf).
+const yesShows = (answer: Answer): boolean => typeof answer === "string" || answer.status !== 200 || (answer.body as { yes?: { show?: unknown } } | null)?.yes?.show !== false;
 const same = (a: Answer, status: number, body: unknown) => typeof a !== "string" && a.status === status && JSON.stringify(a.body) === JSON.stringify(body);
 
 describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
   it("is the welcome flow, and every case has an id of its own", () => {
     expect(flow.flow).toBe("welcome");
-    const ids = [...flow.reads, ...flow.lets_go, ...flow.starts, ...flow.open].map((c) => c.id);
+    const ids = [...flow.reads, ...flow.lets_go, ...flow.starts, ...flow.yes, ...flow.open].map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("has a read case for every answer tafs cloud gives the read", () => {
     const gets = cloud.cases.filter((c) => c.method === "GET");
     expect(gets.length).toBeGreaterThan(0);
-    for (const c of gets) expect(flow.reads.some((r) => r.given.same_session && same(r.given.answer, c.status, c.body)), c.name).toBe(true);
+    const welcome = (body: unknown) => (body as { welcome: unknown }).welcome;
+    for (const c of gets) {
+      expect(flow.reads.some((r) => typeof r.given.answer !== "string" && r.given.same_session && same({ ...r.given.answer, body: welcome(r.given.answer.body) }, c.status, welcome(c.body))), c.name).toBe(true);
+      const yes = flow.yes.filter((y) => y.given.answer && same(y.given.answer, c.status, c.body));
+      for (const y of yes) expect(y.expect.shows, c.name).toBe(yesShows(y.given.answer!));
+    }
+    expect(gets.some((c) => flow.yes.some((y) => y.expect.shows === false && y.given.answer && same(y.given.answer, c.status, c.body)))).toBe(true);
   });
 
   it("has a Let's go case for every answer tafs cloud gives it, each sending what tafs cloud takes", () => {
-    for (const c of cloud.cases.filter((c) => c.method === "POST")) {
+    for (const c of cloud.cases.filter((c) => c.method === "POST" && c.sent === undefined)) {
       expect(flow.lets_go.some((l) => same(l.given.answer, c.status, c.body)), c.name).toBe(true);
     }
     for (const l of flow.lets_go) {
@@ -55,11 +67,46 @@ describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
     expect(flow.reads.some((r) => !r.given.same_session && r.expect.next === "nothing")).toBe(true);
   });
 
+  it("says how long every app waits, one number, and a late answer opens the app", () => {
+    expect(flow.decided_within_ms).toBe(2000);
+    expect(flow.reads.filter((r) => r.given.answer === "late").map((r) => r.expect.next)).toEqual(["app"]);
+  });
+
   it("starts the read before the account's load", () => {
     for (const s of flow.starts) expect(s.expect.decided_before_account_load, s.id).toBe(true);
   });
 
   it("leaves the open cases to the file: each names its question", () => {
     for (const o of flow.open) expect(o.question.length, o.id).toBeGreaterThan(0);
+  });
+
+  for (const y of flow.yes.filter((y) => y.given.answer)) {
+    it(`${y.id}: what a fingerprint says ${y.expect.shows ? "shows" : "is read already"}`, () => expect(y.expect.shows).toBe(yesShows(y.given.answer!)));
+  }
+
+  it("keeps it read as tafs cloud takes it, and only when they go on", () => {
+    const sent = cloud.cases.find((c) => c.method === "POST" && c.sent !== undefined)!;
+    const sends = flow.yes.filter((y) => y.expect.sends);
+    expect(sends.map((y) => y.given.tapped)).toEqual(["go"]);
+    expect(sends[0]!.expect.sends).toEqual({ method: "POST", path: sent.path, body: sent.sent });
+  });
+
+  it("asks for a fingerprint last: a taf, Coach, their own Card, then what a fingerprint says", () => {
+    const pages = flow.pages.order;
+    expect(pages.map((p) => p.id)).toEqual(["taf", "coach_page", "card", "yes"]);
+    expect(pages.filter((p) => p.when === "signed_in").map((p) => p.id)).toEqual(["taf", "coach_page"]);
+    // Only the last page leads to an approval, and every other way out leads to a page, to Coach or back.
+    const ways = pages.flatMap((p) => [p.leave, p.go, ...(p.other ? [p.other] : [])].map((w) => ({ from: p.id, ...w })));
+    expect(ways.filter((w) => w.to === "approve").map((w) => w.from)).toEqual(["yes"]);
+    for (const w of ways) expect(["coach", "back", "approve", ...pages.map((p) => p.id)], w.from).toContain(w.to);
+    expect(flow.pages.why.opens).toBe("yes");
+    // Each kind of device has its own words, whole.
+    const yes = pages.find((p) => p.id === "yes")!;
+    expect(Object.keys(yes.on!)).toEqual(["phone", "computer", "key"]);
+    for (const said of [...pages.filter((p) => !p.on), ...Object.values(yes.on!)]) {
+      expect(said.title).toMatch(/^welcome\./);
+      expect(said.body!.length).toBeGreaterThan(0);
+    }
+    for (const said of Object.values(yes.on!)) expect(said.note?.title && said.note.body).toBeTruthy();
   });
 });
