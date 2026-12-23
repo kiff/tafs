@@ -31,4 +31,6 @@ export const mn: Partial<Words> = {
   push_ask_body: "Таны компьютер зөвшөөрөл хүсэж байна. Юу болохыг харахын тулд tafs-ыг нээнэ үү.",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Ямар ч апп холбогдоогүй бөгөөд Card байхгүй тул аль ч апп дээр үйлдэл хийх, мөнгө шилжүүлэх боломжгүй. Тохируулахын тулд зөвшөөрнө үү.",
+  refusal_making_paused: (time: string) => `Coach өнөөдөр их зүйл хийсэн тул шинэ tafs хийх нь ${time} хүртэл түр зогсоно. Одоог хүртэл хийсэн бүх зүйл хадгалагдана.`,
+  refusal_making_paused_running: (time: string) => `Өөр ажил дуусах хооронд Coach өнөөдрийн хязгаартаа байна. Хэдэн минутын дараа дахин оролдоно уу; хэрэв зогссон хэвээр бол ${time}-д үргэлжилнэ. Одоог хүртэл хийсэн бүх зүйл хадгалагдана.`,
 };

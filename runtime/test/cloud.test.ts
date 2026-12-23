@@ -1410,6 +1410,32 @@ describe("tafs cloud", () => {
     }
   });
 
+  it("says when making tafs goes on after the day's ceiling, as the hour where the person is, with neither credits nor a plan", async () => {
+    const w = world();
+    const say = async (token: string, headers: Record<string, string> = {}, running?: boolean) => {
+      w.agents.fail.set("startRun", new AgentsError(409, "making_paused: the day's ceiling for making tafs is reached", undefined, "making_paused", running));
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token, body: { text: "hi" }, headers });
+      expect(r.status).toBe(409);
+      return r.body;
+    };
+    // Midnight UTC, on the account's own clock: 01:00 in Paris in winter.
+    const day = await say("ana_paris");
+    expect(day).toMatchObject({ code: "making_paused",
+      words: "Coach has made a lot today, so making more tafs pauses until 01:00. Everything made so far is kept." });
+    expect(day).not.toHaveProperty("running");
+    // The device's zone, where it says one: still the same day there, so never "tomorrow".
+    expect((await say("ana_paris", { "x-time-zone": "America/New_York" })).words).toContain("until 20:00.");
+    // Only other work holds what's left of the day: a short wait may be enough.
+    expect(await say("ana_paris", { "accept-language": "de" }, true)).toMatchObject({ code: "making_paused", running: true,
+      words: wordsIn("de").refusal_making_paused_running("01:00") });
+    for (const lang of FULL_LANGUAGES) {
+      const { words } = await say("ana_paris", { "accept-language": lang });
+      expect(words, lang).toMatch(/\p{Nd}{1,2}\D{1,3}\p{Nd}{2}/u);
+      if (lang !== "en") expect(words, lang).not.toBe(day.words);
+      expect(words, lang).not.toMatch(/credit|plan\b/i);
+    }
+  });
+
   it("reads \"Did this happen?\" together with the Cards, not after them", async () => {
     const w = world();
     w.account.unsure = 1;

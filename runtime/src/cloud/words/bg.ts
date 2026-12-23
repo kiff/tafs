@@ -498,6 +498,8 @@ export const bg: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Този taf сменя версии: ще работи отново, когато смяната приключи или бъде отменена.",
   refusal_run_changed: "Този чат се промени междувременно. Прочетете го отново и изпратете съобщението си още веднъж.",
+  refusal_making_paused: (time: string) => `Coach направи много днес, затова правенето на още tafs спира до ${time}. Всичко направено досега се пази.`,
+  refusal_making_paused_running: (time: string) => `Coach е на днешния лимит, докато друга работа приключва. Опитайте отново след няколко минути; ако все още е спряно, продължава в ${time}. Всичко направено досега се пази.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "От режим Coach",
   version_by_you: "От вас",

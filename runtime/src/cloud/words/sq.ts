@@ -31,4 +31,6 @@ export const sq: Partial<Words> = {
   push_ask_body: "Kompjuteri juaj kërkon miratimin tuaj. Hapni tafs për të parë se për çfarë bëhet fjalë.",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Asnjë aplikacion nuk është i lidhur dhe nuk ka Card, ndaj nuk mund të veprojë në asnjë aplikacion as të lëvizë para. Mirato për ta konfiguruar.",
+  refusal_making_paused: (time: string) => `Coach ka bërë shumë sot, ndaj krijimi i tafs të tjerë ndalet deri në ${time}. Gjithçka e bërë deri tani ruhet.`,
+  refusal_making_paused_running: (time: string) => `Coach është në kufirin e sotëm ndërsa mbaron një punë tjetër. Provoni sërish pas pak minutash; nëse është ende i ndalur, vazhdon në ${time}. Gjithçka e bërë deri tani ruhet.`,
 };
