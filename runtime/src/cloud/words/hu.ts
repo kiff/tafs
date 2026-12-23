@@ -1103,6 +1103,7 @@ export const hu: Words = {
   runs_more: "Minden futás megjelenítése",
   runs_end: "A megőrzött futások között nincs régebbi",
   tz_words: (zone: string) => `Idők ebben: ${zone}`,
+  card_day: (place: string) => `A Cardján egy nap éjfélkor kezdődik (${place}).`,
   steps_done: (n: number) => `Kész · ${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `${i}. lépés / ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Még olvas",

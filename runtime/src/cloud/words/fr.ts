@@ -1108,6 +1108,7 @@ export const fr: Words = {
   runs_more: "Voir toutes les exécutions",
   runs_end: "Rien de plus ancien dans les exécutions conservées",
   tz_words: (zone) => `Heures en ${zone}`,
+  card_day: (place: string) => `Une journée sur sa Card commence à minuit (${place}).`,
   steps_done: (n) => `Terminé · ${n} sur ${n}`,
   steps_at: (i, n, label) => `Étape ${i} sur ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Lecture en cours",

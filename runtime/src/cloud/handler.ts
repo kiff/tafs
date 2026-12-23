@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { addressWords, anotherConnectionsTool, asDrawn, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines, withSuggestions } from "./rules.js";
+import { addressWords, limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines, withSuggestions } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -2446,6 +2446,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     if (cap !== undefined && (day === undefined || day > cap)) throw new HTTPError(400, checklessRefusal({}, cap));
   }
   const timezone = body.timezone === undefined ? me.timeZone ?? "UTC" : str(body.timezone).trim();
+  if (timezone !== "UTC" && !validZone(timezone)) throw new HTTPError(400, "timezone is an IANA name, such as Europe/Paris");
   const notesText = body.notes === undefined ? undefined : str(body.notes).trim();
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
     throw new HTTPError(400, `keep the notes to ${MEMORY.maxNotes} characters`);
@@ -5486,7 +5487,10 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // A Card over two apps names both above its lines, whichever connection the approval carries.
     const signs = signsOf(step, draft, lang, grant);
     const apps = signs.card && !signs.words && info?.cards ? appsLine(appsOnCards(grant, grants, info.cards)) : "";
-    c.component = { ...card, signs: { ...signs, ...(apps ? { words: apps } : {}), ...(takes ? { takes } : {}) } };
+    // A day the Card limits is the account's, and the hours agreed in this chat may be another place's: said before the apps.
+    const day = signs.card && info?.cards && limitsADay(info.cards) ? await cardDayWords(me, c.session, deps, lang) : "";
+    const said = [day, apps].filter(Boolean).join(" ");
+    c.component = { ...card, signs: { ...signs, ...(said ? { words: day ? sentencesWithin(said, HANDS_OFF_WORDS_MAX, lang) || day : said } : {}), ...(takes ? { takes } : {}) } };
   }
 }
 
@@ -5557,6 +5561,12 @@ async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants
   }
   if (named.length) console.log(JSON.stringify({ event: "card_grant_named", cards: named.length }));
   return named;
+}
+
+/** Where a day on the Card starts, when that isn't where this chat's hours are said: "" when it's the same place. */
+async function cardDayWords(me: KIFFIdentity, session: string, deps: Deps, lang: Lang): Promise<string> {
+  const zone = me.timeZone ?? "UTC";
+  return (await keptPersonZone(me.tenantID, me.subject, deps, session) ?? zone) === zone ? "" : wordsIn(lang).card_day(placeOfZone(zone, lang));
 }
 
 /** The apps' names as an approval card draws them above its Card, whole names only: past what an app draws, "…" says there are more. */
@@ -9802,6 +9812,8 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const today = runs.filter((r) => dayIn(r.created, zone) === dayIn(now.toISOString(), zone));
   const { counts } = workOf(today, zone, now, []);
   const job = jobMaybe(taf);
+  // Its Cards are read only when its hours are in another place than the account's days: nothing to say otherwise.
+  const daily = !!schedule && (schedule.time_zone || "UTC") !== zone && limitsADay(await readMandates(bearer(event), deps.fetch, deps.kiffBase).then((all) => heldCards(all, taf.kiffAgent), () => []));
   return knobOf({
     name: taf.name,
     does: { label: taf.does ?? DOES[taf.job] ?? job?.name ?? taf.name, line: tafPurpose(taf, job) },
@@ -9811,7 +9823,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     ...(live !== undefined && taf.knobs?.[String(live)] ? { live: taf.knobs[String(live)] } : {}),
     ...(pending !== undefined ? { draft: { version: pending, setting: taf.knobs![String(pending)]! } } : {}),
     today: { done: counts.done, working: counts.working, retrying: counts.retrying, needs_you: counts.needs_you },
-    zone, now, lang: langOf(event),
+    zone, now, lang: langOf(event), ...(daily ? { limitsADay: true } : {}),
   });
   }
 
@@ -9957,7 +9969,7 @@ async function cardTools(event: HTTPEvent, taf: Taf, deps: Deps): Promise<string
 const TWINNED = (what: string): string => `${what}, a name two of the account's connections share, so whose it is can't be told from the name: ` +
   "ask the person to set it on the taf's dial in the tafs app, which reads the connection's own tools";
 
-async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent): Promise<{ version: number; words: string[] }> {
+async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, session?: string): Promise<{ version: number; words: string[] }> {
   const wakes = Array.isArray(body.wakes) ? body.wakes as Trigger[] : [];
   // A check is the dial's own, beside its wakes: one written inside a wake was dropped without a word, so the version
   // kept the old read while Coach told the owner it had moved (Nov 2026). It's refused, so the call is made again right.
@@ -10070,7 +10082,7 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   try { what = body.what === undefined ? latest?.what : recipeOf(body.what); } catch (err) { throw new HTTPError(400, (err as Error).message); }
   const why = typeof body.why === "string" ? body.why.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 60) : undefined;
   // Hours Coach writes are where the person said them; from the app's dial, or with no hours sent, they stay where they were.
-  const zone = (!event && body.wakes !== undefined ? await keptPersonZone(me.tenantID, me.subject, deps) : undefined)
+  const zone = (!event && body.wakes !== undefined ? await keptPersonZone(me.tenantID, me.subject, deps, session) : undefined)
     ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
   const words = settingWords({ wakes, busy, results, zone, ...(check ? { check } : {}) });
   const actionResults = results.filter((p): p is VendorPlace => typeof p !== "string");
@@ -13383,7 +13395,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const runs = recent[i];
     const health = runs && fired[i] ? healthOf(runs, fired[i]!, now) : undefined;
     const work = runs ? summaryOf(runs, { waits: t.waits === true, paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
-    return { ...v, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
+    // Beside "Times in …", said when its hours aren't in the account's zone: where the day its Card limits starts.
+    const day = v.schedule_time_zone_words && limitsADay((cards.get(t.kiffAgent) ?? []).filter((c) => c.active))
+      ? { schedule_time_zone_words: `${v.schedule_time_zone_words} \u00b7 ${wordsIn(langOf(event)).card_day(placeOfZone(me.timeZone ?? "UTC", langOf(event)))}` } : {};
+    return { ...v, ...day, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
   });
@@ -15198,13 +15213,24 @@ async function keepTask(call: CoachCall, notify: Notify, task: Task, deps: Deps)
   await deps.coach.put(coachKeys.task(call.tenant, notify.ref), task, new Date(at + TASK_KEPT_MS));
 }
 
-/** The person's own Coach run at work now, if any: the one making this call. Never another person's. */
-async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined> {
-  if (!call.person) return undefined;
+/** The person's own Coach runs at work now: the one making this call is among them. Never another person's. */
+async function coachRuns(call: CoachCall, deps: Deps): Promise<Run[]> {
+  if (!call.person) return [];
   const setup = (await deps.tafs.list(call.tenant)).find((t) => t.job === SETUP_JOB && !t.removing);
-  if (!setup) return undefined;
+  if (!setup) return [];
   const runs = await deps.agents.runs(call.tenant, setup.id, true, 5).catch(() => []);
-  return runs.find((r) => r.status === "RUNNING" && r.requester?.kind === "member" && r.requester.id === call.person?.subject)?.id;
+  return runs.filter((r) => r.status === "RUNNING" && r.requester?.kind === "member" && r.requester.id === call.person?.subject);
+}
+
+async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined> {
+  return (await coachRuns(call, deps))[0]?.id;
+}
+
+/** The chat this call comes from: said by the call, else the one chat the person's Coach works in now. Two at once say none. */
+async function coachChat(call: CoachCall, deps: Deps): Promise<string | undefined> {
+  if (call.session) return call.session;
+  const chats = new Set((await coachRuns(call, deps)).map((r) => r.session));
+  return chats.size === 1 ? [...chats][0] : undefined;
 }
 
 /**
@@ -15658,7 +15684,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (may && !may.manage) throw new ToolRefusal(`changing ${taf.name}'s dial is for the people who manage it`);
     if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no dial");
     try {
-      const made = await dialVersion(args, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
+      const made = await dialVersion(args, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps, undefined, await coachChat(call, deps));
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
       return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words, check_reads: stored?.tool ?? null,

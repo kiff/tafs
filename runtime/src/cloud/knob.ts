@@ -215,6 +215,8 @@ export interface KnobInput {
   lang?: Lang;
   /** The read its schedules make first, as the taf keeps it: when the live version's dial names none. */
   check?: Check;
+  /** Whether its Card limits a day: the day starts in `zone`, said beside an hour that's in another. */
+  limitsADay?: boolean;
 }
 
 /** A ring's short word for how often: "Every 15 min", or whole hours as hours ("Every 4 hours"). */
@@ -286,7 +288,8 @@ export function knobOf(input: KnobInput): Knob {
     for (const [i, t] of stops.entries()) {
       // The scheduler says when the taf's own schedule fires next; that's the first trigger's.
       const first = check && t.trigger?.kind !== "app_check" ? ` · ${w.dial_checks_first}` : "";
-      const place = t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, lang)}` : "";
+      const day = i === 0 && k.limitsADay && own !== k.zone ? ` \u00b7 ${w.card_day(placeOfZone(k.zone, lang))}` : "";
+      const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, lang)}` : "") + day;
       const words = s.enabled ? `${t.words}${i === 0 ? next : ""}${place}${first}` : `${t.words}${w.dial_paused_after}${place}${first}`;
       wakes.push({ id: i === 0 ? "trg_schedule" : `trg_${i + 1}`, kind: t.trigger?.kind === "app_check" ? "app_check" : "schedule", label: t.label, words,
         on: s.enabled, state: s.enabled ? t.label : w.dial_paused, ...(t.trigger ? { trigger: t.trigger } : {}) });

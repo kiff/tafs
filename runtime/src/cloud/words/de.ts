@@ -1108,6 +1108,7 @@ export const de: Words = {
   runs_more: "Alle Läufe zeigen",
   runs_end: "Nichts Älteres in den aufbewahrten Läufen",
   tz_words: (zone) => `Zeiten in ${zone}`,
+  card_day: (place: string) => `Ein Tag auf seiner Card beginnt um Mitternacht (${place}).`,
   steps_done: (n) => `Erledigt · ${n} von ${n}`,
   steps_at: (i, n, label) => `Schritt ${i} von ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Liest noch",

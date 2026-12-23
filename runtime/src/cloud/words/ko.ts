@@ -1107,6 +1107,7 @@ export const ko: Words = {
   runs_more: "모든 실행 보기",
   runs_end: "보관된 실행 중 더 오래된 것이 없습니다",
   tz_words: (zone: string) => `시간대: ${zone}`,
+  card_day: (place: string) => `Card의 하루는 자정(${place})에 시작됩니다.`,
   steps_done: (n: number) => `완료 · ${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `${n}단계 중 ${i}단계${label ? ` · ${label}` : ""}`,
   loop_title: "아직 읽는 중",

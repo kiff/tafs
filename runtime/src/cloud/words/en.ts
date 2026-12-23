@@ -1253,6 +1253,8 @@ export const en = {
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",
   tz_words: (zone: string) => `Times in ${zone}`,
+  // Said where a Card limits a day and the taf's hours are in another place: the day is KIFF's, by the account's zone.
+  card_day: (place: string) => `A day on its Card starts at midnight (${place}).`,
   // A card's steps (handler.ts withLine): where they stand.
   steps_done: (n: number) => `Done · ${n} of ${n}`,
   steps_at: (i: number, n: number, label: string) => `Step ${i} of ${n}${label ? ` · ${label}` : ""}`,

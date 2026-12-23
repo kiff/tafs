@@ -800,7 +800,10 @@ After KIFF confirms it, the apps call `POST /v1/account/time-zone` (no body, `ca
 answered `{time_zone, updated: 0}`: the setting is the account's own days, and no taf's schedule
 moves with it. A taf's hours are in the zone its person said them in ([accounts.md](accounts.md#the-accounts-time-zone)):
 the one of their message to Coach, or of the request that made the taf, else the account's. A dial
-Coach changes is in the zone its person writes from; one changed in the app stays where it was.
+Coach changes is in the zone of the chat it's changed in; one changed in the app stays where it was.
+A Card's day is KIFF's, and starts at the account's midnight: where a Card limits a day and the hours
+are in another zone, the approval card (`signs.words`), the dial's schedule line and home's
+`schedule_time_zone_words` say where that day starts.
 Home tafs carry `time_zone`, `time_zone_words` (the account's) and `schedule_time_zone` (the taf's
 own hours'), with `schedule_time_zone_words` when the two differ; `next_run_words` is in the taf's
 own zone, and names the place when it isn't the account's. `GET /v1/calendar` is in the zone of

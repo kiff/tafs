@@ -18,8 +18,11 @@ export function offsetIn(d: Date, zone: string): string {
 export function placeOfZone(zone: string, lang: string): string {
   if (zone === "UTC") return "UTC";
   try {
-    const name = new Intl.DateTimeFormat(lang, { timeZone: zone, timeZoneName: "longGeneric" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value; // as the zone is now: Paris had no summer time in 1970
-    return name && !/\d/.test(name) ? name : zone;
+    // As the zone is now: Paris had no summer time in 1970.
+    const named = (as: "longGeneric" | "shortOffset") => new Intl.DateTimeFormat(lang, { timeZone: zone, timeZoneName: as }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value;
+    const name = named("longGeneric");
+    // One with no name in their language is said by its offset ("GMT-3"), which reads in every one: never by its identifier.
+    return name && !/\p{Nd}/u.test(name) ? name : named("shortOffset") ?? zone;
   } catch { return zone; }
 }
 

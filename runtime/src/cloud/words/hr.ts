@@ -1103,6 +1103,7 @@ export const hr: Words = {
   runs_more: "Prikaži sva izvođenja",
   runs_end: "Nema starijih među sačuvanim izvođenjima",
   tz_words: (zone: string) => `Vremena u ${zone}`,
+  card_day: (place: string) => `Dan na njegovu Cardu počinje u ponoć (${place}).`,
   steps_done: (n: number) => `Gotovo · ${n} od ${n}`,
   steps_at: (i: number, n: number, label: string) => `Korak ${i} od ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Još čita",

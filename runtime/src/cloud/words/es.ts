@@ -1108,6 +1108,7 @@ export const es: Words = {
   runs_more: "Ver todas las ejecuciones",
   runs_end: "Nada más antiguo en las ejecuciones guardadas",
   tz_words: (zone) => `Horas en ${zone}`,
+  card_day: (place: string) => `Un día en su Card empieza a medianoche (${place}).`,
   steps_done: (n) => `Hecho · ${n} de ${n}`,
   steps_at: (i, n, label) => `Paso ${i} de ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Sigue leyendo",

@@ -1103,6 +1103,7 @@ export const lv: Words = {
   runs_more: "Rādīt visas izpildes",
   runs_end: "Saglabātajās izpildēs nav vecāku",
   tz_words: (zone: string) => `Laiki: ${zone}`,
+  card_day: (place: string) => `Diena tā Card sākas pusnaktī (${place}).`,
   steps_done: (n: number) => `Gatavs · ${n} no ${n}`,
   steps_at: (i: number, n: number, label: string) => `${i}. solis no ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Joprojām lasa",

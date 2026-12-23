@@ -7409,6 +7409,24 @@ describe("an approval for a taf with a Card names its grant", () => {
     expect((await named.read())?.component).toMatchObject({ grant: "g_2", signs: { card: true, words: "Google Drive · Google Sheets" } });
   });
 
+  it("says where the day its Card limits starts, above the apps, when this chat's hours are said in another place", async () => {
+    const limited = over("find_file", "read_rows");
+    (limited.cards[0]!.aggregates as unknown[]).unshift({ quantity: "count", limit: 20, window: "calendar_day" });
+    const words = async (draft: ReturnType<typeof over>, zones: Record<string, string>) => {
+      const { w, read } = await twoApps([drive(), sheets()], draft);
+      const session = w.stored.session;
+      for (const [k, zone] of Object.entries(zones)) await w.coach.put(`t_acme#${k.replace("CHAT", `chat-zone#${session}`)}`, { zone, at: "" }, new Date(NOW.getTime() + 3600_000));
+      return ((await read())?.component.signs as { words?: string }).words;
+    };
+    const day = "A day on its Card starts at midnight (UTC).";
+    expect(await words(limited, { CHAT: "Europe/Paris" })).toBe(`${day} Google Drive \u00b7 Google Sheets`);
+    // The chat's own place, before the one this person writes from now.
+    expect(await words(limited, { CHAT: "UTC", "person-zone#u_ana": "Asia/Tokyo" })).toBe("Google Drive \u00b7 Google Sheets");
+    expect(await words(limited, {})).toBe("Google Drive \u00b7 Google Sheets");
+    // KIFF's own ceiling is no day of the owner's.
+    expect(await words(over("find_file", "read_rows"), { CHAT: "Europe/Paris" })).toBe("Google Drive \u00b7 Google Sheets");
+  });
+
   it("three apps: all three are named; one app: none, as before", async () => {
     const mail = connected({ id: "g_3", vendor: "Gmail" }, reads("read_mail"));
     const three = await twoApps([drive(), sheets(), mail], over("find_file", "read_rows", "read_mail"));

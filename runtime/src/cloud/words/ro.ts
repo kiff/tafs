@@ -1103,6 +1103,7 @@ export const ro: Words = {
   runs_more: "Arătați toate rulările",
   runs_end: "Nimic mai vechi în rulările păstrate",
   tz_words: (zone: string) => `Ore în ${zone}`,
+  card_day: (place: string) => `O zi pe Cardul său începe la miezul nopții (${place}).`,
   steps_done: (n: number) => `Gata · ${n} din ${n}`,
   steps_at: (i: number, n: number, label: string) => `Pasul ${i} din ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Încă citește",

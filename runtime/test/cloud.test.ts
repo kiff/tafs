@@ -1235,6 +1235,22 @@ describe("tafs cloud", () => {
     expect(w.agents.schedules.get(`t_acme|${RAE}`)?.time_zone).toBe("Europe/Paris");
   });
 
+  it("says on the taf's page and its dial where the day its Card limits starts, only when its hours are elsewhere", async () => {
+    const day = "A day on its Card starts at midnight (UTC).";
+    const said = async (zone: string, aggregates: unknown[]) => {
+      const w = world();
+      w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, cron: "0 20 * * *", time_zone: zone });
+      w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "refund" }], aggregates }] as never;
+      const home = await call(w, "GET", "/v1/home", { token: "ana" }), dial = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
+      return [String(home.body.tafs[0].schedule_time_zone_words), String(dial.body.wakes.find((x: { id: string }) => x.id === "trg_schedule").words)];
+    };
+    const total = [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day", unit: "EUR", scale: 2 }];
+    const [page, dial] = await said("Europe/Paris", total);
+    expect(page).toBe(`Times in Europe/Paris \u00b7 ${day}`);
+    expect(dial).toMatch(/^Every day at 20:00.* \u00b7 Central European Time \u00b7 A day on its Card starts at midnight \(UTC\)\.$/);
+    for (const words of [...await said("UTC", total), ...await said("Europe/Paris", [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }])]) expect(words).not.toContain("midnight");
+  });
+
   it("never moves a taf's hours by a read, whoever opens it and wherever they are", async () => {
     const w = world();
     const before = w.agents.schedules.get(`t_acme|${RAE}`)!;
@@ -2317,10 +2333,21 @@ describe("tafs cloud", () => {
     expect([...w.tafs.held.values()].filter((t) => t.name === "Bo")).toHaveLength(1);
   });
 
+  it("takes no zone it doesn't know for a new taf's hours, before anything is made", async () => {
+    for (const timezone of ["Mars/Olympus", "+02:00", "Europe/Paris\n", ""]) {
+      const w = world();
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, timezone } });
+      if (timezone === "Europe/Paris\n") { expect(r.status).toBe(200); continue; }
+      expect(r.status, timezone).toBe(400);
+      expect(r.body.error, timezone).toBe("timezone is an IANA name, such as Europe/Paris");
+      expect(w.agents.agents.has(`t_acme|${NEW}`), timezone).toBe(false);
+    }
+  });
+
   it("undoes a start kiff/agents refused, and frees the name", async () => {
     const w = world();
     w.agents.fail.set("createSchedule", new AgentsError(400, "schedule: a time zone is an IANA name"));
-    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, timezone: "Mars/Olympus" } });
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, timezone: "Europe/Madrid" } });
     expect(r.status).toBe(400);
     expect(r.body.error).toContain("IANA");
     expect(w.agents.agents.has(`t_acme|${NEW}`)).toBe(false);

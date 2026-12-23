@@ -1103,6 +1103,7 @@ export const et: Words = {
   runs_more: "Näita kõiki käivitusi",
   runs_end: "Säilitatud käivituste hulgas pole vanemaid",
   tz_words: (zone: string) => `Ajad ajavööndis ${zone}`,
+  card_day: (place: string) => `Päev selle Cardil algab keskööl (${place}).`,
   steps_done: (n: number) => `Tehtud · ${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `Samm ${i}/${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Loeb endiselt",

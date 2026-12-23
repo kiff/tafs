@@ -1103,6 +1103,7 @@ export const bg: Words = {
   runs_more: "Покажи всички изпълнения",
   runs_end: "Няма по-стари в запазените изпълнения",
   tz_words: (zone: string) => `Часове в ${zone}`,
+  card_day: (place: string) => `Денят в неговата Card започва в полунощ (${place}).`,
   steps_done: (n: number) => `Готово · ${n} от ${n}`,
   steps_at: (i: number, n: number, label: string) => `Стъпка ${i} от ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Още чете",

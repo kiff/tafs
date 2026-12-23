@@ -716,6 +716,24 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "daily", at: "20:00" }] }, { act: "u_ana" })).json as { version: number; words: string[] };
     expect(made.words[0]).toBe("Every day at 20:00 · Central European Time");
     expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(made.version)]?.zone).toBe("Europe/Paris");
+    // A zone among the call's own arguments is nobody's word: never taken.
+    const sent = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "daily", at: "20:00" }], zone: "Asia/Tokyo", time_zone: "Asia/Tokyo", timezone: "Asia/Tokyo" }, { act: "u_ana" })).json as { version: number; words: string[] };
+    expect(sent.words[0]).toBe("Every day at 20:00 \u00b7 Central European Time");
+    expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(sent.version)]?.zone).toBe("Europe/Paris");
+  });
+
+  it("taf_dial writes the hours in the place of the chat it's called from, wherever its person has written from since", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, []);
+    const later = new Date(Date.parse("2026-10-16T12:00:00Z") + 3600_000), run = { tenant: T, agent: SETUP, status: "RUNNING", requester: { kind: "member", id: "u_ana" }, created: "2026-10-16T11:59:00Z" };
+    await w.deps.coach!.put(`${T}#person-zone#u_ana`, { zone: "Asia/Tokyo", at: "" }, later);
+    await w.deps.coach!.put(`${T}#chat-zone#s_paris`, { zone: "Europe/Paris", at: "" }, later);
+    const words = async () => ((await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "daily", at: "20:00" }] }, { act: "u_ana" })).json as { words: string[] }).words[0];
+    w.agents.runs.push({ ...run, id: "run_p", session: "s_paris" } as never);
+    expect(await words()).toBe("Every day at 20:00 \u00b7 Central European Time");
+    // Two chats at work at once: which one called can't be told, so where they write from now stands.
+    w.agents.runs.push({ ...run, id: "run_q", session: "s_other" } as never);
+    expect(await words()).toBe("Every day at 20:00 \u00b7 Japan Standard Time");
   });
 
   // A taf from before, whose schedule wakes the AI at every firing, gets the read it checks first at its next dial change.
