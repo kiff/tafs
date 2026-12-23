@@ -2104,11 +2104,11 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
  * approval card the caller shows for this draft, from the conversation it sends: a card with no grant whose draft is this
  * one, or the check is refused as Approve refuses another card's draft (`other_draft`).
  */
-export async function checkNoApp(ask: { draft: string; shown_draft: string; card?: { draft?: string; grant?: string } }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
-  // A draft that names apps isn't a taf with no app, whether or not its card names one of their grants.
+export async function checkNoApp(ask: { draft: string; shown_draft: string; card?: { draft?: string; grant?: string } }, ctx: DecideContext): Promise<DraftCheck> {
+  // A draft that names apps isn't a taf with no app, whether or not its card names one of their grants: the job's checks.
   const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
-  if (isJob(draft)) {
-    const grants = read ?? await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
+  if (isJob(draft) && ask.card?.draft === ask.draft) {
+    const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
     return jobCheck({ grant: draft.job.connects[0]?.grant ?? "", draft: ask.draft, shown_draft: ask.shown_draft }, draft, grants, ctx);
   }
   const checked = await noAppChecks({ grant: "", draft: ask.draft, shown_draft: ask.shown_draft, ...(ask.card ? { card: ask.card } : {}) }, ctx);
@@ -2378,7 +2378,7 @@ async function picturesRefusal(grant: ApprovalGrant, ctx: DecideContext): Promis
 }
 
 /** A draft that names the apps its one approval connects (DraftRead.job), read or not. */
-type JobDraft = DraftRead & { job: NonNullable<DraftRead["job"]> };
+export type JobDraft = DraftRead & { job: NonNullable<DraftRead["job"]> };
 export const isJob = (draft: DraftRead | undefined): draft is JobDraft => !!draft?.job;
 
 /** The words an app draws on an approval card take this many characters (HANDS_OFF_WORDS_MAX): names past it are counted. */
@@ -2483,6 +2483,13 @@ async function decideJob(ask: ApprovalAsk, draft: JobDraft, ctx: DecideContext):
   await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
   for (const g of checked.named) await noteSending(g, ctx);
   return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${ask.draft}|${version}`, reason: W.reasonCard(await nameOf(ctx, agent, label, grant.agent_name)), key: "critical", kiff: { draft: ask.draft!, version } } };
+}
+
+/** "Connecting Gmail and Qonto…": the apps of an approved job planque doesn't hold connected yet, by the read at hand; all of them when it says none waits. */
+export function connectingNote(connects: readonly JobConnect[], grants: ApprovalGrant[], lang?: Lang): string {
+  const W = approvalWords(lang);
+  const waits = connects.filter((c) => !grants.some((g) => g.id === c.grant && g.status === "connected"));
+  return connects.length ? appsSaid(W.connecting, (waits.length ? waits : connects).map((c) => jobApp(c, connects)), lang) : W.cardsUnread;
 }
 
 /** What became of an approved job's apps: all in, still being connected (said again on the next read), or closed for good. */
@@ -2794,7 +2801,7 @@ export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with
  * still sign it: a later card of that draft naming another is refused. A connection alone approves no Cards and keeps none.
  * A draft KIFF issued is "already approved" only with the hand-off it was signed with.
  */
-async function keepHandsOff(ask: ApprovalAsk, ctx: DecideContext, decision: Decision): Promise<Decision> {
+export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx: DecideContext, decision: Decision): Promise<Decision> {
   if (!ask.card || !ask.draft) return decision;
   const signs = decision.outcome === "sign" && decision.ask.step !== "connect";
   if (!signs && !(decision.outcome === "answered" && decision.code === "already_approved")) return decision;
@@ -2805,7 +2812,7 @@ async function keepHandsOff(ask: ApprovalAsk, ctx: DecideContext, decision: Deci
   if (sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return decision;
   const W = approvalWords(ctx.lang);
   return signs ? { outcome: "answered", answer: `failed: ${HANDS_OFF_FIXED}`, note: W.outOfDate, code: "hands_off_fixed" }
-    : { outcome: "answered", answer: `failed: ${HANDS_OFF_APPROVED}`, note: W.alreadyApproved, code: "hands_off_approved" };
+    : { outcome: "answered", answer: `failed: ${HANDS_OFF_APPROVED}`, note: W.alreadyApproved, code: "hands_off_approved", ...(decision.outcome === "answered" && decision.connection ? { connection: decision.connection } : {}) };
 }
 
 /** What a card's read drew for its hand-off (markHandsOff): the list the owner read, whole, before they signed. */
