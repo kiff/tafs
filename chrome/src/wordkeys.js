@@ -940,6 +940,7 @@ export const HELD = Object.freeze({
     "approval.asked_from_device",
     "approval.no_app.text",
     "approval.no_app.title",
+    "approval.on_my_phone",
     "approval.unpaired.asked",
     "approval.unpaired.computer",
     "approval.unpaired.declined",

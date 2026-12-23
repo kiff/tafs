@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">আবার চেষ্টা করুন, অথবা আঙুলের ছাপ বদলে থাকলে আবার সাইন ইন করুন।</string>
     <string name="approval_not_recognized_biometry">আবার চেষ্টা করুন, অথবা আপনার %1$s বদলে থাকলে আবার সাইন ইন করুন।</string>
     <string name="approval_nothing_approved_request_kept_approve">কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
+    <string name="approval_on_my_phone">আমার ফোনে অনুমোদন করুন</string>
     <string name="approval_open_settings">সেটিংস খুলুন</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-এ অনুমোদন করুন</string>
     <string name="approval_ready_approve">এই %1$s %2$s দিয়ে অনুমোদন করতে প্রস্তুত।</string>

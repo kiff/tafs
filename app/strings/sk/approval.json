@@ -68,6 +68,7 @@
   "approval.not_recognized": "Skúste to znova, alebo sa znova prihláste, ak sa vaše odtlačky prstov zmenili.",
   "approval.not_recognized_biometry": "Skúste to znova, alebo sa znova prihláste, ak sa {biometry} zmenilo.",
   "approval.nothing_approved_request_kept_approve": "Nič sa neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.",
+  "approval.on_my_phone": "Schváliť v mojom telefóne",
   "approval.open_settings": "Otvoriť nastavenia",
   "approval.prompt.approve_on_kiff": "Schváliť v KIFF",
   "approval.ready_approve": "Tento {device} je pripravený schvaľovať cez {either}.",

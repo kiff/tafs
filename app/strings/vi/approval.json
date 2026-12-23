@@ -68,6 +68,7 @@
   "approval.not_recognized": "Hãy thử lại, hoặc đăng nhập lại nếu vân tay của bạn đã đổi.",
   "approval.not_recognized_biometry": "Hãy thử lại, hoặc đăng nhập lại nếu {biometry} của bạn đã đổi.",
   "approval.nothing_approved_request_kept_approve": "Không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.",
+  "approval.on_my_phone": "Phê duyệt trên điện thoại của tôi",
   "approval.open_settings": "Mở cài đặt",
   "approval.prompt.approve_on_kiff": "Phê duyệt trên KIFF",
   "approval.ready_approve": "{device} này sẵn sàng phê duyệt bằng {either}.",

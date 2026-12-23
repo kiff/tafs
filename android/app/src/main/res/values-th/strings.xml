@@ -140,6 +140,7 @@
     <string name="approval_not_recognized">ลองอีกครั้ง หรือเข้าสู่ระบบอีกครั้งหากลายนิ้วมือของคุณเปลี่ยน</string>
     <string name="approval_not_recognized_biometry">ลองอีกครั้ง หรือเข้าสู่ระบบอีกครั้งหาก %1$s ของคุณเปลี่ยน</string>
     <string name="approval_nothing_approved_request_kept_approve">ไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
+    <string name="approval_on_my_phone">อนุมัติบนโทรศัพท์ของฉัน</string>
     <string name="approval_open_settings">เปิดการตั้งค่า</string>
     <string name="approval_prompt_approve_on_kiff">อนุมัติบน KIFF</string>
     <string name="approval_ready_approve">%1$sเครื่องนี้พร้อมอนุมัติด้วย %2$s</string>

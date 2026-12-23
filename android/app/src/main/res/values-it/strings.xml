@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Riprova, o accedi di nuovo se le tue impronte sono cambiate.</string>
     <string name="approval_not_recognized_biometry">Riprova, o accedi di nuovo se il tuo %1$s è cambiato.</string>
     <string name="approval_nothing_approved_request_kept_approve">Non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
+    <string name="approval_on_my_phone">Approva sul mio telefono</string>
     <string name="approval_open_settings">Apri impostazioni</string>
     <string name="approval_prompt_approve_on_kiff">Approva su KIFF</string>
     <string name="approval_ready_approve">Questo %1$s è pronto ad approvare con %2$s.</string>

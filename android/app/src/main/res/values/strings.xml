@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Try again, or sign in again if your fingerprints changed.</string>
     <string name="approval_not_recognized_biometry">Try again, or sign in again if your %1$s changed.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nothing was approved. The request is kept: approve again when you\'re ready.</string>
+    <string name="approval_on_my_phone">Approve on my phone</string>
     <string name="approval_open_settings">Open settings</string>
     <string name="approval_prompt_approve_on_kiff">Approve on KIFF</string>
     <string name="approval_ready_approve">This %1$s is ready to approve with %2$s.</string>

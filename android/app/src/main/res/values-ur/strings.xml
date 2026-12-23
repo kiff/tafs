@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">دوبارہ کوشش کریں، یا اگر آپ کے فنگر پرنٹ بدلے ہیں تو دوبارہ سائن اِن کریں۔</string>
     <string name="approval_not_recognized_biometry">دوبارہ کوشش کریں، یا اگر آپ کا %1$s بدلا ہے تو دوبارہ سائن اِن کریں۔</string>
     <string name="approval_nothing_approved_request_kept_approve">کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
+    <string name="approval_on_my_phone">میرے فون پر منظور کریں</string>
     <string name="approval_open_settings">سیٹنگز کھولیں</string>
     <string name="approval_prompt_approve_on_kiff">KIFF پر منظور کریں</string>
     <string name="approval_ready_approve">یہ %1$s %2$s سے منظور کرنے کے لیے تیار ہے۔</string>

@@ -305,6 +305,8 @@ enum Words {
         static func notRecognizedBiometry(biometry: String) -> String { Words.line("approval.not_recognized_biometry", biometry) }
         /// Nothing was approved. The request is kept: approve again when you're ready.
         static var nothingApprovedRequestKeptApprove: String { Words.line("approval.nothing_approved_request_kept_approve") }
+        /// Approve on my phone
+        static var onMyPhone: String { Words.line("approval.on_my_phone") }
         /// Open settings
         static var openSettings: String { Words.line("approval.open_settings") }
         enum Prompt {

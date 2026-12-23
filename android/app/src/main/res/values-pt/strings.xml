@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Tente novamente, ou inicie sessão novamente se as suas impressões digitais mudaram.</string>
     <string name="approval_not_recognized_biometry">Tente novamente, ou inicie sessão novamente se o seu %1$s mudou.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
+    <string name="approval_on_my_phone">Aprovar no meu telemóvel</string>
     <string name="approval_open_settings">Abrir definições</string>
     <string name="approval_prompt_approve_on_kiff">Aprovar no KIFF</string>
     <string name="approval_ready_approve">Este %1$s está pronto para aprovar com %2$s.</string>

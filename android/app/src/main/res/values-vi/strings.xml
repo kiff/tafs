@@ -140,6 +140,7 @@
     <string name="approval_not_recognized">Hãy thử lại, hoặc đăng nhập lại nếu vân tay của bạn đã đổi.</string>
     <string name="approval_not_recognized_biometry">Hãy thử lại, hoặc đăng nhập lại nếu %1$s của bạn đã đổi.</string>
     <string name="approval_nothing_approved_request_kept_approve">Không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
+    <string name="approval_on_my_phone">Phê duyệt trên điện thoại của tôi</string>
     <string name="approval_open_settings">Mở cài đặt</string>
     <string name="approval_prompt_approve_on_kiff">Phê duyệt trên KIFF</string>
     <string name="approval_ready_approve">%1$s này sẵn sàng phê duyệt bằng %2$s.</string>

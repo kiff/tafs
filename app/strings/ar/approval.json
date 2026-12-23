@@ -68,6 +68,7 @@
   "approval.not_recognized": "حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّرت بصماتك.",
   "approval.not_recognized_biometry": "حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّر {biometry}.",
   "approval.nothing_approved_request_kept_approve": "لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.",
+  "approval.on_my_phone": "الموافقة على هاتفي",
   "approval.open_settings": "فتح الإعدادات",
   "approval.prompt.approve_on_kiff": "الموافقة على KIFF",
   "approval.ready_approve": "هذا الجهاز ({device}) جاهز للموافقة بـ {either}.",

@@ -68,6 +68,7 @@
   "approval.not_recognized": "Yenidən cəhd edin və ya barmaq izləri dəyişibsə yenidən daxil olun.",
   "approval.not_recognized_biometry": "Yenidən cəhd edin və ya dəyişibsə yenidən daxil olun: {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.",
+  "approval.on_my_phone": "Telefonumda təsdiqlə",
   "approval.open_settings": "Parametrləri açın",
   "approval.prompt.approve_on_kiff": "KIFF-də təsdiq edin",
   "approval.ready_approve": "Bu cihaz ({device}) təsdiq etməyə hazırdır: {either}.",

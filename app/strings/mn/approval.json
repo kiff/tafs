@@ -68,6 +68,7 @@
   "approval.not_recognized": "Дахин оролдоно уу, эсвэл хурууны хээ тань өөрчлөгдсөн бол дахин нэвтэрнэ үү.",
   "approval.not_recognized_biometry": "Дахин оролдоно уу, эсвэл таны {biometry} өөрчлөгдсөн бол дахин нэвтэрнэ үү.",
   "approval.nothing_approved_request_kept_approve": "Юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.",
+  "approval.on_my_phone": "Утсан дээрээ батлах",
   "approval.open_settings": "Тохиргоог нээх",
   "approval.prompt.approve_on_kiff": "KIFF дээр зөвшөөрөх",
   "approval.ready_approve": "Энэ {device} {either}-ээр зөвшөөрөхөд бэлэн байна.",

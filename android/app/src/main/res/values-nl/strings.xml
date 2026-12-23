@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Probeer het opnieuw, of log opnieuw in als je vingerafdrukken zijn gewijzigd.</string>
     <string name="approval_not_recognized_biometry">Probeer het opnieuw, of log opnieuw in als je %1$s is gewijzigd.</string>
     <string name="approval_nothing_approved_request_kept_approve">Er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
+    <string name="approval_on_my_phone">Goedkeuren op mijn telefoon</string>
     <string name="approval_open_settings">Instellingen openen</string>
     <string name="approval_prompt_approve_on_kiff">Goedkeuren op KIFF</string>
     <string name="approval_ready_approve">Deze %1$s is klaar om goed te keuren met %2$s.</string>

@@ -68,6 +68,7 @@
   "approval.not_recognized": "Încercați din nou sau conectați-vă din nou dacă amprentele s-au schimbat.",
   "approval.not_recognized_biometry": "Încercați din nou sau conectați-vă din nou dacă {biometry} s-a schimbat.",
   "approval.nothing_approved_request_kept_approve": "Nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.",
+  "approval.on_my_phone": "Aprobă pe telefonul meu",
   "approval.open_settings": "Deschideți Configurări",
   "approval.prompt.approve_on_kiff": "Aprobați în KIFF",
   "approval.ready_approve": "Acest dispozitiv ({device}) este gata să aprobe cu {either}.",
