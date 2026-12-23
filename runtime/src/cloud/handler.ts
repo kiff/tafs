@@ -24,7 +24,8 @@ import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
-import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
+import { jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
+import { accountNameKept, companyKey, languageKept, languageKey, shownNameKey, type SkillStores } from "./upgrade.js";
 import { ownerLanguageIn } from "./languages.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
@@ -7950,8 +7951,6 @@ async function keepCompany(tenant: string, name: string | undefined, deps: Deps)
   }
 }
 
-const shownNameKey = (tenant: string) => `${tenant}#shown-name`;
-
 /**
  * Keeps the account's shown name as KIFF gave it with a person's session, for what's built without one (an Upgrade):
  * written when it changed, and removed when the account has none now, so a cleared name stops being used. Kept a
@@ -8012,20 +8011,6 @@ export async function renameAccountSenders(tenant: string, deps: Deps): Promise<
   return renamed;
 }
 
-/** The account's name a taf writes for when its owner named none, as tafs cloud keeps it: the shown name, else the company's. */
-async function accountNameKept(tenant: string, deps: Deps): Promise<string | undefined> {
-  const shown = await deps.coach?.get(shownNameKey(tenant)).catch(() => undefined);
-  return typeof shown === "string" && shown ? shown : companyOf(tenant, deps);
-}
-
-/** The account's company name tafs cloud keeps, or undefined. */
-async function companyOf(tenant: string, deps: Deps): Promise<string | undefined> {
-  const v = await deps.coach?.get(companyKey(tenant)).catch(() => undefined);
-  return typeof v === "string" && v ? v : undefined;
-}
-
-const companyKey = (tenant: string) => `${tenant}#company`;
-
 /**
  * Keeps the account's language, as the person who starts a Coach chat reads it (their app's Accept-Language), for
  * what's built without a request: a taf's definition, at its build and at an Upgrade (docs/languages.md). Written
@@ -8045,14 +8030,6 @@ async function openDoor(deps: Deps, tenant: string, taf: string): Promise<boolea
   if (!deps.doors) return false;
   return doorsOf(deps.doors.store, tenant, taf).then((ds) => ds.some((d) => d.open), () => false);
 }
-
-/** The account's language tafs cloud keeps; English until one is seen. */
-async function languageKept(tenant: string, deps: Deps): Promise<Lang> {
-  const v = await deps.coach?.get(languageKey(tenant)).catch(() => undefined);
-  return typeof v === "string" && (LANGUAGES as readonly string[]).includes(v) ? (v as Lang) : "en";
-}
-
-const languageKey = (tenant: string) => `${tenant}#lang`;
 
 /** The account's kept language (keepLanguage): its rules notices' gate lines are in it (agreed-text.ts), for every reader. */
 async function accountLang(tenant: string, deps: Deps, fallback: Lang): Promise<Lang> {
@@ -8135,6 +8112,9 @@ async function storeTafSkills(tenant: string, skills: ReadonlyArray<{ name: stri
 async function storeCoachSkills(tenant: string, deps: Deps): Promise<void> {
   await Promise.all(skillFiles().map((f) => agentsCall(() => deps.agents.putSkill(tenant, f.name, f.version, f.skillMD))));
 }
+
+/** How the Upgrade stores the skills its definitions name (upgrade.ts). */
+export const skillStores: SkillStores = { coach: storeCoachSkills, taf: storeTafSkills };
 
 /**
  * A tool whose procedure is a skill loads it for Coach's session (coach-skills.ts, way 2): added in
@@ -12861,143 +12841,6 @@ async function stop(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): P
  */
 async function stoppedSteering(me: KIFFIdentity, run: string, at: Date, deps: Deps): Promise<void> {
   await deps.coach?.put(steerKeys.stopped(me.tenantID, run), { at: at.toISOString() }, steerKept(deps));
-}
-
-/**
- * What an upgrade did with one taf (kiff/tafs#69): its definition was current,
- * written (or, in a dry run, would be), or the upgrade failed for it, with why.
- */
-export interface UpgradeOutcome {
-  tenant: string;
-  taf: string;
-  job: string;
-  outcome: "current" | "written" | "would write" | "failed";
-  /** Why it failed, by kind only (`upgradeFailure`): the full message goes to the function's own log. */
-  error?: string;
-}
-
-/** A reason this code gives for not upgrading a taf: its words name no account and no taf. */
-class UpgradeError extends Error {}
-
-/**
- * A failure as an upgrade reports it: by kind only, since the report reaches a
- * public log. An AWS error's message names the account (its ARN), and some of
- * kiff/agents' name the tenant, so neither message is kept here.
- */
-export function upgradeFailure(err: unknown): string {
-  if (err instanceof UpgradeError) return err.message;
-  if (err instanceof AgentsError) return `kiff/agents answered ${err.status}`;
-  const name = err instanceof Error && err.name && err.name !== "Error" ? err.name : "an error";
-  return `AWS or the runtime: ${name}`;
-}
-
-/**
- * Brings every taf's definition up to what this code builds (kiff/tafs#69), so
- * a change to the shared instructions, a job, KIFF's skill, the model or its
- * effort reaches the tafs owners already run, from their next run.
- *
- * It runs through the upgrade workflow, whose gate (.github/upgrade/) asks that
- * each change to a definition was read, that both servers run it, and, for every
- * account, a look and the owner's words. A taf is
- * written only when its built definition's digest differs from the one on its
- * record, since each write costs its next run a fresh prompt cache. One
- * started before the record kept its budget and start notes gets them once,
- * read back from the definition kiff/agents holds, so its budget is never
- * changed by an upgrade. A paused run carries on under the new definition
- * (kiff/agents builds the agent on each execution), at the cost of one fresh
- * prompt cache.
- * The definition is the agent's text, model and caps: its KIFF key and Cards
- * are never touched.
- *
- * With tenants, only those accounts: the workflow's first run and its daily one
- * (their list from a repository secret), which never reach any other account.
- * An empty list upgrades nothing, never every account.
- */
-/**
- * The accounts an upgrade event names (upgrade.yml's test_accounts_only), when it names any: a list of
- * one or more non-empty ids. Anything else is an error, never read as every account.
- */
-export function upgradeTenants(upgrade: { tenants?: unknown }): string[] | undefined {
-  if (!("tenants" in upgrade)) return undefined;
-  const t = upgrade.tenants;
-  if (!Array.isArray(t) || t.length === 0 || !t.every((x) => typeof x === "string" && x.trim() !== "")) {
-    throw new Error("upgrade.tenants names the accounts to upgrade: a list of one or more ids");
-  }
-  return t.map((x: string) => x.trim());
-}
-
-export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; tenants?: readonly string[] }): Promise<UpgradeOutcome[]> {
-  const out: UpgradeOutcome[] = [];
-  const only = opts.tenants ? new Set(opts.tenants) : undefined;
-  if (only && only.size === 0) return out;
-  for (const tenant of await deps.tafs.tenants()) {
-    if (only && !only.has(tenant)) continue;
-    for (const taf of await deps.tafs.list(tenant)) {
-      if (taf.removing) continue;
-      const one: UpgradeOutcome = { tenant, taf: taf.id, job: taf.job, outcome: "current" };
-      try {
-        let record = taf;
-        let stored: AgentDefinition | undefined;
-        if (taf.job !== SETUP_JOB && taf.budgetCents === undefined) {
-          stored = await deps.agents.getAgent(tenant, taf.id);
-          if (!stored) throw new UpgradeError("kiff/agents holds no definition for it");
-          if (typeof stored.instructions !== "string" || !Number.isInteger(stored.max_cost_micro_usd / 10_000)) {
-            throw new UpgradeError("its stored definition has no budget or instructions to keep");
-          }
-          const notes = ownerNotesIn(stored.instructions);
-          record = { ...record, budgetCents: stored.max_cost_micro_usd / 10_000, ...(notes ? { ownerNotes: notes } : {}) };
-        }
-        // A taf whose sender is the account's (or names none, from before gap 18) takes the account's name as kept now:
-        // its shown name, else its company. A name its owner gave it is left as it is.
-        if (record.job !== SETUP_JOB && (!record.writesFor || record.writesForFrom === "account")) {
-          const name = await accountNameKept(tenant, deps);
-          if (name) record = { ...record, writesFor: name, writesForFrom: "account" };
-          else {
-            // No name now: it names no one, and stays the account's for the next one.
-            const { writesFor: _was, ...rest } = record;
-            record = { ...rest, writesForFrom: "account" };
-          }
-        }
-        // What's for its owner goes in the account's language as kept now: a change reaches each taf at its next Upgrade.
-        if (record.job !== SETUP_JOB) {
-          const lang = await languageKept(tenant, deps);
-          if ((record.ownerLang ?? "en") !== lang) {
-            const { ownerLang: _was, ...rest } = record;
-            record = lang === "en" ? rest : { ...rest, ownerLang: lang };
-          }
-        }
-        let want: AgentDefinition;
-        try {
-          want = definitionOf(record);
-        } catch (err) {
-          throw new UpgradeError(`its definition can't be built: ${(err as Error).message}`);
-        }
-        const wanted = digest(want);
-        // A record with no digest yet: compare with what kiff/agents holds, so an
-        // unchanged definition isn't written again.
-        if (!record.definition) {
-          stored ??= await deps.agents.getAgent(tenant, taf.id);
-          if (stored && digest(stored) === wanted) record = { ...record, definition: wanted };
-        }
-        if (record.definition !== wanted) {
-          one.outcome = opts.dryRun ? "would write" : "written";
-          if (!opts.dryRun) {
-            if (record.job === SETUP_JOB) await storeCoachSkills(tenant, deps);
-            else await storeTafSkills(tenant, want.skills ?? [], deps);
-            await deps.agents.putAgent(tenant, taf.id, want);
-            record = { ...record, definition: wanted };
-          }
-        }
-        if (!opts.dryRun && JSON.stringify(record) !== JSON.stringify(taf)) await deps.tafs.put(tenant, record);
-      } catch (err) {
-        one.outcome = "failed";
-        one.error = upgradeFailure(err);
-        console.error(`upgrade: ${tenant} ${taf.id}:`, errorKind(err)); // the function's own log, which is private
-      }
-      out.push(one);
-    }
-  }
-  return out;
 }
 
 /**

@@ -9,6 +9,7 @@ on:
       - .github/workflows/upgrade-gate.yml
       # What the build of a definition starts from, and what it's built with.
       - runtime/src/cloud/definition-of.ts
+      - runtime/src/cloud/upgrade.ts
       - runtime/package-lock.json
   # By hand, on a pull request's branch, when its pull_request run never started (an Actions
   # outage): the same checks, whatever paths the branch changed.

@@ -68,6 +68,7 @@
 /.github/workflows/upgrade.yml @kiff-qa
 /.github/upgrade/ @kiff-qa
 /runtime/src/cloud/definition-of.ts @kiff-qa
+/runtime/src/cloud/upgrade.ts @kiff-qa
 /.github/workflows/upgrade-gate.yml @kiff-qa
 /.github/workflows/automerge.yml @kiff-qa
 /.github/automerge.json @kiff-qa

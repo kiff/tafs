@@ -96,9 +96,10 @@ It never writes a taf's KIFF key or its Cards. It asks what holds now
 (`.github/upgrade/gate.mjs`), and anything missing, or not known, writes nothing:
 
 1. **What changes.** The build says which files a definition is made from
-   (`sources.mjs`), and `runtime/skills` always counts. A definition that reads anything
+   (`sources.mjs`), with what prepares each taf's record and keeps a run to the accounts it
+   names (`runtime/src/cloud/upgrade.ts`); that file and `runtime/skills` always count. A definition that reads anything
    else while it's built (the disk, the network, AWS, a setting of the server other than
-   `PLANQUE_URL`) is refused by name.
+   `PLANQUE_URL`) is refused by name, already on the pull request that causes it (`runtime.yml`).
 2. **Since when.** The commit of the last run whose job `every account` is green.
 3. **Was each change read.** Every pull request since then that touched one of those files
    has a review by the Security reader (`who.mjs`) that opens with "Security ✅ on <its merged head, in full>",

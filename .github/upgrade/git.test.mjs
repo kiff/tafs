@@ -22,6 +22,11 @@ const git = gitAt(root);
 test("each commit that touched a path is its own, one taken back and one landed again included", () => {
   assert.deepEqual(git.touching(first, again, ["skills"]), [again, back, changed]);
 });
+test("a path that isn't at the older commit is asked about from the change that made it", () => {
+  assert.deepEqual(git.touching(first, again, ["skills", "other.txt"]), [again, back, other, changed]);
+  assert.deepEqual(git.changed(first, again, ["other.txt"]), ["other.txt"]);
+  assert.deepEqual([git.touching(first, changed, ["other.txt"]), git.changed(first, changed, ["other.txt"])], [[], []]);
+});
 test("what differs is asked of the paths alone", () => {
   assert.deepEqual(git.changed(changed, again, ["skills"]), []);
   assert.deepEqual(git.changed(first, again, ["skills"]), ["skills/a.md"]);

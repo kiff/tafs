@@ -1,6 +1,7 @@
 // What a definition is made from, as the build says it, never a list somebody keeps: the files whose code reaches
-// runtime/src/cloud/definition-of.ts's definitionOf, the one builder the Upgrade writes with. runtime/skills always counts,
-// since a definition names the versions that are there.
+// runtime/src/cloud/upgrade.ts's runUpgrade, which prepares each taf's record, builds its definition from it, and keeps a
+// run to the accounts it names. That file always counts, and so does runtime/skills, since a definition names the versions
+// that are there. handler.ts is only a type to it, so it doesn't.
 //
 // What a definition is made from besides its files is handed to the builder (the account's own record). So a built
 // definition that reads anything else while it runs (the disk, the network, AWS, another setting of the server) isn't
@@ -12,15 +13,16 @@ import { createRequire } from "node:module";
 import { join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The builder, and what stood for it before it was one file (the commits up to this gate's own). */
+/** Where the build starts, and the builder alone for a commit from before upgrade.ts, as one file or in its parts. */
+const UPGRADE = 'export { runUpgrade } from "./upgrade.js";';
 const BUILDER = 'export { definitionOf } from "./definition-of.js";';
-const BEFORE = 'export { setupDefinition } from "./setupdef.js"; export { definition } from "./tafdef.js"; export { ownJob, jobById } from "../jobs.js"; export { factsOf, tafSkills } from "./taf-skills.js";';
+const PARTS = 'export { setupDefinition } from "./setupdef.js"; export { definition } from "./tafdef.js"; export { ownJob, jobById } from "../jobs.js"; export { factsOf, tafSkills } from "./taf-skills.js";';
 /** The one setting read: planque's address in Coach's definition, which only the test server sets. */
 const SETTINGS = new Set(["PLANQUE_URL"]);
 /** Node's own modules that only compute. */
 const COMPUTES = new Set(["node:crypto", "crypto"]);
 /** Always asked about, whatever the build says. */
-export const ALWAYS = "runtime/skills";
+export const ALWAYS = ["runtime/skills", "runtime/src/cloud/upgrade.ts"];
 
 /** What reaches outside a file by its name alone. The build puts a mark in place of each, so an alias is seen and a word in a text isn't. */
 const REACHES = ["process", "globalThis", "global", "fetch", "WebSocket", "XMLHttpRequest", "EventSource"];
@@ -58,9 +60,9 @@ export async function sourcesOf(root) {
   // esbuild from this checkout's runtime: the one that builds what's deployed.
   const here = fileURLToPath(new URL("../../runtime/package.json", import.meta.url));
   const { build } = createRequire(here)("esbuild");
-  const one = existsSync(join(runtime, "src/cloud/definition-of.ts"));
+  const has = (f) => existsSync(join(runtime, "src/cloud", f));
   const r = await build({
-    stdin: { contents: one ? BUILDER : BEFORE, resolveDir: join(runtime, "src/cloud"), loader: "ts" },
+    stdin: { contents: has("upgrade.ts") ? UPGRADE : has("definition-of.ts") ? BUILDER : PARTS, resolveDir: join(runtime, "src/cloud"), loader: "ts" },
     absWorkingDir: runtime, bundle: true, platform: "node", target: "node22", format: "esm", external: ["@aws-sdk/*"],
     treeShaking: true, metafile: true, write: false, logLevel: "silent",
     define: Object.fromEntries(REACHES.map((n) => [n, `${MARK}${n}`])),
@@ -70,7 +72,7 @@ export async function sourcesOf(root) {
   const files = [...used, ...passingOn(r.metafile.inputs, new Set(used), runtime)].filter((f) => !f.includes("node_modules/")).map((f) => normalize(`runtime/${f}`));
   // A package's code in a definition is what the lock file pins.
   if (used.some((f) => f.includes("node_modules/"))) files.push("runtime/package-lock.json");
-  return { files: [...files, ALWAYS].sort(), reads: readsOf(r.outputFiles[0].text, out.imports) };
+  return { files: [...new Set([...files, ...ALWAYS])].sort(), reads: readsOf(r.outputFiles[0].text, out.imports) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

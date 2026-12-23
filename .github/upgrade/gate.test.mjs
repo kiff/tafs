@@ -91,6 +91,13 @@ test("a file that left the build is asked about, since the last write's build us
   w.sources[OLD].files.push("left.ts");
   await lacks(w, [3, /a commit with no pull request/]);
 });
+test("the file that prepares a record is asked about, though the last write's commit has no such file", async () => {
+  const w = first(world());
+  w.touched[LOOKED] = ["upgrade.ts"];
+  w.sources[HEAD].files.push("upgrade.ts");
+  w.production = async () => CHANGE;
+  await lacks(w, [3, /^333333333333: a commit with no pull request/], [4, /^production runs 2{12}/]);
+});
 test("a definition that reads the disk, or a setting nobody named, is refused by name, at this commit alone", async () => {
   const w = first(world());
   w.sources[OLD].reads = ["process.env.BEFORE"];
