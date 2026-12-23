@@ -68,6 +68,7 @@
   "approval.not_recognized": "Обиди се повторно, или најави се повторно ако твоите отисоци се променија.",
   "approval.not_recognized_biometry": "Обиди се повторно, или најави се повторно ако твојот {biometry} се променил.",
   "approval.nothing_approved_request_kept_approve": "Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.",
+  "approval.on_my_phone": "Одобри на мојот телефон",
   "approval.open_settings": "Отвори поставки",
   "approval.prompt.approve_on_kiff": "Одобри на KIFF",
   "approval.ready_approve": "Овој {device} е подготвен да одобрува со {either}.",

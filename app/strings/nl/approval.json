@@ -68,6 +68,7 @@
   "approval.not_recognized": "Probeer het opnieuw, of log opnieuw in als je vingerafdrukken zijn gewijzigd.",
   "approval.not_recognized_biometry": "Probeer het opnieuw, of log opnieuw in als je {biometry} is gewijzigd.",
   "approval.nothing_approved_request_kept_approve": "Er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.",
+  "approval.on_my_phone": "Goedkeuren op mijn telefoon",
   "approval.open_settings": "Instellingen openen",
   "approval.prompt.approve_on_kiff": "Goedkeuren op KIFF",
   "approval.ready_approve": "Deze {device} is klaar om goed te keuren met {either}.",

@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Обиди се повторно, или најави се повторно ако твоите отисоци се променија.</string>
     <string name="approval_not_recognized_biometry">Обиди се повторно, или најави се повторно ако твојот %1$s се променил.</string>
     <string name="approval_nothing_approved_request_kept_approve">Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
+    <string name="approval_on_my_phone">Одобри на мојот телефон</string>
     <string name="approval_open_settings">Отвори поставки</string>
     <string name="approval_prompt_approve_on_kiff">Одобри на KIFF</string>
     <string name="approval_ready_approve">Овој %1$s е подготвен да одобрува со %2$s.</string>

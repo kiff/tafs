@@ -68,6 +68,7 @@
   "approval.not_recognized": "Vuelve a intentarlo, o vuelve a iniciar sesión si tus huellas cambiaron.",
   "approval.not_recognized_biometry": "Vuelve a intentarlo, o vuelve a iniciar sesión si tu {biometry} cambió.",
   "approval.nothing_approved_request_kept_approve": "No se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.",
+  "approval.on_my_phone": "Aprobar en mi teléfono",
   "approval.open_settings": "Abrir ajustes",
   "approval.prompt.approve_on_kiff": "Aprobar en KIFF",
   "approval.ready_approve": "Este {device} está listo para aprobar con {either}.",

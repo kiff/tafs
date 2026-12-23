@@ -143,6 +143,7 @@
     <string name="approval_not_recognized">Spróbuj ponownie albo zaloguj się ponownie, jeśli Twoje odciski palców się zmieniły.</string>
     <string name="approval_not_recognized_biometry">Spróbuj ponownie albo zaloguj się ponownie, jeśli Twoje %1$s się zmieniło.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.</string>
+    <string name="approval_on_my_phone">Zatwierdź na moim telefonie</string>
     <string name="approval_open_settings">Otwórz ustawienia</string>
     <string name="approval_prompt_approve_on_kiff">Zatwierdź w KIFF</string>
     <string name="approval_ready_approve">Ten %1$s jest gotowy do zatwierdzania przez %2$s.</string>

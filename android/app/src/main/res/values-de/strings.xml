@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Versuch es erneut oder melde dich erneut an, falls sich deine Fingerabdrücke geändert haben.</string>
     <string name="approval_not_recognized_biometry">Versuch es erneut oder melde dich erneut an, falls sich an %1$s etwas geändert hat.</string>
     <string name="approval_nothing_approved_request_kept_approve">Es wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.</string>
+    <string name="approval_on_my_phone">Auf meinem Handy genehmigen</string>
     <string name="approval_open_settings">Einstellungen öffnen</string>
     <string name="approval_prompt_approve_on_kiff">Bei KIFF genehmigen</string>
     <string name="approval_ready_approve">Dieses %1$s ist bereit, mit %2$s zu genehmigen.</string>

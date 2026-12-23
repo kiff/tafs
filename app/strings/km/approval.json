@@ -68,6 +68,7 @@
   "approval.not_recognized": "សូមព្យាយាមម្តងទៀត ឬចូលម្តងទៀត ប្រសិនបើស្នាមម្រាមដៃរបស់អ្នកបានផ្លាស់ប្តូរ។",
   "approval.not_recognized_biometry": "សូមព្យាយាមម្តងទៀត ឬចូលម្តងទៀត ប្រសិនបើ {biometry} របស់អ្នកបានផ្លាស់ប្តូរ។",
   "approval.nothing_approved_request_kept_approve": "គ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។",
+  "approval.on_my_phone": "អនុម័តលើទូរសព្ទរបស់ខ្ញុំ",
   "approval.open_settings": "បើកការកំណត់",
   "approval.prompt.approve_on_kiff": "អនុម័តនៅលើ KIFF",
   "approval.ready_approve": "{device} នេះរួចរាល់ដើម្បីអនុម័តដោយ {either}។",

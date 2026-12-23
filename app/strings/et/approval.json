@@ -68,6 +68,7 @@
   "approval.not_recognized": "Proovi uuesti või logi uuesti sisse, kui sinu sõrmejäljed muutusid.",
   "approval.not_recognized_biometry": "Proovi uuesti või logi uuesti sisse, kui {biometry} andmed muutusid.",
   "approval.nothing_approved_request_kept_approve": "Midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.",
+  "approval.on_my_phone": "Kinnita minu telefonis",
   "approval.open_settings": "Ava seaded",
   "approval.prompt.approve_on_kiff": "Kinnita KIFFis",
   "approval.ready_approve": "See {device} on valmis kinnitama ({either}).",

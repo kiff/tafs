@@ -143,6 +143,7 @@
     <string name="approval_not_recognized">Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė jūsų piršto atspaudai.</string>
     <string name="approval_not_recognized_biometry">Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
+    <string name="approval_on_my_phone">Patvirtinti mano telefone</string>
     <string name="approval_open_settings">Atidaryti nustatymus</string>
     <string name="approval_prompt_approve_on_kiff">Patvirtinti KIFF</string>
     <string name="approval_ready_approve">Šis įrenginys (%1$s) pasirengęs tvirtinti: %2$s.</string>

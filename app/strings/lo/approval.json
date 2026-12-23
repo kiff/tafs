@@ -68,6 +68,7 @@
   "approval.not_recognized": "ລອງໃໝ່ ຫຼື ເຂົ້າສູ່ລະບົບອີກຖ້າລາຍນິ້ວມືຂອງທ່ານປ່ຽນ.",
   "approval.not_recognized_biometry": "ລອງໃໝ່ ຫຼື ເຂົ້າສູ່ລະບົບອີກຖ້າ {biometry} ຂອງທ່ານປ່ຽນ.",
   "approval.nothing_approved_request_kept_approve": "ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.",
+  "approval.on_my_phone": "ອະນຸມັດໃນໂທລະສັບຂອງຂ້ອຍ",
   "approval.open_settings": "ເປີດການຕັ້ງຄ່າ",
   "approval.prompt.approve_on_kiff": "ອະນຸມັດໃນ KIFF",
   "approval.ready_approve": "{device} ນີ້ພ້ອມອະນຸມັດດ້ວຍ {either}.",

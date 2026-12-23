@@ -68,6 +68,7 @@
   "approval.not_recognized": "Coba lagi, atau masuk lagi jika sidik jari Anda berubah.",
   "approval.not_recognized_biometry": "Coba lagi, atau masuk lagi jika {biometry} Anda berubah.",
   "approval.nothing_approved_request_kept_approve": "Tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.",
+  "approval.on_my_phone": "Setujui di ponsel saya",
   "approval.open_settings": "Buka pengaturan",
   "approval.prompt.approve_on_kiff": "Setujui di KIFF",
   "approval.ready_approve": "{device} ini siap menyetujui dengan {either}.",

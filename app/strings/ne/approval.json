@@ -68,6 +68,7 @@
   "approval.not_recognized": "फेरि प्रयास गर्नुहोस्, वा फिंगरप्रिन्ट परिवर्तन भएको भए फेरि साइन इन गर्नुहोस्।",
   "approval.not_recognized_biometry": "फेरि प्रयास गर्नुहोस्, वा तपाईंको {biometry} परिवर्तन भएको भए फेरि साइन इन गर्नुहोस्।",
   "approval.nothing_approved_request_kept_approve": "केही स्वीकृत भएन। अनुरोध राखिएको छ: तयार हुँदा फेरि स्वीकृत गर्नुहोस्।",
+  "approval.on_my_phone": "मेरो फोनमा स्वीकृत गर्नुहोस्",
   "approval.open_settings": "सेटिङ खोल्नुहोस्",
   "approval.prompt.approve_on_kiff": "KIFF मा स्वीकृत गर्नुहोस्",
   "approval.ready_approve": "यो {device} {either} ले स्वीकृत गर्न तयार छ।",

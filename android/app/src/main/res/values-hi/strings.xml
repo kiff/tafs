@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">फिर कोशिश करें, या यदि आपके फ़िंगरप्रिंट बदले हैं तो फिर साइन इन करें।</string>
     <string name="approval_not_recognized_biometry">फिर कोशिश करें, या यदि आपका %1$s बदला है तो फिर साइन इन करें।</string>
     <string name="approval_nothing_approved_request_kept_approve">कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।</string>
+    <string name="approval_on_my_phone">मेरे फ़ोन पर मंज़ूर करें</string>
     <string name="approval_open_settings">सेटिंग खोलें</string>
     <string name="approval_prompt_approve_on_kiff">KIFF पर मंज़ूर करें</string>
     <string name="approval_ready_approve">यह %1$s %2$s से मंज़ूर करने के लिए तैयार है।</string>

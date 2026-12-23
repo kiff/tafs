@@ -68,6 +68,7 @@
   "approval.not_recognized": "Próbáld újra, vagy jelentkezz be újra, ha az ujjlenyomataid megváltoztak.",
   "approval.not_recognized_biometry": "Próbáld újra, vagy jelentkezz be újra, ha ez megváltozott: {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.",
+  "approval.on_my_phone": "Jóváhagyás a telefonomon",
   "approval.open_settings": "Beállítások megnyitása",
   "approval.prompt.approve_on_kiff": "Jóváhagyás a KIFF-en",
   "approval.ready_approve": "Ez az eszköz ({device}) készen áll a jóváhagyásra ezzel: {either}.",

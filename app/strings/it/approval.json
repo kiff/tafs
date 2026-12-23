@@ -68,6 +68,7 @@
   "approval.not_recognized": "Riprova, o accedi di nuovo se le tue impronte sono cambiate.",
   "approval.not_recognized_biometry": "Riprova, o accedi di nuovo se il tuo {biometry} è cambiato.",
   "approval.nothing_approved_request_kept_approve": "Non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.",
+  "approval.on_my_phone": "Approva sul mio telefono",
   "approval.open_settings": "Apri impostazioni",
   "approval.prompt.approve_on_kiff": "Approva su KIFF",
   "approval.ready_approve": "Questo {device} è pronto ad approvare con {either}.",

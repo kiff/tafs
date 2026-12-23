@@ -68,6 +68,7 @@
   "approval.not_recognized": "სცადეთ ხელახლა ან კვლავ შედით, თუ თითის ანაბეჭდები შეიცვალა.",
   "approval.not_recognized_biometry": "სცადეთ ხელახლა ან კვლავ შედით, თუ შეიცვალა: {biometry}.",
   "approval.nothing_approved_request_kept_approve": "არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.",
+  "approval.on_my_phone": "დამტკიცება ჩემს ტელეფონზე",
   "approval.open_settings": "გახსენით პარამეტრები",
   "approval.prompt.approve_on_kiff": "დაამტკიცეთ KIFF-ზე",
   "approval.ready_approve": "ეს მოწყობილობა ({device}) მზადაა დასამტკიცებლად: {either}.",

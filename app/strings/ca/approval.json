@@ -68,6 +68,7 @@
   "approval.not_recognized": "Torna-ho a provar o torna a iniciar la sessió si les empremtes han canviat.",
   "approval.not_recognized_biometry": "Torna-ho a provar o torna a iniciar la sessió si la teva {biometry} ha canviat.",
   "approval.nothing_approved_request_kept_approve": "No s'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.",
+  "approval.on_my_phone": "Aprova-ho al meu telèfon",
   "approval.open_settings": "Obre els ajustos",
   "approval.prompt.approve_on_kiff": "Aprova a KIFF",
   "approval.ready_approve": "Aquest dispositiu ({device}) està a punt per aprovar amb {either}.",
