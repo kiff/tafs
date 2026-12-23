@@ -11,11 +11,12 @@ type LetsGo = { id: string; given: { answer: Answer }; expect: { sends: { method
 type Start = { id: string; given: { account_load: string; answer: Answer; same_session: boolean }; expect: { next: Read["expect"]["next"]; decided_before_account_load: boolean } };
 type Open = { id: string; question: string };
 type Said = { title: string; body: string[]; note?: { title: string; body: string } };
-type Way = { words?: string; to: string };
+type Way = { words?: string; to: string; read?: string };
 type Page = Partial<Said> & { id: string; when: string; on?: Record<string, Said>; back?: string; leave: Way; go: Way; other?: Way; chat?: { from: string; words: string }[] };
 type Yes = { id: string; given: { answer?: Answer; tapped?: string }; expect: { shows?: boolean; sends?: { method: string; path: string; body: unknown } | null; goes_on?: boolean } };
+type FirstCard = { id: string; given: { tafs_approved: number; yes_read: boolean }; expect: { shows: boolean; goes_to?: string } };
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
-const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string } }; decided_within_ms: number; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
+const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string }; cant_sign: { words: string; phone_added: string; none: string } }; first_card: FirstCard[]; decided_within_ms: number; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
 const cloud = read<{ cases: { name: string; method: string; path: string; sent?: unknown; status: number; body: unknown }[] }>("../../contracts/welcome.json");
 
 // The rule as the file writes it: the welcome only for a 200 whose `welcome.show` is exactly true, in time, for the same session.
@@ -32,7 +33,7 @@ const same = (a: Answer, status: number, body: unknown) => typeof a !== "string"
 describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
   it("is the welcome flow, and every case has an id of its own", () => {
     expect(flow.flow).toBe("welcome");
-    const ids = [...flow.reads, ...flow.lets_go, ...flow.starts, ...flow.yes, ...flow.open].map((c) => c.id);
+    const ids = [...flow.reads, ...flow.lets_go, ...flow.starts, ...flow.yes, ...flow.first_card, ...flow.open].map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -91,14 +92,30 @@ describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
     expect(sends[0]!.expect.sends).toEqual({ method: "POST", path: sent.path, body: sent.sent });
   });
 
+  it("shows the Card of their first taf whatever they've read, and says what a fingerprint does only once", () => {
+    const go = flow.pages.order.find((p) => p.id === "card")!.go;
+    // Every pair of the two facts has its case, so an app can't guess one.
+    expect(new Set(flow.first_card.map((c) => `${c.given.tafs_approved > 0} ${c.given.yes_read}`)).size).toBe(4);
+    for (const c of flow.first_card) {
+      const first = c.given.tafs_approved === 0;
+      expect(c.expect, c.id).toEqual(first ? { shows: true, goes_to: c.given.yes_read ? go.read : go.to } : { shows: false });
+    }
+  });
+
+  it("hands a yes to the phone from a device that can't sign, and opens the guide only when there's none", () => {
+    const { words, phone_added, none } = flow.pages.cant_sign;
+    expect({ words, phone_added, none }).toEqual({ words: "phone", phone_added: "approve", none: "guide" });
+  });
+
   it("asks for a fingerprint last: a taf, Coach, their own Card, then what a fingerprint says", () => {
     const pages = flow.pages.order;
     expect(pages.map((p) => p.id)).toEqual(["taf", "coach_page", "card", "yes"]);
     expect(pages.filter((p) => p.when === "signed_in").map((p) => p.id)).toEqual(["taf", "coach_page"]);
-    // Only the last page leads to an approval, and every other way out leads to a page, to Coach or back.
+    // Only the last page leads to an approval, or the Card's once that page is read, and every other way out leads to a page, to Coach or back.
     const ways = pages.flatMap((p) => [p.leave, p.go, ...(p.other ? [p.other] : [])].map((w) => ({ from: p.id, ...w })));
     expect(ways.filter((w) => w.to === "approve").map((w) => w.from)).toEqual(["yes"]);
     for (const w of ways) expect(["coach", "back", "approve", ...pages.map((p) => p.id)], w.from).toContain(w.to);
+    expect(pages.filter((p) => p.go.read ?? p.leave.read ?? p.other?.read).map((p) => [p.id, p.go.read])).toEqual([["card", "approve"]]);
     expect(flow.pages.why.opens).toBe("yes");
     // Each kind of device has its own words, whole.
     const yes = pages.find((p) => p.id === "yes")!;
