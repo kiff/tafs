@@ -922,6 +922,16 @@ export function stepWithWaiting(step: SignStep, grant: ApprovalGrant, grants: Ap
 }
 
 /**
+ * Whether the Cards cover a tool that none of these connections of the grant's taf gives: another connection may, that wasn't
+ * read. Asked only where the connections at hand aren't the account's whole list.
+ */
+export function coversMore(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): boolean {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const gives = new Set([grant, ...sameTafOf(grant, grants)].flatMap((g) => [...(g.request.tools ?? []), ...(g.connected ?? [])]).map((t) => { const tool = t as { name?: unknown; tool?: unknown }; return fold(tool.name ?? tool.tool); }));
+  return cards.some((c) => { const g = (c as { grants?: unknown })?.grants; return Array.isArray(g) && g.some((x) => !gives.has(fold((x as { action?: unknown })?.action))); });
+}
+
+/**
  * The first tool of the grant no Card covers, once the draft is confirmed: neither the draft's Cards
  * nor the agent's Cards in force (inForce, as actionsInForce reads them) name it. KIFF refuses every
  * call no Card covers, so the taf couldn't use it, and would ask its owner for a Card it shouldn't
@@ -1465,6 +1475,19 @@ export async function readGrants(base: string, tenant: string, proof: string, ne
   const out = (await res.json().catch(() => ({}))) as { grants?: unknown };
   if (!Array.isArray(out.grants)) throw new ApprovalError(502, "Connected apps returned an unreadable list");
   return out.grants.filter((g): g is ApprovalGrant => !!g && typeof g === "object" && typeof (g as ApprovalGrant).id === "string" && typeof (g as ApprovalGrant).status === "string" && !!(g as ApprovalGrant).request);
+}
+
+/**
+ * One of the account's connections as it stands, by its id, read with the person's own session: for marking a card when the
+ * list is late. Undefined when planque has none by it, or can't say. Nothing is signed on it: Approve reads the list, with
+ * the phone's proof.
+ */
+export async function readGrant(base: string, tenant: string, token: string, id: string, net: Fetch): Promise<ApprovalGrant | undefined> {
+  // Never followed: a redirect would carry the session to wherever planque's answer pointed.
+  const res = await net(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants/${encodeURIComponent(id)}`, { headers: { accept: "application/json", authorization: `Bearer ${token}` }, redirect: "manual" });
+  if (!res.ok) return undefined;
+  const g = (await res.json().catch(() => undefined)) as Partial<ApprovalGrant> | undefined;
+  return g?.id === id && typeof g.status === "string" && g.request ? g as ApprovalGrant : undefined;
 }
 
 /** The vendor as the owner knows it: planque's name for it, else its server. */
