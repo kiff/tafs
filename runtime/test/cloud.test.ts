@@ -12266,6 +12266,36 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBeUndefined();
   });
 
+  // b-tc-run-report-language: a Spanish chat on an English phone kept English as the account's language, so the
+  // plumber's taf reported its first run in English. Coach says the language it answered in (owner_lang): the taf
+  // speaks it to its owner on a run nobody wrote to. The account's own setting stays; a code tafs doesn't have changes nothing.
+  it("makes a taf in the language Coach answered its owner in, before the phone's, and leaves the account's setting", async () => {
+    const w = setUp();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
+    await coach.put("t_acme#lang", "en", new Date(w.now.getTime() + 86_400_000));
+    const make = (body: Record<string, unknown>) => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": "en-US", ...removalSig("POST", "/v1/tafs") }, body: JSON.stringify({ ...START, ...body }) }, deps);
+    const made = await make({ name: "Presupuestos", owner_lang: "es" });
+    expect(made.statusCode, made.body).toBe(200);
+    const id = JSON.parse(made.body).taf.id as string;
+    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("es");
+    expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("(es)");
+    // The taf's alone: a model's word never changes the account's setting.
+    expect(await coach.get("t_acme#lang")).toBe("en");
+    // And the Upgrade, which takes the account's language into each taf, leaves this one's own (kiff/tafs#3991's must).
+    expect((await w.tafs.get("t_acme", id))!.ownerLangFrom).toBe("owner");
+    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
+    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("es");
+    expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("(es)");
+    // Not a tafs language: the account's, as kept.
+    const other = await make({ name: "Otro", owner_lang: "xx" });
+    expect(other.statusCode, other.body).toBe(200);
+    const otherID = JSON.parse(other.body).taf.id as string;
+    expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBeUndefined();
+    // That one is the account's, so it still follows the account's language at the next Upgrade.
+    expect((await w.tafs.get("t_acme", otherID))!.ownerLangFrom).toBeUndefined();
+  });
+
   // The apps name no session for the live chat (kiff/tafs#543 read it as a new chat each time): a message that goes
   // on in it reads nothing more and carries no lines; one after it went quiet opens a new chat, with them.
   it("adds them only when a live message opens a new chat, not to each message after it", async () => {
