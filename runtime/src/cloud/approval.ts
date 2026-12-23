@@ -525,8 +525,15 @@ async function rulesRefuseAsk(tool: string, grant: ApprovalGrant, others: Approv
  * for the owner only when every Card covering it holds past 0 calls. The first tool the draft
  * lets run outright is named, so Coach redrafts; a tool no Card covers can't run at all.
  */
-/** What Coach hears of a grant KIFF closes where the agreed rule runs or asks (gateClosedOff). */
-export const GATE_CLOSED = (tool: string, action: string) => `failed: KIFF serves "${action}" ("${tool}") as closed on this draft: it refuses every call, because the Card doesn't open the class KIFF decides it in, or a count of 0 refuses it. The rules the owner agreed let it run or ask them. Give its grant what its rule needs: open its class (irreversible or delete, as KIFF's class is) where the rule asks or runs it, on a Card holding it as the rule says, and change nothing else.`;
+/**
+ * What Coach hears of a grant KIFF closes where the agreed rule runs or asks (gateClosedOff). With the class KIFF's draft
+ * says it decides the tool in and the grant doesn't open, that class and the words that open it: told "irreversible or
+ * delete, as KIFF's class is", Coach drafted the same Card twice for a job that adds rows to a sheet, which KIFF files as
+ * a delete, and the job ended there.
+ */
+export const GATE_CLOSED = (tool: string, action: string, unopened = "") => `failed: KIFF serves "${action}" ("${tool}") as closed on this draft: it refuses every call, because ${unopened
+  ? `KIFF's class for it is ${unopened}, whatever its title says, and its grant doesn't open that class. The rules the owner agreed let it run or ask them. Put opens: [{"class": "${unopened}"}] on that one grant, on a Card holding it as its rule says, and change nothing else.`
+  : "the Card doesn't open the class KIFF decides it in, or a count of 0 refuses it. The rules the owner agreed let it run or ask them. Give its grant what its rule needs: open its class (irreversible or delete, as KIFF's class is) where the rule asks or runs it, on a Card holding it as the rule says, and change nothing else."}`;
 
 /** What Coach hears of an opening KIFF's class never calls for (opensUnneededOff). */
 export const OPENS_UNNEEDED = (tool: string, cls: string) => `KIFF serves "${tool}" as class read, so its calls are never ${cls} and its grant opens nothing: drop opens [{class: "${cls}"}] from it. Opens are KIFF's to add, from its class.`;
@@ -1551,7 +1558,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     if (unheld) return { outcome: "answered", answer: ASK_UNHELD(unheld.tool, unheld.action, unheld.gate), note: W.rulesOnExceed(unheld.tool), code: "rules_ask_unheld" };
     // A grant KIFF closes (every call refused) where the agreed rule runs or asks: a refusal the owner never agreed (bench 14, 19).
     const shut = gateClosedOff([grant, ...others], cards, rules);
-    if (shut) return { outcome: "answered", answer: GATE_CLOSED(shut.tool, shut.action), note: W.gateClosed(shut.tool), code: "gate_closed" };
+    if (shut) return { outcome: "answered", answer: GATE_CLOSED(shut.tool, shut.action, shut.unopened), note: W.gateClosed(shut.tool), code: "gate_closed" };
     // A limit the owner never agreed, in any window, is never signed (Eval 43927756622: an hour's €50 held, beside the
     // agreed €5 a refund held and €50 a day refused). Coach hears the one figure to drop, and to change nothing else.
     const extra = rulesUnnamedFigures([grant, ...others], cards, rules)[0];
