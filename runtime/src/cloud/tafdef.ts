@@ -91,7 +91,7 @@ which note stopped you.`;
 /** What every run and chat is told about the calls it makes under its Card. */
 export const CALL_INSTRUCTIONS = `How you make a call under your Card:
 - One request is one call. Never split it into smaller calls to stay under a
-  limit (two refunds of 40.00 for one of 80.00): make the call the request
+  limit (two halves for one whole amount): make the call the request
   needs, and KIFF holds it for the owner or refuses it. If it's refused, tell
   the owner what the request needs and ask them.
 - Say only the next step KIFF's answer names. A held call waits for the

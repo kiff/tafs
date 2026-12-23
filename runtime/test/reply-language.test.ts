@@ -65,7 +65,7 @@ describe("a taf's reply language", () => {
     expect(r.status).toBe(200);
     const said = await lastSaid(w, r.body.session as string);
     expect(said).toBe(withReplyLanguage(text, "fr"));
-    expect(said).toContain("Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in French.");
+    expect(said).toContain("Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in French.");
     // One language from the first word, and nothing said about it (the 12 Dec inbox answer that began in French).
     expect(said).toContain("Write the whole answer in that one language, from its first word: never two, and never a word about which language you answer in or why.");
     expect(said).toContain("Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).");
@@ -77,7 +77,7 @@ describe("a taf's reply language", () => {
     const w = await world();
     const r = await send(w, ROWS, "en-GB,en;q=0.9", { text: "Ajoute la commande A-1043, deux tasses bleues", new_chat: true });
     const said = await lastSaid(w, r.body.session as string);
-    expect(said.startsWith("[tafs language] The person writing reads English (en), from their app. Answer them in the language of their message")).toBe(true);
+    expect(said.startsWith("[tafs language] Answer in the language of the person's message")).toBe(true);
     expect(ownerWords(said)).toBe("Ajoute la commande A-1043, deux tasses bleues");
   });
 
@@ -96,24 +96,23 @@ describe("a taf's reply language", () => {
     const r = await sendFromExtension(w, ROWS, "fr-FR,fr;q=0.9", { text, new_chat: true });
     expect(r.status).toBe(200);
     const said = await lastSaid(w, r.body.session as string);
-    expect(said).toBe(withReplyLanguage(text, "fr", true));
-    expect(said).not.toContain("reads French");
-    expect(said).not.toContain("from their app");
-    expect(said).toContain("Answer in the language of the person's message; if that isn't clear (a short line, a number, a name), in the language of this conversation so far, else in English.");
+    expect(said).toBe(withReplyLanguage(text, "en"));
+    expect(said).not.toContain("French");
+    expect(said).toContain("Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in English.");
     expect(said).toContain("Write the whole answer in that one language, from its first word");
     expect(said).toContain("Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).");
     expect(ownerWords(said)).toBe(text);
     // The next message of the chat says it the same way.
     await sendFromExtension(w, ROWS, "fr", { text: "and the other one", session: r.body.session });
-    expect(await lastSaid(w, r.body.session as string)).toBe(withReplyLanguage("and the other one", "en", true));
+    expect(await lastSaid(w, r.body.session as string)).toBe(withReplyLanguage("and the other one", "en"));
   });
 
   it("the same message from the app, or from an origin that is not an extension's, still names the app's language", async () => {
     const w = await world();
     const app = await send(w, ROWS, "fr-FR", { text: "Wiki lookup", new_chat: true });
-    expect(await lastSaid(w, app.body.session as string)).toContain("The person writing reads French (fr), from their app.");
+    expect(await lastSaid(w, app.body.session as string)).toContain("only when it has none yet, in French.");
     const web = await sendFromExtension(w, ROWS, "fr-FR", { text: "Wiki lookup", new_chat: true }, "https://evil.example");
-    expect(await lastSaid(w, web.body.session as string)).toContain("The person writing reads French (fr), from their app.");
+    expect(await lastSaid(w, web.body.session as string)).toContain("only when it has none yet, in French.");
   });
 
   it("a send repeated from the extension under its client_message_id is the same run, never 409 (the line the first one carried)", async () => {

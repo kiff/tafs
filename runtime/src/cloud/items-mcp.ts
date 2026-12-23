@@ -64,7 +64,7 @@ const withDefs = (s: object) => ({ ...s, $defs: T.$defs });
 export const ITEM_TOOLS = [
   {
     name: "create_item",
-    description: "Keep a new item on this taf's record: something it made or follows (a booking, a quote, a refund), drawn in the apps as a card. `kind` is your own name for what it is; `key` is your own id for it. Money, dates, times, counts and durations are typed, never text. The whole item is kept, or nothing and every problem is named, so fix them all and call again. A key used already is refused with the item's id: change it with update_item.",
+    description: "Keep a new item on this taf's record: something it made or follows (a booking, a quote, a delivery), drawn in the apps as a card. `kind` is your own name for what it is; `key` is your own id for it. Money, dates, times, counts and durations are typed, never text. The whole item is kept, or nothing and every problem is named, so fix them all and call again. A key used already is refused with the item's id: change it with update_item.",
     inputSchema: withDefs(withOp(T.create_item)),
   },
   {

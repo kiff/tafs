@@ -229,7 +229,7 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(moneyCardsOf({ tool: "create_refund", over: "refuse", limits: [five] }, "create_refund", AGENT)).toBe("refused_bound");
     // As the rules reach it: asking past €50 each, refused past 5 a day. The refused Card would hold the count alone.
     expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, five] }], AGENT)).toMatchObject([{ action: "create_refund", unbuilt: "refused_bound" }]);
-    expect(MONEY_UNBUILT.refused_bound).toContain("a most for each call's amount");
+    expect(MONEY_UNBUILT.refused_bound).toContain("a most for each call");
   });
 
   it("reads, and writes whose rules have no amount, are the other checks' alone", () => {
@@ -641,5 +641,23 @@ describe("the Cards hold every figure the rules state, with its own over, and no
     expect(cardsKeepRule(rule, guarded({ ...kiffsCount, per: "charge" } as MoneyCard["aggregates"][number]))).toBe(false);
     // KIFF's own count, exactly, keeps the rule.
     expect(cardsKeepRule(rule, guarded({ ...kiffsCount } as MoneyCard["aggregates"][number]))).toBe(true);
+  });
+});
+
+describe("a total alone, with no limit for each payment", () => {
+  it.each(["refuse", "ask"] as const)("is one Card holding that total and nothing of ours, past it: %s", (over) => {
+    const cards = moneyCardsOf({ tool: "pay", over, limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 27000 }] }, "pay", "taf");
+    expect(cards).toEqual([{
+      id: `taf-pay-${over === "refuse" ? "refused" : "held"}`, subject: "taf", domain: "gateway",
+      grants: [{ action: "pay", opens: [{ class: "money", within: true }] }],
+      aggregates: [{ quantity: "sum(amount)", limit: 27000, window: "rolling_7d" }], on_exceed: over === "refuse" ? "refuse" : "owner",
+    }]);
+  });
+
+  it("is what a rule with a count and no amount is told it may add, beside a most for each call", () => {
+    expect(moneyCardsOf({ tool: "pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 3 }] }, "pay", "taf")).toBe("refused_bound");
+    for (const said of [MONEY_UNBUILT.refused_bound, MONEY_UNBUILT.held_bound]) expect(said).toContain("a total over a window or");
+    // A total that only refuses leaves the held Card with no amount, so the refusal says so and Coach never goes round.
+    expect(MONEY_UNBUILT.held_bound).toContain("a total that only refuses isn't enough here");
   });
 });
