@@ -84,6 +84,8 @@ export interface ApprovalGrant {
   signed_in?: boolean;
   /** Its tools are declared in KIFF while they wait for approval, so a Card can be drafted and confirmed over them. */
   declared?: boolean;
+  /** The connection as its taf's draft names it, whole (JobConnect): there only while it's signed in and waits for nothing but the yes. */
+  job_connection?: JobConnect;
 }
 
 /**
@@ -1398,6 +1400,15 @@ export function grantDigest(grant: Pick<ApprovalGrant, "digest_v" | "lang" | "te
   }
 }
 
+/** The digest of a grant's request alone, whatever words it's shown in; undefined when it can't be read. */
+function requestDigest(grant: Pick<ApprovalGrant, "request">): string | undefined {
+  try {
+    return sha256(grant.request);
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * planque's grant statuses that are a live connection, asked or held (planque's records.go): any other, one planque adds
  * later among them, is never live here, so nothing is named over it.
@@ -2392,15 +2403,23 @@ function jobApp(c: JobConnect, all: readonly JobConnect[]): string {
   return c.account && all.some((o) => o.grant !== c.grant && o.app === c.app) ? `${c.app} (${c.account})` : c.app;
 }
 
+/** Whether two are the same connection, value by value, as planque compares them before it connects one. */
+function sameConnection(a: JobConnect, b: JobConnect): boolean {
+  return a.grant === b.grant && a.digest === b.digest && a.app === b.app && a.account === b.account && a.profile === b.profile
+    && a.tools.length === b.tools.length && a.tools.every((tool, i) => tool === b.tools[i]);
+}
+
 /**
  * The first connection of a job's draft that isn't, value by value, one planque holds for its taf and still waits on: the
- * same grant and agent, signed in and never connected, with the digest KIFF worded for the person, recomputed here from
- * planque's view as it is for any connection. Undefined when every one is.
+ * same taf's, signed in and waiting for the yes alone (planque states it only then), the same app, account and tools as KIFF worded
+ * for the person, and the digest recomputed here over the request planque shows. That digest is over the request alone: the
+ * grant's own `digest` holds its words in the asking language too, so the two are never compared. Undefined when every one is.
  */
 export function jobChange(draft: { agent: string; job: { connects: JobConnect[] } }, grants: ApprovalGrant[]): JobConnect | undefined {
   return draft.job.connects.find((c) => {
     const g = grants.find((x) => x.id === c.grant);
-    return !g || !draft.agent || g.request.agent !== draft.agent || g.status !== "pending" || g.signed_in !== true || g.digest !== c.digest || grantDigest(g) !== c.digest;
+    const p = g?.job_connection;
+    return !p || !draft.agent || g.request.agent !== draft.agent || requestDigest(g) !== c.digest || !sameConnection(p, c);
   });
 }
 
@@ -2515,7 +2534,9 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
     if (got.outcome === "again") return "failed";
     // No approval that opens them (or one over a day old): only what's connected by now is in.
     if (got.outcome === "not_agreed") return holds(c) ? "connected" : "closed";
-    return got.connections.find((x) => x.grant === c.grant)?.status ?? "failed";
+    const status = got.connections.find((x) => x.grant === c.grant)?.status ?? "failed";
+    // planque's "changed" is also one another approval of the owner's connected since: that's in, and asked for no more.
+    return status === "changed" && holds(c) ? "connected" : status;
   };
   const by = (status: string) => connects.filter((c) => statusOf(c) === status);
   const said = (cs: JobConnect[]) => cs.map((c) => jobApp(c, connects));

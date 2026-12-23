@@ -193,8 +193,12 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
   });
 }
 
-/** An app one approval connects: planque's grant and its digest as KIFF took them, as the draft names it. */
-export interface JobConnect { grant: string; digest: string; app: string; account: string; tools: string[] }
+/**
+ * An app one approval connects, as planque states it (`job_connection` on a grant), as KIFF took it and as the draft names
+ * it: the same values in all three. `digest` is over the grant's request alone, whatever language its words are in; `account`
+ * is "" when the app names nobody, and `profile` when its tools come with none.
+ */
+export interface JobConnect { grant: string; digest: string; app: string; account: string; profile: string; tools: string[] }
 
 /** A draft as tafs cloud reads it from KIFF (draftRead). */
 export interface DraftRead {
@@ -226,9 +230,9 @@ function jobConnects(raw: unknown): JobConnect[] | undefined {
     const tools = Array.isArray(c.tools) ? c.tools : [];
     if (typeof c.grant !== "string" || !/^grt_[A-Za-z0-9_-]{1,64}$/.test(c.grant) || out.some((o) => o.grant === c.grant)) return undefined;
     if (typeof c.digest !== "string" || !/^[0-9a-f]{64}$/.test(c.digest)) return undefined;
-    if (typeof c.app !== "string" || !c.app.trim() || (c.account !== undefined && typeof c.account !== "string")) return undefined;
+    if (typeof c.app !== "string" || !c.app.trim() || typeof c.account !== "string" || typeof c.profile !== "string") return undefined;
     if (!tools.length || !tools.every((t): t is string => typeof t === "string" && t.trim() !== "")) return undefined;
-    out.push({ grant: c.grant, digest: c.digest, app: c.app.trim(), account: c.account ?? "", tools });
+    out.push({ grant: c.grant, digest: c.digest, app: c.app, account: c.account, profile: c.profile, tools });
   }
   return out;
 }
@@ -240,8 +244,9 @@ function jobOf(connections: unknown, lines: unknown): Pick<DraftRead, "job"> {
   if (!connects) return { job: { connects: [], worded: false } };
   // KIFF writes one line for each connection, or none at all (its category_lines): fewer than the connections is unread.
   const said = (Array.isArray(lines) ? lines : []).filter((l) => {
-    const line = (l && typeof l === "object" ? l : {}) as { category?: unknown; words?: unknown };
-    return line.category === "connection" && typeof line.words === "string" && line.words.trim() !== "";
+    // In the group it's in: an app that doesn't know a line's group draws none of the lines.
+    const line = (l && typeof l === "object" ? l : {}) as { group?: unknown; category?: unknown; words?: unknown };
+    return line.group === "goes_ahead" && line.category === "connection" && typeof line.words === "string" && line.words.trim() !== "";
   });
   return { job: { connects, worded: said.length === connects.length } };
 }

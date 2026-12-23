@@ -108,7 +108,8 @@ function services(): Services {
 
 /**
  * planque connecting a confirmed draft's apps, as its route does: by KIFF's record of the approval and never the caller's
- * word, each grant opened only while it's pending with the digest that was approved.
+ * word, each grant opened only while the connection it states is the one that was approved, value by value; one this very
+ * approval connected is connected, and one another approval did is changed.
  */
 function connectAs(s: Services, path: string, draft: string, headers: Record<string, string>): Response {
   (s.connects ??= []).push({ path, session: headers.authorization ?? "", proof: headers["Planque-Device-Signature"] });
@@ -116,11 +117,12 @@ function connectAs(s: Services, path: string, draft: string, headers: Record<str
   if (s.connectDown) return new Response("{}", { status: s.connectDown });
   const d = s.drafts[draft];
   if (d?.status !== "confirmed" && d?.status !== "claimed") return new Response("{}", { status: 403 });
-  const connections = (d.connections as Array<{ grant: string; app: string; digest: string }>).map((c) => {
-    const g = (s.grants as Array<{ id: string; status: string; digest: string }>).find((x) => x.id === c.grant);
+  const connections = (d.connections as Array<{ grant: string; app: string }>).map((c) => {
+    const g = (s.grants as Array<{ id: string; status: string; job_connection?: unknown; job_yes?: string }>).find((x) => x.id === c.grant);
     if (s.connectFails?.includes(c.grant)) return { grant: c.grant, app: c.app, status: "failed" };
-    if (!g || g.digest !== c.digest || (g.status !== "pending" && g.status !== "connected")) return { grant: c.grant, app: c.app, status: "changed" };
-    s.grants = s.grants.map((x) => (x === g ? { ...g, status: "connected" } : x));
+    if (g?.status === "connected" && g.job_yes === draft) return { grant: c.grant, app: c.app, status: "connected" };
+    if (!g?.job_connection || sha256(g.job_connection) !== sha256(c)) return { grant: c.grant, app: c.app, status: "changed" };
+    s.grants = s.grants.map((x) => (x === g ? { ...g, status: "connected", job_yes: draft, job_connection: undefined } : x));
     return { grant: c.grant, app: c.app, status: "connected" };
   });
   return new Response(JSON.stringify({ connections }), { status: 200 });
@@ -6856,13 +6858,18 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   type G = ReturnType<typeof grant> & Record<string, unknown>;
   /** An app signed in for the taf, its connection still waiting for the yes. */
   const app = (id: string, vendor: string, tool: string, over: Record<string, unknown> = {}, request: Record<string, unknown> = {}): G =>
-    grant({ id, vendor, signed_in: true, ...over }, { kind: "connector", server: `${id}.example`, tools: [{ tool, name: tool, read_only: true }], ...request });
+    asPlanque(grant({ id, vendor, signed_in: true, ...over }, { kind: "connector", server: `${id}.example`, tools: [{ tool, name: tool, read_only: true }], ...request }));
+  /** A grant as planque's production sends it: its digest over its words too, and the connection a draft names, over its request alone. */
+  const asPlanque = (g: G): G => {
+    const lang = "en", text = `Bo will use ${g.vendor}`;
+    return { ...g, lang, text, digest_v: 2, digest: sha256({ lang, request: g.request, text }), ...(g.status === "pending" && g.signed_in ? { job_connection: named(g) } : {}) };
+  };
   const gmail = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_gmail", "Gmail", "read_mail", over, request);
   const sheets = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_sheets", "Google Sheets", "read_rows", over, request);
   const drive = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_drive", "Google Drive", "find_file", over, request);
   /** A grant as the draft names it, and KIFF's line for it. */
-  const named = (g: G) => ({ grant: g.id, digest: g.digest, app: g.vendor, account: "Demo Shop", profile: { kind: "kiff.profile.v1", tools: {} }, tools: (g.request.tools as Array<{ tool: string }>).map((t) => t.tool) });
-  const lineOf = (g: G) => ({ category: "connection", words: `Connects ${g.vendor}` });
+  const named = (g: G) => ({ grant: g.id, digest: sha256(g.request), app: g.vendor, account: "Demo Shop", profile: "", tools: (g.request.tools as Array<{ tool: string }>).map((t) => t.tool) });
+  const lineOf = (g: G) => ({ group: "goes_ahead", category: "connection", words: `Connects ${g.vendor}` });
   const cardsOver = (...actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action, tool_class: "read" })), on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], lines: actions }];
   const draftOver = (grants: G[], actions: string[], over: Record<string, unknown> = {}) => ({ status: "draft", version: "v3", agent_id: "refunds-x", cards: cardsOver(...actions),
     connections: grants.map(named) as unknown, category_lines: [{ category: "reads", words: "Reads your mail" }, ...grants.map(lineOf)] as unknown, ...over });
@@ -6988,9 +6995,14 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   });
 
   it("a connection that isn't, value by value, what planque holds is never signed, and the person hears which app", async () => {
+    const stated = (over: Record<string, unknown>): G => ({ ...sheets(), job_connection: { ...named(sheets()), ...over } });
     const cases: Array<[string, G[]]> = [
       ["another digest", [gmail(), sheets({}, { tools: [{ tool: "read_rows", name: "read_rows", read_only: true }, { tool: "write_rows" }] })]],
-      ["planque's digest not its request's", [gmail(), sheets({}, { server: "evil.example" }), ].map((g, i) => (i ? { ...g, digest: sheets().digest } : g))],
+      ["planque's digest not its request's", [gmail(), { ...sheets(), request: sheets({}, { server: "evil.example" }).request }]],
+      ["another app", [gmail(), stated({ app: "Excel" })]],
+      ["another account", [gmail(), stated({ account: "Other Shop" })]],
+      ["another profile", [gmail(), stated({ profile: "b".repeat(64) })]],
+      ["other tools", [gmail(), stated({ tools: ["read_rows", "write_rows"] })]],
       ["gone", [gmail()]],
       ["another taf's", [gmail(), { ...sheets(), request: { ...sheets().request, agent: "other-x" } }]],
       ["signed out", [gmail(), sheets({ signed_in: false })]],
@@ -7025,6 +7037,16 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "pending"]);
     // The one that opened is the taf's; the closed one's tools aren't.
     expect(kept()).toEqual(["read_mail"]);
+  });
+
+  it("an app another approval connected between the signature and planque is in, and isn't asked for again", async () => {
+    const { s, w, tap, report, issue, kept } = await job();
+    const r = await tap();
+    issue();
+    s.grants = [gmail(), sheets({ status: "connected" })];
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(w.told()?.answer).toBe("approved");
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
   });
 
   it("planque down, then up: the card says what's connecting and is never approved; a later read connects them and tells Coach once", async () => {
@@ -7186,7 +7208,8 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   it("lines that don't word every connection: nothing to sign, read again, and nobody told", async () => {
     const lines: Array<[string, unknown]> = [
       ["none", undefined], ["no connection's", [{ category: "reads", words: "Reads your mail" }]], ["one of two", [lineOf(gmail())]],
-      ["an empty one", [lineOf(gmail()), { category: "connection", words: " " }]], ["not a list", { category: "connection", words: "x" }],
+      ["an empty one", [lineOf(gmail()), { ...lineOf(sheets()), words: " " }]], ["one in no group", [lineOf(gmail()), { ...lineOf(sheets()), group: undefined }]],
+      ["one in a group no app knows", [lineOf(gmail()), { ...lineOf(sheets()), group: "later" }]], ["not a list", { category: "connection", words: "x" }],
     ];
     for (const [why, category_lines] of lines) {
       const { s, w, read, tap } = await job(undefined, { draft: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { category_lines }) });
@@ -7201,7 +7224,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     const good = named(gmail());
     const bad: Array<[string, unknown]> = [
       ["not a list", { grant: "grt_gmail" }], ["words", "grt_gmail"], ["no grant", [{ ...good, grant: undefined }]], ["another service's grant id", [{ ...good, grant: "../x" }]],
-      ["no digest", [{ ...good, digest: "" }]], ["no app", [{ ...good, app: " " }]], ["no tools", [{ ...good, tools: [] }]], ["one grant twice", [good, good]],
+      ["no digest", [{ ...good, digest: "" }]], ["no app", [{ ...good, app: " " }]], ["no account", [{ ...good, account: undefined }]], ["no profile", [{ ...good, profile: undefined }]], ["no tools", [{ ...good, tools: [] }]], ["one grant twice", [good, good]],
       ["one bad beside a good one", [good, null]], ["more than KIFF takes", Array.from({ length: 11 }, (_, i) => ({ ...good, grant: `grt_${i}` }))],
     ];
     for (const [why, connections] of bad) {
