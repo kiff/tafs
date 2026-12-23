@@ -234,10 +234,6 @@ data class TafDoors(
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
   val sendError: String? = null,
-  /** A phone line Coach proposed and the one step it still needs (`phone_connect`), as tafs cloud last read it; null when none. */
-  val phoneConnect: bot.tafs.app.kiff.PhoneConnect? = null,
-  /** Why the phone step didn't go, in the app's or tafs cloud's words. */
-  val phoneError: String? = null,
   val loaded: Boolean = false,
   val busy: Boolean = false,
   val error: String? = null,
@@ -1390,11 +1386,7 @@ class AppModel(
   internal fun stepDraftCheck(body: kotlinx.serialization.json.JsonObject): bot.tafs.app.kiff.SignCheck.Out? =
     bot.tafs.app.kiff.SignCheck.keyOf(body)?.let { _draftChecks.value[it] }
 
-  /** Needs you's proposed phone lines, as Home lists them while each waits; apart from [AppState], at its size limit, as [refusals]. */
-  private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
-  val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
-
-  /** Needs you's connections to sign in again (`reconnects`, Home with `can=reconnect`), apart from [AppState] as [phoneLines]. */
+  /** Needs you's connections to sign in again (`reconnects`, Home with `can=reconnect`), apart from [AppState], at its size limit, as [refusals]. */
   private val _reconnects = MutableStateFlow<List<bot.tafs.app.kiff.HomeReconnect>>(emptyList())
   val reconnects: StateFlow<List<bot.tafs.app.kiff.HomeReconnect>> = _reconnects
 
@@ -2077,7 +2069,6 @@ class AppModel(
     coachToolsReadAgain = false
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
-    _phoneLines.value = emptyList()
     _reconnects.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
@@ -2389,7 +2380,6 @@ class AppModel(
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _refusals.value = read.home.refusals.orEmpty()
-    _phoneLines.value = read.home.phoneLines.orEmpty().filter { it.drawable }.distinctBy { it.key }
     _reconnects.value = read.home.reconnects.orEmpty().filter { it.drawable }.distinctBy { it.id }
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
@@ -2811,7 +2801,6 @@ class AppModel(
     coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
-    _phoneLines.value = emptyList()
     _reconnects.value = emptyList()
     _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
@@ -11086,9 +11075,9 @@ class AppModel(
         // What the threads drew covers its items; a failed read keeps the last list on screen but covers nothing, so nothing hides.
         val covered = cases?.map { it.id }?.toSet() ?: emptySet()
         // A Card step offered here is checked against KIFF's own preview of its exact bytes before it's drawn (SignCheck).
-        listOfNotNull(read.sendConnect?.card?.body, read.phoneConnect?.card?.body).forEach { checkStepDraft(it, tafId) }
+        read.sendConnect?.card?.let { checkStepDraft(it.body, tafId) }
         if (generation != accountGeneration) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, phoneConnect = read.phoneConnect, loaded = true, error = null) }
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -11158,81 +11147,6 @@ class AppModel(
       return false
     } catch (e: Exception) {
       if (generation == accountGeneration) updateDoors(tafId) { it.copy(sendError = ErrorWords.of(e)) }
-      return false
-    } finally {
-      kiff.setupSigner = null
-      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
-    }
-  }
-
-  /**
-   * Gives the one step a taf's proposed phone line still needs (`phone_connect`, docs/doors.md, "A line proposed, signed and
-   * claimed"), as tafs cloud reads it from KIFF each time. The step is read again first: one that changed since it was drawn is
-   * drawn again and nothing is signed or sent. Then:
-   * - **notice:** the person confirmed the callers' notice: `POST …/phone/notice`;
-   * - **connect:** the account's two phone relay tools, held to the step's line first (PhoneConnectCheck,
-   *   vectors/phone-connect.json), then signed to KIFF's gateway;
-   * - **card:** the taf's phone Card, held to the line the same way and only as KIFF words it, then submitted behind its own
-   *   fingerprint;
-   * - **claim:** `POST …/phone/claim`, which starts the taf's claim. KIFF holds the line's month and asks the person for the
-   *   claim itself in Needs you, as every call of that Card: the app draws no hold of its own.
-   * Anything looser than the line is refused with nothing signed. The doors are read again after, which draws the next step.
-   */
-  suspend fun givePhoneStep(tafId: String): Boolean {
-    val cloudId = _state.value.taf(tafId)?.cloudId ?: return false
-    val tenant = kiffTenant ?: return false
-    if (_state.value.mode != Mode.kiff) return false
-    val generation = accountGeneration
-    val shown = doorsOf(tafId).phoneConnect ?: return false
-    updateDoors(tafId) { it.copy(busy = true, phoneError = null) }
-    try {
-      val read = cloud.doors(cloudId)
-      if (generation != accountGeneration) return false
-      read.phoneConnect?.card?.let { checkStepDraft(it.body, tafId) }
-      updateDoors(tafId) { it.copy(doors = read.doors, phoneConnect = read.phoneConnect) }
-      val step = read.phoneConnect ?: return true
-      if (step != shown) {
-        updateDoors(tafId) { it.copy(phoneError = VersionWords.OUT_OF_DATE_CARD) }
-        return false
-      }
-      val ok = when {
-        !step.notice.isNullOrBlank() || step.claim -> true
-        step.connect != null -> bot.tafs.app.kiff.PhoneConnectCheck.connectOk(step.connect.body, cloud.baseUrl)
-        step.card != null -> stepDraftCheck(step.card.body).let { drawn -> drawn is bot.tafs.app.kiff.SignCheck.Out.Sign && checkStepDraft(step.card.body, tafId) == drawn }
-        else -> false
-      }
-      if (!ok) {
-        updateDoors(tafId) { it.copy(phoneError = CoachWords.ASK_NOT_THIS_CARDS) }
-        return false
-      }
-      when {
-        !step.notice.isNullOrBlank() -> cloud.phoneNotice(cloudId)
-        step.claim -> cloud.phoneClaim(cloudId)
-        else -> {
-          val signer = signer
-          kiff.tenant = tenant
-          kiff.setupSigner = { signer.signConfirmed(it) }
-          step.connect?.let { kiff.connectBatch(it.body) }
-          step.card?.let {
-            approvalReason = step.words.title
-            kiff.submitDraftAsChecked(bot.tafs.app.kiff.Jcs.canonical(it.body).toByteArray())
-          }
-        }
-      }
-      if (generation != accountGeneration) return false
-      val after = cloud.doors(cloudId)
-      if (generation != accountGeneration) return false
-      after.phoneConnect?.card?.let { checkStepDraft(it.body, tafId) }
-      if (generation != accountGeneration) return false
-      updateDoors(tafId) { it.copy(doors = after.doors, phoneConnect = after.phoneConnect) }
-      return true
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: SignerException) {
-      if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { w -> updateDoors(tafId) { it.copy(phoneError = w) } }
-      return false
-    } catch (e: Exception) {
-      if (generation == accountGeneration) updateDoors(tafId) { it.copy(phoneError = ErrorWords.of(e)) }
       return false
     } finally {
       kiff.setupSigner = null

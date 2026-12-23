@@ -10,7 +10,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -59,7 +59,7 @@ interface Services {
   /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
   connectionsDown?: boolean;
   grants: unknown[];
-  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown }>;
+  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; connections?: unknown; category_lines?: unknown }>;
   /** Each time planque was asked to connect a job's apps, as asked: its path, session and proof. */
   connects?: Array<{ path: string; session: string; proof?: string }>;
   /** planque's connect fails with this status; -1 is a network that never answered. Unset, it connects as planque does. */
@@ -3398,7 +3398,6 @@ describe("each waiting approval card says what its fingerprint signs", () => {
   // 27 Nov: planque took 3.1 s at a connection's tap, past the 1.5 s read, and the card came unmarked: inside the open window
   // it drew "Approve with your fingerprint". A late read marks from the grants this person's cards were last marked from.
   it("marks a connection's card as a tap from the grants already held when planque's read is late", async () => {
-    forgetHeldGrants();
     const s = services();
     s.grants = [grant({ status: "pending" })];
     const w = await world(s);
@@ -3425,7 +3424,6 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     w.at(new Date(NOW.getTime() + 11 * 60_000));
     s.grantsDelayMs = 1800;
     expect(await signs(w)).toBeUndefined();
-    forgetHeldGrants();
   }, 20_000);
 
   it("leaves the card as it was without the phone's proof, when the connections can't be read, or once answered", async () => {
@@ -6945,7 +6943,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
 
   /** Coach's one card for a job over `grants`; `card` is what Coach put on it. */
   async function job(grants: G[] = [gmail(), sheets()], opts: { draft?: ReturnType<typeof draftOver>; card?: Record<string, unknown>; also?: G[]; set?: Partial<Services> } = {}) {
-    forgetHeldGrants();
     const s = services();
     s.grants = [...grants, ...(opts.also ?? [])];
     s.drafts.drf_1 = (opts.draft ?? draftOver(grants, grants.flatMap((g) => named(g).tools))) as never;
@@ -7021,16 +7018,16 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(String(w.told()?.answer)).toContain("the Card also covers Google Sheets's tools (grant grt_sheets)");
   });
 
-  it("a redraft in between: the replaced draft signs nothing, and the new one's card takes one signature over its own version", async () => {
+  it("a redraft in between: the discarded draft signs nothing, and the new one's card takes one signature over its own version", async () => {
     const { s, w, read, tap } = await job();
     expect((await read()).component.signs?.card).toBe(true);
-    s.drafts.drf_1 = { ...s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" };
+    s.drafts.drf_1 = { ...s.drafts.drf_1!, status: "discarded" };
     s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
-    // Even at the same version as the card showed.
-    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-    // The old card says why it has nothing to sign: it was replaced.
-    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
-    expect(w.told()).toBeUndefined();
+    // Even at the same version as the card showed, and Coach hears why.
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "answered", answer: "failed: the Card draft is discarded" });
+    expect(r.body.ask).toBeUndefined();
+    expect(w.told()).toMatchObject({ answer: "failed: the Card draft is discarded" });
     const again = await job(undefined, { card: { draft: "drf_2" }, set: { drafts: { drf_2: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v4" }) as never } } });
     expect((await again.tap({ draft: "drf_2", shown_draft: "v4" })).body).toMatchObject({ outcome: "sign", ask: { message: "tafs.cards.v1|t_acme|drf_2|v4" } });
   });
@@ -7215,7 +7212,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     held.s.grantsDelayMs = 1800;
     expect((await held.read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
     expect(held.w.told()).toBeUndefined();
-    forgetHeldGrants();
   }, 20_000);
 
   it("a session that can't manage Cards never asks planque to connect an approved job: the card says what's connecting", async () => {
@@ -7522,7 +7518,6 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       return { ...body, code: asked ? (JSON.parse(asked) as { code: string | null }).code : null };
     } finally {
       lines.mockRestore();
-      forgetHeldGrants();
     }
   }
   const reads = (on_exceed = "refuse", extra: Record<string, unknown> = {}) => ({ id: "reads", subject: "refunds-x", on_exceed, grants: [{ action: "list_charges_k3", ...extra }], aggregates: [guard] });

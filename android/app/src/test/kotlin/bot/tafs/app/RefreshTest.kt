@@ -173,7 +173,7 @@ class RefreshTest {
     signedIn()
     assertEquals("Bearer at_1", transport.requestsTo("GET /v1/home").single().headers["Authorization"])
     assertEquals("Bearer at_1", transport.requestsTo("GET /v1/me/card-exceptions").single().headers["Authorization"])
-    assertEquals("https://cloud.tafs.kiff.dev/v1/home?can=phone_line,reconnect", transport.requestsTo("GET /v1/home").single().url)
+    assertEquals("https://cloud.tafs.kiff.dev/v1/home?can=reconnect", transport.requestsTo("GET /v1/home").single().url)
     assertEquals("https://api.kiff.dev/v1/me/card-exceptions?status=held", transport.requestsTo("GET /v1/me/card-exceptions").single().url)
     assertEquals("https://api.kiff.dev/v1/me/activity?limit=100", transport.requestsTo("GET /v1/me/activity").single().url)
   }

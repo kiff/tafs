@@ -1,1 +1,0 @@
-- **A phone line in one approval, for the accounts it's on:** one sheet shows the callers' notice, the number and its month, and what its Cards allow; one fingerprint approves it all, and tafs starts the claim once KIFF holds that approval.

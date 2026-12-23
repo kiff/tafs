@@ -8,7 +8,6 @@ import androidx.compose.ui.test.performClick
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.design.TafsTheme
 import bot.tafs.app.kiff.Brief
-import bot.tafs.app.kiff.Home
 import bot.tafs.app.kiff.HomeReconnect
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
@@ -21,7 +20,6 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -72,21 +70,9 @@ class ReconnectTest {
   @Test fun homeIsAskedForReconnectsAndKeepsOnlyWholeOnesOncePerId() = runTest {
     val m = model(backgroundScope, "[${reconnect()},${reconnect()},${reconnect(id = "connection:x:Gmail", taf = "null")},${reconnect(id = "connection:taf_1:Gmail", signIn = "")}]")
     val url = transport.requestsTo("GET /v1/home").last().url
-    val can = java.net.URI.create(url).query.split("&").single { it.startsWith("can=") }.removePrefix("can=").split(",")
-    assertTrue(url, "reconnect" in can && "phone_line" in can)
+    assertTrue(url, "can=reconnect" in java.net.URI.create(url).query.split("&"))
     assertEquals("one row per id, and none without its taf or its button", listOf("connection:taf_1:Outlook"), m.reconnects.value.map { it.id })
     assertEquals("outlook@1", m.reconnects.value.single().entry)
-  }
-
-  @Test fun aPhoneLineWithoutItsTafIsNotDrawnAndTwoLinesNeverShareARow() {
-    val home = KiffClient.json.decodeFromString(Home.serializer(), """{"tafs":[],"others":[],"removing":[],"phone_lines":[
-      {"taf":{"id":"taf_1","name":"Refunds"},"last4":"4821","route":"taf/taf_1/setup/starts-when","words":{"title":"t","line":"l","open":"Open"}},
-      {"taf":{"id":"taf_2","name":"Orders"},"last4":"4821","route":"taf/taf_2/setup/starts-when","words":{"title":"t","line":"l","open":"Open"}},
-      {"last4":"4821","route":"taf/taf_3/setup/starts-when","words":{"title":"t","line":"l","open":"Open"}}]}""")
-    val lines = home.phoneLines!!
-    assertFalse("no taf, not drawn", lines[2].drawable)
-    assertTrue(lines[0].drawable && lines[1].drawable)
-    assertTrue("same last four, two rows", lines[0].key != lines[1].key)
   }
 
   @Test fun theBriefReadsAConnectionsEntryAndABlankOneIsNone() {

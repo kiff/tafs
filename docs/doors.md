@@ -673,74 +673,40 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   - A line KIFF doesn't price is a 400. With no phone settings it's a 404. If Connect doesn't answer, it's a 502, never an empty list.
 - **Which accounts** (`TAFS_PHONE_TENANTS`, `phoneLinesOn`): `on` for every account, or the accounts it's on for joined with
   `+` (or `;`); unset or `off`, none. The doors secret's phone settings turn the relay on, and this
-  says for whom: Coach's `taf_phone_line`, the search, `phone_connect`, the notice and claim routes and the relay's own
+  says for whom: Coach's `taf_phone_line`, the search, the line's approval and claim and the relay's own
   calls all read it, so an account not on it gets nothing (404, or the relay's refusal) and Connect is never searched.
   Coach's own tools and Cards read it too (`coachOffers`): `taf_phone_line` and its Card (`coach-taf-phone`) are among
   Coach's to give only on an account it names, so an account without phone lines is never asked to "Give Coach its
   tools" for it (counted everywhere, every account was asked again once the tool came, the Play review account too).
-- **A line proposed, signed and claimed** (`doors/phone-connect.ts`, design §0b steps 1 to 3). Nothing here claims or
-  charges: the claim is the relay's, on KIFF's decision.
+- **A line proposed, approved once and claimed** (`doors/phone-connect.ts`). Coach draws one card in the chat, the person
+  approves it once, and tafs cloud claims the number by itself. Nothing is claimed or charged before that yes.
   - **Coach proposes** with `taf_phone_line {taf, country, type}` (its Card `coach-taf-phone`, 20 a day, asks nothing).
     tafs cloud picks the search's first number for the line, never Coach's or the owner's words, and keeps it as the
     taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
-    (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
-    For a taf whose job takes calls, Coach calls it once the taf is set up, so the line's card comes next in that chat;
-    without the tool, it never offers a number.
-  - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
-    phone door, for the people who manage it. `words` (`title`, `intro`, and the two presses: `confirm` for the notice,
-    `claim` for the claim's start) and `line` (`number`, `country`, `type`,
-    `credits`, `until`) always, then one step at a time:
-    - `notice`: the callers' notice to confirm first (`POST /v1/tafs/{taf}/phone/notice`): that callers are told an AI
-      answers and how a call is kept, before the number is given out. Nothing is connected or drafted before it.
-    - `connect`: the batch for KIFF's gateway, for whichever of the account's two relay connections it lacks at this
-      server: `phone_number_claim` and `phone_number_release`, named exactly as KIFF's class table and credit hold name
-      them, one each per account, in verify mode at `/v1/doors/phone/mcp`, marked `control`, with `op` as the
-      idempotency argument and `number` as the resource argument, the claim declaring `credits` as its amount in
-      credits; and `lines`, one per tool.
-    - `card`: the taf's phone Card (`phone-line-<taf>`), drafted by tafs cloud and worded by KIFF, as the door's send
-      Cards are. One Card for this taf alone: both tools open `money`, both on the one proposed `number`, the claim
-      capped at the line's month in credits, a count of 0 a calendar day held for the owner, so every claim and release
-      asks them.
-    - `claim: true`, once that Card is in force for the proposed number. A Card in force for another number (a line
-      proposed again since) is drafted again as a revision of the same Card, and the claim is refused until it's signed.
-  - **The claim** (`POST /v1/tafs/{taf}/phone/claim`, managers): with the notice confirmed and the Card in force, tafs
-    cloud starts the taf's run, offered `phone_number_claim` alone, to claim the Card's number. Its words name the
-    number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
-    person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
-    notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
-  - **One approval** (`TAFS_PHONE_ONE_APPROVAL`, accounts as `TAFS_PHONE_TENANTS` takes them; every other account keeps
-    the steps above). `phone_connect` is one step, `approve`, signed once (`contracts/flows/phone-approve.json`):
-    - `words` (`title`, `intro`, `claim_button`), `line` (`number`, `last4`, `country`, `type`, `credits`, `until`), the
-      callers' `notice` in full (`text`, `v`, `lang`), `lines` (the Cards' lines), `connect` (the batch for whichever relay
-      connections the account lacks at this server, absent with both), and `draft`, the line's two Cards:
-      - the claim Card (`phone-claim-<taf>`, never the step-by-step flow's `phone-line-<taf>`, so a Card signed there
-        isn't read as this approval): `phone_number_claim` alone, opening `money`, on the one `number`, capped at
-        the month's credits, with a count of 1 over the Card's life (`lifetime`), the owner's, and `valid_until` at the
-        offer's lapse. So one claim runs within it; a second claim, or one after the lapse, asks.
-      - the release Card (`phone-release-<taf>`): `phone_number_release` on that number, a count of 0, so every
-        release asks. The claim Card never opens it.
-    - `cards`: KIFF's words for the Cards over this batch (`POST /v1/connections/batch/preview`), whose
-      `contract_digest` and `openings_digest` go into the signed `draft`.
-    - `sign`: `method`, `path` (`POST /v1/connections/batch`), `request`, KIFF's batch body as RFC 8785 JCS:
-      `{connections, draft, notice: {v, digest}}`, the notice's `digest` the sha256 of the JCS of `{lang, text, v}`; and
-      `digest`, the request's sha256. The app checks `request` against what it shows, and sends it to KIFF's gateway
-      once, under its device approval. KIFF verifies it, words the draft again, and applies the batch and the Cards
-      together, or neither. The notice's words and version are inside what is signed.
-    - **The claim** (`POST /v1/tafs/{taf}/phone/claim`), sent by the app once KIFF has answered: tafs cloud reads from
-      KIFF that the two connections are there and the one approval's claim Card is in force for this number, never the
-      app's word or the step-by-step flow's Card;
-      records the notice as confirmed with its version; and starts the claim's run, as above. Without that, a 409
-      (`phone_not_approved`). Sent again, it answers the claim already started and starts none. The notice route is
-      a 409 (`phone_one_approval`): the signature confirms it.
-    - Once the claim has started, `phone_connect` is `{step: "claimed", line}` until the doors read shows the number.
-  - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
-    (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
-    `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
-    is sent. The relay batch is held to `line` before any signature (`PhoneConnectCheck.connectOk`, the batch cases of
-    `vectors/phone-connect.json`). The phone Card is drawn and signed only as KIFF's own preview of its exact bytes words it
-    (`SignCheck.draft`, the same check as Coach's tools step), and anything else is refused with nothing signed. Connect and card are approved with the
-    fingerprint; the notice and the claim post to the two routes above. The claim's own yes is KIFF's hold, in Needs you, as
-    every call of that Card. iOS, the Mac, Windows and Linux follow.
+    (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). It answers the last four digits, for Coach to say, and
+    the `draft` to pass on as it is (`phoneApproveDraft`), the line's two Cards:
+    - the claim Card (`phone-claim-<taf>`): `phone_number_claim` alone, opening `money`, on the one `number`, capped at the
+      month's credits, one claim over the Card's life (`lifetime`, never counted by number), and `valid_until` at the offer's
+      lapse. One claim runs within it; a second, or one after the lapse, asks.
+    - the release Card (`phone-release-<taf>`): `phone_number_release` on that number, a count of 0, so every release asks.
+  - **The card** is a taf with no app's (`grant` absent), whether or not the taf has an app: its draft alone. KIFF's own lines
+    on that draft say the number, its month's price and the callers' notice; tafs cloud sends a title and no text. So it's
+    signed only in an app that draws those lines, which says so with `no_app_cards` in the chat read's `can`. Any other gets
+    the card with nothing to sign, and words that say to update the app (`approval_update_app`).
+  - **The draft is held to the proposal,** term by term (`asProposed`), when the card is read and again at the tap: this taf's
+    agent, those two Cards and nothing else, still on offer, with KIFF's lines there to read. What isn't is answered to Coach,
+    so it proposes again, and nothing is signed: `phone_line_not_offered`, `phone_line_lapsed`, `phone_line_changed`; and
+    `phone_line_unread` or `phone_line_unworded` when it can't be told yet, read again.
+  - **The yes** is one signature over the draft's version, with the approval key behind the fingerprint, on a phone.
+  - **The claim** starts once KIFF has issued the draft, and each read of the chat goes on with it until it's through
+    (`claimPhoneLine`). tafs cloud reads the claim Card in force from KIFF, never the app's word; connects whichever of the
+    account's two relay connections it lacks at this server (`POST /v1/connections/coach`: `phone_number_claim` and
+    `phone_number_release`, in verify mode at `/v1/doors/phone/mcp`, marked `control`, `op` the idempotency argument, `number`
+    the resource argument, and the claim's amount in `credits`); and starts one run for that proposal, offered
+    `phone_number_claim` alone. The run's words name the number but don't pick it: KIFF refuses any other on that Card, and
+    holds the month before the claim. Until the taf's phone door has the number, the card says it's being claimed, with its
+    last four digits; then it says approved. A claim that didn't go through says so, on the card and to Coach, and charges
+    nothing.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
 - **Connect is reached** through one role made for this alone, `kiff-phone-claim`. tafs cloud's own role assumes it for
