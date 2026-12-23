@@ -5120,6 +5120,21 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const r = await tap(asked, "closed");
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.gateClosed("Delete a note") });
     expect(String(r.answer)).toContain(GATE_CLOSED("Delete a note", "delete_note_k3"));
+    // With the class KIFF's draft says, which its title doesn't (a row added to a sheet is a delete to KIFF): that class, and the
+    // words that open it. Opened already, or money, which needs its amount too: never told to open it.
+    const told = async (grant: Record<string, unknown>) => {
+      const t = await setUp("refuse", theTools);
+      t.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "delete_note_k3", class: "delete" }];
+      t.rules("rules-1", [...RULES, asked], true, undefined, undefined, undefined, false);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "delete_note_k3", gate: "closed", ...grant }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+      return String((await t.tap()).answer ?? "");
+    };
+    for (const cls of ["delete", "irreversible"]) expect(await told({ tool_class: cls })).toContain(`Put opens: [{"class": "${cls}"}] on that one grant`);
+    for (const grant of [{ tool_class: "delete", opens: [{ class: "delete" }] }, { tool_class: "write" }]) {
+      const said = await told(grant);
+      expect(said).toContain("as closed on this draft");
+      expect(said).not.toContain("Put opens:");
+    }
     // KIFF asks, as the rule says: not this refusal.
     expect(String((await tap(asked, "asks")).answer ?? "")).not.toContain("as closed on this draft");
     // Closed only for the calls that hand out access, the others asking (gate_else): not every call is refused, so not this.
