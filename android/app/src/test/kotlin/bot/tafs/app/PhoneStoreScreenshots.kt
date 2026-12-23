@@ -227,8 +227,8 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
       coachComponents = listOf(
         ShownComponent(t0, "s1", "r1", plan),
         ShownComponent(t0.plusSeconds(10), "s1", "r1", connect, CardAnswer(words = Words.Coach.Answer.approvedShort)),
+        // The notice of what the taf will do, as tafs cloud sends a new taf's today: no question to agree to under it.
         ShownComponent(t0.plusSeconds(59), "s1", "r1", notice),
-        ShownComponent(t0.plusSeconds(60), "s1", "r1", rules),
       ),
       chats = mapOf(
         COACH_CHAT to listOf(
@@ -252,8 +252,8 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
         }
       }
     }
-    // The rules card offers Agree: never the app's "didn't come through" line in a store image.
-    compose.onNode(hasText(Lines.agree) and hasClickAction()).assertExists()
+    // The notice says what the taf will do, in the sample's words for what tafs cloud sends today.
+    compose.onNode(hasText(Lines.rules)).assertExists()
     // The thread from its first line: the person's ask whole under the step header, as scrolling back up shows it (the
     // thread opens at its latest, where a long ask's first lines sit under the header in most languages).
     val ask = hasText(Lines.ask)

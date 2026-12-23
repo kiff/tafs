@@ -2667,10 +2667,10 @@
     <string name="sample_coach_ask">Quiero gestionar las respuestas de soporte de mi tienda online</string>
     <string name="sample_coach_change">Cambiarlas</string>
     <string name="sample_coach_connect_first">Primero conecto tu servicio de atención.</string>
-    <string name="sample_coach_connected">Conectado. Estas son las reglas que usaría.</string>
+    <string name="sample_coach_connected">Conectado. Esto es lo que hará.</string>
     <string name="sample_coach_grant">Leer tus tickets y responderlos.</string>
     <string name="sample_coach_plan_line">Paso 3 de 6 · Tus reglas</string>
-    <string name="sample_coach_rules">Responder hasta 40 tickets al día. Cualquier promesa de reembolso, descuento o cambio te espera.</string>
+    <string name="sample_coach_rules">Lee cada ticket nuevo y lo responde, con el tono de tu tienda.</string>
     <string name="sample_coach_rules_title">¿Usar estas reglas?</string>
     <string name="sample_coach_step_card">Tu Card</string>
     <string name="sample_coach_step_connect">Conectar tu servicio de atención</string>

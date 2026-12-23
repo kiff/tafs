@@ -2667,10 +2667,10 @@
     <string name="sample_coach_ask">Set up support replies for my online shop</string>
     <string name="sample_coach_change">Change them</string>
     <string name="sample_coach_connect_first">I\'ll connect your helpdesk first.</string>
-    <string name="sample_coach_connected">Connected. Here are the rules I\'d use.</string>
+    <string name="sample_coach_connected">Connected. Here\'s what it will do.</string>
     <string name="sample_coach_grant">Read your tickets and reply to them.</string>
     <string name="sample_coach_plan_line">Step 3 of 6 · Your rules</string>
-    <string name="sample_coach_rules">Answer up to 40 tickets a day. Any promise of a refund, a discount or a replacement waits for you.</string>
+    <string name="sample_coach_rules">It reads each new ticket and replies to it, in your shop\'s tone.</string>
     <string name="sample_coach_rules_title">Use these rules?</string>
     <string name="sample_coach_step_card">Your Card</string>
     <string name="sample_coach_step_connect">Connect your helpdesk</string>
