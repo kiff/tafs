@@ -199,7 +199,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs 的%1$s已關閉。請開啟「設定」，並為 tafs 開啟%2$s。</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs 的%1$s已關閉。請在 tafs 的設定中開啟，才能核准。</string>
-    <string name="approval_unpaired_asked">來自一台以你的密碼登入、但未與這支手機配對的電腦。</string>
+    <string name="approval_unpaired_asked">來自一台已登入你的帳戶、但未與這支手機配對的電腦。</string>
     <string name="approval_unpaired_computer">%1$s · 自 %2$s 起登入</string>
     <string name="approval_unpaired_declined">已拒絕，該電腦已被登出。</string>
     <string name="approval_unpaired_not_me">這不是我</string>

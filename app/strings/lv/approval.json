@@ -131,7 +131,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} ir izslēgts lietotnei tafs. Atver iestatījumus un ieslēdz {either_2} lietotnei tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} ir izslēgts lietotnei tafs. Ieslēdz to tafs iestatījumos, lai apstiprinātu.",
-  "approval.unpaired.asked": "Pieprasīts no datora, kas pierakstījies ar tavu paroli, bet nav savienots pārī ar šo tālruni.",
+  "approval.unpaired.asked": "Pieprasīts no datora, kas pierakstījies tavā kontā, bet nav savienots pārī ar šo tālruni.",
   "approval.unpaired.computer": "{computer} · pierakstījies kopš {when}",
   "approval.unpaired.declined": "Noraidīts, un šis dators ir izrakstīts.",
   "approval.unpaired.not_me": "Tas nebiju es",

@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} tafs का लागि बन्द छ। सेटिङ खोल्नुहोस् र tafs का लागि {either_2} खोल्नुहोस्।",
   "approval.turned_off_tafs_turn_tafs": "{either} tafs का लागि बन्द छ। स्वीकृत गर्न tafs का सेटिङमा खोल्नुहोस्।",
-  "approval.unpaired.asked": "तपाईंको पासवर्डले साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।",
+  "approval.unpaired.asked": "तपाईंको खातामा साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।",
   "approval.unpaired.computer": "{computer} · साइन इन समय: {when}",
   "approval.unpaired.declined": "अस्वीकार गरियो, र त्यो कम्प्युटर साइन आउट गरियो।",
   "approval.unpaired.not_me": "यो म होइन",

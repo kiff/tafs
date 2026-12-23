@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs-д унтраастай байна. Тохиргоог нээгээд tafs-д %2$s-ийг асаана уу.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs-д унтраастай байна. Зөвшөөрөхийн тулд tafs-ын тохиргоонд асаана уу.</string>
-    <string name="approval_unpaired_asked">Таны нууц үгээр нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ.</string>
+    <string name="approval_unpaired_asked">Таны бүртгэлд нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ.</string>
     <string name="approval_unpaired_computer">%1$s · нэвтэрсэн цаг: %2$s</string>
     <string name="approval_unpaired_declined">Татгалзлаа, тэр компьютерийг гаргалаа.</string>
     <string name="approval_unpaired_not_me">Энэ би биш</string>

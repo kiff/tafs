@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs üçün söndürülüb. Parametrləri açın və tafs üçün aktiv edin: %2$s.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs üçün söndürülüb. Təsdiq etmək üçün tafs parametrlərində aktiv edin.</string>
-    <string name="approval_unpaired_asked">Şifrənizlə daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur.</string>
+    <string name="approval_unpaired_asked">Hesabınıza daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur.</string>
     <string name="approval_unpaired_computer">%1$s · daxil olma vaxtı: %2$s</string>
     <string name="approval_unpaired_declined">Rədd edildi və həmin kompüterdən çıxış edildi.</string>
     <string name="approval_unpaired_not_me">Bu mən deyildim</string>

@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s està desactivat per a tafs. Obre els Ajustos i activa %2$s per a tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s està desactivat per a tafs. Activa\'l als ajustos de tafs per aprovar.</string>
-    <string name="approval_unpaired_asked">Ho demana un ordinador que ha iniciat la sessió amb la teva contrasenya i no està vinculat a aquest telèfon.</string>
+    <string name="approval_unpaired_asked">Ho demana un ordinador que ha iniciat la sessió al teu compte i no està vinculat a aquest telèfon.</string>
     <string name="approval_unpaired_computer">%1$s · amb sessió iniciada des de %2$s</string>
     <string name="approval_unpaired_declined">S’ha rebutjat, i s’ha tancat la sessió d’aquest ordinador.</string>
     <string name="approval_unpaired_not_me">No he estat jo</string>

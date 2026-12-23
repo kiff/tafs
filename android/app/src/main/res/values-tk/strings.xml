@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs üçin öçürilen. Sazlamalary açyp, tafs üçin %2$s açyň.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs üçin öçürilen. Tassyklamak üçin ony tafs-yň sazlamalarynda açyň.</string>
-    <string name="approval_unpaired_asked">Açarsözüňiz bilen giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş.</string>
+    <string name="approval_unpaired_asked">Hasabyňyza giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş.</string>
     <string name="approval_unpaired_computer">%1$s · giriş wagty: %2$s</string>
     <string name="approval_unpaired_declined">Ret edildi we ol kompýuter ulgamdan çykaryldy.</string>
     <string name="approval_unpaired_not_me">Bu men däldim</string>

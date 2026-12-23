@@ -205,7 +205,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s ir izslēgts lietotnei tafs. Atver iestatījumus un ieslēdz %2$s lietotnei tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s ir izslēgts lietotnei tafs. Ieslēdz to tafs iestatījumos, lai apstiprinātu.</string>
-    <string name="approval_unpaired_asked">Pieprasīts no datora, kas pierakstījies ar tavu paroli, bet nav savienots pārī ar šo tālruni.</string>
+    <string name="approval_unpaired_asked">Pieprasīts no datora, kas pierakstījies tavā kontā, bet nav savienots pārī ar šo tālruni.</string>
     <string name="approval_unpaired_computer">%1$s · pierakstījies kopš %2$s</string>
     <string name="approval_unpaired_declined">Noraidīts, un šis dators ir izrakstīts.</string>
     <string name="approval_unpaired_not_me">Tas nebiju es</string>

@@ -199,7 +199,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafsの%1$sがオフになっています。設定を開き、tafsの%2$sをオンにしてください。</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafsの%1$sがオフになっています。承認するには、tafsの設定でオンにしてください。</string>
-    <string name="approval_unpaired_asked">あなたのパスワードでサインインしているものの、このスマートフォンとペアリングされていないコンピューターからの依頼です。</string>
+    <string name="approval_unpaired_asked">あなたのアカウントにサインインしているものの、このスマートフォンとペアリングされていないコンピューターからの依頼です。</string>
     <string name="approval_unpaired_computer">%1$s · %2$sからサインイン中</string>
     <string name="approval_unpaired_declined">拒否しました。そのコンピューターはサインアウトされました。</string>
     <string name="approval_unpaired_not_me">自分ではありません</string>

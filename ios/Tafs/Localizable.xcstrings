@@ -52323,259 +52323,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "طلب من كمبيوتر سجّل الدخول بكلمة مرورك ولم يُقرن بهذا الهاتف."
+            "value": "طلب من كمبيوتر سجّل الدخول إلى حسابك ولم يُقرن بهذا الهاتف."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şifrənizlə daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur."
+            "value": "Hesabınıza daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Иска го компютър, влязъл с вашата парола, но несдвоен с този телефон."
+            "value": "Иска го компютър, влязъл във вашия профил, но несдвоен с този телефон."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার পাসওয়ার্ড দিয়ে সাইন ইন করা, কিন্তু এই ফোনের সাথে পেয়ার না করা একটি কম্পিউটার থেকে অনুরোধ।"
+            "value": "আপনার অ্যাকাউন্টে সাইন ইন করা, কিন্তু এই ফোনের সাথে পেয়ার না করা একটি কম্পিউটার থেকে অনুরোধ।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ho demana un ordinador que ha iniciat la sessió amb la teva contrasenya i no està vinculat a aquest telèfon."
+            "value": "Ho demana un ordinador que ha iniciat la sessió al teu compte i no està vinculat a aquest telèfon."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žádost z počítače přihlášeného vaším heslem, který není spárovaný s tímto telefonem."
+            "value": "Žádost z počítače přihlášeného k vašemu účtu, který není spárovaný s tímto telefonem."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Angefragt von einem Computer, der mit deinem Passwort angemeldet ist, aber nicht mit diesem Handy gekoppelt."
+            "value": "Angefragt von einem Computer, der in deinem Konto angemeldet ist, aber nicht mit diesem Handy gekoppelt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asked from a computer signed in with your password, and not paired with this phone."
+            "value": "Asked from a computer signed in to your account, and not paired with this phone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo pide un ordenador que inició sesión con tu contraseña y no está vinculado a este teléfono."
+            "value": "Lo pide un ordenador que inició sesión en tu cuenta y no está vinculado a este teléfono."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taotlus arvutist, mis on sisse logitud sinu parooliga, kuid pole selle telefoniga seotud."
+            "value": "Taotlus arvutist, mis on sinu kontole sisse logitud, kuid pole selle telefoniga seotud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demandé depuis un ordinateur connecté avec votre mot de passe, et non associé à ce téléphone."
+            "value": "Demandé depuis un ordinateur connecté à votre compte, et non associé à ce téléphone."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "בקשה ממחשב שנכנס עם הסיסמה שלך ולא מותאם לטלפון הזה."
+            "value": "בקשה ממחשב שמחובר לחשבון שלך ולא מותאם לטלפון הזה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके पासवर्ड से साइन इन किए गए, लेकिन इस फ़ोन से पेयर न किए गए कंप्यूटर से अनुरोध।"
+            "value": "आपके खाते में साइन इन किए गए, लेकिन इस फ़ोन से पेयर न किए गए कंप्यूटर से अनुरोध।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traži računalo prijavljeno vašom lozinkom koje nije upareno s ovim telefonom."
+            "value": "Traži računalo prijavljeno na vaš račun koje nije upareno s ovim telefonom."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egy olyan számítógép kéri, amely a jelszavaddal jelentkezett be, de nincs párosítva ezzel a telefonnal."
+            "value": "Egy olyan számítógép kéri, amely be van jelentkezve a fiókodba, de nincs párosítva ezzel a telefonnal."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հարցումը համակարգչից է, որը մուտք է գործել ձեր գաղտնաբառով, բայց զուգակցված չէ այս հեռախոսի հետ։"
+            "value": "Հարցումը համակարգչից է, որը մուտք է գործել ձեր հաշիվ, բայց զուգակցված չէ այս հեռախոսի հետ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diminta dari komputer yang masuk dengan kata sandi Anda, tetapi tidak dipasangkan dengan ponsel ini."
+            "value": "Diminta dari komputer yang masuk ke akun Anda, tetapi tidak dipasangkan dengan ponsel ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Richiesto da un computer che ha effettuato l’accesso con la tua password e non è associato a questo telefono."
+            "value": "Richiesto da un computer che ha effettuato l’accesso al tuo account e non è associato a questo telefono."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "あなたのパスワードでサインインしているものの、このスマートフォンとペアリングされていないコンピューターからの依頼です。"
+            "value": "あなたのアカウントにサインインしているものの、このスマートフォンとペアリングされていないコンピューターからの依頼です。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "მოთხოვნა კომპიუტერიდან, რომელიც შესულია თქვენი პაროლით, მაგრამ არ არის დაწყვილებული ამ ტელეფონთან."
+            "value": "მოთხოვნა კომპიუტერიდან, რომელიც შესულია თქვენს ანგარიშზე, მაგრამ არ არის დაწყვილებული ამ ტელეფონთან."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "សំណើពីកុំព្យូទ័រដែលបានចូលដោយពាក្យសម្ងាត់របស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។"
+            "value": "សំណើពីកុំព្យូទ័រដែលបានចូលគណនីរបស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "비밀번호로 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다."
+            "value": "계정에 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດຜ່ານຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້."
+            "value": "ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ບັນຊີຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prašo kompiuteris, prisijungęs jūsų slaptažodžiu, bet nesusietas su šiuo telefonu."
+            "value": "Prašo kompiuteris, prisijungęs prie jūsų paskyros, bet nesusietas su šiuo telefonu."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pieprasīts no datora, kas pierakstījies ar tavu paroli, bet nav savienots pārī ar šo tālruni."
+            "value": "Pieprasīts no datora, kas pierakstījies tavā kontā, bet nav savienots pārī ar šo tālruni."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Барање од компјутер најавен со вашата лозинка, а не спарен со овој телефон."
+            "value": "Барање од компјутер најавен на вашата сметка, а не спарен со овој телефон."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны нууц үгээр нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ."
+            "value": "Таны бүртгэлд нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको पासवर्डले साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।"
+            "value": "तपाईंको खातामा साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gevraagd vanaf een computer die met je wachtwoord is ingelogd en niet aan deze telefoon is gekoppeld."
+            "value": "Gevraagd vanaf een computer die op je account is ingelogd en niet aan deze telefoon is gekoppeld."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prośba z komputera zalogowanego Twoim hasłem, który nie jest sparowany z tym telefonem."
+            "value": "Prośba z komputera zalogowanego na Twoje konto, który nie jest sparowany z tym telefonem."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pedido a partir de um computador com sessão iniciada com a sua palavra-passe, e não associado a este telemóvel."
+            "value": "Pedido a partir de um computador com sessão iniciada na sua conta, e não associado a este telemóvel."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pedido de um computador conectado com sua senha e não pareado com este celular."
+            "value": "Pedido de um computador conectado à sua conta e não pareado com este celular."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerut de pe un computer conectat cu parola ta, dar neasociat cu acest telefon."
+            "value": "Cerut de pe un computer conectat la contul tău, dar neasociat cu acest telefon."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žiadosť z počítača prihláseného vaším heslom, ktorý nie je spárovaný s týmto telefónom."
+            "value": "Žiadosť z počítača prihláseného do vášho účtu, ktorý nie je spárovaný s týmto telefónom."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zahteva iz računalnika, ki je prijavljen z vašim geslom in ni seznanjen s tem telefonom."
+            "value": "Zahteva iz računalnika, ki je prijavljen v vaš račun in ni seznanjen s tem telefonom."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kërkesë nga një kompjuter i hyrë me fjalëkalimin tënd, por i paçiftuar me këtë telefon."
+            "value": "Kërkesë nga një kompjuter i hyrë në llogarinë tënde, por i paçiftuar me këtë telefon."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traži računar prijavljen vašom lozinkom koji nije uparen sa ovim telefonom."
+            "value": "Traži računar prijavljen na vaš nalog koji nije uparen sa ovim telefonom."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คำขอจากคอมพิวเตอร์ที่ลงชื่อเข้าใช้ด้วยรหัสผ่านของคุณ แต่ไม่ได้จับคู่กับโทรศัพท์เครื่องนี้"
+            "value": "คำขอจากคอมพิวเตอร์ที่ลงชื่อเข้าใช้บัญชีของคุณ แต่ไม่ได้จับคู่กับโทรศัพท์เครื่องนี้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Açarsözüňiz bilen giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş."
+            "value": "Hasabyňyza giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şifrenizle oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi."
+            "value": "Hesabınızda oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے پاس ورڈ سے سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔"
+            "value": "آپ کے اکاؤنٹ میں سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yêu cầu từ một máy tính đã đăng nhập bằng mật khẩu của bạn nhưng chưa ghép nối với điện thoại này."
+            "value": "Yêu cầu từ một máy tính đã đăng nhập vào tài khoản của bạn nhưng chưa ghép nối với điện thoại này."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "來自一台以你的密碼登入、但未與這支手機配對的電腦。"
+            "value": "來自一台已登入你的帳戶、但未與這支手機配對的電腦。"
           }
         }
       }

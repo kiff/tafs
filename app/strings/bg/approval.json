@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} е изключено за tafs. Отворете Настройки и включете {either_2} за tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} е изключено за tafs. Включете го в настройките на tafs, за да одобрявате.",
-  "approval.unpaired.asked": "Иска го компютър, влязъл с вашата парола, но несдвоен с този телефон.",
+  "approval.unpaired.asked": "Иска го компютър, влязъл във вашия профил, но несдвоен с този телефон.",
   "approval.unpaired.computer": "{computer} · влязъл от {when}",
   "approval.unpaired.declined": "Отказано и този компютър е изведен от профила.",
   "approval.unpaired.not_me": "Не бях аз",

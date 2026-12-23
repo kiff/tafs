@@ -127,7 +127,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} ປິດຢູ່ສຳລັບ tafs. ເປີດການຕັ້ງຄ່າ ແລ້ວເປີດ {either_2} ສຳລັບ tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} ປິດຢູ່ສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າຂອງ tafs ເພື່ອອະນຸມັດ.",
-  "approval.unpaired.asked": "ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດຜ່ານຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້.",
+  "approval.unpaired.asked": "ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ບັນຊີຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້.",
   "approval.unpaired.computer": "{computer} · ເຂົ້າສູ່ລະບົບຕັ້ງແຕ່ {when}",
   "approval.unpaired.declined": "ປະຕິເສດແລ້ວ ແລະຄອມພິວເຕີນັ້ນຖືກອອກຈາກລະບົບແລ້ວ.",
   "approval.unpaired.not_me": "ນີ້ບໍ່ແມ່ນຂ້ອຍ",

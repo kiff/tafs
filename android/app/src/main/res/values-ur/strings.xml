@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs کے لیے %1$s بند ہے۔ سیٹنگز کھولیں اور tafs کے لیے %2$s آن کریں۔</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs کے لیے %1$s بند ہے۔ منظور کرنے کے لیے اسے tafs کی سیٹنگز میں آن کریں۔</string>
-    <string name="approval_unpaired_asked">آپ کے پاس ورڈ سے سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔</string>
+    <string name="approval_unpaired_asked">آپ کے اکاؤنٹ میں سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔</string>
     <string name="approval_unpaired_computer">%1$s · سائن ان کا وقت: %2$s</string>
     <string name="approval_unpaired_declined">مسترد کر دیا گیا، اور اس کمپیوٹر کو سائن آؤٹ کر دیا گیا۔</string>
     <string name="approval_unpaired_not_me">یہ میری طرف سے نہیں تھا</string>

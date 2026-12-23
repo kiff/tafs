@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "tafs için kapalı: {either}. Ayarlar'ı açın ve tafs için şunu açın: {either_2}.",
   "approval.turned_off_tafs_turn_tafs": "tafs için kapalı: {either}. Onaylamak için tafs ayarlarından açın.",
-  "approval.unpaired.asked": "Şifrenizle oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi.",
+  "approval.unpaired.asked": "Hesabınızda oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi.",
   "approval.unpaired.computer": "{computer} · oturum açılış: {when}",
   "approval.unpaired.declined": "Reddedildi ve o bilgisayarın oturumu kapatıldı.",
   "approval.unpaired.not_me": "Bu ben değildim",

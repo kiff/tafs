@@ -127,7 +127,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} ถูกปิดสำหรับ tafs เปิดการตั้งค่าแล้วเปิด {either_2} สำหรับ tafs",
   "approval.turned_off_tafs_turn_tafs": "{either} ถูกปิดสำหรับ tafs เปิดในการตั้งค่าของ tafs เพื่ออนุมัติ",
-  "approval.unpaired.asked": "คำขอจากคอมพิวเตอร์ที่ลงชื่อเข้าใช้ด้วยรหัสผ่านของคุณ แต่ไม่ได้จับคู่กับโทรศัพท์เครื่องนี้",
+  "approval.unpaired.asked": "คำขอจากคอมพิวเตอร์ที่ลงชื่อเข้าใช้บัญชีของคุณ แต่ไม่ได้จับคู่กับโทรศัพท์เครื่องนี้",
   "approval.unpaired.computer": "{computer} · ลงชื่อเข้าใช้ตั้งแต่ {when}",
   "approval.unpaired.declined": "ปฏิเสธแล้ว และคอมพิวเตอร์เครื่องนั้นถูกลงชื่อออกแล้ว",
   "approval.unpaired.not_me": "ไม่ใช่ฉัน",

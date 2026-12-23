@@ -199,7 +199,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs에서 %1$s이(가) 꺼져 있습니다. 설정을 열고 tafs의 %2$s을(를) 켜세요.</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs에서 %1$s이(가) 꺼져 있습니다. 승인하려면 tafs 설정에서 켜세요.</string>
-    <string name="approval_unpaired_asked">비밀번호로 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다.</string>
+    <string name="approval_unpaired_asked">계정에 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다.</string>
     <string name="approval_unpaired_computer">%1$s · %2$s부터 로그인됨</string>
     <string name="approval_unpaired_declined">거절했고, 그 컴퓨터는 로그아웃되었습니다.</string>
     <string name="approval_unpaired_not_me">제가 아니에요</string>

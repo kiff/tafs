@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} është joaktiv për tafs. Hapni Cilësimet dhe aktivizoni: {either_2} për tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} është joaktiv për tafs. Aktivizojeni te cilësimet e tafs për të miratuar.",
-  "approval.unpaired.asked": "Kërkesë nga një kompjuter i hyrë me fjalëkalimin tënd, por i paçiftuar me këtë telefon.",
+  "approval.unpaired.asked": "Kërkesë nga një kompjuter i hyrë në llogarinë tënde, por i paçiftuar me këtë telefon.",
   "approval.unpaired.computer": "{computer} · i hyrë që nga {when}",
   "approval.unpaired.declined": "U refuzua dhe ai kompjuter u nxor nga llogaria.",
   "approval.unpaired.not_me": "Nuk isha unë",

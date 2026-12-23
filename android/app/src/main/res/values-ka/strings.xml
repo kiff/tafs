@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s გამორთულია tafs-ისთვის. გახსენით პარამეტრები და ჩართეთ: %2$s tafs-ისთვის.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s გამორთულია tafs-ისთვის. ჩართეთ tafs-ის პარამეტრებში, რომ დაამტკიცოთ.</string>
-    <string name="approval_unpaired_asked">მოთხოვნა კომპიუტერიდან, რომელიც შესულია თქვენი პაროლით, მაგრამ არ არის დაწყვილებული ამ ტელეფონთან.</string>
+    <string name="approval_unpaired_asked">მოთხოვნა კომპიუტერიდან, რომელიც შესულია თქვენს ანგარიშზე, მაგრამ არ არის დაწყვილებული ამ ტელეფონთან.</string>
     <string name="approval_unpaired_computer">%1$s · შესვლის დრო: %2$s</string>
     <string name="approval_unpaired_declined">უარყოფილია და ის კომპიუტერი გამოყვანილია ანგარიშიდან.</string>
     <string name="approval_unpaired_not_me">ეს მე არ ვყოფილვარ</string>

@@ -424,7 +424,7 @@ enum Words {
         /// {either} is turned off for tafs. Turn it on in tafs' settings to approve.
         static func turnedOffTafsTurnTafs(either: String) -> String { Words.line("approval.turned_off_tafs_turn_tafs", either) }
         enum Unpaired {
-            /// Asked from a computer signed in with your password, and not paired with this phone.
+            /// Asked from a computer signed in to your account, and not paired with this phone.
             static var asked: String { Words.line("approval.unpaired.asked") }
             /// {computer} · signed in since {when}
             static func computer(computer: String, when: String) -> String { Words.line("approval.unpaired.computer", computer, when) }

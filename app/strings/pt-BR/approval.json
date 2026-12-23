@@ -58,7 +58,7 @@
   "approval.taf_asks_before_does_anything": "Um taf pergunta antes de fazer algo fora do seu Card, e o Coach pergunta antes de conectar um app ou emitir um Card. Aprova neste dispositivo, e isso requer Face ID ou Touch ID.",
   "approval.turned_off_tafs_open_settings": "{either} está desativado para o tafs. Abra os Ajustes e ative {either_2} para o tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} está desativado para o tafs. Ative-o nas configurações do tafs para aprovar.",
-  "approval.unpaired.asked": "Pedido de um computador conectado com sua senha e não pareado com este celular.",
+  "approval.unpaired.asked": "Pedido de um computador conectado à sua conta e não pareado com este celular.",
   "approval.unpaired.computer": "{computer} · conectado desde {when}",
   "approval.unpaired.declined": "Recusado, e esse computador foi desconectado.",
   "approval.unpaired.not_me": "Não fui eu",

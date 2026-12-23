@@ -131,7 +131,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} je isključen za tafs. Otvorite Podešavanja i uključite: {either_2} za tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} je isključen za tafs. Uključite ga u podešavanjima tafsa da biste odobravali.",
-  "approval.unpaired.asked": "Traži računar prijavljen vašom lozinkom koji nije uparen sa ovim telefonom.",
+  "approval.unpaired.asked": "Traži računar prijavljen na vaš nalog koji nije uparen sa ovim telefonom.",
   "approval.unpaired.computer": "{computer} · prijavljen od {when}",
   "approval.unpaired.declined": "Odbijeno, a taj računar je odjavljen.",
   "approval.unpaired.not_me": "Ovo nije bilo moje",

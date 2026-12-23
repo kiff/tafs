@@ -127,7 +127,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "tafs 的{either}已關閉。請開啟「設定」，並為 tafs 開啟{either_2}。",
   "approval.turned_off_tafs_turn_tafs": "tafs 的{either}已關閉。請在 tafs 的設定中開啟，才能核准。",
-  "approval.unpaired.asked": "來自一台以你的密碼登入、但未與這支手機配對的電腦。",
+  "approval.unpaired.asked": "來自一台已登入你的帳戶、但未與這支手機配對的電腦。",
   "approval.unpaired.computer": "{computer} · 自 {when} 起登入",
   "approval.unpaired.declined": "已拒絕，該電腦已被登出。",
   "approval.unpaired.not_me": "這不是我",

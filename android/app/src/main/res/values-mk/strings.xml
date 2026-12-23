@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s е исклучен за tafs. Отвори Поставки и вклучи %2$s за tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s е исклучен за tafs. Вклучи го во поставките на tafs за да одобруваш.</string>
-    <string name="approval_unpaired_asked">Барање од компјутер најавен со вашата лозинка, а не спарен со овој телефон.</string>
+    <string name="approval_unpaired_asked">Барање од компјутер најавен на вашата сметка, а не спарен со овој телефон.</string>
     <string name="approval_unpaired_computer">%1$s · најавен од %2$s</string>
     <string name="approval_unpaired_declined">Одбиено, а тој компјутер е одјавен.</string>
     <string name="approval_unpaired_not_me">Ова не бев јас</string>

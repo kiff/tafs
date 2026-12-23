@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s është joaktiv për tafs. Hapni Cilësimet dhe aktivizoni: %2$s për tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s është joaktiv për tafs. Aktivizojeni te cilësimet e tafs për të miratuar.</string>
-    <string name="approval_unpaired_asked">Kërkesë nga një kompjuter i hyrë me fjalëkalimin tënd, por i paçiftuar me këtë telefon.</string>
+    <string name="approval_unpaired_asked">Kërkesë nga një kompjuter i hyrë në llogarinë tënde, por i paçiftuar me këtë telefon.</string>
     <string name="approval_unpaired_computer">%1$s · i hyrë që nga %2$s</string>
     <string name="approval_unpaired_declined">U refuzua dhe ai kompjuter u nxor nga llogaria.</string>
     <string name="approval_unpaired_not_me">Nuk isha unë</string>

@@ -214,7 +214,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s متوقف لـ tafs. افتح الإعدادات وشغّل %2$s لـ tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s متوقف لـ tafs. شغّله من إعدادات tafs لتتمكن من الموافقة.</string>
-    <string name="approval_unpaired_asked">طلب من كمبيوتر سجّل الدخول بكلمة مرورك ولم يُقرن بهذا الهاتف.</string>
+    <string name="approval_unpaired_asked">طلب من كمبيوتر سجّل الدخول إلى حسابك ولم يُقرن بهذا الهاتف.</string>
     <string name="approval_unpaired_computer">%1$s · مسجّل الدخول منذ %2$s</string>
     <string name="approval_unpaired_declined">تم الرفض، وتم تسجيل خروج ذلك الكمبيوتر.</string>
     <string name="approval_unpaired_not_me">لم أكن أنا</string>

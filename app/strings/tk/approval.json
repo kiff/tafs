@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} tafs üçin öçürilen. Sazlamalary açyp, tafs üçin {either_2} açyň.",
   "approval.turned_off_tafs_turn_tafs": "{either} tafs üçin öçürilen. Tassyklamak üçin ony tafs-yň sazlamalarynda açyň.",
-  "approval.unpaired.asked": "Açarsözüňiz bilen giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş.",
+  "approval.unpaired.asked": "Hasabyňyza giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş.",
   "approval.unpaired.computer": "{computer} · giriş wagty: {when}",
   "approval.unpaired.declined": "Ret edildi we ol kompýuter ulgamdan çykaryldy.",
   "approval.unpaired.not_me": "Bu men däldim",

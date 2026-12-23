@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} tafs-д унтраастай байна. Тохиргоог нээгээд tafs-д {either_2}-ийг асаана уу.",
   "approval.turned_off_tafs_turn_tafs": "{either} tafs-д унтраастай байна. Зөвшөөрөхийн тулд tafs-ын тохиргоонд асаана уу.",
-  "approval.unpaired.asked": "Таны нууц үгээр нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ.",
+  "approval.unpaired.asked": "Таны бүртгэлд нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ.",
   "approval.unpaired.computer": "{computer} · нэвтэрсэн цаг: {when}",
   "approval.unpaired.declined": "Татгалзлаа, тэр компьютерийг гаргалаа.",
   "approval.unpaired.not_me": "Энэ би биш",

@@ -199,7 +199,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s ປິດຢູ່ສຳລັບ tafs. ເປີດການຕັ້ງຄ່າ ແລ້ວເປີດ %2$s ສຳລັບ tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s ປິດຢູ່ສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າຂອງ tafs ເພື່ອອະນຸມັດ.</string>
-    <string name="approval_unpaired_asked">ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດຜ່ານຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້.</string>
+    <string name="approval_unpaired_asked">ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ບັນຊີຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້.</string>
     <string name="approval_unpaired_computer">%1$s · ເຂົ້າສູ່ລະບົບຕັ້ງແຕ່ %2$s</string>
     <string name="approval_unpaired_declined">ປະຕິເສດແລ້ວ ແລະຄອມພິວເຕີນັ້ນຖືກອອກຈາກລະບົບແລ້ວ.</string>
     <string name="approval_unpaired_not_me">ນີ້ບໍ່ແມ່ນຂ້ອຍ</string>

@@ -205,7 +205,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s כבוי עבור tafs. יש לפתוח את ההגדרות ולהפעיל את %2$s עבור tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s כבוי עבור tafs. יש להפעיל אותו בהגדרות של tafs כדי לאשר.</string>
-    <string name="approval_unpaired_asked">בקשה ממחשב שנכנס עם הסיסמה שלך ולא מותאם לטלפון הזה.</string>
+    <string name="approval_unpaired_asked">בקשה ממחשב שמחובר לחשבון שלך ולא מותאם לטלפון הזה.</string>
     <string name="approval_unpaired_computer">%1$s · מחובר מאז %2$s</string>
     <string name="approval_unpaired_declined">נדחה, והמחשב הזה נותק מהחשבון.</string>
     <string name="approval_unpaired_not_me">זה לא הייתי אני</string>

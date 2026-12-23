@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s-ը անջատված է tafs-ի համար։ Բացեք Կարգավորումները և միացրեք՝ %2$s tafs-ի համար։</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s-ը անջատված է tafs-ի համար։ Միացրեք tafs-ի կարգավորումներում՝ հաստատելու համար։</string>
-    <string name="approval_unpaired_asked">Հարցումը համակարգչից է, որը մուտք է գործել ձեր գաղտնաբառով, բայց զուգակցված չէ այս հեռախոսի հետ։</string>
+    <string name="approval_unpaired_asked">Հարցումը համակարգչից է, որը մուտք է գործել ձեր հաշիվ, բայց զուգակցված չէ այս հեռախոսի հետ։</string>
     <string name="approval_unpaired_computer">%1$s · մուտք՝ %2$s</string>
     <string name="approval_unpaired_declined">Մերժված է, և այդ համակարգիչը դուրս է բերվել։</string>
     <string name="approval_unpaired_not_me">Սա ես չէի</string>

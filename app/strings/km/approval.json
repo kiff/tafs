@@ -127,7 +127,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} ត្រូវបានបិទសម្រាប់ tafs។ បើកការកំណត់ ហើយបើក {either_2} សម្រាប់ tafs។",
   "approval.turned_off_tafs_turn_tafs": "{either} ត្រូវបានបិទសម្រាប់ tafs។ បើកវាក្នុងការកំណត់របស់ tafs ដើម្បីអនុម័ត។",
-  "approval.unpaired.asked": "សំណើពីកុំព្យូទ័រដែលបានចូលដោយពាក្យសម្ងាត់របស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។",
+  "approval.unpaired.asked": "សំណើពីកុំព្យូទ័រដែលបានចូលគណនីរបស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។",
   "approval.unpaired.computer": "{computer} · បានចូលតាំងពី {when}",
   "approval.unpaired.declined": "បានបដិសេធ ហើយកុំព្យូទ័រនោះត្រូវបានចាកចេញ។",
   "approval.unpaired.not_me": "នេះមិនមែនជាខ្ញុំទេ",

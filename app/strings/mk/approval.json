@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} е исклучен за tafs. Отвори Поставки и вклучи {either_2} за tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} е исклучен за tafs. Вклучи го во поставките на tafs за да одобруваш.",
-  "approval.unpaired.asked": "Барање од компјутер најавен со вашата лозинка, а не спарен со овој телефон.",
+  "approval.unpaired.asked": "Барање од компјутер најавен на вашата сметка, а не спарен со овој телефон.",
   "approval.unpaired.computer": "{computer} · најавен од {when}",
   "approval.unpaired.declined": "Одбиено, а тој компјутер е одјавен.",
   "approval.unpaired.not_me": "Ова не бев јас",

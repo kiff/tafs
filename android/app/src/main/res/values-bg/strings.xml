@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s е изключено за tafs. Отворете Настройки и включете %2$s за tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s е изключено за tafs. Включете го в настройките на tafs, за да одобрявате.</string>
-    <string name="approval_unpaired_asked">Иска го компютър, влязъл с вашата парола, но несдвоен с този телефон.</string>
+    <string name="approval_unpaired_asked">Иска го компютър, влязъл във вашия профил, но несдвоен с този телефон.</string>
     <string name="approval_unpaired_computer">%1$s · влязъл от %2$s</string>
     <string name="approval_unpaired_declined">Отказано и този компютър е изведен от профила.</string>
     <string name="approval_unpaired_not_me">Не бях аз</string>

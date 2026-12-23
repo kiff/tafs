@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} ist für tafs ausgeschaltet. Öffne die Einstellungen und schalte {either_2} für tafs ein.",
   "approval.turned_off_tafs_turn_tafs": "{either} ist für tafs ausgeschaltet. Schalte es in den Einstellungen von tafs ein, um zu genehmigen.",
-  "approval.unpaired.asked": "Angefragt von einem Computer, der mit deinem Passwort angemeldet ist, aber nicht mit diesem Handy gekoppelt.",
+  "approval.unpaired.asked": "Angefragt von einem Computer, der in deinem Konto angemeldet ist, aber nicht mit diesem Handy gekoppelt.",
   "approval.unpaired.computer": "{computer} · angemeldet seit {when}",
   "approval.unpaired.declined": "Abgelehnt, und dieser Computer ist abgemeldet.",
   "approval.unpaired.not_me": "Das war ich nicht",

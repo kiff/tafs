@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} staat uit voor tafs. Open Instellingen en zet {either_2} aan voor tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} staat uit voor tafs. Zet het aan in de instellingen van tafs om goed te keuren.",
-  "approval.unpaired.asked": "Gevraagd vanaf een computer die met je wachtwoord is ingelogd en niet aan deze telefoon is gekoppeld.",
+  "approval.unpaired.asked": "Gevraagd vanaf een computer die op je account is ingelogd en niet aan deze telefoon is gekoppeld.",
   "approval.unpaired.computer": "{computer} · ingelogd sinds {when}",
   "approval.unpaired.declined": "Geweigerd, en die computer is uitgelogd.",
   "approval.unpaired.not_me": "Dit was ik niet",

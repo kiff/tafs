@@ -127,7 +127,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} đang tắt đối với tafs. Hãy mở Cài đặt và bật {either_2} cho tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} đang tắt đối với tafs. Hãy bật trong cài đặt của tafs để phê duyệt.",
-  "approval.unpaired.asked": "Yêu cầu từ một máy tính đã đăng nhập bằng mật khẩu của bạn nhưng chưa ghép nối với điện thoại này.",
+  "approval.unpaired.asked": "Yêu cầu từ một máy tính đã đăng nhập vào tài khoản của bạn nhưng chưa ghép nối với điện thoại này.",
   "approval.unpaired.computer": "{computer} · đăng nhập từ {when}",
   "approval.unpaired.declined": "Đã từ chối và máy tính đó đã bị đăng xuất.",
   "approval.unpaired.not_me": "Không phải tôi",

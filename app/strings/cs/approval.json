@@ -131,7 +131,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} je pro tafs vypnuté. Otevřete Nastavení a zapněte pro tafs {either_2}.",
   "approval.turned_off_tafs_turn_tafs": "{either} je pro tafs vypnuté. Pro schvalování ho zapněte v nastavení tafs.",
-  "approval.unpaired.asked": "Žádost z počítače přihlášeného vaším heslem, který není spárovaný s tímto telefonem.",
+  "approval.unpaired.asked": "Žádost z počítače přihlášeného k vašemu účtu, který není spárovaný s tímto telefonem.",
   "approval.unpaired.computer": "{computer} · přihlášen od {when}",
   "approval.unpaired.declined": "Odmítnuto a ten počítač byl odhlášen.",
   "approval.unpaired.not_me": "Nebylo to ode mě",

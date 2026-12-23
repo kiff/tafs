@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs का लागि बन्द छ। सेटिङ खोल्नुहोस् र tafs का लागि %2$s खोल्नुहोस्।</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs का लागि बन्द छ। स्वीकृत गर्न tafs का सेटिङमा खोल्नुहोस्।</string>
-    <string name="approval_unpaired_asked">तपाईंको पासवर्डले साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।</string>
+    <string name="approval_unpaired_asked">तपाईंको खातामा साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।</string>
     <string name="approval_unpaired_computer">%1$s · साइन इन समय: %2$s</string>
     <string name="approval_unpaired_declined">अस्वीकार गरियो, र त्यो कम्प्युटर साइन आउट गरियो।</string>
     <string name="approval_unpaired_not_me">यो म होइन</string>

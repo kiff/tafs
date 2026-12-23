@@ -127,7 +127,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "tafs에서 {either}이(가) 꺼져 있습니다. 설정을 열고 tafs의 {either_2}을(를) 켜세요.",
   "approval.turned_off_tafs_turn_tafs": "tafs에서 {either}이(가) 꺼져 있습니다. 승인하려면 tafs 설정에서 켜세요.",
-  "approval.unpaired.asked": "비밀번호로 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다.",
+  "approval.unpaired.asked": "계정에 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다.",
   "approval.unpaired.computer": "{computer} · {when}부터 로그인됨",
   "approval.unpaired.declined": "거절했고, 그 컴퓨터는 로그아웃되었습니다.",
   "approval.unpaired.not_me": "제가 아니에요",

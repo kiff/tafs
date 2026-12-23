@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} está desativado para o tafs. Abra as Definições e ative {either_2} para o tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} está desativado para o tafs. Ative-o nas definições do tafs para aprovar.",
-  "approval.unpaired.asked": "Pedido a partir de um computador com sessão iniciada com a sua palavra-passe, e não associado a este telemóvel.",
+  "approval.unpaired.asked": "Pedido a partir de um computador com sessão iniciada na sua conta, e não associado a este telemóvel.",
   "approval.unpaired.computer": "{computer} · com sessão iniciada desde {when}",
   "approval.unpaired.declined": "Recusado, e a sessão desse computador foi terminada.",
   "approval.unpaired.not_me": "Não fui eu",

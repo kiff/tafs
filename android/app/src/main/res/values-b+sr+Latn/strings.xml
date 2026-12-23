@@ -205,7 +205,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s je isključen za tafs. Otvorite Podešavanja i uključite: %2$s za tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s je isključen za tafs. Uključite ga u podešavanjima tafsa da biste odobravali.</string>
-    <string name="approval_unpaired_asked">Traži računar prijavljen vašom lozinkom koji nije uparen sa ovim telefonom.</string>
+    <string name="approval_unpaired_asked">Traži računar prijavljen na vaš nalog koji nije uparen sa ovim telefonom.</string>
     <string name="approval_unpaired_computer">%1$s · prijavljen od %2$s</string>
     <string name="approval_unpaired_declined">Odbijeno, a taj računar je odjavljen.</string>
     <string name="approval_unpaired_not_me">Ovo nije bilo moje</string>

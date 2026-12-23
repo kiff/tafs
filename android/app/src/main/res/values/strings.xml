@@ -202,7 +202,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s is turned off for tafs. Open Settings and turn on %2$s for tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s is turned off for tafs. Turn it on in tafs\' settings to approve.</string>
-    <string name="approval_unpaired_asked">Asked from a computer signed in with your password, and not paired with this phone.</string>
+    <string name="approval_unpaired_asked">Asked from a computer signed in to your account, and not paired with this phone.</string>
     <string name="approval_unpaired_computer">%1$s · signed in since %2$s</string>
     <string name="approval_unpaired_declined">Declined, and that computer is signed out.</string>
     <string name="approval_unpaired_not_me">This wasn\'t me</string>

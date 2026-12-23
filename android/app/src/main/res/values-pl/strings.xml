@@ -208,7 +208,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s jest wyłączone dla tafs. Otwórz Ustawienia i włącz %2$s dla tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s jest wyłączone dla tafs. Włącz je w ustawieniach tafs, aby zatwierdzać.</string>
-    <string name="approval_unpaired_asked">Prośba z komputera zalogowanego Twoim hasłem, który nie jest sparowany z tym telefonem.</string>
+    <string name="approval_unpaired_asked">Prośba z komputera zalogowanego na Twoje konto, który nie jest sparowany z tym telefonem.</string>
     <string name="approval_unpaired_computer">%1$s · zalogowany od %2$s</string>
     <string name="approval_unpaired_declined">Odrzucono, a ten komputer został wylogowany.</string>
     <string name="approval_unpaired_not_me">To nie ja</string>

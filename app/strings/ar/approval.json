@@ -137,7 +137,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} متوقف لـ tafs. افتح الإعدادات وشغّل {either_2} لـ tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} متوقف لـ tafs. شغّله من إعدادات tafs لتتمكن من الموافقة.",
-  "approval.unpaired.asked": "طلب من كمبيوتر سجّل الدخول بكلمة مرورك ولم يُقرن بهذا الهاتف.",
+  "approval.unpaired.asked": "طلب من كمبيوتر سجّل الدخول إلى حسابك ولم يُقرن بهذا الهاتف.",
   "approval.unpaired.computer": "{computer} · مسجّل الدخول منذ {when}",
   "approval.unpaired.declined": "تم الرفض، وتم تسجيل خروج ذلك الكمبيوتر.",
   "approval.unpaired.not_me": "لم أكن أنا",

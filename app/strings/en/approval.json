@@ -129,7 +129,7 @@
   "approval.touch_id": "Touch ID",
   "approval.turned_off_tafs_open_settings": "{either} is turned off for tafs. Open Settings and turn on {either_2} for tafs.",
   "approval.turned_off_tafs_turn_tafs": "{either} is turned off for tafs. Turn it on in tafs' settings to approve.",
-  "approval.unpaired.asked": "Asked from a computer signed in with your password, and not paired with this phone.",
+  "approval.unpaired.asked": "Asked from a computer signed in to your account, and not paired with this phone.",
   "approval.unpaired.computer": "{computer} · signed in since {when}",
   "approval.unpaired.declined": "Declined, and that computer is signed out.",
   "approval.unpaired.not_me": "This wasn't me",

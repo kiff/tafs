@@ -199,7 +199,7 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s đang tắt đối với tafs. Hãy mở Cài đặt và bật %2$s cho tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s đang tắt đối với tafs. Hãy bật trong cài đặt của tafs để phê duyệt.</string>
-    <string name="approval_unpaired_asked">Yêu cầu từ một máy tính đã đăng nhập bằng mật khẩu của bạn nhưng chưa ghép nối với điện thoại này.</string>
+    <string name="approval_unpaired_asked">Yêu cầu từ một máy tính đã đăng nhập vào tài khoản của bạn nhưng chưa ghép nối với điện thoại này.</string>
     <string name="approval_unpaired_computer">%1$s · đăng nhập từ %2$s</string>
     <string name="approval_unpaired_declined">Đã từ chối và máy tính đó đã bị đăng xuất.</string>
     <string name="approval_unpaired_not_me">Không phải tôi</string>
