@@ -1654,15 +1654,20 @@ screen is **"Conta"**.
   and then said it was answering in English).
 - **When tafs cloud knows, it names the language** (23 Dec, `words/told.ts`, `chatLangSaid`): an English sentence was
   answered in French twice of twice with the rule above whole. Each paragraph of the person's own words of 20 letters or more
-  is read by two libraries, eld and franc; a language is told only when both are sure of the same one for every such
-  paragraph. Under 40 letters it's only ever said with the way out, never firm, never kept: on our own catalogs, two
-  agreeing libraries name the wrong language for 0.14% of lines from 40 letters, 0.34% from 30, 0.57% from 20 and 1.28%
-  under 20. **Firm only where tafs cloud already has that language for this person:** the app's, the one this chat kept, or
-  the taf's own. Then the line says "They write in English: answer in English.", and the chat keeps it (Coach's store, by
-  the chat, 90 days, as its zone). **Any other told language, or one read beside a shorter part,** is said with the
-  person's way out and never kept: "Their message reads as French: answer in French, unless what they ask is plainly in
-  another language: then in that one." No cut of a message finds every ask over a pasted mail ("translate" and the mail
-  has no mark between them), and this needs none. A short message or a yes in a chat that kept one names it, "unless their
+  is read by two libraries, eld and franc; a language is told when both are sure of the same one for every such paragraph,
+  and under 40 letters when eld is sure and franc has it in its first three (both sure, still, for Turkish, Bulgarian and
+  Hindi). Measured on 25,694 of our own lines of 20 to 39 letters: 67.2% told, 0.55% of those wrong, against 58.6% and
+  0.49% with both sure; English sentences told rose from 51% to 82%. **Firm only in a language tafs cloud already has for
+  this person** (the app's, the one this chat kept, or the taf's own), **when a piece of their own words reads as it:** the
+  message is cut at each line, sentence end, colon and dash, and a piece of 10 letters or more reads as a language when eld's
+  first answer is that language and eld is sure of it or franc has it in its first three. What the person asks wins over
+  what they paste: "Was will dieser Kunde?" over an English mail, on a German app, is German (the count's rows 7 and 14, 23
+  Dec: with the mail named, even with a way out, the answer followed the mail both ways). Measured: thirteen ways of asking
+  over a mail in four languages, twelve right, the one left "translate" with no mark between it and the mail; a whole message
+  in another language taken for the app's, 5 of 4,642 on an English app and 0 of 4,465 on a German one. Then the line says
+  "They write in English: answer in English.", and the chat keeps it (Coach's store, by the chat, 90 days, as its zone).
+  **Any other told language** is said with the person's way out and never kept: "Their message reads as French: answer in
+  French, unless what they ask is plainly in another language: then in that one." A short message or a yes in a chat that kept one names it, "unless their
   message is plainly in another language". In a taf's own chat where nothing was told, the language the taf was set up in
   is said as a fact; a taf made before that was kept has none, and the rule chooses. Paragraphs that differ, or none read:
   the rule above, word for word. tafs cloud's own lines (a tap on Continue) tell nothing. Close pairs (Croatian and

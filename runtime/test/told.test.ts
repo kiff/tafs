@@ -13,9 +13,9 @@ describe("the language a person's words are in", () => {
 
   it("says nothing of a short line: a yes, a time, an order of three words", () => {
     for (const s of ["yes", "7h30", "Do it now.", "Mach es jetzt.", "12", "ok, go"]) expect(toldLanguage(s), s).toEqual({ short: true });
-    // 20 to 39 letters: read, never whole; a short question both don't agree on stays short.
+    // 20 to 39 letters: read, never whole; eld sure and franc's first three are enough there (23 Dec).
     expect(toldLanguage("Remind me every Friday to send the timesheets.")).toEqual({ told: "en", whole: false });
-    expect(toldLanguage("Can you help me with my invoices?")).toEqual({ short: true });
+    expect(toldLanguage("Can you help me with my invoices?")).toEqual({ told: "en", whole: false });
     expect("Do it now, please, and tell me".replace(/\P{L}/gu, "").length).toBeLessThan(TOLD_MIN_LETTERS);
   });
 
@@ -33,9 +33,11 @@ describe("the language a person's words are in", () => {
   // 23 Dec, a must on the review: a short ask over a long pasted mail read as the mail's language, firmly, and kept.
   it("reads a short ask over a long pasted mail as the mail's, and says it isn't the whole message when a blank line parts them", () => {
     const mail = "Bonjour, je n'ai toujours pas reçu ma commande passée la semaine dernière, pouvez-vous vérifier où elle en est ?";
-    for (const ask of ["What does this customer want?", "Translate this", "Summarise:", "Is this a refund?"]) {
+    for (const ask of ["Translate this", "Summarise:", "Is this a refund?"]) {
       expect(toldLanguage(`${ask}\n\n${mail}`), ask).toEqual({ told: "fr", whole: false });
     }
+    // An ask of 20 letters or more is read too: English over French, told apart. The handler's ownWordsIn says English.
+    expect(toldLanguage(`What does this customer want?\n\n${mail}`)).toEqual({ untold: true });
     expect(toldLanguage(mail)).toEqual({ told: "fr", whole: true });
   });
 

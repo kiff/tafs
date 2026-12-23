@@ -747,7 +747,7 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
     expect(started(w)).toEqual([`startRun ${RAE} ${chat.session}`]);
     expect(lastSaid(w, chat.session)).toBe("and the other one");
     // The next message says the reply-language rule too: the person may switch language mid-chat.
-    expect(handed(w, chat.session)).toBe(withReplyLanguage("and the other one", "en"));
+    expect(handed(w, chat.session)).toBe(withReplyLanguage("and the other one", "en", { told: "en" }));
     expect((await conversation(w)).body.steering?.held).toBeUndefined();
   });
 

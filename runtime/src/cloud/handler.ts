@@ -18,7 +18,7 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { ROW_KEYS, withError, withoutRows } from "./notice-rows.js";
-import { TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
+import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -3157,20 +3157,21 @@ const CHAT_LANG_KEPT_MS = 90 * 24 * 3600_000;
 async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner: string, taf: Taf, last: Lang, deps: Deps, keep = true): Promise<LangSaid> {
   // tafs cloud's own lines (a tap on Continue) are never the person's words: they tell nothing.
   const said = owner === CONTINUE_SAID ? { short: true as const } : toldLanguage(owner);
-  if ("untold" in said) return {};
   const kept = session && deps.coach ? await deps.coach.get(chatLangKey(me.tenantID, session)).catch(() => undefined) as { lang?: unknown } | undefined : undefined;
   const keptLang = typeof kept?.lang === "string" && TOLD_NAMES[kept.lang] ? kept.lang : undefined;
-  if ("told" in said) {
-    // Firm, and kept, only for a whole message in a language tafs cloud already has for this person: no cut of a message
-    // finds every ask over a pasted mail ("translate" and the mail has no mark between them), and this needs none.
-    const known = [toldCodeOf(last), keptLang, taf.job !== SETUP_JOB && taf.ownerLang ? toldCodeOf(taf.ownerLang) : undefined];
-    if (!said.whole || !known.includes(said.told)) return { seems: said.told };
+  // Firm, and kept, only in a language tafs cloud already has for this person, when a piece of their own words reads as
+  // it (ownWordsIn): what they ask wins over what they paste, both ways.
+  const known = [toldCodeOf(last), keptLang, taf.job !== SETUP_JOB && taf.ownerLang ? toldCodeOf(taf.ownerLang) : undefined];
+  const own = owner === CONTINUE_SAID ? undefined : ownWordsIn(owner, known);
+  if (own) {
     if (keep) {
-      langTold.set(me, said.told);
+      langTold.set(me, own);
       if (session) await keepChatLang(me, session, deps);
     }
-    return { told: said.told };
+    return { told: own };
   }
+  if ("untold" in said) return {};
+  if ("told" in said) return { seems: said.told };
   if (keptLang) return { kept: keptLang };
   // Only a language the taf keeps as a fact: one made before it was kept (kiff/tafs#3991) has none, and the rule chooses.
   if (taf.job !== SETUP_JOB && taf.ownerLang) return { setUp: taf.ownerLang };

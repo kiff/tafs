@@ -1,5 +1,5 @@
 import { eld } from "eld/medium";
-import { franc } from "franc";
+import { franc, francAll } from "franc";
 
 /**
  * Which language a person's words are in, told only when two libraries read it the same (23 Dec, a design
@@ -44,12 +44,50 @@ export const toldCodeOf = (lang: string): string => lang.split("-")[0]!;
 
 const letters = (s: string): number => (s.match(/\p{L}/gu) ?? []).length;
 
-/** One paragraph's language, when both say the same and it's one this tells; else none. */
+/** franc's first three answers, as eld's codes. */
+const francFirstThree = (p: string): (string | undefined)[] => francAll(p).slice(0, 3).map(([c]) => FROM_ISO3[c]);
+
+/**
+ * Languages read under TOLD_MIN_LETTERS only when both are sure, never on franc's first three: told wrong too often
+ * that way on our own catalogs (Turkish, Bulgarian, Hindi; 23 Dec, 25,694 lines of 20 to 39 letters).
+ */
+const BOTH_SURE_WHEN_SHORT = new Set(["tr", "bg", "hi"]);
+
+/**
+ * One paragraph's language: eld sure of one this tells, and franc's answer the same; under TOLD_MIN_LETTERS, franc having
+ * it in its first three is enough. Measured on 25,694 of our lines of 20 to 39 letters: 67.2% told, 0.55% of those wrong,
+ * against 58.6% and 0.49% with both sure; English sentences told rose from 51% to 82%.
+ */
 function paragraphTold(p: string): string | undefined {
   const byEld = eld.detect(p);
-  if (!byEld.isReliable()) return undefined;
-  const byFranc = FROM_ISO3[franc(p)];
-  return byFranc && byFranc === byEld.language && TOLD_NAMES[byFranc] && !NEVER_TOLD.has(byFranc) ? byFranc : undefined;
+  const lang = byEld.language;
+  if (!byEld.isReliable() || !TOLD_NAMES[lang] || NEVER_TOLD.has(lang)) return undefined;
+  if (FROM_ISO3[franc(p)] === lang) return lang;
+  return letters(p) < TOLD_MIN_LETTERS && !BOTH_SURE_WHEN_SHORT.has(lang) && francFirstThree(p).includes(lang) ? lang : undefined;
+}
+
+/** The shortest piece of a message read for a language the person is already known to use (ownWordsIn). */
+export const PIECE_MIN_LETTERS = 10;
+
+/**
+ * A language the person is already known to use (`known`: the app's, the chat's kept one, the taf's own), when a piece of
+ * their message reads as it: the message is cut at each line, sentence end, colon and dash, and a piece of
+ * PIECE_MIN_LETTERS or more reads as a language when eld's first answer is that language, and eld is sure of it or franc
+ * has it in its first three. The person's own words win over what they paste: "Was will dieser Kunde?" over an English
+ * mail, on a German app, is German (the count's rows 7 and 14, 23 Dec: named as the mail's, with a way out, the answer
+ * followed the mail both ways). Measured: of thirteen ways of asking over a mail in four languages, twelve right, the
+ * one left "translate" with no mark between it and the mail; a whole message in another language taken for the app's, 5
+ * of 4,642 on an English app and 0 of 4,465 on a German one.
+ */
+export function ownWordsIn(words: string, known: readonly (string | undefined)[]): string | undefined {
+  const pieces = words.split(/\n|[.!?:。！？：]|\s-\s|[–—]/u).map((p) => p.trim()).filter((p) => letters(p) >= PIECE_MIN_LETTERS);
+  for (const p of pieces) {
+    const byEld = eld.detect(p);
+    const lang = byEld.language;
+    if (!lang || !known.includes(lang) || !TOLD_NAMES[lang] || NEVER_TOLD.has(lang)) continue;
+    if (byEld.isReliable() || francFirstThree(p).includes(lang)) return lang;
+  }
+  return undefined;
 }
 
 /**
