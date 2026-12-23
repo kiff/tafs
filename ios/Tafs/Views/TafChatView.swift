@@ -754,7 +754,7 @@ struct ChatBubble: View {
                 VStack(alignment: .trailing, spacing: 6) {
                     // The files sent with it (kiff/tafs#209), each opening full size.
                     if !message.attachments.isEmpty {
-                        MessageFiles(files: message.attachments, key: taf?.id.uuidString ?? AppModel.setupFiles)
+                        MessageFiles(files: message.attachments, key: taf?.id.uuidString ?? AppModel.setupFiles, sentAt: message.at)
                             .opacity(message.session == "pending" ? 0.7 : 1)
                     }
                     if !message.text.isEmpty {
