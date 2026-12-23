@@ -537,6 +537,7 @@ export const zhHant: Words = {
   start_later: "暫時不要",
   start_changed: (name: string) => `${name} 在您點按的卡片之後有變更。啟動前請先讀這一張。`,
   start_by_manager: "只有能管理它的人才能啟動。",
+  start_look_refused: "它的應用程式拒絕了第一次讀取，所以它還沒準備好。Coach 可以告訴你該怎麼做。",
   start_failed: "目前無法啟動。請稍後再試一次，或請 Coach 查看。",
   start_on_phone: "此裝置只能檢視。請在您的手機上開始。",
   work_from_chat: "從它的對話中作業",

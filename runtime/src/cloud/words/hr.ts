@@ -537,6 +537,7 @@ export const hr: Words = {
   start_later: "Ne sada",
   start_changed: (name: string) => `${name} se promijenio od kartice koju ste dodirnuli. Pročitajte ovu prije nego što ga pokrenete.`,
   start_by_manager: "Pokrenuti ga može samo netko tko njime smije upravljati.",
+  start_look_refused: "Njegova je aplikacija odbila prvo čitanje pa još nije spreman. Coach vam može reći što učiniti.",
   start_failed: "Trenutačno se nije mogao pokrenuti. Pokušajte ponovno za trenutak ili zamolite Coacha da to pogleda.",
   start_on_phone: "Ovaj uređaj može samo pregledavati. Pokrenite ga na telefonu.",
   work_from_chat: "Radi iz svojeg razgovora",

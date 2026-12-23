@@ -543,6 +543,7 @@ export const de: Words = {
   start_later: "Nicht jetzt",
   start_changed: (name: string) => `${name} hat sich seit der Karte, auf die du getippt hast, geändert. Lies diese hier, bevor du ihn startest.`,
   start_by_manager: "Nur wer ihn verwalten darf, kann ihn starten.",
+  start_look_refused: "Seine App hat den ersten Lesezugriff abgelehnt, deshalb ist er noch nicht bereit. Coach kann dir sagen, was zu tun ist.",
   start_failed: "Er konnte gerade nicht gestartet werden. Versuche es gleich noch einmal, oder bitte Coach, sich das anzusehen.",
   start_on_phone: "Dieses Gerät kann nur ansehen. Starte ihn auf deinem Handy.",
   work_from_chat: "Arbeitet über seinen Chat",

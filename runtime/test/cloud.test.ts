@@ -9,7 +9,7 @@ import { approvedHandsOffKey } from "../src/cloud/approval.js";
 import { FULL_LANGUAGES, type Lang, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
-import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
+import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
@@ -4431,7 +4431,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(r.body.session).toBeNull();
     expect(r.body).not.toHaveProperty("plan_needed");
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds", waits: true });
-    expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`]);
+    expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `look ${NEW} ${WORK_TOOL}`]);
     expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
   });
 
@@ -9130,7 +9130,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // What tafs cloud reads of each kind of result: a field added to the reader without the contract, or the other way
     // round, fails here.
     const READS = {
-      new_taf: ["agent", "name", "job", "draft", "unscheduled", "timed", "kickoff", "instructions", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
+      new_taf: ["agent", "name", "job", "draft", "unscheduled", "timed", "kickoff", "instructions", "look", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
       improvement: ["agent", "name", "job", "improves", "draft", "note", "notes", "how", "try", "summary", "browse", "keep_both", "sources", "disclose", "writes_for"],
       repoint: ["agent", "name", "job", "improves", "draft", "note", "repoints", "withdraws"],
     };
@@ -9275,6 +9275,40 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
       expect(answer()).toEqual({ answer: { taf_id: NEW, ...(older ? {} : { waits_for_start: true }) }, answered_by: "tafs cloud" });
     }
+  });
+
+  // Nobody's told a taf is ready before its own app answered it once (firstLook).
+  it("looks once when a taf that waits is made, and tells Coach what kept it from being ready", async () => {
+    const taf = { agent: "refunds-x", name: "Agenda", draft: "drf_s1", kickoff: "Sum up my day.", cron: "0 8 * * *", timed: true, look: { tool: "cal__list", arguments: { max: 1 } } };
+    const made = async (looked?: Looked[], over: Record<string, unknown> = {}) => {
+      const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", tools: ["cal__list"], taf: { ...taf, ...over } });
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.looks.answers.push(...(looked ?? []));
+      await note();
+      return { w, answer: answer()!.answer as { taf_id: string; check?: string; waits_for_start?: true }, kept: w.tafs.held.get(`t_acme#${NEW}`)! };
+    };
+    const ok = await made();
+    expect(ok.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { max: 1 } }]);
+    expect(ok.answer).toEqual({ taf_id: NEW, waits_for_start: true });
+    expect(ok.kept).not.toHaveProperty("lookRefused");
+
+    const refused = await made([{ looked: false, reason: "read_not_made", refused: true, vendor: "400 FAILED_PRECONDITION" }]);
+    expect(refused.answer).toMatchObject({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/its app refused its first look, cal__list: 400 FAILED_PRECONDITION\. It isn't ready/) });
+    expect(refused.kept).toMatchObject({ waits: true, lookRefused: { look: { tool: "cal__list" }, why: "400 FAILED_PRECONDITION" } });
+
+    // Not made is not refused: said, and its Start stands. A key only just claimed is waited for.
+    const unmade = await made([{ checked: false }, { looked: false, reason: "not_looked" }]);
+    expect(unmade.w.agents.looks.made).toHaveLength(2);
+    expect(unmade.answer.check).toMatch(/couldn't be made: KIFF makes this one only once it's started\..*never that it's ready/);
+    expect(unmade.kept).not.toHaveProperty("lookRefused");
+
+    // A checked taf's look is its check's read; a taf none of whose tools reads makes none.
+    const checked = await made([], { timed: undefined, look: undefined, check: { tool: "cal__list", items: "", cursor: "updated", arguments: { q: "new" } } });
+    expect(checked.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { q: "new" } }]);
+    const none = await made([], { look: { none: true } });
+    expect(none.w.agents.looks.made).toEqual([]);
+    expect(none.answer).toEqual({ taf_id: NEW, waits_for_start: true });
   });
 
   it("makes a taf with the job Coach drafted, outside the five, and runs it (kiff/tafs#476)", async () => {
@@ -14610,6 +14644,33 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.started).toHaveLength(1);
   });
 
+  it("has no Start while its app refuses its look, and has it back as soon as the app answers", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const key = `t_acme#${t.BO}`;
+    const refused = { looked: false, reason: "read_not_made", refused: true, vendor: "403" } as const;
+    const since = (ms: number) => ({ look: { tool: "crm__list" }, at: new Date(t.w.now.getTime() - ms).toISOString(), why: "403" });
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(10_000) });
+    // Just looked: said as it was, and not asked of the app again.
+    const card = (await t.read()).component;
+    expect(card.options.map((o: { value: string }) => o.value)).toEqual(["later"]);
+    expect(card.text).toContain("Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.");
+    expect(t.w.agents.looks.made).toEqual([]);
+    const tap = await t.answer(value);
+    expect([tap.status, tap.body.code]).toEqual([409, "look_refused"]);
+    t.nothing();
+    // Looked at again, and still refused.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push(refused);
+    expect((await t.read()).component.options).toHaveLength(1);
+    expect(t.w.tafs.held.get(key)!.lookRefused!.at).toBe(t.w.now.toISOString());
+    // The app answers: the same tap starts it.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    expect(await t.start()).toBe(value);
+    expect(t.w.tafs.held.get(key)).not.toHaveProperty("lookRefused");
+    expect((await t.answer(value)).status).toBe(200);
+  });
+
   it("starts nothing on an older card, another taf's, or one that carries nothing", async () => {
     const t = await waiting();
     const old = await t.start();
@@ -14711,11 +14772,12 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     manage_needed: { status: 403, needs: "Only someone who can manage it can start it.", manages: false, offers: false },
     no_plan: { status: 409, needs: "Choose a plan to start it.", opts: { balance: "none" } },
     ai_consent_required: { status: 409, needs: "Paused: no one has allowed AI use for this taf's runs yet. It goes on once someone who manages tafs allows it in Account.", consent: true },
+    look_refused: { status: 409, needs: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.", refusedLook: true, offers: false },
     // Known only from a tap on an older card: the card read next says it (below). An answered one has nothing left to tap.
     start_changed: {}, card_not_waiting: {},
     // Known only once the tap is on its way: KIFF's own refusal, or a Start cut off (above).
     start_failed: {},
-  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
+  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; refusedLook?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
 
   it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {
     for (const [code, c] of Object.entries(REFUSALS).filter(([, x]) => x.needs)) {
@@ -14726,6 +14788,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
         Object.assign(t.deps, { aiConsent: true });
         await t.coach.put("t_acme#ai-consent#u_ana", { version: "5", at: t.w.now.toISOString() }, new Date(t.w.now.getTime() + 86_400_000));
       }
+      if (c.refusedLook) t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, lookRefused: { look: { tool: "crm__list" }, at: t.w.now.toISOString(), why: "403" } });
       if (c.manages === false) t.w.account.access = { "bo-x": { use: true, oversee: false, manage: false } };
       const { text, options } = (await t.read({}, c.token)).component as { text: string; options: Array<{ value: string }> };
       expect(text, code).toMatch(/^Start Bo\? .*Once you start it, its work is real\. /);

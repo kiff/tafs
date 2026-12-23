@@ -537,6 +537,7 @@ export const lv: Words = {
   start_later: "Ne tagad",
   start_changed: (name: string) => `${name} kopš kartītes, kurai pieskāries, ir mainījies. Pirms palaišanas izlasi šo.`,
   start_by_manager: "To var palaist tikai tas, kurš drīkst to pārvaldīt.",
+  start_look_refused: "Tā lietotne noraidīja pirmo lasīšanu, tāpēc tas vēl nav gatavs. Coach var pateikt, ko darīt.",
   start_failed: "Pašlaik to neizdevās palaist. Mēģini vēlreiz pēc brīža vai palūdz Coach to apskatīt.",
   start_on_phone: "Šajā ierīcē var tikai skatīt. Palaid to savā tālrunī.",
   work_from_chat: "Strādā no savas tērzēšanas",

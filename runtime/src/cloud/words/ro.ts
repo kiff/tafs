@@ -537,6 +537,7 @@ export const ro: Words = {
   start_later: "Nu acum",
   start_changed: (name: string) => `${name} s-a schimbat de la cardul pe care ați apăsat. Citiți-l pe acesta înainte de a-l porni.`,
   start_by_manager: "Doar cineva care îl poate gestiona îl poate porni.",
+  start_look_refused: "Aplicația lui a refuzat prima citire, așa că nu este încă gata. Coach vă poate spune ce e de făcut.",
   start_failed: "Nu a putut fi pornit acum. Încercați din nou peste câteva momente sau cereți-i lui Coach să verifice.",
   start_on_phone: "Acest dispozitiv permite doar vizualizarea. Porniți-l de pe telefon.",
   work_from_chat: "Lucrează din conversația lui",

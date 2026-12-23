@@ -543,6 +543,7 @@ export const fr: Words = {
   start_later: "Pas maintenant",
   start_changed: (name: string) => `${name} a changé depuis la carte que vous avez touchée. Lisez celle-ci avant de le démarrer.`,
   start_by_manager: "Seule une personne qui peut le gérer peut le démarrer.",
+  start_look_refused: "Son application a refusé sa première lecture : il n’est pas encore prêt. Coach peut vous dire quoi faire.",
   start_failed: "Il n'a pas pu démarrer pour l'instant. Réessayez dans un instant, ou demandez à Coach de regarder.",
   start_on_phone: "Cet appareil permet seulement de consulter. Démarrez-le sur votre téléphone.",
   work_from_chat: "Travaille depuis son chat",

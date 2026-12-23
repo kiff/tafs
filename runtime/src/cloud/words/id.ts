@@ -537,6 +537,7 @@ export const id: Words = {
   start_later: "Nanti saja",
   start_changed: (name: string) => `${name} sudah berubah sejak kartu yang Anda ketuk. Baca kartu ini sebelum memulainya.`,
   start_by_manager: "Hanya orang yang dapat mengelolanya yang dapat memulainya.",
+  start_look_refused: "Aplikasinya menolak hal pertama yang coba dibacanya, jadi ia belum siap. Coach dapat memberi tahu apa yang harus dilakukan.",
   start_failed: "Saat ini tidak dapat dimulai. Coba lagi sebentar lagi, atau minta Coach untuk memeriksanya.",
   start_on_phone: "Perangkat ini hanya bisa melihat. Mulai di ponsel Anda.",
   work_from_chat: "Bekerja dari obrolannya",

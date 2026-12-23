@@ -537,6 +537,7 @@ export const hu: Words = {
   start_later: "Most nem",
   start_changed: (name: string) => `${name} megváltozott a megérintett kártya óta. Olvasd el ezt, mielőtt elindítod.`,
   start_by_manager: "Csak az indíthatja el, aki kezelheti.",
+  start_look_refused: "Az alkalmazása elutasította az első olvasást, ezért még nincs kész. Coach meg tudja mondani, mit tegyél.",
   start_failed: "Most nem sikerült elindítani. Próbáld újra egy pillanat múlva, vagy kérd meg Coachot, hogy nézze meg.",
   start_on_phone: "Ez az eszköz csak megtekintésre való. Indítsd el a telefonodon.",
   work_from_chat: "A csevegéséből dolgozik",
