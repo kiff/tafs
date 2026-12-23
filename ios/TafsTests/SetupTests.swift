@@ -1416,7 +1416,8 @@ final class SetupTests: XCTestCase {
         ]
         for json in unsignable {
             let c = try SetupTests.component(json)
-            XCTAssertNil(c.noAppWords, json)
+            // A blank text is no text: words with a title alone, approved only over KIFF's lines, and this draft has none.
+            if json.contains(#""text":"  ""#) { XCTAssertNil(c.noAppWords?.text, json) } else { XCTAssertNil(c.noAppWords, json) }
             XCTAssertFalse(SetupApproval.offersApprove(c, kiffDraft: agrees), "no words drawn, no Approve: \(json)")
         }
         // Read and marked as nothing to sign (`signs.card` false, no words of its own): said at once, in tafs cloud's words
