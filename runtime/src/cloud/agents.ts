@@ -32,8 +32,11 @@ export interface AgentsConfig {
 }
 
 export class AgentsError extends Error {
-  /** code is kiff/agents' typed code for the refusal (`halted`, `run_ended`, …): what to switch on, never the words. */
-  constructor(readonly status: number, message: string, readonly blocking?: BlockingRun[], readonly code?: string) {
+  /**
+   * code is kiff/agents' typed code for the refusal (`halted`, `run_ended`, …): what to switch on, never the words.
+   * running, beside `making_paused`: only other runs hold what's left of the day, so a short wait may be enough.
+   */
+  constructor(readonly status: number, message: string, readonly blocking?: BlockingRun[], readonly code?: string, readonly running?: boolean) {
     super(message);
   }
 }
@@ -1338,14 +1341,15 @@ async function failure(res: Response): Promise<AgentsError> {
   let code: unknown;
   let msg: unknown;
   let blocking: unknown;
-  try { ({ error: code, message: msg, blocking } = JSON.parse(text) as { error?: unknown; message?: unknown; blocking?: unknown }); } catch { code = undefined; }
+  let running: unknown;
+  try { ({ error: code, message: msg, blocking, running } = JSON.parse(text) as { error?: unknown; message?: unknown; blocking?: unknown; running?: unknown }); } catch { code = undefined; }
   // Before typed codes, `error` was the words.
   if (typeof msg !== "string" || !msg) [msg, code] = [code, undefined];
   const runs = Array.isArray(blocking)
     ? blocking.filter((b): b is BlockingRun => typeof b?.id === "string" && typeof b?.session === "string")
       .map(({ id, session, status, trigger }) => ({ id, session, status, trigger }))
     : undefined;
-  return new AgentsError(res.status, typeof msg === "string" && msg ? msg : `kiff/agents answered ${res.status}`, runs, typeof code === "string" && code ? code : undefined);
+  return new AgentsError(res.status, typeof msg === "string" && msg ? msg : `kiff/agents answered ${res.status}`, runs, typeof code === "string" && code ? code : undefined, running === true);
 }
 
 /**

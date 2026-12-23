@@ -31,4 +31,6 @@ export const ne: Partial<Words> = {
   push_ask_body: "तपाईंको कम्प्युटरले तपाईंको स्वीकृति माग्दैछ। हेर्न tafs खोल्नुहोस्।",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "कुनै एप जोडिएको छैन र यसको कुनै Card छैन, त्यसैले यसले कुनै पनि एपमा काम गर्न वा पैसा सार्न सक्दैन। यसलाई सेट अप गर्न स्वीकृत गर्नुहोस्।",
+  refusal_making_paused: (time: string) => `Coach ले आज धेरै बनाएको छ, त्यसैले थप tafs बनाउने काम ${time} सम्म रोकिएको छ। अहिलेसम्म बनाइएका सबै राखिएका छन्।`,
+  refusal_making_paused_running: (time: string) => `अर्को काम सकिँदासम्म Coach आजको सीमामा छ। केही मिनेटपछि फेरि प्रयास गर्नुहोस्; अझै रोकिएको भए ${time} मा फेरि चल्छ। अहिलेसम्म बनाइएका सबै राखिएका छन्।`,
 };

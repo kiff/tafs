@@ -44,7 +44,7 @@ export const he: Partial<Words> = {
   setup_card_not_approved_unnamed: "ה-taf עדיין לא הוגדר: ה-Card שלו לא אושרה. יש לאשר אותה כדי לסיים.",
   setup_not_approved_unnamed: "ה-taf עדיין לא הוגדר: הוא לא אושר. יש לאשר אותו כדי לסיים.",
   approval_no_app_old_iphone: "גרסה זו של tafs ל-iPhone לא יכולה לאשר taf בלי אפליקציה. יש לאשר אותו ב-tafs ב-Android.",
-  approval_out_of_date: "מה שמבקשים ממך לאשר השתנה מאז שהוצג. יש לקרוא שוב ואז לאשר.",
+  approval_out_of_date: "מה שמבקשים ממך לאשר השתנה מאז שהוצג. שום דבר לא אושר. יש לקרוא שוב ואז לאשר.",
   approval_words_unread: "המילים של KIFF לחיבור הזה עוד לא נקראו. יש לקרוא שוב ואז לאשר.",
   approval_already: "כבר אושר",
   approval_nothing_new: (vendor) => `${vendor} כבר מחובר. אין שום דבר חדש לאשר, ולכן שום דבר לא אושר.`,
@@ -596,6 +596,8 @@ export const he: Partial<Words> = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "ה-taf הזה מחליף גרסה: הוא יפעל שוב כשההחלפה תסתיים או תבוטל.",
   refusal_run_changed: "הצ'אט הזה השתנה בינתיים. יש לקרוא אותו שוב ולשלוח את ההודעה פעם נוספת.",
+  refusal_making_paused: (time) => `Coach יצר הרבה היום, ולכן יצירת tafs נוספים מושהית עד ${time}. כל מה שנוצר עד עכשיו נשמר.`,
+  refusal_making_paused_running: (time) => `Coach הגיע למגבלה של היום בזמן שעבודה אחרת מסתיימת. אפשר לנסות שוב בעוד כמה דקות; אם זה עדיין מושהה, זה ימשיך ב-${time}. כל מה שנוצר עד עכשיו נשמר.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "על ידי מצב Coach",
   version_by_you: "על ידך",

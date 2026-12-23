@@ -118,7 +118,7 @@ export const et: Words = {
   suggest_label: (term) => `Coachi soovitus: ${term}`,
   gate_each: "kasutuse kohta",
   signin_no: "Mitte praegu",
-  approval_out_of_date: "See, mida sul palutakse kinnitada, muutus pärast selle kuvamist. Loe see uuesti läbi ja kinnita siis.",
+  approval_out_of_date: "See, mida sul palutakse kinnitada, muutus pärast selle kuvamist. Midagi ei kinnitatud. Loe see uuesti läbi ja kinnita siis.",
   approval_words_unread: "KIFFi sõnastust sellele ühendusele pole veel loetud. Loe see uuesti läbi ja kinnita siis.",
   approval_already: "Juba kinnitatud",
   approval_nothing_new: (vendor: string) => `${vendor} on juba ühendatud. Pole midagi uut kinnitada, seega midagi ei kinnitatud.`,
@@ -498,6 +498,8 @@ export const et: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "See taf vahetab versiooni: see töötab uuesti, kui vahetus on lõppenud või tühistatud.",
   refusal_run_changed: "See vestlus muutus vahepeal. Loe see uuesti läbi ja saada oma sõnum veel kord.",
+  refusal_making_paused: (time: string) => `Coach on täna palju teinud, seega uute tafide tegemine on peatatud kuni ${time}. Kõik seni tehtu jääb alles.`,
+  refusal_making_paused_running: (time: string) => `Coach on tänase piiri juures, kuni muu töö lõpeb. Proovi mõne minuti pärast uuesti; kui see on endiselt peatatud, jätkub kell ${time}. Kõik seni tehtu jääb alles.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Coachi režiimilt",
   version_by_you: "Sinult",

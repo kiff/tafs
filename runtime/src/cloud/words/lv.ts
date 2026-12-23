@@ -118,7 +118,7 @@ export const lv: Words = {
   suggest_label: (term) => `Coach ieteikums: ${term}`,
   gate_each: "par lietošanas reizi",
   signin_no: "Ne tagad",
-  approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Izlasi to vēlreiz un tad apstiprini.",
+  approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Nekas netika apstiprināts. Izlasi to vēlreiz un tad apstiprini.",
   approval_words_unread: "KIFF formulējums šim savienojumam vēl nav izlasīts. Izlasi to vēlreiz un tad apstiprini.",
   approval_already: "Jau apstiprināts",
   approval_nothing_new: (vendor: string) => `${vendor} jau ir pievienots. Nav nekā jauna, ko apstiprināt, tāpēc nekas netika apstiprināts.`,
@@ -498,6 +498,8 @@ export const lv: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Šis taf maina versiju: tas atkal darbosies, kad maiņa būs pabeigta vai atcelta.",
   refusal_run_changed: "Šī tērzēšana pa to laiku mainījās. Izlasi to vēlreiz un nosūti savu ziņu atkārtoti.",
+  refusal_making_paused: (time: string) => `Coach šodien ir izveidojis daudz, tāpēc jaunu tafs veidošana ir apturēta līdz ${time}. Viss līdz šim izveidotais paliek.`,
+  refusal_making_paused_running: (time: string) => `Coach ir sasniedzis šodienas limitu, kamēr beidzas cits darbs. Mēģini vēlreiz pēc dažām minūtēm; ja joprojām apturēts, turpinās ${time}. Viss līdz šim izveidotais paliek.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Izveidoja Coach režīms",
   version_by_you: "Izveidoji tu",

@@ -49,7 +49,7 @@
   "version.now": "İndi",
   "version.number": "{version} versiyası",
   "version.number_note": "{version} versiyası: {note}",
-  "version.out_of_date_card": "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Onu yenidən oxuyun, sonra təsdiq edin.",
+  "version.out_of_date_card": "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Heç nə təsdiqlənmədi. Onu yenidən oxuyun, sonra təsdiq edin.",
   "version.prompt.install": "{taf} taf-ının {n} versiyasını Card-ı ilə quraşdırın",
   "version.prompt.use": "{taf} taf-ının {n} versiyasını istifadə edin",
   "version.prompt.use_coach": "{taf} taf-ının {n} versiyasını Coach-un xahiş etdiyi kimi istifadə edin",

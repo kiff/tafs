@@ -3286,7 +3286,7 @@
     <string name="version_now">現在</string>
     <string name="version_number">バージョン%1$s</string>
     <string name="version_number_note">バージョン%1$s：%2$s</string>
-    <string name="version_out_of_date_card">承認を求められている内容は、表示後に変更されました。もう一度確認してから承認してください。</string>
+    <string name="version_out_of_date_card">承認を求められている内容は、表示後に変更されました。何も承認されていません。もう一度確認してから承認してください。</string>
     <string name="version_prompt_install">%2$sのバージョン%1$sをCardとともにインストール</string>
     <string name="version_prompt_use">%2$sのバージョン%1$sを使う</string>
     <string name="version_prompt_use_coach">Coachの依頼どおり%2$sのバージョン%1$sを使う</string>

@@ -49,7 +49,7 @@
   "version.now": "현재",
   "version.number": "버전 {version}",
   "version.number_note": "버전 {version}: {note}",
-  "version.out_of_date_card": "승인 요청 내용이 표시된 뒤로 바뀌었습니다. 다시 읽고 승인하세요.",
+  "version.out_of_date_card": "승인 요청 내용이 표시된 뒤로 바뀌었습니다. 승인된 것은 없습니다. 다시 읽고 승인하세요.",
   "version.prompt.install": "{taf} 버전 {n}을(를) Card와 함께 설치",
   "version.prompt.use": "{taf} 버전 {n} 사용",
   "version.prompt.use_coach": "Coach의 요청대로 {taf} 버전 {n} 사용",

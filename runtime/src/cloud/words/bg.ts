@@ -118,7 +118,7 @@ export const bg: Words = {
   suggest_label: (term) => `Предложение на Coach: ${term}`,
   gate_each: "на използване",
   signin_no: "Не сега",
-  approval_out_of_date: "Това, което се иска да одобрите, се е променило от показването му. Прочетете го отново и след това одобрете.",
+  approval_out_of_date: "Това, което се иска да одобрите, се е променило от показването му. Нищо не беше одобрено. Прочетете го отново и след това одобрете.",
   approval_words_unread: "Формулировката на KIFF за тази връзка още не е прочетена. Прочетете я отново и след това одобрете.",
   approval_already: "Вече одобрено",
   approval_nothing_new: (vendor: string) => `${vendor} вече е свързан. Няма нищо ново за одобрение, затова нищо не беше одобрено.`,
@@ -498,6 +498,8 @@ export const bg: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Този taf сменя версии: ще работи отново, когато смяната приключи или бъде отменена.",
   refusal_run_changed: "Този чат се промени междувременно. Прочетете го отново и изпратете съобщението си още веднъж.",
+  refusal_making_paused: (time: string) => `Coach направи много днес, затова правенето на още tafs спира до ${time}. Всичко направено досега се пази.`,
+  refusal_making_paused_running: (time: string) => `Coach е на днешния лимит, докато друга работа приключва. Опитайте отново след няколко минути; ако все още е спряно, продължава в ${time}. Всичко направено досега се пази.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "От режим Coach",
   version_by_you: "От вас",

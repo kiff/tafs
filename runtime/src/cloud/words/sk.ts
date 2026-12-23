@@ -118,7 +118,7 @@ export const sk: Words = {
   suggest_label: (term) => `Návrh od Coacha: ${term}`,
   gate_each: "za použitie",
   signin_no: "Teraz nie",
-  approval_out_of_date: "To, čo máte schváliť, sa od zobrazenia zmenilo. Prečítajte si to znova a potom schváľte.",
+  approval_out_of_date: "To, čo máte schváliť, sa od zobrazenia zmenilo. Nič sa neschválilo. Prečítajte si to znova a potom schváľte.",
   approval_words_unread: "Znenie KIFF pre toto pripojenie ešte nebolo prečítané. Prečítajte si to znova a potom schváľte.",
   approval_already: "Už schválené",
   approval_nothing_new: (vendor: string) => `${vendor} je už pripojené. Nie je čo nové schvaľovať, takže nič nebolo schválené.`,
@@ -498,6 +498,8 @@ export const sk: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Tento taf prepína verzie: znova pobeží, keď sa prepnutie skončí alebo zruší.",
   refusal_run_changed: "Tento chat sa medzitým zmenil. Prečítajte si ho znova a pošlite správu ešte raz.",
+  refusal_making_paused: (time: string) => `Coach dnes vytvoril veľa, takže vytváranie ďalších tafs je pozastavené do ${time}. Všetko, čo doteraz vzniklo, zostáva.`,
+  refusal_making_paused_running: (time: string) => `Coach je na dnešnom limite, kým sa neskončí iná práca. Skúste to znova o pár minút; ak je stále pozastavený, pokračuje o ${time}. Všetko, čo doteraz vzniklo, zostáva.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Od režimu Coach",
   version_by_you: "Od vás",

@@ -118,7 +118,7 @@ export const tr: Words = {
   suggest_label: (term) => `Coach'un önerisi: ${term}`,
   gate_each: "kullanım başına",
   signin_no: "Şimdi değil",
-  approval_out_of_date: "Onaylamanız istenen şey gösterildiğinden beri değişti. Tekrar okuyun, sonra onaylayın.",
+  approval_out_of_date: "Onaylamanız istenen şey gösterildiğinden beri değişti. Hiçbir şey onaylanmadı. Tekrar okuyun, sonra onaylayın.",
   approval_words_unread: "KIFF'in bu bağlantı için ifadesi henüz okunmadı. Tekrar okuyun, sonra onaylayın.",
   approval_already: "Zaten onaylandı",
   approval_nothing_new: (vendor: string) => `${vendor} zaten bağlı. Onaylanacak yeni bir şey yok, bu yüzden hiçbir şey onaylanmadı.`,
@@ -498,6 +498,8 @@ export const tr: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Bu taf sürüm değiştiriyor: değişiklik bittiğinde ya da iptal edildiğinde yeniden çalışır.",
   refusal_run_changed: "Bu sohbet bu arada değişti. Yeniden okuyun ve mesajınızı bir kez daha gönderin.",
+  refusal_making_paused: (time: string) => `Coach bugün çok şey hazırladı, bu yüzden yeni tafs hazırlamak ${time} saatine kadar duraklatıldı. Şimdiye kadar hazırlanan her şey saklanır.`,
+  refusal_making_paused_running: (time: string) => `Başka işler biterken Coach bugünün sınırında. Birkaç dakika sonra yeniden deneyin; hâlâ duraklatılmışsa ${time} saatinde devam eder. Şimdiye kadar hazırlanan her şey saklanır.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Coach modu tarafından",
   version_by_you: "Sizin tarafınızdan",

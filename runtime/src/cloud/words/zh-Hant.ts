@@ -118,7 +118,7 @@ export const zhHant: Words = {
   suggest_label: (term) => `Coach 的建議：${term}`,
   gate_each: "每次",
   signin_no: "現在不要",
-  approval_out_of_date: "要您核准的內容在顯示後已變更。請重新閱讀，再核准。",
+  approval_out_of_date: "要您核准的內容在顯示後已變更。未核准任何項目。請重新閱讀，再核准。",
   approval_words_unread: "KIFF 對此連線的說明尚未讀取。請重新閱讀，再核准。",
   approval_already: "已核准",
   approval_nothing_new: (vendor: string) => `${vendor} 已連接。沒有新的內容需要核准，因此未核准任何內容。`,
@@ -498,6 +498,8 @@ export const zhHant: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "這個 taf 正在切換版本：切換完成或取消後就會再次執行。",
   refusal_run_changed: "這段對話在此期間有變動。請再讀一次，然後重新傳送您的訊息。",
+  refusal_making_paused: (time: string) => `Coach 今天已經做了很多，所以製作更多 tafs 會暫停到 ${time}。目前做好的內容都會保留。`,
+  refusal_making_paused_running: (time: string) => `其他工作完成前，Coach 已達今天的上限。請幾分鐘後再試；如果仍然暫停，會在 ${time} 繼續。目前做好的內容都會保留。`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "由 Coach 模式建立",
   version_by_you: "由您建立",

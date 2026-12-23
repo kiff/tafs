@@ -49,7 +49,7 @@
   "version.now": "ตอนนี้",
   "version.number": "เวอร์ชัน {version}",
   "version.number_note": "เวอร์ชัน {version}: {note}",
-  "version.out_of_date_card": "สิ่งที่คุณถูกขอให้อนุมัติเปลี่ยนไปนับตั้งแต่ที่แสดง อ่านอีกครั้ง แล้วอนุมัติ",
+  "version.out_of_date_card": "สิ่งที่คุณถูกขอให้อนุมัติเปลี่ยนไปนับตั้งแต่ที่แสดง ไม่มีอะไรถูกอนุมัติ อ่านอีกครั้ง แล้วอนุมัติ",
   "version.prompt.install": "ติดตั้งเวอร์ชัน {n} ของ {taf} พร้อม Card ของมัน",
   "version.prompt.use": "ใช้เวอร์ชัน {n} ของ {taf}",
   "version.prompt.use_coach": "ใช้เวอร์ชัน {n} ของ {taf} ตามที่ Coach ขอ",

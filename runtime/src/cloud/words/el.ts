@@ -31,4 +31,6 @@ export const el: Partial<Words> = {
   push_ask_body: "Ο υπολογιστής σου ζητά την έγκρισή σου. Άνοιξε το tafs για να δεις τι είναι.",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Δεν είναι συνδεδεμένη καμία εφαρμογή και δεν έχει Card, οπότε δεν μπορεί να ενεργήσει σε καμία εφαρμογή ούτε να μετακινήσει χρήματα. Εγκρίνετε για να το ρυθμίσετε.",
+  refusal_making_paused: (time: string) => `Το Coach έφτιαξε πολλά σήμερα, γι' αυτό η δημιουργία νέων tafs σταματά έως τις ${time}. Ό,τι έχει φτιαχτεί μέχρι τώρα κρατιέται.`,
+  refusal_making_paused_running: (time: string) => `Το Coach είναι στο σημερινό όριο όσο τελειώνει άλλη δουλειά. Δοκίμασε ξανά σε λίγα λεπτά· αν είναι ακόμα σε παύση, συνεχίζει στις ${time}. Ό,τι έχει φτιαχτεί μέχρι τώρα κρατιέται.`,
 };

@@ -49,7 +49,7 @@
   "version.now": "এখন",
   "version.number": "সংস্করণ {version}",
   "version.number_note": "সংস্করণ {version}: {note}",
-  "version.out_of_date_card": "আপনাকে যা অনুমোদন করতে বলা হচ্ছে তা দেখানোর পর বদলেছে। আবার পড়ুন, তারপর অনুমোদন করুন।",
+  "version.out_of_date_card": "আপনাকে যা অনুমোদন করতে বলা হচ্ছে তা দেখানোর পর বদলেছে। কিছু অনুমোদিত হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
   "version.prompt.install": "{taf}-এর সংস্করণ {n} তার Card সহ ইনস্টল করুন",
   "version.prompt.use": "{taf}-এর সংস্করণ {n} ব্যবহার করুন",
   "version.prompt.use_coach": "Coach যেমন বলেছে, {taf}-এর সংস্করণ {n} ব্যবহার করুন",

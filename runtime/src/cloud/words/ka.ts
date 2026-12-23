@@ -31,4 +31,6 @@ export const ka: Partial<Words> = {
   push_ask_body: "თქვენი კომპიუტერი ითხოვს თქვენს დამტკიცებას. გახსენით tafs, რომ ნახოთ, რას ეხება.",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "არცერთი აპი არ არის დაკავშირებული და მას არ აქვს Card, ამიტომ ვერცერთ აპში ვერ იმოქმედებს და ფულს ვერ გადაიტანს. დაადასტურეთ მის დასაყენებლად.",
+  refusal_making_paused: (time: string) => `Coach-მა დღეს ბევრი რამ შექმნა, ამიტომ ახალი tafs-ის შექმნა შეჩერებულია ${time}-მდე. აქამდე შექმნილი ყველაფერი შენახულია.`,
+  refusal_making_paused_running: (time: string) => `Coach დღევანდელ ლიმიტზეა, სანამ სხვა სამუშაო დასრულდება. სცადეთ ხელახლა რამდენიმე წუთში; თუ ისევ შეჩერებულია, გაგრძელდება ${time}-ზე. აქამდე შექმნილი ყველაფერი შენახულია.`,
 };

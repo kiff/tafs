@@ -49,7 +49,7 @@
   "version.now": "Сега",
   "version.number": "Верзија {version}",
   "version.number_note": "Верзија {version}: {note}",
-  "version.out_of_date_card": "Она што се бара да го одобриш се промени откако беше прикажано. Прочитај го повторно, па одобри.",
+  "version.out_of_date_card": "Она што се бара да го одобриш се промени откако беше прикажано. Ништо не е одобрено. Прочитај го повторно, па одобри.",
   "version.prompt.install": "Инсталирај ја верзијата {n} на {taf}, со нејзиниот Card",
   "version.prompt.use": "Користи ја верзијата {n} на {taf}",
   "version.prompt.use_coach": "Користи ја верзијата {n} на {taf}, како што побара Coach",

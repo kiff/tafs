@@ -847239,259 +847239,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. اقرأه مرة أخرى ثم وافق."
+            "value": "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. لم تتم الموافقة على شيء. اقرأه مرة أخرى ثم وافق."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Onu yenidən oxuyun, sonra təsdiq edin."
+            "value": "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Heç nə təsdiqlənmədi. Onu yenidən oxuyun, sonra təsdiq edin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Това, което трябва да одобрите, се промени, откакто беше показано. Прочетете го отново и одобрете."
+            "value": "Това, което трябва да одобрите, се промени, откакто беше показано. Нищо не беше одобрено. Прочетете го отново и одобрете."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনাকে যা অনুমোদন করতে বলা হচ্ছে তা দেখানোর পর বদলেছে। আবার পড়ুন, তারপর অনুমোদন করুন।"
+            "value": "আপনাকে যা অনুমোদন করতে বলা হচ্ছে তা দেখানোর পর বদলেছে। কিছু অনুমোদিত হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El que et demanen aprovar ha canviat des que es va mostrar. Torna-ho a llegir i després aprova."
+            "value": "El que et demanen aprovar ha canviat des que es va mostrar. No s'ha aprovat res. Torna-ho a llegir i després aprova."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "To, co máte schválit, se změnilo od chvíle, kdy se to zobrazilo. Přečtěte si to znovu a schvalte."
+            "value": "To, co máte schválit, se změnilo od chvíle, kdy se to zobrazilo. Nic se neschválilo. Přečtěte si to znovu a schvalte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Lies es erneut und genehmige dann."
+            "value": "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Nichts wurde genehmigt. Lies es erneut und genehmige dann."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What you're asked to approve changed since it was shown. Read it again, then approve."
+            "value": "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo que se te pide aprobar cambió desde que se mostró. Vuelve a leerlo y luego aprueba."
+            "value": "Lo que se te pide aprobar cambió desde que se mostró. No se aprobó nada. Vuelve a leerlo y luego aprueba."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See, mida sul palutakse kinnitada, on pärast näitamist muutunud. Loe see uuesti läbi ja kinnita siis."
+            "value": "See, mida sul palutakse kinnitada, on pärast näitamist muutunud. Midagi ei kinnitatud. Loe see uuesti läbi ja kinnita siis."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce que l'on vous demande d'approuver a changé depuis son affichage. Relisez-le, puis approuvez."
+            "value": "Ce que l'on vous demande d'approuver a changé depuis son affichage. Rien n'a été approuvé. Relisez-le, puis approuvez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מה שמבקשים ממך לאשר השתנה מאז שהוצג. יש לקרוא אותו שוב ואז לאשר."
+            "value": "מה שמבקשים ממך לאשר השתנה מאז שהוצג. שום דבר לא אושר. יש לקרוא אותו שוב ואז לאשר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "जिसे मंज़ूर करने को कहा गया वह दिखाए जाने के बाद बदल गया। इसे फिर पढ़ें, फिर मंज़ूर करें।"
+            "value": "जिसे मंज़ूर करने को कहा गया वह दिखाए जाने के बाद बदल गया। कुछ मंज़ूर नहीं हुआ। इसे फिर पढ़ें, फिर मंज़ूर करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono što se traži da odobrite promijenilo se otkako je prikazano. Pročitajte ponovno, pa odobrite."
+            "value": "Ono što se traži da odobrite promijenilo se otkako je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Az, amit jóvá kell hagynod, megváltozott, amióta megjelent. Olvasd el újra, majd hagyd jóvá."
+            "value": "Az, amit jóvá kell hagynod, megváltozott, amióta megjelent. Semmi sem lett jóváhagyva. Olvasd el újra, majd hagyd jóvá."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այն, ինչ խնդրվում է հաստատել, փոխվել է ցուցադրվելուց հետո։ Կարդացեք նորից, ապա հաստատեք։"
+            "value": "Այն, ինչ խնդրվում է հաստատել, փոխվել է ցուցադրվելուց հետո։ Ոչինչ չհաստատվեց։ Կարդացեք նորից, ապա հաստատեք։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yang diminta untuk Anda setujui berubah sejak ditampilkan. Baca lagi, lalu setujui."
+            "value": "Yang diminta untuk Anda setujui berubah sejak ditampilkan. Tidak ada yang disetujui. Baca lagi, lalu setujui."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ciò che ti viene chiesto di approvare è cambiato da quando è stato mostrato. Rileggilo, poi approva."
+            "value": "Ciò che ti viene chiesto di approvare è cambiato da quando è stato mostrato. Non è stato approvato nulla. Rileggilo, poi approva."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "承認を求められている内容は、表示後に変更されました。もう一度確認してから承認してください。"
+            "value": "承認を求められている内容は、表示後に変更されました。何も承認されていません。もう一度確認してから承認してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "რასაც დასამტკიცებლად გთავაზობენ, ნაჩვენები იყო მას შემდეგ შეიცვალა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ."
+            "value": "რასაც დასამტკიცებლად გთავაზობენ, ნაჩვენები იყო მას შემდეგ შეიცვალა. არაფერი დამტკიცებულა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរតាំងពីវាត្រូវបានបង្ហាញ។ អានវាម្តងទៀត រួចអនុម័ត។"
+            "value": "អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរតាំងពីវាត្រូវបានបង្ហាញ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ អានវាម្តងទៀត រួចអនុម័ត។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "승인 요청 내용이 표시된 뒤로 바뀌었습니다. 다시 읽고 승인하세요."
+            "value": "승인 요청 내용이 표시된 뒤로 바뀌었습니다. 승인된 것은 없습니다. 다시 읽고 승인하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດປ່ຽນໄປຕັ້ງແຕ່ມັນຖືກສະແດງ. ອ່ານອີກ ແລ້ວອະນຸມັດ."
+            "value": "ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດປ່ຽນໄປຕັ້ງແຕ່ມັນຖືກສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ອ່ານອີກ ແລ້ວອະນຸມັດ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tai, ką prašoma patvirtinti, pasikeitė nuo tada, kai buvo parodyta. Perskaitykite dar kartą, tada patvirtinkite."
+            "value": "Tai, ką prašoma patvirtinti, pasikeitė nuo tada, kai buvo parodyta. Niekas nepatvirtinta. Perskaitykite dar kartą, tada patvirtinkite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tas, ko tev lūdz apstiprināt, mainījās, kopš tas tika parādīts. Izlasi to vēlreiz, tad apstiprini."
+            "value": "Tas, ko tev lūdz apstiprināt, mainījās, kopš tas tika parādīts. Nekas netika apstiprināts. Izlasi to vēlreiz, tad apstiprini."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Она што се бара да го одобриш се промени откако беше прикажано. Прочитај го повторно, па одобри."
+            "value": "Она што се бара да го одобриш се промени откако беше прикажано. Ништо не е одобрено. Прочитај го повторно, па одобри."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таныг зөвшөөрөхийг хүссэн зүйл харуулснаас хойш өөрчлөгдсөн. Дахин уншаад зөвшөөрнө үү."
+            "value": "Таныг зөвшөөрөхийг хүссэн зүйл харуулснаас хойш өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй. Дахин уншаад зөвшөөрнө үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि परिवर्तन भयो। फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।"
+            "value": "तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि परिवर्तन भयो। केही स्वीकृत भएन। फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wat je moet goedkeuren, is gewijzigd sinds het werd getoond. Lees het opnieuw en keur het dan goed."
+            "value": "Wat je moet goedkeuren, is gewijzigd sinds het werd getoond. Er is niets goedgekeurd. Lees het opnieuw en keur het dan goed."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To, co masz zatwierdzić, zmieniło się od chwili pokazania. Przeczytaj to ponownie, a potem zatwierdź."
+            "value": "To, co masz zatwierdzić, zmieniło się od chwili pokazania. Nic nie zostało zatwierdzone. Przeczytaj to ponownie, a potem zatwierdź."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O que lhe pedem para aprovar mudou desde que foi mostrado. Leia-o novamente e depois aprove."
+            "value": "O que lhe pedem para aprovar mudou desde que foi mostrado. Nada foi aprovado. Leia-o novamente e depois aprove."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O que lhe pedem para aprovar mudou desde que foi mostrado. Leia-o novamente e depois aprove."
+            "value": "O que lhe pedem para aprovar mudou desde que foi mostrado. Nada foi aprovado. Leia-o novamente e depois aprove."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce vi se cere să aprobați s-a schimbat de când a fost afișat. Citiți din nou, apoi aprobați."
+            "value": "Ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "To, čo máte schváliť, sa zmenilo od chvíle, keď sa to zobrazilo. Prečítajte si to znova a schváľte."
+            "value": "To, čo máte schváliť, sa zmenilo od chvíle, keď sa to zobrazilo. Nič sa neschválilo. Prečítajte si to znova a schváľte."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kar morate odobriti, se je spremenilo, odkar je bilo prikazano. Preberite znova, nato odobrite."
+            "value": "Kar morate odobriti, se je spremenilo, odkar je bilo prikazano. Nič ni bilo odobreno. Preberite znova, nato odobrite."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajo që kërkohet të miratoni ndryshoi që kur u shfaq. Lexojeni sërish, pastaj miratoni."
+            "value": "Ajo që kërkohet të miratoni ndryshoi që kur u shfaq. Asgjë nuk u miratua. Lexojeni sërish, pastaj miratoni."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono što se traži da odobrite promenilo se otkako je prikazano. Pročitajte ponovo, pa odobrite."
+            "value": "Ono što se traži da odobrite promenilo se otkako je prikazano. Ništa nije odobreno. Pročitajte ponovo, pa odobrite."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สิ่งที่คุณถูกขอให้อนุมัติเปลี่ยนไปนับตั้งแต่ที่แสดง อ่านอีกครั้ง แล้วอนุมัติ"
+            "value": "สิ่งที่คุณถูกขอให้อนุมัติเปลี่ยนไปนับตั้งแต่ที่แสดง ไม่มีอะไรถูกอนุมัติ อ่านอีกครั้ง แล้วอนุมัติ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tassyklamagyňyz soralýan zat görkezilenden soň üýtgedi. Ony täzeden okaň, soňra tassyklaň."
+            "value": "Tassyklamagyňyz soralýan zat görkezilenden soň üýtgedi. Hiç zat tassyklanmady. Ony täzeden okaň, soňra tassyklaň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onaylamanız istenen şey gösterildiğinden beri değişti. Tekrar okuyun, sonra onaylayın."
+            "value": "Onaylamanız istenen şey gösterildiğinden beri değişti. Hiçbir şey onaylanmadı. Tekrar okuyun, sonra onaylayın."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ سے جو منظور کرنے کو کہا گیا وہ دکھائے جانے کے بعد بدل گیا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔"
+            "value": "آپ سے جو منظور کرنے کو کہا گیا وہ دکھائے جانے کے بعد بدل گیا۔ کچھ منظور نہیں ہوا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Điều bạn được yêu cầu phê duyệt đã thay đổi kể từ khi nó được hiện. Hãy đọc lại, rồi phê duyệt."
+            "value": "Điều bạn được yêu cầu phê duyệt đã thay đổi kể từ khi nó được hiện. Không có gì được phê duyệt. Hãy đọc lại, rồi phê duyệt."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要請您核准的內容，自顯示以來已變更。請重新閱讀，然後核准。"
+            "value": "要請您核准的內容，自顯示以來已變更。未核准任何項目。請重新閱讀，然後核准。"
           }
         }
       }

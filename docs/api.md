@@ -34,11 +34,15 @@ Capabilities are KIFF's: `cards.manage`, `holds.answer`, `members.manage`,
 
 **Errors** are JSON, `{"error": "<words for a person>"}`, sometimes with more fields
 (a version switch blocked by a run names it: `blocking`). A refusal kiff/agents gave carries
-its `code` (`credits_used_up`, `limit_reached`, `no_plan`, `halted`, `switching`, `run_changed`)
+its `code` (`credits_used_up`, `limit_reached`, `no_plan`, `halted`, `switching`, `run_changed`,
+`making_paused`)
 and `words`, what it means and what to do, for the app to show as they are: a refusal for credits
 says what lets the tafs go on, and when the period starts again
 ([accounts.md](accounts.md#the-balance-read)), and a `halted` one says, in the person's language, whether the whole
-account is halted (a Coach chat's refusal included) or the taf on its own, and how to resume it. 404 also covers what isn't the
+account is halted (a Coach chat's refusal included) or the taf on its own, and how to resume it. A `making_paused` one
+is Coach's alone: the day's ceiling for making tafs, which KIFF pays for, so its words name neither credits nor a plan.
+They say the hour it goes on where the person is, and with `running: true` that other work holds what's left of the day,
+so a few minutes may be enough. The message isn't kept on the server: the person sends it again. 404 also covers what isn't the
 caller's; 409 a state that doesn't allow it now; 429 a flood guard; 502 KIFF or kiff/agents
 not answering. An unexpected error is 500, "something went wrong on tafs cloud", and the
 details go only to tafs cloud's own log.

@@ -124,7 +124,7 @@ export const de: Words = {
   gate_each: "pro Nutzung",
   signin_no: "Nicht jetzt",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
-  approval_out_of_date: "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Lies es noch einmal, dann genehmige.",
+  approval_out_of_date: "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Nichts wurde genehmigt. Lies es noch einmal, dann genehmige.",
   approval_words_unread: "KIFFs Text zu dieser Verbindung ist noch nicht gelesen. Lies sie noch einmal, dann genehmige.",
   approval_already: "Bereits genehmigt",
   approval_nothing_new: (vendor: string) => `${vendor} ist bereits verbunden. Es gibt nichts Neues zu genehmigen, also wurde nichts genehmigt.`,
@@ -504,6 +504,8 @@ export const de: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Dieser taf wechselt gerade die Version: Er läuft wieder, sobald der Wechsel fertig oder abgebrochen ist.",
   refusal_run_changed: "Dieser Chat hat sich inzwischen geändert. Lies ihn noch einmal und sende deine Nachricht erneut.",
+  refusal_making_paused: (time: string) => `Coach hat heute viel erstellt, deshalb pausiert das Erstellen weiterer tafs bis ${time}. Alles bisher Erstellte bleibt erhalten.`,
+  refusal_making_paused_running: (time: string) => `Coach ist am heutigen Limit, während andere Arbeit fertig wird. Versuch es in ein paar Minuten noch einmal; ist es dann noch pausiert, geht es um ${time} weiter. Alles bisher Erstellte bleibt erhalten.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Vom Coach-Modus",
   version_by_you: "Von dir",

@@ -3466,7 +3466,7 @@
     <string name="version_now">Tagad</string>
     <string name="version_number">Versija %1$s</string>
     <string name="version_number_note">Versija %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Tas, ko tev lūdz apstiprināt, mainījās, kopš tas tika parādīts. Izlasi to vēlreiz, tad apstiprini.</string>
+    <string name="version_out_of_date_card">Tas, ko tev lūdz apstiprināt, mainījās, kopš tas tika parādīts. Nekas netika apstiprināts. Izlasi to vēlreiz, tad apstiprini.</string>
     <string name="version_prompt_install">Instalēt %2$s versiju %1$s ar tās Card</string>
     <string name="version_prompt_use">Izmantot %2$s versiju %1$s</string>
     <string name="version_prompt_use_coach">Izmantot %2$s versiju %1$s, kā lūdza Coach</string>

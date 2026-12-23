@@ -31,4 +31,6 @@ export const az: Partial<Words> = {
   push_ask_body: "Kompüteriniz təsdiqinizi istəyir. Nə olduğunu görmək üçün tafs-ı açın.",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.",
+  refusal_making_paused: (time: string) => `Coach bu gün çox şey hazırladı, ona görə də yeni tafs hazırlamaq ${time} vaxtına qədər dayanır. İndiyədək hazırlanan hər şey saxlanılır.`,
+  refusal_making_paused_running: (time: string) => `Coach başqa işlər bitənə qədər bu günün limitindədir. Bir neçə dəqiqədən sonra yenidən cəhd edin; hələ də dayanıbsa, ${time} vaxtında davam edəcək. İndiyədək hazırlanan hər şey saxlanılır.`,
 };

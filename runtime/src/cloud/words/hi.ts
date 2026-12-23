@@ -31,4 +31,6 @@ export const hi: Partial<Words> = {
   push_ask_body: "आपका कंप्यूटर आपकी मंज़ूरी माँग रहा है। देखने के लिए tafs खोलें।",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "कोई ऐप कनेक्ट नहीं है और इसका कोई Card नहीं है, इसलिए यह किसी ऐप में कुछ नहीं कर सकता और न पैसे भेज सकता है। इसे सेट अप करने के लिए स्वीकृत करें।",
+  refusal_making_paused: (time: string) => `Coach ने आज बहुत कुछ बनाया है, इसलिए और tafs बनाना ${time} तक रुका है। अब तक जो बना है वह सब रखा गया है।`,
+  refusal_making_paused_running: (time: string) => `दूसरा काम पूरा होने तक Coach आज की सीमा पर है। कुछ मिनट बाद फिर कोशिश करें; अगर तब भी रुका हो, तो ${time} पर फिर चलेगा। अब तक जो बना है वह सब रखा गया है।`,
 };

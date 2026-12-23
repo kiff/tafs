@@ -49,7 +49,7 @@
   "version.now": "ດຽວນີ້",
   "version.number": "ເວີຊັນ {version}",
   "version.number_note": "ເວີຊັນ {version}: {note}",
-  "version.out_of_date_card": "ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດປ່ຽນໄປຕັ້ງແຕ່ມັນຖືກສະແດງ. ອ່ານອີກ ແລ້ວອະນຸມັດ.",
+  "version.out_of_date_card": "ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດປ່ຽນໄປຕັ້ງແຕ່ມັນຖືກສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ອ່ານອີກ ແລ້ວອະນຸມັດ.",
   "version.prompt.install": "ຕິດຕັ້ງເວີຊັນ {n} ຂອງ {taf} ພ້ອມ Card ຂອງມັນ",
   "version.prompt.use": "ໃຊ້ເວີຊັນ {n} ຂອງ {taf}",
   "version.prompt.use_coach": "ໃຊ້ເວີຊັນ {n} ຂອງ {taf} ຕາມທີ່ Coach ຂໍ",

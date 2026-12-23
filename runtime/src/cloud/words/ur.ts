@@ -44,7 +44,7 @@ export const ur: Partial<Words> = {
   setup_card_not_approved_unnamed: "taf ابھی سیٹ اپ نہیں ہوا: اس کا Card منظور نہیں ہوا۔ مکمل کرنے کے لیے اسے منظور کریں۔",
   setup_not_approved_unnamed: "taf ابھی سیٹ اپ نہیں ہوا: اسے منظور نہیں کیا گیا۔ مکمل کرنے کے لیے اسے منظور کریں۔",
   approval_no_app_old_iphone: "tafs کا یہ iPhone ورژن بغیر ایپ والے taf کو منظور نہیں کر سکتا۔ اسے Android پر tafs میں منظور کریں۔",
-  approval_out_of_date: "جس چیز کی منظوری مانگی گئی ہے وہ دکھائے جانے کے بعد بدل گئی ہے۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
+  approval_out_of_date: "جس چیز کی منظوری مانگی گئی ہے وہ دکھائے جانے کے بعد بدل گئی ہے۔ کچھ منظور نہیں ہوا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
   approval_words_unread: "اس کنکشن کے لیے KIFF کے الفاظ ابھی پڑھے نہیں گئے۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
   approval_already: "پہلے ہی منظور ہو چکا",
   approval_nothing_new: (vendor) => `${vendor} پہلے سے منسلک ہے۔ منظور کرنے کو کچھ نیا نہیں، اس لیے کچھ منظور نہیں ہوا۔`,
@@ -596,6 +596,8 @@ export const ur: Partial<Words> = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "یہ taf ورژن بدل رہا ہے: تبدیلی مکمل یا منسوخ ہونے پر یہ دوبارہ چلے گا۔",
   refusal_run_changed: "اس دوران یہ چیٹ بدل گئی۔ اسے دوبارہ پڑھیں اور اپنا پیغام ایک بار پھر بھیجیں۔",
+  refusal_making_paused: (time) => `Coach نے آج بہت کچھ بنایا ہے، اس لیے مزید tafs بنانا ${time} تک رکا ہوا ہے۔ اب تک جو کچھ بنا ہے سب محفوظ ہے۔`,
+  refusal_making_paused_running: (time) => `دوسرا کام ختم ہونے تک Coach آج کی حد پر ہے۔ چند منٹ بعد دوبارہ کوشش کریں؛ اگر اب بھی رکا ہو تو ${time} پر پھر چلے گا۔ اب تک جو کچھ بنا ہے سب محفوظ ہے۔`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "منجانب Coach موڈ",
   version_by_you: "آپ کی طرف سے",

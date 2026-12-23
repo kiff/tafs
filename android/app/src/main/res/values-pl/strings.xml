@@ -3556,7 +3556,7 @@
     <string name="version_now">Obecnie</string>
     <string name="version_number">Wersja %1$s</string>
     <string name="version_number_note">Wersja %1$s: %2$s</string>
-    <string name="version_out_of_date_card">To, co masz zatwierdzić, zmieniło się od chwili pokazania. Przeczytaj to ponownie, a potem zatwierdź.</string>
+    <string name="version_out_of_date_card">To, co masz zatwierdzić, zmieniło się od chwili pokazania. Nic nie zostało zatwierdzone. Przeczytaj to ponownie, a potem zatwierdź.</string>
     <string name="version_prompt_install">Zainstaluj wersję %1$s tafa %2$s razem z jej Card</string>
     <string name="version_prompt_use">Użyj wersji %1$s tafa %2$s</string>
     <string name="version_prompt_use_coach">Użyj wersji %1$s tafa %2$s, zgodnie z prośbą Coacha</string>

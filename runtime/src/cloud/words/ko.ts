@@ -122,7 +122,7 @@ export const ko: Words = {
   suggest_label: (term) => `Coach의 제안: ${term}`,
   gate_each: "회당",
   signin_no: "지금은 안 함",
-  approval_out_of_date: "승인 요청 내용이 표시된 뒤 바뀌었습니다. 다시 읽은 뒤 승인하세요.",
+  approval_out_of_date: "승인 요청 내용이 표시된 뒤 바뀌었습니다. 승인된 것은 없습니다. 다시 읽은 뒤 승인하세요.",
   approval_words_unread: "이 연결에 대한 KIFF의 설명을 아직 읽지 않았습니다. 다시 읽은 뒤 승인하세요.",
   approval_already: "이미 승인됨",
   approval_nothing_new: (vendor: string) => `${vendor}은(는) 이미 연결되어 있습니다. 새로 승인할 것이 없어 승인된 것은 없습니다.`,
@@ -502,6 +502,8 @@ export const ko: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "이 taf는 버전을 전환하는 중입니다. 전환이 끝나거나 취소되면 다시 실행됩니다.",
   refusal_run_changed: "그사이에 이 채팅이 바뀌었습니다. 다시 읽고 메시지를 한 번 더 보내세요.",
+  refusal_making_paused: (time: string) => `Coach가 오늘 많이 만들어서 새 tafs 만들기가 ${time}까지 일시 중지됩니다. 지금까지 만든 것은 모두 유지됩니다.`,
+  refusal_making_paused_running: (time: string) => `다른 작업이 끝나는 동안 Coach가 오늘의 한도에 있습니다. 몇 분 후에 다시 시도하세요. 여전히 일시 중지 중이면 ${time}에 다시 시작됩니다. 지금까지 만든 것은 모두 유지됩니다.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Coach 모드가 만듦",
   version_by_you: "내가 만듦",

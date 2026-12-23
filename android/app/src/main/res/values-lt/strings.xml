@@ -3556,7 +3556,7 @@
     <string name="version_now">Dabar</string>
     <string name="version_number">%1$s versija</string>
     <string name="version_number_note">%1$s versija: %2$s</string>
-    <string name="version_out_of_date_card">Tai, ką prašoma patvirtinti, pasikeitė nuo tada, kai buvo parodyta. Perskaitykite dar kartą, tada patvirtinkite.</string>
+    <string name="version_out_of_date_card">Tai, ką prašoma patvirtinti, pasikeitė nuo tada, kai buvo parodyta. Niekas nepatvirtinta. Perskaitykite dar kartą, tada patvirtinkite.</string>
     <string name="version_prompt_install">Įdiegti %2$s %1$s versiją su jos Card</string>
     <string name="version_prompt_use">Naudoti %2$s %1$s versiją</string>
     <string name="version_prompt_use_coach">Naudoti %2$s %1$s versiją, kaip paprašė Coach</string>

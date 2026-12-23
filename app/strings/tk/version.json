@@ -49,7 +49,7 @@
   "version.now": "Häzir",
   "version.number": "{version} wersiýa",
   "version.number_note": "{version} wersiýa: {note}",
-  "version.out_of_date_card": "Tassyklamagyňyz soralýan zat görkezilenden soň üýtgedi. Ony täzeden okaň, soňra tassyklaň.",
+  "version.out_of_date_card": "Tassyklamagyňyz soralýan zat görkezilenden soň üýtgedi. Hiç zat tassyklanmady. Ony täzeden okaň, soňra tassyklaň.",
   "version.prompt.install": "{taf}-yň {n} wersiýasyny Card-y bilen guruň",
   "version.prompt.use": "{taf}-yň {n} wersiýasyny ulanyň",
   "version.prompt.use_coach": "{taf}-yň {n} wersiýasyny, Coach soraşy ýaly, ulanyň",

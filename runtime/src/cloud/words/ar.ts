@@ -46,7 +46,7 @@ export const ar: Partial<Words> = {
   setup_card_not_approved_unnamed: "لم يُعدّ الـ taf بعد: لم تتم الموافقة على Card الخاصة به. وافق عليها لإكمال الإعداد.",
   setup_not_approved_unnamed: "لم يُعدّ الـ taf بعد: لم تتم الموافقة عليه. وافق عليه لإكمال الإعداد.",
   approval_no_app_old_iphone: "لا يمكن لهذا الإصدار من tafs على iPhone الموافقة على taf بلا تطبيق. وافق عليه في tafs على Android.",
-  approval_out_of_date: "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. اقرأه مرة أخرى، ثم وافق.",
+  approval_out_of_date: "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. لم تتم الموافقة على شيء. اقرأه مرة أخرى، ثم وافق.",
   approval_words_unread: "لم تُقرأ كلمات KIFF لهذا الاتصال بعد. اقرأه مرة أخرى، ثم وافق.",
   approval_already: "تمت الموافقة مسبقًا",
   approval_nothing_new: (vendor) => `${vendor} متصل مسبقًا. لا يوجد شيء جديد للموافقة عليه، لذا لم تتم الموافقة على أي شيء.`,
@@ -598,6 +598,8 @@ export const ar: Partial<Words> = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "هذا الـ taf يبدّل الإصدارات: يعمل مجددًا عند انتهاء التبديل أو إلغائه.",
   refusal_run_changed: "تغيّرت هذه المحادثة في الأثناء. اقرأها مرة أخرى ثم أرسل رسالتك من جديد.",
+  refusal_making_paused: (time) => `صنع Coach الكثير اليوم، لذلك يتوقف صنع المزيد من tafs حتى ${time}. كل ما صُنع حتى الآن محفوظ.`,
+  refusal_making_paused_running: (time) => `وصل Coach إلى حد اليوم بينما ينتهي عمل آخر. حاول مرة أخرى بعد بضع دقائق؛ وإن بقي متوقفًا فسيستأنف في ${time}. كل ما صُنع حتى الآن محفوظ.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "من وضع Coach",
   version_by_you: "منك",

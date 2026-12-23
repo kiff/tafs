@@ -2295,7 +2295,7 @@
             "signs": {
               "card": false,
               "takes": "none",
-              "words": "What you're asked to approve changed since it was shown. Read it again, then approve."
+              "words": "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve."
             }
           }
         }
