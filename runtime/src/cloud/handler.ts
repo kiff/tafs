@@ -89,7 +89,7 @@ import { readProduct } from "./planque-products.js";
 import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
-import { markWelcomeSeen, welcomeOf } from "./welcome.js";
+import { markWelcomeSeen, markYesSeen, welcomeOf, yesOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, markUpgradeSeen, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
@@ -1247,13 +1247,19 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return { hosted: hostedChoicesView(kept) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
-    // The first-run welcome, once per person (welcome.ts): on their record, so a later sign-in or a new device doesn't
-    // show it again.
+    // The first-run welcome, and what a fingerprint says before the first one we ask for, each once per person
+    // (welcome.ts): on their record, so a later sign-in or a new device doesn't show it again.
     const me = await person(event, deps);
-    if (method === "GET") return { welcome: await welcomeOf(deps.coach, me.tenantID, me.subject) };
+    if (method === "GET") {
+      const [welcome, yes] = await Promise.all([welcomeOf(deps.coach, me.tenantID, me.subject), yesOf(deps.coach, me.tenantID, me.subject)]);
+      return { welcome, yes };
+    }
+    const seen = event.body ? parseBody(event).seen : undefined;
+    if (seen !== undefined && seen !== "yes") throw new HTTPError(400, "seen is \"yes\", or left out for the welcome");
     if (!deps.coach) throw new HTTPError(503, "the welcome can't be kept here");
     try {
-      return { welcome: await markWelcomeSeen(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date()) };
+      const at = deps.now?.() ?? new Date();
+      return seen === "yes" ? { yes: await markYesSeen(deps.coach, me.tenantID, me.subject, at) } : { welcome: await markWelcomeSeen(deps.coach, me.tenantID, me.subject, at) };
     } catch {
       // Not kept, so never answered as seen: the app tries again.
       throw new HTTPError(503, "the welcome couldn't be kept just now: try again");
