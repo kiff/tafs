@@ -15,6 +15,18 @@ struct NeedsYouView: View {
                 ForEach(model.yourSteps) { step in YourStepCard(step: step).id(step.id) }
                 // A computer this phone added asks it to sign an act (design/add-this-mac.md), as on Android.
                 ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
+                // The asks couldn't be read: said, with Try again, so a computer's request is never left unseen in silence.
+                if model.asksUnread {
+                    Panel(stroke: Theme.amber.opacity(0.4)) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(Words.NeedsYou.asksUnread).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                            Button(Words.Common.tryAgain) { Task { await model.loadAsks() } }
+                                .buttonStyle(OutlineButtonStyle())
+                                .accessibilityIdentifier("needs-you.asks-unread.again")
+                        }
+                    }
+                    .accessibilityIdentifier("needs-you.asks-unread")
+                }
                 // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
                 // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }
@@ -37,7 +49,7 @@ struct NeedsYouView: View {
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
                 // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
-                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {

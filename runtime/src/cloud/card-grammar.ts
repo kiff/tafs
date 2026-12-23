@@ -150,6 +150,14 @@ export const GRAMMAR_SHA256 = "fe734aecf3d135dbeedcb4039e7a6d1f01683a4cb328a9b59
  */
 export const HOLD_EXPIRY_DEFAULT: string = ((s: number) => (s % 3600 === 0 ? `${s / 3600}h` : s % 60 === 0 ? `${s / 60}m` : `${s}s`))(GRAMMAR.bounds.hold_expiry_default_seconds as number);
 
+/** Whether `v` is a `hold_expiry` KIFF takes: a length of time as KIFF writes one ("24h", "1h30m"), inside its least and most. */
+export function isHoldExpiry(v: unknown): boolean {
+  if (typeof v !== "string" || !/^(?:\d+(?:\.\d+)?[hms])+$/.test(v)) return false;
+  const each = { h: 3600, m: 60, s: 1 };
+  const seconds = [...v.matchAll(/([\d.]+)([hms])/g)].reduce((n, [, figure, unit]) => n + Number(figure) * each[unit as keyof typeof each], 0);
+  return seconds >= (GRAMMAR.bounds.hold_expiry_min_seconds as number) && seconds <= (GRAMMAR.bounds.hold_expiry_max_seconds as number);
+}
+
 /** The windows a Card's total may be over, by KIFF's id. */
 export const CARD_WINDOWS: ReadonlySet<string> = new Set(GRAMMAR.windows.map((w) => w.id));
 

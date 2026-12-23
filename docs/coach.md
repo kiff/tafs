@@ -1364,7 +1364,8 @@ inbox of the taf's own, from a mail app made for agents, stays an option.
   and the app's list says that cap once, on the refused line (`home.ts`, `capOnce`). A draft whose Cards over a money tool
   aren't exactly those is answered with the Cards to draft (`money_cards`). They're compared in any order, ids and titles
   aside, on a comparison that fails closed. The words KIFF writes on a draft for the owner are set aside first, and only
-  those, each where KIFF writes it (`kiffShownAside`); a grant field that is neither read nor set aside refuses, and the log
+  those, each where KIFF writes it (`kiffShownAside`). How long a question waits (`hold_expiry`, which KIFF writes on a new Card
+  that asks) limits nothing, as a title. A field of a Card or a grant that is neither known nor set aside refuses, and the log
   names it (`money_cards_unread_fields`, names only). Rules that give no Cards KIFF signs, such as a refused cap with no
   refused total, are shown again with what they lack (`money_rules`).
 - **The Card is the rule.** The Cards hold exactly the figures the rules state, each on the Card of its own `over`, on a
