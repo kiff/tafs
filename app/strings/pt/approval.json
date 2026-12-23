@@ -22,6 +22,7 @@
   "approval.ask_stale": "O pedido mudou enquanto esperava em {device}. Nada foi aprovado: peça de novo para ver o novo.",
   "approval.ask_stale_asker": "Este pedido mudou depois de {device} o ter pedido. Nada foi aprovado: peça de novo a partir de {device} para ver o novo.",
   "approval.ask_stale_unnamed": "O pedido mudou enquanto esperava no seu telefone. Nada foi aprovado: peça de novo para ver o novo.",
+  "approval.ask_too_late": "Tarde demais: o pedido de {device} já tinha expirado. Nada foi aprovado: peça de novo a partir de {device}.",
   "approval.ask_wait_left": "Confirme com o rosto ou a impressão digital. Faltam {time}.",
   "approval.asked_from_device": "Este pedido vem de {device}.",
   "approval.biometry.face": "desbloqueio facial",

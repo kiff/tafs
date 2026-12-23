@@ -2641,6 +2641,43 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
   });
 
+  // Signing in to an app gives nothing by itself, so the person's tap opens it with no signature (planque's sign_in_tap),
+  // and a computer that only views can report it. What it reports is never believed: planque's record is.
+  it("a sign-in that a tap opens is reported unsigned, once, and approved only as planque holds it", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending", sign_in_tap: true })];
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "connect", tap: true, planque: { grant: "g_1", body: { digest: sha256(grant().request) } } } });
+    const report = (body: object, headers = {}) => w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, body, headers);
+    // Said to be listed, and planque holds a sign-in nobody confirmed: not yet, whatever the report says.
+    s.grants = [grant({ status: "signed_in" })];
+    expect((await report({ result: "listed" })).body).toMatchObject({ code: "sign_in_not_confirmed" });
+    expect(w.told()).toBeUndefined();
+    s.grants = [grant({ status: "listed" })];
+    expect((await report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
+    // The same report again hears the same, and Coach isn't told twice.
+    expect((await report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
+    expect(s.checks).toEqual([]);
+  });
+
+  it("a report that comes signed is checked, tap or not, and one of anything else is never taken unsigned", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending", sign_in_tap: true })];
+    const w = await world(s);
+    const id = ((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body.ask as { id: string }).id;
+    s.grants = [grant({ status: "listed" })];
+    await w.call("POST", `${ASK}/${id}`, { result: "listed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    expect(s.checks).toHaveLength(1);
+    const plain = services();
+    const w2 = await world(plain);
+    const signed = (await w2.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body.ask as { id: string; tap?: true };
+    expect(signed.tap).toBeUndefined();
+    plain.grants = [grant({ status: "listed" })];
+    expect((await w2.call("POST", `${ASK}/${signed.id}`, { result: "listed" })).status).toBe(403);
+    expect(w2.told()).toBeUndefined();
+  });
+
   // Go-to-market job 1 (owner's phone, 13 Nov): the account's Google sign-in was held, so planque answered signed_in
   // with no link, and Coach was told "Nothing was connected". signed_in is planque's token held, unused, until the
   // approving phone confirms it with planque's one-use code; unconfirmed, planque revokes it. So it's "not yet":
@@ -3389,6 +3426,9 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     // Connected already: the card signs the Card.
     s.grants = [grant({ status: "connected" })];
     expect(await signs(w)).toEqual({ card: true, takes: "fingerprint" });
+    // An app nobody signed in to, whose sign-in gives nothing by itself: the card says that the tap is enough.
+    s.grants = [grant({ sign_in_tap: true })];
+    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap", sign_in: "tap" });
   });
 
   it("says it in the reader's language, and an app's first connection says it before its draft exists", async () => {

@@ -22,6 +22,7 @@
   "approval.ask_stale": "Solicitarea s-a schimbat cât timp a așteptat pe {device}. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă.",
   "approval.ask_stale_asker": "Această solicitare s-a schimbat după ce {device} a cerut-o. Nu s-a aprobat nimic: cereți din nou de pe {device} ca să o vedeți pe cea nouă.",
   "approval.ask_stale_unnamed": "Solicitarea s-a schimbat cât timp a așteptat pe telefonul dumneavoastră. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă.",
+  "approval.ask_too_late": "Prea târziu: solicitarea de pe {device} expirase deja. Nu s-a aprobat nimic: cereți din nou de pe {device}.",
   "approval.ask_wait_left": "Confirmați cu fața sau cu amprenta. Au rămas {time}.",
   "approval.asked_from_device": "Solicitarea vine de la {device}.",
   "approval.biometry.face": "deblocarea facială",

@@ -22,6 +22,7 @@
   "approval.ask_stale": "Zahteva se je spremenila, medtem ko je čakala v napravi {device}. Nič ni bilo odobreno: prosite znova, da vidite novo.",
   "approval.ask_stale_asker": "Ta zahteva se je spremenila, potem ko jo je naprava {device} zahtevala. Nič ni bilo odobreno: prosite znova iz naprave {device}, da vidite novo.",
   "approval.ask_stale_unnamed": "Zahteva se je spremenila, medtem ko je čakala v vašem telefonu. Nič ni bilo odobreno: prosite znova, da vidite novo.",
+  "approval.ask_too_late": "Prepozno: zahteva iz naprave {device} je že potekla. Nič ni bilo odobreno: prosite znova iz naprave {device}.",
   "approval.ask_wait_left": "Potrdite z obrazom ali prstnim odtisom. Še {time}.",
   "approval.asked_from_device": "Zahtevo pošilja naprava {device}.",
   "approval.biometry.face": "odklepanje z obrazom",

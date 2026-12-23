@@ -696,11 +696,22 @@ struct SetupThread: Equatable {
 
     /// Whether a newer approval in the thread asks about the same connection (kiff/tafs#138):
     /// then this one is history. Only the newest card for a connection shows its live state,
-    /// so one failure doesn't show on every card that names the connection.
+    /// so one failure doesn't show on every card that names the connection. An approval that
+    /// didn't go through is history too once a newer one for the same draft was approved: with
+    /// two apps, the Card signed on the second app's card leaves nothing on the first to approve
+    /// or decline (as Linux's, kiff/tafs-linux#386, and the Mac's).
     func replaced(_ id: String) -> Bool {
-        guard let shown = components.first(where: { $0.component.id == id }), let grant = shown.component.grant else { return false }
+        guard let shown = components.first(where: { $0.component.id == id }) else { return false }
+        let c = shown.component
+        let failed = c.type == .approval && answer(to: id)?.failed == true
+        guard c.grant != nil || (failed && c.draft != nil) else { return false }
         return components.contains { other in
-            other.component.id != id && other.component.type == .approval && other.component.grant == grant && other.firstAt > shown.firstAt
+            guard other.component.id != id, other.component.type == .approval, other.firstAt > shown.firstAt else { return false }
+            if let grant = c.grant, other.component.grant == grant { return true }
+            guard failed, let draft = c.draft, other.component.draft == draft else { return false }
+            // Signed by tafs cloud's settled answer alone: "connected" is an app connected with its Card still a draft.
+            let settled = components.last { $0.component.id == other.component.id }?.answer?.answer
+            return settled == "approved" || settled == "already approved" || settled?.hasPrefix("already approved:") == true
         }
     }
 

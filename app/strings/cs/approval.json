@@ -22,6 +22,7 @@
   "approval.ask_stale": "Žádost se během čekání v zařízení {device} změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou.",
   "approval.ask_stale_asker": "Tato žádost se změnila poté, co o ni požádalo zařízení {device}. Nic se neschválilo: požádejte znovu ze zařízení {device}, abyste viděli novou.",
   "approval.ask_stale_unnamed": "Žádost se během čekání ve vašem telefonu změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou.",
+  "approval.ask_too_late": "Příliš pozdě: žádost ze zařízení {device} už vypršela. Nic se neschválilo: požádejte znovu ze zařízení {device}.",
   "approval.ask_wait_left": "Potvrďte to obličejem nebo otiskem prstu. Zbývá {time}.",
   "approval.asked_from_device": "Žádá o to zařízení {device}.",
   "approval.biometry.face": "odemknutí obličejem",

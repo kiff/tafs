@@ -22,6 +22,7 @@
   "approval.ask_stale": "Kërkesa ndryshoi ndërsa priste te pajisja {device}. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.",
   "approval.ask_stale_asker": "Kjo kërkesë ndryshoi pasi pajisja {device} e kërkoi. Asgjë nuk u miratua: kërkoni përsëri nga pajisja {device} për të parë të renë.",
   "approval.ask_stale_unnamed": "Kërkesa ndryshoi ndërsa priste te telefoni juaj. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.",
+  "approval.ask_too_late": "Tepër vonë: kërkesa nga pajisja {device} kishte skaduar tashmë. Asgjë nuk u miratua: kërkoni përsëri nga pajisja {device}.",
   "approval.ask_wait_left": "Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten {time}.",
   "approval.asked_from_device": "Kërkesa vjen nga pajisja {device}.",
   "approval.biometry.face": "zhbllokimin me fytyrë",

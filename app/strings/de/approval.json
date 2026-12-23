@@ -22,6 +22,7 @@
   "approval.ask_stale": "Die Anfrage hat sich geändert, während sie auf {device} wartete. Nichts wurde genehmigt: Frag erneut, um die neue zu sehen.",
   "approval.ask_stale_asker": "Diese Anfrage hat sich geändert, nachdem {device} gefragt hat. Nichts wurde genehmigt: Frag erneut von {device} aus, um die neue zu sehen.",
   "approval.ask_stale_unnamed": "Die Anfrage hat sich geändert, während sie auf deinem Telefon wartete. Nichts wurde genehmigt: Frag erneut, um die neue zu sehen.",
+  "approval.ask_too_late": "Zu spät: Die Anfrage von {device} war schon abgelaufen. Nichts wurde genehmigt: Frag erneut von {device} aus.",
   "approval.ask_wait_left": "Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch {time}.",
   "approval.asked_from_device": "Das kommt von {device}.",
   "approval.biometry.face": "der Entsperrung per Gesicht",

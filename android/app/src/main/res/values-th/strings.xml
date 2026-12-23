@@ -94,6 +94,7 @@
     <string name="approval_ask_stale">คำขอเปลี่ยนไประหว่างรออยู่บน %1$s ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่</string>
     <string name="approval_ask_stale_asker">คำขอนี้เปลี่ยนไปหลังจากที่ %1$s ขอ ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งจาก %1$s เพื่อดูคำขอใหม่</string>
     <string name="approval_ask_stale_unnamed">คำขอเปลี่ยนไประหว่างรออยู่บนโทรศัพท์ของคุณ ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่</string>
+    <string name="approval_ask_too_late">ช้าเกินไป: คำขอจาก %1$s หมดเวลาไปแล้ว ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งจาก %1$s</string>
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
@@ -2038,6 +2039,15 @@
     <string name="needs_you_prompt_answer_mac">ตอบ %1$s</string>
     <string name="needs_you_prompt_did_not_happen">บอกว่าไม่ได้เกิดขึ้น: %1$s</string>
     <string name="needs_you_prompt_happened">บอกว่าเกิดขึ้นแล้ว: %1$s</string>
+    <string name="needs_you_ran_out_asked">ถามเมื่อ %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">ทำเลย</string>
+    <string name="needs_you_ran_out_label">ไม่ได้ตอบทันเวลา</string>
+    <string name="needs_you_ran_out_leave_it">ไม่ต้องทำ</string>
+    <string name="needs_you_ran_out_no_money_moved">ไม่มีการเคลื่อนย้ายเงิน</string>
+    <string name="needs_you_ran_out_nothing_done">ไม่ได้ทำอะไร</string>
+    <string name="needs_you_ran_out_nothing_paid">ไม่ได้จ่ายอะไร</string>
+    <string name="needs_you_ran_out_nothing_sent">ไม่ได้ส่งอะไร</string>
+    <string name="needs_you_ran_out_ran_out">หมดเวลาเมื่อ %1$s</string>
     <string name="needs_you_refuse">ปฏิเสธ</string>
     <string name="needs_you_refused_approver_only">เฉพาะผู้อนุมัติเท่านั้นที่ตอบการเรียกที่ถูกพักไว้ในบัญชีนี้ได้</string>
     <string name="needs_you_refused_card_changer">คุณเปลี่ยน Card ที่รายการนี้ถูกพักไว้ตามนั้น ผู้อนุมัติคนอื่นจึงตอบรายการนี้</string>
