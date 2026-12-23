@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Afegeix el meu telèfon",
+  "guide.add_title": "Afegeix el teu telèfon, una vegada",
+  "guide.done_body": "A partir d’ara, el telèfon vibra quan alguna cosa et necessita.",
+  "guide.done_title": "Tot a punt",
+  "guide.goes_on": "«{what}» ja és al teu telèfon.",
+  "guide.later": "Més tard",
+  "guide.phone_body": "Continues treballant aquí. Quan alguna cosa necessita el teu sí, el telèfon vibra, confirmes amb la cara o l’empremta, i aquest ordinador continua. Com amb el teu banc.",
+  "guide.phone_title": "Aquest ordinador no la pot llegir. El teu telèfon, sí.",
+  "guide.step_here": "Confirma aquí amb la cara o l’empremta.",
+  "guide.step_open": "Obre tafs al telèfon. Encara no tens tafs? Baixa’l de l’App Store o de Google Play.",
+  "guide.step_path": "Ves a {account}, {devices}, {pair}.",
+  "guide.step_scan": "Escaneja aquest codi i confirma al telèfon amb la cara o l’empremta.",
+  "guide.yes_body": "Els teus taf treballen per a tu, però només tu decideixes què poden fer. Ho dius amb la teva empremta o la teva cara. Cap taf no ho pot fer per tu, ni tampoc tafs.",
+  "guide.yes_title": "La teva empremta és el teu sí"
+}

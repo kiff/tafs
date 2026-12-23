@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "내 휴대폰 추가",
+  "guide.add_title": "휴대폰을 한 번만 추가하세요",
+  "guide.done_body": "이제부터 확인할 일이 생기면 휴대폰이 진동합니다.",
+  "guide.done_title": "모두 준비됐습니다",
+  "guide.goes_on": "‘{what}’이(가) 이제 휴대폰에 있습니다.",
+  "guide.later": "나중에",
+  "guide.phone_body": "여기서 계속 작업하세요. 승인이 필요하면 휴대폰이 진동하고, 얼굴이나 지문으로 확인하면 이 컴퓨터가 이어서 진행합니다. 은행 앱처럼요.",
+  "guide.phone_title": "이 컴퓨터는 읽을 수 없습니다. 휴대폰은 읽을 수 있습니다.",
+  "guide.step_here": "여기서 얼굴이나 지문으로 확인하세요.",
+  "guide.step_open": "휴대폰에서 tafs를 여세요. 아직 tafs가 없나요? App Store나 Google Play에서 받으세요.",
+  "guide.step_path": "{account}, {devices}, {pair}(으)로 이동하세요.",
+  "guide.step_scan": "이 코드를 스캔하고 휴대폰에서 얼굴이나 지문으로 확인하세요.",
+  "guide.yes_body": "tafs는 당신을 위해 일하지만, 무엇을 할 수 있는지는 당신만 정합니다. 지문이나 얼굴로 그 뜻을 전합니다. 어떤 taf도 당신 대신 할 수 없고, tafs도 할 수 없습니다.",
+  "guide.yes_title": "지문이 바로 당신의 승인입니다"
+}

@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Aggiungi il mio telefono",
+  "guide.add_title": "Aggiungi il tuo telefono, una volta",
+  "guide.done_body": "D’ora in poi il telefono vibra quando qualcosa ha bisogno di te.",
+  "guide.done_title": "Tutto pronto",
+  "guide.goes_on": "«{what}» ora è sul tuo telefono.",
+  "guide.later": "Più tardi",
+  "guide.phone_body": "Continui a lavorare qui. Quando qualcosa ha bisogno del tuo sì, il telefono vibra, confermi con il volto o l’impronta e questo computer va avanti. Come con la tua banca.",
+  "guide.phone_title": "Questo computer non può leggerla. Il tuo telefono sì.",
+  "guide.step_here": "Conferma qui con il volto o l’impronta.",
+  "guide.step_open": "Apri tafs sul telefono. Non hai ancora tafs? Scaricalo dall’App Store o da Google Play.",
+  "guide.step_path": "Vai in {account}, {devices}, {pair}.",
+  "guide.step_scan": "Scansiona questo codice e conferma sul telefono con il volto o l’impronta.",
+  "guide.yes_body": "I tuoi tafs lavorano per te, ma solo tu decidi cosa possono fare. Lo dici con la tua impronta o il tuo volto. Nessun taf può farlo al posto tuo, e nemmeno tafs.",
+  "guide.yes_title": "La tua impronta è il tuo sì"
+}

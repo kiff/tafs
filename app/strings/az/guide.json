@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Telefonumu əlavə et",
+  "guide.add_title": "Telefonunuzu bir dəfə əlavə edin",
+  "guide.done_body": "Bundan sonra nəyəsə ehtiyacınız olanda telefonunuz titrəyəcək.",
+  "guide.done_title": "Hər şey hazırdır",
+  "guide.goes_on": "“{what}” indi telefonunuzdadır.",
+  "guide.later": "Sonra",
+  "guide.phone_body": "Burada işləməyə davam edirsiniz. Nəyəsə sizin “bəli”niz lazım olanda telefonunuz titrəyir, üzünüz və ya barmaq izinizlə təsdiqləyirsiniz və bu kompüter davam edir. Bankınızda olduğu kimi.",
+  "guide.phone_title": "Bu kompüter onu oxuya bilmir. Telefonunuz oxuya bilir.",
+  "guide.step_here": "Burada üzünüz və ya barmaq izinizlə təsdiqləyin.",
+  "guide.step_open": "Telefonunuzda tafs-ı açın. Hələ tafs yoxdur? App Store və ya Google Play-dən yükləyin.",
+  "guide.step_path": "{account}, {devices}, {pair} bölməsinə keçin.",
+  "guide.step_scan": "Bu kodu skan edin və telefonunuzda üzünüz və ya barmaq izinizlə təsdiqləyin.",
+  "guide.yes_body": "tafs-larınız sizin üçün işləyir, amma nə edə biləcəklərinə yalnız siz qərar verirsiniz. Bunu barmaq iziniz və ya üzünüzlə bildirirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs da.",
+  "guide.yes_title": "Barmaq iziniz sizin “bəli”nizdir"
+}

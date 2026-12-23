@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Telefonom hozzáadása",
+  "guide.add_title": "Add hozzá a telefonodat, egyszer",
+  "guide.done_body": "Mostantól a telefonod rezeg, ha valamihez szükség van rád.",
+  "guide.done_title": "Minden kész",
+  "guide.goes_on": "„{what}” most a telefonodon van.",
+  "guide.later": "Később",
+  "guide.phone_body": "Itt dolgozol tovább. Ha valamihez az igened kell, a telefonod rezeg, az arcoddal vagy az ujjlenyomatoddal megerősíted, és ez a számítógép folytatja. Mint a bankodnál.",
+  "guide.phone_title": "Ez a számítógép nem tudja leolvasni. A telefonod igen.",
+  "guide.step_here": "Erősítsd meg itt az arcoddal vagy az ujjlenyomatoddal.",
+  "guide.step_open": "Nyisd meg a tafst a telefonodon. Még nincs tafsod? Töltsd le az App Store-ból vagy a Google Playről.",
+  "guide.step_path": "Menj ide: {account}, {devices}, {pair}.",
+  "guide.step_scan": "Olvasd be ezt a kódot, és erősítsd meg a telefonodon az arcoddal vagy az ujjlenyomatoddal.",
+  "guide.yes_body": "A tafsaid neked dolgoznak, de csak te döntöd el, mit tehetnek. Ezt az ujjlenyomatoddal vagy az arcoddal mondod meg. Egy taf sem teheti meg helyetted, és a tafs sem.",
+  "guide.yes_title": "Az ujjlenyomatod a te igened"
+}
