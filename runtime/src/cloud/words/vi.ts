@@ -498,6 +498,8 @@ export const vi: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Taf này đang chuyển phiên bản: nó chạy lại khi việc chuyển xong hoặc bị hủy.",
   refusal_run_changed: "Cuộc trò chuyện này đã thay đổi trong lúc đó. Hãy đọc lại và gửi tin nhắn của bạn một lần nữa.",
+  refusal_making_paused: (time: string) => `Hôm nay Coach đã tạo rất nhiều, nên việc tạo thêm tafs tạm dừng đến ${time}. Mọi thứ đã tạo vẫn được giữ.`,
+  refusal_making_paused_running: (time: string) => `Coach đang ở giới hạn hôm nay trong khi công việc khác hoàn tất. Hãy thử lại sau vài phút; nếu vẫn tạm dừng, sẽ tiếp tục lúc ${time}. Mọi thứ đã tạo vẫn được giữ.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Bởi Chế độ Coach",
   version_by_you: "Bởi bạn",

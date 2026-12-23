@@ -498,6 +498,8 @@ export const ro: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Acest taf își schimbă versiunea: pornește din nou când schimbarea se încheie sau e anulată.",
   refusal_run_changed: "Această conversație s-a schimbat între timp. Citiți-o din nou și trimiteți mesajul încă o dată.",
+  refusal_making_paused: (time: string) => `Coach a făcut multe azi, așa că crearea altor tafs e oprită până la ${time}. Tot ce s-a făcut până acum rămâne.`,
+  refusal_making_paused_running: (time: string) => `Coach e la limita de azi cât timp se termină altă lucrare. Încearcă din nou în câteva minute; dacă e încă oprit, continuă la ${time}. Tot ce s-a făcut până acum rămâne.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "De modul Coach",
   version_by_you: "De dvs.",

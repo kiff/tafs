@@ -598,6 +598,8 @@ export const ar: Partial<Words> = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "هذا الـ taf يبدّل الإصدارات: يعمل مجددًا عند انتهاء التبديل أو إلغائه.",
   refusal_run_changed: "تغيّرت هذه المحادثة في الأثناء. اقرأها مرة أخرى ثم أرسل رسالتك من جديد.",
+  refusal_making_paused: (time) => `صنع Coach الكثير اليوم، لذلك يتوقف صنع المزيد من tafs حتى ${time}. كل ما صُنع حتى الآن محفوظ.`,
+  refusal_making_paused_running: (time) => `وصل Coach إلى حد اليوم بينما ينتهي عمل آخر. حاول مرة أخرى بعد بضع دقائق؛ وإن بقي متوقفًا فسيستأنف في ${time}. كل ما صُنع حتى الآن محفوظ.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "من وضع Coach",
   version_by_you: "منك",

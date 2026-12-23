@@ -31,4 +31,6 @@ export const mk: Partial<Words> = {
   push_ask_body: "Твојот компјутер бара твое одобрение. Отвори tafs за да видиш за што станува збор.",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобрете за да го поставите.",
+  refusal_making_paused: (time: string) => `Coach направи многу денес, па правењето нови tafs е паузирано до ${time}. Сè што е направено досега останува.`,
+  refusal_making_paused_running: (time: string) => `Coach е на денешниот лимит додека друга работа завршува. Обиди се повторно за неколку минути; ако сè уште е паузирано, продолжува во ${time}. Сè што е направено досега останува.`,
 };

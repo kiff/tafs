@@ -504,6 +504,8 @@ export const nl: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Dit taf wisselt van versie: het draait weer zodra de wissel klaar of geannuleerd is.",
   refusal_run_changed: "Deze chat is intussen veranderd. Lees hem opnieuw en stuur je bericht nog een keer.",
+  refusal_making_paused: (time: string) => `Coach heeft vandaag veel gemaakt, dus het maken van meer tafs pauzeert tot ${time}. Alles wat tot nu toe is gemaakt blijft bewaard.`,
+  refusal_making_paused_running: (time: string) => `Coach zit aan de limiet van vandaag terwijl ander werk klaar raakt. Probeer het over een paar minuten opnieuw; staat het dan nog op pauze, dan gaat het verder om ${time}. Alles wat tot nu toe is gemaakt blijft bewaard.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Door Coach-modus",
   version_by_you: "Door jou",

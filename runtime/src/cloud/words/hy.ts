@@ -31,4 +31,6 @@ export const hy: Partial<Words> = {
   push_ask_body: "Ձեր համակարգիչը խնդրում է ձեր հաստատումը։ Բացեք tafs-ը՝ տեսնելու համար։",
   // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
   approval_no_app_text: "Ոչ մի հավելված միացված չէ, և այն Card չունի, ուստի չի կարող գործել որևէ հավելվածում կամ գումար տեղափոխել։ Հաստատեք՝ այն կարգավորելու համար։",
+  refusal_making_paused: (time: string) => `Coach-ն այսօր շատ բան է պատրաստել, ուստի նոր tafs-ի պատրաստումը դադարեցված է մինչև ${time}։ Մինչ այժմ պատրաստվածը պահպանվում է։`,
+  refusal_making_paused_running: (time: string) => `Coach-ն այսօրվա սահմանին է, մինչ այլ աշխատանք ավարտվում է։ Փորձեք կրկին մի քանի րոպեից․ եթե դեռ դադարեցված է, կշարունակվի ${time}-ին։ Մինչ այժմ պատրաստվածը պահպանվում է։`,
 };

@@ -498,6 +498,8 @@ export const th: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "taf นี้กำลังสลับเวอร์ชัน จะทำงานอีกครั้งเมื่อการสลับเสร็จหรือถูกยกเลิก",
   refusal_run_changed: "แชทนี้เปลี่ยนไปในระหว่างนั้น อ่านอีกครั้งแล้วส่งข้อความของคุณใหม่",
+  refusal_making_paused: (time: string) => `วันนี้ Coach สร้างไปเยอะแล้ว การสร้าง tafs เพิ่มจึงหยุดไว้จนถึง ${time} ทุกอย่างที่สร้างไว้แล้วยังอยู่ครบ`,
+  refusal_making_paused_running: (time: string) => `Coach อยู่ที่ขีดจำกัดของวันนี้ระหว่างที่งานอื่นกำลังเสร็จ ลองใหม่อีกครั้งในอีกไม่กี่นาที ถ้ายังหยุดอยู่ จะทำต่อเวลา ${time} ทุกอย่างที่สร้างไว้แล้วยังอยู่ครบ`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "โดยโหมด Coach",
   version_by_you: "โดยคุณ",

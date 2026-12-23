@@ -498,6 +498,8 @@ export const id: Words = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Taf ini sedang berganti versi: taf berjalan lagi setelah pergantian selesai atau dibatalkan.",
   refusal_run_changed: "Obrolan ini berubah sementara itu. Baca lagi, lalu kirim pesan Anda sekali lagi.",
+  refusal_making_paused: (time: string) => `Coach sudah membuat banyak hari ini, jadi membuat tafs baru dijeda sampai ${time}. Semua yang sudah dibuat tetap tersimpan.`,
+  refusal_making_paused_running: (time: string) => `Coach sedang di batas hari ini sementara pekerjaan lain selesai. Coba lagi dalam beberapa menit; jika masih dijeda, akan lanjut pada ${time}. Semua yang sudah dibuat tetap tersimpan.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "Oleh Mode Coach",
   version_by_you: "Oleh Anda",
