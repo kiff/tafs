@@ -1009,7 +1009,7 @@ class PlanqueTest {
     val m = model()
     coachWithCard(m)
     val read = transport.requests.last { it.method == "GET" && it.url.contains("/v1/tafs/setup_1/conversation") }
-    assertTrue(read.url, java.net.URI(read.url).rawQuery.split("&").contains("can=tools_and_cards,key_and_cards,signs"))
+    assertTrue(read.url, java.net.URI(read.url).rawQuery.split("&").contains("can=tools_and_cards,key_and_cards,signs,no_app_cards"))
     assertTrue(read.headers.getValue("Planque-Device-Signature").contains(",d=dev_1"))
     assertTrue("a read asks for no fingerprint", auth.asked.isEmpty())
   }
@@ -3347,6 +3347,41 @@ class PlanqueTest {
     assertFalse(readGrant(v2Grant(v2DigestFr, lang = "en")).digestMatches)
     // The v2 digest of the same request alone isn't accepted as v2, nor v1's as v2.
     assertFalse(readGrant(v2Grant(v1Digest)).digestMatches)
+  }
+
+  /**
+   * The one grant a computer's ask names, read by its digest (kiff/planque#1010): the read names both in its query, signed as the
+   * list's is; planque's words are checked here as every grant's are, and their language is kept. Anything but that one grant
+   * reads as none.
+   */
+  @Test fun anAsksGrantIsReadByItsDigestInTheWordsThatDigestIsOf() = runTest {
+    transport.answer("GET /v1/accounts/t_01/grants?grant=g_02&digest=$v2DigestFr", 200, """{"grants":[${v2Grant(v2DigestFr)}]}""")
+    val read = planque().grant("g_02", v2DigestFr)!!
+    val sent = transport.requestsTo("GET /v1/accounts/t_01/grants").single()
+    assertEquals("grant=g_02&digest=$v2DigestFr", java.net.URI.create(sent.url).rawQuery)
+    assertTrue("signed: ${sent.headers.keys}", sent.headers["Planque-Device-Signature"]?.contains(",v1=") == true)
+    assertTrue(read.digestMatches)
+    assertEquals("fr", read.wordsLang)
+    assertEquals(v2Text, read.text)
+    // Words changed on the way: read, but never matching, so never drawn or signed.
+    transport.answer("GET /v1/accounts/t_01/grants?grant=g_02&digest=$v2DigestFr", 200, """{"grants":[${v2Grant(v2DigestFr, text = "books pourra payer vos factures sur mcp.vendor.example")}]}""")
+    assertFalse(planque().grant("g_02", v2DigestFr)!!.digestMatches)
+  }
+
+  @Test fun aReadByDigestThatIsntThatOneGrantIsNone() = runTest {
+    transport.answer("GET /v1/accounts/t_01/grants?grant=g_02&digest=$v2DigestFr", 200, """{"grants":[]}""")
+    assertNull(planque().grant("g_02", v2DigestFr))
+    transport.reset()
+    transport.answer("GET /v1/accounts/t_01/grants?grant=g_02&digest=$v2DigestFr", 200, """{"grants":[${v2Grant(v2DigestFr)},${v2Grant(v1Digest)}]}""")
+    assertNull("two grants for one id read as none", planque().grant("g_02", v2DigestFr))
+    transport.reset()
+    transport.answer("GET /v1/accounts/t_01/grants?grant=g_02&digest=$v2DigestFr", 200, """{"grants":[${v2Grant(v2DigestFr).replace("\"g_02\"", "\"g_03\"")}]}""")
+    assertNull("another grant's id", planque().grant("g_02", v2DigestFr))
+    transport.reset()
+    transport.answer("GET /v1/accounts/t_01/grants?grant=g_02&digest=$v2DigestFr", 404, """{"error":"not this digest","code":"digest_not_this"}""")
+    val refused = runCatching { planque().grant("g_02", v2DigestFr) }.exceptionOrNull() as bot.tafs.app.kiff.PlanqueError.Server
+    assertEquals(404, refused.status)
+    assertEquals("digest_not_this", refused.code)
   }
 
   @Test fun withoutDigestVTheRequestAloneAsBefore() = runTest {

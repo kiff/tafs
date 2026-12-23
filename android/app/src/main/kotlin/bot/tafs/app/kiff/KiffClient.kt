@@ -639,10 +639,7 @@ class KiffClient(
   suspend fun draft(id: String): AgentDraft {
     val bytes = send("GET", "/v1/me/agent-drafts/${escaped(id)}", null, true, null)
     val text = if (bytes.isEmpty()) "{}" else String(bytes)
-    // The Cards as KIFF sent them too, every key kept: a no-app draft's item Cards are checked on these (ItemCards.only), never
-    // on the typed copy, which drops what it doesn't know.
-    val cards = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.get("cards")
-    return worded(json.decodeFromString<AgentDraft>(text).copy(rawCards = cards as? kotlinx.serialization.json.JsonArray))
+    return worded(json.decodeFromString<AgentDraft>(text))
   }
 
   /**
@@ -672,8 +669,7 @@ class KiffClient(
     val query = kinds.entries.sortedBy { it.key }.joinToString("&") { (a, k) -> "kind=" + java.net.URLEncoder.encode("$a:$k", "UTF-8") }
     val bytes = send("GET", "/v1/me/agent-drafts/${escaped(id)}?$query", null, true, null)
     val text = if (bytes.isEmpty()) "{}" else String(bytes)
-    val cards = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.get("cards")
-    return worded(json.decodeFromString<AgentDraft>(text).copy(rawCards = cards as? kotlinx.serialization.json.JsonArray))
+    return worded(json.decodeFromString<AgentDraft>(text))
   }
 
   /**
@@ -688,8 +684,7 @@ class KiffClient(
     val bytes = send("GET", "/v1/me/setup-reads/preview?$query", null, true, null)
     val text = if (bytes.isEmpty()) "{}" else String(bytes)
     val card = json.decodeFromString<DraftCard>(text)
-    val raw = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()
-    return worded(AgentDraft(id = REASK + grant, version = ask.digest, cards = listOf(card)).copy(rawCards = raw?.let { kotlinx.serialization.json.JsonArray(listOf(it)) }))
+    return worded(AgentDraft(id = REASK + grant, version = ask.digest, cards = listOf(card)))
   }
 
   /**

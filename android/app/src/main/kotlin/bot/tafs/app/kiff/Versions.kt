@@ -480,8 +480,6 @@ data class AgentDraft(
    * version, so the approval signs them as it signs the draft.
    */
   @SerialName("category_lines") @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
-  /** [cards] as KIFF sent them, every key kept ([KiffClient.draft]): what a no-app draft's item Cards are checked on. */
-  @kotlinx.serialization.Transient val rawCards: kotlinx.serialization.json.JsonArray? = null,
 ) {
   val confirmed: Boolean get() = status == "confirmed"
 

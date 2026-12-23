@@ -5,7 +5,6 @@ import bot.tafs.app.kiff.AgentDraft
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.SetupComponent
 import java.io.File
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.booleanOrNull
@@ -29,7 +28,7 @@ class ApproveOfferedVectorTest {
   /** KIFF's draft as `KiffClient.draft` reads it: decoded, refused where KIFF sent terms without its lines, its Cards kept as sent. */
   private fun read(draft: JsonObject?): AgentDraft? {
     if (draft == null) return null
-    val read = KiffClient.json.decodeFromString<AgentDraft>(draft.toString()).copy(rawCards = draft["cards"] as? JsonArray)
+    val read = KiffClient.json.decodeFromString<AgentDraft>(draft.toString())
     return if (!read.signed && read.opensUnworded) null else read
   }
 
