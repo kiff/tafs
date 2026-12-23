@@ -13729,7 +13729,8 @@ class AppModel(
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
       if (!noAppDraft(draft, c.draft, words.draftVersion)) return null
-      return words.takeIf { it.text != null || !draft?.cards.isNullOrEmpty() }
+      // tafs cloud's text is what it says of a draft with no Card; beside Cards it isn't so, and nobody signs over it.
+      return words.takeIf { if (draft?.cards.isNullOrEmpty()) it.text != null else it.text == null }
     }
 
     /**
@@ -13760,6 +13761,7 @@ class AppModel(
         draft.version.isBlank() || draft.version != words.draftVersion -> "version"
         draft.cards == null -> "cards_not_read"
         draft.cards.isEmpty() -> if (words.text == null) "no_text_no_card" else null
+        words.text != null -> "text_beside_cards"
         draft.lines == null -> "lines_not_read"
         draft.opensUnworded -> "card_words_missing"
         else -> null

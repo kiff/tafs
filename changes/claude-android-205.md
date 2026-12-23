@@ -1,1 +1,2 @@
 - Android 205 (1.105.0): a computer that can't approve on its own can ask this phone, now also when the phone and the computer use different languages.
+- Android: a taf with no app whose card has tafs cloud's "no Card" text beside KIFF's Cards offers no Approve; it says the card couldn't be read, with Try again.
