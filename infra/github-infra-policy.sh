@@ -40,17 +40,16 @@ tafs_lambda_boundary() {
 POLICY
 }
 
-# tafs_deploy_boundary REGION ACCOUNT: the deploy role (tafs-github-deploy, main
-# only). Its own policy, deploy-tafs-cloud: both functions' code, and invoking
-# the main function directly for the definitions upgrade.
+# tafs_deploy_boundary REGION ACCOUNT: the deploy role (tafs-github-deploy, the
+# production environment only). Its own policy, deploy-tafs-cloud: both
+# functions' code, nothing else.
 tafs_deploy_boundary() {
   local region=$1 account=$2
   local fn="arn:aws:lambda:$region:$account:function"
   cat <<POLICY
 {"Version":"2012-10-17","Statement":[
  {"Sid":"DeployTheFunctions","Effect":"Allow","Action":["lambda:UpdateFunctionCode","lambda:GetFunction","lambda:GetFunctionConfiguration"],
-  "Resource":["$fn:tafs-cloud","$fn:tafs-cloud-stream"]},
- {"Sid":"TheUpgrade","Effect":"Allow","Action":"lambda:InvokeFunction","Resource":"$fn:tafs-cloud"}
+  "Resource":["$fn:tafs-cloud","$fn:tafs-cloud-stream"]}
 ]}
 POLICY
 }

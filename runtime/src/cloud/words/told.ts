@@ -1,5 +1,5 @@
 import { eld } from "eld/medium";
-import { franc } from "franc";
+import { franc, francAll } from "franc";
 
 /**
  * Which language a person's words are in, told only when two libraries read it the same (23 Dec, a design
@@ -8,8 +8,15 @@ import { franc } from "franc";
  * What a message means is never read, and no list of ours decides: this says which language, or nothing.
  */
 
-/** A paragraph shorter than this, in letters, isn't read: under it, no library's word is worth naming. */
+/** A paragraph this long, in letters, can be named firmly (0.14% wrong on our own catalogs, 23 Dec). */
 export const TOLD_MIN_LETTERS = 40;
+/**
+ * A paragraph this long, and under TOLD_MIN_LETTERS, is read too, but only ever said with the person's way out ("reads
+ * as"): on our own catalogs, 0.34% wrong from 30 letters and 0.57% from 20, against 1.28% under 20. A count's sixth row
+ * ("Remind me every Friday to send the timesheets.", 38 letters) went unread under the first floor, and was answered in
+ * the app's German.
+ */
+export const TOLD_SOFT_MIN_LETTERS = 20;
 
 /** franc's ISO 639-3 codes, as eld's ISO 639-1 ones, for the languages tafs speaks. */
 const FROM_ISO3: Record<string, string> = {
@@ -37,12 +44,61 @@ export const toldCodeOf = (lang: string): string => lang.split("-")[0]!;
 
 const letters = (s: string): number => (s.match(/\p{L}/gu) ?? []).length;
 
-/** One paragraph's language, when both say the same and it's one this tells; else none. */
+/** franc's first three answers, as eld's codes. */
+const francFirstThree = (p: string): (string | undefined)[] => francAll(p).slice(0, 3).map(([c]) => FROM_ISO3[c]);
+
+/**
+ * Languages read under TOLD_MIN_LETTERS only when both are sure, never on franc's first three: told wrong too often
+ * that way on our own catalogs (Turkish, Bulgarian, Hindi; 23 Dec, 25,694 lines of 20 to 39 letters).
+ */
+const BOTH_SURE_WHEN_SHORT = new Set(["tr", "bg", "hi"]);
+
+/**
+ * One paragraph's language: eld sure of one this tells, and franc's answer the same; under TOLD_MIN_LETTERS, franc having
+ * it in its first three is enough. Measured on 25,694 of our lines of 20 to 39 letters: 67.2% told, 0.55% of those wrong,
+ * against 58.6% and 0.49% with both sure; English sentences told rose from 51% to 82%.
+ */
 function paragraphTold(p: string): string | undefined {
   const byEld = eld.detect(p);
-  if (!byEld.isReliable()) return undefined;
-  const byFranc = FROM_ISO3[franc(p)];
-  return byFranc && byFranc === byEld.language && TOLD_NAMES[byFranc] && !NEVER_TOLD.has(byFranc) ? byFranc : undefined;
+  const lang = byEld.language;
+  if (!byEld.isReliable() || !TOLD_NAMES[lang] || NEVER_TOLD.has(lang)) return undefined;
+  if (FROM_ISO3[franc(p)] === lang) return lang;
+  return letters(p) < TOLD_MIN_LETTERS && !BOTH_SURE_WHEN_SHORT.has(lang) && francFirstThree(p).includes(lang) ? lang : undefined;
+}
+
+/** The shortest piece of a message read for a language the person is already known to use (ownWordsIn). */
+export const PIECE_MIN_LETTERS = 10;
+
+/**
+ * A language the person is already known to use (`known`: the app's, the chat's kept one, the taf's own), when a piece of
+ * their message reads as it: the message is cut at each line, sentence end, colon and dash, and a piece of
+ * PIECE_MIN_LETTERS or more reads as a language when eld's first answer is that language, and eld is sure of it or franc
+ * has it in its first three. The person's own words win over what they paste: "Was will dieser Kunde?" over an English
+ * mail, on a German app, is German (the count's rows 7 and 14, 23 Dec: named as the mail's, with a way out, the answer
+ * followed the mail both ways). **What's asked is the shorter side:** where pieces eld is sure are another language are
+ * there too, and the known language's pieces have more letters, the known language is the paste ("What does this customer
+ * want?" over a French mail, on a French app), and nothing is named. Measured, 23 Dec: of thirteen ways of asking over a
+ * mail in four languages, twelve right, the one left "translate" with no mark between it and the mail; of 29 asks in
+ * another language over a mail in the app's, 3 still named as the mail's, against 29 without the count; ordinary messages
+ * in the app's language of 20 letters or more named firmly, 99.25%; short whole messages in another language taken for
+ * English, 1.28% from 10 to 19 letters (nearly all labels) and 0.36% from 20 to 39.
+ */
+export function ownWordsIn(words: string, known: readonly (string | undefined)[]): string | undefined {
+  const pieces = words.split(/\n|[.!?:。！？：]|\s-\s|[–—]/u).map((p) => p.trim()).filter((p) => letters(p) >= PIECE_MIN_LETTERS);
+  const read = pieces.map((p) => {
+    const byEld = eld.detect(p);
+    const lang = byEld.language;
+    const eldSure = byEld.isReliable();
+    const reads = !!lang && known.includes(lang) && !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && (eldSure || francFirstThree(p).includes(lang));
+    return { lang, eldSure, reads, n: letters(p) };
+  });
+  for (const lang of new Set(read.filter((r) => r.reads).map((r) => r.lang))) {
+    const ours = read.filter((r) => r.reads && r.lang === lang).reduce((n, r) => n + r.n, 0);
+    const other = read.filter((r) => r.eldSure && r.lang && r.lang !== lang).reduce((n, r) => n + r.n, 0);
+    if (other > 0 && ours > other) continue;
+    return lang;
+  }
+  return undefined;
 }
 
 /**
@@ -59,9 +115,14 @@ export type Told = { told: string; whole: boolean } | { untold: true } | { short
 export function toldLanguage(words: string): Told {
   const paragraphs = words.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => letters(p) > 0);
   const long = paragraphs.filter((p) => letters(p) >= TOLD_MIN_LETTERS);
-  if (!long.length) return { short: true };
-  const each = long.map(paragraphTold);
-  const first = each[0];
-  // A short ask over a long pasted mail ("What does this customer want?" over French) reads as the mail's: never whole.
-  return first && each.every((l) => l === first) ? { told: first, whole: long.length === paragraphs.length } : { untold: true };
+  const read = paragraphs.filter((p) => letters(p) >= TOLD_SOFT_MIN_LETTERS);
+  const longTold = long.map(paragraphTold);
+  // A long paragraph the two don't agree on, or two long ones told apart: the rule, word for word.
+  if (longTold.some((l) => !l) || new Set(longTold).size > 1) return { untold: true };
+  const told = read.map(paragraphTold).filter((l): l is string => !!l);
+  if (!told.length) return long.length ? { untold: true } : { short: true };
+  if (new Set(told).size > 1) return { untold: true };
+  // Whole only when every paragraph is long and told: a short ask over a long pasted mail ("What does this customer
+  // want?" over French) reads as the mail's, and a message of 20 to 39 letters is never whole.
+  return { told: told[0]!, whole: long.length === paragraphs.length && longTold.length === paragraphs.length };
 }
