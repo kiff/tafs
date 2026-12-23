@@ -929,7 +929,8 @@ export const HELD = Object.freeze({
     "purchase",
     "receipt",
     "sign_in",
-    "usage"
+    "usage",
+    "welcome"
   ],
   "keys": [
     "alert.answer_nothing_sent_until_you",

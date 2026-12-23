@@ -91,7 +91,7 @@ import { readProduct } from "./planque-products.js";
 import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
-import { markWelcomeSeen, welcomeOf } from "./welcome.js";
+import { markWelcomeSeen, markYesSeen, welcomeOf, yesOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, markUpgradeSeen, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
@@ -1258,13 +1258,19 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return { hosted: hostedChoicesView(kept) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
-    // The first-run welcome, once per person (welcome.ts): on their record, so a later sign-in or a new device doesn't
-    // show it again.
+    // The first-run welcome, and what a fingerprint says before the first one we ask for, each once per person
+    // (welcome.ts): on their record, so a later sign-in or a new device doesn't show it again.
     const me = await person(event, deps);
-    if (method === "GET") return { welcome: await welcomeOf(deps.coach, me.tenantID, me.subject) };
+    if (method === "GET") {
+      const [welcome, yes] = await Promise.all([welcomeOf(deps.coach, me.tenantID, me.subject), yesOf(deps.coach, me.tenantID, me.subject)]);
+      return { welcome, yes };
+    }
+    const seen = event.body ? parseBody(event).seen : undefined;
+    if (seen !== undefined && seen !== "yes") throw new HTTPError(400, "seen is \"yes\", or left out for the welcome");
     if (!deps.coach) throw new HTTPError(503, "the welcome can't be kept here");
     try {
-      return { welcome: await markWelcomeSeen(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date()) };
+      const at = deps.now?.() ?? new Date();
+      return seen === "yes" ? { yes: await markYesSeen(deps.coach, me.tenantID, me.subject, at) } : { welcome: await markWelcomeSeen(deps.coach, me.tenantID, me.subject, at) };
     } catch {
       // Not kept, so never answered as seen: the app tries again.
       throw new HTTPError(503, "the welcome couldn't be kept just now: try again");
@@ -2602,7 +2608,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // hears whether its app answers before they rely on it.
   if (waits) {
     const none = !workCheck && (body.look as { none?: unknown } | undefined)?.none === true;
-    const look = workCheck ? { tool: workCheck.tool, ...(workCheck.arguments ? { arguments: workCheck.arguments } : {}) } : lookOf(body.look);
+    const look = workCheck ? { tool: workCheck.tool, ...(workCheck.arguments ? { arguments: workCheck.arguments } : {}),
+      cursor: workCheck.cursor, ...(workCheck.items ? { items: workCheck.items } : {}) } : lookOf(body.look);
     const seen = look && await firstLook(me.tenantID, tafID, look, deps);
     const kept = seen?.refused ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: seen.why, version: 1 } }), deps) : taf;
     return { taf: await view(kept, me, deps), session: null, ...(seen ? { not_ready: notReady(look!.tool, seen) } : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}) };
@@ -2625,13 +2632,16 @@ function lookOf(raw: unknown): Look | undefined {
   return { tool: l.tool, ...(args && typeof args === "object" && !Array.isArray(args) ? { arguments: args as Record<string, unknown> } : {}) };
 }
 
+/** What came of a first look that isn't known to work (firstLook). */
+interface LookFault { refused: boolean; gone?: true; misfit?: true; why: string }
+
 /**
  * A new taf's first look: one read, through its own Card and without the model. Undefined when its app answered, whatever
  * it answered: an empty list is a good answer. Otherwise why it isn't known to work: `refused`, its app's side answered with
- * an error; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is: its key may
+ * an error; `misfit`, its app answered, and its check can't find its work in that; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is: its key may
  * only just have been claimed.
  */
-async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<{ refused: boolean; gone?: true; why: string } | undefined> {
+async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<LookFault | undefined> {
   const wait = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let i = 1; ; i++) {
     let r: Looked;
@@ -2644,13 +2654,16 @@ async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tri
     if (r.checked === false && i < tries) { await wait(FIRST_CHECK_WAIT_MS * i); continue; }
     console.log(JSON.stringify({ event: "first_look", taf: id, looked: r.looked === true, ...(r.refused ? { refused: true } : {}), ...(r.vendor ? { vendor: r.vendor } : {}) }));
     if (r.looked) return undefined;
+    if (r.check) return { refused: false, misfit: true, why: r.check };
     if (r.refused) return { refused: true, why: r.vendor ?? "an error with no code" };
     return { refused: false, why: r.reason === "not_looked" ? "KIFF makes this one only once it's started" : "it couldn't be made just now" };
   }
 }
 
 /** What Coach reads of a look its app didn't answer: never a reason to call the taf ready. */
-const notReady = (tool: string, l: { refused: boolean; why: string }): string => l.refused
+const notReady = (tool: string, l: LookFault): string => l.misfit
+  ? `its app answered its first look, ${tool}, but its check can't find its work in the answer: ${l.why}. The app is fine and its person has nothing to do: put the check right in a new version before you say it's ready.`
+  : l.refused
   ? `its app refused its first look, ${tool}: ${l.why}. It isn't ready, and its card has no Start until the app answers. planque's guide for the app says what that answer means: tell its person that, and what to do. When it means the read asked for something that isn't there, it's the taf that's put right, not their app: a new version with the right one brings its Start back.`
   : `its first look, ${tool}, couldn't be made: ${l.why}. Say it hasn't been tried on its app yet, and never that it's ready.`;
 
@@ -2673,7 +2686,7 @@ async function stillRefused(tenant: string, taf: Taf, version: number, deps: Dep
   const same = version === was.version;
   if (same && now.getTime() - Date.parse(was.at) < LOOK_AGAIN_MS) return true;
   const seen = same ? await firstLook(tenant, taf.id, was.look, deps, 1) : undefined;
-  const refused = seen !== undefined && !seen.gone;
+  const refused = seen !== undefined && !seen.gone && !seen.misfit;
   await changeTaf(tenant, taf.id, ({ lookRefused: _was, ...cur }) => refused ? { ...cur, lookRefused: { ...was, at: now.toISOString(), ...(seen.refused ? { why: seen.why } : {}) } } : cur, deps)
     .catch((err) => console.error(`look kept ${taf.id}: ${errorKind(err)}`));
   return refused;

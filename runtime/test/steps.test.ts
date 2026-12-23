@@ -421,6 +421,10 @@ describe("a refusal's kind from planque's own code, never its words", () => {
       ["argument_type", "planque answered 400: argument amount's type is string, but create_invoice's amount is number"],
       ["argument_path", "planque answered 400: argument to needs a dotted path in the vendor's arguments"],
       ["setup_reads_alone", "planque answered 400: setup_reads go with the taf's tools: add these reads in the request that sets the taf's tools"],
+      ["setup_reads_left_out", "planque answered 400: ask for the Setup reads with the taf's tools"],
+      // A payment in another currency than the one it's counted in, and a field the app's description doesn't say how to write.
+      ["amount_unit", "planque answered 400: take_deposit is fixed to usd and counted in EUR: make them the same currency"],
+      ["unwritable", "planque answered 400: PostPaymentIntents can't be sent with shipping: the API's description doesn't say how its nested fields are written"],
       ["not_listed", "planque answered 400: mcp.example.com has no tool named send_mail now; it lists: send_message"],
       ["waits_for_approval", "planque answered 409: Pipedrive waits for the owner's approval: it isn't usable yet"],
       // A read's arguments as the relay refuses them, before anything is sent: Coach wrote them.

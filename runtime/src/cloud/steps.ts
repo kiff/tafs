@@ -613,12 +613,12 @@ const COACH_CODES: ReadonlySet<string> = new Set([
   "coach_request", "grant_pending", "waits_owner", "waits_for_approval",
   // The tools a request sets: their names, titles and count.
   "agent_required", "too_many_tools", "tool_name", "tool_twice", "tool_title", "title_twice", "read_only_moves_amount",
-  "idempotency_reserved", "setup_reads_not_read", "setup_reads_alone",
+  "idempotency_reserved", "setup_reads_not_read", "setup_reads_alone", "setup_reads_left_out",
   // How a tool is narrowed: its pins, arguments and lookups.
   "pin_shape", "argument_name", "argument_type", "argument_schema", "argument_one_of", "argument_path", "argument_overlap",
-  "amount_argument", "resource_argument", "lookup", "one_of",
+  "amount_argument", "amount_unit", "resource_argument", "lookup", "one_of",
   // The tools against the API's operations, or a reused server's list now.
-  "no_operation", "not_a_read", "pin_unknown", "argument_unknown", "required_argument", "text_unclear", "not_listed",
+  "no_operation", "not_a_read", "pin_unknown", "argument_unknown", "required_argument", "unwritable", "text_unclear", "not_listed",
   // A call's arguments, as the relay refuses them before anything is sent (a read Coach makes while it sets a taf up).
   "arguments_refused", "bad_arguments",
 ]);
