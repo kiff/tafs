@@ -134,6 +134,7 @@
   "approval.unpaired.asked": "あなたのアカウントにサインインしているものの、このスマートフォンとペアリングされていないコンピューターからの依頼です。",
   "approval.unpaired.computer": "{computer} · {when}からサインイン中",
   "approval.unpaired.declined": "拒否しました。そのコンピューターはサインアウトされました。",
+  "approval.unpaired.declined_still_signed_in": "拒否しましたが、そのコンピューターはまだサインインしたままです。デバイスでサインアウトしてください。",
   "approval.unpaired.not_me": "自分ではありません",
   "approval.view_only": "承認するには、このスマートフォンでもう一度サインインするか、もう一台のスマートフォンから承認してください。",
   "approval.view_only_mac": "Macは表示のみ可能です。ここで承認するには、スマートフォンから追加してください：アカウント › デバイス › デバイスを追加。",

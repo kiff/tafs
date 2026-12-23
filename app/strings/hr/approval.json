@@ -138,6 +138,7 @@
   "approval.unpaired.asked": "Traži računalo prijavljeno na vaš račun koje nije upareno s ovim telefonom.",
   "approval.unpaired.computer": "{computer} · prijavljeno od {when}",
   "approval.unpaired.declined": "Odbijeno, a to je računalo odjavljeno.",
+  "approval.unpaired.declined_still_signed_in": "Odbijeno, ali to je računalo još uvijek prijavljeno. Odjavite ga u Uređajima.",
   "approval.unpaired.not_me": "To nije bilo moje",
   "approval.view_only": "Prijavite se ponovno na ovom telefonu da biste odobravali ili odobrite s drugog telefona.",
   "approval.view_only_mac": "Ovaj Mac može samo pregledavati. Da biste odobravali ovdje, dodajte ga s telefona: Račun › Uređaji › Dodaj uređaj.",

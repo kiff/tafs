@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Hesabınıza daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur.",
   "approval.unpaired.computer": "{computer} · daxil olma vaxtı: {when}",
   "approval.unpaired.declined": "Rədd edildi və həmin kompüterdən çıxış edildi.",
+  "approval.unpaired.declined_still_signed_in": "Rədd edildi, amma həmin kompüter hələ də daxil olub. Ondan Cihazlar bölməsində çıxış edin.",
   "approval.unpaired.not_me": "Bu mən deyildim",
   "approval.view_only": "Təsdiq etmək üçün bu telefonda yenidən daxil olun və ya digər telefonunuzdan təsdiq edin.",
   "approval.view_only_mac": "Bu Mac yalnız baxa bilər. Burada təsdiq etmək üçün onu telefonunuzdan əlavə edin: Hesab › Cihazlar › Cihaz əlavə et.",

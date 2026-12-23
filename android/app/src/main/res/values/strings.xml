@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Asked from a computer signed in to your account, and not paired with this phone.</string>
     <string name="approval_unpaired_computer">%1$s · signed in since %2$s</string>
     <string name="approval_unpaired_declined">Declined, and that computer is signed out.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Declined, but that computer is still signed in. Sign it out in Devices.</string>
     <string name="approval_unpaired_not_me">This wasn\'t me</string>
     <string name="approval_view_only">Sign in again on this phone to approve, or approve from your other phone.</string>
     <string name="approval_view_only_mac">This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.</string>

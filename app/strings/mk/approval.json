@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Барање од компјутер најавен на вашата сметка, а не спарен со овој телефон.",
   "approval.unpaired.computer": "{computer} · најавен од {when}",
   "approval.unpaired.declined": "Одбиено, а тој компјутер е одјавен.",
+  "approval.unpaired.declined_still_signed_in": "Одбиено, но тој компјутер сè уште е најавен. Одјавете го во Уреди.",
   "approval.unpaired.not_me": "Ова не бев јас",
   "approval.view_only": "Најави се повторно на овој телефон за да одобруваш, или одобри од твојот друг телефон.",
   "approval.view_only_mac": "Овој Mac може само да гледа. За да одобруваш тука, додај го од твојот телефон: Сметка › Уреди › Додај уред.",

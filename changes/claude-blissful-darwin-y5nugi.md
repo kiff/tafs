@@ -1,1 +1,0 @@
-- **A taf with no app is described in 15 more languages:** its card said in English that it has no app and no Card, in Azerbaijani, Bengali, Catalan, Greek, Hindi, Armenian, Georgian, Khmer, Lao, Macedonian, Mongolian, Nepali, Albanian, Serbian and Turkmen; it now says it in each.

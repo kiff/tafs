@@ -54158,6 +54158,269 @@
         }
       }
     },
+    "approval.unpaired.declined_still_signed_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الرفض، لكن ذلك الكمبيوتر لا يزال مسجّل الدخول. سجّل خروجه من الأجهزة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rədd edildi, amma həmin kompüter hələ də daxil olub. Ondan Cihazlar bölməsində çıxış edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказано, но този компютър все още е влязъл в профила. Изведете го от Устройства."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রত্যাখ্যান করা হয়েছে, কিন্তু সেই কম্পিউটারটি এখনও সাইন ইন করা আছে। ডিভাইস থেকে এটি সাইন আউট করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’ha rebutjat, però aquest ordinador encara té la sessió iniciada. Tanca-la a Dispositius."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odmítnuto, ale ten počítač je stále přihlášený. Odhlaste ho v části Zařízení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelehnt, aber dieser Computer ist noch angemeldet. Melde ihn unter Geräte ab."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Declined, but that computer is still signed in. Sign it out in Devices."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazado, pero ese ordenador sigue con la sesión iniciada. Ciérrala en Dispositivos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeldutud, kuid see arvuti on endiselt sisse logitud. Logi see välja jaotises Seadmed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refusé, mais cet ordinateur est toujours connecté. Déconnectez-le dans Appareils."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדחה, אבל המחשב הזה עדיין מחובר. אפשר לנתק אותו בהתקנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकार किया गया, लेकिन वह कंप्यूटर अब भी साइन इन है। डिवाइस में जाकर उसे साइन आउट करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, ali to je računalo još uvijek prijavljeno. Odjavite ga u Uređajima."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elutasítva, de az a számítógép még be van jelentkezve. Jelentkeztesd ki az Eszközök között."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մերժված է, բայց այդ համակարգիչը դեռ մուտք գործած է։ Դուրս բերեք այն Սարքեր բաժնում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditolak, tetapi komputer itu masih masuk. Keluarkan di Perangkat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rifiutato, ma quel computer ha ancora l’accesso. Disconnettilo in Dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否しましたが、そのコンピューターはまだサインインしたままです。デバイスでサインアウトしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უარყოფილია, მაგრამ ის კომპიუტერი ჯერ კიდევ შესულია ანგარიშზე. გამოიყვანეთ ის მოწყობილობებში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានបដិសេធ ប៉ុន្តែកុំព្យូទ័រនោះនៅតែចូលគណនី។ សូមចាកចេញវានៅក្នុងឧបករណ៍។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절했지만 그 컴퓨터는 아직 로그인되어 있습니다. 기기에서 로그아웃하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປະຕິເສດແລ້ວ ແຕ່ຄອມພິວເຕີນັ້ນຍັງເຂົ້າສູ່ລະບົບຢູ່. ອອກຈາກລະບົບໃນອຸປະກອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmesta, bet tas kompiuteris vis dar prisijungęs. Atjunkite jį skiltyje „Įrenginiai“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noraidīts, bet šis dators joprojām ir pierakstījies. Izraksti to sadaļā Ierīces."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одбиено, но тој компјутер сè уште е најавен. Одјавете го во Уреди."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Татгалзсан ч тэр компьютер нэвтэрсэн хэвээр байна. Төхөөрөмжүүд хэсгээс гаргана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकार गरियो, तर त्यो कम्प्युटर अझै साइन इन छ। उपकरणहरूमा गएर साइन आउट गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geweigerd, maar die computer is nog ingelogd. Log hem uit bij Apparaten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucono, ale ten komputer jest nadal zalogowany. Wyloguj go w sekcji Urządzenia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusado, mas esse computador ainda tem sessão iniciada. Termine-a em Dispositivos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusado, mas esse computador ainda está conectado. Desconecte-o em Dispositivos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuzat, dar acel computer este încă conectat. Deconectează-l din Dispozitive."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamietnuté, ale ten počítač je stále prihlásený. Odhláste ho v časti Zariadenia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrnjeno, vendar je ta računalnik še vedno prijavljen. Odjavite ga v Napravah."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U refuzua, por ai kompjuter është ende i hyrë në llogari. Nxirre nga Pajisjet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, ali taj računar je još uvek prijavljen. Odjavite ga u Uređajima."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปฏิเสธแล้ว แต่คอมพิวเตอร์เครื่องนั้นยังลงชื่อเข้าใช้อยู่ ลงชื่อออกได้ในอุปกรณ์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ret edildi, ýöne ol kompýuter henizem ulgamda. Ony Enjamlar bölüminde ulgamdan çykaryň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddedildi, ancak o bilgisayarda oturum hâlâ açık. Cihazlar bölümünden oturumu kapatın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسترد کر دیا گیا، لیکن وہ کمپیوٹر اب بھی سائن ان ہے۔ اسے ڈیوائسز میں جا کر سائن آؤٹ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã từ chối, nhưng máy tính đó vẫn đang đăng nhập. Hãy đăng xuất nó trong Thiết bị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕，但該電腦仍處於登入狀態。請在「裝置」中將其登出。"
+          }
+        }
+      }
+    },
     "approval.unpaired.not_me": {
       "extractionState": "manual",
       "localizations": {
