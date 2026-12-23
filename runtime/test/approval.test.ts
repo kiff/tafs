@@ -7179,12 +7179,12 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   });
 
   it("the phone's report and a chat's read connecting at the same moment: approved once, Coach told once, whichever is first", async () => {
-    for (const first of ["report", "read"]) {
+    for (const first of ["report", "read", "read, all of it"]) {
       const { s, w, read, tap, report, issue, heard, kept, notes } = await job();
       const id = askID(await tap());
       issue();
       let reported: ReturnType<typeof report>;
-      if (first === "report") { reported = report(id); await read(); } else { const reading = read(); reported = report(id); await reading; }
+      if (first === "report") { reported = report(id); await read(); } else { const reading = read(); if (first !== "read") await reading; reported = report(id); await reading; }
       expect((await reported).body.answer, first).toBe("approved");
       expect(heard(), first).toBe(1);
       expect(w.told()?.answer, first).toBe("approved");
