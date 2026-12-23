@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Add my phone",
+  "guide.add_title": "Add your phone, once",
+  "guide.done_body": "From now on, your phone buzzes when something needs you.",
+  "guide.done_title": "All set",
+  "guide.goes_on": "“{what}” is on your phone now.",
+  "guide.later": "Later",
+  "guide.phone_body": "You keep working here. When something needs your yes, your phone buzzes, you confirm with your face or fingerprint, and this computer goes on. Like with your bank.",
+  "guide.phone_title": "This computer can't read it. Your phone can.",
+  "guide.step_here": "Confirm here with your face or fingerprint.",
+  "guide.step_open": "Open tafs on your phone. No tafs yet? Get it from the App Store or Google Play.",
+  "guide.step_path": "Go to {account}, {devices}, {pair}.",
+  "guide.step_scan": "Scan this code, and confirm on your phone with your face or fingerprint.",
+  "guide.yes_body": "Your tafs work for you, but only you decide what they may do. You say so with your fingerprint or your face. No taf can do it for you, and neither can tafs.",
+  "guide.yes_title": "Your fingerprint is your yes"
+}
