@@ -4911,6 +4911,13 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (loop) return loop;
   // An approval card's "What this taf may do" never goes out: the apps draw KIFF's own lines (the owner's choice, 17 Dec).
   if (c && c.type === "approval" && "may_do" in c) { const { may_do: _dropped, ...rest } = c as Record<string, unknown>; return rest; }
+  // A new taf's card goes out with no `tools`: they're names no person reads ("create_sheet_oqgp"), in no language of theirs,
+  // and what the taf may do is KIFF's lines, on the card they approved and on the taf's page. An improvement keeps them: the
+  // app makes the version from its card.
+  if (c && c.type === "result" && "tools" in c && !(c as { taf?: { improves?: unknown } | null }).taf?.improves) {
+    const { tools: _ids, ...rest } = c as Record<string, unknown>;
+    return rest;
+  }
   // A notice's row keys are never Coach's to write (lines worded as KIFF's, their title and digest, why there are none; and
   // `limit_lines`, which the apps once read): any a notice brings are dropped on every notice, rules or none (withoutRows),
   // so no app draws Coach's words as KIFF's.
@@ -5033,6 +5040,7 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
   const w = wordsIn(lang);
   if (b.answer === "approved") return w.approval_answer_approved;
   if (b.answer === "declined") return w.approval_answer_declined;
+  if (settledApprovalAnswer(b.answer) === "already approved") return w.approval_already;
   if (b.answer.startsWith("failed: ")) {
     const why = b.answer.slice("failed: ".length);
     // A connect step that worked by design, its Card next: never "it didn't go through".

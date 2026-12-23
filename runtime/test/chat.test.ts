@@ -1664,16 +1664,14 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
       ["approved", "Zatwierdzone"],
       ["declined", "Odrzucone"],
       ["failed: Nic nie zostało połączone.", "Zatwierdź · nie powiodło się"],
-      ["already approved: Stripe is connected", "Approve · already approved"],
+      ["already approved: Stripe is connected", "Już zatwierdzone"],
     ];
     const runs: string[] = [];
-    // Only the three answers tafs cloud words are rewritten: any other keeps kiff/agents' words as recorded.
     for (const [answer] of answers) {
-      const recorded = answer.startsWith("already") ? "Approve · already approved" : "as kiff/agents recorded it";
       const run = await w.agents.api.startRun("t_acme", RAE, "Connect Stripe", ANA);
       w.agents.show(run, { type: "approval", id: `connect${runs.length}` });
       const list = w.agents.events.get(run.session)!;
-      list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: `connect${runs.length}`, type: "approval", answer, words: recorded } });
+      list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: `connect${runs.length}`, type: "approval", answer, words: "as kiff/agents recorded it" } });
       runs.push(run.id);
     }
     const read = async (lang?: string) => {
@@ -1682,8 +1680,7 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
       return runs.map((id) => cards.find((c) => c.run === id)?.answer?.words);
     };
     expect(await read("pl-PL")).toEqual(answers.map(([, want]) => want));
-    // English reads as kiff/agents' words always read: tafs cloud's English is the same.
-    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Approve · already approved"]);
+    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Already approved"]);
     // And each carries its answer settled, in no language, so the apps never read the words to decide (17 Nov: a French
     // owner's Reject read "Approved" on Windows).
     const settled = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "Accept-Language": "fr-FR" } });
