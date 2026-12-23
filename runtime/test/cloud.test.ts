@@ -12111,6 +12111,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and now", session: started.session });
     expect(sent).toEqual([undefined, home, undefined]);
     await keep([home], 3);
+    w.account.access = { "chargebacks-k1": { use: true, oversee: true, manage: true } };
     await w.agents.api.putAgent("t_acme", CHARGEBACKS, {} as never);
     await send(deps, `/v1/tafs/${CHARGEBACKS}/messages`, { text: "Refund the last one", new_chat: true });
     expect(sent.at(-1)).toBeUndefined();
