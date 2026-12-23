@@ -200,17 +200,17 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
  */
 export interface JobConnect { grant: string; digest: string; app: string; account: string; profile: string; tools: string[] }
 
-/** One of the lines KIFF has the person read before they sign, as the apps draw it: its kind, and its words. */
-export interface DrawnLine { category: string; words: string }
+/** One of the lines KIFF has the person read before they sign, as the apps draw it: the group it stands in, its kind, and its words. */
+export interface DrawnLine { group: string; category: string; words: string }
 
 /** KIFF's lines of a draft, held to the shape KIFF writes: none when any isn't it, so nothing takes part of them for all. */
 function drawnLines(raw: unknown): DrawnLine[] | undefined {
   if (!Array.isArray(raw)) return undefined;
-  const out = raw.map((l) => (l && typeof l === "object" ? l : {}) as { category?: unknown; words?: unknown });
-  return out.every((l): l is DrawnLine => typeof l.category === "string" && typeof l.words === "string" && l.words.trim() !== "") ? out : undefined;
+  const out = raw.map((l) => (l && typeof l === "object" ? l : {}) as { group?: unknown; category?: unknown; words?: unknown });
+  return out.every((l): l is DrawnLine => [l.group, l.category, l.words].every((v) => typeof v === "string" && v.trim() !== "")) ? out : undefined;
 }
 
-/** A draft as tafs cloud reads it from KIFF (draftRead). */
+/** A draft as tafs cloud reads it from KIFF (draftInfo). */
 export interface DraftRead {
   status: string;
   agent: string;
@@ -220,8 +220,8 @@ export interface DraftRead {
   lines?: DrawnLine[];
   confirmKey?: "window" | "critical";
   label?: string;
-  /** On a draft another replaced, the draft read in its place. */
-  replacedBy?: string;
+  /** Whether confirming it also takes a Card in force away. */
+  retires?: boolean;
   /**
    * The apps the draft's one approval connects (KIFF's `connections`), on a draft that names any. `worded` says KIFF shows
    * the person a line for each one: a connection nobody could read is never signed. Connections tafs cloud can't read are
@@ -263,12 +263,13 @@ function jobOf(connections: unknown, lines: unknown): Pick<DraftRead, "job"> {
   return { job: { connects, worded: said.length === connects.length } };
 }
 
-async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
+/** A KIFF draft as tafs cloud checks it, read with the person's own session; undefined when KIFF has none. */
+export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }
   if (res.status === 404) return undefined;
   if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for the draft`);
-  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown };
+  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; retires?: unknown; connections?: unknown; category_lines?: unknown };
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
   return { status: expired ? "expired" : d.status ?? "", agent: d.agent_id ?? "", ...(typeof d.version === "string" && d.version ? { version: d.version } : {}),
     // Its Cards as KIFF shows them (each with its actions, limits and what happens past them), for a check before signing.
@@ -280,23 +281,9 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
     ...(d.confirm_key === "window" || d.confirm_key === "critical" ? { confirmKey: d.confirm_key } : {}),
     // The name it was submitted with, such as the taf's being set up: what the phone's signing prompt names.
     ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}),
-    // On a draft KIFF replaced, the one that replaced it.
-    ...(typeof d.replaced_by === "string" && d.replaced_by ? { replacedBy: d.replaced_by } : {}),
+    ...(Array.isArray(d.retires) && d.retires.length ? { retires: true } : {}),
     // The apps its one approval connects, and whether KIFF's lines say each of them.
     ...jobOf(d.connections, d.category_lines) };
-}
-
-/**
- * A KIFF draft as tafs cloud checks it (draftRead). A draft another replaced (KIFF's `replaced`) reads as the
- * draft that replaced it, one hop and no further, with `replacedBy` saying so: its claim moved there, so every reader (the
- * report, the hand-over's wait, the chat's read) reads that draft's status in its place. One whose replacement KIFF
- * doesn't have reads `replaced`, which never confirms (dropped).
- */
-export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
-  const d = await draftRead(token, draftID, doFetch, base, now);
-  if (d?.status !== "replaced" || !d.replacedBy) return d;
-  const by = await draftRead(token, d.replacedBy, doFetch, base, now);
-  return by ? { ...by, replacedBy: d.replacedBy } : d;
 }
 
 /** Whether a draft's Cards are issued: confirmed, or claimed, which is later still with the same Cards. */
@@ -306,7 +293,7 @@ export function issued(status: string | undefined): boolean {
 
 /** Whether a draft will never be confirmed: discarded, failed, expired, or not there. */
 export function dropped(status: string | undefined): boolean {
-  return status === undefined || status === "discarded" || status === "failed" || status === "expired" || status === "replaced";
+  return status === undefined || status === "discarded" || status === "failed" || status === "expired";
 }
 
 /** Whether a KIFF draft is confirmed (see issued), read with the owner's own session. */

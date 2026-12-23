@@ -7,7 +7,6 @@ read it: in CI, in seconds, never first on a phone or in an Eval.
 | File | Written by | Read by |
 |---|---|---|
 | `ai-consent.json` | `runtime/test/contract_apps.test.ts` (tafs cloud's handler) | `ios/TafsTests/ContractTests.swift`, `android/app/src/test/kotlin/bot/tafs/app/ContractAppsTest.kt` |
-| `flows/phone-approve.json` | `runtime/test/phone-approve.test.ts` (a taf's phone line approved once: the `approve` step, what one signature covers, the cases an app refuses to sign, then `claimed`) | every app's phone line sheet |
 | `welcome.json` | `runtime/test/welcome.test.ts` (`/v1/me/welcome`: a person who hasn't seen the first-run welcome, their Let's go, and a later read) | every app's first-run welcome, as each reads it instead of a flag on the device |
 | `web-cloud-routes.json` | by hand, with the web change that first calls a route (tafs on the web, docs/web.md): the tafs cloud routes the web calls and their methods | `runtime/src/cloud/extension-cors.ts` (its CORS for `https://tafs.kiff.dev`), `web/fake/server.mjs` (refuses any other call), `web/scripts/routes-called.mjs` (a listed route no test calls) |
 | `setup-start.json`, `setup-start-draft-alone.json` | `runtime/test/cloud.test.ts` (Coach's first start) | the same two |
