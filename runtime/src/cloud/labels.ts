@@ -1,7 +1,7 @@
 import type { CoachStore } from "./coach.js";
 import { type HeadlineTaf, headlineOf } from "./home.js";
-import { CATEGORIES, categoryTitle } from "./recipes.js";
-import { LANGUAGES, type Lang } from "./words/index.js";
+import { CATEGORY_IDS, categoryTitle } from "./recipes.js";
+import { LANGUAGES, type Lang } from "./languages.js";
 
 /**
  * Labels (docs/labels.md): a name and a colour on a taf, set by Coach, for the apps to filter one flat list. A label
@@ -23,7 +23,7 @@ export interface LabelSet { labels: Label[]; version: number }
 export const LABEL_LIMITS = { account: 12, taf: 3, name: 24 } as const;
 
 /** The colour tokens a label takes: Explore's categories' own, which the apps draw for light and dark. */
-export const LABEL_COLORS: readonly string[] = CATEGORIES.map((c) => c.id);
+export const LABEL_COLORS: readonly string[] = CATEGORY_IDS;
 
 /** A label change refused, in words Coach can act on. */
 export class LabelRefusal extends Error {}
@@ -52,7 +52,7 @@ const fold = (s: string) => s.normalize("NFKC").trim().toLocaleLowerCase();
 /** The category a name means, in any of the 8 languages ("Finances", "Geld" and "Money" are one): its key. */
 export function keyOf(name: string): string | undefined {
   const n = fold(name);
-  return CATEGORIES.find((c) => n === c.id || LANGUAGES.some((l) => fold(categoryTitle(c.id, l)) === n))?.id;
+  return CATEGORY_IDS.find((id) => n === id || LANGUAGES.some((l) => fold(categoryTitle(id, l)) === n));
 }
 
 /** A label's name as the person reads it: a suggested label's in their language, else as named. */

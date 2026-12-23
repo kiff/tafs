@@ -3,6 +3,7 @@
 package bot.tafs.app
 
 import bot.tafs.app.app.AppModel
+import bot.tafs.app.app.CoachClaim
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.signing.DeviceSigner
@@ -13,8 +14,12 @@ import java.security.Signature
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -145,21 +150,58 @@ class ApprovalKeyLaterTest {
     """{"setup":null,"start":{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}}"""
 
   /**
-   * Coach talks first only on a session KIFF takes the draft from: a phone with no fingerprint signs in view-only, and KIFF refuses
-   * `POST /v1/me/agent-drafts` from it, `no_tools` included. So it keeps the wall, and is offered talks-first once a fingerprint
-   * is added and its key registered on Check again, with no new sign-in.
+   * A phone with no fingerprint is offered Coach's talks-first start too (docs/coach.md, "A device that approves nothing starts
+   * Coach too"): talking to Coach is no act, and KIFF takes that session's first no_tools draft, answering it with the claim
+   * sealed to tafs cloud (kiff/cloud#527). A fingerprint added since, its key registered on Check again, keeps it offered.
    */
-  @Test fun noFingerprintMeansNoTalksFirstUntilAKeyIsRegistered() = runTest {
+  @Test fun noFingerprintIsOfferedTalksFirstAndStillIsOnceAKeyIsRegistered() = runTest {
     val m = signedInWithoutAKey()
     transport.answer("GET /v1/setup", 200, talksFirstSetup)
     m.loadCoach()
-    assertFalse("a view-only session isn't offered the free start", m.coachTalksFirst.value)
-    // A fingerprint added since, its key registered on Check again: the start already served is offered now.
+    assertTrue("a phone with no fingerprint talks to Coach first", m.coachTalksFirst.value)
     transport.answer(register, 200, """{"fingerprint":"${KiffClient.fingerprint(inner.approvalPublicKeyDER)}"}""")
     enrolled = true
     m.approvalsRechecked()
     runCurrent()
     assertTrue(m.coachTalksFirst.value)
+  }
+
+  /**
+   * Its first Send starts Coach with nothing asked: Coach's no_tools draft signed by the device key, and KIFF's sealed claim handed
+   * to tafs cloud as it came. The phone never sends a claim secret it doesn't hold, and never opens the seal.
+   */
+  @Test fun aPhoneWithNoFingerprintStartsCoachWithTheClaimSealedToTafsCloud() = runTest {
+    val m = signedInWithoutAKey()
+    transport.answer("GET /v1/setup", 200, talksFirstSetup)
+    m.loadCoach()
+    transport.answer("GET /v1/setup", 200, """{"setup":null}""")
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_setup","status":"confirmed","sealed_claim":"k1.c2VhbGVk"}""")
+    transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12","kept":true}""")
+    transport.answer("POST /v1/setup", 200, """{"setup":{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"},"tools":{"state":"given"}}""")
+    val started = m.startCoach()
+    assertTrue("${m.state.value.coachStartError} after ${transport.requests.map { it.method + " " + it.url.substringAfter("//").substringAfter("/") }}", started)
+    assertEquals("nothing asked", emptyList<String>(), auth.fingerprints)
+    val draft = KiffClient.json.parseToJsonElement(String(transport.requestsTo("POST /v1/me/agent-drafts").single().body!!)).jsonObject
+    assertEquals("true", draft.getValue("no_tools").jsonPrimitive.content)
+    assertNotNull(transport.requestsTo("POST /v1/me/agent-drafts").single().headers["KIFF-Device-Signature"])
+    val setup = KiffClient.json.parseToJsonElement(String(transport.requestsTo("POST /v1/setup").single().body!!)).jsonObject
+    assertEquals("k1.c2VhbGVk", setup.getValue("sealed_claim").jsonPrimitive.content)
+    assertNull("no claim secret beside it", setup["claim_secret"])
+    assertEquals("dr_setup", setup.getValue("draft_id").jsonPrimitive.content)
+    assertTrue("no approval key asked for on a phone that has none", transport.requestsTo(register).isEmpty())
+  }
+
+  /** KIFF's answer to Coach's first draft carries exactly one claim; both, or neither, claims nothing. */
+  @Test fun coachsFirstDraftIsClaimedByExactlyOneOfTheTwo() = runTest {
+    val m = signedInWithoutAKey()
+    fun draft(json: String) = KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(json)
+    assertEquals(CoachClaim.Secret("cs_1"), m.coachClaim(draft("""{"id":"d","claim_secret":"cs_1"}""")))
+    assertEquals(CoachClaim.Sealed("k1.x"), m.coachClaim(draft("""{"id":"d","sealed_claim":"k1.x"}""")))
+    assertNull("both", m.coachClaim(draft("""{"id":"d","claim_secret":"cs_1","sealed_claim":"k1.x"}""")))
+    assertNull("neither", m.coachClaim(draft("""{"id":"d"}""")))
+    assertNull("blank", m.coachClaim(draft("""{"id":"d","sealed_claim":"  "}""")))
   }
 
   @Test fun aViewOnlySessionKiffRefusesIsNeverOfferedTalksFirst() = runTest {

@@ -27,6 +27,16 @@ describe("infra/aws.sh", () => {
     expect(script).toContain("$DOORS_ENV");
   });
 
+  // The other way round: a name nobody reads is kept on the function for ever, and says a switch still does something.
+  it("names no flag or door setting that the code no longer reads", () => {
+    const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    const kept = [...script.matchAll(/for v in ((?:(?:TAFS|DOORS)_[A-Z_]+ ?)+); do/g)].flatMap((m) => m[1]!.trim().split(/\s+/));
+    const src = new URL("../src", import.meta.url).pathname;
+    const code = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts")).map((f) => readFileSync(join(src, f), "utf8")).join("\n");
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.filter((v) => !new RegExp(`\\benv(?:\\.|\\[")${v}\\b`).test(code)), "named in infra/aws.sh and read by nothing").toEqual([]);
+  });
+
   // A flag read as accounts joined with "+" can't hold "," or "=": the script passes the function's environment as a
   // comma-separated list, so a comma would split it into settings of its own. Each such flag keeps its check, so a merge
   // that drops one fails here, not at a reviewer's read.

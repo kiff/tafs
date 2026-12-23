@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Telefonymy goş",
+  "guide.add_title": "Telefonyňyzy bir gezek goşuň",
+  "guide.done_body": "Mundan beýläk bir zada siz gerek bolanda telefonyňyz yrgyldar.",
+  "guide.done_title": "Hemme zat taýýar",
+  "guide.goes_on": "“{what}” indi telefonyňyzda.",
+  "guide.later": "Soňrak",
+  "guide.phone_body": "Siz şu ýerde işläp otyrsyňyz. Bir zada siziň “hawa”-ňyz gerek bolanda telefonyňyz yrgyldaýar, ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaýarsyňyz we bu kompýuter dowam edýär. Bankyňyzdaky ýaly.",
+  "guide.phone_title": "Bu kompýuter ony okap bilmeýär. Telefonyňyz okap bilýär.",
+  "guide.step_here": "Şu ýerde ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň.",
+  "guide.step_open": "Telefonyňyzda tafs-y açyň. Entek tafs ýokmy? Ony App Store-dan ýa-da Google Play-den alyň.",
+  "guide.step_path": "{account}, {devices}, {pair} bölümine geçiň.",
+  "guide.step_scan": "Bu kody skanirläň we telefonyňyzda ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň.",
+  "guide.yes_body": "tafs-laryňyz siziň üçin işleýär, ýöne olaryň näme edip biljekdigini diňe siz çözýärsiňiz. Muny barmak yzyňyz ýa-da ýüzüňiz bilen aýdýarsyňyz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem.",
+  "guide.yes_title": "Barmak yzyňyz siziň “hawa”-ňyzdyr"
+}

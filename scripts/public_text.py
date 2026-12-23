@@ -40,10 +40,10 @@ SAID = re.compile(
     r"|\b(?:d|inc|pat|sr|b|x)-20[0-9]{2}-"
 )
 WORD = re.compile(r"(?<![\w-])[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])")
-# Where a login does something: who reviews what, who may merge, and their tests and docs.
+# Where a login does something: who reviews what, who may merge, whose word the Upgrade takes, and their tests and docs.
 KEEP = {
     ".github/CODEOWNERS", ".github/automerge.json", "scripts/test_automerge.py", "scripts/test_codeowners.py",
-    "docs/maintaining.md", "scripts/public_text.py", "scripts/test_public_text.py",
+    "docs/maintaining.md", "scripts/public_text.py", "scripts/test_public_text.py", ".github/upgrade/who.mjs",
 }
 # Another pull request's changelog fragment can't be changed (scripts/changelog.py check): its wording is fixed when a
 # release folds it into CHANGELOG.md, which this check reads.

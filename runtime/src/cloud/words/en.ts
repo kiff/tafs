@@ -603,6 +603,7 @@ export const en = {
   start_later: "Not now",
   start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
   start_by_manager: "Only someone who can manage it can start it.",
+  start_look_refused: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.",
   start_failed: "It couldn't start just now. Try again in a moment, or ask Coach to look at it.",
   start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
@@ -1203,6 +1204,7 @@ export const en = {
   // may say it did, so it waits for the owner, however the door replies.
   door_concern_record: "the Record shows a call that didn't go through, or whose outcome isn't known",
   door_concern_record_post: (text: string) => `a post from this task wasn't sent: “${text}”`,
+  door_concern_owner_line: "it had left something for you, and its last message no longer says so",
   // A door's reply that answered part of what was asked and left the rest for a person (the taf said FOR_OWNER).
   door_cant_do_partial: (taf: string, who: string) => `${taf} answered part of what ${who} asked. The rest waits here for you.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} answered part of what ${who} asked${about}. The rest is waiting for you: open the tafs app to answer it.`,
@@ -1253,7 +1255,8 @@ export const en = {
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",
   tz_words: (zone: string) => `Times in ${zone}`,
-  tz_schedule: (zone: string) => `Its schedule still uses ${zone}. Apply the account's time zone again to update it.`,
+  // Said where a Card limits a day and the taf's hours are in another place: the day is KIFF's, by the account's zone.
+  card_day: (place: string) => `A day on its Card starts at midnight (${place}).`,
   // A card's steps (handler.ts withLine): where they stand.
   steps_done: (n: number) => `Done · ${n} of ${n}`,
   steps_at: (i: number, n: number, label: string) => `Step ${i} of ${n}${label ? ` · ${label}` : ""}`,

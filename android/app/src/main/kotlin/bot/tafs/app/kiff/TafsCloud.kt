@@ -279,6 +279,11 @@ class TafsCloud(
     KiffClient.json.decodeFromString<SetupResponse>(String(send("POST", "/v1/setup", jsonBody("draft_id" to draft, "claim_secret" to claimSecret)))).setup
       ?: throw CloudError(502, Words.Error.cloudNoCoach)
 
+  /** [startSetup] for a session that approves nothing: KIFF's `sealed_claim`, sent as it came, which only tafs cloud opens. */
+  suspend fun startSetupSealed(draft: String, sealedClaim: String): CloudSetup =
+    KiffClient.json.decodeFromString<SetupResponse>(String(send("POST", "/v1/setup", jsonBody("draft_id" to draft, "sealed_claim" to sealedClaim)))).setup
+      ?: throw CloudError(502, Words.Error.cloudNoCoach)
+
   private fun jsonBody(vararg fields: Pair<String, String>): ByteArray =
     KiffClient.json.encodeToString(
       kotlinx.serialization.json.JsonObject.serializer(),

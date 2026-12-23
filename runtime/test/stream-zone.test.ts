@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
-import { handleStream, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -55,7 +56,7 @@ describe("a typed message sent over the stream says the person's own date and ti
     expect(w.agents.saids.at(-1)!.text).toContain(`${ZONE} Pacific/Kiritimati: it's Monday, 7 December 2026 at 13:30 there now.`);
   });
 
-  it("adds no line for a zone that isn't one, or with none; Coach's streamed message keeps its own account zone line", async () => {
+  it("adds no line for a zone that isn't one, or with none; Coach is told the device's zone too", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     expect(await stream(w, RAE, "Not/AZone")).toBe(200);
@@ -63,6 +64,6 @@ describe("a typed message sent over the stream says the person's own date and ti
     expect(await stream(w, RAE)).toBe(200);
     expect(w.agents.saids.at(-1)!.text).not.toContain("[tafs time zone]");
     expect(await stream(w, COACH, "Pacific/Kiritimati")).toBe(200);
-    expect(w.agents.saids.at(-1)!.text).not.toContain(ZONE);
+    expect(w.agents.saids.at(-1)!.text).toContain(`${ZONE} Pacific/Kiritimati: it's Monday, 7 December 2026 at 13:30 there now.`);
   });
 });

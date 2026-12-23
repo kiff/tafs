@@ -3436,6 +3436,36 @@ enum Words {
         /// Who sees it
         static var whoSees: String { Words.line("files.who_sees") }
     }
+    enum Guide {
+        /// Add my phone
+        static var addMyPhone: String { Words.line("guide.add_my_phone") }
+        /// Add your phone, once
+        static var addTitle: String { Words.line("guide.add_title") }
+        /// From now on, your phone buzzes when something needs you.
+        static var doneBody: String { Words.line("guide.done_body") }
+        /// All set
+        static var doneTitle: String { Words.line("guide.done_title") }
+        /// “{what}” is on your phone now.
+        static func goesOn(what: String) -> String { Words.line("guide.goes_on", what) }
+        /// Later
+        static var later: String { Words.line("guide.later") }
+        /// You keep working here. When something needs your yes, your phone buzzes, you confirm with your face or fingerprint, and this computer goes on. Like with your bank.
+        static var phoneBody: String { Words.line("guide.phone_body") }
+        /// This computer can't read it. Your phone can.
+        static var phoneTitle: String { Words.line("guide.phone_title") }
+        /// Confirm here with your face or fingerprint.
+        static var stepHere: String { Words.line("guide.step_here") }
+        /// Open tafs on your phone. No tafs yet? Get it from the App Store or Google Play.
+        static var stepOpen: String { Words.line("guide.step_open") }
+        /// Go to {account}, {devices}, {pair}.
+        static func stepPath(account: String, devices: String, pair: String) -> String { Words.line("guide.step_path", account, devices, pair) }
+        /// Scan this code, and confirm on your phone with your face or fingerprint.
+        static var stepScan: String { Words.line("guide.step_scan") }
+        /// Your tafs work for you, but only you decide what they may do. You say so with your fingerprint or your face. No taf can do it for you, and neither can tafs.
+        static var yesBody: String { Words.line("guide.yes_body") }
+        /// Your fingerprint is your yes
+        static var yesTitle: String { Words.line("guide.yes_title") }
+    }
     enum Halt {
         /// Halt again
         static var again: String { Words.line("halt.again") }

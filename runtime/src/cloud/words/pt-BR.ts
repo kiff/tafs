@@ -1,5 +1,4 @@
 import { type When, type Words, wider } from "./en.js";
-import { pt } from "./pt.js";
 
 /** As pt.ts's: "at" a time, a list as Brazil joins one, a line's first letter capitalized. */
 const at = (t: When) => (t.day ? `${t.day}, às ${t.hm}` : `às ${t.hm}`);
@@ -9,11 +8,10 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 /**
  * Brazilian Portuguese (pt-BR): pt's words with the lines that read differently in Brazil on top ("você" throughout,
  * "conexão", "Entrar", "celular", the gerund for "está a fazer"), as the apps' `app/strings/pt-BR/` is over `pt`.
- * Only those lines are here, so pt-BR never falls behind pt. Lines that state a legal rule (consent, terms, privacy,
+ * Only those lines are here, and words/index.ts puts them over pt's, so pt-BR never falls behind pt. Lines that state a legal rule (consent, terms, privacy,
  * age) aren't: they read as pt's until the language reviewer writes them (docs/languages.md, Regional variants).
  */
-export const ptBR: Words = {
-  ...pt,
+export const ptBR: Partial<Words> = {
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site: string) => `Ele precisa preencher e clicar em ${site}`,
   refusal_closed_body: "O Card dele ainda não permite. O Coach redige a mudança para você assinar.",
@@ -424,6 +422,7 @@ export const ptBR: Words = {
   start_later: "Agora não",
   start_changed: (name: string) => `${name} mudou desde o cartão em que você tocou. Leia este antes de iniciá-lo.`,
   start_by_manager: "Só quem pode gerenciá-lo pode iniciá-lo.",
+  start_look_refused: "O aplicativo dele recusou a primeira leitura, então ele ainda não está pronto. O Coach pode dizer o que fazer.",
   start_failed: "Não foi possível iniciá-lo agora. Tente novamente daqui a pouco ou peça ao Coach para verificar.",
   start_on_phone: "Este dispositivo só permite ver. Inicie no seu celular.",
   unanswered_many_halted: (messages, mf, events, ef) =>
@@ -499,7 +498,6 @@ export const ptBR: Words = {
   install_not_a_read: (n) => `A versão ${n} não foi instalada: sua verificação prevista alteraria algo, e uma verificação só pode ler. Pode pedir ao Coach para mudar a verificação para uma que só leia e depois instalar essa versão.`,
   coach_line_answered: "Terminou: abra sua execução para ver a resposta.",
   runs_end: "Nada mais antigo nas execuções salvas",
-  tz_schedule: (zone) => `Seu agendamento ainda usa ${zone}. Aplique novamente o fuso horário da conta para o atualizar.`,
   check_found: (n, form) => (form === "one" ? `Sua verificação encontrou ${n} item novo.` : `Sua verificação encontrou ${n} itens novos.`),
   ct_tafs_state: "Ver como seus tafs estão configurados, as versões e as execuções",
   ct_taf_check: "Verificar o que está acontecendo com um taf",
@@ -658,6 +656,7 @@ export const ptBR: Words = {
   door_concern_off_list_link: (host: string) => `tem um link para um site que esta porta não permite (${host})`,
   door_concern_record: "o registro mostra uma chamada que não foi concluída ou cujo resultado é desconhecido",
   door_concern_record_post: (text: string) => `uma publicação desta tarefa não foi enviada: «${text}»`,
+  door_concern_owner_line: "ele tinha deixado algo para você, e a última mensagem dele não diz mais isso",
   door_cant_do_partial: (taf: string, who: string) => `${taf} respondeu parte do que ${who} perguntou. O resto está esperando você aqui.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} respondeu parte do que ${who} perguntou${about}. O resto está esperando você: abra o app tafs para responder.`,
   door_link_door_missing: (channel: string) => `A porta do Slack do seu taf não está configurada, então ele não consegue ouvir #${channel}.`,

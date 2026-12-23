@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { PAGE_TOOLS, TOOLS } from "../src/cloud/coach.js";
-import { handle, handleStream, type HTTPEvent, PAGE, pageReadKey, pageReadsKey, SETUP_JOB, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { handle, handleStream, type HTTPEvent, PAGE, pageReadKey, pageReadsKey, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
 import { givePageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 

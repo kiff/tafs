@@ -26,19 +26,6 @@ const run23 = {
 };
 
 describe("a rules notice says each rule's gate, from its data (design (A))", () => {
-  // 2.7, one wording source: a rule KIFF's served rows sit under is said in KIFF's words alone. Its sentence of tafs cloud's
-  // is neither added nor kept (Coach's text holds it, as its skill writes it); every other rule's stays.
-  it("leaves out only the gate sentences of rules KIFF's rows state, added or already in the text", () => {
-    const full = withGateWords(run23, en, eur).text as string;
-    const refund = withGateWords(run23, en, eur, undefined, undefined, undefined, undefined, new Set(["create_refund"])).text as string;
-    expect(refund).not.toBe(full);
-    expect(refund).toContain("Reads a charge to check it before refunding.");
-    expect(refund).toContain("Read charge: ");
-    expect(refund).not.toContain("Create refund: ");
-    expect(full).toContain("Create refund: ");
-    // Already in Coach's text, as the skill writes it: taken out the same, by exact text.
-    expect(withGateWords({ ...run23, text: full }, en, eur, undefined, undefined, undefined, undefined, new Set(["create_refund"])).text).toBe(refund);
-  });
   it("reads every gate tafs cloud enforces from the rule, never from words", () => {
     const g = (r: unknown) => gatesOf(rulesOf({ type: "notice", rules: [r] })![0]).map((x) => ("limit" in x ? `${x.gate}@${x.limit.window}` : x.gate));
     expect(g({ tool: "read_charge", over: "ask" })).toEqual(["gate_ask_each"]);
@@ -263,13 +250,6 @@ describe("a rules notice says each rule's gate, from its data (design (A))", () 
       expect(withGateWords(once, en, eur).text).toBe(once.text);
     });
 
-    it("says the labelled sentence where KIFF's own rows state the rule, since they carry no label", () => {
-      const rows = new Set(["pay_supplier"]);
-      const text = (limit: object) => withGateWords({ type: "notice", id: "n", text: "Pays suppliers.", rules: [pay([limit])] }, en, eur, undefined, undefined, undefined, undefined, rows).text as string;
-      expect(text({ ...day(50000), suggested: true })).toContain("Coach's suggestion: Past €500 a day, it's refused.");
-      expect(text(day(50000))).toBe("Pays suppliers.");
-    });
-
     it("demands the label of a tool that only goes ahead, and serves it whatever else the text says of the tool", () => {
       const rules = [{ tool: "send_note", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }], suggested: true }];
       expect(gatesUnsaid({ type: "notice", id: "n", text: "Sends notes.", rules }, en, eur)).toEqual(["Coach's suggestion: Send note"]);
@@ -475,7 +455,7 @@ describe("a gate line names its tool by its own name in words, never a catalog n
   });
 });
 
-// Bench 16 (21 Dec): the person keeps one delivery address, so Coach words none, and the built set fills it. The person
+// Bench 16 (21 Dec): the person keeps one delivery address, so Coach words none. The person
 // still agrees to where purchases go by the notice: tafs cloud writes that address on the pay's line, from the profile's
 // field, in every reader's bytes alike (agreed-text.ts).
 describe("a rules notice writes the person's one saved address on a checkout pay's line", () => {

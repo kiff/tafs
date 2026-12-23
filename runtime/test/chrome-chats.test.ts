@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CHROME_ROUTES, chromeMayCall, chromeOf } from "../src/cloud/chrome-chats.js";
-import { handle, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { givePageConsent, PAGE_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { whoIs } from "../src/cloud/kiff.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
