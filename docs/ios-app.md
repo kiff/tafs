@@ -1547,7 +1547,8 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes
   (`KIFFClient.answerAsk`), to tafs cloud for a version's or a trial's (`TafsCloud.answerAsk`). **Declining** is
-  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android.
+  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android. A refused answer, approve or decline (most often an ask that changed or ended meanwhile), is said and the asks are read
+  again, so a row that's gone doesn't stay.
 
 ## Pairing a Chrome
 

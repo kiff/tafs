@@ -3939,6 +3939,9 @@ final class AppModel: ObservableObject {
             }
         } catch {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
+            // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
             return false
         }
         await loadAsks()
@@ -3961,6 +3964,9 @@ final class AppModel: ObservableObject {
             try await kiff.declineAsk(ask.id, signedBy: { try signer.signConfirmed($0) })
         } catch {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
+            // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
             return false
         }
         await loadAsks()

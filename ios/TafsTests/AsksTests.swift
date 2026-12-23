@@ -366,6 +366,23 @@ final class AsksModelTests: XCTestCase {
         XCTAssertFalse(model.asksUnread, "a read that answers clears it")
     }
 
+    /// A decline KIFF refuses, the ask having changed or ended meanwhile, is said, and the asks are read again: a row that's
+    /// gone isn't left standing with nothing to answer.
+    func testARefusedDeclineReadsTheAsksAgain() async throws {
+        let model = await kiffModel()
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine)]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.asks.map(\.id), ["a1"])
+        StubProtocol.responses["POST /v1/me/asks/a1/decline"] = (409, #"{"error":"stale"}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        let declined = await model.declineAsk(model.asks[0], reason: "Decline")
+        XCTAssertFalse(declined)
+        XCTAssertNotNil(model.askError, "the refusal is said")
+        XCTAssertTrue(model.asks.isEmpty, "and the asks are read again: the one that changed meanwhile is gone")
+    }
+
     func testANoAppDraftIsDrawnOnlyWithItsCardsReadAndNoneStillADraft() async throws {
         // The shared table's N1 and N2 (vectors/cards-for-the-phone.json): a taf with no app is approved on the phone as its own
         // Coach approves it, its Cards read and none; unread, or signed already, it gets no frame and Decline only.
