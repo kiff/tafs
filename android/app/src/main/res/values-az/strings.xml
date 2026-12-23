@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">Telefonunuzda təsdiqləndi.</string>
     <string name="approval_ask_cant_approve_here">Bu sorğunu burada təsdiqləmək olmur. Onu rədd edə bilərsiniz.</string>
     <string name="approval_ask_decline_sheet">%1$s cihazından gələn sorğunu rədd edir. Heç nə təsdiqlənmir.</string>
-    <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə göndərilmədi.</string>
-    <string name="approval_ask_declined_on_unnamed">Telefonunuzda rədd edildi. Heç nə göndərilmədi.</string>
+    <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə təsdiqlənmədi.</string>
+    <string name="approval_ask_declined_on_unnamed">Telefonunuzda rədd edildi. Heç nə təsdiqlənmədi.</string>
     <string name="approval_ask_for_taf">%1$s üçün.</string>
-    <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə göndərilmədi.</string>
-    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi.</string>
+    <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
+    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz.</string>
     <string name="approval_ask_paused_row">Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi, cavabsız qaldı və ya ləğv edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz.</string>

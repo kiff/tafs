@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">Telefonunuzda onaylandı.</string>
     <string name="approval_ask_cant_approve_here">Bu istek burada onaylanamaz. Reddedebilirsiniz.</string>
     <string name="approval_ask_decline_sheet">%1$s cihazından gelen isteği reddeder. Hiçbir şey onaylanmaz.</string>
-    <string name="approval_ask_declined_on">%1$s cihazında reddedildi. Hiçbir şey gönderilmedi.</string>
-    <string name="approval_ask_declined_on_unnamed">Telefonunuzda reddedildi. Hiçbir şey gönderilmedi.</string>
+    <string name="approval_ask_declined_on">%1$s cihazında reddedildi. Hiçbir şey onaylanmadı.</string>
+    <string name="approval_ask_declined_on_unnamed">Telefonunuzda reddedildi. Hiçbir şey onaylanmadı.</string>
     <string name="approval_ask_for_taf">%1$s için.</string>
-    <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey gönderilmedi.</string>
-    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey gönderilmedi.</string>
+    <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey onaylanmadı.</string>
+    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey onaylanmadı.</string>
     <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
     <string name="approval_ask_paused_row">Duraklatıldı: bir saat içinde üç isteği reddedildi, yanıtsız kaldı veya iptal edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.</string>

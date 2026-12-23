@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">तपाईंको फोनमा स्वीकृत गरियो।</string>
     <string name="approval_ask_cant_approve_here">यो अनुरोध यहाँ स्वीकृत गर्न सकिँदैन। तपाईं यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
     <string name="approval_ask_decline_sheet">%1$s बाट आएको अनुरोध अस्वीकार गर्छ। केही पनि स्वीकृत हुँदैन।</string>
-    <string name="approval_ask_declined_on">%1$s मा अस्वीकार गरियो। केही पठाइएन।</string>
-    <string name="approval_ask_declined_on_unnamed">तपाईंको फोनमा अस्वीकार गरियो। केही पठाइएन।</string>
+    <string name="approval_ask_declined_on">%1$s मा अस्वीकार गरियो। केही स्वीकृत भएन।</string>
+    <string name="approval_ask_declined_on_unnamed">तपाईंको फोनमा अस्वीकार गरियो। केही स्वीकृत भएन।</string>
     <string name="approval_ask_for_taf">%1$s का लागि।</string>
-    <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही पठाइएन।</string>
-    <string name="approval_ask_no_answer_unnamed">तपाईंको फोनबाट जवाफ आएन। केही पठाइएन।</string>
+    <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही स्वीकृत भएन।</string>
+    <string name="approval_ask_no_answer_unnamed">तपाईंको फोनबाट जवाफ आएन। केही स्वीकृत भएन।</string>
     <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन।</string>
     <string name="approval_ask_paused_row">रोकिएको छ: एक घण्टाभित्र यसका तीन अनुरोध अस्वीकार भए, तिनको जवाफ आएन वा ती रद्द भए।</string>
     <string name="approval_ask_paused_unnamed">यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन।</string>

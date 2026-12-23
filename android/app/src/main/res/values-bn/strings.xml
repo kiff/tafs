@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">আপনার ফোনে অনুমোদিত।</string>
     <string name="approval_ask_cant_approve_here">এই অনুরোধটি এখানে অনুমোদন করা যায় না। আপনি এটি প্রত্যাখ্যান করতে পারেন।</string>
     <string name="approval_ask_decline_sheet">%1$s থেকে আসা অনুরোধটি প্রত্যাখ্যান করে। কিছুই অনুমোদিত হয় না।</string>
-    <string name="approval_ask_declined_on">%1$s-এ প্রত্যাখ্যাত। কিছু পাঠানো হয়নি।</string>
-    <string name="approval_ask_declined_on_unnamed">আপনার ফোনে প্রত্যাখ্যাত। কিছু পাঠানো হয়নি।</string>
+    <string name="approval_ask_declined_on">%1$s-এ প্রত্যাখ্যাত। কিছু অনুমোদিত হয়নি।</string>
+    <string name="approval_ask_declined_on_unnamed">আপনার ফোনে প্রত্যাখ্যাত। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_for_taf">%1$s-এর জন্য।</string>
-    <string name="approval_ask_no_answer">%1$s থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।</string>
-    <string name="approval_ask_no_answer_unnamed">আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।</string>
+    <string name="approval_ask_no_answer">%1$s থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
+    <string name="approval_ask_no_answer_unnamed">আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_paused">এই কম্পিউটার এখন %1$s-এর কাছে চাইতে পারবে না।</string>
     <string name="approval_ask_paused_row">থামানো আছে: এক ঘণ্টার মধ্যে এর তিনটি অনুরোধ প্রত্যাখ্যাত হয়েছে, কোনো উত্তর পায়নি বা বাতিল হয়েছে।</string>
     <string name="approval_ask_paused_unnamed">এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না।</string>

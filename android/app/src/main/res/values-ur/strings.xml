@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">آپ کے فون پر منظور کیا گیا۔</string>
     <string name="approval_ask_cant_approve_here">اس درخواست کو یہاں منظور نہیں کیا جا سکتا۔ اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="approval_ask_decline_sheet">%1$s سے آئی درخواست مسترد کرتا ہے۔ کچھ بھی منظور نہیں ہوتا۔</string>
-    <string name="approval_ask_declined_on">%1$s پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
-    <string name="approval_ask_declined_on_unnamed">آپ کے فون پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_declined_on">%1$s پر مسترد کیا گیا۔ کچھ منظور نہیں ہوا۔</string>
+    <string name="approval_ask_declined_on_unnamed">آپ کے فون پر مسترد کیا گیا۔ کچھ منظور نہیں ہوا۔</string>
     <string name="approval_ask_for_taf">%1$s کے لیے۔</string>
-    <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
-    <string name="approval_ask_no_answer_unnamed">آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ منظور نہیں ہوا۔</string>
+    <string name="approval_ask_no_answer_unnamed">آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ منظور نہیں ہوا۔</string>
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔</string>
     <string name="approval_ask_paused_row">روکا گیا: ایک گھنٹے میں اس کی تین درخواستیں مسترد ہوئیں، ان کا جواب نہیں ملا یا وہ منسوخ ہوئیں۔</string>
     <string name="approval_ask_paused_unnamed">یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔</string>

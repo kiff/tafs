@@ -88,11 +88,11 @@
     <string name="approval_ask_approved_on_unnamed">Schválené vo vašom telefóne.</string>
     <string name="approval_ask_cant_approve_here">Túto žiadosť tu nemožno schváliť. Môžete ju odmietnuť.</string>
     <string name="approval_ask_decline_sheet">Zamietne žiadosť zo zariadenia %1$s. Nič sa neschváli.</string>
-    <string name="approval_ask_declined_on">Odmietnuté v zariadení %1$s. Nič sa neodoslalo.</string>
-    <string name="approval_ask_declined_on_unnamed">Odmietnuté vo vašom telefóne. Nič sa neodoslalo.</string>
+    <string name="approval_ask_declined_on">Odmietnuté v zariadení %1$s. Nič sa neschválilo.</string>
+    <string name="approval_ask_declined_on_unnamed">Odmietnuté vo vašom telefóne. Nič sa neschválilo.</string>
     <string name="approval_ask_for_taf">Pre %1$s.</string>
-    <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neodoslalo.</string>
-    <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neodoslalo.</string>
+    <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neschválilo.</string>
+    <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neschválilo.</string>
     <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s.</string>
     <string name="approval_ask_paused_row">Pozastavené: počas hodiny boli tri jeho žiadosti odmietnuté, zostali bez odpovede alebo boli zrušené.</string>
     <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón.</string>

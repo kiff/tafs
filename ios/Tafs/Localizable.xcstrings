@@ -22731,259 +22731,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رُفض الطلب من %1$@. لم يُرسل شيء."
+            "value": "رُفض الطلب من %1$@. لم تتم الموافقة على شيء."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazında rədd edildi. Heç nə göndərilmədi."
+            "value": "%1$@ cihazında rədd edildi. Heç nə təsdiqlənmədi."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отказано на %1$@. Нищо не беше изпратено."
+            "value": "Отказано на %1$@. Нищо не беше одобрено."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@-এ প্রত্যাখ্যাত। কিছু পাঠানো হয়নি।"
+            "value": "%1$@-এ প্রত্যাখ্যাত। কিছু অনুমোদিত হয়নি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rebutjat a %1$@. No s'ha enviat res."
+            "value": "Rebutjat a %1$@. No s'ha aprovat res."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odmítnuto v zařízení %1$@. Nic se neodeslalo."
+            "value": "Odmítnuto v zařízení %1$@. Nic se neschválilo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf %1$@ abgelehnt. Nichts wurde gesendet."
+            "value": "Auf %1$@ abgelehnt. Nichts wurde genehmigt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Declined on %1$@. Nothing was sent."
+            "value": "Declined on %1$@. Nothing was approved."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechazado en %1$@. No se envió nada."
+            "value": "Rechazado en %1$@. No se aprobó nada."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seadmes %1$@ keelduti. Midagi ei saadetud."
+            "value": "Seadmes %1$@ keelduti. Midagi ei kinnitatud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusé sur l'appareil %1$@. Rien n'a été envoyé."
+            "value": "Refusé sur l'appareil %1$@. Rien n'a été approuvé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "נדחה ב-%1$@. שום דבר לא נשלח."
+            "value": "נדחה ב-%1$@. שום דבר לא אושר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ पर अस्वीकार किया गया। कुछ नहीं भेजा गया।"
+            "value": "%1$@ पर अस्वीकार किया गया। कुछ मंज़ूर नहीं हुआ।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbijeno na uređaju %1$@. Ništa nije poslano."
+            "value": "Odbijeno na uređaju %1$@. Ništa nije odobreno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elutasítva ezen: %1$@. Semmi sem ment el."
+            "value": "Elutasítva ezen: %1$@. Semmi sem lett jóváhagyva."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Մերժվեց %1$@ սարքում։ Ոչինչ չուղարկվեց։"
+            "value": "Մերժվեց %1$@ սարքում։ Ոչինչ չհաստատվեց։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditolak di %1$@. Tidak ada yang dikirim."
+            "value": "Ditolak di %1$@. Tidak ada yang disetujui."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rifiutato su %1$@. Non è stato inviato nulla."
+            "value": "Rifiutato su %1$@. Non è stato approvato nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ で拒否されました。何も送信されていません。"
+            "value": "%1$@ で拒否されました。何も承認されていません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "უარყოფილია მოწყობილობაზე: %1$@. არაფერი გაიგზავნა."
+            "value": "უარყოფილია მოწყობილობაზე: %1$@. არაფერი დამტკიცებულა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានបដិសេធនៅលើ %1$@។ គ្មានអ្វីត្រូវបានផ្ញើទេ។"
+            "value": "បានបដិសេធនៅលើ %1$@។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@에서 거절했습니다. 아무것도 보내지 않았습니다."
+            "value": "%1$@에서 거절했습니다. 승인된 것은 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ປະຕິເສດໃນ %1$@ ແລ້ວ. ບໍ່ມີຫຍັງຖືກສົ່ງ."
+            "value": "ປະຕິເສດໃນ %1$@ ແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atmesta įrenginyje %1$@. Niekas neišsiųsta."
+            "value": "Atmesta įrenginyje %1$@. Niekas nepatvirtinta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noraidīts ierīcē %1$@. Nekas netika nosūtīts."
+            "value": "Noraidīts ierīcē %1$@. Nekas netika apstiprināts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одбиено на %1$@. Ништо не е испратено."
+            "value": "Одбиено на %1$@. Ништо не е одобрено."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ дээр татгалзсан. Юу ч илгээгдээгүй."
+            "value": "%1$@ дээр татгалзсан. Юу ч зөвшөөрөгдөөгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ मा अस्वीकार गरियो। केही पठाइएन।"
+            "value": "%1$@ मा अस्वीकार गरियो। केही स्वीकृत भएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geweigerd op %1$@. Er is niets verstuurd."
+            "value": "Geweigerd op %1$@. Er is niets goedgekeurd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odrzucono na urządzeniu %1$@. Nic nie zostało wysłane."
+            "value": "Odrzucono na urządzeniu %1$@. Nic nie zostało zatwierdzone."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recusado em %1$@. Nada foi enviado."
+            "value": "Recusado em %1$@. Nada foi aprovado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recusado em %1$@. Nada foi enviado."
+            "value": "Recusado em %1$@. Nada foi aprovado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuzat pe %1$@. Nu s-a trimis nimic."
+            "value": "Refuzat pe %1$@. Nu s-a aprobat nimic."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odmietnuté v zariadení %1$@. Nič sa neodoslalo."
+            "value": "Odmietnuté v zariadení %1$@. Nič sa neschválilo."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zavrnjeno v napravi %1$@. Nič ni bilo poslano."
+            "value": "Zavrnjeno v napravi %1$@. Nič ni bilo odobreno."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "U refuzua te pajisja %1$@. Asgjë nuk u dërgua."
+            "value": "U refuzua te pajisja %1$@. Asgjë nuk u miratua."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbijeno na uređaju %1$@. Ništa nije poslato."
+            "value": "Odbijeno na uređaju %1$@. Ništa nije odobreno."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปฏิเสธบน %1$@ แล้ว ยังไม่ได้ส่งอะไร"
+            "value": "ปฏิเสธบน %1$@ แล้ว ไม่มีอะไรถูกอนุมัติ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ enjamynda ret edildi. Hiç zat iberilmedi."
+            "value": "%1$@ enjamynda ret edildi. Hiç zat tassyklanmady."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazında reddedildi. Hiçbir şey gönderilmedi."
+            "value": "%1$@ cihazında reddedildi. Hiçbir şey onaylanmadı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔"
+            "value": "%1$@ پر مسترد کیا گیا۔ کچھ منظور نہیں ہوا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã từ chối trên %1$@. Chưa gửi gì cả."
+            "value": "Đã từ chối trên %1$@. Không có gì được phê duyệt."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已在 %1$@ 上拒絕。未傳送任何內容。"
+            "value": "已在 %1$@ 上拒絕。未核准任何項目。"
           }
         }
       }
@@ -22994,259 +22994,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رُفض الطلب من هاتفك. لم يُرسل شيء."
+            "value": "رُفض الطلب من هاتفك. لم تتم الموافقة على شيء."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonunuzda rədd edildi. Heç nə göndərilmədi."
+            "value": "Telefonunuzda rədd edildi. Heç nə təsdiqlənmədi."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отказано на телефона ви. Нищо не беше изпратено."
+            "value": "Отказано на телефона ви. Нищо не беше одобрено."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার ফোনে প্রত্যাখ্যাত। কিছু পাঠানো হয়নি।"
+            "value": "আপনার ফোনে প্রত্যাখ্যাত। কিছু অনুমোদিত হয়নি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rebutjat al teu telèfon. No s'ha enviat res."
+            "value": "Rebutjat al teu telèfon. No s'ha aprovat res."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odmítnuto ve vašem telefonu. Nic se neodeslalo."
+            "value": "Odmítnuto ve vašem telefonu. Nic se neschválilo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf deinem Telefon abgelehnt. Nichts wurde gesendet."
+            "value": "Auf deinem Telefon abgelehnt. Nichts wurde genehmigt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Declined on your phone. Nothing was sent."
+            "value": "Declined on your phone. Nothing was approved."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechazado en tu teléfono. No se envió nada."
+            "value": "Rechazado en tu teléfono. No se aprobó nada."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu telefonis keelduti. Midagi ei saadetud."
+            "value": "Sinu telefonis keelduti. Midagi ei kinnitatud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusé sur votre téléphone. Rien n'a été envoyé."
+            "value": "Refusé sur votre téléphone. Rien n'a été approuvé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "נדחה בטלפון שלך. שום דבר לא נשלח."
+            "value": "נדחה בטלפון שלך. שום דבר לא אושר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके फ़ोन पर अस्वीकार किया गया। कुछ नहीं भेजा गया।"
+            "value": "आपके फ़ोन पर अस्वीकार किया गया। कुछ मंज़ूर नहीं हुआ।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbijeno na vašem telefonu. Ništa nije poslano."
+            "value": "Odbijeno na vašem telefonu. Ništa nije odobreno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elutasítva a telefonodon. Semmi sem ment el."
+            "value": "Elutasítva a telefonodon. Semmi sem lett jóváhagyva."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Մերժվեց ձեր հեռախոսում։ Ոչինչ չուղարկվեց։"
+            "value": "Մերժվեց ձեր հեռախոսում։ Ոչինչ չհաստատվեց։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditolak di ponsel Anda. Tidak ada yang dikirim."
+            "value": "Ditolak di ponsel Anda. Tidak ada yang disetujui."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rifiutato sul tuo telefono. Non è stato inviato nulla."
+            "value": "Rifiutato sul tuo telefono. Non è stato approvato nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スマートフォンで拒否されました。何も送信されていません。"
+            "value": "スマートフォンで拒否されました。何も承認されていません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "უარყოფილია თქვენს ტელეფონზე. არაფერი გაიგზავნა."
+            "value": "უარყოფილია თქვენს ტელეფონზე. არაფერი დამტკიცებულა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានបដិសេធនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានផ្ញើទេ។"
+            "value": "បានបដិសេធនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "휴대폰에서 거절했습니다. 아무것도 보내지 않았습니다."
+            "value": "휴대폰에서 거절했습니다. 승인된 것은 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ປະຕິເສດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ມີຫຍັງຖືກສົ່ງ."
+            "value": "ປະຕິເສດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atmesta jūsų telefone. Niekas neišsiųsta."
+            "value": "Atmesta jūsų telefone. Niekas nepatvirtinta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noraidīts tavā tālrunī. Nekas netika nosūtīts."
+            "value": "Noraidīts tavā tālrunī. Nekas netika apstiprināts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одбиено на твојот телефон. Ништо не е испратено."
+            "value": "Одбиено на твојот телефон. Ништо не е одобрено."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны утсан дээр татгалзсан. Юу ч илгээгдээгүй."
+            "value": "Таны утсан дээр татгалзсан. Юу ч зөвшөөрөгдөөгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको फोनमा अस्वीकार गरियो। केही पठाइएन।"
+            "value": "तपाईंको फोनमा अस्वीकार गरियो। केही स्वीकृत भएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geweigerd op je telefoon. Er is niets verstuurd."
+            "value": "Geweigerd op je telefoon. Er is niets goedgekeurd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odrzucono na Twoim telefonie. Nic nie zostało wysłane."
+            "value": "Odrzucono na Twoim telefonie. Nic nie zostało zatwierdzone."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recusado no seu telefone. Nada foi enviado."
+            "value": "Recusado no seu telefone. Nada foi aprovado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recusado no seu celular. Nada foi enviado."
+            "value": "Recusado no seu celular. Nada foi aprovado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuzat pe telefonul dumneavoastră. Nu s-a trimis nimic."
+            "value": "Refuzat pe telefonul dumneavoastră. Nu s-a aprobat nimic."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odmietnuté vo vašom telefóne. Nič sa neodoslalo."
+            "value": "Odmietnuté vo vašom telefóne. Nič sa neschválilo."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zavrnjeno v vašem telefonu. Nič ni bilo poslano."
+            "value": "Zavrnjeno v vašem telefonu. Nič ni bilo odobreno."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "U refuzua te telefoni juaj. Asgjë nuk u dërgua."
+            "value": "U refuzua te telefoni juaj. Asgjë nuk u miratua."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbijeno na vašem telefonu. Ništa nije poslato."
+            "value": "Odbijeno na vašem telefonu. Ništa nije odobreno."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปฏิเสธบนโทรศัพท์ของคุณแล้ว ยังไม่ได้ส่งอะไร"
+            "value": "ปฏิเสธบนโทรศัพท์ของคุณแล้ว ไม่มีอะไรถูกอนุมัติ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonyňyzda ret edildi. Hiç zat iberilmedi."
+            "value": "Telefonyňyzda ret edildi. Hiç zat tassyklanmady."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonunuzda reddedildi. Hiçbir şey gönderilmedi."
+            "value": "Telefonunuzda reddedildi. Hiçbir şey onaylanmadı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے فون پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔"
+            "value": "آپ کے فون پر مسترد کیا گیا۔ کچھ منظور نہیں ہوا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã từ chối trên điện thoại của bạn. Chưa gửi gì cả."
+            "value": "Đã từ chối trên điện thoại của bạn. Không có gì được phê duyệt."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已在您的手機上拒絕。未傳送任何內容。"
+            "value": "已在您的手機上拒絕。未核准任何項目。"
           }
         }
       }
@@ -23520,259 +23520,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا رد من %1$@. لم يُرسل شيء."
+            "value": "لا رد من %1$@. لم تتم الموافقة على شيء."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazından cavab gəlmədi. Heç nə göndərilmədi."
+            "value": "%1$@ cihazından cavab gəlmədi. Heç nə təsdiqlənmədi."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Няма отговор от %1$@. Нищо не беше изпратено."
+            "value": "Няма отговор от %1$@. Нищо не беше одобрено."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।"
+            "value": "%1$@ থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cap resposta de %1$@. No s'ha enviat res."
+            "value": "Cap resposta de %1$@. No s'ha aprovat res."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zařízení %1$@ neodpovědělo. Nic se neodeslalo."
+            "value": "Zařízení %1$@ neodpovědělo. Nic se neschválilo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Antwort von %1$@. Nichts wurde gesendet."
+            "value": "Keine Antwort von %1$@. Nichts wurde genehmigt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No answer from %1$@. Nothing was sent."
+            "value": "No answer from %1$@. Nothing was approved."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin respuesta de %1$@. No se envió nada."
+            "value": "Sin respuesta de %1$@. No se aprobó nada."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seadmest %1$@ vastust ei tulnud. Midagi ei saadetud."
+            "value": "Seadmest %1$@ vastust ei tulnud. Midagi ei kinnitatud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de réponse de l'appareil %1$@. Rien n'a été envoyé."
+            "value": "Pas de réponse de l'appareil %1$@. Rien n'a été approuvé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אין תשובה מ-%1$@. שום דבר לא נשלח."
+            "value": "אין תשובה מ-%1$@. שום דבר לא אושר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।"
+            "value": "%1$@ से कोई जवाब नहीं आया। कुछ मंज़ूर नहीं हुआ।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nema odgovora s uređaja %1$@. Ništa nije poslano."
+            "value": "Nema odgovora s uređaja %1$@. Ništa nije odobreno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nem jött válasz innen: %1$@. Semmi sem ment el."
+            "value": "Nem jött válasz innen: %1$@. Semmi sem lett jóváhagyva."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։"
+            "value": "%1$@ սարքից պատասխան չեկավ։ Ոչինչ չհաստատվեց։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada jawaban dari %1$@. Tidak ada yang dikirim."
+            "value": "Tidak ada jawaban dari %1$@. Tidak ada yang disetujui."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuna risposta da %1$@. Non è stato inviato nulla."
+            "value": "Nessuna risposta da %1$@. Non è stato approvato nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ から応答がありません。何も送信されていません。"
+            "value": "%1$@ から応答がありません。何も承認されていません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "პასუხი არ მოსულა მოწყობილობიდან: %1$@. არაფერი გაიგზავნა."
+            "value": "პასუხი არ მოსულა მოწყობილობიდან: %1$@. არაფერი დამტკიცებულა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "គ្មានចម្លើយពី %1$@។ គ្មានអ្វីត្រូវបានផ្ញើទេ។"
+            "value": "គ្មានចម្លើយពី %1$@។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@에서 응답이 없습니다. 아무것도 보내지 않았습니다."
+            "value": "%1$@에서 응답이 없습니다. 승인된 것은 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບໍ່ມີຄຳຕອບຈາກ %1$@. ບໍ່ມີຫຍັງຖືກສົ່ງ."
+            "value": "ບໍ່ມີຄຳຕອບຈາກ %1$@. ບໍ່ມີຫຍັງຖືກອະນຸມັດ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Įrenginys %1$@ neatsakė. Niekas neišsiųsta."
+            "value": "Įrenginys %1$@ neatsakė. Niekas nepatvirtinta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ierīce %1$@ neatbildēja. Nekas netika nosūtīts."
+            "value": "Ierīce %1$@ neatbildēja. Nekas netika apstiprināts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нема одговор од %1$@. Ништо не е испратено."
+            "value": "Нема одговор од %1$@. Ништо не е одобрено."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@-аас хариу ирээгүй. Юу ч илгээгдээгүй."
+            "value": "%1$@-аас хариу ирээгүй. Юу ч зөвшөөрөгдөөгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ बाट जवाफ आएन। केही पठाइएन।"
+            "value": "%1$@ बाट जवाफ आएन। केही स्वीकृत भएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen antwoord van %1$@. Er is niets verstuurd."
+            "value": "Geen antwoord van %1$@. Er is niets goedgekeurd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brak odpowiedzi z urządzenia %1$@. Nic nie zostało wysłane."
+            "value": "Brak odpowiedzi z urządzenia %1$@. Nic nie zostało zatwierdzone."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem resposta de %1$@. Nada foi enviado."
+            "value": "Sem resposta de %1$@. Nada foi aprovado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem resposta de %1$@. Nada foi enviado."
+            "value": "Sem resposta de %1$@. Nada foi aprovado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niciun răspuns de la %1$@. Nu s-a trimis nimic."
+            "value": "Niciun răspuns de la %1$@. Nu s-a aprobat nimic."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zariadenie %1$@ neodpovedalo. Nič sa neodoslalo."
+            "value": "Zariadenie %1$@ neodpovedalo. Nič sa neschválilo."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Naprava %1$@ ni odgovorila. Nič ni bilo poslano."
+            "value": "Naprava %1$@ ni odgovorila. Nič ni bilo odobreno."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asnjë përgjigje nga pajisja %1$@. Asgjë nuk u dërgua."
+            "value": "Asnjë përgjigje nga pajisja %1$@. Asgjë nuk u miratua."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nema odgovora sa uređaja %1$@. Ništa nije poslato."
+            "value": "Nema odgovora sa uređaja %1$@. Ništa nije odobreno."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่มีการตอบกลับจาก %1$@ ยังไม่ได้ส่งอะไร"
+            "value": "ไม่มีการตอบกลับจาก %1$@ ไม่มีอะไรถูกอนุมัติ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ enjamyndan jogap gelmedi. Hiç zat iberilmedi."
+            "value": "%1$@ enjamyndan jogap gelmedi. Hiç zat tassyklanmady."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazından yanıt yok. Hiçbir şey gönderilmedi."
+            "value": "%1$@ cihazından yanıt yok. Hiçbir şey onaylanmadı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔"
+            "value": "%1$@ سے کوئی جواب نہیں آیا۔ کچھ منظور نہیں ہوا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có phản hồi từ %1$@. Chưa gửi gì cả."
+            "value": "Không có phản hồi từ %1$@. Không có gì được phê duyệt."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 沒有回應。未傳送任何內容。"
+            "value": "%1$@ 沒有回應。未核准任何項目。"
           }
         }
       }
@@ -23783,259 +23783,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا رد من هاتفك. لم يُرسل شيء."
+            "value": "لا رد من هاتفك. لم تتم الموافقة على شيء."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi."
+            "value": "Telefonunuzdan cavab gəlmədi. Heç nə təsdiqlənmədi."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Няма отговор от телефона ви. Нищо не беше изпратено."
+            "value": "Няма отговор от телефона ви. Нищо не беше одобрено."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।"
+            "value": "আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cap resposta del teu telèfon. No s'ha enviat res."
+            "value": "Cap resposta del teu telèfon. No s'ha aprovat res."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Váš telefon neodpověděl. Nic se neodeslalo."
+            "value": "Váš telefon neodpověděl. Nic se neschválilo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Antwort von deinem Telefon. Nichts wurde gesendet."
+            "value": "Keine Antwort von deinem Telefon. Nichts wurde genehmigt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No answer from your phone. Nothing was sent."
+            "value": "No answer from your phone. Nothing was approved."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin respuesta de tu teléfono. No se envió nada."
+            "value": "Sin respuesta de tu teléfono. No se aprobó nada."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu telefonist vastust ei tulnud. Midagi ei saadetud."
+            "value": "Sinu telefonist vastust ei tulnud. Midagi ei kinnitatud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de réponse de votre téléphone. Rien n'a été envoyé."
+            "value": "Pas de réponse de votre téléphone. Rien n'a été approuvé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אין תשובה מהטלפון שלך. שום דבר לא נשלח."
+            "value": "אין תשובה מהטלפון שלך. שום דבר לא אושר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके फ़ोन से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।"
+            "value": "आपके फ़ोन से कोई जवाब नहीं आया। कुछ मंज़ूर नहीं हुआ।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nema odgovora s vašeg telefona. Ništa nije poslano."
+            "value": "Nema odgovora s vašeg telefona. Ništa nije odobreno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nem jött válasz a telefonodról. Semmi sem ment el."
+            "value": "Nem jött válasz a telefonodról. Semmi sem lett jóváhagyva."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չուղարկվեց։"
+            "value": "Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չհաստատվեց։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada jawaban dari ponsel Anda. Tidak ada yang dikirim."
+            "value": "Tidak ada jawaban dari ponsel Anda. Tidak ada yang disetujui."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuna risposta dal tuo telefono. Non è stato inviato nulla."
+            "value": "Nessuna risposta dal tuo telefono. Non è stato approvato nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スマートフォンから応答がありません。何も送信されていません。"
+            "value": "スマートフォンから応答がありません。何も承認されていません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "პასუხი არ მოსულა თქვენი ტელეფონიდან. არაფერი გაიგზავნა."
+            "value": "პასუხი არ მოსულა თქვენი ტელეფონიდან. არაფერი დამტკიცებულა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "គ្មានចម្លើយពីទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានផ្ញើទេ។"
+            "value": "គ្មានចម្លើយពីទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "휴대폰에서 응답이 없습니다. 아무것도 보내지 않았습니다."
+            "value": "휴대폰에서 응답이 없습니다. 승인된 것은 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກສົ່ງ."
+            "value": "ບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų telefonas neatsakė. Niekas neišsiųsta."
+            "value": "Jūsų telefonas neatsakė. Niekas nepatvirtinta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tavs tālrunis neatbildēja. Nekas netika nosūtīts."
+            "value": "Tavs tālrunis neatbildēja. Nekas netika apstiprināts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нема одговор од твојот телефон. Ништо не е испратено."
+            "value": "Нема одговор од твојот телефон. Ништо не е одобрено."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны утаснаас хариу ирээгүй. Юу ч илгээгдээгүй."
+            "value": "Таны утаснаас хариу ирээгүй. Юу ч зөвшөөрөгдөөгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको फोनबाट जवाफ आएन। केही पठाइएन।"
+            "value": "तपाईंको फोनबाट जवाफ आएन। केही स्वीकृत भएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen antwoord van je telefoon. Er is niets verstuurd."
+            "value": "Geen antwoord van je telefoon. Er is niets goedgekeurd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brak odpowiedzi z Twojego telefonu. Nic nie zostało wysłane."
+            "value": "Brak odpowiedzi z Twojego telefonu. Nic nie zostało zatwierdzone."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem resposta do seu telefone. Nada foi enviado."
+            "value": "Sem resposta do seu telefone. Nada foi aprovado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem resposta do seu celular. Nada foi enviado."
+            "value": "Sem resposta do seu celular. Nada foi aprovado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niciun răspuns de la telefonul dumneavoastră. Nu s-a trimis nimic."
+            "value": "Niciun răspuns de la telefonul dumneavoastră. Nu s-a aprobat nimic."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Váš telefón neodpovedal. Nič sa neodoslalo."
+            "value": "Váš telefón neodpovedal. Nič sa neschválilo."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš telefon ni odgovoril. Nič ni bilo poslano."
+            "value": "Vaš telefon ni odgovoril. Nič ni bilo odobreno."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asnjë përgjigje nga telefoni juaj. Asgjë nuk u dërgua."
+            "value": "Asnjë përgjigje nga telefoni juaj. Asgjë nuk u miratua."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nema odgovora sa vašeg telefona. Ništa nije poslato."
+            "value": "Nema odgovora sa vašeg telefona. Ništa nije odobreno."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ยังไม่ได้ส่งอะไร"
+            "value": "ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ไม่มีอะไรถูกอนุมัติ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonyňyzdan jogap gelmedi. Hiç zat iberilmedi."
+            "value": "Telefonyňyzdan jogap gelmedi. Hiç zat tassyklanmady."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonunuzdan yanıt yok. Hiçbir şey gönderilmedi."
+            "value": "Telefonunuzdan yanıt yok. Hiçbir şey onaylanmadı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔"
+            "value": "آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ منظور نہیں ہوا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có phản hồi từ điện thoại của bạn. Chưa gửi gì cả."
+            "value": "Không có phản hồi từ điện thoại của bạn. Không có gì được phê duyệt."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您的手機沒有回應。未傳送任何內容。"
+            "value": "您的手機沒有回應。未核准任何項目。"
           }
         }
       }

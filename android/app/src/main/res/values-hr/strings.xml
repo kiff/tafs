@@ -87,11 +87,11 @@
     <string name="approval_ask_approved_on_unnamed">Odobreno na vašem telefonu.</string>
     <string name="approval_ask_cant_approve_here">Ovaj zahtjev ovdje nije moguće odobriti. Možete ga odbiti.</string>
     <string name="approval_ask_decline_sheet">Odbija zahtjev s uređaja %1$s. Ništa se ne odobrava.</string>
-    <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije poslano.</string>
-    <string name="approval_ask_declined_on_unnamed">Odbijeno na vašem telefonu. Ništa nije poslano.</string>
+    <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije odobreno.</string>
+    <string name="approval_ask_declined_on_unnamed">Odbijeno na vašem telefonu. Ništa nije odobreno.</string>
     <string name="approval_ask_for_taf">Za %1$s.</string>
-    <string name="approval_ask_no_answer">Nema odgovora s uređaja %1$s. Ništa nije poslano.</string>
-    <string name="approval_ask_no_answer_unnamed">Nema odgovora s vašeg telefona. Ništa nije poslano.</string>
+    <string name="approval_ask_no_answer">Nema odgovora s uređaja %1$s. Ništa nije odobreno.</string>
+    <string name="approval_ask_no_answer_unnamed">Nema odgovora s vašeg telefona. Ništa nije odobreno.</string>
     <string name="approval_ask_paused">Ovo računalo zasad ne može tražiti uređaj %1$s.</string>
     <string name="approval_ask_paused_row">Pauzirano: u jednom satu tri su njegova zahtjeva odbijena, ostala bez odgovora ili otkazana.</string>
     <string name="approval_ask_paused_unnamed">Ovo računalo zasad ne može tražiti vaš telefon.</string>

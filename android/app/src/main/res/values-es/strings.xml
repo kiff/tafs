@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">Aprobado en tu teléfono.</string>
     <string name="approval_ask_cant_approve_here">Esta solicitud no se puede aprobar aquí. Puedes rechazarla.</string>
     <string name="approval_ask_decline_sheet">Rechaza la solicitud de %1$s. No se aprueba nada.</string>
-    <string name="approval_ask_declined_on">Rechazado en %1$s. No se envió nada.</string>
-    <string name="approval_ask_declined_on_unnamed">Rechazado en tu teléfono. No se envió nada.</string>
+    <string name="approval_ask_declined_on">Rechazado en %1$s. No se aprobó nada.</string>
+    <string name="approval_ask_declined_on_unnamed">Rechazado en tu teléfono. No se aprobó nada.</string>
     <string name="approval_ask_for_taf">Para %1$s.</string>
-    <string name="approval_ask_no_answer">Sin respuesta de %1$s. No se envió nada.</string>
-    <string name="approval_ask_no_answer_unnamed">Sin respuesta de tu teléfono. No se envió nada.</string>
+    <string name="approval_ask_no_answer">Sin respuesta de %1$s. No se aprobó nada.</string>
+    <string name="approval_ask_no_answer_unnamed">Sin respuesta de tu teléfono. No se aprobó nada.</string>
     <string name="approval_ask_paused">Este ordenador no puede pedir nada a %1$s por ahora.</string>
     <string name="approval_ask_paused_row">En pausa: en una hora, tres de sus peticiones se rechazaron, quedaron sin respuesta o se cancelaron.</string>
     <string name="approval_ask_paused_unnamed">Este ordenador no puede pedir nada a tu teléfono por ahora.</string>

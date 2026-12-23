@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">Telefonyňyzda tassyklandy.</string>
     <string name="approval_ask_cant_approve_here">Bu haýyşy şu ýerde tassyklap bolmaýar. Ony ret edip bilersiňiz.</string>
     <string name="approval_ask_decline_sheet">%1$s enjamyndan gelen haýyşy ret edýär. Hiç zat tassyklanmaýar.</string>
-    <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat iberilmedi.</string>
-    <string name="approval_ask_declined_on_unnamed">Telefonyňyzda ret edildi. Hiç zat iberilmedi.</string>
+    <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat tassyklanmady.</string>
+    <string name="approval_ask_declined_on_unnamed">Telefonyňyzda ret edildi. Hiç zat tassyklanmady.</string>
     <string name="approval_ask_for_taf">%1$s üçin.</string>
-    <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat iberilmedi.</string>
-    <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat iberilmedi.</string>
+    <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat tassyklanmady.</string>
+    <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat tassyklanmady.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär.</string>
     <string name="approval_ask_paused_row">Saklandy: bir sagadyň içinde onuň üç soragy ret edildi, jogapsyz galdy ýa-da ýatyryldy.</string>
     <string name="approval_ask_paused_unnamed">Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär.</string>

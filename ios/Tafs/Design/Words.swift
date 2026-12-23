@@ -187,15 +187,15 @@ enum Words {
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
         /// Declines the request from {device}. Nothing is approved.
         static func askDeclineSheet(device: String) -> String { Words.line("approval.ask_decline_sheet", device) }
-        /// Declined on {device}. Nothing was sent.
+        /// Declined on {device}. Nothing was approved.
         static func askDeclinedOn(device: String) -> String { Words.line("approval.ask_declined_on", device) }
-        /// Declined on your phone. Nothing was sent.
+        /// Declined on your phone. Nothing was approved.
         static var askDeclinedOnUnnamed: String { Words.line("approval.ask_declined_on_unnamed") }
         /// For {taf}.
         static func askForTaf(taf: String) -> String { Words.line("approval.ask_for_taf", taf) }
-        /// No answer from {device}. Nothing was sent.
+        /// No answer from {device}. Nothing was approved.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
-        /// No answer from your phone. Nothing was sent.
+        /// No answer from your phone. Nothing was approved.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }

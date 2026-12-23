@@ -85,11 +85,11 @@
     <string name="approval_ask_approved_on_unnamed">Disetujui di ponsel Anda.</string>
     <string name="approval_ask_cant_approve_here">Permintaan ini tidak dapat disetujui di sini. Anda dapat menolaknya.</string>
     <string name="approval_ask_decline_sheet">Menolak permintaan dari %1$s. Tidak ada yang disetujui.</string>
-    <string name="approval_ask_declined_on">Ditolak di %1$s. Tidak ada yang dikirim.</string>
-    <string name="approval_ask_declined_on_unnamed">Ditolak di ponsel Anda. Tidak ada yang dikirim.</string>
+    <string name="approval_ask_declined_on">Ditolak di %1$s. Tidak ada yang disetujui.</string>
+    <string name="approval_ask_declined_on_unnamed">Ditolak di ponsel Anda. Tidak ada yang disetujui.</string>
     <string name="approval_ask_for_taf">Untuk %1$s.</string>
-    <string name="approval_ask_no_answer">Tidak ada jawaban dari %1$s. Tidak ada yang dikirim.</string>
-    <string name="approval_ask_no_answer_unnamed">Tidak ada jawaban dari ponsel Anda. Tidak ada yang dikirim.</string>
+    <string name="approval_ask_no_answer">Tidak ada jawaban dari %1$s. Tidak ada yang disetujui.</string>
+    <string name="approval_ask_no_answer_unnamed">Tidak ada jawaban dari ponsel Anda. Tidak ada yang disetujui.</string>
     <string name="approval_ask_paused">Komputer ini untuk sementara tidak dapat meminta ke %1$s.</string>
     <string name="approval_ask_paused_row">Dijeda: dalam satu jam, tiga permintaannya ditolak, tidak dijawab, atau dibatalkan.</string>
     <string name="approval_ask_paused_unnamed">Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda.</string>

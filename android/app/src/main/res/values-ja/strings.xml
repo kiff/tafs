@@ -85,11 +85,11 @@
     <string name="approval_ask_approved_on_unnamed">スマートフォンで承認されました。</string>
     <string name="approval_ask_cant_approve_here">このリクエストはここでは承認できません。却下はできます。</string>
     <string name="approval_ask_decline_sheet">%1$s からのリクエストを拒否します。何も承認されません。</string>
-    <string name="approval_ask_declined_on">%1$s で拒否されました。何も送信されていません。</string>
-    <string name="approval_ask_declined_on_unnamed">スマートフォンで拒否されました。何も送信されていません。</string>
+    <string name="approval_ask_declined_on">%1$s で拒否されました。何も承認されていません。</string>
+    <string name="approval_ask_declined_on_unnamed">スマートフォンで拒否されました。何も承認されていません。</string>
     <string name="approval_ask_for_taf">%1$s 用。</string>
-    <string name="approval_ask_no_answer">%1$s から応答がありません。何も送信されていません。</string>
-    <string name="approval_ask_no_answer_unnamed">スマートフォンから応答がありません。何も送信されていません。</string>
+    <string name="approval_ask_no_answer">%1$s から応答がありません。何も承認されていません。</string>
+    <string name="approval_ask_no_answer_unnamed">スマートフォンから応答がありません。何も承認されていません。</string>
     <string name="approval_ask_paused">このコンピュータは現在 %1$s に依頼できません。</string>
     <string name="approval_ask_paused_row">一時停止中：1時間以内に、このコンピュータからの依頼が3回、拒否されたか、応答がなかったか、取り消されました。</string>
     <string name="approval_ask_paused_unnamed">このコンピュータは現在スマートフォンに依頼できません。</string>

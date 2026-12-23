@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">Auf deinem Telefon genehmigt.</string>
     <string name="approval_ask_cant_approve_here">Diese Anfrage lässt sich hier nicht genehmigen. Du kannst sie ablehnen.</string>
     <string name="approval_ask_decline_sheet">Lehnt die Anfrage von %1$s ab. Nichts wird genehmigt.</string>
-    <string name="approval_ask_declined_on">Auf %1$s abgelehnt. Nichts wurde gesendet.</string>
-    <string name="approval_ask_declined_on_unnamed">Auf deinem Telefon abgelehnt. Nichts wurde gesendet.</string>
+    <string name="approval_ask_declined_on">Auf %1$s abgelehnt. Nichts wurde genehmigt.</string>
+    <string name="approval_ask_declined_on_unnamed">Auf deinem Telefon abgelehnt. Nichts wurde genehmigt.</string>
     <string name="approval_ask_for_taf">Für %1$s.</string>
-    <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde gesendet.</string>
-    <string name="approval_ask_no_answer_unnamed">Keine Antwort von deinem Telefon. Nichts wurde gesendet.</string>
+    <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde genehmigt.</string>
+    <string name="approval_ask_no_answer_unnamed">Keine Antwort von deinem Telefon. Nichts wurde genehmigt.</string>
     <string name="approval_ask_paused">Dieser Computer kann %1$s vorerst nicht fragen.</string>
     <string name="approval_ask_paused_row">Pausiert: Drei seiner Anfragen wurden innerhalb einer Stunde abgelehnt, blieben unbeantwortet oder wurden abgebrochen.</string>
     <string name="approval_ask_paused_unnamed">Dieser Computer kann dein Telefon vorerst nicht fragen.</string>

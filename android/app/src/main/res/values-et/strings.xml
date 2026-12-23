@@ -86,11 +86,11 @@
     <string name="approval_ask_approved_on_unnamed">Kinnitatud sinu telefonis.</string>
     <string name="approval_ask_cant_approve_here">Seda taotlust ei saa siin kinnitada. Saad selle tagasi lükata.</string>
     <string name="approval_ask_decline_sheet">Lükkab seadme %1$s päringu tagasi. Midagi ei kinnitata.</string>
-    <string name="approval_ask_declined_on">Seadmes %1$s keelduti. Midagi ei saadetud.</string>
-    <string name="approval_ask_declined_on_unnamed">Sinu telefonis keelduti. Midagi ei saadetud.</string>
+    <string name="approval_ask_declined_on">Seadmes %1$s keelduti. Midagi ei kinnitatud.</string>
+    <string name="approval_ask_declined_on_unnamed">Sinu telefonis keelduti. Midagi ei kinnitatud.</string>
     <string name="approval_ask_for_taf">Taf %1$s jaoks.</string>
-    <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei saadetud.</string>
-    <string name="approval_ask_no_answer_unnamed">Sinu telefonist vastust ei tulnud. Midagi ei saadetud.</string>
+    <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei kinnitatud.</string>
+    <string name="approval_ask_no_answer_unnamed">Sinu telefonist vastust ei tulnud. Midagi ei kinnitatud.</string>
     <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida.</string>
     <string name="approval_ask_paused_row">Peatatud: tunni jooksul lükati kolm selle küsimust tagasi, jäeti vastuseta või tühistati.</string>
     <string name="approval_ask_paused_unnamed">See arvuti ei saa praegu sinu telefonilt küsida.</string>

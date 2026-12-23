@@ -87,11 +87,11 @@
     <string name="approval_ask_approved_on_unnamed">Apstiprināts tavā tālrunī.</string>
     <string name="approval_ask_cant_approve_here">Šo pieprasījumu šeit nevar apstiprināt. Vari to noraidīt.</string>
     <string name="approval_ask_decline_sheet">Noraida ierīces %1$s pieprasījumu. Nekas netiek apstiprināts.</string>
-    <string name="approval_ask_declined_on">Noraidīts ierīcē %1$s. Nekas netika nosūtīts.</string>
-    <string name="approval_ask_declined_on_unnamed">Noraidīts tavā tālrunī. Nekas netika nosūtīts.</string>
+    <string name="approval_ask_declined_on">Noraidīts ierīcē %1$s. Nekas netika apstiprināts.</string>
+    <string name="approval_ask_declined_on_unnamed">Noraidīts tavā tālrunī. Nekas netika apstiprināts.</string>
     <string name="approval_ask_for_taf">Paredzēts: %1$s.</string>
-    <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika nosūtīts.</string>
-    <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika nosūtīts.</string>
+    <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika apstiprināts.</string>
+    <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika apstiprināts.</string>
     <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s.</string>
     <string name="approval_ask_paused_row">Apturēts: stundas laikā trīs tā lūgumi tika noraidīti, palika bez atbildes vai tika atcelti.</string>
     <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim.</string>

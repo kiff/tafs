@@ -85,11 +85,11 @@
     <string name="approval_ask_approved_on_unnamed">อนุมัติบนโทรศัพท์ของคุณแล้ว</string>
     <string name="approval_ask_cant_approve_here">ไม่สามารถอนุมัติคำขอนี้ที่นี่ได้ แต่ปฏิเสธได้</string>
     <string name="approval_ask_decline_sheet">ปฏิเสธคำขอจาก %1$s ไม่มีอะไรถูกอนุมัติ</string>
-    <string name="approval_ask_declined_on">ปฏิเสธบน %1$s แล้ว ยังไม่ได้ส่งอะไร</string>
-    <string name="approval_ask_declined_on_unnamed">ปฏิเสธบนโทรศัพท์ของคุณแล้ว ยังไม่ได้ส่งอะไร</string>
+    <string name="approval_ask_declined_on">ปฏิเสธบน %1$s แล้ว ไม่มีอะไรถูกอนุมัติ</string>
+    <string name="approval_ask_declined_on_unnamed">ปฏิเสธบนโทรศัพท์ของคุณแล้ว ไม่มีอะไรถูกอนุมัติ</string>
     <string name="approval_ask_for_taf">สำหรับ %1$s</string>
-    <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
-    <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ยังไม่ได้ส่งอะไร</string>
+    <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ไม่มีอะไรถูกอนุมัติ</string>
+    <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ไม่มีอะไรถูกอนุมัติ</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้</string>
     <string name="approval_ask_paused_row">หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธ ไม่ได้รับคำตอบ หรือถูกยกเลิก</string>
     <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้</string>

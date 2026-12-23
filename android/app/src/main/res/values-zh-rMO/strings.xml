@@ -85,11 +85,11 @@
     <string name="approval_ask_approved_on_unnamed">已在您的手機上核准。</string>
     <string name="approval_ask_cant_approve_here">無法在這裡核准此請求，但可以拒絕。</string>
     <string name="approval_ask_decline_sheet">拒絕來自 %1$s 的請求。不會核准任何項目。</string>
-    <string name="approval_ask_declined_on">已在 %1$s 上拒絕。未傳送任何內容。</string>
-    <string name="approval_ask_declined_on_unnamed">已在您的手機上拒絕。未傳送任何內容。</string>
+    <string name="approval_ask_declined_on">已在 %1$s 上拒絕。未核准任何項目。</string>
+    <string name="approval_ask_declined_on_unnamed">已在您的手機上拒絕。未核准任何項目。</string>
     <string name="approval_ask_for_taf">適用於 %1$s。</string>
-    <string name="approval_ask_no_answer">%1$s 沒有回應。未傳送任何內容。</string>
-    <string name="approval_ask_no_answer_unnamed">您的手機沒有回應。未傳送任何內容。</string>
+    <string name="approval_ask_no_answer">%1$s 沒有回應。未核准任何項目。</string>
+    <string name="approval_ask_no_answer_unnamed">您的手機沒有回應。未核准任何項目。</string>
     <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。</string>
     <string name="approval_ask_paused_row">已暫停：一小時內，這部電腦有三次請求遭拒、未獲回應或被取消。</string>
     <string name="approval_ask_paused_unnamed">這部電腦暫時無法向您的手機請求。</string>
