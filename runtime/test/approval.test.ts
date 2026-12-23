@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -31,6 +31,8 @@ const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities
 const CY = { tenant_id: "t_acme", subject: "u_cy", api_key: false, capabilities: ["read"] };
 const BO = { tenant_id: "t_other", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] };
 const NOW = new Date("2026-10-16T12:00:00Z");
+/** What Coach hears once a person signed in to an app that was given no tools yet. */
+const NEXT = `failed: Stripe is signed in; ${TOOLS_NEXT}`;
 const COACH = "taf-cccc0000000000000000";
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const PROOF = "t=2026-10-16T12:00:00Z,v1=synthetic,d=dev_1";
@@ -598,8 +600,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "failed", reason: "the tool name is taken" })];
     const w = await world(s);
     const failed = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
-    // Coach hears the status and why; the person reads plain words, never "This connection is failed".
-    expect(failed.body).toMatchObject({ outcome: "answered", answer: "failed: This connection is failed: the tool name is taken", note: "This Stripe connection can't be approved any more, so nothing was signed." });
+    // Coach hears why, whole, and that only a new one mends it; the person reads one plain sentence, never planque's reason.
+    expect(failed.body).toMatchObject({ outcome: "answered", answer: `failed: the tool name is taken. ${CONNECT_AGAIN}`, note: "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why." });
     for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl"] as const) {
       const L = approvalWords(lang);
       for (const line of [L.notApprovable("Gmail", "listed"), L.notApprovable("Gmail", "failed"), L.notApprovable("Gmail", "disconnected")]) {
@@ -630,15 +632,14 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "failed", reason: "the tool name is taken" })];
     const w = await world(s, { type: "sign_in" });
     const failed = await w.call("POST", ASK, { grant: "g_1" });
-    expect(failed.body).toMatchObject({ outcome: "answered", note: "This Stripe connection can't be approved any more, so nothing was signed." });
-    expect(w.told()).toMatchObject({ answer: "failed: This connection is failed: the tool name is taken" });
+    expect(failed.body).toMatchObject({ outcome: "answered", note: "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why." });
+    expect(w.told()).toMatchObject({ answer: `failed: the tool name is taken. ${CONNECT_AGAIN}` });
     // Signed in already, with nothing to confirm: Coach hears "signed in", the card's own answer.
     const s2 = services();
     s2.grants = [grant({ status: "listed" })];
     const w2 = await world(s2, { type: "sign_in" });
     const listed = await w2.call("POST", ASK, { grant: "g_1" });
-    expect(listed.body).toMatchObject({ outcome: "answered", answer: "signed in" });
-    expect(String(listed.body.note)).not.toMatch(/connection is|listed/);
+    expect(listed.body).toMatchObject({ outcome: "answered", answer: "signed in", note: WORDS.signedInNext("Stripe") });
     expect(w2.told()).toMatchObject({ answer: "signed in" });
     // A connection still to sign in: tafs cloud decides nothing here, and Coach hears nothing; the phone signs in as before.
     const w3 = await world(services(), { type: "sign_in" });
@@ -656,13 +657,14 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toMatchObject({ answer: "failed: Stripe is already connected; nothing new to approve" });
   });
 
-  it("a connection signed in already (its report lost) is already approved on a new tap, never failed", async () => {
+  // Its tools aren't given yet: told "approved", Coach drafted a Card for tools the taf didn't have.
+  it("a connection signed in already (its report lost) says on a new tap that its tools come next, and approves nothing", async () => {
     const s = services();
     s.grants = [grant({ status: "listed" })];
     const w = await world(s);
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
-    expect(r.body).toMatchObject({ outcome: "answered", answer: "already approved: Stripe is signed in; its tools wait for approval", note: WORDS.alreadyApproved });
-    expect(w.told()).toMatchObject({ answer: "already approved: Stripe is signed in; its tools wait for approval" });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: Stripe is signed in; ${TOOLS_NEXT}`, note: "You're signed in to Stripe. Its actions come next." });
+    expect(w.told()).toMatchObject({ answer: `failed: Stripe is signed in; ${TOOLS_NEXT}` });
   });
 
   it("a connection asking for more tools again loses its connected note, so its card shows what it asks", async () => {
@@ -2647,11 +2649,18 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect([...w.coach.held.values()].some((v) => JSON.stringify(v).includes("dg_1"))).toBe(false);
   });
 
-  it("listed counts as connected: planque holds the sign-in and the vendor's tools", async () => {
+  it("a sign-in with no tools given yet is never told as approved: Coach hears what's next, and the person reads it", async () => {
     const s = services();
     const w = await asked(s);
     s.grants = [grant({ status: "listed" })];
-    expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
+    const r = await w.report({ result: "listed" });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: NEXT, note: "You're signed in to Stripe. Its actions come next." });
+    expect(w.told()).toMatchObject({ answer: NEXT });
+    // One that is connected, its tools given with the tap, is approved as before.
+    const s2 = services();
+    const w2 = await asked(s2);
+    s2.grants = [grant({ status: "connected" })];
+    expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
   });
 
   // Signing in to an app gives nothing by itself, so the person's tap opens it with no signature (planque's sign_in_tap),
@@ -2668,9 +2677,9 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await report({ result: "listed" })).body).toMatchObject({ code: "sign_in_not_confirmed" });
     expect(w.told()).toBeUndefined();
     s.grants = [grant({ status: "listed" })];
-    expect((await report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
+    expect((await report({ result: "listed" })).body).toMatchObject({ answer: NEXT });
     // The same report again hears the same, and Coach isn't told twice.
-    expect((await report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
+    expect((await report({ result: "listed" })).body).toMatchObject({ answer: NEXT });
     expect(s.checks).toEqual([]);
   });
 
@@ -2695,7 +2704,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
   // with no link, and Coach was told "Nothing was connected". signed_in is planque's token held, unused, until the
   // approving phone confirms it with planque's one-use code; unconfirmed, planque revokes it. So it's "not yet":
   // never approved (it could still go), never failed, and the ask waits for the report after the phone's confirm.
-  it("signed in but not confirmed is not yet: neither approved nor failed, and approved once planque lists it after the confirm", async () => {
+  it("signed in but not confirmed is not yet: Coach hears nothing until planque lists it after the confirm", async () => {
     const s = services();
     const w = await asked(s);
     s.grants = [grant({ status: "signed_in" })];
@@ -2707,10 +2716,10 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(w.told()).toBeUndefined();
     // planque was read once: it takes each signed read once, so a second read with the same proof would be refused.
     expect(s.proofs.length - before).toBe(1);
-    // The phone confirms with planque's code, planque lists the tools, and the next report is approved.
+    // The phone confirms with planque's code, planque lists the tools, and the next report says what comes next.
     s.grants = [grant({ status: "listed" })];
-    expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
-    expect(w.told()).toMatchObject({ answer: "approved" });
+    expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: NEXT });
+    expect(w.told()).toMatchObject({ answer: NEXT });
   });
 
   it("a sign-in confirmed after the report's read is approved on the phone's next report, never read twice with one proof", async () => {
@@ -2911,6 +2920,23 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
       for (const line of [L.cameBack("Gmail", "signed_in"), L.cameBack("Gmail", "approved"), L.notConnected("Gmail")]) {
         expect(line).toContain("Gmail");
         expect(line).not.toMatch(/signed_in|needs_reconnect|needs reconnect|approved|listed|\(/);
+      }
+    }
+  });
+
+  it("a connection that failed at the app tells Coach the reason whole and what's left to do, and the person one plain sentence", async () => {
+    const plain = "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why.";
+    const reasons: Array<[string | undefined, string]> = [["invalid_grant (AADSTS65001)", "invalid_grant (AADSTS65001)."], ["the app refused it!", "the app refused it!"], [undefined, "the connection failed at the app."]];
+    for (const [reason, said] of reasons) {
+      // Whatever the device saw of it, a closed sign-in page included.
+      for (const body of [{ result: "failed", why: "planque answered 409" }, { result: "sign_in_closed" }]) {
+        const s = services();
+        const w = await asked(s);
+        s.grants = [grant({ status: "failed", ...(reason ? { reason } : {}) })];
+        const heard = reason === undefined && "why" in body ? "planque answered 409." : said;
+        const r = await w.report(body);
+        expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: ${heard} ${CONNECT_AGAIN}`, note: plain });
+        expect(w.told()).toMatchObject({ answer: `failed: ${heard} ${CONNECT_AGAIN}` });
       }
     }
   });
@@ -3279,6 +3305,12 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
     const failed = "failed: Gmail is connected; KIFF didn't issue the taf's Cards: the draft is revoked; show the approval again for its Card alone";
     expect(settledApprovalAnswer(failed)).toBe(failed);
     expect(settledApprovalAnswer("failed: planque answered 409")).toBe("failed: planque answered 409");
+    // Signed in, its tools next: a line of its own in every app, neither approved nor failed.
+    expect(settledApprovalAnswer(NEXT)).toBe("asked again");
+    expect(approvalAnswerWords({ type: "approval", answer: NEXT }, "en")).toBe("You're signed in to Stripe. Its actions come next.");
+    expect(approvalAnswerWords({ type: "approval", answer: NEXT, note: "kept" }, "en")).toBe("kept");
+    // A reason that only speaks of it isn't it.
+    expect(settledApprovalAnswer(`failed: ${TOOLS_NEXT} And more`)).toBe(`failed: ${TOOLS_NEXT} And more`);
     // Anything else is nothing: the apps read it as not approved.
     for (const other of [undefined, null, 3, "", "Approved", "approve", "approvedish", "signed in", "Declined"]) expect(settledApprovalAnswer(other)).toBeUndefined();
   });

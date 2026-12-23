@@ -139,6 +139,27 @@ export const NOT_FINISHED = "Not refused: the owner's approval didn't finish on 
 function notFinished(why: string): string {
   return `${/\p{Sentence_Terminal}$/u.test(why.trim()) ? "" : "."} ${NOT_FINISHED}`;
 }
+/**
+ * What Coach hears after the app's own reason when a connection failed for good: planque never takes it up again, so
+ * the next step is a new one. The person reads one plain sentence (connectFailed), never planque's reason.
+ */
+export const CONNECT_AGAIN = "Nothing was connected and this connection is over: ask for the app again and show its new approval.";
+/**
+ * How the answer ends when the person signed in to an app that was given no actions yet, on a card with no Card to
+ * confirm: nothing was approved by it and nothing failed. Told "approved", Coach drafted its Card for tools the taf
+ * didn't have.
+ */
+export const TOOLS_NEXT = "nothing was approved and nothing failed: it was given no tools yet. Pick the job's tools from its catalog and show their approval.";
+/** Whether an approval's answer says that its app is signed in and its tools come next (TOOLS_NEXT): a step, never a failure. */
+export function toolsNextAnswer(answer: string): boolean {
+  return answer.startsWith("failed: ") && answer.endsWith(`; ${TOOLS_NEXT}`);
+}
+const toolsNext = (vendor: string): `failed: ${string}` => `failed: ${vendor} is signed in; ${TOOLS_NEXT}`;
+/** A connection planque ended for good, as Coach hears it: planque's reason whole, then what's left to do. */
+function connectionOver(reason: string | undefined): `failed: ${string}` {
+  const why = reason?.trim() || "the connection failed at the app";
+  return `failed: ${why}${/\p{Sentence_Terminal}$/u.test(why) ? "" : "."} ${CONNECT_AGAIN}`;
+}
 export const RULES_AGAIN = "Show the rules again, put right, then draft it again and show a new approval: the owner agrees to both with that one tap.";
 /** How RULES_AGAIN opened while the rules had a separate Agree: an answer kept in an older chat still reads as rules first. */
 const AGREE_FIRST = "Show the rules for the owner to agree first";
@@ -1274,6 +1295,8 @@ export function approvalWords(lang: Lang = "en") {
     earlierConnection: w.approval_earlier_connection,
     cardsNotIssued: w.approval_cards_not_issued,
     connectedCardNext: w.approval_connected_card_next,
+    signedInNext: (vendor: string) => w.approval_signed_in_next(vendor),
+    connectFailed: (vendor: string) => w.approval_connect_failed(vendor),
     otherAppFirst: w.approval_other_app_first,
     connecting: w.approval_connecting,
     onPhone: w.approval_on_phone,
@@ -2207,10 +2230,10 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
     await noteSending(grant, ctx);
     return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${ask.draft}|${draft.version}`, reason: W.reasonCard(await nameOf(ctx, draft.agent, draft.label, grant.agent_name)), key, kiff: { draft: ask.draft, version: draft.version } } };
   }
-  // Signed in already, its tools listed and waiting for their own approval: an earlier approval
-  // went through even if its report didn't reach here (the phone lost it, or it was refused), so
-  // Approve again answers what holds, as the report would have: approved, never failed.
-  if (grant.status === "listed" && !ask.draft) return { outcome: "answered", answer: `already approved: ${vendor} is signed in; its tools wait for approval`, note: W.alreadyApproved, code: "already_approved" };
+  // Signed in already, its tools listed and none of them given: an earlier tap went through even if its report didn't
+  // reach here (the phone lost it, or it was refused), so Approve again answers what holds, as the report would have.
+  if (grant.status === "listed" && !ask.draft) return { outcome: "answered", answer: toolsNext(vendor), note: W.signedInNext(vendor), code: "tools_next" };
+  if (grant.status === "failed") return { outcome: "answered", answer: connectionOver(grant.reason), note: W.connectFailed(vendor), code: "not_approvable" };
   if (!APPROVABLE.has(grant.status)) {
     // Coach hears planque's status and reason, to act on; the person reads plain words (14 Nov: "This connection is listed.").
     const why = `This connection is ${grant.status.replace(/_/g, " ")}${grant.reason ? `: ${grant.reason}` : "."}`;
@@ -2913,6 +2936,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     const waiting = grant && draft?.cards ? appsWaiting(grant, sameTafOf(grant, grants), draft.cards) : [];
     if (connected && draft && issued(draft.status) && waiting.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
     if (connected && draft && issued(draft.status)) return { answer: "approved", ...connectionOf(grant) };
+    if (grant?.status === "failed") return { answer: connectionOver(grant.reason ?? report.why), note: W.connectFailed(pending.vendor) };
     if (!connected) {
       const why = report.result === "failed" && report.why ? W.failed(report.why) : W.notConnected(pending.vendor);
       return { answer: `failed: ${why}`, note: why };
@@ -3029,9 +3053,13 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
       const waiting = draft.cards ? appsWaiting(grant, sameTafOf(grant, all), draft.cards) : [];
       if (waiting.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
     }
+    // Signed in, with no Card on the approval and no tools given: a true step, and no approval of anything.
+    if (grant.status === "listed" && !pending.draft) return { answer: toolsNext(pending.vendor), note: W.signedInNext(pending.vendor), ...connectionOf(grant) };
     return { answer: "approved", ...connectionOf(grant) };
   }
   const vendor = pending.vendor;
+  // planque ended it for good, whatever the device saw of it: Coach hears why, and the person one plain sentence.
+  if (grant?.status === "failed") return { answer: connectionOver(grant.reason ?? report.why), note: W.connectFailed(vendor) };
   let why: string;
   switch (report.result) {
     case "sign_in_closed": why = W.signInClosed; break;

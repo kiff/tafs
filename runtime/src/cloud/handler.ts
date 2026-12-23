@@ -126,7 +126,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, toolsNextAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5031,7 +5031,8 @@ export function settledApprovalAnswer(answer: unknown): string | undefined {
     // Coach's re-ask for the rules: nothing approved, nothing failed. The apps draw it as not approved, never as a failure.
     if (rulesFirstAnswer(answer)) return "rules first";
     // A connection from an earlier chat or another taf, not resumed here: Coach asks for the app again. Never a failure.
-    return earlierConnectionAnswer(answer) ? "asked again" : answer;
+    // So is an app signed in to with no actions given yet: its tools are the next approval, and nothing was approved here.
+    return earlierConnectionAnswer(answer) || toolsNextAnswer(answer) ? "asked again" : answer;
   }
   return undefined;
 }
@@ -5058,6 +5059,11 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
       // No note kept (past its time): the same words, from the app the answer names.
       const vendor = /^failed: this (.{1,200}) connection was started in an earlier conversation, /.exec(b.answer)?.[1];
       if (vendor) return w.approval_earlier_connection(vendor);
+    }
+    // An app signed in to, its tools still to be given: a step, said alone. Never "it didn't go through", nor approved.
+    if (toolsNextAnswer(b.answer)) {
+      const vendor = /^failed: (.{1,200}?) is signed in; /.exec(b.answer)?.[1];
+      return typeof b.note === "string" && b.note ? b.note : vendor ? w.approval_signed_in_next(vendor) : undefined;
     }
     // The reason after "failed: " is written for Coach (what to draft again, what never to say), never for the owner
     // (21 Nov, the owner on the emulator: a refused Card's line carried "Show the rules again as a new notice…"). The
@@ -7416,8 +7422,8 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (coded.outcome === "answered" && coded.connection) await keepApprovedConnection(event, me, coded.connection, deps);
   if (signIn && decision.outcome !== "answered") return { outcome: "sign_in" };
   if (decision.outcome === "answered") {
-    // A sign-in card's answer is "signed in" or "failed: …": already approved means already signed in.
-    const answer = signIn && decision.answer.startsWith("already approved") ? "signed in" : decision.answer;
+    // A sign-in card's answer is "signed in" or "failed: …": already approved means already signed in, and so does an app whose tools come next.
+    const answer = signIn && (decision.answer.startsWith("already approved") || toolsNextAnswer(decision.answer)) ? "signed in" : decision.answer;
     const told = await tellCoach(me, taf, card, component, answer, deps);
     await keepApprovalNote(deps, me.tenantID, card.session, component, answer, decision.note);
     return { outcome: "answered", answer, note: decision.note, ...told };
