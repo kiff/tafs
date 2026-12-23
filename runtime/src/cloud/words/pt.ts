@@ -1108,7 +1108,7 @@ export const pt: Words = {
   runs_more: "Mostrar todas as execuções",
   runs_end: "Nada mais antigo nas execuções guardadas",
   tz_words: (zone) => `Horas em ${zone}`,
-  tz_schedule: (zone) => `O seu agendamento ainda usa ${zone}. Aplique novamente o fuso horário da conta para o atualizar.`,
+  card_day: (place: string) => `Um dia no seu Card começa à meia-noite (${place}).`,
   steps_done: (n) => `Concluído · ${n} de ${n}`,
   steps_at: (i, n, label) => `Passo ${i} de ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Ainda a ler",

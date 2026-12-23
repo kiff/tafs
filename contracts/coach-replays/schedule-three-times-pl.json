@@ -84,7 +84,7 @@
             "taf_id": "taf-aaaa0000000000000000",
             "version": 3,
             "words": [
-              "Every day at 09:00, 13:00, 17:00",
+              "Every day at 09:00, 13:00, 17:00 · UTC",
               "If busy, skips the run",
               "Replies to whoever wrote"
             ],

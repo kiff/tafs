@@ -6,7 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { addressWords, anotherConnectionsTool, asDrawn, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines, withSuggestions } from "./rules.js";
+import { addressWords, limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, rulesOf, sameJobElsewhere, waysQuestionOf, withGateWords, withoutMoneyLines, withSuggestions } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -33,7 +33,7 @@ import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer,
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, figuresCards, figuresOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
-import { isoIn, offsetIn } from "./zonetime.js";
+import { isoIn, offsetIn, placeOfZone } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
@@ -119,7 +119,6 @@ import { activityPage, ActivityError, representationTag, nextForCalled, type Nex
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
 import { JOB_INSTRUCTIONS_MAX, sitesMismatch } from "./instruction-sites.js";
 import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
-import { syncScheduleZone } from "./time-zone.js";
 import { knownPurpose, tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
@@ -593,6 +592,8 @@ export interface Taf {
    * kiff/agents' scheduler, and its results places kept, only when that version goes live.
    */
   knobs?: Record<string, KnobSetting>;
+  /** The zone its first hours were agreed in (IANA): its timetable's, for a version whose dial names none. Absent on one from before. */
+  zone?: string;
   /** Paused by its owner (pause, Coach's taf_pause): every schedule of it is off, and stays off when its dial is written. */
   paused?: boolean;
   /** The version whose dial was last written where it acts (applyKnob): a live version that isn't, is written again. */
@@ -1037,21 +1038,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "account" && parts.length === 3 && parts[2] === "time-zone" && method === "POST") {
     const me = await person(event, deps);
     need(me, "cards.manage");
-    const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB);
-    let zone = me.timeZone ?? "UTC", updated = 0;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const result = await syncScheduleZone(deps.agents, me.tenantID, tafs, zone);
-      updated += result.updated;
-      // Another confirmed change may have overtaken this request while a schedule write waited.
-      const current = await person(event, deps);
-      if (current.tenantID !== me.tenantID) throw new HTTPError(409, "The account changed; read it again");
-      need(current, "cards.manage");
-      if ((current.timeZone ?? "UTC") !== zone) { zone = current.timeZone ?? "UTC"; continue; }
-      if (!result.failed) return { time_zone: zone, updated };
-      break;
-    }
-    const words = "The account's time zone changed, but some schedules could not follow it yet. Try again.";
-    throw new HTTPError(503, words, { words });
+    // The setting is the account's own days (the Record, Activity, a Card's day). A taf's hours are kept with the place they
+    // were agreed in, so no timetable moves with it; the apps still ask this after a change, and are answered.
+    return { time_zone: me.timeZone ?? "UTC", updated: 0 };
   }
   if (parts[1] === "usage" && parts.length === 3 && parts[2] === "ai" && method === "GET") return aiUsage(event, await person(event, deps), deps);
   if (parts[1] === "usage" && parts[2] === "credits" && method === "GET" && parts.length === 3) return usageCredits(event, await person(event, deps), deps);
@@ -2370,7 +2359,8 @@ function need(me: KIFFIdentity, capability: string): void {
 }
 
 async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
-  return makeTaf(parseBody(event), me, deps, langOf(event), bearer(event));
+  const zone = personZone(event, me);
+  return makeTaf(parseBody(event), zone ? { ...me, timeZone: zone } : me, deps, langOf(event), bearer(event));
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
@@ -2456,6 +2446,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     if (cap !== undefined && (day === undefined || day > cap)) throw new HTTPError(400, checklessRefusal({}, cap));
   }
   const timezone = body.timezone === undefined ? me.timeZone ?? "UTC" : str(body.timezone).trim();
+  if (timezone !== "UTC" && !validZone(timezone)) throw new HTTPError(400, "timezone is an IANA name, such as Europe/Paris");
   const notesText = body.notes === undefined ? undefined : str(body.notes).trim();
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
     throw new HTTPError(400, `keep the notes to ${MEMORY.maxNotes} characters`);
@@ -2561,7 +2552,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
-    ...(handsOff.length ? { actionResults: handsOff } : {}),
+    ...(handsOff.length ? { actionResults: handsOff } : {}), zone: timezone,
   };
   try {
     await storeTafSkills(me.tenantID, skills, deps);
@@ -3055,6 +3046,52 @@ async function rememberAccountZone(me: KIFFIdentity, deps: Deps): Promise<void> 
   } catch (err) {
     console.error(`account zone: ${errorKind(err)}`);
   }
+}
+
+/** Where tafs cloud keeps the zone a person's own messages to Coach come from, and a Coach chat's: the hours agreed in it. */
+const personZoneKey = (tenant: string, subject: string) => `${tenant}#person-zone#${subject}`;
+const chatZoneKey = (tenant: string, session: string) => `${tenant}#chat-zone#${session}`;
+/** The zone Coach was told in this request (coachZone), until its chat is known (keepChatZone). */
+const zoneTold = new WeakMap<KIFFIdentity, string>();
+
+/**
+ * The zone Coach is told for a person's message, kept for what's made of it with no session: the taf a result hands over,
+ * and a change of when one runs. An hour is agreed where it was said ("every evening at 8" from Paris, on an account left on
+ * UTC, ran at 9). From the person's own signed-in message only. A zone that can't be kept leaves the account's.
+ */
+async function coachZone(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<string> {
+  const said = personZone(event, me);
+  const zone = said && validZone(said) ? said : "UTC";
+  if (!deps.coach || me.apiKey) return zone;
+  zoneTold.set(me, zone);
+  try {
+    const kept = await deps.coach.get(personZoneKey(me.tenantID, me.subject)) as { zone?: unknown } | undefined;
+    if (kept?.zone !== zone) {
+      const now = deps.now?.() ?? new Date();
+      await deps.coach.put(personZoneKey(me.tenantID, me.subject), { zone, at: now.toISOString() }, new Date(now.getTime() + 365 * 24 * 3600_000));
+    }
+  } catch (err) {
+    console.error(`person zone: ${errorKind(err)}`);
+  }
+  return zone;
+}
+
+/** Keeps the zone Coach was told with the chat it was told in: what the person agrees there stays there, wherever they write from next. */
+async function keepChatZone(me: KIFFIdentity, session: unknown, deps: Deps): Promise<void> {
+  const zone = zoneTold.get(me);
+  if (!zone || !deps.coach || typeof session !== "string" || !session) return;
+  const now = deps.now?.() ?? new Date();
+  await deps.coach.put(chatZoneKey(me.tenantID, session), { zone, at: now.toISOString() }, new Date(now.getTime() + 90 * 24 * 3600_000))
+    .catch((err) => console.error(`chat zone: ${errorKind(err)}`));
+}
+
+/** The zone of a Coach chat, else the one its person's messages come from (coachZone), else the account's, or none kept. */
+async function keptPersonZone(tenant: string, subject: string | undefined, deps: Deps, session?: string): Promise<string | undefined> {
+  for (const key of [...(session ? [chatZoneKey(tenant, session)] : []), ...(subject ? [personZoneKey(tenant, subject)] : [])]) {
+    const kept = await deps.coach?.get(key).catch(() => undefined) as { zone?: unknown } | undefined;
+    if (kept?.zone === "UTC" || (typeof kept?.zone === "string" && validZone(kept.zone))) return kept.zone as string;
+  }
+  return keptAccountZone(tenant, deps);
 }
 
 /** The account's zone tafs cloud kept (rememberAccountZone), or none. */
@@ -5450,7 +5487,10 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // A Card over two apps names both above its lines, whichever connection the approval carries.
     const signs = signsOf(step, draft, lang, grant);
     const apps = signs.card && !signs.words && info?.cards ? appsLine(appsOnCards(grant, grants, info.cards)) : "";
-    c.component = { ...card, signs: { ...signs, ...(apps ? { words: apps } : {}), ...(takes ? { takes } : {}) } };
+    // A day the Card limits is the account's, and the hours agreed in this chat may be another place's: said before the apps.
+    const day = signs.card && info?.cards && limitsADay(info.cards) ? await cardDayWords(me, c.session, deps, lang) : "";
+    const said = [day, apps].filter(Boolean).join(" ");
+    c.component = { ...card, signs: { ...signs, ...(said ? { words: day ? sentencesWithin(said, HANDS_OFF_WORDS_MAX, lang) || day : said } : {}), ...(takes ? { takes } : {}) } };
   }
 }
 
@@ -5521,6 +5561,12 @@ async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants
   }
   if (named.length) console.log(JSON.stringify({ event: "card_grant_named", cards: named.length }));
   return named;
+}
+
+/** Where a day on the Card starts, when that isn't where this chat's hours are said: "" when it's the same place. */
+async function cardDayWords(me: KIFFIdentity, session: string, deps: Deps, lang: Lang): Promise<string> {
+  const zone = me.timeZone ?? "UTC";
+  return (await keptPersonZone(me.tenantID, me.subject, deps, session) ?? zone) === zone ? "" : wordsIn(lang).card_day(placeOfZone(zone, lang));
 }
 
 /** The apps' names as an approval card draws them above its Card, whole names only: past what an app draws, "…" says there are more. */
@@ -7820,15 +7866,15 @@ const START_LINES_ROOM = 1000;
 async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
   // A taf's chat answer follows the person's message, else their app's language, never a data source's (docs/languages.md).
   if (taf.job !== SETUP_JOB) return withReplyLanguage(text, lastLangOf(event));
-  return setupStartLines(me, await coachStart(me, taf, at, text, event, langOf(event), deps), lastLangOf(event), deps);
+  return setupStartLines(await coachZone(event, me, deps), await coachStart(me, taf, at, text, event, langOf(event), deps), lastLangOf(event), deps);
 }
 
 /**
  * A Setup chat's first message as Coach reads it: which language to answer in, said on every Coach message, and
- * the account's time zone when it isn't UTC (Coach's own clock line is in UTC, a taf's times aren't).
+ * their own time zone (Coach's own clock line is in UTC, the hours they say aren't).
  */
-function setupStartLines(me: KIFFIdentity, start: string, last: Lang, deps: Deps): string {
-  return withZone(withLanguage(start, last), me.timeZone, deps.now?.() ?? new Date());
+function setupStartLines(zone: string, start: string, last: Lang, deps: Deps): string {
+  return withZone(withLanguage(start, last), zone, deps.now?.() ?? new Date());
 }
 
 /**
@@ -8387,7 +8433,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   withPage(at, page, taf);
   if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
   const coached = await withCoachSkills(me, taf, at, text, event, deps);
-  // A taf's message says the person's own date and time (Coach's says the account's zone, for its crons: withZone),
+  // A taf's message says the person's own date and time (Coach's says their zone too: withZone),
   // and its own credit use when it was read (ownCredits).
   const said = taf.job === SETUP_JOB ? coached : withStart(withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits);
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
@@ -8395,6 +8441,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const told = notify ?? await runNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
+  await keepChatZone(me, run.session, deps);
   if (at.live) await keepContinued(me.tenantID, run, deps);
   // Only a run this send started read the page: a card's answer went on in its own run, without it.
   const read = page && startedBy(run, began) ? page.host : undefined;
@@ -9767,6 +9814,8 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const today = runs.filter((r) => dayIn(r.created, zone) === dayIn(now.toISOString(), zone));
   const { counts } = workOf(today, zone, now, []);
   const job = jobMaybe(taf);
+  // Its Cards are read only when its hours are in another place than the account's days: nothing to say otherwise.
+  const daily = !!schedule && (schedule.time_zone || "UTC") !== zone && limitsADay(await readMandates(bearer(event), deps.fetch, deps.kiffBase).then((all) => heldCards(all, taf.kiffAgent), () => []));
   return knobOf({
     name: taf.name,
     does: { label: taf.does ?? DOES[taf.job] ?? job?.name ?? taf.name, line: tafPurpose(taf, job) },
@@ -9776,7 +9825,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     ...(live !== undefined && taf.knobs?.[String(live)] ? { live: taf.knobs[String(live)] } : {}),
     ...(pending !== undefined ? { draft: { version: pending, setting: taf.knobs![String(pending)]! } } : {}),
     today: { done: counts.done, working: counts.working, retrying: counts.retrying, needs_you: counts.needs_you },
-    zone, now, lang: langOf(event),
+    zone, now, lang: langOf(event), ...(daily ? { limitsADay: true } : {}),
   });
   }
 
@@ -9922,7 +9971,7 @@ async function cardTools(event: HTTPEvent, taf: Taf, deps: Deps): Promise<string
 const TWINNED = (what: string): string => `${what}, a name two of the account's connections share, so whose it is can't be told from the name: ` +
   "ask the person to set it on the taf's dial in the tafs app, which reads the connection's own tools";
 
-async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent): Promise<{ version: number; words: string[] }> {
+async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, session?: string): Promise<{ version: number; words: string[] }> {
   const wakes = Array.isArray(body.wakes) ? body.wakes as Trigger[] : [];
   // A check is the dial's own, beside its wakes: one written inside a wake was dropped without a word, so the version
   // kept the old read while Coach told the owner it had moved (Nov 2026). It's refused, so the call is made again right.
@@ -10034,15 +10083,24 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   let what: KnobSetting["what"];
   try { what = body.what === undefined ? latest?.what : recipeOf(body.what); } catch (err) { throw new HTTPError(400, (err as Error).message); }
   const why = typeof body.why === "string" ? body.why.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 60) : undefined;
-  const words = settingWords({ wakes, busy, results, ...(check ? { check } : {}) });
+  // Hours Coach writes are where the person said them; from the app's dial, or with no hours sent, they stay where they were.
+  const zone = (!event && body.wakes !== undefined ? await keptPersonZone(me.tenantID, me.subject, deps, session) : undefined)
+    ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
+  const words = settingWords({ wakes, busy, results, zone, ...(check ? { check } : {}) });
   const actionResults = results.filter((p): p is VendorPlace => typeof p !== "string");
   const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE), actionResults }, me, taf, deps, event);
   for (let attempt = 0; attempt < 2; attempt++) {
     const cur = await deps.tafs.get(me.tenantID, taf.id);
     if (!cur) break;
-    if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(version)]: { wakes, busy, results, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) } } }, cur)) break;
+    if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(version)]: { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) } } }, cur)) break;
   }
   return { version, words };
+}
+
+/** The zone a taf's hours are in: its schedule's own, else the one it was made in, else the account's. */
+async function scheduleZone(tenant: string, taf: Taf, deps: Deps): Promise<string> {
+  const own = await deps.agents.getSchedule(tenant, taf.id).catch(() => undefined);
+  return own?.time_zone || taf.zone || await keptAccountZone(tenant, deps) || "UTC";
 }
 
 /**
@@ -10106,8 +10164,9 @@ function untimedDial(k: KnobSetting): boolean {
 async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<void> {
   const k = taf.knobs?.[String(n)];
   if (!k) return;
-  const zone = me.timeZone ?? "UTC";
   const own = await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined);
+  // The version's own hours, where they were said. One from before names none: the taf's.
+  const zone = k.zone ?? taf.zone ?? (own?.time_zone || (me.timeZone ?? "UTC"));
   const input = own?.input ?? jobOf(taf).kickoff;
   // A paused taf stays paused when its dial is written, and one that waits for its Start stays off: its schedules are
   // written off.
@@ -10532,6 +10591,7 @@ async function checkCall(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promis
   const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
   const sent = await withCoachSkills(me, setup, at, input, event, deps);
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)));
+  await keepChatZone(me, run.session, deps);
   return { setup: setup.id, session: run.session, new_session: true, run: run.id };
 }
 
@@ -10616,6 +10676,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     }
     // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
     const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
+    await keepChatZone(me, run.session, deps);
     return { setup: setup.id, session: run.session, new_session: true };
   } catch (err) {
     if (offer.key) await deps.coach?.remove(offer.key).catch(() => undefined);
@@ -10982,7 +11043,7 @@ async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: s
     if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
     // Every message says the reply-language rule, a chat's next one too: the person may switch language mid-chat.
     const said = taf.job === SETUP_JOB
-      ? withLanguage(await withChatNotes(me, session, lines.text(text), deps), lastLangOf(event))
+      ? withZone(withLanguage(await withChatNotes(me, session, lines.text(text), deps), lastLangOf(event)), await coachZone(event, me, deps), deps.now?.() ?? new Date())
       : withReplyLanguage(withStart(withOwnCredits(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits), lastLangOf(event));
     return await deps.agents.startRun(me.tenantID, taf.id, said, at, ai);
   } catch (err) {
@@ -11941,7 +12002,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         const notify = await runNotify(event, me, taf, deps);
         const own = ownCredits(event, me, taf, deps);
         const coached = await withCoachSkills(me, taf, at, text, event, deps);
-        // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone),
+        // A taf's message says the person's own date and time, as startMessage's does (Coach's says their zone too: withZone),
         // and its own credit use when it was read (ownCredits).
         const said = taf.job === SETUP_JOB ? coached : withStart(withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits);
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
@@ -11952,6 +12013,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         run = deps.agents.streamRun(me.tenantID, taf.id, input, at, ai, notify);
         first = await run.next();
         timing.mark("first_event");
+        if (!first.done && first.value.event === "run") await keepChatZone(me, (first.value.data as { session?: unknown } | undefined)?.session, deps);
         if (!first.done && first.value.event === "run") await tellTafChat(me.tenantID, me.subject, taf, deps);
         if (!first.done && first.value.event === "run" && at.live) await keepContinued(me.tenantID, (first.value.data ?? {}) as Record<string, unknown>, deps);
         // Only a run this send started read the page (startedBy): a card's answer goes on in its own run, without it.
@@ -13078,14 +13140,9 @@ async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule,
     schedule ? Promise.resolve(schedule) : deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined),
     runs.then((r) => r?.find((x) => x.trigger !== "trial")),
   ]);
-  // A recurring schedule saved before the account had a zone, or before it changed, follows the
-  // account's zone by itself (kiff/tafs#467 item 1), once, when someone who manages Cards reads it.
-  // Its hours stay as written. A write that fails leaves the words below, to apply it by hand.
-  const zone = me.timeZone ?? "UTC";
-  if (s && s.kind !== "once" && !s.follow_up && (s.time_zone || "UTC") !== zone && me.timeZone && me.capabilities.includes("cards.manage")) {
-    const moved = { ...s, time_zone: zone };
-    s = await deps.agents.updateSchedule(me.tenantID, moved).then(() => moved, () => s);
-  }
+  // Its hours are in the schedule's own zone, where they were agreed: said there, with the place when it isn't the account's.
+  const zone = me.timeZone ?? "UTC", own = s?.time_zone || "UTC";
+  const place = own !== zone ? ` \u00b7 ${placeOfZone(own, lang)}` : "";
   return {
     id: taf.id,
     name: taf.name,
@@ -13108,15 +13165,14 @@ async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule,
     ...(taf.unscheduled ? { unscheduled: true } : {}),
     next_run: s?.enabled && s.next ? iso(s.next) : null,
     /** The next run in words, with its weekday when it isn't today ("Next run Mon 08:00"): never a bare time that reads as tomorrow. */
-    next_run_words: s?.enabled && s.next ? wordsIn(lang).work_next_run(whenIn(s.next, me.timeZone ?? "UTC", deps.now?.() ?? new Date(), lang)) : null,
+    next_run_words: s?.enabled && s.next ? wordsIn(lang).work_next_run(whenIn(s.next, own, deps.now?.() ?? new Date(), lang)) + place : null,
     last_run: last ? iso(last.created) : null,
     /** Where its results go (docs/reliability.md). */
     results: placesOf(taf),
-    time_zone: me.timeZone ?? "UTC",
-    time_zone_words: wordsIn(lang).tz_words(me.timeZone ?? "UTC"),
+    time_zone: zone,
+    time_zone_words: wordsIn(lang).tz_words(zone),
     ...(s ? { schedule_time_zone: s.time_zone || "UTC" } : {}),
-    ...(s && s.kind !== "once" && !s.follow_up && (s.time_zone || "UTC") !== (me.timeZone ?? "UTC")
-      ? { schedule_time_zone_words: wordsIn(lang).tz_schedule(s.time_zone || "UTC") } : {}),
+    ...(s && s.kind !== "once" && !s.follow_up && own !== zone ? { schedule_time_zone_words: wordsIn(lang).tz_words(own) } : {}),
   };
 }
 
@@ -13180,7 +13236,8 @@ async function calendar(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   if (!from || !to) throw new HTTPError(400, "from and to are dates, such as 2026-11-05");
   if (to < from) throw new HTTPError(400, "to is on or after from");
   if (plusDays(from, MAX_DAYS - 1) < to) throw new HTTPError(400, `a read covers at most ${MAX_DAYS} days`);
-  const zone = me.timeZone ?? "UTC";
+  // The days and hours of whoever looks: the answer names the zone, and the apps draw by it.
+  const zone = personZone(event, me) ?? "UTC";
   const now = deps.now?.() ?? new Date();
   const [records, access, account] = await Promise.all([
     deps.tafs.list(me.tenantID), readAccess(bearer(event), deps.fetch, deps.kiffBase), deps.agents.halted(me.tenantID).catch(() => undefined),
@@ -13340,7 +13397,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const runs = recent[i];
     const health = runs && fired[i] ? healthOf(runs, fired[i]!, now) : undefined;
     const work = runs ? summaryOf(runs, { waits: t.waits === true, paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
-    return { ...v, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
+    // Beside "Times in …", said when its hours aren't in the account's zone: where the day its Card limits starts.
+    const day = v.schedule_time_zone_words && limitsADay((cards.get(t.kiffAgent) ?? []).filter((c) => c.active))
+      ? { schedule_time_zone_words: `${v.schedule_time_zone_words} \u00b7 ${wordsIn(langOf(event)).card_day(placeOfZone(me.timeZone ?? "UTC", langOf(event)))}` } : {};
+    return { ...v, ...day, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
   });
@@ -15155,13 +15215,24 @@ async function keepTask(call: CoachCall, notify: Notify, task: Task, deps: Deps)
   await deps.coach.put(coachKeys.task(call.tenant, notify.ref), task, new Date(at + TASK_KEPT_MS));
 }
 
-/** The person's own Coach run at work now, if any: the one making this call. Never another person's. */
-async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined> {
-  if (!call.person) return undefined;
+/** The person's own Coach runs at work now: the one making this call is among them. Never another person's. */
+async function coachRuns(call: CoachCall, deps: Deps): Promise<Run[]> {
+  if (!call.person) return [];
   const setup = (await deps.tafs.list(call.tenant)).find((t) => t.job === SETUP_JOB && !t.removing);
-  if (!setup) return undefined;
+  if (!setup) return [];
   const runs = await deps.agents.runs(call.tenant, setup.id, true, 5).catch(() => []);
-  return runs.find((r) => r.status === "RUNNING" && r.requester?.kind === "member" && r.requester.id === call.person?.subject)?.id;
+  return runs.filter((r) => r.status === "RUNNING" && r.requester?.kind === "member" && r.requester.id === call.person?.subject);
+}
+
+async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined> {
+  return (await coachRuns(call, deps))[0]?.id;
+}
+
+/** The chat this call comes from: said by the call, else the one chat the person's Coach works in now. Two at once say none. */
+async function coachChat(call: CoachCall, deps: Deps): Promise<string | undefined> {
+  if (call.session) return call.session;
+  const chats = new Set((await coachRuns(call, deps)).map((r) => r.session));
+  return chats.size === 1 ? [...chats][0] : undefined;
 }
 
 /**
@@ -15307,7 +15378,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     }
     const labels = deps.coach ? (await readLabels(deps.coach, call.tenant)).labels : [];
     const missions = deps.coach ? (await readMissions(deps.coach, call.tenant)).missions : [];
-    const zone = await keptAccountZone(call.tenant, deps) ?? "UTC";
+    const zone = await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC";
     const now = deps.now?.() ?? new Date();
     // Every taf's doors, the account's own included: a Slack door's overlap counts the tafs the person can't see too,
     // without naming them.
@@ -15418,11 +15489,11 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (!readable(r, may ? may.use : true) || (may && !may.use)) throw new ToolRefusal(`that run of ${taf.name} isn't theirs to read`);
     if (r.trigger === "trial") {
       const t = await agentsCall(() => deps.agents.trial(call.tenant, taf.id, runID));
-      return { taf: taf.name, ...runSummary(t.run, await keptAccountZone(call.tenant, deps) ?? "UTC"), writes: t.writes };
+      return { taf: taf.name, ...runSummary(t.run, await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC"), writes: t.writes };
     }
     // Its calls that weren't done, and why, from its kept record (gap 10): said is the app's words, data.
     const failed = (await callsNotDone(call.tenant, [r], taf, deps)).get(r.id) ?? [];
-    const zone = await keptAccountZone(call.tenant, deps) ?? "UTC";
+    const zone = await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC";
     return { taf: taf.name, ...runSummary(r, zone), ...(failed.length ? { calls_not_done: failed.map((f) => ({ ...f, at: zoned(f.at, zone) })) } : {}) };
   }
   if (name === "taf_check") {
@@ -15442,7 +15513,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     const closed = [...latest.values()].some((c) => c.closed_on_card);
     const limited = [...latest.values()].some((c) => c.limit_on_card);
     const newest = runs[0];
-    const zone = newest ? await keptAccountZone(call.tenant, deps) ?? "UTC" : "UTC";
+    const zone = newest ? await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC" : "UTC";
     return {
       taf: taf.name, runs_read: runs.length,
       // The newest run read, with its time: what "the last run" is, never a guess.
@@ -15615,7 +15686,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (may && !may.manage) throw new ToolRefusal(`changing ${taf.name}'s dial is for the people who manage it`);
     if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no dial");
     try {
-      const made = await dialVersion(args, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
+      const made = await dialVersion(args, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps, undefined, await coachChat(call, deps));
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
       return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words, check_reads: stored?.tool ?? null,
@@ -17409,8 +17480,9 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   if (access.cards_manage === undefined) return { failed: "KIFF didn't say whether you may manage Cards now; try again" };
   if (!access.cards_manage) return { failed: "your role on this KIFF account can't manage Cards now" };
   // The person, as KIFF just answered for them: no session of theirs, and no right beyond that answer. Its schedule runs in the
-  // account's zone, as Coach wrote its rules, never UTC by default ("Fridays at 17:00, Paris time" ran at 18:00, 14 Nov).
-  const zone = await keptAccountZone(tenant, deps);
+  // zone they said its hours in, as Coach wrote its rules (coachZone), never UTC by default ("Fridays at 17:00, Paris time"
+  // ran at 18:00, 14 Nov).
+  const zone = await keptPersonZone(tenant, access.requester.id, deps, r.session);
   const me: KIFFIdentity = { tenantID: tenant, subject: access.requester.id, apiKey: false, agentID: "", capabilities: ["cards.manage"], ...(zone ? { timeZone: zone } : {}) };
   try {
     const out = await makeTaf({
@@ -18845,11 +18917,12 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   const notify = watchNotify(event, ref, deps);
   let started: Run;
   try {
-    started = await deps.agents.startRun(me.tenantID, setup.id, withZone(withLanguage(text, lang), me.timeZone, now), run, await aiBound(event, deps), notify);
+    started = await deps.agents.startRun(me.tenantID, setup.id, withZone(withLanguage(text, lang), await coachZone(event, me, deps), now), run, await aiBound(event, deps), notify);
   } catch (err) {
     await store.remove(`${watchKeys.client(me.tenantID, me.subject, client)}#claim`).catch(() => undefined);
     throw agentsFailure(err);
   }
+  await keepChatZone(me, started.session, deps);
   Object.assign(ask, { session: started.session, coach_run: started.id });
   const until = new Date(now.getTime() + ASK_KEPT_MS);
   await keepAsk(store, me.tenantID, ask, now);

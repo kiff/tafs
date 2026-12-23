@@ -250,18 +250,17 @@ export function withReplyLanguage(text: string, last: Lang): string {
   return withLine(text, `${LANGUAGE_LINE} ${replyRule(last)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
 }
 
-/** The line tafs cloud opens a Coach message with for an account outside UTC. */
+/** The line tafs cloud puts in a message with the person's own zone and time. */
 export const ZONE_LINE = "[tafs time zone]";
 
 /**
- * A Coach message with the account's time zone said, when it isn't UTC: kiff/agents' date line is in UTC, and
- * a taf's cron and times are in the account's zone, so Coach writes the hour the owner said, never one
- * converted to UTC (a 09:00 drafted as "0 8 * * 1"). Placed as the language line is.
+ * A Coach message with the person's own zone said, UTC too: kiff/agents' date line is in UTC, and the hour they name is
+ * kept with their place. Coach writes the hour as they said it, never one converted to UTC (a 09:00 drafted as "0 8 * * 1"),
+ * and names the place beside it, so nobody agrees to an hour of somewhere else. Placed as the language line is.
  */
 export function withZone(text: string, zone: string | undefined, now: Date): string {
-  const local = localNow(zone, now);
-  if (!local) return text;
-  return withLine(text, `${ZONE_LINE} The account's time zone is ${zone}: it's ${local} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.`);
+  const place = zone && localNow(zone, now) ? zone : "UTC";
+  return withLine(text, `${ZONE_LINE} The person's time zone is ${place}: it's ${localNow(place, now) ?? utcNow(now)} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as they say it: never convert it. When you say when a taf runs, name the place with the hour, as people there do.`);
 }
 
 /**
@@ -275,11 +274,15 @@ export function withPersonTime(text: string, zone: string | undefined, now: Date
   return withLine(text, `${ZONE_LINE} The person's time zone is ${zone}: it's ${local} there now. Say every date and time to them in it, never in UTC: the "Today is" line is UTC's.`);
 }
 
+const utcNow = (now: Date): string => inZone("UTC", now);
+const inZone = (zone: string, now: Date): string =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+
 /** The date and time in an IANA zone, from the platform's own zone data (CLDR), or undefined for UTC, none or a bad zone. */
 export function localNow(zone: string | undefined, now: Date): string | undefined {
   if (!zone || zone === "UTC") return undefined;
   try {
-    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+    return inZone(zone, now);
   } catch {
     return undefined;
   }

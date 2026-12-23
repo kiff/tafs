@@ -21,7 +21,8 @@ describe("the dial", () => {
     ]);
     // A door's stop carries its door, for the doors API.
     expect(k.wakes[0]!.door).toBe("d1");
-    expect(k.wakes[1]!.words).toBe("Weekdays at 09:00, next Tue 09:00");
+    // The hour, and where it is.
+    expect(k.wakes[1]!.words).toBe("Weekdays at 09:00, next Tue 09:00 · Central European Time");
     expect(k.when.map((w) => w.kind)).toEqual(["arrivals", "missed", "busy"]);
     // Every place is on the ring, on or off, and turning one says what it changes; If busy turns too.
     expect(k.results.map((r) => [r.place, r.label, r.state, r.tap])).toEqual([
@@ -45,7 +46,7 @@ describe("the dial", () => {
       ["Lancer maintenant", "Maintenant", "Touchez pour lancer une fois"],
     ]);
     const tue = new Intl.DateTimeFormat("fr", { timeZone: "Europe/Paris", weekday: "short" }).format(new Date("2026-11-03T08:00:00Z"));
-    expect(fr.wakes[1]!.words).toBe(`En semaine à 09:00, prochain ${tue} 09:00`);
+    expect(fr.wakes[1]!.words).toBe(`En semaine à 09:00, prochain ${tue} 09:00 · heure d’Europe centrale`);
     expect(fr.results.map((r) => [r.label, r.state, r.tap])).toEqual([
       ["Expéditeur", "Activé", "Tournez pour arrêter : répond à la personne qui a écrit"],
       ["Vous", "Activé", "Tournez pour arrêter : affiche chaque résultat dans l'app"],
@@ -70,8 +71,8 @@ describe("the dial", () => {
     const k = knobOf({ ...base, schedule: { ...base.schedule!, cron: "0 9 * * *" }, setting, version: 3 });
     expect(k.wakes.map((w) => [w.id, w.label, w.words])).toEqual([
       ["door_d1", "Email", "Open: messages from you and paired senders to r@x start work."],
-      ["trg_schedule", "09:00", "Every day at 09:00, next Tue 09:00"],
-      ["trg_2", "Every 30 min", "Every 30 minutes from 08:00 to 18:00"],
+      ["trg_schedule", "09:00", "Every day at 09:00, next Tue 09:00 · Central European Time"],
+      ["trg_2", "Every 30 min", "Every 30 minutes from 08:00 to 18:00 · Central European Time"],
       ["run_now", "Run now", "Runs it once, now"],
     ]);
     expect(k.wakes[2]!.trigger).toEqual(setting.wakes[2]);
@@ -204,24 +205,24 @@ describe("the dial", () => {
   it("a taf that checks first says so on each schedule, in the person's language, and its setting carries the check", () => {
     const check = { tool: "list_requests_k3f9", arguments: {}, items: "data", cursor: "created", first: "all" as const };
     const k = knobOf({ ...base, check });
-    expect(k.wakes[1]!.words).toBe("Weekdays at 09:00, next Tue 09:00 · checks for new work first");
+    expect(k.wakes[1]!.words).toBe("Weekdays at 09:00, next Tue 09:00 · Central European Time · checks for new work first");
     expect(k.setting.check).toEqual(check);
     expect(knobOf({ ...base, check, lang: "de" }).wakes[1]!.words).toContain(" · prüft zuerst auf neue Arbeit");
     expect(knobOf({ ...base, check, lang: "pl" }).wakes[1]!.words).toContain(" · najpierw sprawdza, czy jest nowa praca");
     // A version's dial words each schedule with it, but not a door, nor an app check, which reads its own.
     const appCheck = { kind: "app_check" as const, operation: "list_charges", items: "data", cursor: "created", every_minutes: 30 };
     const v = knobOf({ ...base, setting: { wakes: [{ kind: "door" }, { kind: "schedule", form: "daily", at: "08:00" }], busy: "skip", results: ["app"], check } });
-    expect(v.wakes.filter((w) => w.kind === "schedule").map((w) => w.words)).toEqual(["Every day at 08:00, next Tue 09:00 · checks for new work first"]);
+    expect(v.wakes.filter((w) => w.kind === "schedule").map((w) => w.words)).toEqual(["Every day at 08:00, next Tue 09:00 · Central European Time · checks for new work first"]);
     const draft = knobOf({ ...base, draft: { version: 3, setting: { wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }, { kind: "door" }], busy: "skip", results: ["app"], check } } });
     expect(draft.draft!.wakes).toEqual(["Weekdays at 09:00 · checks for new work first", "Wakes on its door"]);
     expect(draft.pending).toEqual({ version: 3, changes: 4 });
     const ac = knobOf({ ...base, check, setting: { wakes: [appCheck], busy: "skip", results: ["app"] } });
     expect(ac.wakes.find((w) => w.kind === "app_check")!.words).not.toContain("first");
     // A taf with no check reads as before.
-    expect(knobOf(base).wakes[1]!.words).toBe("Weekdays at 09:00, next Tue 09:00");
+    expect(knobOf(base).wakes[1]!.words).toBe("Weekdays at 09:00, next Tue 09:00 · Central European Time");
     // A version from before with two timetables and no check of its own was written unchecked: its stops don't say it checks.
     const two = knobOf({ ...base, check, setting: { wakes: [{ kind: "schedule", form: "daily", at: "08:00" }, { kind: "schedule", form: "daily", at: "15:30" }], busy: "skip", results: ["app"] } });
-    expect(two.wakes.filter((w) => w.kind === "schedule").map((w) => w.words)).toEqual(["Every day at 08:00, next Tue 09:00", "Every day at 15:30"]);
+    expect(two.wakes.filter((w) => w.kind === "schedule").map((w) => w.words)).toEqual(["Every day at 08:00, next Tue 09:00 · Central European Time", "Every day at 15:30 · Central European Time"]);
     // One timetable from before takes the taf's check, as applyKnob writes it.
     const one = knobOf({ ...base, check, setting: { wakes: [{ kind: "schedule", form: "daily", at: "08:00" }], busy: "skip", results: ["app"] } });
     expect(one.wakes.find((w) => w.kind === "schedule")!.words).toContain(" · checks for new work first");
@@ -229,7 +230,7 @@ describe("the dial", () => {
 
   it("a paused schedule says so", () => {
     const k = knobOf({ ...base, schedule: { ...base.schedule!, enabled: false, next: undefined } });
-    expect(k.wakes[1]).toMatchObject({ on: false, state: "Paused", words: "Weekdays at 09:00, paused" });
+    expect(k.wakes[1]).toMatchObject({ on: false, state: "Paused", words: "Weekdays at 09:00, paused · Central European Time" });
   });
 });
 
