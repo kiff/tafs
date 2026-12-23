@@ -1,0 +1,1 @@
+- Google Play: the phone's pictures drawn again from Android 204's own screens, in their store frames, and two of the watch's (Needs you, Today) taken again where no line is cut at the edge.
