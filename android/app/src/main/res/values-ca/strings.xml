@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Torna-ho a provar o torna a iniciar la sessió si les empremtes han canviat.</string>
     <string name="approval_not_recognized_biometry">Torna-ho a provar o torna a iniciar la sessió si la teva %1$s ha canviat.</string>
     <string name="approval_nothing_approved_request_kept_approve">No s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
+    <string name="approval_on_my_phone">Aprova-ho al meu telèfon</string>
     <string name="approval_open_settings">Obre els ajustos</string>
     <string name="approval_prompt_approve_on_kiff">Aprova a KIFF</string>
     <string name="approval_ready_approve">Aquest dispositiu (%1$s) està a punt per aprovar amb %2$s.</string>

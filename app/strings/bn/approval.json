@@ -68,6 +68,7 @@
   "approval.not_recognized": "আবার চেষ্টা করুন, অথবা আঙুলের ছাপ বদলে থাকলে আবার সাইন ইন করুন।",
   "approval.not_recognized_biometry": "আবার চেষ্টা করুন, অথবা আপনার {biometry} বদলে থাকলে আবার সাইন ইন করুন।",
   "approval.nothing_approved_request_kept_approve": "কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।",
+  "approval.on_my_phone": "আমার ফোনে অনুমোদন করুন",
   "approval.open_settings": "সেটিংস খুলুন",
   "approval.prompt.approve_on_kiff": "KIFF-এ অনুমোদন করুন",
   "approval.ready_approve": "এই {device} {either} দিয়ে অনুমোদন করতে প্রস্তুত।",

@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Proovi uuesti või logi uuesti sisse, kui sinu sõrmejäljed muutusid.</string>
     <string name="approval_not_recognized_biometry">Proovi uuesti või logi uuesti sisse, kui %1$s andmed muutusid.</string>
     <string name="approval_nothing_approved_request_kept_approve">Midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.</string>
+    <string name="approval_on_my_phone">Kinnita minu telefonis</string>
     <string name="approval_open_settings">Ava seaded</string>
     <string name="approval_prompt_approve_on_kiff">Kinnita KIFFis</string>
     <string name="approval_ready_approve">See %1$s on valmis kinnitama (%2$s).</string>

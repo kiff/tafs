@@ -68,6 +68,7 @@
   "approval.not_recognized": "Mēģini vēlreiz vai vēlreiz pieraksties, ja tavi pirkstu nospiedumi mainījās.",
   "approval.not_recognized_biometry": "Mēģini vēlreiz vai vēlreiz pieraksties, ja nomainīji {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.",
+  "approval.on_my_phone": "Apstiprināt manā tālrunī",
   "approval.open_settings": "Atvērt iestatījumus",
   "approval.prompt.approve_on_kiff": "Apstiprināt KIFF vietnē",
   "approval.ready_approve": "Šis {device} ir gatavs apstiprināt ar {either}.",

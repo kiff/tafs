@@ -28,6 +28,7 @@
   "approval.no_fingerprint": "Adicione uma impressão digital a este telefone para aprovar a partir dele. Recusar continua funcionando.",
   "approval.not_recognized": "Tente novamente, ou entre novamente se as suas impressões digitais mudaram.",
   "approval.not_recognized_biometry": "Tente novamente, ou entre novamente se o seu {biometry} mudou.",
+  "approval.on_my_phone": "Aprovar no meu celular",
   "approval.open_settings": "Abrir configurações",
   "approval.security_key.add_enter_pin": "Digite o PIN da sua chave de segurança para adicioná-la. O tafs pede o PIN sempre e nunca o guarda.",
   "approval.security_key.add_later": "Você pode adicionar uma chave depois: pareie este computador de novo pelo celular, em Conta › Dispositivos.",

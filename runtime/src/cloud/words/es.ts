@@ -541,6 +541,8 @@ export const es: Words = {
   start_first: (name: string) => `${name} aún no ha empezado: inícialo desde tu chat con Coach.`,
   start_title: (name: string) => `¿Iniciar ${name}?`,
   start_line: (n?: number) => `${n ? `Versión ${n}. ` : ""}En cuanto lo inicies, su trabajo es real.`,
+  start_first_run: (when: string) => `${when}, y la primera vez en cuanto lo inicies.`,
+  start_first_look: (when: string) => `${when}, y revisa por primera vez si hay trabajo nuevo en cuanto lo inicies.`,
   start_yes: "Iniciar",
   start_later: "Ahora no",
   start_changed: (name: string) => `${name} ha cambiado desde la tarjeta que tocaste. Lee esta antes de iniciarlo.`,

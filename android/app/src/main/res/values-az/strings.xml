@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Yenidən cəhd edin və ya barmaq izləri dəyişibsə yenidən daxil olun.</string>
     <string name="approval_not_recognized_biometry">Yenidən cəhd edin və ya dəyişibsə yenidən daxil olun: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.</string>
+    <string name="approval_on_my_phone">Telefonumda təsdiqlə</string>
     <string name="approval_open_settings">Parametrləri açın</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-də təsdiq edin</string>
     <string name="approval_ready_approve">Bu cihaz (%1$s) təsdiq etməyə hazırdır: %2$s.</string>

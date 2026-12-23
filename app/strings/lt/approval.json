@@ -68,6 +68,7 @@
   "approval.not_recognized": "Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė jūsų piršto atspaudai.",
   "approval.not_recognized_biometry": "Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė: {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.",
+  "approval.on_my_phone": "Patvirtinti mano telefone",
   "approval.open_settings": "Atidaryti nustatymus",
   "approval.prompt.approve_on_kiff": "Patvirtinti KIFF",
   "approval.ready_approve": "Šis įrenginys ({device}) pasirengęs tvirtinti: {either}.",

@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Tekrar deneyin veya parmak izleriniz değiştiyse tekrar oturum açın.</string>
     <string name="approval_not_recognized_biometry">Tekrar deneyin veya şu değiştiyse tekrar oturum açın: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
+    <string name="approval_on_my_phone">Telefonumda onayla</string>
     <string name="approval_open_settings">Ayarları aç</string>
     <string name="approval_prompt_approve_on_kiff">KIFF\'te onayla</string>
     <string name="approval_ready_approve">Bu %1$s şununla onay vermeye hazır: %2$s.</string>

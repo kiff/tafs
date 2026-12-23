@@ -6,8 +6,9 @@
  * itself, or a run's next try. Nothing past, nothing invented: a paused taf's schedules are off, so they're not here.
  */
 import type { Run, Schedule } from "./agents.js";
-import { instantIn, placedWords, triggerOf, triggerWords } from "./triggers.js";
+import { hasHour, instantIn, placedWords, triggerOf, triggerWords } from "./triggers.js";
 import { type Lang, wordsIn } from "./words/index.js";
+import { placeOfZone } from "./zonetime.js";
 
 /** One occurrence, as the apps draw it. */
 export interface CalendarEvent {
@@ -181,6 +182,14 @@ function scheduleWords(s: Schedule, zone: string, lang: Lang = "en"): string {
   if (s.follow_up) return w.cal_follow_up;
   const t = triggerOf(s, zone);
   return t ? placedWords(t, s.time_zone || "UTC", lang) : w.dial_on_schedule;
+}
+
+/** Several schedules' words on one line, with the place their hours are in said once when it's one: "Every day at 09:00 · Friday at 17:00 · Central European Time". */
+export function timesWords(times: Schedule[], lang: Lang = "en"): string {
+  const zone = times[0]?.time_zone || "UTC";
+  if (times.some((s) => (s.time_zone || "UTC") !== zone)) return times.map((s) => scheduleWords(s, s.time_zone || "UTC", lang)).join(" · ");
+  const read = times.map((s) => triggerOf(s, zone));
+  return [...read.map((t) => (t ? triggerWords(t, lang) : wordsIn(lang).dial_on_schedule)), ...(read.some((t) => t && hasHour(t)) ? [placeOfZone(zone, lang)] : [])].join(" · ");
 }
 
 /** A range's events for one taf: its schedules' firings, its follow-ups and its runs' next tries, after now. */

@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">სცადეთ ხელახლა ან კვლავ შედით, თუ თითის ანაბეჭდები შეიცვალა.</string>
     <string name="approval_not_recognized_biometry">სცადეთ ხელახლა ან კვლავ შედით, თუ შეიცვალა: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.</string>
+    <string name="approval_on_my_phone">დამტკიცება ჩემს ტელეფონზე</string>
     <string name="approval_open_settings">გახსენით პარამეტრები</string>
     <string name="approval_prompt_approve_on_kiff">დაამტკიცეთ KIFF-ზე</string>
     <string name="approval_ready_approve">ეს მოწყობილობა (%1$s) მზადაა დასამტკიცებლად: %2$s.</string>

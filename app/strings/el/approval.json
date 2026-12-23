@@ -67,6 +67,7 @@
   "approval.not_recognized": "Δοκίμασε ξανά ή συνδέσου ξανά αν άλλαξαν τα δακτυλικά σου αποτυπώματα.",
   "approval.not_recognized_biometry": "Δοκίμασε ξανά ή συνδέσου ξανά αν άλλαξαν τα στοιχεία σου για {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Δεν εγκρίθηκε τίποτα. Το αίτημα κρατιέται: έγκρινε ξανά όταν θέλεις.",
+  "approval.on_my_phone": "Έγκριση στο τηλέφωνό μου",
   "approval.open_settings": "Άνοιγμα ρυθμίσεων",
   "approval.prompt.approve_on_kiff": "Έγκριση στην KIFF",
   "approval.ready_approve": "Αυτό το {device} είναι έτοιμο να εγκρίνει με {either}.",

@@ -140,6 +140,7 @@
     <string name="approval_not_recognized">សូមព្យាយាមម្តងទៀត ឬចូលម្តងទៀត ប្រសិនបើស្នាមម្រាមដៃរបស់អ្នកបានផ្លាស់ប្តូរ។</string>
     <string name="approval_not_recognized_biometry">សូមព្យាយាមម្តងទៀត ឬចូលម្តងទៀត ប្រសិនបើ %1$s របស់អ្នកបានផ្លាស់ប្តូរ។</string>
     <string name="approval_nothing_approved_request_kept_approve">គ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។</string>
+    <string name="approval_on_my_phone">អនុម័តលើទូរសព្ទរបស់ខ្ញុំ</string>
     <string name="approval_open_settings">បើកការកំណត់</string>
     <string name="approval_prompt_approve_on_kiff">អនុម័តនៅលើ KIFF</string>
     <string name="approval_ready_approve">%1$s នេះរួចរាល់ដើម្បីអនុម័តដោយ %2$s។</string>

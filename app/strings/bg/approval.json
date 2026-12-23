@@ -68,6 +68,7 @@
   "approval.not_recognized": "Опитайте отново или влезте отново, ако пръстовите ви отпечатъци са се променили.",
   "approval.not_recognized_biometry": "Опитайте отново или влезте отново, ако {biometry} се е променил.",
   "approval.nothing_approved_request_kept_approve": "Нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.",
+  "approval.on_my_phone": "Одобри на моя телефон",
   "approval.open_settings": "Отваряне на Настройки",
   "approval.prompt.approve_on_kiff": "Одобряване в KIFF",
   "approval.ready_approve": "Този {device} е готов да одобрява с {either}.",

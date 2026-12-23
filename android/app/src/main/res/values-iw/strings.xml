@@ -142,6 +142,7 @@
     <string name="approval_not_recognized">יש לנסות שוב, או להיכנס שוב אם טביעות האצבע השתנו.</string>
     <string name="approval_not_recognized_biometry">יש לנסות שוב, או להיכנס שוב אם %1$s השתנה.</string>
     <string name="approval_nothing_approved_request_kept_approve">שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.</string>
+    <string name="approval_on_my_phone">אישור בטלפון שלי</string>
     <string name="approval_open_settings">פתיחת ההגדרות</string>
     <string name="approval_prompt_approve_on_kiff">אישור ב-KIFF</string>
     <string name="approval_ready_approve">ההתקן הזה (%1$s) מוכן לאשר באמצעות %2$s.</string>

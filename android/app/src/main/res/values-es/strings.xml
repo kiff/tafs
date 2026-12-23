@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Vuelve a intentarlo, o vuelve a iniciar sesión si tus huellas cambiaron.</string>
     <string name="approval_not_recognized_biometry">Vuelve a intentarlo, o vuelve a iniciar sesión si tu %1$s cambió.</string>
     <string name="approval_nothing_approved_request_kept_approve">No se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
+    <string name="approval_on_my_phone">Aprobar en mi teléfono</string>
     <string name="approval_open_settings">Abrir ajustes</string>
     <string name="approval_prompt_approve_on_kiff">Aprobar en KIFF</string>
     <string name="approval_ready_approve">Este %1$s está listo para aprobar con %2$s.</string>

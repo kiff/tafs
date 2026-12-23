@@ -68,6 +68,7 @@
   "approval.not_recognized": "יש לנסות שוב, או להיכנס שוב אם טביעות האצבע השתנו.",
   "approval.not_recognized_biometry": "יש לנסות שוב, או להיכנס שוב אם {biometry} השתנה.",
   "approval.nothing_approved_request_kept_approve": "שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.",
+  "approval.on_my_phone": "אישור בטלפון שלי",
   "approval.open_settings": "פתיחת ההגדרות",
   "approval.prompt.approve_on_kiff": "אישור ב-KIFF",
   "approval.ready_approve": "ההתקן הזה ({device}) מוכן לאשר באמצעות {either}.",

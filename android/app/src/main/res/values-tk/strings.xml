@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Täzeden synanyşyň, ýa-da barmak yzlaryňyz üýtgän bolsa täzeden giriň.</string>
     <string name="approval_not_recognized_biometry">Täzeden synanyşyň, ýa-da %1$s üýtgän bolsa täzeden giriň.</string>
     <string name="approval_nothing_approved_request_kept_approve">Hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
+    <string name="approval_on_my_phone">Telefonymda tassykla</string>
     <string name="approval_open_settings">Sazlamalary açyň</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-de tassyklaň</string>
     <string name="approval_ready_approve">Bu %1$s %2$s bilen tassyklamaga taýýar.</string>

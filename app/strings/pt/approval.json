@@ -68,6 +68,7 @@
   "approval.not_recognized": "Tente novamente, ou inicie sessão novamente se as suas impressões digitais mudaram.",
   "approval.not_recognized_biometry": "Tente novamente, ou inicie sessão novamente se o seu {biometry} mudou.",
   "approval.nothing_approved_request_kept_approve": "Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.",
+  "approval.on_my_phone": "Aprovar no meu telemóvel",
   "approval.open_settings": "Abrir definições",
   "approval.prompt.approve_on_kiff": "Aprovar no KIFF",
   "approval.ready_approve": "Este {device} está pronto para aprovar com {either}.",

@@ -68,6 +68,7 @@
   "approval.not_recognized": "Versuch es erneut oder melde dich erneut an, falls sich deine Fingerabdrücke geändert haben.",
   "approval.not_recognized_biometry": "Versuch es erneut oder melde dich erneut an, falls sich an {biometry} etwas geändert hat.",
   "approval.nothing_approved_request_kept_approve": "Es wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.",
+  "approval.on_my_phone": "Auf meinem Handy genehmigen",
   "approval.open_settings": "Einstellungen öffnen",
   "approval.prompt.approve_on_kiff": "Bei KIFF genehmigen",
   "approval.ready_approve": "Dieses {device} ist bereit, mit {either} zu genehmigen.",
