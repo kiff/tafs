@@ -49,7 +49,7 @@
   "version.now": "ახლა",
   "version.number": "ვერსია {version}",
   "version.number_note": "ვერსია {version}: {note}",
-  "version.out_of_date_card": "რასაც დასამტკიცებლად გთავაზობენ, ნაჩვენები იყო მას შემდეგ შეიცვალა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
+  "version.out_of_date_card": "რასაც დასამტკიცებლად გთავაზობენ, ნაჩვენები იყო მას შემდეგ შეიცვალა. არაფერი დამტკიცებულა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
   "version.prompt.install": "დააყენეთ {taf}-ის ვერსია {n} მისი Card-ით",
   "version.prompt.use": "გამოიყენეთ {taf}-ის ვერსია {n}",
   "version.prompt.use_coach": "გამოიყენეთ {taf}-ის ვერსია {n}, როგორც Coach-მა მოითხოვა",

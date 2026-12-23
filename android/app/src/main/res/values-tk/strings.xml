@@ -3376,7 +3376,7 @@
     <string name="version_now">Häzir</string>
     <string name="version_number">%1$s wersiýa</string>
     <string name="version_number_note">%1$s wersiýa: %2$s</string>
-    <string name="version_out_of_date_card">Tassyklamagyňyz soralýan zat görkezilenden soň üýtgedi. Ony täzeden okaň, soňra tassyklaň.</string>
+    <string name="version_out_of_date_card">Tassyklamagyňyz soralýan zat görkezilenden soň üýtgedi. Hiç zat tassyklanmady. Ony täzeden okaň, soňra tassyklaň.</string>
     <string name="version_prompt_install">%2$s-yň %1$s wersiýasyny Card-y bilen guruň</string>
     <string name="version_prompt_use">%2$s-yň %1$s wersiýasyny ulanyň</string>
     <string name="version_prompt_use_coach">%2$s-yň %1$s wersiýasyny, Coach soraşy ýaly, ulanyň</string>

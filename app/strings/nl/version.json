@@ -49,7 +49,7 @@
   "version.now": "Nu",
   "version.number": "Versie {version}",
   "version.number_note": "Versie {version}: {note}",
-  "version.out_of_date_card": "Wat je moet goedkeuren, is gewijzigd sinds het werd getoond. Lees het opnieuw en keur het dan goed.",
+  "version.out_of_date_card": "Wat je moet goedkeuren, is gewijzigd sinds het werd getoond. Er is niets goedgekeurd. Lees het opnieuw en keur het dan goed.",
   "version.prompt.install": "Versie {n} van {taf} installeren, met zijn Card",
   "version.prompt.use": "Versie {n} van {taf} gebruiken",
   "version.prompt.use_coach": "Versie {n} van {taf} gebruiken, zoals Coach vroeg",

@@ -49,7 +49,7 @@
   "version.now": "Most",
   "version.number": "{version}. verzió",
   "version.number_note": "{version}. verzió: {note}",
-  "version.out_of_date_card": "Az, amit jóvá kell hagynod, megváltozott, amióta megjelent. Olvasd el újra, majd hagyd jóvá.",
+  "version.out_of_date_card": "Az, amit jóvá kell hagynod, megváltozott, amióta megjelent. Semmi sem lett jóváhagyva. Olvasd el újra, majd hagyd jóvá.",
   "version.prompt.install": "{taf} {n}. verziójának telepítése, a Cardjával együtt",
   "version.prompt.use": "{taf} {n}. verziójának használata",
   "version.prompt.use_coach": "{taf} {n}. verziójának használata, ahogy a Coach kérte",

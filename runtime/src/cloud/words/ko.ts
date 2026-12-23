@@ -122,7 +122,7 @@ export const ko: Words = {
   suggest_label: (term) => `Coach의 제안: ${term}`,
   gate_each: "회당",
   signin_no: "지금은 안 함",
-  approval_out_of_date: "승인 요청 내용이 표시된 뒤 바뀌었습니다. 다시 읽은 뒤 승인하세요.",
+  approval_out_of_date: "승인 요청 내용이 표시된 뒤 바뀌었습니다. 승인된 것은 없습니다. 다시 읽은 뒤 승인하세요.",
   approval_words_unread: "이 연결에 대한 KIFF의 설명을 아직 읽지 않았습니다. 다시 읽은 뒤 승인하세요.",
   approval_already: "이미 승인됨",
   approval_nothing_new: (vendor: string) => `${vendor}은(는) 이미 연결되어 있습니다. 새로 승인할 것이 없어 승인된 것은 없습니다.`,

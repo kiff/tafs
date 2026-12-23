@@ -146,7 +146,7 @@ export const en = {
   gate_each: "each",
   signin_no: "Not now",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
-  approval_out_of_date: "What you're asked to approve changed since it was shown. Read it again, then approve.",
+  approval_out_of_date: "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,

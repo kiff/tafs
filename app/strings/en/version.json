@@ -49,7 +49,7 @@
   "version.now": "Now",
   "version.number": "Version {version}",
   "version.number_note": "Version {version}: {note}",
-  "version.out_of_date_card": "What you're asked to approve changed since it was shown. Read it again, then approve.",
+  "version.out_of_date_card": "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
   "version.prompt.install": "Install version {n} of {taf}, with its Card",
   "version.prompt.use": "Use version {n} of {taf}",
   "version.prompt.use_coach": "Use version {n} of {taf}, as Coach asked",

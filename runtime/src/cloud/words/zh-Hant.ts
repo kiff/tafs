@@ -118,7 +118,7 @@ export const zhHant: Words = {
   suggest_label: (term) => `Coach 的建議：${term}`,
   gate_each: "每次",
   signin_no: "現在不要",
-  approval_out_of_date: "要您核准的內容在顯示後已變更。請重新閱讀，再核准。",
+  approval_out_of_date: "要您核准的內容在顯示後已變更。未核准任何項目。請重新閱讀，再核准。",
   approval_words_unread: "KIFF 對此連線的說明尚未讀取。請重新閱讀，再核准。",
   approval_already: "已核准",
   approval_nothing_new: (vendor: string) => `${vendor} 已連接。沒有新的內容需要核准，因此未核准任何內容。`,

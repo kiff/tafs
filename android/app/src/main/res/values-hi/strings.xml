@@ -3376,7 +3376,7 @@
     <string name="version_now">अभी</string>
     <string name="version_number">संस्करण %1$s</string>
     <string name="version_number_note">संस्करण %1$s: %2$s</string>
-    <string name="version_out_of_date_card">जिसे मंज़ूर करने को कहा गया वह दिखाए जाने के बाद बदल गया। इसे फिर पढ़ें, फिर मंज़ूर करें।</string>
+    <string name="version_out_of_date_card">जिसे मंज़ूर करने को कहा गया वह दिखाए जाने के बाद बदल गया। कुछ मंज़ूर नहीं हुआ। इसे फिर पढ़ें, फिर मंज़ूर करें।</string>
     <string name="version_prompt_install">%2$s का संस्करण %1$s उसके Card के साथ इंस्टॉल करें</string>
     <string name="version_prompt_use">%2$s का संस्करण %1$s उपयोग करें</string>
     <string name="version_prompt_use_coach">%2$s का संस्करण %1$s उपयोग करें, जैसा Coach ने माँगा</string>

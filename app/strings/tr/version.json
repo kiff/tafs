@@ -49,7 +49,7 @@
   "version.now": "Şimdi",
   "version.number": "{version}. sürüm",
   "version.number_note": "{version}. sürüm: {note}",
-  "version.out_of_date_card": "Onaylamanız istenen şey gösterildiğinden beri değişti. Tekrar okuyun, sonra onaylayın.",
+  "version.out_of_date_card": "Onaylamanız istenen şey gösterildiğinden beri değişti. Hiçbir şey onaylanmadı. Tekrar okuyun, sonra onaylayın.",
   "version.prompt.install": "{taf} taf'ının {n}. sürümünü Card'ıyla birlikte kur",
   "version.prompt.use": "{taf} taf'ının {n}. sürümünü kullan",
   "version.prompt.use_coach": "{taf} taf'ının {n}. sürümünü, Coach'un istediği gibi kullan",

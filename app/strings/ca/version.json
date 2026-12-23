@@ -49,7 +49,7 @@
   "version.now": "Ara",
   "version.number": "Versió {version}",
   "version.number_note": "Versió {version}: {note}",
-  "version.out_of_date_card": "El que et demanen aprovar ha canviat des que es va mostrar. Torna-ho a llegir i després aprova.",
+  "version.out_of_date_card": "El que et demanen aprovar ha canviat des que es va mostrar. No s'ha aprovat res. Torna-ho a llegir i després aprova.",
   "version.prompt.install": "Instal·la la versió {n} de {taf}, amb el seu Card",
   "version.prompt.use": "Utilitza la versió {n} de {taf}",
   "version.prompt.use_coach": "Utilitza la versió {n} de {taf}, tal com Coach ha demanat",

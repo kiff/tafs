@@ -1,5 +1,6 @@
-Novidades:
-• As fotos de um chat aparecem como imagens e abrem com um toque, com zoom, download e compartilhamento.
+Novidades desde a última versão no Google Play:
+• As fotos de um chat aparecem como imagens e abrem com um toque.
+• Você entra pela tela de boas-vindas, assim que marca a caixa dos Termos.
 Correções:
-• Uma foto ou arquivo que não foi enviado segura sua mensagem, com Tentar novamente.
-• Em um celular que usa impressão digital, o botão de aprovar não fala mais em desbloqueio facial.
+• O que você digita em um chat do Coach fica lá, e uma foto que não subiu fica com a mensagem dela.
+• Em um celular com digital, Aprovar não fala mais de desbloqueio facial.

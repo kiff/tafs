@@ -49,7 +49,7 @@
   "version.now": "الآن",
   "version.number": "النسخة {version}",
   "version.number_note": "النسخة {version}: {note}",
-  "version.out_of_date_card": "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. اقرأه مرة أخرى ثم وافق.",
+  "version.out_of_date_card": "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. لم تتم الموافقة على شيء. اقرأه مرة أخرى ثم وافق.",
   "version.prompt.install": "تثبيت النسخة {n} من {taf}، مع Card الخاصة بها",
   "version.prompt.use": "استخدام النسخة {n} من {taf}",
   "version.prompt.use_coach": "استخدام النسخة {n} من {taf}، كما طلب Coach",

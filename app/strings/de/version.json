@@ -49,7 +49,7 @@
   "version.now": "Aktuell",
   "version.number": "Version {version}",
   "version.number_note": "Version {version}: {note}",
-  "version.out_of_date_card": "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Lies es erneut und genehmige dann.",
+  "version.out_of_date_card": "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Nichts wurde genehmigt. Lies es erneut und genehmige dann.",
   "version.prompt.install": "Version {n} von {taf} mit ihrer Card installieren",
   "version.prompt.use": "Version {n} von {taf} verwenden",
   "version.prompt.use_coach": "Version {n} von {taf} verwenden, wie Coach gebeten hat",

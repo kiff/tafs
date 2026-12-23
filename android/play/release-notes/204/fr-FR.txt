@@ -1,5 +1,6 @@
-Nouveau :
-• Les photos d'une conversation s'affichent en images et s'ouvrent d'un toucher, avec zoom, téléchargement et partage.
+Nouveau depuis la dernière version sur Google Play :
+• Les photos d'un chat s'affichent en images et s'ouvrent d'un geste.
+• Vous vous connectez depuis l'accueil, dès que vous cochez la case des Conditions.
 Corrections :
-• Une photo ou un fichier qui n'a pas été envoyé retient votre message, avec Réessayer.
-• Sur un téléphone qui utilise une empreinte, le bouton d'approbation ne parle plus de reconnaissance faciale.
+• Ce que vous tapez dans un chat avec Coach y reste, et une photo non envoyée reste avec son message.
+• Sur un téléphone à empreinte, Approuver ne parle plus de déverrouillage facial.

@@ -3376,7 +3376,7 @@
     <string name="version_now">ახლა</string>
     <string name="version_number">ვერსია %1$s</string>
     <string name="version_number_note">ვერსია %1$s: %2$s</string>
-    <string name="version_out_of_date_card">რასაც დასამტკიცებლად გთავაზობენ, ნაჩვენები იყო მას შემდეგ შეიცვალა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.</string>
+    <string name="version_out_of_date_card">რასაც დასამტკიცებლად გთავაზობენ, ნაჩვენები იყო მას შემდეგ შეიცვალა. არაფერი დამტკიცებულა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.</string>
     <string name="version_prompt_install">დააყენეთ %2$s-ის ვერსია %1$s მისი Card-ით</string>
     <string name="version_prompt_use">გამოიყენეთ %2$s-ის ვერსია %1$s</string>
     <string name="version_prompt_use_coach">გამოიყენეთ %2$s-ის ვერსია %1$s, როგორც Coach-მა მოითხოვა</string>

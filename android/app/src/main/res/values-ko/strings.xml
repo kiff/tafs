@@ -3286,7 +3286,7 @@
     <string name="version_now">현재</string>
     <string name="version_number">버전 %1$s</string>
     <string name="version_number_note">버전 %1$s: %2$s</string>
-    <string name="version_out_of_date_card">승인 요청 내용이 표시된 뒤로 바뀌었습니다. 다시 읽고 승인하세요.</string>
+    <string name="version_out_of_date_card">승인 요청 내용이 표시된 뒤로 바뀌었습니다. 승인된 것은 없습니다. 다시 읽고 승인하세요.</string>
     <string name="version_prompt_install">%2$s 버전 %1$s을(를) Card와 함께 설치</string>
     <string name="version_prompt_use">%2$s 버전 %1$s 사용</string>
     <string name="version_prompt_use_coach">Coach의 요청대로 %2$s 버전 %1$s 사용</string>

@@ -3286,7 +3286,7 @@
     <string name="version_now">Sekarang</string>
     <string name="version_number">Versi %1$s</string>
     <string name="version_number_note">Versi %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Yang diminta untuk Anda setujui berubah sejak ditampilkan. Baca lagi, lalu setujui.</string>
+    <string name="version_out_of_date_card">Yang diminta untuk Anda setujui berubah sejak ditampilkan. Tidak ada yang disetujui. Baca lagi, lalu setujui.</string>
     <string name="version_prompt_install">Pasang versi %1$s dari %2$s, dengan Card miliknya</string>
     <string name="version_prompt_use">Pakai versi %1$s dari %2$s</string>
     <string name="version_prompt_use_coach">Pakai versi %1$s dari %2$s, seperti yang diminta Coach</string>

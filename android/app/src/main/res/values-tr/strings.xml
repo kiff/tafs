@@ -3376,7 +3376,7 @@
     <string name="version_now">Şimdi</string>
     <string name="version_number">%1$s. sürüm</string>
     <string name="version_number_note">%1$s. sürüm: %2$s</string>
-    <string name="version_out_of_date_card">Onaylamanız istenen şey gösterildiğinden beri değişti. Tekrar okuyun, sonra onaylayın.</string>
+    <string name="version_out_of_date_card">Onaylamanız istenen şey gösterildiğinden beri değişti. Hiçbir şey onaylanmadı. Tekrar okuyun, sonra onaylayın.</string>
     <string name="version_prompt_install">%2$s taf\'ının %1$s. sürümünü Card\'ıyla birlikte kur</string>
     <string name="version_prompt_use">%2$s taf\'ının %1$s. sürümünü kullan</string>
     <string name="version_prompt_use_coach">%2$s taf\'ının %1$s. sürümünü, Coach\'un istediği gibi kullan</string>

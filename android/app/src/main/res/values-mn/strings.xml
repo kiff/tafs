@@ -3376,7 +3376,7 @@
     <string name="version_now">Одоо</string>
     <string name="version_number">Хувилбар %1$s</string>
     <string name="version_number_note">Хувилбар %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Таныг зөвшөөрөхийг хүссэн зүйл харуулснаас хойш өөрчлөгдсөн. Дахин уншаад зөвшөөрнө үү.</string>
+    <string name="version_out_of_date_card">Таныг зөвшөөрөхийг хүссэн зүйл харуулснаас хойш өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй. Дахин уншаад зөвшөөрнө үү.</string>
     <string name="version_prompt_install">%2$s-ын %1$s-р хувилбарыг Card-тай нь суулгах</string>
     <string name="version_prompt_use">%2$s-ын %1$s-р хувилбарыг ашиглах</string>
     <string name="version_prompt_use_coach">%2$s-ын %1$s-р хувилбарыг Coach-ийн хүссэнээр ашиглах</string>

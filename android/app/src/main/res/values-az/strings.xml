@@ -3376,7 +3376,7 @@
     <string name="version_now">İndi</string>
     <string name="version_number">%1$s versiyası</string>
     <string name="version_number_note">%1$s versiyası: %2$s</string>
-    <string name="version_out_of_date_card">Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Onu yenidən oxuyun, sonra təsdiq edin.</string>
+    <string name="version_out_of_date_card">Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Heç nə təsdiqlənmədi. Onu yenidən oxuyun, sonra təsdiq edin.</string>
     <string name="version_prompt_install">%2$s taf-ının %1$s versiyasını Card-ı ilə quraşdırın</string>
     <string name="version_prompt_use">%2$s taf-ının %1$s versiyasını istifadə edin</string>
     <string name="version_prompt_use_coach">%2$s taf-ının %1$s versiyasını Coach-un xahiş etdiyi kimi istifadə edin</string>

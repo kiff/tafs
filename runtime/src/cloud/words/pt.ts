@@ -124,7 +124,7 @@ export const pt: Words = {
   gate_each: "por utilização",
   signin_no: "Agora não",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
-  approval_out_of_date: "O que lhe pedem para aprovar mudou desde que foi mostrado. Leia-o novamente e depois aprove.",
+  approval_out_of_date: "O que lhe pedem para aprovar mudou desde que foi mostrado. Nada foi aprovado. Leia-o novamente e depois aprove.",
   approval_words_unread: "O texto do KIFF para esta ligação ainda não foi lido. Leia-a novamente e depois aprove.",
   approval_already: "Já aprovado",
   approval_nothing_new: (vendor: string) => `${vendor} já está ligado. Não há nada de novo para aprovar, por isso nada foi aprovado.`,

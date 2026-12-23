@@ -49,7 +49,7 @@
   "version.now": "Acum",
   "version.number": "Versiunea {version}",
   "version.number_note": "Versiunea {version}: {note}",
-  "version.out_of_date_card": "Ce vi se cere să aprobați s-a schimbat de când a fost afișat. Citiți din nou, apoi aprobați.",
+  "version.out_of_date_card": "Ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați.",
   "version.prompt.install": "Instalați versiunea {n} a {taf}, cu Cardul său",
   "version.prompt.use": "Folosiți versiunea {n} a {taf}",
   "version.prompt.use_coach": "Folosiți versiunea {n} a {taf}, cum a cerut Coach",
