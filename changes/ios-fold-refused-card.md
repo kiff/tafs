@@ -1,0 +1,1 @@
+- **On iPhone and iPad, with a job that uses two apps, the card that couldn't go through folds away once the Card is signed on a later card,** instead of standing red with Decline over a Card that's signed.
