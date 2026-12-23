@@ -5,6 +5,8 @@
     "-": "diagnostics, for the logs: none"
   },
   "app/AppModel.kt": {
+    "asks read failed: ": "diagnostics, for the logs: the failed read's status or the error's kind, never an ask's content",
+    "asks read: ${asks.size} open, ${frames.size} drawn": "diagnostics, for the logs: counts only",
     "ai consent: Not now on what's new not kept by tafs cloud": "the diagnostics, never shown",
     "#trial": "a link's fragment",
     "#coach": "a link's fragment",
