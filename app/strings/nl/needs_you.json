@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Gevraagd in de chat van {taf}",
   "needs_you.asked_in_coach": "Gevraagd in Coach",
   "needs_you.asks_lapses": "{taf} vraagt: {what}. {reason}. Het vervalt om {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Verzoeken van je computers konden niet worden gelezen. Niets wat ze vragen gaat door zonder je goedkeuring.",
   "needs_you.card_unit.changed": "Dit verzoek is gewijzigd. Lees het opnieuw voordat je het negeert.",
   "needs_you.card_unit.dismiss_prompt": "{title} negeren",
   "needs_you.card_unit.not_dismissed": "Het verzoek is niet genegeerd. {why}",

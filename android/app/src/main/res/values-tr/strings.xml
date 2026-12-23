@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">Çok fazla denemeden sonra kilitlendi: %1$s. Bu %2$s cihazını kilitleyin, parolasıyla açın, sonra tekrar kontrol edin.</string>
     <string name="approval_locked_unlock_device">Çok fazla denemeden sonra kilitlendi: %1$s. Bu cihazı parolasıyla açın, sonra tekrar deneyin.</string>
     <string name="approval_new_fingerprint">Daha sonra başka bir parmak izi eklerseniz, bu telefonda onaylama, tekrar onaylayana kadar durur.</string>
+    <string name="approval_no_app_text">Bağlı bir uygulama ve Card yok; bu yüzden hiçbir uygulamada işlem yapamaz ve para hareket ettiremez. Kurmak için onaylayın.</string>
+    <string name="approval_no_app_title">Uygulamasız bir taf kur</string>
     <string name="approval_no_fingerprint">Bu telefondan onaylamak için telefona bir parmak izi ekleyin. Reddetmek yine çalışır.</string>
     <string name="approval_no_key">İmzalamak için anahtar yok</string>
     <string name="approval_not_confirmed">Onaylanmadı</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs için kapalı: %1$s. Ayarlar\'ı açın ve tafs için şunu açın: %2$s.</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs için kapalı: %1$s. Onaylamak için tafs ayarlarından açın.</string>
+    <string name="approval_unpaired_asked">Hesabınızda oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi.</string>
+    <string name="approval_unpaired_computer">%1$s · oturum açılış: %2$s</string>
+    <string name="approval_unpaired_declined">Reddedildi ve o bilgisayarın oturumu kapatıldı.</string>
+    <string name="approval_unpaired_not_me">Bu ben değildim</string>
     <string name="approval_view_only">Onaylamak için bu telefonda tekrar oturum açın veya diğer telefonunuzdan onaylayın.</string>
     <string name="approval_view_only_mac">Bu Mac yalnızca görüntüleyebilir. Burada onaylamak için telefonunuzdan ekleyin: Hesap › Cihazlar › Cihaz ekle.</string>
     <string name="approval_why">tafs\'ta verdiğiniz her onay (bir Card, bir bağlantı veya bir limiti aşan bir ödeme), bu telefonda yalnızca parmak izinizin açtığı bir anahtarla imzalanır. PIN\'iniz veya deseniniz onay veremez.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Sohbette istendi: %1$s</string>
     <string name="needs_you_asked_in_coach">Sohbette istendi: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soruyor: %2$s. %3$s. Süresi şu saatte dolar: %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Bilgisayarlarınızdan gelen istekler okunamadı. Onay vermeden hiçbiri ilerlemez.</string>
     <string name="needs_you_card_unit_changed">Bu istek değişti. Kapatmadan önce tekrar okuyun.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Kapat: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">İstek kapatılmadı. %1$s</string>

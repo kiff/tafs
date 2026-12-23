@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Gefragt im Chat von {taf}",
   "needs_you.asked_in_coach": "Gefragt in Coach",
   "needs_you.asks_lapses": "{taf} fragt: {what}. {reason}. Läuft um {time} ab. {nothing_sent}",
+  "needs_you.asks_unread": "Anfragen deiner Computer konnten nicht gelesen werden. Nichts davon geht ohne deine Genehmigung weiter.",
   "needs_you.card_unit.changed": "Diese Anfrage hat sich geändert. Lies sie erneut, bevor du sie verwirfst.",
   "needs_you.card_unit.dismiss_prompt": "{title} verwerfen",
   "needs_you.card_unit.not_dismissed": "Die Anfrage wurde nicht verworfen. {why}",

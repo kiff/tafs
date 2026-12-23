@@ -132,6 +132,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s terkunci setelah terlalu banyak percobaan. Kunci %2$s ini, buka dengan kode sandinya, lalu periksa lagi.</string>
     <string name="approval_locked_unlock_device">%1$s terkunci setelah terlalu banyak percobaan. Buka kunci perangkat ini dengan kode sandinya, lalu coba lagi.</string>
     <string name="approval_new_fingerprint">Jika Anda menambahkan sidik jari lain nanti, persetujuan di ponsel ini berhenti sampai Anda menyetujuinya lagi.</string>
+    <string name="approval_no_app_text">Tidak ada aplikasi yang terhubung dan tidak punya Card, jadi tidak bisa bertindak di aplikasi mana pun atau memindahkan uang. Setujui untuk mengaturnya.</string>
+    <string name="approval_no_app_title">Siapkan taf tanpa aplikasi</string>
     <string name="approval_no_fingerprint">Tambahkan sidik jari ke ponsel ini untuk menyetujui darinya. Menolak tetap berfungsi.</string>
     <string name="approval_no_key">Tidak ada kunci untuk menandatangani</string>
     <string name="approval_not_confirmed">Belum dikonfirmasi</string>
@@ -198,6 +200,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s nonaktif untuk tafs. Buka Pengaturan dan aktifkan %2$s untuk tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s nonaktif untuk tafs. Aktifkan di pengaturan tafs untuk menyetujui.</string>
+    <string name="approval_unpaired_asked">Diminta dari komputer yang masuk ke akun Anda, tetapi tidak dipasangkan dengan ponsel ini.</string>
+    <string name="approval_unpaired_computer">%1$s · masuk sejak %2$s</string>
+    <string name="approval_unpaired_declined">Ditolak, dan komputer itu telah dikeluarkan.</string>
+    <string name="approval_unpaired_not_me">Ini bukan saya</string>
     <string name="approval_view_only">Masuk lagi di ponsel ini untuk menyetujui, atau setujui dari ponsel Anda yang lain.</string>
     <string name="approval_view_only_mac">Mac ini hanya dapat melihat. Untuk menyetujui di sini, tambahkan dari ponsel Anda: Akun › Perangkat › Tambah perangkat.</string>
     <string name="approval_why">Setiap persetujuan yang Anda berikan di tafs, baik Card, koneksi, atau pembayaran di atas batas, ditandatangani di ponsel ini dengan kunci yang hanya dibuka oleh sidik jari Anda. PIN atau pola Anda tidak dapat menyetujui.</string>
@@ -1966,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">Diminta di obrolan %1$s</string>
     <string name="needs_you_asked_in_coach">Diminta di Coach</string>
     <string name="needs_you_asks_lapses">%1$s bertanya: %2$s. %3$s. Kedaluwarsa pada %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Permintaan dari komputer Anda tidak dapat dibaca. Tidak ada yang berjalan tanpa persetujuan Anda.</string>
     <string name="needs_you_card_unit_changed">Permintaan ini berubah. Baca lagi sebelum mengabaikannya.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Abaikan %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Permintaan tidak diabaikan. %1$s</string>

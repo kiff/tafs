@@ -193,12 +193,70 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
   });
 }
 
-async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replacedBy?: string } | undefined> {
+/**
+ * An app one approval connects, as planque states it (`job_connection` on a grant), as KIFF took it and as the draft names
+ * it: the same values in all three. `digest` is over the grant's request alone, whatever language its words are in; `account`
+ * is "" when the app names nobody, and `profile` when its tools come with none.
+ */
+export interface JobConnect { grant: string; digest: string; app: string; account: string; profile: string; tools: string[] }
+
+/** A draft as tafs cloud reads it from KIFF (draftRead). */
+export interface DraftRead {
+  status: string;
+  agent: string;
+  version?: string;
+  cards?: unknown[];
+  confirmKey?: "window" | "critical";
+  label?: string;
+  /** On a draft another replaced, the draft read in its place. */
+  replacedBy?: string;
+  /**
+   * The apps the draft's one approval connects (KIFF's `connections`), on a draft that names any. `worded` says KIFF shows
+   * the person a line for each one: a connection nobody could read is never signed. Connections tafs cloud can't read are
+   * none, unworded, so nothing takes the draft for one without any.
+   */
+  job?: { connects: JobConnect[]; worded: boolean };
+}
+
+/** At most this many connections on one draft, as KIFF takes them. */
+const JOB_CONNECTS_MAX = 10;
+
+/** A draft's connections as KIFF serves them, held to the shape KIFF writes; undefined when one isn't it. */
+function jobConnects(raw: unknown): JobConnect[] | undefined {
+  if (!Array.isArray(raw) || raw.length > JOB_CONNECTS_MAX) return undefined;
+  const out: JobConnect[] = [];
+  for (const x of raw) {
+    const c = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+    const tools = Array.isArray(c.tools) ? c.tools : [];
+    if (typeof c.grant !== "string" || !/^grt_[A-Za-z0-9_-]{1,64}$/.test(c.grant) || out.some((o) => o.grant === c.grant)) return undefined;
+    if (typeof c.digest !== "string" || !/^[0-9a-f]{64}$/.test(c.digest)) return undefined;
+    if (typeof c.app !== "string" || !c.app.trim() || typeof c.account !== "string" || typeof c.profile !== "string") return undefined;
+    if (!tools.length || !tools.every((t): t is string => typeof t === "string" && t.trim() !== "")) return undefined;
+    out.push({ grant: c.grant, digest: c.digest, app: c.app, account: c.account, profile: c.profile, tools });
+  }
+  return out;
+}
+
+/** A draft's job (DraftRead.job): none when KIFF names no connections, as every draft before them. */
+function jobOf(connections: unknown, lines: unknown): Pick<DraftRead, "job"> {
+  if (connections === undefined || connections === null || (Array.isArray(connections) && !connections.length)) return {};
+  const connects = jobConnects(connections);
+  if (!connects) return { job: { connects: [], worded: false } };
+  // KIFF writes one line for each connection, or none at all (its category_lines): fewer than the connections is unread.
+  const said = (Array.isArray(lines) ? lines : []).filter((l) => {
+    // In the group it's in: an app that doesn't know a line's group draws none of the lines.
+    const line = (l && typeof l === "object" ? l : {}) as { group?: unknown; category?: unknown; words?: unknown };
+    return line.group === "goes_ahead" && line.category === "connection" && typeof line.words === "string" && line.words.trim() !== "";
+  });
+  return { job: { connects, worded: said.length === connects.length } };
+}
+
+async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }
   if (res.status === 404) return undefined;
   if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for the draft`);
-  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown };
+  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown };
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
   return { status: expired ? "expired" : d.status ?? "", agent: d.agent_id ?? "", ...(typeof d.version === "string" && d.version ? { version: d.version } : {}),
     // Its Cards as KIFF shows them (each with its actions, limits and what happens past them), for a check before signing.
@@ -210,7 +268,9 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
     // The name it was submitted with, such as the taf's being set up: what the phone's signing prompt names.
     ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}),
     // On a draft KIFF replaced, the one that replaced it.
-    ...(typeof d.replaced_by === "string" && d.replaced_by ? { replacedBy: d.replaced_by } : {}) };
+    ...(typeof d.replaced_by === "string" && d.replaced_by ? { replacedBy: d.replaced_by } : {}),
+    // The apps its one approval connects, and whether KIFF's lines say each of them.
+    ...jobOf(d.connections, d.category_lines) };
 }
 
 /**
@@ -219,7 +279,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
  * report, the hand-over's wait, the chat's read) reads that draft's status in its place. One whose replacement KIFF
  * doesn't have reads `replaced`, which never confirms (dropped).
  */
-export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string; replacedBy?: string } | undefined> {
+export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
   const d = await draftRead(token, draftID, doFetch, base, now);
   if (d?.status !== "replaced" || !d.replacedBy) return d;
   const by = await draftRead(token, d.replacedBy, doFetch, base, now);

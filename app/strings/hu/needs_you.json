@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Kérés a csevegésből: {taf}",
   "needs_you.asked_in_coach": "Kérés a csevegésből: Coach",
   "needs_you.asks_lapses": "{taf} kéri: {what}. {reason}. Lejár ekkor: {time}. {nothing_sent}",
+  "needs_you.asks_unread": "A számítógépeid kéréseit nem sikerült beolvasni. Semmi sem történik meg a jóváhagyásod nélkül.",
   "needs_you.card_unit.changed": "Ez a kérés megváltozott. Elvetés előtt olvasd el újra.",
   "needs_you.card_unit.dismiss_prompt": "Elvetés: {title}",
   "needs_you.card_unit.not_dismissed": "A kérés nem lett elvetve. {why}",

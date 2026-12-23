@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Prośba z czatu: {taf}",
   "needs_you.asked_in_coach": "Prośba z czatu: Coach",
   "needs_you.asks_lapses": "{taf} pyta: {what}. {reason}. Wygasa: {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Nie udało się odczytać próśb z Twoich komputerów. Nic, o co proszą, nie zostanie wykonane bez Twojej zgody.",
   "needs_you.card_unit.changed": "Ta prośba się zmieniła. Odczytaj ją ponownie, zanim ją odrzucisz.",
   "needs_you.card_unit.dismiss_prompt": "Odrzuć {title}",
   "needs_you.card_unit.not_dismissed": "Prośba nie została odrzucona. {why}",

@@ -135,6 +135,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s je po preveč poskusih zaklenjeno. Zaklenite ta %2$s, ga odklenite z geslom in preverite znova.</string>
     <string name="approval_locked_unlock_device">%1$s je po preveč poskusih zaklenjeno. Odklenite to napravo z geslom in poskusite znova.</string>
     <string name="approval_new_fingerprint">Če pozneje dodate še en prstni odtis, se odobravanje v tem telefonu ustavi, dokler ga znova ne odobrite.</string>
+    <string name="approval_no_app_text">Nobena aplikacija ni povezana in nima Card, zato ne more delovati v nobeni aplikaciji niti premikati denarja. Odobrite, da ga nastavite.</string>
+    <string name="approval_no_app_title">Nastavi taf brez aplikacije</string>
     <string name="approval_no_fingerprint">Za odobravanje s tega telefona vanj dodajte prstni odtis. Zavračanje še vedno deluje.</string>
     <string name="approval_no_key">Ni ključa za podpis</string>
     <string name="approval_not_confirmed">Ni potrjeno</string>
@@ -207,6 +209,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s je za tafs izklopljeno. Odprite Nastavitve in vklopite %2$s za tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s je za tafs izklopljeno. Za odobravanje ga vklopite v nastavitvah tafs.</string>
+    <string name="approval_unpaired_asked">Zahteva iz računalnika, ki je prijavljen v vaš račun in ni seznanjen s tem telefonom.</string>
+    <string name="approval_unpaired_computer">%1$s · prijavljen od %2$s</string>
+    <string name="approval_unpaired_declined">Zavrnjeno, ta računalnik je odjavljen.</string>
+    <string name="approval_unpaired_not_me">To ni bilo moje</string>
     <string name="approval_view_only">Za odobravanje se v tem telefonu znova prijavite ali odobrite z drugega telefona.</string>
     <string name="approval_view_only_mac">Ta Mac lahko samo prikazuje. Za odobravanje tukaj ga dodajte s telefona: Račun › Naprave › Dodaj napravo.</string>
     <string name="approval_why">Vsaka odobritev, ki jo date v tafs, za Card, povezavo ali plačilo nad omejitvijo, je podpisana v tem telefonu s ključem, ki ga odklene samo vaš prstni odtis. Vaš PIN ali vzorec ne more odobriti.</string>
@@ -2176,6 +2182,7 @@
     <string name="needs_you_asked_in_chat">Prošnja iz klepeta: %1$s</string>
     <string name="needs_you_asked_in_coach">Prošnja iz klepeta: Coach</string>
     <string name="needs_you_asks_lapses">%1$s prosi: %2$s. %3$s. Poteče ob %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Zahtev iz vaših računalnikov ni bilo mogoče prebrati. Nič od tega, kar prosijo, se ne zgodi brez vaše odobritve.</string>
     <string name="needs_you_card_unit_changed">Ta zahteva se je spremenila. Preden jo opustite, jo znova preberite.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Opusti %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Zahteva ni bila opuščena. %1$s</string>

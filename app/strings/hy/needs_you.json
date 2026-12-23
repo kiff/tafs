@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Խնդրվել է զրույցում՝ {taf}",
   "needs_you.asked_in_coach": "Խնդրվել է զրույցում՝ Coach",
   "needs_you.asks_lapses": "{taf}-ը հարցնում է՝ {what}։ {reason}։ Ժամկետը լրանում է {time}։ {nothing_sent}",
+  "needs_you.asks_unread": "Ձեր համակարգիչներից ստացված հարցումները չհաջողվեց կարդալ։ Առանց ձեր հաստատման դրանցից ոչ մեկը չի կատարվի։",
   "needs_you.card_unit.changed": "Այս հարցումը փոխվել է։ Նորից կարդացեք այն, նախքան մերժելը։",
   "needs_you.card_unit.dismiss_prompt": "Մերժեք՝ {title}",
   "needs_you.card_unit.not_dismissed": "Հարցումը չմերժվեց։ {why}",
