@@ -286,7 +286,7 @@ export const id: Words = {
   approval_no_code: (vendor: string) => `Proses masuk di ${vendor} kembali tanpa kode konfirmasi. Tidak ada yang dihubungkan.`,
   approval_came_back: (vendor: string) => `${vendor} tidak membuka halaman masuk, jadi tidak ada yang dihubungkan. Coba lagi.`,
   approval_came_back_signed_in: (vendor: string) => `Anda sudah masuk ke ${vendor}, jadi tidak ada halaman masuk yang terbuka, dan belum ada yang baru terhubung. Tindakannya menyusul.`,
-  approval_signed_in_next: (vendor: string) => `Anda sudah masuk ke ${vendor}. Tindakannya menyusul.`,
+  approval_signed_in_next: (vendor: string) => `Anda sudah masuk ke ${vendor}. Berikutnya: apa yang boleh dilakukan di sana.`,
   approval_listed_already: (vendor: string) => `Anda sudah masuk ke ${vendor} pada koneksi ini, jadi tidak ada yang perlu dimasuki di sini. Untuk memakai akun ${vendor} lain, minta Coach menghubungkannya.`,
   approval_not_approvable: (vendor: string) => `Koneksi ${vendor} ini tidak bisa disetujui lagi, jadi tidak ada yang ditandatangani.`,
   apps_method_sign_in: "Masuk",

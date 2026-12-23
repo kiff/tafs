@@ -286,7 +286,7 @@ export const ro: Words = {
   approval_no_code: (vendor: string) => `Conectarea la ${vendor} s-a întors fără codul de confirmare. Nu s-a conectat nimic.`,
   approval_came_back: (vendor: string) => `${vendor} nu a deschis o pagină de conectare, așa că nu s-a conectat nimic. Încercați din nou.`,
   approval_came_back_signed_in: (vendor: string) => `Sunteți deja conectat la ${vendor}, așa că nu s-a deschis nicio pagină de conectare și nu e încă nimic nou conectat. Acțiunile lui urmează.`,
-  approval_signed_in_next: (vendor: string) => `Conectarea la ${vendor} s-a făcut. Acțiunile lui urmează.`,
+  approval_signed_in_next: (vendor: string) => `Conectarea la ${vendor} s-a făcut. Urmează ce se poate face acolo.`,
   approval_listed_already: (vendor: string) => `Sunteți deja conectat la ${vendor} pe această conexiune, așa că nu aveți unde să vă conectați aici. Pentru a folosi alt cont ${vendor}, cereți-i lui Coach să îl conecteze.`,
   approval_not_approvable: (vendor: string) => `Această conexiune ${vendor} nu mai poate fi aprobată, așa că nu s-a semnat nimic.`,
   apps_method_sign_in: "Autentificare",

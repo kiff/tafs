@@ -286,7 +286,7 @@ export const th: Words = {
   approval_no_code: (vendor: string) => `การเข้าสู่ระบบที่ ${vendor} กลับมาโดยไม่มีรหัสยืนยัน ไม่มีสิ่งใดถูกเชื่อมต่อ`,
   approval_came_back: (vendor: string) => `${vendor} ไม่ได้เปิดหน้าเข้าสู่ระบบ จึงไม่มีสิ่งใดถูกเชื่อมต่อ ลองอีกครั้ง`,
   approval_came_back_signed_in: (vendor: string) => `คุณเข้าสู่ระบบ ${vendor} อยู่แล้ว จึงไม่มีหน้าเข้าสู่ระบบเปิดขึ้น และยังไม่มีสิ่งใหม่ถูกเชื่อมต่อ การดำเนินการของมันจะมาถัดไป`,
-  approval_signed_in_next: (vendor: string) => `คุณเข้าสู่ระบบ ${vendor} แล้ว การดำเนินการของมันจะมาถัดไป`,
+  approval_signed_in_next: (vendor: string) => `คุณเข้าสู่ระบบ ${vendor} แล้ว ถัดไปคือสิ่งที่ทำได้ในนั้น`,
   approval_listed_already: (vendor: string) => `คุณเข้าสู่ระบบ ${vendor} ในการเชื่อมต่อนี้อยู่แล้ว จึงไม่มีอะไรให้เข้าสู่ระบบที่นี่ หากต้องการใช้บัญชี ${vendor} อื่น ให้ขอให้ Coach เชื่อมต่อ`,
   approval_not_approvable: (vendor: string) => `การเชื่อมต่อ ${vendor} นี้อนุมัติไม่ได้อีกแล้ว จึงไม่มีสิ่งใดถูกลงนาม`,
   apps_method_sign_in: "เข้าสู่ระบบ",

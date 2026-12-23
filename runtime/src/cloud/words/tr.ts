@@ -286,7 +286,7 @@ export const tr: Words = {
   approval_no_code: (vendor: string) => `${vendor} oturum açma işlemi onay kodu olmadan geri döndü. Hiçbir şey bağlanmadı.`,
   approval_came_back: (vendor: string) => `${vendor} bir oturum açma sayfası açmadı, bu yüzden hiçbir şey bağlanmadı. Tekrar deneyin.`,
   approval_came_back_signed_in: (vendor: string) => `${vendor} uygulamasında zaten oturum açtınız, bu yüzden oturum açma sayfası açılmadı ve henüz yeni bir şey bağlanmadı. Eylemleri sırada.`,
-  approval_signed_in_next: (vendor: string) => `${vendor} uygulamasında oturum açtınız. Eylemleri sırada.`,
+  approval_signed_in_next: (vendor: string) => `${vendor} uygulamasında oturum açtınız. Sırada orada yapılabilecekler var.`,
   approval_listed_already: (vendor: string) => `Bu bağlantıda ${vendor} uygulamasında zaten oturum açtınız, bu yüzden burada oturum açılacak bir şey yok. Başka bir ${vendor} hesabı kullanmak için Coach'tan bağlamasını isteyin.`,
   approval_not_approvable: (vendor: string) => `Bu ${vendor} bağlantısı artık onaylanamaz, bu yüzden hiçbir şey imzalanmadı.`,
   apps_method_sign_in: "Oturum açma",

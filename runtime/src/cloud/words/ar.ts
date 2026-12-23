@@ -111,7 +111,7 @@ export const ar: Partial<Words> = {
   approval_no_code: (vendor) => `عاد تسجيل الدخول في ${vendor} دون رمز التأكيد. لم يتم توصيل أي شيء.`,
   approval_came_back: (vendor) => `لم يفتح ${vendor} صفحة تسجيل دخول، لذا لم يتم توصيل أي شيء. حاول مرة أخرى.`,
   approval_came_back_signed_in: (vendor) => `أنت مسجّل الدخول مسبقًا في ${vendor}، لذا لم تُفتح صفحة تسجيل دخول، ولم يُوصل شيء جديد بعد. تأتي إجراءاته بعد ذلك.`,
-  approval_signed_in_next: (vendor) => `سجّلت الدخول إلى ${vendor}. تأتي إجراءاته بعد ذلك.`,
+  approval_signed_in_next: (vendor) => `سجّلت الدخول إلى ${vendor}. التالي: ما يمكن فعله هناك.`,
   approval_listed_already: (vendor) => `أنت مسجّل الدخول مسبقًا في ${vendor} على هذا الاتصال، لذا لا يوجد ما تسجّل الدخول إليه هنا. لاستخدام حساب ${vendor} آخر، اطلب من Coach توصيله.`,
   approval_not_approvable: (vendor) => `لم يعد ممكنًا الموافقة على اتصال ${vendor} هذا، لذا لم يُوقَّع أي شيء.`,
   approval_confirm_first: "تمّ تسجيل دخولك، لكنه لم يُؤكَّد بعد. وافق مرة أخرى لتأكيده.",

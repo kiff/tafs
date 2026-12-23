@@ -290,7 +290,7 @@ export const ko: Words = {
   approval_no_code: (vendor: string) => `${vendor} 로그인이 확인 코드 없이 돌아왔습니다. 연결된 것은 없습니다.`,
   approval_came_back: (vendor: string) => `${vendor}이(가) 로그인 페이지를 열지 않아 연결된 것은 없습니다. 다시 시도하세요.`,
   approval_came_back_signed_in: (vendor: string) => `이미 ${vendor}에 로그인되어 있어 로그인 페이지가 열리지 않았고, 아직 새로 연결된 것은 없습니다. 다음은 행동입니다.`,
-  approval_signed_in_next: (vendor: string) => `${vendor}에 로그인되었습니다. 다음은 행동입니다.`,
+  approval_signed_in_next: (vendor: string) => `${vendor}에 로그인되었습니다. 다음은 그곳에서 할 수 있는 일입니다.`,
   approval_listed_already: (vendor: string) => `이 연결에서 이미 ${vendor}에 로그인되어 있어 여기서 로그인할 것이 없습니다. 다른 ${vendor} 계정을 사용하려면 Coach에게 연결을 요청하세요.`,
   approval_not_approvable: (vendor: string) => `이 ${vendor} 연결은 더 이상 승인할 수 없어 서명된 것은 없습니다.`,
   apps_method_sign_in: "로그인",

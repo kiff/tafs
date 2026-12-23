@@ -286,7 +286,7 @@ export const bg: Words = {
   approval_no_code: (vendor: string) => `Входът в ${vendor} се върна без код за потвърждение. Нищо не беше свързано.`,
   approval_came_back: (vendor: string) => `${vendor} не отвори страница за вход, затова нищо не беше свързано. Опитайте отново.`,
   approval_came_back_signed_in: (vendor: string) => `Вече сте влезли в ${vendor}, затова не се отвори страница за вход и още нищо ново не е свързано. Следват неговите действия.`,
-  approval_signed_in_next: (vendor: string) => `Влязохте в ${vendor}. Следват неговите действия.`,
+  approval_signed_in_next: (vendor: string) => `Влязохте в ${vendor}. Следва какво може да се прави там.`,
   approval_listed_already: (vendor: string) => `Вече сте влезли в ${vendor} в тази връзка, затова тук няма къде да влизате. За да използвате друг акаунт в ${vendor}, помолете Coach да го свърже.`,
   approval_not_approvable: (vendor: string) => `Тази връзка с ${vendor} вече не може да бъде одобрена, затова нищо не беше подписано.`,
   apps_method_sign_in: "Влизане",

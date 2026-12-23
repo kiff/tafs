@@ -109,7 +109,7 @@ export const he: Partial<Words> = {
   approval_no_code: (vendor) => `ההתחברות ב-${vendor} חזרה בלי קוד האישור שלה. שום דבר לא חובר.`,
   approval_came_back: (vendor) => `${vendor} לא פתח דף התחברות, ולכן שום דבר לא חובר. יש לנסות שוב.`,
   approval_came_back_signed_in: (vendor) => `כבר יש התחברות ל-${vendor}, ולכן לא נפתח דף התחברות, ועוד לא חובר שום דבר חדש. הפעולות שלו מגיעות בשלב הבא.`,
-  approval_signed_in_next: (vendor) => `ההתחברות ל-${vendor} הושלמה. הפעולות שלו מגיעות בשלב הבא.`,
+  approval_signed_in_next: (vendor) => `ההתחברות ל-${vendor} הושלמה. בשלב הבא: מה מותר לעשות שם.`,
   approval_listed_already: (vendor) => `כבר יש התחברות ל-${vendor} בחיבור הזה, ולכן אין כאן למה להתחבר. כדי להשתמש בחשבון ${vendor} אחר, אפשר לבקש מ-Coach לחבר אותו.`,
   approval_not_approvable: (vendor) => `כבר אי אפשר לאשר את חיבור ה-${vendor} הזה, ולכן שום דבר לא נחתם.`,
   approval_confirm_first: "ההתחברות עברה, אבל היא עוד לא אושרה. יש לאשר שוב כדי לאשר אותה.",

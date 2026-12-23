@@ -219,7 +219,7 @@ export const ptBR: Partial<Words> = {
   approval_no_code: (vendor: string) => `O login em ${vendor} voltou sem seu código de confirmação. Nada foi conectado.`,
   approval_came_back: (vendor: string) => `Não abriu nenhuma página de login de ${vendor}, por isso nada foi conectado. Pode tentar novamente.`,
   approval_came_back_signed_in: (vendor: string) => `Já fez login em ${vendor}, por isso não abriu nenhuma página de login, e ainda não há nada de novo conectado. As ações dele vêm em seguida.`,
-  approval_signed_in_next: (vendor: string) => `Você fez login em ${vendor}. As ações dele vêm em seguida.`,
+  approval_signed_in_next: (vendor: string) => `Você fez login em ${vendor}. Em seguida, o que pode ser feito lá.`,
   approval_listed_already: (vendor: string) => `Já fez login em ${vendor} nesta conexão, por isso não é preciso entrar aqui. Para usar outra conta ${vendor}, peça ao Coach para conectá-lo.`,
   approval_not_approvable: (vendor: string) => `Esta conexão com ${vendor} já não pode ser aprovada, por isso nada foi assinado.`,
   apps_method_sign_in: "Login",

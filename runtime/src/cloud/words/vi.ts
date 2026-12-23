@@ -286,7 +286,7 @@ export const vi: Words = {
   approval_no_code: (vendor: string) => `Phiên đăng nhập tại ${vendor} quay lại mà không có mã xác nhận. Chưa có gì được kết nối.`,
   approval_came_back: (vendor: string) => `${vendor} không mở trang đăng nhập, nên chưa có gì được kết nối. Hãy thử lại.`,
   approval_came_back_signed_in: (vendor: string) => `Bạn đã đăng nhập vào ${vendor}, nên không có trang đăng nhập nào mở ra, và chưa có gì mới được kết nối. Các hành động của nó sẽ đến tiếp theo.`,
-  approval_signed_in_next: (vendor: string) => `Bạn đã đăng nhập vào ${vendor}. Các hành động của nó sẽ đến tiếp theo.`,
+  approval_signed_in_next: (vendor: string) => `Bạn đã đăng nhập vào ${vendor}. Tiếp theo là những gì có thể làm ở đó.`,
   approval_listed_already: (vendor: string) => `Bạn đã đăng nhập vào ${vendor} trên kết nối này, nên không còn gì để đăng nhập ở đây. Để dùng tài khoản ${vendor} khác, hãy nhờ Coach kết nối.`,
   approval_not_approvable: (vendor: string) => `Kết nối ${vendor} này không thể được phê duyệt nữa, nên chưa có gì được ký.`,
   apps_method_sign_in: "Đăng nhập",

@@ -286,7 +286,7 @@ export const et: Words = {
   approval_no_code: (vendor: string) => `Sisselogimine teenuses ${vendor} tuli tagasi ilma kinnituskoodita. Midagi ei ühendatud.`,
   approval_came_back: (vendor: string) => `${vendor} ei avanud sisselogimislehte, seega midagi ei ühendatud. Proovi uuesti.`,
   approval_came_back_signed_in: (vendor: string) => `Oled teenusesse ${vendor} juba sisse logitud, seega sisselogimislehte ei avatud ja midagi uut pole veel ühendatud. Selle toimingud tulevad järgmisena.`,
-  approval_signed_in_next: (vendor: string) => `Oled teenusesse ${vendor} sisse logitud. Selle toimingud tulevad järgmisena.`,
+  approval_signed_in_next: (vendor: string) => `Oled teenusesse ${vendor} sisse logitud. Järgmisena: mida seal teha tohib.`,
   approval_listed_already: (vendor: string) => `Oled teenusesse ${vendor} selles ühenduses juba sisse logitud, seega pole siin millegi sisse logida. Teise ${vendor} konto kasutamiseks palu Coachil see ühendada.`,
   approval_not_approvable: (vendor: string) => `Seda ${vendor} ühendust ei saa enam kinnitada, seega midagi ei allkirjastatud.`,
   apps_method_sign_in: "Logi sisse",

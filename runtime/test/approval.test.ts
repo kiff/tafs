@@ -663,7 +663,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "listed" })];
     const w = await world(s);
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
-    expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: Stripe is signed in; ${TOOLS_NEXT}`, note: "You're signed in to Stripe. Its actions come next." });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: Stripe is signed in; ${TOOLS_NEXT}`, note: "You're signed in to Stripe. Next, what may be done there." });
     expect(w.told()).toMatchObject({ answer: `failed: Stripe is signed in; ${TOOLS_NEXT}` });
   });
 
@@ -2654,7 +2654,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     const w = await asked(s);
     s.grants = [grant({ status: "listed" })];
     const r = await w.report({ result: "listed" });
-    expect(r.body).toMatchObject({ outcome: "answered", answer: NEXT, note: "You're signed in to Stripe. Its actions come next." });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: NEXT, note: "You're signed in to Stripe. Next, what may be done there." });
     expect(w.told()).toMatchObject({ answer: NEXT });
     // One that is connected, its tools given with the tap, is approved as before.
     const s2 = services();
@@ -3307,7 +3307,7 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
     expect(settledApprovalAnswer("failed: planque answered 409")).toBe("failed: planque answered 409");
     // Signed in, its tools next: a line of its own in every app, neither approved nor failed.
     expect(settledApprovalAnswer(NEXT)).toBe("asked again");
-    expect(approvalAnswerWords({ type: "approval", answer: NEXT }, "en")).toBe("You're signed in to Stripe. Its actions come next.");
+    expect(approvalAnswerWords({ type: "approval", answer: NEXT }, "en")).toBe("You're signed in to Stripe. Next, what may be done there.");
     expect(approvalAnswerWords({ type: "approval", answer: NEXT, note: "kept" }, "en")).toBe("kept");
     // A reason that only speaks of it isn't it.
     expect(settledApprovalAnswer(`failed: ${TOOLS_NEXT} And more`)).toBe(`failed: ${TOOLS_NEXT} And more`);

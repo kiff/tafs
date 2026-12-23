@@ -286,7 +286,7 @@ export const hr: Words = {
   approval_no_code: (vendor: string) => `Prijava u ${vendor} vratila se bez potvrdnog koda. Ništa nije povezano.`,
   approval_came_back: (vendor: string) => `${vendor} nije otvorio stranicu za prijavu, pa ništa nije povezano. Pokušajte ponovno.`,
   approval_came_back_signed_in: (vendor: string) => `Već ste prijavljeni u ${vendor}, pa se stranica za prijavu nije otvorila i još ništa novo nije povezano. Njegove radnje slijede.`,
-  approval_signed_in_next: (vendor: string) => `Prijavljeni ste u ${vendor}. Njegove radnje slijede.`,
+  approval_signed_in_next: (vendor: string) => `Prijavljeni ste u ${vendor}. Slijedi što se ondje smije raditi.`,
   approval_listed_already: (vendor: string) => `Već ste prijavljeni u ${vendor} na ovoj vezi, pa se ovdje nema u što prijaviti. Za drugi račun ${vendor} zamolite Coach da ga poveže.`,
   approval_not_approvable: (vendor: string) => `Ova veza ${vendor} više se ne može odobriti, pa ništa nije potpisano.`,
   apps_method_sign_in: "Prijava",

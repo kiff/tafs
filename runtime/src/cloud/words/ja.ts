@@ -293,7 +293,7 @@ export const ja: Words = {
   approval_no_code: (vendor: string) => `${vendor}でのサインインが確認コードなしで戻ってきました。何も接続されていません。`,
   approval_came_back: (vendor: string) => `${vendor}がサインインページを開かなかったため、何も接続されていません。もう一度お試しください。`,
   approval_came_back_signed_in: (vendor: string) => `すでに${vendor}にサインインしているため、サインインページは開かず、まだ新たに接続されたものはありません。次は操作です。`,
-  approval_signed_in_next: (vendor: string) => `${vendor}にサインインしました。次は操作です。`,
+  approval_signed_in_next: (vendor: string) => `${vendor}にサインインしました。次は、そこでできることです。`,
   approval_listed_already: (vendor: string) => `この接続ではすでに${vendor}にサインインしているため、ここでサインインするものはありません。別の${vendor}アカウントを使うには、Coachに接続を依頼してください。`,
   approval_not_approvable: (vendor: string) => `この${vendor}の接続はもう承認できないため、何も署名されていません。`,
   apps_method_sign_in: "サインイン",

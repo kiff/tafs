@@ -286,7 +286,7 @@ export const hu: Words = {
   approval_no_code: (vendor: string) => `A(z) ${vendor} bejelentkezése megerősítő kód nélkül tért vissza. Semmi sem lett csatlakoztatva.`,
   approval_came_back: (vendor: string) => `A(z) ${vendor} nem nyitott bejelentkezési oldalt, így semmi sem lett csatlakoztatva. Próbáld újra.`,
   approval_came_back_signed_in: (vendor: string) => `A(z) ${vendor} szolgáltatásba már be vagy jelentkezve, ezért nem nyílt bejelentkezési oldal, és még nincs csatlakoztatva semmi új. A műveletei következnek.`,
-  approval_signed_in_next: (vendor: string) => `Bejelentkeztél ide: ${vendor}. A műveletei következnek.`,
+  approval_signed_in_next: (vendor: string) => `Bejelentkeztél ide: ${vendor}. Következik, mit lehet ott tenni.`,
   approval_listed_already: (vendor: string) => `A(z) ${vendor} szolgáltatásba ebben a kapcsolatban már be vagy jelentkezve, így itt nincs mibe bejelentkezni. Másik ${vendor}-fiók használatához kérd meg a Coachot, hogy csatlakoztassa.`,
   approval_not_approvable: (vendor: string) => `Ez a(z) ${vendor} kapcsolat már nem hagyható jóvá, így semmi sem lett aláírva.`,
   apps_method_sign_in: "Bejelentkezés",

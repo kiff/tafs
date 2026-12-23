@@ -286,7 +286,7 @@ export const lv: Words = {
   approval_no_code: (vendor: string) => `Pierakstīšanās ${vendor} atgriezās bez apstiprinājuma koda. Nekas netika pievienots.`,
   approval_came_back: (vendor: string) => `${vendor} neatvēra pierakstīšanās lapu, tāpēc nekas netika pievienots. Mēģini vēlreiz.`,
   approval_came_back_signed_in: (vendor: string) => `${vendor} pierakstīšanās jau ir aktīva, tāpēc pierakstīšanās lapa neatvērās un nekas jauns vēl nav pievienots. Tā darbības nāk nākamās.`,
-  approval_signed_in_next: (vendor: string) => `Pierakstīšanās ${vendor} ir pabeigta. Tā darbības nāk nākamās.`,
+  approval_signed_in_next: (vendor: string) => `Pierakstīšanās ${vendor} ir pabeigta. Tālāk – ko tur drīkst darīt.`,
   approval_listed_already: (vendor: string) => `${vendor} pierakstīšanās šajā savienojumā jau ir aktīva, tāpēc te nav kur pierakstīties. Lai izmantotu citu ${vendor} kontu, palūdz Coach to pievienot.`,
   approval_not_approvable: (vendor: string) => `Šo ${vendor} savienojumu vairs nevar apstiprināt, tāpēc nekas netika parakstīts.`,
   apps_method_sign_in: "Pierakstīties",

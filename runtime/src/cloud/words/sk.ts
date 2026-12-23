@@ -286,7 +286,7 @@ export const sk: Words = {
   approval_no_code: (vendor: string) => `Prihlásenie k ${vendor} sa vrátilo bez potvrdzovacieho kódu. Nič nebolo pripojené.`,
   approval_came_back: (vendor: string) => `${vendor} neotvorilo prihlasovaciu stránku, takže nič nebolo pripojené. Skúste to znova.`,
   approval_came_back_signed_in: (vendor: string) => `K ${vendor} ste už prihlásení, takže sa neotvorila prihlasovacia stránka a zatiaľ nie je pripojené nič nové. Jeho akcie prídu ďalej.`,
-  approval_signed_in_next: (vendor: string) => `K ${vendor} ste prihlásení. Jeho akcie prídu ďalej.`,
+  approval_signed_in_next: (vendor: string) => `K ${vendor} ste prihlásení. Ďalej uvidíte, čo sa tam smie robiť.`,
   approval_listed_already: (vendor: string) => `K ${vendor} ste v tomto pripojení už prihlásení, takže tu nie je k čomu sa prihlasovať. Ak chcete použiť iný účet ${vendor}, požiadajte Coach, aby ho pripojil.`,
   approval_not_approvable: (vendor: string) => `Toto pripojenie ${vendor} už nemožno schváliť, takže nič nebolo podpísané.`,
   apps_method_sign_in: "Prihlásenie",

@@ -286,7 +286,7 @@ export const lt: Words = {
   approval_no_code: (vendor: string) => `Prisijungimas prie ${vendor} grįžo be patvirtinimo kodo. Niekas nebuvo prijungta.`,
   approval_came_back: (vendor: string) => `${vendor} neatidarė prisijungimo puslapio, todėl niekas nebuvo prijungta. Bandykite dar kartą.`,
   approval_came_back_signed_in: (vendor: string) => `Jūs jau prisijungę prie ${vendor}, todėl prisijungimo puslapis neatsidarė ir nieko naujo dar neprijungta. Jos veiksmai ateina toliau.`,
-  approval_signed_in_next: (vendor: string) => `Prisijungėte prie ${vendor}. Jos veiksmai ateina toliau.`,
+  approval_signed_in_next: (vendor: string) => `Prisijungėte prie ${vendor}. Toliau – ką ten galima daryti.`,
   approval_listed_already: (vendor: string) => `Jūs jau prisijungę prie ${vendor} šiame ryšyje, todėl čia nėra prie ko jungtis. Norėdami naudoti kitą ${vendor} paskyrą, paprašykite Coach ją prijungti.`,
   approval_not_approvable: (vendor: string) => `Šio ${vendor} ryšio nebegalima patvirtinti, todėl niekas nebuvo pasirašyta.`,
   apps_method_sign_in: "Prisijungti",
