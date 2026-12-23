@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Pridať môj telefón",
+  "guide.add_title": "Pridajte svoj telefón, raz",
+  "guide.done_body": "Odteraz telefón zavibruje, keď vás niečo potrebuje.",
+  "guide.done_title": "Všetko pripravené",
+  "guide.goes_on": "„{what}“ je teraz vo vašom telefóne.",
+  "guide.later": "Neskôr",
+  "guide.phone_body": "Pracujete tu ďalej. Keď niečo potrebuje vaše áno, telefón zavibruje, potvrdíte tvárou alebo odtlačkom prsta a tento počítač pokračuje. Ako vo vašej banke.",
+  "guide.phone_title": "Tento počítač ho prečítať nedokáže. Váš telefón áno.",
+  "guide.step_here": "Potvrďte tu tvárou alebo odtlačkom prsta.",
+  "guide.step_open": "Otvorte tafs v telefóne. Ešte nemáte tafs? Stiahnite si ho z App Storu alebo Google Play.",
+  "guide.step_path": "Prejdite do {account}, {devices}, {pair}.",
+  "guide.step_scan": "Naskenujte tento kód a potvrďte v telefóne tvárou alebo odtlačkom prsta.",
+  "guide.yes_body": "Vaše tafs pracujú pre vás, ale len vy rozhodujete, čo smú robiť. Hovoríte to odtlačkom prsta alebo tvárou. Žiadny taf to za vás urobiť nemôže, a ani tafs.",
+  "guide.yes_title": "Váš odtlačok prsta je vaše áno"
+}

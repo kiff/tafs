@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Dodaj mój telefon",
+  "guide.add_title": "Dodaj swój telefon, raz",
+  "guide.done_body": "Od teraz telefon zawibruje, gdy coś będzie Cię potrzebować.",
+  "guide.done_title": "Gotowe",
+  "guide.goes_on": "„{what}” jest teraz na Twoim telefonie.",
+  "guide.later": "Później",
+  "guide.phone_body": "Pracujesz tu dalej. Gdy coś potrzebuje Twojego tak, telefon zawibruje, potwierdzasz twarzą lub odciskiem palca, a ten komputer działa dalej. Jak w Twoim banku.",
+  "guide.phone_title": "Ten komputer go nie odczyta. Twój telefon tak.",
+  "guide.step_here": "Potwierdź tutaj twarzą lub odciskiem palca.",
+  "guide.step_open": "Otwórz tafs na telefonie. Nie masz jeszcze tafs? Pobierz go z App Store lub Google Play.",
+  "guide.step_path": "Przejdź do: {account}, {devices}, {pair}.",
+  "guide.step_scan": "Zeskanuj ten kod i potwierdź na telefonie twarzą lub odciskiem palca.",
+  "guide.yes_body": "Twoje tafs pracują dla Ciebie, ale tylko Ty decydujesz, co mogą robić. Mówisz to odciskiem palca lub twarzą. Żaden taf nie zrobi tego za Ciebie, tafs też nie.",
+  "guide.yes_title": "Twój odcisk palca to Twoje tak"
+}

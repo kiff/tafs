@@ -1078,6 +1078,7 @@ export const HELD = Object.freeze({
     "export.",
     "extension.page_consent_",
     "extension.pair_",
+    "guide.",
     "help.security_key_",
     "knob.approve",
     "onboarding.control_lead",
