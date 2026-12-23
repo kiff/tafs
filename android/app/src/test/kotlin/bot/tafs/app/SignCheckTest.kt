@@ -49,27 +49,11 @@ class SignCheckTest {
     refused(draftCheck(d = draft.replace(""","openings_digest":"op1","contract_digest":"ct1"""", "")), "digest")
   }
 
-  // A built set that replaces Coach's draft names exactly the draft and version the card showed the owner; anything else signs
-  // nothing. KIFF decides whether the replacement counts.
-  @Test fun aReplacesSignsOnlyNamingTheCardsDraftAtTheShownVersion() {
-    val shown = SignCheck.Expected(agent = agent, replaces = SignCheck.Replaces(draft = "drf_coach", version = "v3"))
-    fun with(r: String) = draft.replace("""{"agent_id"""", """{"replaces":$r,"agent_id"""")
-    fun check(r: String, e: SignCheck.Expected = shown) = SignCheck.draft(jcs(with(r)), preview(), e)
-    assertTrue(check("""{"draft":"drf_coach","version":"v3"}""") is SignCheck.Out.Sign)
-    // Another draft, another version, an extra key, a missing one, a value that isn't a string, or not an object at all.
-    refused(check("""{"draft":"drf_other","version":"v3"}"""), "replaces")
-    refused(check("""{"draft":"drf_coach","version":"v2"}"""), "replaces")
-    refused(check("""{"draft":"drf_coach","version":"v3","agent":"$agent"}"""), "replaces")
-    refused(check("""{"draft":"drf_coach"}"""), "replaces")
-    refused(check("""{"draft":"drf_coach","version":3}"""), "replaces")
-    refused(check("""{"draft":"","version":"v3"}"""), "replaces")
-    refused(check("\"drf_coach\""), "replaces")
-    refused(check("null"), "replaces")
-    // A step that expects no replacement (Coach's own draft, a start), or a card whose version wasn't read: never signed.
-    refused(check("""{"draft":"drf_coach","version":"v3"}""", expect), "replaces")
-    refused(check("""{"draft":"drf_coach","version":"v3"}""", SignCheck.Expected(agent, SignCheck.Replaces("drf_coach", null))), "replaces")
-    // With no replaces, the built set signs as before.
-    assertTrue(SignCheck.draft(jcs(draft), preview(), shown) is SignCheck.Out.Sign)
+  // A draft that names another to replace (`replaces`) signs nothing: no service sends one, and a key the phone doesn't know is
+  // never signed, whatever it names.
+  @Test fun aDraftThatNamesAnotherToReplaceSignsNothing() {
+    val with = draft.replace("""{"agent_id"""", """{"replaces":{"draft":"drf_coach","version":"v3"},"agent_id"""")
+    refused(SignCheck.draft(jcs(with), preview(), expect), "keys")
   }
 
   // Condition 2, plant 2: every Card in the draft comes back worded; a Card KIFF didn't word signs nothing.

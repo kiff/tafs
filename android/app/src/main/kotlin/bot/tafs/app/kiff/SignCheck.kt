@@ -16,21 +16,11 @@ import kotlinx.serialization.json.JsonPrimitive
  * - **A draft:** its bytes are their own canonical JSON (RFC 8785, [Jcs]); it holds only a draft's keys; every Card in it came back
  *   worded by the preview, with lines; its KIFF digests are exactly the preview's (absent where the preview answered none); and its
  *   agent is the step's own, at the top and as every Card's `subject`.
- * - **A built set that replaces Coach's draft** (`replaces`): only as `{draft, version}`, both strings, naming the very draft and
- *   version the approval card showed the owner ([Expected.replaces]). Any other shape, or a draft or version the card didn't show,
- *   or `replaces` where the step expects none: nothing is signed. KIFF decides whether the replacement counts; the phone only
- *   refuses to sign one that points elsewhere.
  * Anything else, a preview that failed, or bytes that aren't their own JCS: nothing is drawn and nothing is signed.
  */
 object SignCheck {
-  /**
-   * What the step itself says the draft is for: its agent, and, for a built set, the Coach draft and version the approval card
-   * showed the owner, which a `replaces` in the bytes must name exactly. Null: the bytes may carry no `replaces`.
-   */
-  data class Expected(val agent: String, val replaces: Replaces? = null)
-
-  /** The draft and version the card showed the owner. */
-  data class Replaces(val draft: String, val version: String?)
+  /** What the step itself says the draft is for: its agent. */
+  data class Expected(val agent: String)
 
   sealed interface Out {
     /** Sign these bytes; draw [lines], KIFF's words for each Card in the draft's order. */
@@ -39,8 +29,7 @@ object SignCheck {
     data class Refuse(val why: String) : Out
   }
 
-  private val DRAFT_KEYS = setOf("agent_id", "label", "cards", "contract_digest", "openings_digest", "no_tools", "lines", "replaces")
-  private val REPLACES_KEYS = setOf("draft", "version")
+  private val DRAFT_KEYS = setOf("agent_id", "label", "cards", "contract_digest", "openings_digest", "no_tools", "lines")
   private val DIGESTS = listOf("openings_digest", "contract_digest")
 
   /** Checks [draft], the exact bytes to send, against [preview], KIFF's answer to this phone's own preview of them (null: it failed). */
@@ -49,7 +38,6 @@ object SignCheck {
     if (preview == null) return Out.Refuse("preview")
     if (!DRAFT_KEYS.containsAll(d.keys)) return Out.Refuse("keys")
     if (expected.agent.isBlank() || text(d["agent_id"]) != expected.agent) return Out.Refuse("agent")
-    if ("replaces" in d && !replacesShown(d["replaces"], expected.replaces)) return Out.Refuse("replaces")
     for (k in DIGESTS) if (text(d[k]).orEmpty() != text(preview[k]).orEmpty()) return Out.Refuse("digest")
     val cards = d["cards"] as? JsonArray ?: return Out.Refuse("unworded")
     if (cards.isEmpty()) return Out.Refuse("unworded")
@@ -82,16 +70,4 @@ object SignCheck {
   }
 
   private fun text(e: JsonElement?): String? = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
-
-  /**
-   * Whether a `replaces` names exactly what the card showed: an object of `draft` and `version` alone, both non-blank strings,
-   * equal to [shown]'s. None shown (a step that expects no replacement, or a card whose version wasn't read): never.
-   */
-  private fun replacesShown(e: JsonElement?, shown: Replaces?): Boolean {
-    val r = e as? JsonObject ?: return false
-    if (shown == null || shown.draft.isBlank() || shown.version.isNullOrBlank() || r.keys != REPLACES_KEYS) return false
-    val draft = text(r["draft"])?.takeIf { it.isNotBlank() } ?: return false
-    val version = text(r["version"])?.takeIf { it.isNotBlank() } ?: return false
-    return draft == shown.draft && version == shown.version
-  }
 }

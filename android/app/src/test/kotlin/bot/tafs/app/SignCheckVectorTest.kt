@@ -25,9 +25,7 @@ class SignCheckVectorTest {
 
   private fun out(row: JsonObject): SignCheck.Out {
     val preview = row.getValue("preview").let { if (it is JsonNull) null else it.jsonObject }
-    // The draft and version the approval card showed, where the row names them: a replaces must equal both.
-    val card = row["card_draft"]?.jsonPrimitive?.content?.let { SignCheck.Replaces(it, row["card_version"]?.jsonPrimitive?.content) }
-    return SignCheck.draft(row.getValue("draft").jsonPrimitive.content, preview, SignCheck.Expected(row.getValue("agent").jsonPrimitive.content, card))
+    return SignCheck.draft(row.getValue("draft").jsonPrimitive.content, preview, SignCheck.Expected(row.getValue("agent").jsonPrimitive.content))
   }
 
   @Test fun everyRowIsAnsweredAsTheTableSays() {
