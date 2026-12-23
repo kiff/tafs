@@ -9,8 +9,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.watchlink.AskLine
 import bot.tafs.watchlink.EventLine
@@ -70,12 +72,12 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
     Res.install(ApplicationProvider.getApplicationContext())
     // The watch's window is black (Theme.DeviceDefault on Wear OS); the JVM has no window, so it's drawn here as the watch shows it.
     compose.setContent { WatchTheme { Box(Modifier.fillMaxSize().background(Color.Black)) { content() } } }
-    // A screen longer than the watch's face is scrolled, a few pixels at a time as a finger would, to where no line is cut
+    // A screen longer than the watch's face is scrolled, a few pixels at a time, to where no line is cut
     // at its edge (Play refused 0.4.0 for content cut off on a round watch).
     if (scrollToWhole) {
       var tries = 0
-      while (!whole() && tries++ < 60) {
-        compose.onRoot().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(centerX, centerY + 4f), androidx.compose.ui.geometry.Offset(centerX, centerY - 4f), 300) }
+      while (!whole() && tries++ < 120) {
+        compose.onAllNodes(hasScrollAction()).onFirst().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 3f) }
         compose.waitForIdle()
       }
       assertTrue("$name: no place where every line stands whole", whole())
