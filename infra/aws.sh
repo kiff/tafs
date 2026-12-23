@@ -22,8 +22,9 @@
 #   tafs/apns-key              the "tafs push" APNs key (.p8), made in the Apple
 #                              Developer portal; a person puts it there. Only
 #                              without TAFS_SECRET_ID.
-#   tafs-github-deploy         the role GitHub Actions assumes, only from kiff/tafs
-#                              main: update both functions' code, nothing else.
+#   tafs-github-deploy         the role GitHub Actions assumes, only from the
+#                              production environment, whose reviewer approves each
+#                              run: update both functions' code, nothing else.
 #   tafs-android-release       the role the Android release job assumes, only from
 #                              the android-release environment: read the upload key
 #                              (its secret id in UPLOAD_KEY_SECRET_ID).
@@ -175,7 +176,9 @@ boundary_args() { local arn="arn:aws:iam::$ACCOUNT:policy/$1"; aws iam get-polic
 set_trust() {
   local have
   have=$(aws iam get-role --role-name "$1" --query Role.AssumeRolePolicyDocument --output json)
-  [ "$(jq -S -c . <<<"$have")" = "$(jq -S -c . <<<"$2")" ] || aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
+  [ "$(jq -S -c . <<<"$have")" = "$(jq -S -c . <<<"$2")" ] && return
+  echo "$1's trust changes from $(jq -c '[.Statement[].Condition]' <<<"$have") to $(jq -c '[.Statement[].Condition]' <<<"$2")"
+  aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
 }
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
@@ -497,9 +500,11 @@ SFN_ARN=$(aws lambda get-function --function-name "$SFN" --query Configuration.F
 # The test stack has no GitHub deploy or Android release role: its own CI role is made with the account, and trusts only
 # the protected "test" environment.
 if [ "$STACK" != test ]; then
-# The deploy role, for kiff/tafs main only: it updates both functions' code,
-# and invokes tafs-cloud directly (never its URL) for the definitions upgrade
-# (kiff/tafs#69, the upgrade workflow).
+# The deploy role: it updates both functions' code, and nothing else. It is
+# trusted only from the production GitHub environment, whose required reviewer
+# approves each deploy before it starts: never from the main branch, which any
+# job there could use with nobody's approval. The definitions upgrade has a role
+# and an environment of its own.
 TRUST="{
   \"Version\": \"2012-10-17\",
   \"Statement\": [{
@@ -509,7 +514,7 @@ TRUST="{
     \"Condition\": {
       \"StringEquals\": {
         \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\",
-        \"token.actions.githubusercontent.com:sub\": \"$REPO_SUB:ref:refs/heads/main\"
+        \"token.actions.githubusercontent.com:sub\": \"$REPO_SUB:environment:production\"
       }
     }
   }]
@@ -524,8 +529,7 @@ fi
 aws iam put-role-policy --role-name "$DEPLOY_ROLE" --policy-name deploy-tafs-cloud --policy-document "{
   \"Version\": \"2012-10-17\",
   \"Statement\": [
-    {\"Effect\": \"Allow\", \"Action\": [\"lambda:UpdateFunctionCode\", \"lambda:GetFunction\", \"lambda:GetFunctionConfiguration\"], \"Resource\": [\"$FN_ARN\", \"$SFN_ARN\"]},
-    {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"$FN_ARN\"}
+    {\"Effect\": \"Allow\", \"Action\": [\"lambda:UpdateFunctionCode\", \"lambda:GetFunction\", \"lambda:GetFunctionConfiguration\"], \"Resource\": [\"$FN_ARN\", \"$SFN_ARN\"]}
   ]
 }"
 
