@@ -535,6 +535,7 @@ export const et: Words = {
   start_later: "Mitte praegu",
   start_changed: (name: string) => `${name} on pärast puudutatud kaarti muutunud. Loe enne käivitamist seda kaarti.`,
   start_by_manager: "Selle saab käivitada ainult see, kes saab seda hallata.",
+  start_look_refused: "Selle rakendus keeldus esimesest lugemisest, seega pole see veel valmis. Coach oskab öelda, mida teha.",
   start_failed: "Seda ei saanud praegu käivitada. Proovi hetke pärast uuesti või palu Coachil seda vaadata.",
   start_on_phone: "Selles seadmes saab ainult vaadata. Käivita see oma telefonis.",
   work_from_chat: "Töötab oma vestlusest",

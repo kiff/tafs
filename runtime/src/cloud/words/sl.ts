@@ -535,6 +535,7 @@ export const sl: Words = {
   start_later: "Ne zdaj",
   start_changed: (name: string) => `${name} se je od kartice, ki ste se je dotaknili, spremenil. Preden ga zaženete, preberite to.`,
   start_by_manager: "Zažene ga lahko le nekdo, ki ga sme upravljati.",
+  start_look_refused: "Njegova aplikacija je zavrnila prvo branje, zato še ni pripravljen. Coach vam lahko pove, kaj storiti.",
   start_failed: "Trenutno ga ni bilo mogoče zagnati. Poskusite znova čez trenutek ali prosite Coacha, naj si to ogleda.",
   start_on_phone: "Ta naprava omogoča samo ogled. Zaženite ga na telefonu.",
   work_from_chat: "Dela iz svojega klepeta",

@@ -542,6 +542,7 @@ export const ja: Words = {
   start_later: "今はしない",
   start_changed: (name: string) => `タップしたカードの後に${name}が変わりました。開始する前に、このカードを読んでください。`,
   start_by_manager: "開始できるのは、管理できる人だけです。",
+  start_look_refused: "アプリが最初の読み取りを拒否したため、まだ準備ができていません。どうすればよいかはCoachがお伝えします。",
   start_failed: "今は開始できませんでした。少し待ってからもう一度お試しいただくか、Coachに確認を頼んでください。",
   start_on_phone: "この端末では閲覧のみできます。スマートフォンで開始してください。",
   work_from_chat: "チャットから動作",
