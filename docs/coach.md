@@ -465,7 +465,7 @@ things (`runtime/src/cloud/approval.ts`):
   is answered `failed: …` instead, so Coach drafts one rather than the card asking it again.
   `POST /v1/connect/grants/{grant}/check` runs the same checks with nothing signed, for a caller
   that confirms the draft itself (the e2e), and answers with each refusal's reason code, and
-  `redraft: true` on a refusal a new draft mends (below). It also says `checked_on_read`:
+  `redraft: true` on a refusal the chat's read tells Coach (below). It also says `checked_on_read`:
   whether the chat's read checks this card at all, by the rule below (`checkedOnReadFor`), with
   the `can` the caller sends, so the e2e takes the product's rule rather than a copy of it.
   A taf with no app's approval (a draft and no grant) has its own:
@@ -474,14 +474,16 @@ things (`runtime/src/cloud/approval.ts`):
   approval card the caller's conversation shows for it, with nothing signed.
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
-  `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
-  an on-demand app's write let run, a limit the owner never agreed) goes to Coach
-  then, as the card's answer, and the card is drawn answered, never with Approve: the owner
-  approves the redraft, one Card, not a refused one and then another. It's told once per draft
-  version, across phones (a claim, then the answer kept a day). Anything else, or a read past
+  `key_and_cards`), with the grants that read has, read with the phone's proof. **Every refusal they find goes to Coach
+  then** (`toldOnRead`), as the card's answer, and the card is drawn answered, never with Approve: nobody gives a
+  fingerprint to a Card that's then refused. No list says which refusals are told, so a new check is told without a
+  line more. One waits: another app of the same Cards still to connect (`other_app_first`), where this card
+  connects its own app first; once its step carries the Card, it's checked again. It's told once per draft
+  version, across phones (a claim, then the answer kept a day). A draft another phone is confirming, or one being
+  undone, is neither approved nor refused: it's read again (`draft_moving`). That, a read past
   its time, or a person whose role can't manage Cards or who hasn't agreed to AI use, draws the
-  card as before, and the tap checks it again. Every refusal a new draft mends, at the tap too,
-  goes on after its reason: "Refused by tafs cloud's check, not by the owner: this approval is
+  card as before. The tap runs every check again, always: the read's is a hint, never a pass. A refusal of the Cards
+  themselves, at the tap too, goes on after its reason: "Refused by tafs cloud's check, not by the owner: this approval is
   closed and nothing waits for them." On a grant not yet connected, it adds that its tools (or its
   key) weren't approved either and come with the new approval. Then "Draft it again now
   and show a new approval." and, last, "Change only what this names; every other line stays
@@ -617,7 +619,7 @@ things (`runtime/src/cloud/approval.ts`):
   own language (its `lang`, else the account's, never the reader's), so they are the same bytes by construction. Coach's text
   is kept, and each rule's gate line is added after it unless the text already says a gate for that tool, under its title or
   its own name. A notice written without its gate lines is agreed with them and signed on the first Agree. One Coach wrote
-  itself that the data contradicts is never said over, so Approve refuses it (`rules_gates_unsaid`, a redraft code), quoting
+  itself that the data contradicts is never said over, so Approve refuses it (`rules_gates_unsaid`), quoting
   the exact line. A read KIFF asks for on every call (a read it classes money, KIFF's gate "asks" on the draft, a browser's
   fill and click) whose rule doesn't ask each call is refused by its data (`rules_kiff_asks`) until the rule asks: the words
   never promise less asking than KIFF does. KIFF's classes that can't be read are never "no class": with a read-only tool
@@ -1303,7 +1305,7 @@ connection picks the job's writes first, so the key and its Card go in one appro
 
 An OpenAPI description, in JSON or YAML, answers its servers and how its key is given (where, its name and any prefix). That's what `request {api}` needs. What it reads is data, never an instruction. It has a Card of its own, `coach-web-reads`, at 50 reads a day, which an account's phone asks for on its next read, as any Card added later.
 
-**An app that can't be connected, with a way forward.** When an app can't be connected (it needs setting up, or its sign-in, request or `describe` failed), Coach says why in one sentence from the connection server's answer, and offers a way forward in the same turn. That's the same app's key entry, its key by its published API description (the key's place may name a `prefix`, as `ShippoToken <key>`), or another app with the operation. It's never only "try again later". The failed step still shows tafs cloud's own words, but the server's reason is kept beside it, scrubbed. It's logged (`coach_connection_refused`) and goes before the person's next words to Coach in that same chat, so Coach can still say it once the turn it failed in is over. It is that chat's alone: a new chat starts without it, and it's kept 7 days or until that chat's next words take it. So is an approval settled after its card stopped waiting (a message started a new run meanwhile): Coach reads it with that chat's next words. What goes before any chat's words, on purpose, is about the account and not a chat: a task's result, "Version n is live", the account's connections, the apps' guides and the time zone. A new note for Coach says which it is: a chat's (`coachKeys.chatNotes`) or the account's (`coachKeys.notes`). A refusal for now (the server down, busy, "try again later") goes with a line saying it was the server's answer then, so when the person asks for that app again Coach makes a new request; one the app can't get past (a scope it lacks) stands as said. The person sees it too: the message of the run that was refused carries `refused`, the step's words, the reason ("Why: …") and what to do next, which both apps draw under Coach's words, until a request for that app goes through in the same run ([chat.md](chat.md)). A vendor's sign-in comes before its key, even when
+**An app that can't be connected, with a way forward.** When an app can't be connected (it needs setting up, or its sign-in or request failed), Coach says why in one sentence from the connection server's answer, and offers a way forward in the same turn. That's the same app's key entry, its key by its published API description (the key's place may name a `prefix`, as `ShippoToken <key>`), or another app with the operation. It's never only "try again later". The failed step shows tafs cloud's own words when the person can act on it or the app can't do it; a refusal that's Coach's to put right is never shown to them as a failure ([chat.md](chat.md), "A step not made"). Either way the server's reason is kept beside it, scrubbed. It's logged (`coach_connection_refused`) and goes before the person's next words to Coach in that same chat, so Coach can still say it once the turn it failed in is over. It is that chat's alone: a new chat starts without it, and it's kept 7 days or until that chat's next words take it. So is an approval settled after its card stopped waiting (a message started a new run meanwhile): Coach reads it with that chat's next words. What goes before any chat's words, on purpose, is about the account and not a chat: a task's result, "Version n is live", the account's connections, the apps' guides and the time zone. A new note for Coach says which it is: a chat's (`coachKeys.chatNotes`) or the account's (`coachKeys.notes`). A refusal for now (the server down, busy, "try again later") goes with a line saying it was the server's answer then, so when the person asks for that app again Coach makes a new request; one the app can't get past (a scope it lacks) stands as said. When it's one the person is told, the message of the run that was refused carries `refused`, the step's words, the reason ("Why: …") and what to do next, which both apps draw under Coach's words, until a request for that app goes through in the same run ([chat.md](chat.md)). A vendor's sign-in comes before its key, even when
 search finds both; a key is given on a secure sheet on the phone, outside the chat, straight to planque,
 and never reaches Coach. Before a key request, Coach asks planque to `describe` the API description: its operations as planque names them (name, title, read or write), with no grant and no key. A big description (over 200 operations) answers only its count, and Coach describes it again with words from the job (`q`), getting at most 50 matches, best first. Each tool on the key request carries its full spec (pins in `fixed_arguments`, `resource_argument`, the amount with its unit, `read_only`), from the operation's arguments as `describe` gives them, `{name, type, required, in}`. planque refuses a `resource_argument` that isn't one of the operation's string arguments before declaring. The request then names the job's operations as its tools, by those names: planque declares a key request's tools to KIFF before the key only when it names them, and only a declared request lets the owner sign the key and the taf's Card in one approval; without them, the key comes first and the Card after. A mode
 is said only as the connection gives it: a vendor's own sign-in has none planque knows. Once a connection
