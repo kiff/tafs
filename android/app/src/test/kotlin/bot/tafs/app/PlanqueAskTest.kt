@@ -60,7 +60,8 @@ class PlanqueAskTest {
 
   private val ownBody = """{"digest":"${digestOf(request)}"}"""
 
-  private suspend fun model(status: String = "pending"): AppModel {
+  /** The model after a start; [refreshed] adds a refresh of its own after the one the restore runs (a start is the restore alone). */
+  private suspend fun model(status: String = "pending", refreshed: Boolean = true): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme"}""")
     transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
@@ -78,7 +79,7 @@ class PlanqueAskTest {
       openedFiles = java.nio.file.Files.createTempDirectory("opened").toFile(),
     ).also {
       it.restore()
-      it.refresh()
+      if (refreshed) it.refresh()
     }
   }
 
@@ -231,6 +232,19 @@ class PlanqueAskTest {
     assertNull(m.askFrames.value["ask_1"])
     assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
     assertTrue(transport.requestsTo(approve).isEmpty())
+  }
+
+  /**
+   * Where a person starts: the app opens with the ask already there, and the restore's one refresh is all that runs. Its read of
+   * the asks starts before planque has been read, so a connection asked for is drawn only because planque is read first, then
+   * asked whether it's ready. Fails when the frame asks about planque before reading it (plant: the `planqueReady` check above
+   * `refreshConnections()`), and when a second refresh is let in (`refreshed`), which hid that.
+   */
+  @Test fun aConnectionAskThereAtTheAppsStartIsDrawnByItsFirstRead() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(ownBody)))
+    val m = model(refreshed = false)
+    assertEquals("drawn by the start's own read, with nothing read again", "Connect Gmail, to read your messages.",
+      (m.askFrames.value["ask_1"] as AskFrame.Grant).grant.text)
   }
 
   /** Another account's grant, named in the ask's path, is never drawn on this one. */

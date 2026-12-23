@@ -1083,6 +1083,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val asks by model.asks.collectAsState()
   val askFrames by model.askFrames.collectAsState()
   val askError by model.askError.collectAsState()
+  val asksUnread by model.asksUnread.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1285,6 +1286,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             askError = askError,
             // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
             onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
+            // A read of the asks that failed is said, with Try again: never drawn as nothing asked.
+            asksUnread = asksUnread,
+            onRetryAsks = { scope.launch { model.loadAsks() } },
             onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
               state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
                 tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false

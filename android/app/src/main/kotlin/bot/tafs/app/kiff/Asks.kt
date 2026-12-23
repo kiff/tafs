@@ -91,6 +91,13 @@ sealed interface AskFrame {
   /** A drafted Card's confirm: the draft, read by its id, as the version sheet shows it (now and after, new, removed). */
   data class Draft(val draft: AgentDraft) : AskFrame
 
+  /**
+   * A taf with no app's confirm: KIFF's draft read and holding no Card, unsigned, at the version the ask names, by the same draft
+   * check as this phone's own no-app card (`AppModel.noAppDraft`). Its Cards unread (null or absent) is never this: no frame.
+   * Drawn with the phone's own line, since a computer's ask brings no card of tafs cloud's to take words from.
+   */
+  data class NoApp(val draft: AgentDraft) : AskFrame
+
   /** A version's switch or live: its note, and the Cards its draft brings; with no draft, the taf's Cards don't change. */
   data class Version(val note: String?, val draft: AgentDraft?) : AskFrame
 
