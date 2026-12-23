@@ -1443,6 +1443,113 @@
       "asks": null
     },
     {
+      "name": "J5 one card for the whole job, this card's app connected already",
+      "why": "another app of the job still waits, and the one yes on the Card connects it: this card's own app being connected changes nothing",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Mail digest",
+            "text": "It reads your mail and sends nothing.",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint",
+              "words": "Mail · Sheets"
+            }
+          }
+        }
+      ],
+      "grant": {
+        "id": "grt_AAAAAAAAAAAAAAAA",
+        "status": "connected",
+        "text": "Mail digest asks to connect Mail.",
+        "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+        "request": {
+          "server": "https://mcp.mail.example",
+          "agent": "mail-digest",
+          "tools": [
+            {
+              "tool": "list_messages",
+              "name": "mail_list_messages",
+              "read_only": true
+            }
+          ]
+        },
+        "vendor": "Mail",
+        "events": [],
+        "signed_in": true
+      },
+      "draft": {
+        "id": "d_1",
+        "agent_id": "mail-digest",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "id": "mail-digest-read",
+            "subject": "mail-digest",
+            "grants": [
+              {
+                "action": "mail_list_messages"
+              },
+              {
+                "action": "sheets_add_row"
+              }
+            ],
+            "lines": [
+              "Read mail",
+              "Add a row"
+            ]
+          }
+        ],
+        "connections": [
+          {
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "digest": "bacc0fe74c92b42453f6d3a2fc360cd42da86ad0c844267c7c125c7ef57a7297",
+            "app": "Mail",
+            "account": "sam@mail.example",
+            "profile": "",
+            "tools": [
+              "mail_list_messages"
+            ]
+          },
+          {
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "digest": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+            "app": "Sheets",
+            "account": "sam@sheets.example",
+            "profile": "",
+            "tools": [
+              "sheets_add_row"
+            ]
+          }
+        ],
+        "category_lines": [
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connects Mail (sam@mail.example): List messages"
+          },
+          {
+            "group": "goes_ahead",
+            "category": "connection",
+            "words": "Connects Sheets (sam@sheets.example): Add row"
+          }
+        ]
+      },
+      "asks": "card"
+    },
+    {
       "name": "N1 a taf with no app, its Cards read and none",
       "why": "the one shape a taf with no app is approved in (approve-offered.json, N1)",
       "card": "ap1",
@@ -1841,6 +1948,7 @@
         "entity_id": "call_h1",
         "proposal_id": "prop_h1",
         "status": "held",
+        "breaches": [],
         "action": "mail_send_message",
         "created_at": "2026-12-23T09:00:00Z",
         "expires_at": "2026-12-23T19:00:00Z",
@@ -1863,6 +1971,7 @@
         "entity_id": "call_h2",
         "proposal_id": "prop_h2",
         "status": "held",
+        "breaches": [],
         "action": "shop_pay",
         "created_at": "2026-12-23T09:00:00Z",
         "expires_at": "2026-12-23T19:00:00Z",
@@ -1886,6 +1995,7 @@
         "entity_id": "call_h3",
         "proposal_id": "prop_h3",
         "status": "held",
+        "breaches": [],
         "action": "version_install",
         "created_at": "2026-12-23T09:00:00Z",
         "expires_at": "2026-12-23T19:00:00Z",
