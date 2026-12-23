@@ -16,7 +16,8 @@
     "purchase",
     "receipt",
     "sign_in",
-    "usage"
+    "usage",
+    "welcome"
   ],
   "prefixes": [
     "chrome.code_",

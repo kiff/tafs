@@ -1371,6 +1371,14 @@ enum Words {
         static var notSentShort: String { Words.line("chat.not_sent_short") }
         /// Not stopped. {why}
         static func notStopped(why: String) -> String { Words.line("chat.not_stopped", why) }
+        enum Offline {
+            /// Approve works again when the internet is back.
+            static var approve: String { Words.line("chat.offline.approve") }
+            /// No internet. You can keep writing.
+            static var line: String { Words.line("chat.offline.line") }
+            /// No internet. Your messages go by themselves when it's back.
+            static var waiting: String { Words.line("chat.offline.waiting") }
+        }
         enum Outcome {
             /// {title}: approved by you, done
             static func approved(title: String) -> String { Words.line("chat.outcome.approved", title) }
@@ -1392,6 +1400,8 @@ enum Words {
             static func sendsWhenDone(who: String) -> String { Words.line("chat.queued.sends_when_done", who) }
             /// this answer
             static var thisAnswer: String { Words.line("chat.queued.this_answer") }
+            /// Waiting to send
+            static var waiting: String { Words.line("chat.queued.waiting") }
         }
         /// Retry
         static var retry: String { Words.line("chat.retry") }
@@ -7177,6 +7187,62 @@ enum Words {
         static var payment: String { Words.line("watch_run.payment") }
         /// The run, as it goes
         static var title: String { Words.line("watch_run.title") }
+    }
+    enum Welcome {
+        /// Saying yes to this is what we call approving.
+        static var cardApproving: String { Words.line("welcome.card_approving") }
+        /// Read it before I start. Anything that isn't here, I ask you first or don't do. You can change it.
+        static var cardBody: String { Words.line("welcome.card_body") }
+        /// This is what I may do
+        static var cardTitle: String { Words.line("welcome.card_title") }
+        /// Change something
+        static var change: String { Words.line("welcome.change") }
+        /// Tell Coach what you'd like done, in your own words. Coach asks a question or two and sets me up for that job.
+        static var coachBody: String { Words.line("welcome.coach_body") }
+        /// Coach prepares. I do the work.
+        static var coachSplit: String { Words.line("welcome.coach_split") }
+        /// Coach gets me ready
+        static var coachTitle: String { Words.line("welcome.coach_title") }
+        /// Yes, always.
+        static var exampleAnswer: String { Words.line("welcome.example_answer") }
+        /// Help me follow up on late deliveries.
+        static var exampleAsk: String { Words.line("welcome.example_ask") }
+        /// Of course. Should your taf ask you before it offers a refund?
+        static var exampleCoach: String { Words.line("welcome.example_coach") }
+        /// Looks right
+        static var looksRight: String { Words.line("welcome.looks_right") }
+        /// We never see your fingerprint or your face. We keep your yes: to what, when, and on which computer.
+        static var seenComputer: String { Words.line("welcome.seen_computer") }
+        /// We never see your key's secret. We keep your yes: to what, when, and with which key.
+        static var seenKey: String { Words.line("welcome.seen_key") }
+        /// We never see your fingerprint or your face. We keep your yes: to what, when, and on which phone.
+        static var seenPhone: String { Words.line("welcome.seen_phone") }
+        /// It stays on this computer.
+        static var staysComputer: String { Words.line("welcome.stays_computer") }
+        /// Its secret stays with you.
+        static var staysKey: String { Words.line("welcome.stays_key") }
+        /// It stays on your phone.
+        static var staysPhone: String { Words.line("welcome.stays_phone") }
+        /// In French, taf is an everyday word for work. Give me a job, and I'll get to work.
+        static var tafBody: String { Words.line("welcome.taf_body") }
+        /// Say a customer's parcel is late. I check what happened, and I write to them.
+        static var tafExample: String { Words.line("welcome.taf_example") }
+        /// Hi, I'm a taf
+        static var tafTitle: String { Words.line("welcome.taf_title") }
+        /// Talk to Coach
+        static var talkToCoach: String { Words.line("welcome.talk_to_coach") }
+        /// Why?
+        static var why: String { Words.line("welcome.why") }
+        /// With your finger, your face or the code that unlocks this computer, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
+        static var yesBodyComputer: String { Words.line("welcome.yes_body_computer") }
+        /// With your passkey or security key, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
+        static var yesBodyKey: String { Words.line("welcome.yes_body_key") }
+        /// With your finger or your face, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
+        static var yesBodyPhone: String { Words.line("welcome.yes_body_phone") }
+        /// Your fingerprint is your yes
+        static var yesTitle: String { Words.line("welcome.yes_title") }
+        /// Your security key is your yes
+        static var yesTitleKey: String { Words.line("welcome.yes_title_key") }
     }
     enum Work {
         /// Answer within
