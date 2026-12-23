@@ -284,6 +284,12 @@ final class ToolKindsTests: XCTestCase {
             let why = (c["why"] as? String).map { word($0) }
             let drawnWhy = row.sureness == .unknown || row.gateNotKnown ? ToolKinds.unknownWhy(row, app: "Stripe") : nil
             XCTAssertEqual(drawnWhy, why, name)
+            // The heading it's filed under, where the case names it: the tool's ordinary calls, not the ones that let somebody in.
+            if let group = c["group"] as? String {
+                let kinds: [String: ToolKind] = ["may_do.kind.read": .read, "may_do.kind.change": .write, "may_do.kind.irreversible": .irreversible,
+                                                 "may_do.kind.delete": .delete, "may_do.kind.money": .money]
+                XCTAssertEqual(ToolKinds.groups(rows).map(\.kind), [try XCTUnwrap(kinds[group], "\(name): a heading this test doesn't know")], name)
+            }
         }
     }
 
