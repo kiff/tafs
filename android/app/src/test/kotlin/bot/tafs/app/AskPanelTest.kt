@@ -11,7 +11,11 @@ import bot.tafs.app.kiff.AskFrame
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.ASK_FRAME
+import bot.tafs.app.views.ASK_LANGUAGE
+import bot.tafs.app.views.ASK_UNCHECKED
 import bot.tafs.app.views.AskPanel
+import bot.tafs.app.views.askOtherLanguage
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -58,5 +62,33 @@ class AskPanelTest {
     compose.onNodeWithText(Words.Approval.askCantApproveHere).assertIsDisplayed()
     compose.onNodeWithText(Words.Coach.Approval.decline).assertIsDisplayed()
     compose.onNodeWithTag(ASK_FRAME + "ask_1").assertDoesNotExist()
+  }
+
+  /** An ask whose digest couldn't be checked here says so, with Decline only and nothing drawn. */
+  @Test fun anAskWhoseDigestCouldntBeCheckedSaysSo() {
+    compose.setContent { TafsTheme { AskPanel(ask, null, null, null, unchecked = true) { _, _ -> } } }
+    compose.onNodeWithTag(ASK_UNCHECKED + "ask_1").assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.digestUnchecked).assertIsDisplayed()
+    compose.onNodeWithTag(ASK_FRAME + "ask_1").assertDoesNotExist()
+    compose.onNodeWithText(Words.Coach.Approval.decline).assertIsDisplayed()
+  }
+
+  /** planque's words in another language than the phone's are shown as they are, and said to be in that language. */
+  @Test fun wordsInAnotherLanguageAreShownAsTheyAreAndSaidToBeInIt() {
+    val grant = bot.tafs.app.kiff.Grant(id = "g1", status = "pending", text = "Connecter Gmail, pour lire vos messages.", wordsLang = "fr")
+    compose.setContent { TafsTheme { AskPanel(ask, Words.Connect.approveTitle, AskFrame.Grant(grant), null) { _, _ -> } } }
+    compose.onNodeWithText("Connecter Gmail, pour lire vos messages.").assertIsDisplayed()
+    compose.onNodeWithTag(ASK_LANGUAGE + "ask_1").assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.digestLang(askOtherLanguage("fr")!!)).assertIsDisplayed()
+  }
+
+  /** Words in this phone's own language get no language line. */
+  @Test fun wordsInThePhonesLanguageAreNotSaidToBeInAnother() {
+    assertEquals(null, askOtherLanguage("en-GB", phone = "en"))
+    assertEquals(null, askOtherLanguage(null, phone = "de"))
+    assertEquals("Französisch", askOtherLanguage("fr", phone = "de-DE"))
+    val grant = bot.tafs.app.kiff.Grant(id = "g1", status = "pending", text = "Connect Gmail.", wordsLang = "en")
+    compose.setContent { TafsTheme { AskPanel(ask, Words.Connect.approveTitle, AskFrame.Grant(grant), null) { _, _ -> } } }
+    compose.onNodeWithTag(ASK_LANGUAGE + "ask_1").assertDoesNotExist()
   }
 }

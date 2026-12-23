@@ -1,0 +1,1 @@
+- Android: a computer's ask to approve a connection is drawn and signed in the words of the ask's own digest, so a computer that reads planque in another language than the phone can have its connection approved there; words in another language are said to be in it, and an ask whose words can't be checked here says so.

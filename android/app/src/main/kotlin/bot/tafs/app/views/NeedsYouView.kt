@@ -238,6 +238,8 @@ fun NeedsYouView(
   askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct? = { null },
   /** What each ask shows before it's signed (AppModel.askFrames); none draws it with Decline only. */
   askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame? = { null },
+  /** Whether an ask's digest couldn't be worked out here over planque's own words (AppModel.askUnchecked): its card says so. */
+  askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
   /** Why the last answer to an ask didn't go through, or null. */
   askError: String? = null,
   /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: no such rows. */
@@ -344,7 +346,7 @@ fun NeedsYouView(
           // A taf with no app's confirm isn't a new Card: titled as what it sets up.
           else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
           else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
-        AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+        AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask)) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
       }
       items(state.held, key = { it.id }) { call -> HeldCallCard(call, state, onAnswer) }
       // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view.
@@ -944,6 +946,8 @@ internal fun AskPanel(
   /** A held call's ask: the held call this phone read from KIFF, which [frame] names. */
   held: HeldCall? = null,
   state: AppState? = null,
+  /** Its digest couldn't be worked out here over planque's own words: it says so in place of "can't be approved here". */
+  unchecked: Boolean = false,
   answer: (Boolean, String) -> Unit,
 ) {
   val biometry = LocalBiometry.current
@@ -957,6 +961,8 @@ internal fun AskPanel(
     if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
+    if (frame == null && unchecked) Text(Words.Approval.digestUnchecked, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_UNCHECKED + ask.id))
     // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
     when (frame) {
       is bot.tafs.app.kiff.AskFrame.Lines -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
@@ -974,6 +980,11 @@ internal fun AskPanel(
       is bot.tafs.app.kiff.AskFrame.Held -> if (held != null) Box(Modifier.testTag(ASK_FRAME + ask.id)) { HeldAskFace(held, state) }
       // planque's own words for the request, from this phone's own read: what the fingerprint approves.
       is bot.tafs.app.kiff.AskFrame.Grant -> Column(Modifier.testTag(ASK_FRAME + ask.id), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The words' language, when it isn't this phone's: the computer read planque in another, and its words are what's signed,
+        // so they're shown as they are, never translated, and said to be in that language.
+        askOtherLanguage(frame.grant.wordsLang)?.let {
+          Text(Words.Approval.digestLang(it), style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(ASK_LANGUAGE + ask.id))
+        }
         Text(frame.grant.text, style = scaled(14, color = Theme.ink))
         // KIFF's words for its profile, as the connection's own card draws them: what the fingerprint signs.
         frame.words?.let { ProfileWordsLines(it) }
@@ -988,6 +999,22 @@ internal fun AskPanel(
 
 /** The tag on what an ask shows before it's signed, with the ask's id after it. */
 const val ASK_FRAME = "ask-frame-"
+
+/** The tag on an ask's line that its digest couldn't be checked here, with the ask's id after it. */
+const val ASK_UNCHECKED = "ask-unchecked-"
+
+/** The tag on an ask's line naming its words' language, with the ask's id after it. */
+const val ASK_LANGUAGE = "ask-language-"
+
+/**
+ * The name, in this phone's language, of [lang] when it isn't this phone's (by its base code); null when it is, or none. As the
+ * iPhone's `ComputerAskCard.otherLanguage`.
+ */
+internal fun askOtherLanguage(lang: String?, phone: String = bot.tafs.app.kiff.KiffClient.screenLanguage()): String? {
+  fun base(tag: String) = tag.split('-', '_').firstOrNull().orEmpty().lowercase()
+  if (lang == null || base(lang).isEmpty() || base(lang) == base(phone)) return null
+  return java.util.Locale.forLanguageTag(base(lang)).getDisplayLanguage(java.util.Locale.forLanguageTag(phone)).takeIf { it.isNotBlank() && it != base(lang) } ?: lang
+}
 
 /** The computer an ask comes from, by the name in the Devices list: words a computer chose, so drawn cleaned and capped. */
 internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =

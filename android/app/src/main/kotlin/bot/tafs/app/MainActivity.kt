@@ -1082,6 +1082,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val repliesWaiting by model.repliesWaiting.collectAsState()
   val asks by model.asks.collectAsState()
   val askFrames by model.askFrames.collectAsState()
+  val askUnchecked by model.askUnchecked.collectAsState()
   val askError by model.askError.collectAsState()
   val asksUnread by model.asksUnread.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
@@ -1283,6 +1284,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             asks = asks,
             askAct = model::askAct,
             askFrame = { askFrames[it.id] },
+            askUnchecked = { it.id in askUnchecked },
             askError = askError,
             // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
             onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,

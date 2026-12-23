@@ -2701,12 +2701,18 @@ how many are open and drawn, or the failed read's status, never an ask's content
   profile, `kiff_profile` with its `profile_sha256` alone, and no other field (`AskAct.PlanqueGrant`,
   `Asks.grantApproveAskable`, as KIFF's `GrantApproveAskable` takes it). KIFF's words for a profile are never in an ask: a
   computer can't know them in the phone's language. Its frame is this phone's own
-  read of planque on its own account (`AskFrame.Grant`): a request nobody answered yet (`pending`), its digest planque's, drawn
-  in planque's own words for it, and only while this phone's own approve body is the ask's byte for byte
-  (`PlanqueClient.askedApproveBody`). A grant with a profile is drawn with KIFF's words for exactly that profile, in this
+  read of planque on its own account (`AskFrame.Grant`), by the ask's own digest (`PlanqueClient.grant(id, digest)`,
+  `GET …/grants?grant=&digest=`, kiff/planque#1010): planque answers in the words that digest is of, which are the computer's
+  language when it reads planque in another. Drawn only for a request nobody answered yet (`pending`), whose digest this phone
+  works out again over the words that came (`AppModel.askedGrant`), and only while this phone's own approve body is the ask's
+  byte for byte (`PlanqueClient.askedApproveBody`). Those words are shown as they are, never translated, and said to be in
+  their language when it isn't the phone's (`approval.digest_lang`, `askOtherLanguage`). A digest planque refuses (`404
+  digest_not_this`), or one that doesn't check here, is never drawn: the card says it couldn't be checked
+  (`approval.digest_unchecked`, `AppModel.askUnchecked`) and offers Decline only. A grant with a profile is drawn with KIFF's words for exactly that profile, in this
   phone's language, as the connection's own card draws them (`ProfileWordsLines`); with those words unread, its ask offers
   Decline only. A grant that uses the owner's own Chrome is never asked: its approve carries this phone's signature over its
-  sites. **Approve** goes through the connection's own approval (`AppModel.connect` with the ask): the approval key signs this
+  sites. **Approve** goes through the connection's own approval (`AppModel.connect` with the ask), which reads the grant again
+  by the digest drawn, never planque's list, so an ask drawn in French is signed in French: the approval key signs this
   phone's own full approve body (the digest, and KIFF's words for a profile as shown) behind its fingerprint, in JCS bytes,
   with the ask's id in `Kiff-Ask`, never inside an approval window (`PlanqueClient.approveAsked`). KIFF closes the ask only
   when the signed digest and profile hash are the ask's. An ask that no longer matches says it can't be approved here
