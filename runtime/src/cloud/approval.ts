@@ -1393,6 +1393,9 @@ export class ApprovalError extends Error {
   }
 }
 
+/** planque's list couldn't be had: no answer, one of its own faults, or one nobody can read. It isn't planque's no to this device. */
+export class ListFailed extends ApprovalError {}
+
 const ID = /^[A-Za-z0-9_.:-]{1,128}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 
@@ -1491,12 +1494,12 @@ export async function readGrants(base: string, tenant: string, proof: string, ne
     // Never followed: a redirect would carry the phone's signature to wherever planque's answer pointed.
     res = await net(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants`, { headers: { accept: "application/json", "Planque-Device-Signature": proof }, redirect: "manual" });
   } catch {
-    throw new ApprovalError(502, "Connected apps could not be read; try again");
+    throw new ListFailed(502, "Connected apps could not be read; try again");
   }
   if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) throw new ApprovalError(502, "Connected apps could not be read (planque redirected); try again");
-  if (!res.ok) throw new ApprovalError(502, `Connected apps could not be read (planque answered ${res.status}); try again`);
+  if (!res.ok) throw new (res.status >= 500 ? ListFailed : ApprovalError)(502, `Connected apps could not be read (planque answered ${res.status}); try again`);
   const out = (await res.json().catch(() => ({}))) as { grants?: unknown };
-  if (!Array.isArray(out.grants)) throw new ApprovalError(502, "Connected apps returned an unreadable list");
+  if (!Array.isArray(out.grants)) throw new ListFailed(502, "Connected apps returned an unreadable list");
   return out.grants.filter((g): g is ApprovalGrant => !!g && typeof g === "object" && typeof (g as ApprovalGrant).id === "string" && typeof (g as ApprovalGrant).status === "string" && !!(g as ApprovalGrant).request);
 }
 

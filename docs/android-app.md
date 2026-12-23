@@ -2279,7 +2279,7 @@ The approve flow asks with `signs` in `can` too, only from a card that carries t
 it (no read proof, or tafs cloud's read timed out) never says it draws what it signs. Once the ask is back, and before any signature, a step
 that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card: true` takes only
 `cards`, `key_and_cards` or `tools_and_cards`, and `card: false` only another step. On a mismatch the card says
-"What you're asked to approve changed since it was shown. Read it again, then approve." and the thread
+"What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve." and the thread
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
 
