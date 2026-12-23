@@ -233,13 +233,13 @@ Coach talks before its own Cards, on a session KIFF lets start it.
 - **The start:** `GET /v1/setup`'s `start` is `talks_first: true` with one request, Coach's draft with no tools
   (`POST /v1/me/agent-drafts`, `no_tools: true`, no Cards, not on the gateway). Only that exact shape counts
   (Android: `CoachStart.talksFirstAlone`).
-- **Only a session that approves is offered it.** KIFF refuses `POST /v1/me/agent-drafts` from a view-only session, `no_tools`
-  included (its route policy), and a phone with no fingerprint signs in view-only, since it sends no approval key. So the free
-  start goes only to a session holding this phone's approval key, and not view-only (Android: `AppModel.showTalksFirst`). A
-  view-only session keeps the wall, with Check again: once a fingerprint is added and its key registered, the start already
-  served is offered, with no new sign-in. It's checked again whenever one of its terms changes: a key KIFF says it lost, an
-  account read that says view-only, a sign-out. A start served to one session is never offered to the next. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
-  design's frame 2 (no fingerprint) stays the target.
+- **Who is offered it.** A session holding this phone's approval key, or a phone that holds none at all (no fingerprint, KIFF's
+  view-only): KIFF takes that phone's first `no_tools` draft too and answers it with the claim sealed to tafs cloud (below).
+  Not a session whose approval key KIFF holds for another device: it signs in again, and its start stops as any start does
+  (Android: `AppModel.showTalksFirst`, `talksFirstSession`). tafs cloud offers a view-only session the start only while it holds
+  the key the seal opens with, so without that key the phone keeps the wall, with Check again. It's checked again whenever one
+  of its terms changes: a key KIFF says it lost, an account read that says view-only, a sign-out. A start served to one session
+  is never offered to the next.
 - **A device that approves nothing starts Coach too, with its claim sealed to tafs cloud.** Talking to Coach is no act, so its box
   opens on a computer whose key is in software and on a phone with no fingerprint (KIFF's `approval_mode: view`). KIFF takes
   that one draft from it, Coach's `no_tools` one while Coach has never held a key, and answers it with `sealed_claim` in place
