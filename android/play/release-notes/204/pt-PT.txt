@@ -1,5 +1,7 @@
-Novidades:
-• As fotos de uma conversa aparecem como imagens e abrem com um toque, com zoom, transferência e partilha.
+Novidades desde a última versão no Google Play:
+• Um computador que não pode aprovar sozinho pode pedir a este telefone.
+• As fotos de um chat aparecem como imagens e abrem com um toque.
+• Inicia sessão a partir do ecrã de boas-vindas, assim que marca a caixa dos Termos.
 Correções:
-• Uma foto ou ficheiro que não foi carregado retém a sua mensagem, com Tentar novamente.
-• Num telemóvel que usa impressão digital, o botão de aprovar já não fala em desbloqueio facial.
+• O que escreve num chat do Coach fica lá, e uma foto que não foi enviada fica com a sua mensagem.
+• Num telefone com impressão digital, Aprovar já não fala de desbloqueio facial.

@@ -1,5 +1,7 @@
-Nowości:
-• Zdjęcia w czacie widać jako obrazy i otwierają się po dotknięciu, z powiększaniem, pobieraniem i udostępnianiem.
+Nowości od ostatniej wersji w Google Play:
+• Komputer, który nie może zatwierdzić sam, może poprosić o to ten telefon.
+• Zdjęcia w czacie widać jako obrazy, a otwierają się jednym dotknięciem.
+• Logujesz się z ekranu powitalnego, gdy tylko zaznaczysz pole Warunków.
 Poprawki:
-• Zdjęcie lub plik, który się nie wysłał, wstrzymuje Twoją wiadomość, z opcją Spróbuj ponownie.
-• Na telefonie z odciskiem palca przycisk zatwierdzania nie mówi już o rozpoznawaniu twarzy.
+• To, co wpiszesz na czacie z Coachem, zostaje tam, a zdjęcie, które się nie przesłało, zostaje przy swojej wiadomości.
+• Na telefonie z odciskiem palca Zatwierdź nie wspomina już o rozpoznawaniu twarzy.

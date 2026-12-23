@@ -1,5 +1,7 @@
-Nieuw:
-• Foto's in een chat verschijnen als afbeeldingen en openen met een tik, met zoomen, downloaden en delen.
+Nieuw sinds de vorige versie op Google Play:
+• Een computer die zelf niet kan goedkeuren, kan het aan deze telefoon vragen.
+• Foto's in een chat verschijnen als afbeelding en openen met een tik.
+• Je logt in vanaf het welkomstscherm, zodra je het vakje voor de Voorwaarden aanvinkt.
 Oplossingen:
-• Een foto of bestand dat niet is geüpload houdt je bericht tegen, met Opnieuw proberen.
-• Op een telefoon met vingerafdruk noemt de goedkeurknop geen gezichtsontgrendeling meer.
+• Wat je in een chat met Coach typt, blijft daar, en een foto die niet is geüpload, blijft bij zijn bericht.
+• Op een telefoon met vingerafdruk noemt Goedkeuren geen gezichtsontgrendeling meer.

@@ -1,5 +1,7 @@
-Neu:
-• Fotos in einem Chat erscheinen als Bilder und öffnen sich per Tippen, mit Zoom, Download und Teilen.
+Neu seit der letzten Version bei Google Play:
+• Ein Computer, der nicht selbst genehmigen kann, kann dieses Handy fragen.
+• Fotos in einem Chat erscheinen als Bilder und öffnen sich per Tippen.
+• Du meldest dich auf der Startseite an, sobald du die Nutzungsbedingungen ankreuzt.
 Korrekturen:
-• Ein Foto oder eine Datei, die nicht hochgeladen wurde, hält deine Nachricht zurück, mit „Erneut versuchen“.
-• Auf einem Telefon mit Fingerabdruck nennt die Schaltfläche zum Genehmigen nicht mehr die Gesichtsentsperrung.
+• Was du in einem Coach-Chat tippst, bleibt dort, und ein nicht hochgeladenes Foto bleibt bei seiner Nachricht.
+• Auf einem Handy mit Fingerabdruck nennt „Genehmigen“ nicht mehr die Gesichtsentsperrung.
