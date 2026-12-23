@@ -1038,10 +1038,10 @@
     <string name="coach_prompt_connect_tools">Поврзи ги твоите апликации</string>
     <string name="coach_prompt_connect_tools_mac">поврзи ги твоите апликации</string>
     <string name="coach_prompt_give_card">Дај му на Coach неговиот Card</string>
-    <string name="coach_prompt_give_card_why">Дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобрите.</string>
-    <string name="coach_prompt_give_card_why_mac">дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобрите</string>
+    <string name="coach_prompt_give_card_why">Дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобриш.</string>
+    <string name="coach_prompt_give_card_why_mac">дај му на Coach неговиот Card, за да може да дејствува само во рамките на она што ќе го одобриш</string>
     <string name="coach_prompt_start">Започни го Coach</string>
-    <string name="coach_prompt_why">Coach може да дејствува само во рамките на она што ќе го одобрите.</string>
+    <string name="coach_prompt_why">Coach може да дејствува само во рамките на она што ќе го одобриш.</string>
     <string name="coach_puts_words_message_box">Ги става неговите зборови во полето за порака</string>
     <string name="coach_questions_answered_of">%1$s од %2$s одговорени</string>
     <string name="coach_questions_chat_about">Разговарај за ова</string>
@@ -1416,7 +1416,7 @@
     <string name="connect_v2_full">Целосен</string>
     <string name="connect_v2_full_body">Секоја страница освен банки, плаќања, здравство, државна управа, страници за најава и сметка, твоите поврзани апликации и нашите.</string>
     <string name="connect_v2_full_chrome_no">Твојот Chrome користи список на страници. Целосниот пристап е само за прелистувачот во облак.</string>
-    <string name="connect_v2_full_pays">Плаќа само на страниците што ги наведувате.</string>
+    <string name="connect_v2_full_pays">Плаќа само на страниците што ги наведуваш.</string>
     <string name="connect_v2_full_private_no">Целосниот пристап е само за taf што не ја чита твојата пошта, датотеки, банка или други апликации.</string>
     <string name="connect_v2_key">Клуч</string>
     <string name="connect_v2_key_kept">tafs го чува твојот клуч шифриран. Само tafs што ја користат оваа врска можат да го користат. Го креираш на %1$s и таму можеш да го избришеш во секое време.</string>
@@ -1440,7 +1440,7 @@
     <string name="connect_v2_sign_in_to">Најави се на %1$s</string>
     <string name="connect_v2_site_access">Пристап до страници</string>
     <string name="connect_v2_sites_hint">Една страница по ред. Страницата ги вклучува своите поддомени; работи и *.example.com.</string>
-    <string name="connect_v2_sites_pending">%1$s го задржува стариот список додека не го одобрите новиот.</string>
+    <string name="connect_v2_sites_pending">%1$s го задржува стариот список додека не го одобриш новиот.</string>
     <string name="connect_v2_unpair_chrome">Раздвои го овој Chrome</string>
     <string name="connect_v2_use_it">Користи го</string>
     <string name="connect_v2_use_key">Користи клуч</string>
@@ -2324,7 +2324,7 @@
     <string name="protect_wall_carry_on_without">Продолжи без %1$s</string>
     <string name="protect_wall_change_job">Смени ја задачата</string>
     <string name="protect_wall_heading">Овој чекор застана</string>
-    <string name="protect_wall_payment">%1$s стигна до чекор за плаќање, и тој останува кај вас.</string>
+    <string name="protect_wall_payment">%1$s стигна до чекор за плаќање, и тој останува кај тебе.</string>
     <string name="protect_wall_refused">%1$s го одби барањето.</string>
     <string name="protect_wall_robot_check">%1$s побара проверка дека не си робот.</string>
     <string name="protect_wall_sign_in">%1$s сака да се најавиш.</string>
@@ -2332,7 +2332,7 @@
     <string name="protect_wall_still_waiting">Твоето Готово на %1$s сè уште не пристигна, па и понатаму те чека таму.</string>
     <string name="protect_wall_stopped_waiting">Престана да те чека на %1$s.</string>
     <string name="protect_wall_wait_until">%1$s побара чекање до %2$s.</string>
-    <string name="protect_wall_waiting">Ве чека на %1$s.</string>
+    <string name="protect_wall_waiting">Те чека на %1$s.</string>
     <string name="protect_wall_your_step">%1$s те бара тебе за овој чекор.</string>
     <string name="protect_wall_your_step_hint">Направи го на %1$s, па допри Готово.</string>
     <string name="purchase_unreadable">Ова купување не може да се прочита, па не може да се одобри.</string>

@@ -38,7 +38,7 @@
   "protect.wall.carry_on_without": "Продолжи без {site}",
   "protect.wall.change_job": "Смени ја задачата",
   "protect.wall.heading": "Овој чекор застана",
-  "protect.wall.payment": "{site} стигна до чекор за плаќање, и тој останува кај вас.",
+  "protect.wall.payment": "{site} стигна до чекор за плаќање, и тој останува кај тебе.",
   "protect.wall.refused": "{site} го одби барањето.",
   "protect.wall.robot_check": "{site} побара проверка дека не си робот.",
   "protect.wall.sign_in": "{site} сака да се најавиш.",
@@ -46,7 +46,7 @@
   "protect.wall.still_waiting": "Твоето Готово на {site} сè уште не пристигна, па и понатаму те чека таму.",
   "protect.wall.stopped_waiting": "Престана да те чека на {site}.",
   "protect.wall.wait_until": "{site} побара чекање до {time}.",
-  "protect.wall.waiting": "Ве чека на {site}.",
+  "protect.wall.waiting": "Те чека на {site}.",
   "protect.wall.your_step": "{site} те бара тебе за овој чекор.",
   "protect.wall.your_step_hint": "Направи го на {site}, па допри Готово."
 }
