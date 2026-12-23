@@ -634,7 +634,6 @@
     <string name="card_window_this_week">këtë javë</string>
     <string name="card_window_today">sot</string>
     <string name="card_within_card">brenda Card-it</string>
-    <string name="card_words_unread">Fjalët e KIFF për këtë Card nuk u lexuan dot.</string>
     <string name="chat_answer_copy_label">Kopjoni këtë përgjigje</string>
     <string name="chat_answer_more">Më shumë veprime</string>
     <string name="chat_answered_card_above">Shkruat në vend të kësaj</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Hapësirë shtesë nga ju · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-i i tij mori hapësirën për këtë total, deri sa të rivendoset. Mbi një kufi për një thirrje gjithashtu, thirrja mbahet sërish për këtë</string>
     <string name="record_filter_all">Të gjitha</string>
-    <string name="record_filter_all_activity">I gjithë aktiviteti</string>
     <string name="record_filter_done">Të kryera</string>
     <string name="record_filter_held">E mbajtur</string>
     <string name="record_filter_money_moved">Para të zhvendosura</string>

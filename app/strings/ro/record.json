@@ -67,7 +67,6 @@
   "record.extra_room": "Spațiu suplimentar de la dvs. · {at} · {summary}",
   "record.extra_room_detail": "Cardul său a primit spațiul pentru acest total, până se resetează. Dacă depășește și limita pentru un apel, apelul este reținut din nou pentru aceasta",
   "record.filter.all": "Toate",
-  "record.filter.all_activity": "Toată activitatea",
   "record.filter.done": "Făcute",
   "record.filter.held": "Reținute",
   "record.filter.money_moved": "Bani transferați",

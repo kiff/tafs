@@ -65,7 +65,6 @@
   "record.extra_room": "Επιπλέον περιθώριο από εσένα · {at} · {summary}",
   "record.extra_room_detail": "Η Card του πήρε το περιθώριο για αυτό το σύνολο, μέχρι να μηδενιστεί. Αν ξεπερνά και το όριο για μία κλήση, η κλήση μπαίνει ξανά σε αναμονή γι' αυτό",
   "record.filter.all": "Όλα",
-  "record.filter.all_activity": "Όλη η δραστηριότητα",
   "record.filter.done": "Έγινε",
   "record.filter.held": "Σε αναμονή",
   "record.filter.money_moved": "Μεταφορά χρημάτων",

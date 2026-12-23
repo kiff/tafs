@@ -659,7 +659,6 @@
     <string name="card_window_this_week">săptămâna aceasta</string>
     <string name="card_window_today">azi</string>
     <string name="card_within_card">în limitele Cardului</string>
-    <string name="card_words_unread">Textul KIFF pentru acest Card nu a putut fi citit.</string>
     <string name="chat_answer_copy_label">Copiați acest răspuns</string>
     <string name="chat_answer_more">Mai multe acțiuni</string>
     <string name="chat_answered_card_above">Ați scris în schimb</string>
@@ -2562,7 +2561,6 @@
     <string name="record_extra_room">Spațiu suplimentar de la dvs. · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Cardul său a primit spațiul pentru acest total, până se resetează. Dacă depășește și limita pentru un apel, apelul este reținut din nou pentru aceasta</string>
     <string name="record_filter_all">Toate</string>
-    <string name="record_filter_all_activity">Toată activitatea</string>
     <string name="record_filter_done">Făcute</string>
     <string name="record_filter_held">Reținute</string>
     <string name="record_filter_money_moved">Bani transferați</string>

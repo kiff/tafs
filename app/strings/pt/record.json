@@ -65,7 +65,6 @@
   "record.extra_room": "Margem extra dada por si · {at} · {summary}",
   "record.extra_room_detail": "O seu Card recebeu a margem para este total, até ser reposto. Se também exceder um limite por chamada, a chamada fica novamente retida por isso",
   "record.filter.all": "Tudo",
-  "record.filter.all_activity": "Toda a atividade",
   "record.filter.done": "Concluídas",
   "record.filter.held": "Retidas",
   "record.filter.money_moved": "Dinheiro movimentado",

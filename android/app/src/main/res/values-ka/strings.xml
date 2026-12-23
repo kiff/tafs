@@ -634,7 +634,6 @@
     <string name="card_window_this_week">ამ კვირაში</string>
     <string name="card_window_today">დღეს</string>
     <string name="card_within_card">Card-ის ფარგლებში</string>
-    <string name="card_words_unread">ამ Card-ისთვის KIFF-ის სიტყვები ვერ წაიკითხა.</string>
     <string name="chat_answer_copy_label">დააკოპირეთ ეს პასუხი</string>
     <string name="chat_answer_more">მეტი მოქმედება</string>
     <string name="chat_answered_card_above">ამის ნაცვლად დაწერეთ</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">დამატებითი სივრცე თქვენგან · %1$s · %2$s</string>
     <string name="record_extra_room_detail">მისმა Card-მა მიიღო სივრცე ამ ჯამისთვის, განულებამდე. თუ ერთ ზარზე ლიმიტსაც აღემატება, ზარი ხელახლა იკავება ამის გამო</string>
     <string name="record_filter_all">ყველა</string>
-    <string name="record_filter_all_activity">ყველა აქტივობა</string>
     <string name="record_filter_done">შესრულებული</string>
     <string name="record_filter_held">დაკავებული</string>
     <string name="record_filter_money_moved">ფული გადავიდა</string>

@@ -623,14 +623,17 @@ things (`runtime/src/cloud/approval.ts`):
   never promise less asking than KIFF does. KIFF's classes that can't be read are never "no class": with a read-only tool
   no Card classes, Approve reads again (`gates_unread`) and signs nothing.
 
-  **What the owner reads on a rules notice, today.** The apps draw the notice's `text`, and that text is Coach's: Setup's
-  definition carries no kept words, so kiff/agents' show offers the notice no `lines` and Coach writes the text itself
+  **What the owner reads on a rules notice, today.** The apps draw the notice's `text`: Coach's own words, then a gate
+  line for each rule that tafs cloud writes from the rule's data (`withGateWords`, served and recorded alike by
+  `agreed-text.ts` since kiff/tafs#3855), each named by the tool's own name or its catalog title (`toolNamed`). Setup's
+  definition carries no kept words, so kiff/agents' show offers the notice no `lines` and Coach writes its text itself
   (`setupdef.ts`); with lines, show writes the text from every line before tafs cloud reads the notice (kiff/agents
   `drawLines`). No app draws the notice's `lines`, so the money lines `withoutMoneyLines` drops change nothing the
-  owner reads. Coach's text, money words included, is held to the rules by
-  checks, not replaced: each figure is said (`rules_unsaid`), the Card holds the agreed figures and past-limit choice
-  (`rules_figures`, `rules_on_exceed`). No check reads whether the text says a
-  call past a figure asks the owner or is refused as the Card does.
+  owner reads. Approve holds the text to the rules: each figure is said (`rules_unsaid`), each rule's gate line is in
+  it word for word (`gatesUnsaid`, `rules_gates_unsaid`), it says where KIFF asks on every call
+  (`approval_rules_kiff_asks`), and the Card holds the agreed figures and past-limit choice (`rules_figures`,
+  `rules_on_exceed`). KIFF's own lines for each Card are drawn on the approval, in the person's language
+  (kiff/tafs#3943). The design that gives the notice's lines to KIFF alone is kiff/work#1651.
   **A notice that can't be agreed to.** Where KIFF's class for one of a notice's tools can't be read, the notice is served
   with `lines_error: "preview"` (`withError`, `notice-rows.ts`), the apps draw no Agree on it, and tafs cloud answers any
   Agree on it 409 `rows_none`. An Agree on a text that changed since it was served is 409 `rows_changed`, and the app reads

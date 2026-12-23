@@ -634,7 +634,6 @@
     <string name="card_window_this_week">bu hafta</string>
     <string name="card_window_today">bugün</string>
     <string name="card_within_card">Card içinde</string>
-    <string name="card_words_unread">KIFF\'in bu Card için sözleri okunamadı.</string>
     <string name="chat_answer_copy_label">Bu yanıtı kopyala</string>
     <string name="chat_answer_more">Diğer eylemler</string>
     <string name="chat_answered_card_above">Bunun yerine yazdınız</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Sizden ek pay · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card\'ı bu toplam için payı sıfırlanana kadar aldı. Tek çağrı limitini de aşıyorsa çağrı bunun için tekrar tutulur</string>
     <string name="record_filter_all">Tümü</string>
-    <string name="record_filter_all_activity">Tüm etkinlikler</string>
     <string name="record_filter_done">Yapıldı</string>
     <string name="record_filter_held">Tutuldu</string>
     <string name="record_filter_money_moved">Para aktarıldı</string>

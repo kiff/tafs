@@ -684,7 +684,6 @@
     <string name="card_window_this_week">šią savaitę</string>
     <string name="card_window_today">šiandien</string>
     <string name="card_within_card">Card ribose</string>
-    <string name="card_words_unread">Nepavyko nuskaityti KIFF formuluotės šiai Card.</string>
     <string name="chat_answer_copy_label">Kopijuoti šį atsakymą</string>
     <string name="chat_answer_more">Daugiau veiksmų</string>
     <string name="chat_answered_card_above">Vietoj to parašėte</string>
@@ -2639,7 +2638,6 @@
     <string name="record_extra_room">Papildomas rezervas iš jūsų · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jo Card gavo rezervą šiai bendrai sumai, kol ji bus atnaujinta. Jei viršijamas ir vienos užklausos limitas, užklausa dėl to vėl sulaikoma</string>
     <string name="record_filter_all">Visi</string>
-    <string name="record_filter_all_activity">Visa veikla</string>
     <string name="record_filter_done">Atlikta</string>
     <string name="record_filter_held">Sulaikyta</string>
     <string name="record_filter_money_moved">Pervesti pinigai</string>

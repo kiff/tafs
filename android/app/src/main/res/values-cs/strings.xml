@@ -684,7 +684,6 @@
     <string name="card_window_this_week">tento týden</string>
     <string name="card_window_today">dnes</string>
     <string name="card_within_card">v rámci Card</string>
-    <string name="card_words_unread">Slova KIFF k této Card se nepodařilo načíst.</string>
     <string name="chat_answer_copy_label">Kopírovat tuto odpověď</string>
     <string name="chat_answer_more">Další akce</string>
     <string name="chat_answered_card_above">Místo toho jste napsali</string>
@@ -2639,7 +2638,6 @@
     <string name="record_extra_room">Víc prostoru od vás · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Jeho Card dostala prostor pro tento celkový limit, dokud se nevynuluje. Pokud je volání i přes limit na jedno volání, znovu se kvůli tomu zadrží</string>
     <string name="record_filter_all">Vše</string>
-    <string name="record_filter_all_activity">Veškerá aktivita</string>
     <string name="record_filter_done">Hotovo</string>
     <string name="record_filter_held">Zadrženo</string>
     <string name="record_filter_money_moved">Převedené peníze</string>

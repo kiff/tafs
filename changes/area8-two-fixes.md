@@ -1,0 +1,1 @@
+- **Two lines nothing drew go:** "KIFF's words for this Card couldn't be read." (`card.words_unread`) and "All activity" (`record.filter.all_activity`) had no reader on any app, from every language.

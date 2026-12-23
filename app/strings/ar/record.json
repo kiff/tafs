@@ -73,7 +73,6 @@
   "record.extra_room": "مساحة إضافية منك · {at} · {summary}",
   "record.extra_room_detail": "حصلت Card الخاصة به على المساحة لهذا الإجمالي، حتى يُعاد ضبطه. وإن تجاوز أيضًا حد الاستدعاء الواحد، يُعلَّق الاستدعاء مرة أخرى بسبب ذلك",
   "record.filter.all": "الكل",
-  "record.filter.all_activity": "كل النشاط",
   "record.filter.done": "تم",
   "record.filter.held": "معلّق",
   "record.filter.money_moved": "جرى تحويل مال",
