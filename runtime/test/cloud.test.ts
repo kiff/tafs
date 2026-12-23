@@ -9191,8 +9191,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // What tafs cloud reads of each kind of result: a field added to the reader without the contract, or the other way
     // round, fails here.
     const READS = {
-      new_taf: ["agent", "name", "job", "draft", "unscheduled", "timed", "kickoff", "instructions", "look", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
-      improvement: ["agent", "name", "job", "improves", "draft", "note", "notes", "how", "try", "summary", "browse", "keep_both", "sources", "disclose", "writes_for"],
+      new_taf: ["agent", "name", "job", "draft", "unscheduled", "timed", "kickoff", "instructions", "look", "summary", "recipe", "browse", "sources", "disclose", "writes_for", "owner_lang"],
+      improvement: ["agent", "name", "job", "improves", "draft", "note", "notes", "how", "try", "summary", "browse", "keep_both", "sources", "disclose", "writes_for", "owner_lang"],
       repoint: ["agent", "name", "job", "improves", "draft", "note", "repoints", "withdraws"],
     };
     it("names every field tafs cloud reads, and no other", () => {
