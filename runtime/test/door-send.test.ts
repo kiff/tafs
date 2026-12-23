@@ -278,10 +278,10 @@ describe("a door's own send: what the owner gives to connect it (send_connect)",
   it("drafts the Cards itself: door_answer scoped to the paired addresses and held past its room, door_send holding every call", () => {
     const draft = doorCardsDraft(desk, OPS, ["door_answer", "door_send"]);
     expect(draft).toEqual({ agent_id: "desk-ab12", label: "Permission desk", cards: [
-      { id: "door-answer-de5c0000000000000000", subject: "desk-ab12", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+      { id: "door-answer-de5c0000000000000000", subject: "desk-ab12", domain: "gateway", on_exceed: "owner", hold_expiry: "24h",
         grants: [{ action: "door_answer_de5c0000000000000000", opens: [{ class: "irreversible" }], resources: { parameter: "to", values: OPS } }],
         aggregates: [{ quantity: "count", limit: DOOR_ANSWER_PER_DAY, window: "calendar_day" }] },
-      { id: "door-send-de5c0000000000000000", subject: "desk-ab12", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+      { id: "door-send-de5c0000000000000000", subject: "desk-ab12", domain: "gateway", on_exceed: "owner", hold_expiry: "24h",
         grants: [{ action: "door_send_de5c0000000000000000", opens: [{ class: "irreversible" }] }],
         aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
     ] });
