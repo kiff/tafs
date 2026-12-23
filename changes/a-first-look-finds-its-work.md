@@ -1,0 +1,1 @@
+- **A new taf's first look also says when its check can't find its work.** Your app answered, so nothing is asked of you: Coach is told what's missing and puts it right. ([docs/chat.md](../docs/chat.md#the-start-card))
