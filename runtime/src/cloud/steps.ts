@@ -46,7 +46,7 @@ export function stepWords(tool: string, titles: ToolTitles = new Map(), lang: La
 }
 
 /** A run's steps: it remembers which vendor each grant is with, from the requests it saw. */
-/** The planque actions that connect, sign in or read an app; any other is a lookup (Steps.isLookup). */
+/** The planque actions that connect, sign in or read an app; any other is a lookup, and Coach's (Steps.coachs). */
 const CONNECTING = new Set(["request", "status", "catalog", "tools", "read"]);
 
 export class Steps {
@@ -150,52 +150,50 @@ export class Steps {
   connectionWhy(callID: unknown, text?: unknown, code?: unknown): string | undefined {
     if (typeof callID !== "string" || !this.connections.has(callID)) return undefined;
     const w = wordsIn(this.lang), vendor = this.connections.get(callID) ?? "";
-    if (refusalKind(text, code) === "draft") return w.step_connection_why_draft(vendor);
-    return this.readsNotSetUp(callID, text) ? w.step_reads_not_set_up(vendor) : w.step_connection_not_yet(vendor);
+    return refusalKind(text, code) === "draft" ? w.step_connection_why_draft(vendor) : w.step_connection_not_yet(vendor);
   }
 
   /**
-   * Whether a read Coach makes as itself while it sets up (planque read, a setup_reads tool) was refused because KIFF holds no
-   * Card for those reads: planque issues that Card when the owner approves the connection, and a slow sign-in can leave it
-   * unissued while the connection itself works, and the Card ends a week after it's issued (KIFF's SetupReadsLife:
-   * mandate_expired). That's no sign-in to do again, so the person is never told to (15 Nov, Stripe: "Coach couldn't
-   * connect Stripe" and "sign in again" over a connection that had worked).
+   * Whether a refused connection call is Coach's to handle: the step ends not made, and tafs cloud tells the person nothing
+   * of it. Coach reads the reason, and asks again, goes on, or says what happened. The person hears a refusal only when it
+   * names what they can do about it, or what the app can't do. Coach's are:
+   *
+   * - a refusal that names neither (refusalKind `other`): how or when Coach asked, or anything else planque says;
+   * - a read Coach makes as itself while it sets up, refused over its own Card (ownCard);
+   * - a lookup, which signs in or connects nothing: a search, a guide, a describe (a key API's operations), the grants, the
+   *   events, or a withdraw of tools the owner declined;
+   * - a call on a grant this run's answers already showed signed in or connected (connectedBefore).
+   *
+   * Never the person's paired Chrome being off: that's theirs to open, whichever call met it, and it has a line of its own.
    */
-  private readsNotSetUp(callID: string, text: unknown): boolean {
+  coachs(callID: unknown, text: unknown, code?: unknown): boolean {
+    if (typeof callID !== "string" || !this.connections.has(callID) || code === CHROME_OFFLINE) return false;
+    return refusalKind(text, code) === "other" || this.ownCard(callID, text) || this.lookups.has(callID) || this.connectedBefore(callID, text, code);
+  }
+
+  /**
+   * Whether a read Coach makes as itself while it sets up was refused over its own Card, by KIFF's code: none issued yet (a
+   * slow sign-in can leave it so while the connection works), past its week (KIFF's SetupReadsLife), or closed until the
+   * owner approves that read again. The app is connected, so there's no sign-in to do again: Coach goes on without the read
+   * (15 Nov, Stripe), or asks for it again and shows that approval, which is the way forward (the Refunds desk, 14 Dec).
+   */
+  private ownCard(callID: string, text: unknown): boolean {
     if (!this.reads.has(callID)) return false;
     const said = typeof text === "string" ? text : JSON.stringify(text ?? "");
-    return /\b(?:no_mandate_issued|mandate_not_covered|mandate_expired)\b/.test(said);
-  }
-
-  /**
-   * Whether a read Coach makes as itself while it sets up was refused because KIFF holds it closed on Coach's reader Card
-   * until the owner approves it again (KIFF's mandate_category_closed). The connection works: Coach asks for the read again
-   * and shows that approval, which is the person's way forward, so the read is never "Coach couldn't connect" or "sign in
-   * again" under its own card (the Refunds desk, 14 Dec: a Stripe field read on a new sign-in).
-   */
-  closedRead(callID: unknown, text: unknown): boolean {
-    if (typeof callID !== "string" || !this.reads.has(callID)) return false;
-    const said = typeof text === "string" ? text : JSON.stringify(text ?? "");
-    return /\bmandate_category_closed\b/.test(said);
+    return /\b(?:no_mandate_issued|mandate_not_covered|mandate_expired|mandate_category_closed)\b/.test(said);
   }
 
   /**
    * A refused connection call's two lines for the person, in tafs cloud's words: the server's reason, scrubbed
    * for the person (`shownWhy`), and what to do next. With what it connects (`key`: the request's server or
    * description, or the grant), so two apps whose names aren't known stay apart. Undefined for a call that isn't
-   * a connection call.
+   * a connection call, and for a refusal that's Coach's (coachs).
    */
   connectionRefusal(callID: unknown, text: unknown, code?: unknown): { vendor: string; key?: string; reason?: string; next: string } | undefined {
-    if (typeof callID !== "string" || !this.connections.has(callID)) return undefined;
-    // A guard on the order of Coach's own steps ("read the app's tool catalog before selecting this action") is about how
-    // Coach asked, never the person's app: Coach reads it and goes on, and the person is shown neither its words nor a
-    // way forward that isn't theirs to take (go-to-market job 3, 13 Nov).
-    if (coachGuard(code)) return undefined;
+    if (typeof callID !== "string" || !this.connections.has(callID) || code === CHROME_OFFLINE || this.coachs(callID, text, code)) return undefined;
     const vendor = this.connections.get(callID) ?? "";
     const key = this.targets.get(callID);
     const w = wordsIn(this.lang);
-    // Coach's own reads weren't set up in KIFF: the app is connected, and Coach goes on without reading it first.
-    if (this.readsNotSetUp(callID, text)) return { vendor, ...(key ? { key } : {}), reason: w.step_reads_why(vendor), next: w.step_reads_next(vendor) };
     // The person's two lines are tafs cloud's, by the refusal's kind, never the server's words (go-to-market bar, 13 Nov:
     // no raw error from planque, KIFF or a vendor reaches the person). Those stay for Coach and the log (keepWhy).
     const kind = refusalKind(text, code);
@@ -208,11 +206,12 @@ export class Steps {
       : undefined;
     // The way forward is one the app has (go-to-market job 3: a sign-in refused for LinkedIn offered "its key instead", and
     // LinkedIn has no key): what it can do instead when it lacks the access; again later when it didn't answer; a key's when
-    // planque listed the app with one this run; the same again for a key request that was refused; else signing in again.
+    // planque listed the app with one this run; the same again for a key request that was refused, or a connection to make
+    // again; else signing in again.
     const next = kind === "cant" || kind === "not_served" ? w.step_connection_next_cant(vendor)
       : kind === "draft" ? w.step_connection_next_draft(vendor)
       : kind === "later" ? w.step_connection_next_later(vendor)
-      : this.keyRequests.has(callID) ? w.step_connection_next_again(vendor)
+      : kind === "again" || this.keyRequests.has(callID) ? w.step_connection_next_again(vendor)
       : vendor && this.keyApps.has(foldApp(vendor)) ? w.step_connection_next(vendor)
       : w.step_connection_next_sign_in(vendor);
     return { vendor, ...(key ? { key } : {}), ...(reason ? { reason } : {}), next };
@@ -265,30 +264,18 @@ export class Steps {
   /**
    * Whether a refused connection call on a grant (its status, tools, catalog or a read; never a request) is on an app this run's
    * answers already showed signed in or connected, and its refusal
-   * isn't one whose own line is true after that (the app doesn't allow it, tafs doesn't serve the step, a draft, Coach's
-   * reads not set up). Then "Coach couldn't connect" and "sign in again" would stand under a sign-in that worked (the OPPO
+   * isn't one whose own line is true after that (the app doesn't allow it, tafs doesn't serve the step, a draft, a
+   * connection to make again). Then "Coach couldn't connect" and "sign in again" would stand under a sign-in that worked (the OPPO
    * test, 5 Dec: "Coach couldn't connect" after a good sign-in): the call ends not made, and its reason is kept for Coach,
    * which tries again or says what happened.
    */
-  connectedBefore(callID: unknown, text?: unknown, code?: unknown): boolean {
+  private connectedBefore(callID: string, text: unknown, code: unknown): boolean {
     // A request, a reuse of a connected grant's sign-in included, asks for a connection of its own: its refusal is the person's.
-    if (typeof callID !== "string" || !this.connections.has(callID) || this.newConnections.has(callID)) return false;
+    if (this.newConnections.has(callID)) return false;
     const key = this.targets.get(callID);
-    if (key === undefined || !this.connectedKeys.has(key) || this.readsNotSetUp(callID, text)) return false;
+    if (key === undefined || !this.connectedKeys.has(key)) return false;
     const kind = refusalKind(text, code);
-    return kind !== "cant" && kind !== "not_served" && kind !== "draft";
-  }
-
-  /**
-   * Whether a refused planque call is a lookup: an action other than a request, a grant's status, its catalog, its tools or
-   * a read: search, events, guide, describe (a key API's operations), grants, and withdraw (taking back tools the owner
-   * declined). None of them signs in or connects an app, and tafs cloud keeps no app or grant for them, so their refusal
-   * is Coach's to handle, never the person's:
-   * "Coach couldn't connect the app yet" and "sign in again" would stand over a connection nothing was wrong with (the
-   * Refunds desk test, 13 Dec: three such steps in red after the owner's approval of a reused Stripe sign-in).
-   */
-  isLookup(callID: unknown): boolean {
-    return typeof callID === "string" && this.lookups.has(callID);
+    return kind !== "cant" && kind !== "not_served" && kind !== "draft" && kind !== "again";
   }
 
   /** Whether a call is a connection call (planque) of this run. */
@@ -458,9 +445,9 @@ export const STEP_WHYS_KEPT = 50;
  */
 export type StepWhys = Array<{ call: string; tool: string; why: string; refusal?: string;
   refused?: { vendor: string; key?: string; reason?: string; next: string }; resolved?: true;
-  /** Refused for how Coach wrote the call (coachGuard): not made, never a failure, on every read as in the stream. */
+  /** Refused, and Coach's to handle (Steps.coachs, or any step of Coach's own): not made, never a failure, on every read as in the stream. */
   not_made?: true;
-  /** Kept since coachGuard went by codes alone: its `refusal` is never read by its words (keptCoachGuard). */
+  /** Kept since a refusal is read by its code: its `refusal` is never read by its words (keptCoachGuard). */
   v?: 2;
   /** A trial's step that would ask the owner first (trialWouldAsk): not made, with its `why` shown, never red. */
   would_ask?: true }>;
@@ -508,22 +495,26 @@ export const CONNECTION_TOOL = "planque";
  * (customer zero, 2 Dec: "1 step, 1 failed" on the result card sent with `taf.job`, sent again right after).
  */
 export const OWN_CARD_TOOL = "show";
-/** KIFF's read of a taf's live Cards: a read for Coach, which makes and sends nothing. */
-export const CARD_READ_TOOL = "kiff_card";
 
-export function attachWhys<T extends { tool: string; error?: true }>(steps: T[], whys: StepWhys): Array<T & { failed?: true; why?: string; refused?: Refused; not_made?: true }> {
+/**
+ * A run's steps as the thread says them, each failed one with its kept reason. `coach`: the chat is Coach's own, where a step
+ * that failed is Coach's to handle (it tries again, goes another way, or says what happened), so it's not made and never
+ * red. It's the person's only where their part is named: a refused connection with its way forward (`refused`), or their
+ * paired Chrome being off (its reason kept as `refusal`).
+ */
+export function attachWhys<T extends { tool: string; error?: true }>(steps: T[], whys: StepWhys, coach = false): Array<T & { failed?: true; why?: string; refused?: Refused; not_made?: true }> {
   return steps.map((s) => {
     if (!s.error) return s;
     const i = whys.findIndex((w) => w.tool === s.tool);
     const kept = i >= 0 ? whys.splice(i, 1)[0]! : undefined;
     // A trial's step that would ask the owner first: not done, as the stream said, and its line says why, never red.
     if (kept?.would_ask) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const, why: kept.why }; }
-    // Refused for how Coach wrote it: not made, as the stream said, never red. A run kept before coachGuard went by codes (no
-    // `v`) may have no `not_made` while it kept the server's reason (`refusal`): read by its words, as then (19 Nov, the
-    // Pipedrive and Moneybird turns that still showed red in the history after the stream stopped showing it). A step kept
-    // since says `not_made` itself, so its words are never read for it.
-    // Coach's own card refused as written reads the same, a run from before this included.
-    if (kept?.not_made || s.tool === OWN_CARD_TOOL || (kept !== undefined && kept.v === undefined && kept.refusal !== undefined && keptCoachGuard(kept.refusal))) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const }; }
+    // Coach's to handle: not made, as the stream said, never red. A run kept before a refusal was read by its code (no `v`) may
+    // have no `not_made` while it kept the server's reason (`refusal`): read by its words, as then (19 Nov, the Pipedrive and
+    // Moneybird turns that still showed red in the history after the stream stopped showing it). A step kept since says
+    // `not_made` itself, so its words are never read for it. A taf's own card refused as written (show) reads the same.
+    const legacy = kept !== undefined && kept.v === undefined && kept.refusal !== undefined && keptCoachGuard(kept.refusal);
+    if (kept?.not_made || s.tool === OWN_CARD_TOOL || legacy || (coach && !kept?.refused && !kept?.refusal)) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const }; }
     const why = kept?.why;
     const refused = kept?.refused && !kept.resolved
       ? { words: kept.why, ...(kept.refused.reason ? { why: kept.refused.reason } : {}), next: kept.refused.next } : undefined;
@@ -604,27 +595,8 @@ export function refusalCode(code: unknown): string | undefined {
 }
 
 /**
- * planque's codes for a refusal that is Coach's to correct (how or when it asked), never the person's to read: its own
- * (`coach_request`), a grant or a tool the owner is already being asked about, and every code planque gives a refusal of
- * the tools a request sets (planque's refusal.go; its codes are stable, never renamed or reused). Each of those names the
- * field Coach wrote wrong and what it takes instead, so Coach asks again; nothing was made.
- */
-const COACH_CODES: ReadonlySet<string> = new Set([
-  "coach_request", "grant_pending", "waits_owner", "waits_for_approval",
-  // The tools a request sets: their names, titles and count.
-  "agent_required", "too_many_tools", "tool_name", "tool_twice", "tool_title", "title_twice", "read_only_moves_amount",
-  "idempotency_reserved", "setup_reads_not_read", "setup_reads_alone", "setup_reads_left_out",
-  // How a tool is narrowed: its pins, arguments and lookups.
-  "pin_shape", "argument_name", "argument_type", "argument_schema", "argument_one_of", "argument_path", "argument_overlap",
-  "amount_argument", "amount_unit", "resource_argument", "lookup", "one_of",
-  // The tools against the API's operations, or a reused server's list now.
-  "no_operation", "not_a_read", "pin_unknown", "argument_unknown", "required_argument", "unwritable", "text_unclear", "not_listed",
-  // A call's arguments, as the relay refuses them before anything is sent (a read Coach makes while it sets a taf up).
-  "arguments_refused", "bad_arguments",
-]);
-
-/**
- * What the person is told for each of planque's codes that names a kind; any other code is "other". `no_key_scheme`: the
+ * What the person is told for each of planque's codes that names a kind; any other code is `other`, and so
+ * Coach's: a code this list doesn't have yet is never the person's trouble. `no_key_scheme`: the
  * API takes no key planque sends (OAuth alone), so no key the owner gives would connect it. `tool_not_served`: a tool
  * planque never serves there (a payment, a bill closed for good, a money tool without its reviewed row or K4), so the
  * person hears that step won't happen through tafs, never a taf built quietly without it.
@@ -645,25 +617,17 @@ const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
   // The permit expired before the call could leave: nothing was sent, and the same step goes again later. Its words
   // ("expired") would read as a sign-in, which it isn't.
   ["permit_expired", "later"],
-  // The connection's own description couldn't be read, or names no such operation: neither a sign-in nor a wait fixes it.
-  ["definition_unread", "other"], ["definition_invalid", "other"],
   // The app couldn't be reached before anything was sent: the same call can go again later.
   ["vendor_unreachable", "later"],
+  // What the person agreed to on this connection isn't what it needs now: the app changed a tool they approved, or the file
+  // isn't one they picked. Connecting it again asks them for both, and the sign-in itself is good.
+  ["operation_changed", "again"], ["not_picked", "again"],
+  // The app was taken off tafs's list, or isn't offered to this account: tafs's own "not served", never the app's "can't".
+  ["app_closed", "not_served"], ["qonto_unavailable", "not_served"],
 ]);
 
 /**
- * Whether a connection server's refusal is Coach's to correct (how or when it asked: the catalog or the tools read
- * first, a field written wrong, a grant already waiting for the owner), never the person's to read.
- */
-export function coachGuard(code: unknown): boolean {
-  // The connection server's code alone says it. Its words never do: a vendor's refusal can read like one of Coach's, and a
-  // refusal read as Coach's is hidden from the person. A refusal with no code, or a code not named below, is the app's.
-  const c = refusalCode(code);
-  return c !== undefined && COACH_CODES.has(c);
-}
-
-/**
- * How a step kept before coachGuard went by codes alone (a kept why with no `v`) was read: by the server's words. Only
+ * How a step kept before a refusal was read by its code (a kept why with no `v`) was read: by the server's words. Only
  * attachWhys reads it, for those runs, so a thread kept then reads as it did; a step kept since carries `v` and is
  * never read this way.
  */
@@ -718,20 +682,21 @@ export function keptCoachGuard(text: unknown): boolean {
  * again gives the same access (go-to-market job 3: LinkedIn's page posting, "Ensure you have the scope"), so the way
  * forward is what the app can do instead.
  */
-export type RefusalKind = "cant" | "not_served" | "draft" | "later" | "sign_in" | "other";
+export type RefusalKind = "cant" | "not_served" | "draft" | "later" | "sign_in" | "again" | "other";
 
 /**
  * What kind of refusal a connection call's answer is, for the person's words: the app lacks the access (`cant`), tafs
  * doesn't serve the step there and the app was never called (`not_served`), the step
  * is the owner's own to finish in the app, tafs making it only as a draft (`draft`), it didn't answer or is down (`later`),
- * the sign-in didn't finish (`sign_in`), or anything else (`other`, no reason line).
+ * the sign-in didn't finish (`sign_in`), the connection has to be made again (`again`), or anything else (`other`):
+ * nothing the person can act on, so it's Coach's.
  */
 export function refusalKind(text: unknown, code?: unknown): RefusalKind {
-  // planque's own code says it when this file names it; else its words, as before. planque's status isn't used:
-  // its 401 or 403 is about Coach's key, and a vendor's answer comes as its 502, so neither names the app's kind.
+  // planque's own code says it, and one that names no kind here is `other`: the words are read only when it gave no code.
+  // planque's status isn't used: its 401 or 403 is about Coach's key, and a vendor's answer comes as its 502, so neither
+  // names the app's kind.
   const c = refusalCode(code);
-  if (c && KIND_OF_CODE.has(c)) return KIND_OF_CODE.get(c)!;
-  if (c && COACH_CODES.has(c)) return "other";
+  if (c) return KIND_OF_CODE.get(c) ?? "other";
   if (lacksAccess(text)) return "cant";
   const raw = typeof text === "string" ? text.split("\n").find((l) => l.trim()) ?? "" : "";
   if (/\b(?:5\d\d|timed? ?out|unavailable|try again later|rate.?limit|too many requests)\b/i.test(raw)) return "later";

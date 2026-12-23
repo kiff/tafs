@@ -29,7 +29,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, issued, KIFF_API, KIFFError } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type Fetch, gatewayConnections, dropped, issued, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, LANGUAGES, wordsIn } from "./words/index.js";
 import { money } from "./allow.js";
@@ -90,15 +90,6 @@ export interface ApprovalGrant {
  * it's still a draft at the version the card showed, an app set up on demand lets none of its writes run outright,
  * and every tool the connection gives the taf is on a Card. Otherwise what answers instead.
  */
-/**
- * The refusals of a draft's Cards that a new draft mends: Coach hears them before the owner is shown the card, when tafs
- * cloud checks the draft as the phone reads the chat (handler.ts, precheck), so the owner approves one Card, not a
- * refused one and then its redraft (Eval 43690861487's Refunds). The rest (no draft, a removed taf, another app first,
- * a read that didn't come back) wait for the owner's tap, as before.
- */
-export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "card_unworded", "vendor_name", "stray", "uncovered", "uncovered_elsewhere",
-  "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_ways", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "gate_closed", "no_app_has_cards", "no_app_has_grant", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -125,10 +116,11 @@ export const READS_A_DAY = KIFF_COUNT_A_DAY;
 
 export const KEEP_THE_REST = "Change only what this names; every other line stays exactly as agreed.";
 
-type CardsChecked = Decision | { waitsFor: string } | { draft: NonNullable<Awaited<ReturnType<typeof draftInfo>>> & { version: string } };
+type ReadDraft = NonNullable<Awaited<ReturnType<typeof draftInfo>>> & { version: string };
+type CardsChecked = Decision | { draft: ReadDraft };
 
 /**
- * What every refusal a new draft mends says to Coach, so it never reads as an approval still waiting (Eval 43705726781's
+ * What every refusal of a draft's Cards says to Coach, so it never reads as an approval still waiting (Eval 43705726781's
  * Refunds: told "failed: …" on the read, Coach said the open approval was the one to finish, and waited four turns).
  */
 export const REFUSAL_CLOSED = "Refused by tafs cloud's check, not by the owner: this approval is closed and nothing waits for them.";
@@ -157,20 +149,30 @@ export function rulesFirstAnswer(answer: string): boolean {
   return answer.startsWith("failed: ") && (answer.includes(RULES_AGAIN) || answer.includes(AGREE_FIRST));
 }
 /**
- * cardsChecked, with what each refusal a new draft mends adds, wherever Coach hears it: the approval is closed, what it
- * would also have carried wasn't approved either (its tools or its key, on a grant not yet connected), and KEEP_THE_REST.
- * `failed: …` stays first, as the apps and the e2e read it.
+ * The Card's draft, read and checked for signing: KIFF has it, it still waits at the version the card showed, and its
+ * Cards pass every check (cardsChecked). A refusal of the Cards says the approval is closed, wherever Coach hears it
+ * (closedRefusal): a new draft mends it. One of another app's approval first doesn't: the same draft is shown there.
  */
-async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false): Promise<CardsChecked> {
-  const checked = await cardsChecked(ask, draftID, grant, vendor, ctx, others, combined);
-  if ("outcome" in checked && checked.outcome === "answered" && checked.code && REDRAFT_CODES.has(checked.code)) {
-    return { ...checked, answer: closedRefusal(checked.answer, checked.code, grant) };
-  }
-  return checked;
+async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = []): Promise<CardsChecked> {
+  const W = titledWords(ctx.lang, [grant, ...others]);
+  const draft = await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+  if (!draft) return { outcome: "answered", answer: `failed: KIFF has no Card draft ${draftID} on this account`, note: `KIFF has no Card draft for this. Ask Coach for a new one.`, code: "no_draft" };
+  // Its Card confirmed already: a real approval, signed earlier (another phone, or a tap before this one).
+  if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.alreadyApproved, code: "already_approved" };
+  // Still on its way (being confirmed on another phone, or undone): neither approved nor refused, so it's read again.
+  if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
+  if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the Card draft is ${draft.status}`, note: `The Card draft is ${draft.status}. Ask Coach for a new one.`, code: "draft_status" };
+  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  const since = await rulesShownSince(ctx, W);
+  if (since) return since;
+  const refused = await cardsChecked(draftID, draft, grant, ctx, others);
+  if (!refused) return { draft: { ...draft, version: draft.version } };
+  if (refused.outcome !== "answered" || refused.waitsFor) return refused;
+  return { ...refused, answer: closedRefusal(refused.answer, refused.code ?? "", grant) };
 }
 
 /**
- * A refusal a new draft mends, as Coach hears it: what it said, then that the approval is closed, what it would also have
+ * A refusal of a draft's Cards, as Coach hears it: what it said, then that the approval is closed, what it would also have
  * carried (its tools or its key, on a grant not yet connected), and what Coach does next. `failed: …` stays first, as the
  * apps and the e2e read it.
  */
@@ -198,7 +200,8 @@ export function unwordedCard(cards: readonly unknown[]): string | undefined {
   return undefined;
 }
 
-async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGrant, vendor: string, ctx: DecideContext, others: ApprovalGrant[] = [], combined = false): Promise<CardsChecked> {
+/** Why a draft's Cards can't be signed as KIFF shows them; nothing when they can. */
+async function cardsChecked(draftID: string, draft: NonNullable<Awaited<ReturnType<typeof draftInfo>>>, grant: ApprovalGrant, ctx: DecideContext, others: ApprovalGrant[]): Promise<Unsigned | undefined> {
   const W = titledWords(ctx.lang, [grant, ...others]);
   // The conversation's rules are read once, for the money Cards and for the rules' own checks.
   if (ctx.rulesAgreement) {
@@ -206,14 +209,6 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     let once: Promise<RulesAgreement> | undefined;
     ctx = { ...ctx, rulesAgreement: () => (once ??= read()) };
   }
-  const draft = await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
-  if (!draft) return { outcome: "answered", answer: `failed: KIFF has no Card draft ${draftID} on this account`, note: `KIFF has no Card draft for this. Ask Coach for a new one.`, code: "no_draft" };
-  // Its Card confirmed already: a real approval, signed earlier (another phone, or a tap before this one).
-  if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.alreadyApproved, code: "already_approved" };
-  if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the Card draft is ${draft.status}`, note: `The Card draft is ${draft.status}. Ask Coach for a new one.`, code: "draft_status" };
-  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  const since = await rulesShownSince(ctx, W);
-  if (since) return since;
   // Every check below reads the Cards as KIFF shows them, so a draft is never signed without them (fail closed). A read
   // that didn't bring them is read again; a draft with no Card at all (KIFF's null, or an empty list) is answered, so
   // Coach drafts one rather than the card asking the same draft again (#1067).
@@ -307,10 +302,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     // A Card over two apps waits for the other app's tools (P0, 14 Nov): one signature carries one connection's approve,
     // so a Card signed while another app it covers is still waiting would be "approved" with that app's tools never
     // approved. That app's own approval goes first; the Card comes with the last one.
-    // On a step that would carry this app's tools with the Card, it's this app's connect alone instead (the Card comes
-    // with the last app): refusing both would leave each card sending the person to the other.
+    // On a step that would carry this app's tools with the Card, it's this app's connect alone instead (`waitsFor`: the
+    // Card comes with the last app): refusing both would leave each card sending the person to the other.
     const waiting = appsWaiting(grant, others, draft.cards);
-    if (waiting.length && combined) return { waitsFor: waiting[0]!.name };
     if (waiting.length) {
       const first = waiting[0]!;
       // Named so it differs from this app (Eval 18, intros: two key apps on one host were both "the host", and Coach put the
@@ -326,7 +320,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
       // the Card on a third approval). Kept so the chat's read refuses that approval shown without it (splitApproval).
       await ctx.store.put(waitingDraftKey(ctx.tenant, first.grant), { draft: draftID, name: first.name, at: ctx.now.toISOString() } satisfies WaitingDraft,
         new Date(ctx.now.getTime() + WAITING_DRAFT_KEPT_MS)).catch(() => undefined);
-      return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), which still wait for their own approval. The Card comes with the last app's approval: ${next}.`, note: W.otherAppFirst(first.name), code: "other_app_first" };
+      return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), which still wait for their own approval. The Card comes with the last app's approval: ${next}.`, note: W.otherAppFirst(first.name), code: "other_app_first", waitsFor: first.name };
     }
     const left = uncoveredTool(grant, draft.cards, inForce);
     if (left) {
@@ -359,8 +353,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // What happens past each limit is what the owner agreed (rules.ts): the newest rules they agreed in this conversation,
   // as data on the rules notice, never Coach's words alone (Evals 5 to 9: a refused day's total drafted as held).
   const ruled = await rulesChecked(grant, others, draft.cards, ctx);
-  if (ruled) return ruled;
-  return { draft: draft as NonNullable<typeof draft> & { version: string } };
+  return ruled;
 }
 
 /**
@@ -445,7 +438,7 @@ export const MONEY_UNBUILT: Record<MoneyUnbuilt, string> = {
 };
 
 /** A checkout pay's drafted Cards that aren't its agreed rules (payRulesOff), said to Coach with what to draft instead. */
-function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Decision & { code?: string } {
+function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Unsigned {
   switch (off.kind) {
     case "missing":
       return { outcome: "answered", answer: `failed: the rules the owner agreed say nothing of "${off.tool}", a pay the draft covers, so its purchase rule was never agreed. Show the rules again with "${off.tool}" in them, then draft it again.`, note: W.rulesMissing(off.tool), code: "rules_missing" };
@@ -488,7 +481,7 @@ function copiedCap(cards: MoneyCard[]): boolean {
  * A draft that differs is refused with the Cards to draft in its place, exactly; rules that give no Cards KIFF signs are
  * shown again, with what they lack.
  */
-async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<Decision & { code?: string; given?: { action: string; cards: unknown[] } } | undefined> {
+async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<Unsigned & { given?: { action: string; cards: unknown[] } } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
   const W = titledWords(ctx.lang, [grant, ...others]);
   let agreement: RulesAgreement | undefined;
@@ -1172,9 +1165,12 @@ export interface Signing {
 }
 
 export type Decision =
-  | { outcome: "answered"; answer: string; note: string; code?: string }
+  /** `waitsFor`: another app's approval goes first, by its name. */
+  | { outcome: "answered"; answer: string; note: string; code?: string; waitsFor?: string }
   | { outcome: "read_again"; note: string; code?: string }
   | { outcome: "sign"; ask: Signing };
+/** A decision that asks for no signature. */
+type Unsigned = Exclude<Decision, { outcome: "sign" }>;
 
 /** What a pending ask keeps, so the report is checked against what was asked. */
 interface Pending {
@@ -1492,7 +1488,7 @@ export function askOf(body: Record<string, unknown>): ApprovalAsk {
  * caller that draws no card), nothing to check. A conversation that can't be read isn't checked on trust: read again.
  * With no rules shown, a draft is refused (`rules_required`): what happens past each limit is the owner's to agree.
  */
-async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards: unknown[], ctx: DecideContext): Promise<Decision & { code?: string } | undefined> {
+async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards: unknown[], ctx: DecideContext): Promise<Unsigned | undefined> {
   if (!ctx.rulesAgreement) return undefined;
   const W = titledWords(ctx.lang, [grant, ...others]);
   let agreement: RulesAgreement | undefined;
@@ -2000,10 +1996,10 @@ export function signsOf(step: SignStep, draft: string | undefined, lang: Lang = 
  * Decides an approval: what the card needs signed, if anything. Reads planque's
  * grant as the phone, and KIFF's draft with the person's session.
  */
-/** A decision as the apps get it: its reason code is the check route's and the log's, never in an app's answer. */
+/** A decision as the apps get it: its reason code, and the app it waits for, are the check's and the log's, never in an app's answer. */
 export function withoutCode(d: Decision): Decision {
   if (d.outcome === "sign") return d;
-  const { code: _code, ...rest } = d;
+  const { code: _code, waitsFor: _waitsFor, ...rest } = d as Unsigned & { waitsFor?: string };
   return rest as Decision;
 }
 
@@ -2013,9 +2009,18 @@ export type DraftCheck =
   | (Exclude<Decision, { outcome: "sign" }> & { code: string });
 
 /**
+ * Whether Coach hears a check's answer as the chat is read, before the person signs: every refusal it finds, whatever its
+ * reason, so none waits for the tap. A Card that waits for another app is no refusal where the tap connects this app alone
+ * (`waitsFor`, decideCoded's own fall-through): the card is drawn, and the same draft comes with the last app's approval.
+ */
+export function toldOnRead(d: DraftCheck): d is DraftCheck & { outcome: "answered" } {
+  return d.outcome === "answered" && d.answer.startsWith("failed: ") && !d.waitsFor;
+}
+
+/**
  * The checks Approve makes on a Card draft before it asks for a signature, with nothing signed, confirmed or kept: the
  * grant as planque gives it to this account (read with the phone's own proof), the draft as KIFF shows it to this
- * person's session, the same agentRefusal and cardsReady as `decideCoded`'s. For the e2e, which confirms the draft itself
+ * person's session, the same agentRefusal, redraftRefusal and cardsReady as `decideCoded`'s. For the e2e, which confirms the draft itself
  * and so never went through Approve (Eval 43681227913): the gate then measures the checks an owner's app goes through.
  */
 export async function checkDraft(ask: { grant: string; draft: string; shown_draft: string; can?: string[] }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
@@ -2030,10 +2035,12 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
   if (resumed) return coded(resumed, "refused");
   const refused = await agentRefusal(ask, grant, vendor, ctx);
   if (refused) return coded(refused, "refused");
+  const redraft = await redraftRefusal(ask, vendor, ctx);
+  if (redraft) return coded(redraft, "refused");
   const sameTaf = sameTafOf(grant, grants);
   const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf);
-  if ("outcome" in checked) return coded(checked, "refused");
-  if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  // A connected app has nothing left to connect: its approval is the Card's alone, so the other app's goes first.
+  if ("outcome" in checked) return coded(grant.status === "connected" ? { ...checked, waitsFor: undefined } as Decision : checked, "refused");
   return { outcome: "ok", version: checked.draft.version };
 }
 
@@ -2105,6 +2112,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
   if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.alreadyApproved, code: "already_approved" };
+  if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   const since = await rulesShownSince(ctx, W);
@@ -2267,8 +2275,8 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   // fingerprint (docs/secure-connection.md), as a key and its Card are, once planque takes the paired approve.
   const step = stepFor(grant, ask);
   const both = (step === "tools_and_cards" || step === "key_and_cards") && ask.draft ? step : undefined;
-  const combined = both ? await cardsReady(ask, ask.draft!, grant, vendor, ctx, sameTaf, true) : undefined;
-  if (combined && "outcome" in combined) return combined;
+  const combined = both ? await cardsReady(ask, ask.draft!, grant, vendor, ctx, sameTaf) : undefined;
+  if (combined && "outcome" in combined && !(combined.outcome === "answered" && combined.waitsFor)) return combined;
   if (step === "tools_and_cards" && ask.draft && combined && "draft" in combined) {
     const checked = combined;
     const id = ctx.newID();
