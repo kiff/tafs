@@ -309,7 +309,9 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertFalse(rows[1].mayBeSaidToRead, "already signed a read: saying it again changes nothing")
         XCTAssertTrue(rows[1].readFloor, "still a read floor")
         XCTAssertEqual(ToolKinds.unknownWhy(rows[0], app: "Stripe"), Words.MayDo.Kind.unknownWhy(app: "Stripe"))
-        XCTAssertEqual(ToolKinds.unknownWhy(rows[1], app: "Stripe"), Words.MayDo.Kind.unknownWhyWrite)
+        // Signed a read, its access calls asking and its other calls within the Card's limits: headed by those other calls,
+        // which need no why (the shared table's "signed a read, access asks, other calls within the Card's limits").
+        XCTAssertNil(ToolKinds.unknownWhy(rows[1], app: "Stripe"))
         // A pick on this approval is still the person's to take back: its why stays "you can say so".
         let picked = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]}"#), picks: ["drafted": .read])
         XCTAssertTrue(picked[0].mayBeSaidToRead)
