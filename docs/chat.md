@@ -372,24 +372,16 @@ steps have none.
 reads, kiff/agents refuses the act back, unmade, and tells the taf to read first. Nothing
 reached KIFF or the tool, so it isn't a failure. The step ends `not_made` and shows
 "not made · read first" with a ↩ mark; made again, it's one row with its tries; not made
-again, it stays in the list. A connection call the connection server refused for how Coach
-wrote it (its order, "read the catalog before…", or its shape, "reusing … takes agent, agent_name and
-tools: [] alone", a missing grant id, a request that names none of server, api, entry or reuse, "request needs one of server …" or "a taf with no app needs no connection …"), or a tool Coach named that the catalog doesn't hold by that name ("has no tool named …", "lists no tool named …"), ends `not_made` too, never "Coach couldn't connect …" in red:
-nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
-`not_made`). So does a call on a grant (its status, tools, catalog or a read) refused after an answer in
-the same run showed that grant `signed_in`, `listed` or `connected`, unless its refusal is one whose line is true after a
-sign-in (the app doesn't allow it, tafs doesn't do the step, a draft, Coach's reads not set up): "Coach couldn't connect"
-and "sign in again" never stand under a sign-in that worked, and Coach, which reads the reason, tries again or says what
-happened (`Steps.connectedBefore`). It's by the grant, never the app's name, and only by a grant's own entry in the answer
-(`Steps.markConnected`): an answer listing an expired grant beside a signed-in one marks only the signed-in one. So a second
-grant of the same app that never signed in still shows its refusal, and a request, a reuse of a signed-in grant included,
-asks for a connection of its own.
-A refused lookup ends `not_made` the same way: a connection server call that isn't a request, a grant's status, its
-catalog, its tools or a read (a search, a guide, a describe of a key API's operations, the list of grants, events,
-or taking back tools the owner declined). None of them signs in or connects an app, so its refusal is Coach's to handle, never "Coach couldn't
-connect" or "sign in again" (`Steps.isLookup`). A paired Chrome that's off still shows its own line.
-A refused read of a taf's Cards (`kiff_card`) ends `not_made` too: it's Coach's read, it makes and sends nothing,
-and KIFF's reason (an agent named by a word, not an id; a Card it couldn't read just then) is kept for Coach.
+again, it stays in the list.
+
+In Coach's chat, a failed step of Coach's own ends `not_made` too, live and on a reread: a request it wrote
+wrong, a look at the catalog, a read of a taf's Cards, a refusal of a grant that has since signed in. The person can do
+nothing about any of them, and Coach reads the reason and tries again or says what to do, so none is red or counted as
+failed. **What's still said is what a person can act on, or what an app can't do**: planque's refusal of a connection,
+by its code (`KIND_OF_CODE`: sign in again, the app doesn't allow it, tafs doesn't do that step, try later), on a
+request for a grant that hasn't signed in in the same run; and their paired Chrome being off. A code tafs cloud doesn't
+know is Coach's (`Steps.coachs`), so a new one is never shown as the person's trouble until it's given its words. A taf
+that isn't Coach keeps its failed steps, as above.
 
 **A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
 first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,

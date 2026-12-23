@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachWhys, coachGuard, trialWouldAsk, keptCoachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
+import { attachWhys, trialWouldAsk, keptCoachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
 import { FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
@@ -289,27 +289,16 @@ describe("a connection signed in after a refusal clears it", () => {
 describe("Coach's own reads not set up after a connection that worked (15 Nov, Stripe)", () => {
   // KIFF's gateway, when it holds no Card for the reads Coach makes as itself while it sets up.
   const noCard = "Refused by KIFF (refused: no_mandate_issued). Nothing was sent to the tool. Next: No Card covers this tool for this agent. Ask the account owner to issue one, then call again with a new kiff_operation_id.";
-  it("says the reads couldn't be set up, and never asks for a sign-in", () => {
+  it("leaves them to Coach: nothing of it is said to the person, never a sign-in", () => {
     const s = new Steps();
     s.call("planque", { action: "request", server: "https://mcp.stripe.com" }, "c1");
     s.result("c1", JSON.stringify({ id: "grt_Stripe123456", status: "signed_in" }));
     s.call("planque", { action: "read", grant: "grt_Stripe123456", tool: "list_customers", arguments: {} }, "c2");
-    expect(s.connectionWhy("c2", noCard)).toBe("Coach's reads of Stripe couldn't be set up");
-    const lines = s.connectionRefusal("c2", noCard)!;
-    expect(lines.reason).toBe("Stripe is connected: only the reads Coach makes while it sets up weren't allowed.");
-    expect(lines.next).toBe("Next: ask Coach to go on without reading Stripe first.");
-    expect(JSON.stringify(lines)).not.toMatch(/sign in|connect Stripe/i);
-    // KIFF's other code for the same, and the words in each language.
-    expect(s.connectionWhy("c2", "Refused by KIFF (refused: mandate_not_covered).")).toBe("Coach's reads of Stripe couldn't be set up");
-    // A read Card from a finished setup, past its end (KIFF's mandate_expired), is the same: never a sign-in.
-    const ended = "Refused by KIFF (refused: mandate_expired). Nothing was sent to the tool.";
-    expect(s.connectionWhy("c2", ended)).toBe("Coach's reads of Stripe couldn't be set up");
-    expect(JSON.stringify(s.connectionRefusal("c2", ended))).not.toMatch(/sign in|connect Stripe/i);
-    for (const lang of ["es", "fr", "de", "it", "nl", "pl", "pt"] as const) {
-      const t = new Steps(undefined, lang);
-      t.call("planque", { action: "read", grant: "grt_x", tool: "list_customers" }, "r");
-      expect(t.connectionWhy("r", noCard)).toBe(wordsIn(lang).step_reads_not_set_up(""));
-      expect(t.connectionRefusal("r", noCard)?.next).toBe(wordsIn(lang).step_reads_next(""));
+    // KIFF's four codes for it: no Card, one that doesn't cover the read, one past its week, and a read held closed.
+    for (const why of [noCard, "Refused by KIFF (refused: mandate_not_covered).", "Refused by KIFF (refused: mandate_expired). Nothing was sent to the tool.",
+      "Refused by KIFF (refused: mandate_category_closed)."]) {
+      expect(s.coachs("c2", why), why).toBe(true);
+      expect(s.connectionRefusal("c2", why), why).toBeUndefined();
     }
   });
   it("leaves every other refusal as it was: a read refused otherwise, or another call refused for no Card", () => {
@@ -318,8 +307,10 @@ describe("Coach's own reads not set up after a connection that worked (15 Nov, S
     expect(s.connectionWhy("c1", "the sign-in was left")).toBe("Coach couldn't connect the app yet");
     expect(s.connectionRefusal("c1", "the sign-in was left")?.next).toBe("Next: ask Coach to sign in again, or to use another app.");
     s.call("planque", { action: "tools", grant: "grt_x" }, "c2");
-    expect(s.connectionWhy("c2", noCard)).toBe("Coach couldn't connect the app yet");
-    expect(s.connectionWhy("c3", noCard)).toBeUndefined();
+    expect(s.coachs("c1", "the sign-in was left")).toBe(false);
+    // Another call's refusal over a Card names nothing the person can do about their app: Coach's too, never "sign in again".
+    expect(s.coachs("c2", noCard)).toBe(true);
+    expect(s.coachs("c3", noCard)).toBe(false); // not a connection call
   });
 });
 
@@ -336,9 +327,9 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     s.result("c2", JSON.stringify({ apps: [{ entry: "github@2", vendor: "GitHub", title: "GitHub", how: "key" }] }));
     s.call("planque", { action: "request", server: "https://mcp.github.com" }, "c3");
     expect(s.connectionRefusal("c3", "managed sign-in isn't set up")?.next).toBe("Next: ask Coach to connect Github with its key instead, or to use another app.");
-    // A refused key request: connect it again.
+    // A request written wrong: Coach writes it again, and the person is told nothing.
     s.call("planque", { action: "request", api: { url: "https://api.example.org/openapi.json" } }, "c4");
-    expect(s.connectionRefusal("c4", "the body must be a JSON object")?.next).toMatch(/^Next: ask Coach to connect .* again, or to use another app\.$/);
+    expect(s.connectionRefusal("c4", "the body must be a JSON object")).toBeUndefined();
     // A guard on the order of Coach's own steps: nothing for the person, no words and no way forward.
     s.call("planque", { action: "tools", grant: "grt_abc123" }, "c5");
     expect(s.connectionRefusal("c5", "read the app's tool catalog before selecting this action", "coach_request")).toBeUndefined();
@@ -390,9 +381,8 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     expect(scope).toMatchObject({ reason: "Linkedin doesn't allow this with the access it gave." });
     expect(s.connectionRefusal("c1", "planque answered 502: the provider is unavailable")).toMatchObject({ reason: "Linkedin didn't answer in time.", next: "Next: ask Coach to try Linkedin again in a few minutes, or to use another app." });
     expect(s.connectionRefusal("c1", "planque answered 409: the sign-in expired")).toMatchObject({ reason: "The sign-in to Linkedin didn't finish.", next: "Next: ask Coach to sign in to Linkedin again, or to use another app." });
-    const other = s.connectionRefusal("c1", "planque answered 400: unknown field toolkit_slug in request (grant grt_Abc123xyz)");
-    expect(other?.reason).toBeUndefined();
-    for (const r of [scope, other]) expect(JSON.stringify(r)).not.toMatch(/ACL|toolkit|planque|grt_|answered/);
+    expect(s.connectionRefusal("c1", "planque answered 400: unknown field toolkit_slug in request (grant grt_Abc123xyz)")).toBeUndefined();
+    expect(JSON.stringify(scope)).not.toMatch(/ACL|toolkit|planque|grt_|answered/);
     expect(refusalKind("timed out after 30s")).toBe("later");
     expect(keyAppsIn(JSON.stringify({ entries: [{ entry: "connector:p:linkedin", vendor: "LinkedIn", how: "oauth" }] }))).toEqual([]);
   });
@@ -400,18 +390,24 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
 
 describe("a refusal's kind from planque's own code, never its words", () => {
   const guard = "planque answered 400: read the app's tool catalog before selecting this action";
-  it("hides a refusal planque coded as Coach's, whatever it says, and shows any other code", () => {
-    expect(coachGuard("grant_pending")).toBe(true);
-    expect(coachGuard("coach_request")).toBe(true);
-    expect(coachGuard("no_access")).toBe(false);
-    // No code, or a code this file doesn't name: the app's refusal, shown to the person, whatever its words say.
-    expect(coachGuard(undefined)).toBe(false);
-    expect(coachGuard("halted")).toBe(false);
+  it("leaves a refusal to Coach unless its code names what the person can do, or what the app can't", () => {
     const s = new Steps();
     s.call("planque", { action: "tools", grant: "grt_abc123" }, "c1");
-    expect(s.connectionRefusal("c1", guard)).toBeDefined();
-    expect(s.connectionRefusal("c1", guard, "halted")).toBeDefined();
-    expect(s.connectionRefusal("c1", guard, "coach_request")).toBeUndefined();
+    // Coach's own request, a code this file doesn't name, or none: nothing the person can act on, whatever its words say.
+    for (const code of ["coach_request", "grant_pending", "amount_unit", "halted", "a_code_to_come", undefined]) {
+      expect(s.coachs("c1", guard, code), code).toBe(true);
+      expect(s.connectionRefusal("c1", guard, code), code).toBeUndefined();
+    }
+    for (const code of ["no_access", "signed_out", "unavailable", "tool_not_served", "draft_only"]) {
+      expect(s.coachs("c1", guard, code), code).toBe(false);
+      expect(s.connectionRefusal("c1", guard, code)?.next, code).toMatch(/^Next: /);
+    }
+    // The person's paired Chrome being off is theirs, with a line of its own: neither Coach's nor a sign-in to do again.
+    expect(s.coachs("c1", "Chrome isn't connected", "chrome_offline")).toBe(false);
+    expect(s.connectionRefusal("c1", "Chrome isn't connected", "chrome_offline")).toBeUndefined();
+    // Not a connection call: this rule says nothing of it.
+    s.call("taf_run", { taf: "t_x" }, "c2");
+    expect(s.coachs("c2", guard, "coach_request")).toBe(false);
   });
 
   it("hides every refusal of the tools a request sets by its code, the ones its words never caught too", () => {
@@ -431,20 +427,17 @@ describe("a refusal's kind from planque's own code, never its words", () => {
       ["arguments_refused", "Refused by planque: argument status is \"archived\", which isn't one of the tool's values. Nothing was sent."],
       ["bad_arguments", "Refused by planque: the arguments are not a JSON object. Nothing was sent."],
     ] as const) {
-      expect(coachGuard(code), text).toBe(true);
+      expect(refusalKind(text, code), text).toBe("other");
     }
   });
 
   it("tells the person an API takes no key planque sends, and hides a key Coach sent another way", () => {
     const why = "planque answered 400: the API description can't be used: none of its security schemes is a key sent as asked; it offers oauth (oauth2, not read)";
-    expect(coachGuard("no_key_scheme")).toBe(false);
     expect(refusalKind(why, "no_key_scheme")).toBe("cant");
-    expect(coachGuard("coach_request")).toBe(true);
   });
 
   it("reads a step only the owner takes as theirs to finish in the app, and an unclear account as a sign-in, never as Coach's", () => {
     const draft = "Refused by planque: status would send or finalize the invoice: a GitHub client invoice is created only as a draft, which the owner sends. Nothing was sent.";
-    expect(coachGuard("draft_only")).toBe(false);
     expect(refusalKind(draft, "draft_only")).toBe("draft");
     // The person reads that it's theirs to finish in the app, never that the app doesn't allow it.
     const s = new Steps();
@@ -461,7 +454,6 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(told!.reason).toBeUndefined();
     expect(JSON.stringify([title, told])).not.toMatch(/doesn't allow|GitHub client invoice|planque/);
     const account = "Refused by planque: stripe_api_read acts in one Stripe account, and this connection doesn't cover exactly one. Nothing was sent.";
-    expect(coachGuard("account_unclear")).toBe(false);
     expect(refusalKind(account, "account_unclear")).toBe("sign_in");
     // Negative: the same words with no code are read as before, by their words.
     expect(refusalKind(draft)).toBe("other");
@@ -473,7 +465,6 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind("Not sent: Gmail ended this sign-in; the owner signs in again.", "signed_out")).toBe("sign_in");
     expect(refusalKind("Not sent: planque couldn't read this connection's API description.", "definition_unread")).toBe("other");
     expect(refusalKind("Not sent: the API description has no operation list_rows.", "definition_invalid")).toBe("other");
-    for (const c of ["signed_out", "permit_expired", "definition_unread", "definition_invalid"]) expect(coachGuard(c)).toBe(false);
     // Negative: with no code, the permit's words still read as before.
     expect(refusalKind(permit)).toBe("sign_in");
   });
@@ -481,22 +472,19 @@ describe("a refusal's kind from planque's own code, never its words", () => {
   it("reads an app that couldn't be reached before sending as one to try later, by its code", () => {
     const unreachable = "Not sent: the app could not be reached. Nothing was sent.";
     expect(refusalKind(unreachable, "vendor_unreachable")).toBe("later");
-    expect(coachGuard("vendor_unreachable")).toBe(false);
     // Negative: with no code, the same words aren't read as a wait.
     expect(refusalKind(unreachable)).toBe("other");
   });
 
   it("reads a value planque couldn't check as later, never as Coach's argument", () => {
     const why = "Refused by planque: argument iban can't be checked: get_organization couldn't be read. Nothing was sent.";
-    expect(coachGuard("values_unchecked")).toBe(false);
     expect(refusalKind(why, "values_unchecked")).toBe("later");
     // A value the account's read doesn't list is how Coach wrote it.
-    expect(coachGuard("arguments_refused")).toBe(true);
+    expect(refusalKind(why, "arguments_refused")).toBe("other");
   });
 
   it("tells the person a tool planque never serves there, so a payment or a closed bill isn't counted on", () => {
     const why = "planque answered 400: void_invoice is never served: it moves money or closes a bill for good (voiding, deleting, finalizing, paying or writing off), so planque refuses it on this app; leave it out";
-    expect(coachGuard("tool_not_served")).toBe(false);
     expect(refusalKind(why, "tool_not_served")).toBe("not_served");
   });
 
@@ -530,9 +518,11 @@ describe("a refusal's kind from planque's own code, never its words", () => {
 
   it("never takes a vendor's body as planque's code: in its text, or in a code's wrong shape", () => {
     const vendor = 'planque answered 502: {"code":"coach_request","message":"read the catalog before selecting this action"}';
-    expect(coachGuard("unavailable")).toBe(false);
-    for (const bad of ["Coach Request", "coach_request\nx", 42, {}, ""]) expect(refusalCode(bad), String(bad)).toBeUndefined();
-    expect(coachGuard("Coach Request")).toBe(false);
+    for (const bad of ["Coach Request", "coach_request\nx", 42, {}, ""]) {
+      expect(refusalCode(bad), String(bad)).toBeUndefined();
+      expect(refusalKind(vendor, bad), String(bad)).toBe("later"); // its own 502, read by its words
+    }
+    expect(refusalKind(vendor, "unavailable")).toBe("later");
   });
 
   it("names the kind by the code, in any language, and reads words only with no code", () => {
@@ -540,9 +530,27 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind("planque answered 502: 잠시 후 다시", "unavailable")).toBe("later");
     expect(refusalKind("planque answered 409: connexion expirée", "sign_in")).toBe("sign_in");
     expect(refusalKind("planque answered 409: これは保留中です", "grant_pending")).toBe("other");
-    // A code this file doesn't name, or none: the words, as before.
-    expect(refusalKind("planque answered 409: forbidden by scope", "grant_failed")).toBe("cant");
+    // A code this file doesn't name is Coach's, whatever its words say; the words are read only with no code.
+    expect(refusalKind("planque answered 409: forbidden by scope", "grant_failed")).toBe("other");
     expect(refusalKind("planque answered 502: missing scope")).toBe("cant");
+  });
+});
+
+describe("a failed step of Coach's own, read again", () => {
+  const failed = [{ tool: "kiff_draft", error: true as const }];
+  it("is Coach's to handle: not made, never failed, with its reason kept or not", () => {
+    expect(attachWhys(failed, [], true)).toEqual([{ tool: "kiff_draft", not_made: true }]);
+    expect(attachWhys(failed, [{ call: "c1", tool: "kiff_draft", why: "the draft names a tool twice", v: 2 }], true)).toEqual([{ tool: "kiff_draft", not_made: true }]);
+  });
+  it("is the person's where their part is named: a sign-in to do, or their Chrome being off", () => {
+    const refused = { vendor: "Gmail", next: "Next: ask Coach to sign in to Gmail again." };
+    expect(attachWhys([{ tool: "planque", error: true as const }], [{ call: "c1", tool: "planque", why: "Coach couldn't connect Gmail yet", refusal: "expired", refused, v: 2 }], true)[0])
+      .toMatchObject({ failed: true, refused: { next: refused.next } });
+    expect(attachWhys([{ tool: "browser", error: true as const }], [{ call: "c1", tool: "browser", why: "Chrome isn't connected", refusal: "chrome off", v: 2 }], true)[0])
+      .toMatchObject({ failed: true, why: "Chrome isn't connected" });
+  });
+  it("stays failed in a taf's own chat", () => {
+    expect(attachWhys(failed, [])[0]).toMatchObject({ tool: "kiff_draft", failed: true });
   });
 });
 
