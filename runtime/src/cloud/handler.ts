@@ -8358,6 +8358,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const own = ownCredits(event, me, taf, deps);
   const [at, ai] = await Promise.all([chatAt(event, me, taf, deps), aiBound(event, deps)]);
   if (typed) at.said = typed;
+  if (me.accountKind === "personal") at.onePerson = true;
   const attached = files(event);
   if (attached.length) at.attachments = attached;
   if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE });
@@ -10973,7 +10974,7 @@ async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: s
   const lines = await takeCoachLines(me, taf, deps);
   try {
     const own = ownCredits(event, me, taf, deps);
-    const [at, ai] = await Promise.all([granted(event, taf.kiffAgent, { session, requester: member(me) }, deps), aiBound(event, deps)]);
+    const [at, ai] = await Promise.all([granted(event, taf.kiffAgent, { session, requester: member(me), ...(me.accountKind === "personal" ? { onePerson: true as const } : {}) }, deps), aiBound(event, deps)]);
     if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
     // Every message says the reply-language rule, a chat's next one too: the person may switch language mid-chat.
     const said = taf.job === SETUP_JOB

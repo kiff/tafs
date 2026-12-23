@@ -6846,6 +6846,23 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }
   });
 
+  // kiff/agents tells a chat what a run nobody asked for held only on an account that is one person's, and only KIFF says so.
+  it("says whose account a person's message is from only when KIFF says it's one person's", async () => {
+    for (const [kind, said] of [["personal", true], ["company", undefined], [undefined, undefined]] as const) {
+      const w = world();
+      const base = depsOf(w);
+      const at: Array<{ onePerson?: true }> = [];
+      const deps = { ...base,
+        agents: { ...base.agents, startRun: (async (...a: Parameters<Deps["agents"]["startRun"]>) => { at.push(a[3] ?? {}); return base.agents.startRun(...a); }) as Deps["agents"]["startRun"] },
+        fetch: (async (url: string, init?: RequestInit) => {
+          const r = await (base.fetch as typeof fetch)(url, init);
+          return String(url).endsWith("/v1/me") ? new Response(JSON.stringify({ ...(await r.json() as object), account_kind: kind }), { status: r.status }) : r;
+        }) as typeof fetch };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Is the trip in?" }, deps })).status).toBeLessThan(300);
+      expect(at.map((a) => a.onePerson)).toEqual([said]);
+    }
+  });
+
   // View-only changes nothing of which version runs: not a switch begun (it stops the taf's runs, and can withdraw a held
   // call), nor a version whose Card the owner already confirmed made live. Only a session that approves does either.
   it("begins no switch and makes no version live from a view-only session, its Card confirmed or not", async () => {

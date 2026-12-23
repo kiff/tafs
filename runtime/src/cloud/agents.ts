@@ -472,6 +472,11 @@ export interface RunAt {
   aside?: string;
   asideTools?: readonly string[];
   /**
+   * The account is one person's own, as KIFF says it (kiff/agents' `one_person`): their chat with a taf then hears what a
+   * run nobody asked for held (a schedule's, a mail's). On a shared account, or where KIFF doesn't say, it hears that it was done.
+   */
+  onePerson?: true;
+  /**
    * The words the person typed in this message, as the shared masker leaves them (kiff/agents' `said`): only a member's
    * own chat message carries them, never what tafs cloud adds to the input around them (Coach's lines, the reply's
    * language, skills, the page marker). kiff/agents counts a value a browser act types as the person's only when it's
@@ -602,6 +607,7 @@ function runAt(at: RunAt): Record<string, unknown> {
     ...(at.attachments?.length ? { attachments: at.attachments } : {}),
     ...(at.aside ? { aside: at.aside, aside_tools: [...(at.asideTools ?? [])] } : {}),
     ...(at.said ? { said: at.said } : {}),
+    ...(at.onePerson ? { one_person: true } : {}),
     ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}) } : {}),
     ...(at.outcomes?.length ? { outcomes: at.outcomes } : {}),
     // A new session's skills (the Coach skills design, way 1); a session that exists keeps its own.
