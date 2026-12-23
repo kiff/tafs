@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { handle, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { withoutTafsLines, withPersonTime, withReplyLanguage } from "../src/cloud/words/index.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";

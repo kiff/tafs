@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { ownCreditsLine } from "../src/cloud/credits.js";
-import { forgetOwnCredits, handle, handleStream, ownCredits, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { forgetOwnCredits, handle, handleStream, ownCredits, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { withOwnCredits, withoutTafsLines } from "../src/cloud/words/index.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";

@@ -11,7 +11,9 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
@@ -5100,7 +5102,7 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(r.status).toBe(200);
     const rec = (await w.tafs.list("t_acme")).find((t) => t.name === "Bo")!;
     expect(rec).toMatchObject({ budgetCents: 150, ownerNotes: "Only EU customers.", definition: expect.any(String) });
-    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === rec.id)?.outcome).toBe("current");
   });
 
@@ -5113,13 +5115,13 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_acme", RAE, definition(RAE, jobById("refunds")));
     await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
     w.agents.calls.length = 0;
-    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     const stored = w.agents.calls.filter((c) => c.startsWith("putSkill") || c === `putAgent ${RAE}` || c.startsWith(`putAgent ${RAE} `));
     expect(stored[0]).toBe(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
     expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
     // Coach's result naming a checkout the owner didn't approve: no skill (the tools Coach named aren't what's approved).
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, tools: ["browse_open_4vxj", "browse_checkout_4vxj"], approvedTools: ["browse_open_4vxj", "browse_read_4vxj"] });
-    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toBeUndefined();
     expect(definition(RAE, jobById("refunds"))).not.toHaveProperty("skills");
   });
@@ -5271,13 +5273,13 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
     w.agents.calls.length = 0;
 
-    const dry = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    const dry = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     expect(dry.find((o) => o.taf === RAE)?.outcome).toBe("would write");
     expect(dry.find((o) => o.taf === MAX)?.outcome).toBe("current");
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([]);
     expect((await w.tafs.get("t_acme", RAE))?.definition).toBeUndefined();
 
-    const done = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const done = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(done.find((o) => o.taf === RAE)?.outcome).toBe("written");
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([`putAgent ${RAE}`]);
     const stored = (await w.agents.api.getAgent("t_acme", RAE))!;
@@ -5288,7 +5290,7 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect((await w.tafs.get("t_other", MAX))?.definition).toBe(digest(definition(MAX, jobById("refunds"))));
 
     w.agents.calls.length = 0;
-    const again = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const again = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(again.every((o) => o.outcome === "current")).toBe(true);
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent") || c.startsWith("getAgent"))).toEqual([]);
   });
@@ -5303,11 +5305,11 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_other", MAX, { ...maxOld, instructions: maxOld.instructions.replace("five ways", "four ways") });
     w.agents.calls.length = 0;
 
-    const none = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: [] });
+    const none = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: [] }, skillStores);
     expect(none).toEqual([]);
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([]);
 
-    const only = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: ["t_other", "t_nobody"] });
+    const only = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: ["t_other", "t_nobody"] }, skillStores);
     expect(only.map((o) => o.tenant)).toEqual(only.map(() => "t_other"));
     expect(only.find((o) => o.taf === MAX)?.outcome).toBe("written");
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([`putAgent ${MAX}`]);
@@ -5321,6 +5323,14 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     for (const bad of [[], [""], ["  "], "t_acme", [1], null, {}]) {
       expect(() => upgradeTenants({ tenants: bad }), JSON.stringify(bad)).toThrow(/one or more ids/);
     }
+    // Asked for as the workflow does: a list reaches those accounts alone, a bad one is refused before anything is read, and
+    // only `dry_run: false` writes.
+    expect((await runUpgrade({ dry_run: false, tenants: ["t_other"] }, () => depsOf(w), skillStores)).map((o) => o.tenant)).toEqual(only.map((o) => o.tenant));
+    expect(only.map((o) => o.tenant)).toContain("t_other");
+    const read = vi.fn(() => depsOf(w));
+    await expect(runUpgrade({ dry_run: false, tenants: [] }, read, skillStores)).rejects.toThrow(/one or more ids/);
+    expect(read).not.toHaveBeenCalled();
+    expect((await runUpgrade({}, () => depsOf(w), skillStores)).find((o) => o.taf === RAE)?.outcome).toBe("would write");
   });
 
   it("builds Setup from its own definition, skips a taf being removed, and says why one fails", async () => {
@@ -5330,7 +5340,7 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_acme", SETUP, { ...setupDefinition(SETUP), instructions: "an older Setup" });
     w.tafs.held.set("t_acme#taf-gone00000000000000000", { id: "taf-gone00000000000000000", name: "Gone", job: "refunds", kiffAgent: "g", nameClaim: "c", created: "2026-10-17T09:00:00Z", removing: true });
     w.tafs.held.set("t_acme#taf-odd000000000000000000", { id: "taf-odd000000000000000000", name: "Odd", job: "payroll", kiffAgent: "o", nameClaim: "c", created: "2026-10-17T09:00:00Z", budgetCents: 200 });
-    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === SETUP)?.outcome).toBe("written");
     expect(digest((await w.agents.api.getAgent("t_acme", SETUP))!)).toBe(digest(setupDefinition(SETUP)));
     expect(out.find((o) => o.taf === "taf-gone00000000000000000")).toBeUndefined();
@@ -5343,12 +5353,12 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     const w = world();
     const denied = Object.assign(new Error("User: arn:aws:sts::123456789012:assumed-role/tafs-cloud-lambda/x is not authorized"), { name: "AccessDeniedException" });
     w.agents.fail.set("getAgent", denied);
-    let out = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    let out = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     const first = out.find((o) => o.outcome === "failed")!;
     expect(first.error).toBe("AWS or the runtime: AccessDeniedException");
     expect(JSON.stringify(out)).not.toContain("123456789012");
     w.agents.fail.set("getAgent", new AgentsError(500, "no agent t_acme/taf-aaaa0000000000000000"));
-    out = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    out = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     expect(out.find((o) => o.outcome === "failed")?.error).toBe("kiff/agents answered 500");
   });
 });
@@ -7106,7 +7116,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
     const rec = w.tafs.held.get(`t_acme#${RAE}`)!;
     expect(rec.ownerNotes).toBe("Ask before every refund.");
-    const upgraded = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    const upgraded = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     expect(upgraded.find((u) => u.taf === RAE)?.outcome).toBe("current");
   });
 
@@ -10103,12 +10113,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The record's digest is of what kiff/agents runs, never of what it would build.
     expect(live.definition).toBe(digest(stale));
     // So the Upgrade sees the difference and writes the definition with the live version's line.
-    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === RAE)?.outcome).toBe("written");
     expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).toContain("What this job does: Opens and reads pages.");
     expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).not.toContain("screenshots");
     // And then it's current.
-    expect((await upgradeDefinitions(depsOf(w), { dryRun: false })).find((o) => o.taf === RAE)?.outcome).toBe("current");
+    expect((await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores)).find((o) => o.taf === RAE)?.outcome).toBe("current");
   });
 
   it("changes a taf's job line to Coach's summary for an improvement only once that version goes live, and back with it", async () => {
@@ -11313,7 +11323,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(first.endsWith("The owner says: Chase overdue invoices")).toBe(true);
     expect(await coach.get("t_acme#company")).toBe("Kiff Agents OÜ");
     // The taf from before: the Upgrade fills it from the kept name, and its line names it.
-    const out = await upgradeDefinitions(deps, { dryRun: false });
+    const out = await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === before.id)?.outcome).toBe("written");
     expect(w.tafs.held.get(`t_acme#${before.id}`)!.writesFor).toBe("Kiff Agents OÜ");
     expect(w.agents.agents.get(`t_acme|${before.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
@@ -11334,7 +11344,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
     // Kept the way a chat keeps it, with no Home read: only the Upgrade names the taf.
     await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     const named = w.tafs.held.get(`t_acme#${id}`)!;
     expect([named.writesFor, named.writesForFrom]).toEqual(["Kiff Trading", "account"]);
     expect(line()).toBe("Written by an AI agent on behalf of Kiff Trading.");
@@ -11385,7 +11395,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account sets a shown name: kept at the next chat, and the Upgrade moves only the taf the account named.
     expect((await chat("ana_co_shown")).statusCode).toBe(200);
     expect(await coach.get("t_acme#shown-name")).toBe("Kiff Trading");
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
     expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
@@ -11401,7 +11411,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Cleared: the kept name goes at the next chat, and the Upgrade falls back to the company.
     expect((await chat("ana_co")).statusCode).toBe(200);
     expect(await coach.get("t_acme#shown-name")).toBeUndefined();
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Agents OÜ");
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
   });
@@ -11419,7 +11429,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(byAccount.writesFor).toBe("Kiff Agents OÜ");
     // Kept the way a chat keeps it, but no Home read or chat runs the rename: only the Upgrade can move the line.
     await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
     expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
@@ -11443,7 +11453,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(line()).toBe(DISCLOSURE_LINE);
     expect(w.tafs.held.get(`t_acme#${id}`)!.writesForFrom).toBe("account");
     // Nor does the Upgrade, or a taf made now, bring the old company back.
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${id}`)!.writesFor).toBeUndefined();
     expect(line()).toBe(DISCLOSURE_LINE);
     // A company again: kept anew, and the account's taf names it.
@@ -12248,10 +12258,10 @@ describe("the account's connections a Coach conversation starts with", () => {
     const id = JSON.parse(made.body).taf.id as string;
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("Your owner reads German (de): write what's for them in it");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("de");
-    expect(await upgradeDefinitions(deps, { dryRun: false }).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
+    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
     // The account's language changed: the taf takes it at its next Upgrade, and English says nothing.
     await coach.put("t_acme#lang", "en", new Date(w.now.getTime() + 86_400_000));
-    expect(await upgradeDefinitions(deps, { dryRun: false }).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("written");
+    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("written");
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).not.toContain("Your owner reads");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBeUndefined();
   });

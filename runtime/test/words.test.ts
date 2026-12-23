@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { ownerLanguageIn, ownerLanguageLine } from "../src/cloud/languages.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RECIPES } from "../src/recipes.js";
-import { CATEGORIES, categoriesIn, connectsFor, connectsOf, connectsToday, CONNECTS_TODAY, labelsIn, recipesFor, servedToday, vendorOf, welcomeVideo, withApps } from "../src/cloud/recipes.js";
+import { categoriesIn, connectsFor, connectsOf, connectsToday, CONNECTS_TODAY, labelsIn, recipesFor, servedToday, vendorOf, welcomeVideo, withApps } from "../src/cloud/recipes.js";
 import type { CatalogApp } from "../src/cloud/connect.js";
 import { baseLanguage, FULL_LANGUAGES, LANGUAGES, PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 // The generator is plain JavaScript, so the script and the test parse the files the same way.
@@ -36,7 +36,7 @@ describe("recipes", () => {
     expect(RECIPES).toEqual(fromFiles);
     expect(RECIPES.length).toBeGreaterThanOrEqual(9);
     // Every category of the first batch is there, and the five starter jobs are recipes now (kiff/tafs#476).
-    for (const c of CATEGORIES) expect(RECIPES.some((r) => r.category === c.id)).toBe(true);
+    for (const c of categoriesIn("en")) expect(RECIPES.some((r) => r.category === c.id)).toBe(true);
     for (const id of ["refunds-within-a-limit", "ship-when-green", "chargebacks-with-evidence"]) {
       expect(RECIPES.map((r) => r.id)).toContain(id);
     }
@@ -45,7 +45,7 @@ describe("recipes", () => {
   it("takes its categories from the data: recipes/categories.txt orders them, and each has a title in every language", () => {
     const listed = readFileSync(`${RECIPES_DIR}/categories.txt`, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
     // The apps' order is the file's, for the categories the recipes use.
-    expect(CATEGORIES.map((c) => c.id)).toEqual(listed.filter((id) => RECIPES.some((r) => r.category === id)));
+    expect(categoriesIn("en").map((c) => c.id)).toEqual(listed.filter((id) => RECIPES.some((r) => r.category === id)));
     for (const lang of LANGUAGES) {
       for (const c of categoriesIn(lang)) expect(c.title, `${lang} ${c.id}`).not.toBe(c.id);
     }
@@ -234,7 +234,7 @@ Bezahle meine Rechnungen unter 100 EUR.
     expect(fr.suggestions.words).toBe("Les suggestions s'affichent dans une nouvelle conversation avec Coach tant que le compte n'a pas son premier taf.");
     // Every language has its own words for the categories and the sheet.
     for (const lang of LANGS) {
-      expect(categoriesIn(lang as never).map((c) => c.title)).not.toEqual(CATEGORIES.map((c) => c.title));
+      expect(categoriesIn(lang as never).map((c) => c.title)).not.toEqual(categoriesIn("en").map((c) => c.title));
       expect(labelsIn(lang as never)).not.toEqual(labelsIn("en"));
     }
     // English, the order the apps show: money, customers, operations, errands.
@@ -250,7 +250,7 @@ Bezahle meine Rechnungen unter 100 EUR.
       "book-and-move-appointments", "ship-when-green",
       "file-receipts",
     ]);
-    for (const c of CATEGORIES) {
+    for (const c of categoriesIn("en")) {
       const places = RECIPES.filter((r) => r.category === c.id).map((r) => r.order);
       expect(places, c.id).toEqual(places.map((_, i) => i + 1));
     }
@@ -301,10 +301,10 @@ Bezahle meine Rechnungen unter 100 EUR.
     expect(all.filtered).toBe(false);
     // Every recipe whose parts are all served: one naming a vendor `unserved` waits for it.
     expect(all.recipes.map((r) => r.id)).toEqual(RECIPES.filter((r) => servedToday(r)).map((r) => r.id).sort((a, b) => {
-      const order = (id: string) => CATEGORIES.findIndex((c) => c.id === RECIPES.find((r) => r.id === id)!.category);
+      const order = (id: string) => categoriesIn("en").findIndex((c) => c.id === RECIPES.find((r) => r.id === id)!.category);
       return order(a) - order(b);
     }));
-    expect(all.categories).toEqual(CATEGORIES);
+    expect(all.categories).toEqual(categoriesIn("en"));
     expect(recipesFor([])).toEqual({ categories: [], recipes: [], filtered: true, shown: true, suggestions: { show: true, reason: "on", words: "Suggestions show in a new conversation with Coach until the account's first taf is live." },
       home: { shown: false, words: "No tafs yet. Tell Coach the job a taf should do.", own_words: { title: "Say it in your own words", line: "Coach builds the taf with you." } },
       labels: { allows: "Does on its own", holds: "Asks you first", never: "Never does", hand: "Hand it to Coach" } });
