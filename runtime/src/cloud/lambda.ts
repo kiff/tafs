@@ -24,7 +24,8 @@ import { fcmSender } from "./fcm.js";
 import { KIFF_API } from "./kiff.js";
 import { planqueURL } from "./setupdef.js";
 import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forward.js";
-import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
+import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, skillStores } from "./handler.js";
+import { runUpgrade, type UpgradeAsked, type UpgradeOutcome } from "./upgrade.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
@@ -891,7 +892,7 @@ interface UpgradeEvent {
    * tenants: the test-account upgrade, those accounts only (upgrade.yml's test_accounts_only, from a secret). Present, it
    * must list at least one account: never read as every account.
    */
-  upgrade: { dry_run?: boolean; tenants?: unknown };
+  upgrade: UpgradeAsked;
 }
 
 
@@ -937,17 +938,7 @@ export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | Dat
     const { deletions, ...rest } = await tick(deps(), sweepsFor(event.sweep, SWEEPS));
     return { swept: (deletions ?? []) as unknown[], ...rest };
   }
-  if (isUpgrade(event)) {
-    // Checked before anything is read: a malformed list is refused, never taken as every account.
-    const tenants = upgradeTenants(event.upgrade);
-    try {
-      return { upgraded: await upgradeDefinitions(deps(), { dryRun: event.upgrade.dry_run !== false, ...(tenants ? { tenants } : {}) }) };
-    } catch (err) {
-      // Listing the accounts failed. The caller's log is public: it gets the kind, and CloudWatch the rest.
-      console.error("upgrade:", errorKind(err));
-      throw new Error(`the upgrade couldn't list the tafs: ${upgradeFailure(err)}`);
-    }
-  }
+  if (isUpgrade(event)) return { upgraded: await runUpgrade(event.upgrade, deps, skillStores) };
   return withCommit(await handle(event, deps()));
 }
 

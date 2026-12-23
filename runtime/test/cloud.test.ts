@@ -9,9 +9,11 @@ import { approvedHandsOffKey } from "../src/cloud/approval.js";
 import { FULL_LANGUAGES, type Lang, LANGUAGES, withLanguage, withZone, wordsIn } from "../src/cloud/words/index.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
-import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
+import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
@@ -4464,7 +4466,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(r.body.session).toBeNull();
     expect(r.body).not.toHaveProperty("plan_needed");
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ name: "Refunds", waits: true });
-    expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`]);
+    expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `look ${NEW} ${WORK_TOOL}`]);
     expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ enabled: false });
   });
 
@@ -5100,7 +5102,7 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(r.status).toBe(200);
     const rec = (await w.tafs.list("t_acme")).find((t) => t.name === "Bo")!;
     expect(rec).toMatchObject({ budgetCents: 150, ownerNotes: "Only EU customers.", definition: expect.any(String) });
-    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === rec.id)?.outcome).toBe("current");
   });
 
@@ -5113,13 +5115,13 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_acme", RAE, definition(RAE, jobById("refunds")));
     await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
     w.agents.calls.length = 0;
-    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     const stored = w.agents.calls.filter((c) => c.startsWith("putSkill") || c === `putAgent ${RAE}` || c.startsWith(`putAgent ${RAE} `));
     expect(stored[0]).toBe(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
     expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
     // Coach's result naming a checkout the owner didn't approve: no skill (the tools Coach named aren't what's approved).
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, tools: ["browse_open_4vxj", "browse_checkout_4vxj"], approvedTools: ["browse_open_4vxj", "browse_read_4vxj"] });
-    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toBeUndefined();
     expect(definition(RAE, jobById("refunds"))).not.toHaveProperty("skills");
   });
@@ -5271,13 +5273,13 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
     w.agents.calls.length = 0;
 
-    const dry = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    const dry = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     expect(dry.find((o) => o.taf === RAE)?.outcome).toBe("would write");
     expect(dry.find((o) => o.taf === MAX)?.outcome).toBe("current");
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([]);
     expect((await w.tafs.get("t_acme", RAE))?.definition).toBeUndefined();
 
-    const done = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const done = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(done.find((o) => o.taf === RAE)?.outcome).toBe("written");
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([`putAgent ${RAE}`]);
     const stored = (await w.agents.api.getAgent("t_acme", RAE))!;
@@ -5288,7 +5290,7 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect((await w.tafs.get("t_other", MAX))?.definition).toBe(digest(definition(MAX, jobById("refunds"))));
 
     w.agents.calls.length = 0;
-    const again = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const again = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(again.every((o) => o.outcome === "current")).toBe(true);
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent") || c.startsWith("getAgent"))).toEqual([]);
   });
@@ -5303,11 +5305,11 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_other", MAX, { ...maxOld, instructions: maxOld.instructions.replace("five ways", "four ways") });
     w.agents.calls.length = 0;
 
-    const none = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: [] });
+    const none = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: [] }, skillStores);
     expect(none).toEqual([]);
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([]);
 
-    const only = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: ["t_other", "t_nobody"] });
+    const only = await upgradeDefinitions(depsOf(w), { dryRun: false, tenants: ["t_other", "t_nobody"] }, skillStores);
     expect(only.map((o) => o.tenant)).toEqual(only.map(() => "t_other"));
     expect(only.find((o) => o.taf === MAX)?.outcome).toBe("written");
     expect(w.agents.calls.filter((c) => c.startsWith("putAgent"))).toEqual([`putAgent ${MAX}`]);
@@ -5321,6 +5323,14 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     for (const bad of [[], [""], ["  "], "t_acme", [1], null, {}]) {
       expect(() => upgradeTenants({ tenants: bad }), JSON.stringify(bad)).toThrow(/one or more ids/);
     }
+    // Asked for as the workflow does: a list reaches those accounts alone, a bad one is refused before anything is read, and
+    // only `dry_run: false` writes.
+    expect((await runUpgrade({ dry_run: false, tenants: ["t_other"] }, () => depsOf(w), skillStores)).map((o) => o.tenant)).toEqual(only.map((o) => o.tenant));
+    expect(only.map((o) => o.tenant)).toContain("t_other");
+    const read = vi.fn(() => depsOf(w));
+    await expect(runUpgrade({ dry_run: false, tenants: [] }, read, skillStores)).rejects.toThrow(/one or more ids/);
+    expect(read).not.toHaveBeenCalled();
+    expect((await runUpgrade({}, () => depsOf(w), skillStores)).find((o) => o.taf === RAE)?.outcome).toBe("would write");
   });
 
   it("builds Setup from its own definition, skips a taf being removed, and says why one fails", async () => {
@@ -5330,7 +5340,7 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     await w.agents.api.putAgent("t_acme", SETUP, { ...setupDefinition(SETUP), instructions: "an older Setup" });
     w.tafs.held.set("t_acme#taf-gone00000000000000000", { id: "taf-gone00000000000000000", name: "Gone", job: "refunds", kiffAgent: "g", nameClaim: "c", created: "2026-10-17T09:00:00Z", removing: true });
     w.tafs.held.set("t_acme#taf-odd000000000000000000", { id: "taf-odd000000000000000000", name: "Odd", job: "payroll", kiffAgent: "o", nameClaim: "c", created: "2026-10-17T09:00:00Z", budgetCents: 200 });
-    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === SETUP)?.outcome).toBe("written");
     expect(digest((await w.agents.api.getAgent("t_acme", SETUP))!)).toBe(digest(setupDefinition(SETUP)));
     expect(out.find((o) => o.taf === "taf-gone00000000000000000")).toBeUndefined();
@@ -5343,12 +5353,12 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     const w = world();
     const denied = Object.assign(new Error("User: arn:aws:sts::123456789012:assumed-role/tafs-cloud-lambda/x is not authorized"), { name: "AccessDeniedException" });
     w.agents.fail.set("getAgent", denied);
-    let out = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    let out = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     const first = out.find((o) => o.outcome === "failed")!;
     expect(first.error).toBe("AWS or the runtime: AccessDeniedException");
     expect(JSON.stringify(out)).not.toContain("123456789012");
     w.agents.fail.set("getAgent", new AgentsError(500, "no agent t_acme/taf-aaaa0000000000000000"));
-    out = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    out = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     expect(out.find((o) => o.outcome === "failed")?.error).toBe("kiff/agents answered 500");
   });
 });
@@ -7106,7 +7116,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
     const rec = w.tafs.held.get(`t_acme#${RAE}`)!;
     expect(rec.ownerNotes).toBe("Ask before every refund.");
-    const upgraded = await upgradeDefinitions(depsOf(w), { dryRun: true });
+    const upgraded = await upgradeDefinitions(depsOf(w), { dryRun: true }, skillStores);
     expect(upgraded.find((u) => u.taf === RAE)?.outcome).toBe("current");
   });
 
@@ -9181,7 +9191,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // What tafs cloud reads of each kind of result: a field added to the reader without the contract, or the other way
     // round, fails here.
     const READS = {
-      new_taf: ["agent", "name", "job", "draft", "unscheduled", "timed", "kickoff", "instructions", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
+      new_taf: ["agent", "name", "job", "draft", "unscheduled", "timed", "kickoff", "instructions", "look", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
       improvement: ["agent", "name", "job", "improves", "draft", "note", "notes", "how", "try", "summary", "browse", "keep_both", "sources", "disclose", "writes_for"],
       repoint: ["agent", "name", "job", "improves", "draft", "note", "repoints", "withdraws"],
     };
@@ -9326,6 +9336,46 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
       expect(answer()).toEqual({ answer: { taf_id: NEW, ...(older ? {} : { waits_for_start: true }) }, answered_by: "tafs cloud" });
     }
+  });
+
+  // Nobody's told a taf is ready before its own app answered it once (firstLook).
+  it("looks once when a taf that waits is made, and tells Coach what kept it from being ready", async () => {
+    const taf = { agent: "refunds-x", name: "Agenda", draft: "drf_s1", kickoff: "Sum up my day.", cron: "0 8 * * *", timed: true, look: { tool: "cal__list", arguments: { max: 1 } } };
+    const made = async (looked?: Looked[], over: Record<string, unknown> = {}) => {
+      const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", tools: ["cal__list"], taf: { ...taf, ...over } });
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.looks.answers.push(...(looked ?? []));
+      await note();
+      return { w, answer: answer()!.answer as { taf_id: string; check?: string; waits_for_start?: true }, kept: w.tafs.held.get(`t_acme#${NEW}`)! };
+    };
+    const ok = await made();
+    expect(ok.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { max: 1 } }]);
+    expect(ok.answer).toEqual({ taf_id: NEW, waits_for_start: true });
+    expect(ok.kept).not.toHaveProperty("lookRefused");
+
+    const refused = await made([{ looked: false, reason: "read_not_made", refused: true, vendor: "400 FAILED_PRECONDITION" }]);
+    expect(refused.answer).toMatchObject({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/its app refused its first look, cal__list: 400 FAILED_PRECONDITION\. It isn't ready/) });
+    expect(refused.kept).toMatchObject({ waits: true, lookRefused: { look: { tool: "cal__list" }, why: "400 FAILED_PRECONDITION" } });
+
+    // Not made is not refused: said, and its Start stands. A key only just claimed is waited for.
+    const unmade = await made([{ checked: false }, { looked: false, reason: "not_looked" }]);
+    expect(unmade.w.agents.looks.made).toHaveLength(2);
+    expect(unmade.answer.check).toMatch(/couldn't be made: KIFF makes this one only once it's started\..*never that it's ready/);
+    expect(unmade.kept).not.toHaveProperty("lookRefused");
+
+    // A checked taf's look is its check's read; a taf none of whose tools reads makes none.
+    const checked = await made([], { timed: undefined, look: undefined, check: { tool: "cal__list", items: "", cursor: "updated", arguments: { q: "new" } } });
+    expect(checked.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { q: "new" }, cursor: "updated" }]);
+    // Its app answered, and the check can't find its work there: Coach's to put right, and its Start stands.
+    const misfit = await made([{ looked: false, reason: "no_cursor_field", check: `the check's items have no "updated" field; those that hold a time are "receivedDateTime"` }],
+      { timed: undefined, look: undefined, check: { tool: "cal__list", items: "data.value", cursor: "updated" } });
+    expect(misfit.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: {}, items: "data.value", cursor: "updated" }]);
+    expect(misfit.answer.check).toMatch(/its app answered.*no "updated" field; those that hold a time are "receivedDateTime"\. The app is fine and its person has nothing to do: put the check right/);
+    expect(misfit.kept).not.toHaveProperty("lookRefused");
+    const none = await made([], { look: { none: true } });
+    expect(none.w.agents.looks.made).toEqual([]);
+    expect(none.answer).toEqual({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/nothing was tried on its app.*never that it's ready/) });
   });
 
   it("makes a taf with the job Coach drafted, outside the five, and runs it (kiff/tafs#476)", async () => {
@@ -10103,12 +10153,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The record's digest is of what kiff/agents runs, never of what it would build.
     expect(live.definition).toBe(digest(stale));
     // So the Upgrade sees the difference and writes the definition with the live version's line.
-    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === RAE)?.outcome).toBe("written");
     expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).toContain("What this job does: Opens and reads pages.");
     expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).not.toContain("screenshots");
     // And then it's current.
-    expect((await upgradeDefinitions(depsOf(w), { dryRun: false })).find((o) => o.taf === RAE)?.outcome).toBe("current");
+    expect((await upgradeDefinitions(depsOf(w), { dryRun: false }, skillStores)).find((o) => o.taf === RAE)?.outcome).toBe("current");
   });
 
   it("changes a taf's job line to Coach's summary for an improvement only once that version goes live, and back with it", async () => {
@@ -11313,7 +11363,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(first.endsWith("The owner says: Chase overdue invoices")).toBe(true);
     expect(await coach.get("t_acme#company")).toBe("Kiff Agents OÜ");
     // The taf from before: the Upgrade fills it from the kept name, and its line names it.
-    const out = await upgradeDefinitions(deps, { dryRun: false });
+    const out = await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(out.find((o) => o.taf === before.id)?.outcome).toBe("written");
     expect(w.tafs.held.get(`t_acme#${before.id}`)!.writesFor).toBe("Kiff Agents OÜ");
     expect(w.agents.agents.get(`t_acme|${before.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
@@ -11334,7 +11384,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
     // Kept the way a chat keeps it, with no Home read: only the Upgrade names the taf.
     await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     const named = w.tafs.held.get(`t_acme#${id}`)!;
     expect([named.writesFor, named.writesForFrom]).toEqual(["Kiff Trading", "account"]);
     expect(line()).toBe("Written by an AI agent on behalf of Kiff Trading.");
@@ -11385,7 +11435,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account sets a shown name: kept at the next chat, and the Upgrade moves only the taf the account named.
     expect((await chat("ana_co_shown")).statusCode).toBe(200);
     expect(await coach.get("t_acme#shown-name")).toBe("Kiff Trading");
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
     expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
@@ -11401,7 +11451,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Cleared: the kept name goes at the next chat, and the Upgrade falls back to the company.
     expect((await chat("ana_co")).statusCode).toBe(200);
     expect(await coach.get("t_acme#shown-name")).toBeUndefined();
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Agents OÜ");
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
   });
@@ -11419,7 +11469,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(byAccount.writesFor).toBe("Kiff Agents OÜ");
     // Kept the way a chat keeps it, but no Home read or chat runs the rename: only the Upgrade can move the line.
     await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
     expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
@@ -11443,7 +11493,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(line()).toBe(DISCLOSURE_LINE);
     expect(w.tafs.held.get(`t_acme#${id}`)!.writesForFrom).toBe("account");
     // Nor does the Upgrade, or a taf made now, bring the old company back.
-    await upgradeDefinitions(deps, { dryRun: false });
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
     expect(w.tafs.held.get(`t_acme#${id}`)!.writesFor).toBeUndefined();
     expect(line()).toBe(DISCLOSURE_LINE);
     // A company again: kept anew, and the account's taf names it.
@@ -12248,12 +12298,42 @@ describe("the account's connections a Coach conversation starts with", () => {
     const id = JSON.parse(made.body).taf.id as string;
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("Your owner reads German (de): write what's for them in it");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("de");
-    expect(await upgradeDefinitions(deps, { dryRun: false }).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
+    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
     // The account's language changed: the taf takes it at its next Upgrade, and English says nothing.
     await coach.put("t_acme#lang", "en", new Date(w.now.getTime() + 86_400_000));
-    expect(await upgradeDefinitions(deps, { dryRun: false }).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("written");
+    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("written");
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).not.toContain("Your owner reads");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBeUndefined();
+  });
+
+  // b-tc-run-report-language: a Spanish chat on an English phone kept English as the account's language, so the
+  // plumber's taf reported its first run in English. Coach says the language it answered in (owner_lang): the taf
+  // speaks it to its owner on a run nobody wrote to. The account's own setting stays; a code tafs doesn't have changes nothing.
+  it("makes a taf in the language Coach answered its owner in, before the phone's, and leaves the account's setting", async () => {
+    const w = setUp();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
+    await coach.put("t_acme#lang", "en", new Date(w.now.getTime() + 86_400_000));
+    const make = (body: Record<string, unknown>) => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": "en-US", ...removalSig("POST", "/v1/tafs") }, body: JSON.stringify({ ...START, ...body }) }, deps);
+    const made = await make({ name: "Presupuestos", owner_lang: "es" });
+    expect(made.statusCode, made.body).toBe(200);
+    const id = JSON.parse(made.body).taf.id as string;
+    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("es");
+    expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("(es)");
+    // The taf's alone: a model's word never changes the account's setting.
+    expect(await coach.get("t_acme#lang")).toBe("en");
+    // And the Upgrade, which takes the account's language into each taf, leaves this one's own (kiff/tafs#3991's must).
+    expect((await w.tafs.get("t_acme", id))!.ownerLangFrom).toBe("owner");
+    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
+    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("es");
+    expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("(es)");
+    // Not a tafs language: the account's, as kept.
+    const other = await make({ name: "Otro", owner_lang: "xx" });
+    expect(other.statusCode, other.body).toBe(200);
+    const otherID = JSON.parse(other.body).taf.id as string;
+    expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBeUndefined();
+    // That one is the account's, so it still follows the account's language at the next Upgrade.
+    expect((await w.tafs.get("t_acme", otherID))!.ownerLangFrom).toBeUndefined();
   });
 
   // The apps name no session for the live chat (kiff/tafs#543 read it as a new chat each time): a message that goes
@@ -14697,6 +14777,59 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.started).toHaveLength(1);
   });
 
+  it("has no Start while its app refuses its look, and has it back as soon as the app answers", async () => {
+    const t = await waiting();
+    const value = await t.start();
+    const key = `t_acme#${t.BO}`;
+    const refused = { looked: false, reason: "read_not_made", refused: true, vendor: "403" } as const;
+    const since = (ms: number) => ({ look: { tool: "crm__list" }, at: new Date(t.w.now.getTime() - ms).toISOString(), why: "403", version: 1 });
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(10_000) });
+    // Just looked: said as it was, and not asked of the app again.
+    const card = (await t.read()).component;
+    expect(card.options.map((o: { value: string }) => o.value)).toEqual(["later"]);
+    expect(card.text).toContain("Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.");
+    expect(t.w.agents.looks.made).toEqual([]);
+    const tap = await t.answer(value);
+    expect([tap.status, tap.body.code]).toEqual([409, "look_refused"]);
+    t.nothing();
+    // Looked at again, and still refused.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push(refused);
+    expect((await t.read()).component.options).toHaveLength(1);
+    expect(t.w.tafs.held.get(key)!.lookRefused!.at).toBe(t.w.now.toISOString());
+    // It can't be made just now: what the app said last stands.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push({ checked: false });
+    expect((await t.read()).component.options).toHaveLength(1);
+    expect(t.w.tafs.held.get(key)!.lookRefused!.why).toBe("403");
+    // It answers, and only the check is wrong: the app no longer holds its Start.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    t.w.agents.looks.answers.push({ looked: false, reason: "no_cursor_field", check: "the check's items have no \"updated\" field" });
+    expect((await t.read()).component.options).toHaveLength(2);
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    // The app answers: the same tap starts it.
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
+    expect(await t.start()).toBe(value);
+    expect(t.w.tafs.held.get(key)).not.toHaveProperty("lookRefused");
+    expect((await t.answer(value)).status).toBe(200);
+  });
+
+  // The look is Coach's, and may have asked for what isn't there: a taf put right has its Start back.
+  it("has its Start back once another version is live than the one whose look was refused, with no look made", async () => {
+    const t = await waiting();
+    const key = `t_acme#${t.BO}`;
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: { look: { tool: "crm__get", arguments: { id: "made-up" } }, at: t.w.now.toISOString(), why: "404", version: 1 } });
+    expect((await t.read()).component.options).toHaveLength(1);
+    t.w.agents.versions.set(`t_acme|${t.BO}`, [
+      { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: false },
+      { n: 2, note: "The right one", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: true }]);
+    const value = await t.start();
+    expect(value).toMatch(/^start:/);
+    expect((await t.answer(value)).status).toBe(200);
+    expect(t.started).toHaveLength(1);
+    expect(t.w.agents.looks.made).toEqual([]);
+  });
+
   it("starts nothing on an older card, another taf's, or one that carries nothing", async () => {
     const t = await waiting();
     const old = await t.start();
@@ -14798,11 +14931,12 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     manage_needed: { status: 403, needs: "Only someone who can manage it can start it.", manages: false, offers: false },
     no_plan: { status: 409, needs: "Choose a plan to start it.", opts: { balance: "none" } },
     ai_consent_required: { status: 409, needs: "Paused: no one has allowed AI use for this taf's runs yet. It goes on once someone who manages tafs allows it in Account.", consent: true },
+    look_refused: { status: 409, needs: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.", refusedLook: true, offers: false },
     // Known only from a tap on an older card: the card read next says it (below). An answered one has nothing left to tap.
     start_changed: {}, card_not_waiting: {},
     // Known only once the tap is on its way: KIFF's own refusal, or a Start cut off (above).
     start_failed: {},
-  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
+  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; refusedLook?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
 
   it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {
     for (const [code, c] of Object.entries(REFUSALS).filter(([, x]) => x.needs)) {
@@ -14813,6 +14947,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
         Object.assign(t.deps, { aiConsent: true });
         await t.coach.put("t_acme#ai-consent#u_ana", { version: "5", at: t.w.now.toISOString() }, new Date(t.w.now.getTime() + 86_400_000));
       }
+      if (c.refusedLook) t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, lookRefused: { look: { tool: "crm__list" }, at: t.w.now.toISOString(), why: "403", version: 1 } });
       if (c.manages === false) t.w.account.access = { "bo-x": { use: true, oversee: false, manage: false } };
       const { text, options } = (await t.read({}, c.token)).component as { text: string; options: Array<{ value: string }> };
       expect(text, code).toMatch(/^Start Bo\? .*Once you start it, its work is real\. /);

@@ -11,6 +11,6 @@
   "guide.step_open": "Ouvrez tafs sur votre téléphone. Pas encore tafs ? Téléchargez-le sur l’App Store ou Google Play.",
   "guide.step_path": "Allez dans {account}, {devices}, {pair}.",
   "guide.step_scan": "Scannez ce code, puis confirmez sur votre téléphone avec votre visage ou votre empreinte.",
-  "guide.yes_body": "Vos tafs travaillent pour vous, mais vous seul décidez de ce qu’ils peuvent faire. Vous le dites avec votre empreinte ou votre visage. Aucun taf ne peut le faire à votre place, et tafs non plus.",
+  "guide.yes_body": "Vos tafs travaillent pour vous, mais c’est vous qui décidez de ce qu’ils peuvent faire. Vous le dites avec votre empreinte ou votre visage. Aucun taf ne peut le faire à votre place, et tafs non plus.",
   "guide.yes_title": "Votre empreinte est votre oui"
 }

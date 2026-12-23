@@ -294,9 +294,9 @@ describe("Coach's kept calls", () => {
 // production's there. Unset or blank, production's, as before.
 describe("the planque Coach's definition names", () => {
   it("is production's unless PLANQUE_URL names another, and the definition carries it", () => {
-    expect(planqueURL({})).toBe(PLANQUE);
-    expect(planqueURL({ PLANQUE_URL: "  " })).toBe(PLANQUE);
-    expect(planqueURL({ PLANQUE_URL: "https://planque-test.example.net/" })).toBe("https://planque-test.example.net");
+    expect(planqueURL("")).toBe(PLANQUE);
+    expect(planqueURL("  ")).toBe(PLANQUE);
+    expect(planqueURL("https://planque-test.example.net/")).toBe("https://planque-test.example.net");
     const was = process.env.PLANQUE_URL;
     try {
       process.env.PLANQUE_URL = "https://planque-test.example.net";

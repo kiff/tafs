@@ -1,0 +1,5 @@
+Novidades:
+• As fotos de um chat aparecem como imagens e abrem com um toque, com zoom, download e compartilhamento.
+Correções:
+• Uma foto ou arquivo que não foi enviado segura sua mensagem, com Tentar novamente.
+• Em um celular que usa impressão digital, o botão de aprovar não fala mais em desbloqueio facial.

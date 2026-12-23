@@ -123,7 +123,7 @@ An account deleted from the app, or a state that doesn't match, is 409. A state 
 
 ### Connect apps
 
-The catalog of apps a taf can use, and a connection started for one taf. tafs cloud asks planque with the person's own session and keeps nothing. **Qonto is offered to no account:** tafs offers no bank connection. It isn't listed to start (one an account already has stays listed, to see and remove), starting it answers 400 "Qonto isn't available on tafs" before planque is asked, no recipe needs it, and Coach's start says it isn't available, nor a bank's transactions or statement in its place. The `TAFS_QONTO_ACCOUNTS` setting that once offered it is no longer read. planque refuses it too. The approval, with KIFF's words for the connection signed on the phone, and the vendor's sign-in after it, are the phone's and planque's, as for a connection Coach starts.
+The catalog of apps a taf can use, and a connection started for one taf. tafs cloud asks planque with the person's own session and keeps nothing. **Qonto is offered to no account:** tafs offers no bank connection. It isn't listed to start (one an account already has stays listed, to see and remove), starting it answers 400 "Qonto isn't available on tafs" before planque is asked, no recipe needs it, and Coach's start says it isn't available, nor a bank's transactions or statement in its place. planque refuses it too. The approval, with KIFF's words for the connection signed on the phone, and the vendor's sign-in after it, are the phone's and planque's, as for a connection Coach starts.
 
 | Route | Who | What |
 |---|---|---|

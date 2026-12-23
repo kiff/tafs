@@ -1,0 +1,5 @@
+New:
+• Photos in a chat show as pictures and open at a tap, with zoom, download and share.
+Fixes:
+• A photo or file that didn't upload holds your message, with Try again.
+• On a phone that uses a fingerprint, the approve button no longer says face unlock.

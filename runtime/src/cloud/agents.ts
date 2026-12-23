@@ -52,6 +52,16 @@ export const ANSWERED_BY = "tafs cloud";
 
 /** What came of handing the owner over to a taf: exactly one is set. */
 /** A result's answer: the new taf (with `check`, why its first check couldn't read, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
+/** The read a new taf makes once when it's set up: the one its job begins with. A check's read has the check's `items` and `cursor`: its answer has to hold the check's list. */
+export interface Look { tool: string; arguments?: Record<string, unknown>; items?: string; cursor?: string }
+
+/**
+ * How a look went: the app answered; or not, with kiff/agents' reason, `refused` when the app's side answered with an error
+ * and `vendor` which ("400 FAILED_PRECONDITION"). `check`: the app answered, and what its answer lacks for the taf's check, in
+ * kiff/agents' own words. `checked: false`: the taf's tools couldn't be listed, so none was made.
+ */
+export interface Looked { looked?: boolean; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
+
 export type ResultOutcome = { taf_id: string; check?: string; waits_for_start?: true } | { version: number } | { failed: string };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
@@ -763,6 +773,15 @@ export class Agents {
    */
   async checkTool(tenant: string, id: string, tool: string): Promise<{ tool: string; has?: true; checked?: false }> {
     return this.call("POST", tenant, ["agents", id, "check-tool"], { tool });
+  }
+
+  /**
+   * Makes one read of the agent's now, through its own Card and without the model (check-tool with `look`): whether its app
+   * answers, never what. The same 409 as checkTool for a read it surely hasn't.
+   */
+  async look(tenant: string, id: string, look: Look): Promise<Looked> {
+    return this.call("POST", tenant, ["agents", id, "check-tool"], { tool: look.tool, look: true, ...(look.arguments ? { arguments: look.arguments } : {}),
+      ...(look.cursor ? { cursor: look.cursor, ...(look.items ? { items: look.items } : {}) } : {}) });
   }
 
   /** Makes version n live, forward or back, recording the KIFF Cards it runs under, if given. */
