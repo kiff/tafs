@@ -1103,7 +1103,6 @@ export const id: Words = {
   runs_more: "Tampilkan semua proses",
   runs_end: "Tidak ada yang lebih lama dalam proses yang disimpan",
   tz_words: (zone: string) => `Waktu dalam ${zone}`,
-  tz_schedule: (zone: string) => `Jadwalnya masih memakai ${zone}. Terapkan lagi zona waktu akun untuk memperbaruinya.`,
   steps_done: (n: number) => `Selesai · ${n} dari ${n}`,
   steps_at: (i: number, n: number, label: string) => `Langkah ${i} dari ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Masih membaca",

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
-import { LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, withLanguage, withZone, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
@@ -678,8 +678,8 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "every", every_minutes: 25 }] }))
       .toMatchObject({ isError: true, text: expect.stringContaining("the nearest is every 20 minutes") });
     const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }], when: { busy: "latest" } })).json as { version: number; words: string[] };
-    expect(made.words).toEqual(["Weekdays at 09:00", "If busy, runs the latest once it's free", "Replies to whoever wrote"]);
-    expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(made.version)]).toEqual({ wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }], busy: "latest", results: ["door_reply"] });
+    expect(made.words).toEqual(["Weekdays at 09:00 · UTC", "If busy, runs the latest once it's free", "Replies to whoever wrote"]);
+    expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(made.version)]).toEqual({ wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }], busy: "latest", results: ["door_reply"], zone: "UTC" });
     expect(w.agents.calls.filter((c: string) => /(create|update)Schedule/.test(c))).toEqual([]);
     // Coach can draft any connected app's event too.
     const ev = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_WON", name: "HubSpot · deal won" }] })).json as { version: number; words: string[] };
@@ -690,13 +690,23 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(withRecipe.version)]).toMatchObject({ why: "Refund double charges", what: [{ label: "Check", words: "Looks up the charge" }] });
   });
 
+  it("taf_dial writes the hours in the zone its person wrote from, and other changes leave them where they are", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, []);
+    const now = Date.parse("2026-10-16T12:00:00Z");
+    await w.deps.coach!.put(`${T}#person-zone#u_ana`, { zone: "Europe/Paris", at: "" }, new Date(now + 3600_000));
+    const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "daily", at: "20:00" }] }, { act: "u_ana" })).json as { version: number; words: string[] };
+    expect(made.words[0]).toBe("Every day at 20:00 · Central European Time");
+    expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(made.version)]?.zone).toBe("Europe/Paris");
+  });
+
   // A taf from before, whose schedule wakes the AI at every firing, gets the read it checks first at its next dial change.
   it("taf_dial adds a check to a taf from before: the next version carries it, and a checked taf keeps one timetable", async () => {
     const w = world();
     w.agents.versions.set(`${T}|${RAE}`, []);
     const check = { tool: "list_requests_k3f9", arguments: { status: "open" }, items: "data", cursor: "created", first: "all" };
     const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }], check })).json as { version: number; words: string[] };
-    expect(made.words[0]).toBe("Weekdays at 09:00 · checks for new work first");
+    expect(made.words[0]).toBe("Weekdays at 09:00 · UTC · checks for new work first");
     expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(made.version)]?.check).toEqual(check);
     // Nothing reaches the scheduler, nor the taf's record, until the version goes live.
     expect(w.agents.calls.filter((c: string) => /(create|update)Schedule/.test(c))).toEqual([]);
@@ -1205,7 +1215,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "How did it go?" }, "ana");
     const sent = w.agents.events.get(w.agents.runs[0]!.session)!.at(-1)!.body as { text: string };
     // Coach's lines first, then the reply-language line every message carries, then the owner's words.
-    expect(sent.text).toBe(withLanguage(`[tafs coach lines]\n[taf Refunds run ${task.json.run} ended: Refund order 42] It failed. error: "Stripe said no."\nThe owner says: How did it go?`, "en"));
+    expect(sent.text).toBe(withZone(withLanguage(`[tafs coach lines]\n[taf Refunds run ${task.json.run} ended: Refund order 42] It failed. error: "Stripe said no."\nThe owner says: How did it go?`, "en"), undefined, new Date("2026-10-16T12:00:00Z")));
     const after = await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana");
     expect(after.body.coach_lines).toBeUndefined();
     expect(after.body.messages.at(-1)).toMatchObject({ from: "owner", text: "How did it go?" });

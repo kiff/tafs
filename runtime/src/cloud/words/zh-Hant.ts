@@ -1103,7 +1103,6 @@ export const zhHant: Words = {
   runs_more: "顯示所有執行",
   runs_end: "保留的執行中沒有更早的了",
   tz_words: (zone: string) => `時間以 ${zone} 計`,
-  tz_schedule: (zone: string) => `它的排程仍使用 ${zone}。請再次套用帳號的時區來更新它。`,
   steps_done: (n: number) => `完成 · ${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `第 ${i} 步，共 ${n} 步${label ? ` · ${label}` : ""}`,
   loop_title: "仍在讀取",

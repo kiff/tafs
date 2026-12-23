@@ -1650,10 +1650,10 @@ screen is **"Conta"**.
   language. **From the Chrome extension** (a request from its own origin, to the side panel's routes) the line names **no language for the person**: the extension sends its *browser's* language as `Accept-Language`, which says nothing about them (a French Chrome and an English owner: "Wiki lookup" came back in French, 23 Nov). The rule there is: the language of the message; if that isn't clear, the language of the conversation so far, else English. Coach also writes what the app shows (questions, cards, a version's note, a taf's
   summary) in the app's language. A line the person types that starts as one of tafs' own (`[tafs language]`, `[tafs time zone]`, `[tafs usage]`) is
   dropped from their message, so only tafs cloud's rule reaches the taf. A taf's message sent again under its `client_message_id` matches
-  kiff/agents' digest with the line or without it (one sent before the line). For an account outside UTC, a
-  `[tafs time zone]` line beside it says the account's zone and the time there now, and that every
-  time Coach writes (a cron, an at, a time in a message) is in it, as the owner says it: kiff/agents'
-  own date line is in UTC, and a cron converted to it ran an hour early.
+  kiff/agents' digest with the line or without it (one sent before the line). A `[tafs time zone]`
+  line beside it says the person's own zone, UTC too, and the time there now, that every time Coach
+  writes (a cron, an at, a time in a message) is in it, as they say it, and that an hour is said with
+  its place: kiff/agents' own date line is in UTC, and a cron converted to it ran an hour early.
 - **A taf** follows the person writing in its chat. Its reports and alerts to its owner go in the
   account's language, as tafs cloud keeps it from the person's Coach chats: its instructions say so
   from its build, or its next Upgrade once the language changes. A message to a customer keeps the

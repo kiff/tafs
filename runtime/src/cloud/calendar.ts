@@ -6,7 +6,7 @@
  * itself, or a run's next try. Nothing past, nothing invented: a paused taf's schedules are off, so they're not here.
  */
 import type { Run, Schedule } from "./agents.js";
-import { instantIn, triggerOf, triggerWords } from "./triggers.js";
+import { instantIn, placedWords, triggerOf, triggerWords } from "./triggers.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
 /** One occurrence, as the apps draw it. */
@@ -175,12 +175,12 @@ export function firings(s: Schedule, from: string, to: string, zone: string, now
 /** A taf as the calendar names it. */
 export interface CalendarTaf { id: string; name: string; color: number }
 
-/** The schedule's words for its occurrences: the dial's form in words, or "On a schedule". */
+/** The schedule's words for its occurrences: the dial's form in words with its own zone's place, or "On a schedule". */
 function scheduleWords(s: Schedule, zone: string, lang: Lang = "en"): string {
   const w = wordsIn(lang);
   if (s.follow_up) return w.cal_follow_up;
   const t = triggerOf(s, zone);
-  return t ? triggerWords(t, lang) : w.dial_on_schedule;
+  return t ? placedWords(t, s.time_zone || "UTC", lang) : w.dial_on_schedule;
 }
 
 /** A range's events for one taf: its schedules' firings, its follow-ups and its runs' next tries, after now. */
@@ -190,7 +190,9 @@ export function eventsOf(taf: CalendarTaf, schedules: Schedule[], runs: Run[], f
   const event = (kind: CalendarEvent["kind"], at: string, words: string, count = 1): CalendarEvent => ({ taf: taf.id, name: taf.name, color: taf.color, kind, at, ...localOf(at, zone), words, count });
   for (const s of schedules) {
     const kind = s.follow_up ? "follow_up" : "schedule";
-    const words = scheduleWords(s, zone, lang);
+    // The place is said when it isn't where the calendar is read.
+    const own = s.time_zone || "UTC", t = triggerOf(s, zone);
+    const words = own === zone && !s.follow_up && t ? triggerWords(t, lang) : scheduleWords(s, zone, lang);
     // By the day it falls on in the account's zone: a day with more than FOLD_AT firings is one event, at its first.
     const byDay = new Map<string, string[]>();
     for (const at of firings(s, from, to, zone, now)) {

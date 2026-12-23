@@ -740,13 +740,16 @@ ends at the account's midnight. When the device's zone differs, the app offers i
 "Use Europe/Paris for times in tafs?". Yes sets it in KIFF with a signed call
 (`PUT /v1/me/time-zone`, one Face ID). Not now is remembered for that zone and account.
 
-After KIFF confirms a chosen zone, the phone asks tafs cloud to apply that confirmed zone
-to recurring schedules (`POST /v1/account/time-zone`), then refreshes times and drops its
-cached Activity/run pages. Absolute one-off times and follow-ups keep their instants.
-If scheduling fails, Account says the zone changed but schedules still need retry;
-repeating the change finishes only schedules still in another zone. Card names the
-account's zone. Tafs cloud never signs the person's KIFF change or accepts a zone from
-the caller in the synchronization request.
+**It never moves a taf's hours.** "Every evening at 8" is kept with the place it was said in:
+the zone of the person's own message to Coach (`X-Time-Zone`), kept with that chat, then on the
+taf's schedule (`time_zone`), which goes by it in winter and summer. A read never writes it, nor
+does a change of this setting; the person changes the hours with Coach or under Starts when. The
+hour is said with its place wherever it's agreed: "Every day at 20:00 · Central European Time".
+With no zone from the app, or one tafs cloud doesn't know, it's the account's.
+
+After KIFF confirms a chosen zone, the phone still calls `POST /v1/account/time-zone`, is answered,
+then refreshes times and drops its cached Activity/run pages. Card names the account's zone.
+tafs cloud never signs the person's KIFF change.
 
 ## Deleting the account
 

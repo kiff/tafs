@@ -1103,7 +1103,6 @@ export const th: Words = {
   runs_more: "แสดงการทำงานทั้งหมด",
   runs_end: "ไม่มีอะไรเก่ากว่านี้ในการทำงานที่เก็บไว้",
   tz_words: (zone: string) => `เวลาใน ${zone}`,
-  tz_schedule: (zone: string) => `ตารางเวลาของมันยังใช้ ${zone} อยู่ ใช้เขตเวลาของบัญชีอีกครั้งเพื่ออัปเดต`,
   steps_done: (n: number) => `เสร็จแล้ว · ${n} จาก ${n}`,
   steps_at: (i: number, n: number, label: string) => `ขั้นที่ ${i} จาก ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "ยังอ่านอยู่",

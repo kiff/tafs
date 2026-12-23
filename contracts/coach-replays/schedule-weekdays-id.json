@@ -78,7 +78,7 @@
             "taf_id": "taf-aaaa0000000000000000",
             "version": 3,
             "words": [
-              "Weekdays at 08:00",
+              "Weekdays at 08:00 · UTC",
               "If busy, skips the run",
               "Replies to whoever wrote"
             ],

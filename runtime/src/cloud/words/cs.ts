@@ -1103,7 +1103,6 @@ export const cs: Words = {
   runs_more: "Zobrazit všechny běhy",
   runs_end: "V uchovaných bězích nic staršího není",
   tz_words: (zone: string) => `Časy v ${zone}`,
-  tz_schedule: (zone: string) => `Jeho rozvrh stále používá ${zone}. Pro aktualizaci znovu použijte časové pásmo účtu.`,
   steps_done: (n: number) => `Hotovo · ${n} z ${n}`,
   steps_at: (i: number, n: number, label: string) => `Krok ${i} z ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Stále čte",

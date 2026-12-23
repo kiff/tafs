@@ -1108,7 +1108,6 @@ export const de: Words = {
   runs_more: "Alle Läufe zeigen",
   runs_end: "Nichts Älteres in den aufbewahrten Läufen",
   tz_words: (zone) => `Zeiten in ${zone}`,
-  tz_schedule: (zone) => `Sein Zeitplan nutzt noch ${zone}. Wende die Zeitzone des Kontos erneut an, um ihn zu aktualisieren.`,
   steps_done: (n) => `Erledigt · ${n} von ${n}`,
   steps_at: (i, n, label) => `Schritt ${i} von ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Liest noch",

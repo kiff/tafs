@@ -1110,7 +1110,6 @@ export const ar: Partial<Words> = {
   runs_more: "عرض كل التشغيلات",
   runs_end: "لا شيء أقدم في التشغيلات المحفوظة",
   tz_words: (zone) => `الأوقات بتوقيت ${zone}`,
-  tz_schedule: (zone) => `لا يزال جدوله يستخدم ${zone}. طبّق المنطقة الزمنية للحساب مرة أخرى لتحديثه.`,
   steps_done: (n) => `تم · ${n} من ${n}`,
   steps_at: (i, n, label) => `الخطوة ${i} من ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "لا يزال يقرأ",

@@ -1103,7 +1103,6 @@ export const bg: Words = {
   runs_more: "Покажи всички изпълнения",
   runs_end: "Няма по-стари в запазените изпълнения",
   tz_words: (zone: string) => `Часове в ${zone}`,
-  tz_schedule: (zone: string) => `Графикът му още ползва ${zone}. Приложете отново часовата зона на акаунта, за да го обновите.`,
   steps_done: (n: number) => `Готово · ${n} от ${n}`,
   steps_at: (i: number, n: number, label: string) => `Стъпка ${i} от ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Още чете",
