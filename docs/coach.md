@@ -492,6 +492,20 @@ things (`runtime/src/cloud/approval.ts`):
   yes to both, with one tap, so its Approve is drawn with no Agree of the rules before it. A limit or a tool Coach
   suggested is theirs once they sign it, like one they typed. What's signed is what they read: the Cards are held to the
   newest notice's rules, and a Card KIFF drew no lines for is refused before the tap (`card_unworded`).
+  **One signature for the whole job, with its apps.** When KIFF's draft names the taf's connections (`connections`: each
+  one's grant, digest, app, account and tools), one card and one fingerprint approve its Cards and every app in it
+  (`decideJob`). It's the draft that's signed, at its version, which KIFF changes with any connection. Before it's asked,
+  every connection is read, is worded by KIFF (one `connection` line each), and is held value by value to planque's grant
+  (`jobChange`: the grant, its digest, this taf's agent, signed in and not yet connected); every app also passes its own
+  approval's checks (`jobCheck`). A connection that can't be read is never a draft without any: it's `read_again`. One that
+  isn't what planque holds, or an app the Cards cover that waits and isn't in the draft (`app_unnamed`), is `failed: …`, so
+  Coach asks for that app or drafts again. Once KIFF issued the draft, tafs cloud asks planque to connect its apps
+  (`connectApproved`, planque's `POST /v1/accounts/{tenant}/drafts/{draft}/connect`), and Coach hears `approved` only when
+  all are in. While one isn't, the card says "Connecting …": the phone's report is answered 409 `sign_in_not_confirmed`, and
+  the next report or read of the chat asks again (`connectOnRead`), with nothing more to sign. A connection planque found
+  changed, or an approval it no longer takes, is `failed: …`: the rules stay approved, and those apps take their own
+  approval. A computer's passkey can't sign it: the card says to approve it on the phone. A draft that names no
+  connections is approved as before.
   **The owner reads why, on every read.** What goes to Coach is written for Coach, and kiff/agents
   records only that, so the owner's own reason is kept beside it: whenever tafs cloud answers an
   approval card in the person's place with a failure (the check on the read, Approve's refusal at
