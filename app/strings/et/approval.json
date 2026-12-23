@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "See seade ei saa kinnitada. Kinnita mõnes teises seadmes, mis on sinu kontole sisse logitud.",
   "approval.device_can_not_approve_phone": "See seade ei saa seda kinnitada. Kinnita see oma telefonis.",
   "approval.did_not_recognise_you_nothing": "Tuvastamine ei õnnestunud ({either}), seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.",
+  "approval.digest_lang": "Näidatud keeles, milles sinu arvuti küsis: {language}.",
+  "approval.digest_unchecked": "Seda taotlust ei õnnestunud selles telefonis kontrollida, seega seda ei näidata. Midagi ei kinnitatud.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID või Touch ID",
   "approval.first_taf": "Tafi seadistamine vajab kinnitusi: Coach palub sul kinnitada selle tööriistad ja tafi Cardi.",

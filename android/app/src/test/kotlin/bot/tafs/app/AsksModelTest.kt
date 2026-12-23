@@ -126,6 +126,53 @@ class AsksModelTest {
     assertEquals(listOf(listOf("Sends invoices from Stripe")), frame.draft.cardLines)
   }
 
+  /**
+   * A taf with no app's confirm, through a computer's ask (vectors/approve-offered.json N1 to N3): drawn when KIFF's draft was read
+   * holding no Card, unsigned, at the version the ask names, and Approve sends the stored confirm. Its Cards unread (null or
+   * absent), a draft already confirmed, or another version is never drawn, so the phone offers Decline alone.
+   */
+  @Test fun aConfirmOfATafWithNoAppIsDrawnOnlyWhenItsCardsWereReadAndAreNone() = runTest {
+    val m = model()
+    fun confirm(id: String, draft: String) = ask(id, "https://api.kiff.dev/v1/me/agent-drafts/$draft/confirm", """{"version":"v7"}""")
+    transport.answer(asksRead, 200, asksJson(confirm("ask_1", "dr_1"), confirm("ask_2", "dr_2"), confirm("ask_3", "dr_3"), confirm("ask_4", "dr_4"), confirm("ask_5", "dr_5")))
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, """{"id":"dr_1","agent_id":"email-replies","status":"draft","version":"v7","cards":[]}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_2", 200, """{"id":"dr_2","agent_id":"email-replies","status":"draft","version":"v7","cards":null}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_3", 200, """{"id":"dr_3","agent_id":"email-replies","status":"draft","version":"v7"}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_4", 200, """{"id":"dr_4","agent_id":"email-replies","status":"confirmed","version":"v7","cards":[]}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_5", 200, """{"id":"dr_5","agent_id":"email-replies","status":"draft","version":"v6","cards":[]}""")
+    m.loadAsks()
+    assertTrue(m.askFrames.value["ask_1"] is AskFrame.NoApp)
+    // N2 (null), N3 (absent): unread is never none. A confirmed draft, or another version, isn't what's asked.
+    listOf("ask_2", "ask_3", "ask_4", "ask_5").forEach { assertNull(it, m.askFrames.value[it]) }
+    transport.answer("POST /v1/me/agent-drafts/dr_1/confirm", 200)
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.approveAsk(m.asks.value[0], Words.Approval.NoApp.title))
+    val sent = transport.requestsTo("POST /v1/me/agent-drafts/dr_1/confirm").single()
+    assertArrayEquals("""{"version":"v7"}""".toByteArray(), sent.body)
+    assertEquals("ask_1", sent.headers[Asks.HEADER])
+  }
+
+  /**
+   * A read of the asks that fails is said (asksUnread), never taken for nothing asked: the list stays as it was read last, and the
+   * next read that answers clears it. An empty answer that came is empty, and says so.
+   */
+  @Test fun aReadOfTheAsksThatFailsIsSaidAndNeverTakenForNothingAsked() = runTest {
+    val m = model()
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", """{"agent":"ag_1"}""")
+    transport.answer(asksRead, 200, asksJson(card))
+    transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail"]}""")
+    m.loadAsks()
+    assertFalse(m.asksUnread.value)
+    transport.answer(asksRead, 503, """{"error":"try again"}""")
+    m.loadAsks()
+    assertTrue(m.asksUnread.value)
+    assertEquals(listOf("ask_1"), m.asks.value.map { it.id })
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    m.loadAsks()
+    assertFalse(m.asksUnread.value)
+    assertTrue(m.asks.value.isEmpty())
+  }
+
   /** A version's switch shows its note and the Cards its draft brings; with no draft, the taf's Cards don't change. */
   @Test fun aVersionAskShowsItsNoteAndItsCardsOrNoneWhenItKeepsThem() = runTest {
     val m = model()

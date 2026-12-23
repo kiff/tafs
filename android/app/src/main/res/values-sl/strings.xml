@@ -117,6 +117,8 @@
     <string name="approval_device_can_not_approve_approve">Ta naprava ne more odobravati. Odobrite na drugi napravi, prijavljeni v vaš račun.</string>
     <string name="approval_device_can_not_approve_phone">Ta naprava tega ne more odobriti. Odobrite v telefonu.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
+    <string name="approval_digest_lang">Prikazano v jeziku, v katerem je vprašal vaš računalnik: %1$s.</string>
+    <string name="approval_digest_unchecked">Te zahteve v tem telefonu ni bilo mogoče preveriti, zato ni prikazana. Nič ni bilo odobreno.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ali Touch ID</string>
     <string name="approval_first_taf">Nastavitev tafa potrebuje odobritve: Coach vas prosi, da odobrite njegova orodja in Card tafa.</string>

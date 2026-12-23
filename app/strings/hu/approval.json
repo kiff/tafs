@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Ez az eszköz nem tud jóváhagyni. Hagyd jóvá egy másik, a fiókodba bejelentkezett eszközön.",
   "approval.device_can_not_approve_phone": "Ez az eszköz ezt nem tudja jóváhagyni. Hagyd jóvá a telefonodon.",
   "approval.did_not_recognise_you_nothing": "Nem ismert fel ({either}), így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.",
+  "approval.digest_lang": "A számítógéped kérésének nyelvén látható: {language}.",
+  "approval.digest_unchecked": "Ezt a kérést ezen a telefonon nem sikerült ellenőrizni, ezért nem jelenik meg. Semmi sem lett jóváhagyva.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID vagy Touch ID",
   "approval.first_taf": "Egy taf beállításához jóváhagyások kellenek: a Coach megkér, hogy hagyd jóvá az eszközeit és a taf Cardját.",

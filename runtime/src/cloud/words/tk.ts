@@ -29,4 +29,6 @@ export const tk: Partial<Words> = {
   ai_consent_paused_not_given: "Bes edildi: bu taf-yň işlemeleri üçin AI ulanmaga berlen rugsat yzyna alyndy. Gaýtadan rugsat berlende ýa-da taf-lary dolandyrýan biri ony öz üstüne alanda dowam eder.",
   ai_consent_paused_left: "Bes edildi: işlemeleri AI razylygyny ulanan adam indi hasapda ýok. taf-lary dolandyrýan biri ony öz üstüne alanda dowam eder.",
   push_ask_body: "Kompýuteriňiz siziň tassyklamaňyzy soraýar. Görmek üçin tafs-y açyň.",
+  // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
+  approval_no_app_text: "Hiç bir programma birikdirilmedik we onuň Card-y ýok, şonuň üçin hiç bir programmada hereket edip ýa-da pul geçirip bilmez. Gurnamak üçin tassyklaň.",
 };
