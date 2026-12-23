@@ -1,11 +1,13 @@
 What to test in this build (iPhone, iPad and Mac):
 
-1. A taf's chat keeps its words. In a taf's chat, type half a sentence without sending it. Open Coach or another taf, then come back: your words are still there. Do the same in Coach.
+1. A photo shows as a picture. Send a photo in Coach's chat or a taf's chat: it shows as the picture itself, with its name under it, not as a file's name. Two or more show two across.
 
-2. A photo with no network. Turn the network off (Airplane Mode on iPhone or iPad, Wi-Fi off on a Mac), attach a photo in a taf's chat and type a message. The photo says it didn't go up, and Send waits.
+2. A photo opens at a tap. Tap a sent photo: it opens large over the chat. Try Zoom, then Close, a swipe down, or a tap outside it. With several, the arrows go to the message's other photos.
 
-3. The network back. Turn the network on again: the photo goes up by itself, or tap Try again. Then send: the message and its photo arrive together, once.
+3. Save and Share. In the opened photo, tap Save to Photos (Download on a Mac): the first time the system asks to add to your photos only. Then Share: what goes is the picture itself, never a link.
 
-4. Without the photo. With a photo that didn't go up, take it out with its x: the message can then go without it.
+4. A photo before it's sent. Attach a photo and tap it in the tray, before sending: it opens with Close and Remove, and neither Share nor Save.
+
+5. Approving a taf's Card. Ask Coach to set up a new job that uses one of your apps, and approve its Card: it goes through as before, with your Face ID or Touch ID.
 
 Tell us anything that reads oddly, any screen with empty lines or blank words, or any screen where you weren't sure what to do next.
