@@ -1109,17 +1109,23 @@ export function asKIFFDraws<D extends { cards?: unknown; category_lines?: unknow
   type Rec = Record<string, unknown>;
   const list = (v: unknown) => (Array.isArray(v) ? v : []) as Rec[];
   const limits = new Set<string>();
-  const cards = (draft.cards as Rec[]).map((c, i) => {
+  const cards = (draft.cards as Rec[]).map((c) => {
     if ("lines" in c) { for (const l of list(c.lines) as unknown[]) if (typeof l === "string" && l.trim()) limits.add(l); return c; }
-    const terms: string[] = [];
+    // As kiff/cloud cardwords.Say has them: a term is drawn, and a bare tool, what it opens and a count of 0 are said by kind.
+    const lines: string[] = [], term = (l: string) => { lines.push(l); limits.add(l); };
     for (const g of list(c.grants)) {
-      if (list(g.per_action_max).length || g.resources) terms.push(`${String(g.action)}: ${JSON.stringify([g.per_action_max, g.resources])}`);
-      if (g.purchase) terms.push(`${String(g.action)} buys: ${JSON.stringify(g.purchase)}`);
+      if (list(g.per_action_max).length || g.resources) term(`${String(g.action)}: ${JSON.stringify([g.per_action_max, g.resources])}`);
+      else lines.push(String(g.action));
+      for (const o of list(g.opens)) if (o.argument) term(`opens ${JSON.stringify(o)}`); else lines.push(`opens ${String(o.class)}`);
+      if (g.purchase) term(`buys: ${JSON.stringify(g.purchase)}`);
     }
-    for (const a of list(c.aggregates)) terms.push(a.origin === "guard" ? "KIFF's own stop" : `in total: ${JSON.stringify([a.quantity, a.limit, a.window, a.per, a.actions])}`);
-    if (c.hold_expiry) terms.push(`a question waits ${String(c.hold_expiry)}`);
-    for (const t of terms) limits.add(t);
-    return { lines: [`KIFF: ${String(c.id ?? i)}`, ...list(c.grants).map((g) => String(g.action)), ...terms], ...c };
+    for (const a of list(c.aggregates)) {
+      if (a.origin === "guard") term("KIFF's own stop");
+      else if (a.quantity === "count" && a.limit === 0 && !a.per) lines.push("each call asks");
+      else term(`in total: ${JSON.stringify([a.quantity, a.limit, a.window, a.per, a.actions])}`);
+    }
+    if (c.on_exceed === "owner") term(`a question waits ${String(c.hold_expiry ?? "as KIFF has it")}`);
+    return { lines, ...c };
   });
   const category_lines = [{ group: "goes_ahead", category: "read", words: "Reads: goes ahead" }, ...[...limits].map((words) => ({ group: "asks_first", category: "limit", words })),
     { group: "cant", category: "closed", words: "Everything else: can't" }];

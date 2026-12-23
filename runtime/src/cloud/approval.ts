@@ -199,38 +199,45 @@ function closedRefusal(answer: string, code: string, grant: ApprovalGrant): stri
  * The first Card, by its id, with a term KIFF drew no line for: the person signs KIFF's lines, so what none says is read by
  * nobody. KIFF's answer is held against itself, and no word of it is read. A Card's own `lines` come whole or not at all
  * (kiff/cloud card_lines.go), and the apps draw `drawn` in their place, where each term stands in the Card's own words
- * (card_terms.go): so as many different lines of the Card are among them as its data has terms. KIFF draws one line for two
- * Cards that say the same, true of both, so a line may stand for each; it never stands for two terms of one Card. What runs,
- * asks or can't is said by the lines by kind, so a Card with tools has one of those.
+ * (card_terms.go). So each of its own lines is among them, but for those the lines by kind say already (saidByKind): a line
+ * KIFF adds one day is a term until it says otherwise. The same words are drawn once, for two Cards or for two purchases
+ * under one rule, and are true of each; two terms are never one line, since they read differently. What runs, asks or can't
+ * is said by the lines by kind, so a Card with tools has one of those.
  */
 export function unwordedCard(cards: readonly unknown[], drawn: readonly DrawnLine[] | undefined): string | undefined {
   const limits = new Set((drawn ?? []).filter((l) => l.category === "limit").map((l) => l.words));
   const byKind = (drawn ?? []).some((l) => !["limit", "connection", "closed"].includes(l.category));
   for (const c of cards) {
-    const card = (c ?? {}) as { id?: unknown; grants?: unknown; aggregates?: unknown; lines?: unknown };
-    const held = (x: unknown) => (Array.isArray(x) ? x.length : 0);
-    const least = held(card.grants) || (held(card.aggregates) ? 1 : 0);
+    const card = (c ?? {}) as { id?: unknown; lines?: unknown };
     const said = Array.isArray(card.lines) ? card.lines.filter((l): l is string => typeof l === "string" && l.trim() !== "") : [];
-    if (said.length < least || (held(card.grants) && !byKind) || new Set(said.filter((l) => limits.has(l))).size < termsOn(card)) return String(card.id ?? "");
+    const { tools, least, kinds } = saidByKind(c);
+    if (said.length < least || (tools && !byKind) || said.filter((l) => !limits.has(l)).length > kinds) return String(card.id ?? "");
   }
   return undefined;
 }
 
 /**
- * How many of a Card's terms the lines by kind can't say, each of which KIFF words by itself (kiff/cloud cardwords.Say): a
- * tool's caps and scope, its purchase rule with its address, each total that isn't KIFF's own stop, and how long a question
- * waits. A count of 0 is said by kind ("asks you first"), and so is everything on a Card that refuses every call.
+ * Of a Card's own lines, as KIFF writes them (kiff/cloud cardwords.Say): how many at `least` it has (one for each tool, each
+ * purchase rule and each total of the person's), and how many the lines by kind say already (`kinds`): a tool's bare name,
+ * what it opens for every call, and a count of 0. A Card that refuses every call says nothing else.
  */
-function termsOn(raw: unknown): number {
-  const card = raw as { grants?: unknown; aggregates?: unknown; on_exceed?: unknown; hold_expiry?: unknown };
-  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Array<Record<string, unknown> | null>;
-  const asks = card.on_exceed !== "refuse";
-  const zero = (a: Record<string, unknown> | null) => !String(a?.quantity ?? "").toLowerCase().startsWith("sum(") && a?.limit === 0 && !a.per;
-  const room = (a: Record<string, unknown> | null) => list(a?.room_grants).length > 0 || Number(a?.extra_room ?? 0) > 0;
+function saidByKind(raw: unknown): { tools: boolean; least: number; kinds: number } {
+  type Rec = Record<string, unknown> | null;
+  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Rec[];
+  const card = (raw ?? {}) as { grants?: unknown; aggregates?: unknown; on_exceed?: unknown };
+  const asks = card.on_exceed === "owner", grants = list(card.grants);
+  const zero = (a: Rec) => !String(a?.quantity ?? "").toLowerCase().startsWith("sum(") && a?.limit === 0 && !a.per;
+  const room = (a: Rec) => list(a?.room_grants).length > 0 || Number(a?.extra_room ?? 0) > 0;
   const totals = list(card.aggregates).filter((a) => !isGuard(a));
-  if (!asks && totals.some((a) => zero(a) && !list(a?.actions).length && !room(a))) return 0;
-  const tools = list(card.grants).reduce((n, g) => n + (list(g?.per_action_max).length || g?.resources ? 1 : 0) + (g?.purchase ? 1 : 0), 0);
-  return tools + totals.filter((a) => !zero(a) || (!asks && room(a))).length + (asks && typeof card.hold_expiry === "string" && card.hold_expiry ? 1 : 0);
+  if (!asks && totals.some((a) => zero(a) && !list(a?.actions).length && !room(a))) return { tools: grants.length > 0, least: grants.length + 1, kinds: Infinity };
+  // An opening is said by kind where it's for every call; not one for some of them, nor of a tool the person said only reads.
+  const opened = (g: Rec) => (g?.kind === "read" && g.tool_class && g.tool_class !== "read" ? [] : list(g?.opens).filter((o) => !o?.argument));
+  return {
+    tools: grants.length > 0,
+    least: grants.length + grants.filter((g) => g?.purchase).length + totals.length,
+    kinds: grants.reduce((n, g) => n + (list(g?.per_action_max).length || g?.resources ? 0 : 1) + opened(g).length, 0)
+      + totals.filter((a) => zero(a) && (asks || (list(a?.actions).length > 0 && !room(a)))).length,
+  };
 }
 
 /** Why a draft's Cards can't be signed as KIFF shows them; nothing when they can. `named` are the grants its own approval connects. */

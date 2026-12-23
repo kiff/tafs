@@ -601,10 +601,10 @@ things (`runtime/src/cloud/approval.ts`):
   rules to count.
   **A term with no line of KIFF's isn't put to a signature** (`card_unworded`, `unwordedCard`). KIFF's answer is held against
   itself, and no word of it is read: a Card's own `lines` come whole or not at all; the apps draw `category_lines` in their
-  place; so as many different lines of the Card are among them as its data has terms. A term is a tool's caps or scope, a
-  purchase rule, each total that isn't KIFF's own stop, and how long a question waits. One line may stand for two Cards that
-  say the same, never for two terms of one Card. A count of 0 and a Card that refuses every call are said by the lines by
-  kind, and a Card with tools has at least one of those. A tap, a taf being put on its version and an install all check it.
+  place; so each of the Card's own lines is among them, but for what the lines by kind say already (`saidByKind`): a
+  tool's bare name, what it opens for every call, a count of 0, and all of a Card that refuses every call. KIFF's own stop and
+  how long a question waits are terms like any other, and so is a line KIFF adds one day. The same words are drawn once, for
+  two Cards or two purchases under one rule, and are true of each. A Card with tools has at least one line by kind. A tap, a taf being put on its version and an install all check it.
   **What stays KIFF's.** Its Cards are checked against the rules alone, never against words. No list of phrases reads what
   Coach meant. A notice's row keys are never Coach's to write: `cards`, `card_title`, `rows_digest`, `lines_error`, and
   `limit_lines`, which the apps once read. Any a notice brings are dropped before it's sent (`withoutRows`,

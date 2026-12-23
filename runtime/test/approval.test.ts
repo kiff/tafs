@@ -1617,7 +1617,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "connected" }, { tools })];
     const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
-    const kiffs = [{ group: "goes_ahead", category: "read", words: "Reads your customers" }];
+    const kiffs = [{ group: "goes_ahead", category: "read", words: "Reads your customers" }, { group: "cant", category: "limit", words: "KIFF stops it if it runs away" }];
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ ...reads, lines: ["Look up customers", "KIFF stops it if it runs away"] }], category_lines: kiffs } as never;
     expect(await ask()).toMatchObject({ outcome: "sign" });
@@ -1639,36 +1639,35 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   });
 
   // The person signs KIFF's lines, and the apps draw them by kind in the place of each Card's own. So each term a Card holds is
-  // among the lines drawn, held as data, KIFF's string to KIFF's string: what isn't there is signed unread.
+  // among the lines drawn, held as data, KIFF's string to KIFF's string: what isn't there is signed unread. On what KIFF
+  // really writes (kiff/cloud at 494e609, in English), since a check made on lines of ours missed KIFF's own stop.
   it("puts a Card to a signature only where each thing it holds is a line the person reads", async () => {
+    const real = JSON.parse(readFileSync(new URL("./fixtures/kiff-card-lines.json", import.meta.url), "utf8")) as Array<{ name: string; card: { id: string; lines: string[] }; terms: string[] }>;
     const kind = { category: "money", words: "Take payments: goes ahead" }, closed = { category: "closed", words: "Everything else: can't" };
-    const limit = (...words: string[]) => words.map((w) => ({ category: "limit", words: w }));
-    const EACH = "Refund: up to €150 each; more asks you first", DAY = "€2,000 in total a day, then it asks you", WAIT = "refused if you don't answer within 1 day";
-    const pay = (id = "c1") => ({ id, on_exceed: "owner", hold_expiry: "24h", lines: ["Refund", EACH, DAY, WAIT],
-      grants: [{ action: "refund", per_action_max: [{ quantity: "sum(amount)", max: 15000 }] }], aggregates: [{ quantity: "sum(amount)", limit: 200000, window: "calendar_day" }] });
-    expect(unwordedCard([pay()], [kind, ...limit(EACH, DAY, WAIT), closed])).toBeUndefined();
-    // Any one term with no line, and two terms of one Card never stand on one line, drawn twice or not.
-    for (const left of [[EACH, DAY], [EACH, WAIT], [DAY, WAIT], [EACH, EACH, EACH], []]) expect(unwordedCard([pay()], [kind, ...limit(...left), closed]), left.join()).toBe("c1");
-    // Another Card's line is no line of this one's.
-    expect(unwordedCard([pay()], [kind, ...limit(EACH, DAY, "Reads up to 20 a day"), closed])).toBe("c1");
-    // Two Cards that say the same have one line for both, true of each.
-    expect(unwordedCard([pay(), pay("c2")], [kind, ...limit(EACH, DAY, WAIT), closed])).toBeUndefined();
-    // A Card with tools and no line by kind: what runs and what asks is said by none.
-    expect(unwordedCard([pay()], [...limit(EACH, DAY, WAIT), closed])).toBe("c1");
-    expect(unwordedCard([pay()], undefined)).toBe("c1");
-    // Its own lines short of its tools, as before.
-    expect(unwordedCard([{ id: "c1", grants: [{ action: "a" }, { action: "b" }], lines: ["Reads your customers"] }], [kind])).toBe("c1");
-    expect(unwordedCard([{ id: "c1", grants: [{ action: "a" }, { action: "b" }], lines: ["Reads your customers", "Adds a note"] }], [kind])).toBeUndefined();
-    // What KIFF says by kind, or as its own stop, asks for no line of its own: a count of 0, and a Card that refuses every call.
-    const zero = (on_exceed: string, more: object = {}) => ({ id: "c1", on_exceed, grants: [{ action: "a", ...more }], lines: ["A"], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }, { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] });
-    expect(unwordedCard([zero("owner")], [kind])).toBeUndefined();
-    expect(unwordedCard([zero("refuse", { per_action_max: [{ quantity: "sum(amount)", max: 1 }] })], [kind])).toBeUndefined();
-    // A scope, and a purchase rule with where it's delivered.
-    const holds = (more: object) => ({ id: "c1", on_exceed: "refuse", grants: [{ action: "a", ...more }], aggregates: [], lines: ["A", "delivers only to: 1 rue de la Paix"] });
-    for (const more of [{ resources: { parameter: "to", values: ["ana@example.com"] } }, { purchase: { mode: "ask_each_time" } }]) {
-      expect(unwordedCard([holds(more)], [kind])).toBe("c1");
-      expect(unwordedCard([holds(more)], [kind, ...limit("delivers only to: 1 rue de la Paix")])).toBeUndefined();
+    const drawn = (...words: string[]) => [kind, ...words.map((w) => ({ category: "limit", words: w })), closed];
+    for (const { name, card, terms } of real) {
+      const once = [...new Set(terms)];
+      expect(unwordedCard([card], drawn(...once)), name).toBeUndefined();
+      for (const gone of once) {
+        const left = once.filter((w) => w !== gone);
+        expect(unwordedCard([card], drawn(...left)), `${name}, without: ${gone}`).toBe(card.id);
+        // Nothing stands in for it: not another term drawn twice, nor another Card's line.
+        expect(unwordedCard([card], drawn(...left, left[0] ?? "", "Reads up to 20 a day")), `${name}, without: ${gone}`).toBe(card.id);
+      }
+      // One line for two Cards that say the same, true of each.
+      expect(unwordedCard([card, { ...card, id: "c9" }], drawn(...once)), name).toBeUndefined();
+      // What runs, asks or can't is said by the lines by kind: none, and none drawn at all.
+      expect(unwordedCard([card], drawn(...once).slice(1)), name).toBe(card.id);
+      expect(unwordedCard([card], undefined), name).toBe(card.id);
+      // Its own lines come whole: none, or one for some of its tools.
+      for (const lines of [undefined, [], ...((card as { grants?: unknown[] }).grants!.length > 1 ? [card.lines.slice(0, 1)] : [])]) expect(unwordedCard([{ ...card, lines }], drawn(...once)), `${name}: ${JSON.stringify(lines)}`).toBe(card.id);
     }
+    // A tool the person said only looks: what KIFF says of that is a term, where another tool's opening is said by kind.
+    const said = "20 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be undone";
+    const looks = (more: object) => ({ id: "c1", on_exceed: "owner", grants: [{ action: "find", tool_class: "irreversible", opens: [{ class: "irreversible" }], ...more }], lines: ["find", said, "20 calls a day, then it asks you"], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] });
+    expect(unwordedCard([looks({ kind: "read" })], drawn("20 calls a day, then it asks you"))).toBe("c1");
+    expect(unwordedCard([looks({ kind: "read" })], drawn("20 calls a day, then it asks you", said))).toBeUndefined();
+    expect(unwordedCard([looks({})], drawn("20 calls a day, then it asks you"))).toBeUndefined();
     // And on the card itself: Coach hears it, and nothing is signed.
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }] })];
@@ -6396,6 +6395,7 @@ describe("an approval for a taf with a Card names its grant", () => {
   it("says where the day its Card limits starts, above the apps, when this chat's hours are said in another place", async () => {
     const limited = over("find_file", "read_rows");
     (limited.cards[0]!.aggregates as unknown[]).unshift({ quantity: "count", limit: 20, window: "calendar_day" });
+    limited.cards[0]!.lines = [...limited.cards[0]!.lines, "20 calls a day, then calls are refused"];
     const words = async (draft: ReturnType<typeof over>, zones: Record<string, string>) => {
       const { w, read } = await twoApps([drive(), sheets()], draft);
       const session = w.stored.session;
