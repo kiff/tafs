@@ -378,7 +378,8 @@ In Coach's chat, a failed step of Coach's own ends `not_made` too, live and on a
 wrong, a look at the catalog, a read of a taf's Cards, a refusal of a grant that has since signed in. The person can do
 nothing about any of them, and Coach reads the reason and tries again or says what to do, so none is red or counted as
 failed. **What's still said is what a person can act on, or what an app can't do**: planque's refusal of a connection,
-by its code (`KIND_OF_CODE`: sign in again, the app doesn't allow it, tafs doesn't do that step, try later), on a
+by its code (`KIND_OF_CODE`: sign in again, connect the app again, the app doesn't allow it, tafs doesn't do that step,
+try later), on a
 request for a grant that hasn't signed in in the same run; and their paired Chrome being off. A code tafs cloud doesn't
 know is Coach's (`Steps.coachs`), so a new one is never shown as the person's trouble until it's given its words. A taf
 that isn't Coach keeps its failed steps, as above.

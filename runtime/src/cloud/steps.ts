@@ -206,11 +206,12 @@ export class Steps {
       : undefined;
     // The way forward is one the app has (go-to-market job 3: a sign-in refused for LinkedIn offered "its key instead", and
     // LinkedIn has no key): what it can do instead when it lacks the access; again later when it didn't answer; a key's when
-    // planque listed the app with one this run; the same again for a key request that was refused; else signing in again.
+    // planque listed the app with one this run; the same again for a key request that was refused, or a connection to make
+    // again; else signing in again.
     const next = kind === "cant" || kind === "not_served" ? w.step_connection_next_cant(vendor)
       : kind === "draft" ? w.step_connection_next_draft(vendor)
       : kind === "later" ? w.step_connection_next_later(vendor)
-      : this.keyRequests.has(callID) ? w.step_connection_next_again(vendor)
+      : kind === "again" || this.keyRequests.has(callID) ? w.step_connection_next_again(vendor)
       : vendor && this.keyApps.has(foldApp(vendor)) ? w.step_connection_next(vendor)
       : w.step_connection_next_sign_in(vendor);
     return { vendor, ...(key ? { key } : {}), ...(reason ? { reason } : {}), next };
@@ -263,7 +264,8 @@ export class Steps {
   /**
    * Whether a refused connection call on a grant (its status, tools, catalog or a read; never a request) is on an app this run's
    * answers already showed signed in or connected, and its refusal
-   * isn't one whose own line is true after that (the app doesn't allow it, tafs doesn't serve the step, a draft). Then "Coach couldn't connect" and "sign in again" would stand under a sign-in that worked (the OPPO
+   * isn't one whose own line is true after that (the app doesn't allow it, tafs doesn't serve the step, a draft, a
+   * connection to make again). Then "Coach couldn't connect" and "sign in again" would stand under a sign-in that worked (the OPPO
    * test, 5 Dec: "Coach couldn't connect" after a good sign-in): the call ends not made, and its reason is kept for Coach,
    * which tries again or says what happened.
    */
@@ -273,7 +275,7 @@ export class Steps {
     const key = this.targets.get(callID);
     if (key === undefined || !this.connectedKeys.has(key)) return false;
     const kind = refusalKind(text, code);
-    return kind !== "cant" && kind !== "not_served" && kind !== "draft";
+    return kind !== "cant" && kind !== "not_served" && kind !== "draft" && kind !== "again";
   }
 
   /** Whether a call is a connection call (planque) of this run. */
@@ -617,6 +619,11 @@ const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
   ["permit_expired", "later"],
   // The app couldn't be reached before anything was sent: the same call can go again later.
   ["vendor_unreachable", "later"],
+  // What the person agreed to on this connection isn't what it needs now: the app changed a tool they approved, or the file
+  // isn't one they picked. Connecting it again asks them for both, and the sign-in itself is good.
+  ["operation_changed", "again"], ["not_picked", "again"],
+  // The app was taken off tafs's list, or isn't offered to this account: tafs's own "not served", never the app's "can't".
+  ["app_closed", "not_served"], ["qonto_unavailable", "not_served"],
 ]);
 
 /**
@@ -675,13 +682,14 @@ export function keptCoachGuard(text: unknown): boolean {
  * again gives the same access (go-to-market job 3: LinkedIn's page posting, "Ensure you have the scope"), so the way
  * forward is what the app can do instead.
  */
-export type RefusalKind = "cant" | "not_served" | "draft" | "later" | "sign_in" | "other";
+export type RefusalKind = "cant" | "not_served" | "draft" | "later" | "sign_in" | "again" | "other";
 
 /**
  * What kind of refusal a connection call's answer is, for the person's words: the app lacks the access (`cant`), tafs
  * doesn't serve the step there and the app was never called (`not_served`), the step
  * is the owner's own to finish in the app, tafs making it only as a draft (`draft`), it didn't answer or is down (`later`),
- * the sign-in didn't finish (`sign_in`), or anything else (`other`): nothing the person can act on, so it's Coach's.
+ * the sign-in didn't finish (`sign_in`), the connection has to be made again (`again`), or anything else (`other`):
+ * nothing the person can act on, so it's Coach's.
  */
 export function refusalKind(text: unknown, code?: unknown): RefusalKind {
   // planque's own code says it, and one that names no kind here is `other`: the words are read only when it gave no code.

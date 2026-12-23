@@ -410,6 +410,39 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(s.coachs("c2", guard, "coach_request")).toBe(false);
   });
 
+  // planque's whole list of a relayed call's codes (internal/planque/relay.go), each on its side: a new one is Coach's until
+  // it's read here.
+  it("puts each code of a call planque refuses on its side: the person's when there's something they can do or the app can't", () => {
+    const theirs = {
+      signed_out: "sign_in", account_unclear: "sign_in", operation_changed: "again", not_picked: "again", draft_only: "draft",
+      app_closed: "not_served", qonto_unavailable: "not_served", tool_not_served: "not_served",
+      values_unchecked: "later", permit_expired: "later", vendor_unreachable: "later",
+    };
+    const coachs = ["not_granted", "permit_invalid", "halt_unknown", "halted", "halted_before", "bad_arguments", "arguments_refused",
+      "operation_reused", "draft_unkept", "record_unavailable", "profile_not_applied", "definition_invalid", "definition_unread",
+      "connection_unavailable", "waits_for_key", "waits_for_approval", "pin_mismatch"];
+    const s = new Steps();
+    s.call("planque", { action: "read", grant: "grt_abc123" }, "c1");
+    for (const [code, kind] of Object.entries(theirs)) {
+      expect(refusalKind("Not sent: it was refused.", code), code).toBe(kind);
+      expect(s.coachs("c1", "Not sent: it was refused.", code), code).toBe(false);
+      expect(s.connectionRefusal("c1", "Not sent: it was refused.", code)?.next, code).toMatch(/^Next: /);
+    }
+    for (const code of coachs) expect(s.coachs("c1", "Not sent: it was refused.", code), code).toBe(true);
+  });
+
+  it("asks them to connect again when what they agreed to changed, on an app that showed connected too", () => {
+    const s = new Steps();
+    s.call("planque", { action: "read", grant: "grt_abc123" }, "c1");
+    s.markConnected({ key: "grt_abc123" }, '{"id":"grt_abc123","status":"connected"}');
+    for (const code of ["operation_changed", "not_picked"]) {
+      expect(s.coachs("c1", "Not sent.", code), code).toBe(false);
+      expect(s.connectionRefusal("c1", "Not sent.", code)?.next, code).toBe("Next: ask Coach to connect it again, or to use another app.");
+    }
+    // A sign-in to do again would stand under one that worked: still Coach's.
+    expect(s.coachs("c1", "Not sent.", "signed_out")).toBe(true);
+  });
+
   it("hides every refusal of the tools a request sets by its code, the ones its words never caught too", () => {
     // planque's own messages, one per code; the first two read red by their words before the code was named.
     for (const [code, text] of [
