@@ -83,8 +83,13 @@ folder (`tmp/attachments/<id>`, under its own name only) and is removed on sign-
 Android, the id keeps only its ASCII letters, digits, `_` and `-` (`AppModel.openedFolder`), and a name that is only a path
 step (`.`, `..`) is `file` (`FileText.name`), so neither reaches outside that folder.
 
-On Android a sent file opens in the phone's own app for its kind (Photos, a PDF viewer),
-handed over read-only through the app's FileProvider. The copy goes into the app's cache
+On Android a message's photos are drawn as pictures (`views/PhotoViews.kt`): two across and the same size, one alone wider, each with its name. A tap opens it
+over the chat, dimmed behind: at the top right Zoom (Fit, Actual size, 200%, and a pinch), Download (a copy to the phone's
+Pictures/tafs, said when saved or not), Share (the photo itself to the share sheet, never a link) and Close; its name and
+"sent at" under it; arrows to the message's other photos. A tap outside it, a swipe down or Back closes it. A long press on
+a picture offers Share, Save to Photos and Open. A photo is downloaded once and its kept copy read after
+(`AppModel.openFile`); a copy whose size isn't the file's is downloaded again. Any other file opens in the phone's own app for
+its kind (a PDF viewer), handed over read-only through the app's FileProvider. The copy goes into the app's cache
 (`cache/attachments/<id>`, under its own name only) and is removed on sign-out. The id keeps only its letters,
 digits, `_` and `-`, and a name that is only a path step (`.`, `..`) is `file`, so neither reaches outside that folder. The
 paperclip's photos come from the system photo picker, which gives the app only the

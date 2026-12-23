@@ -257,14 +257,20 @@ private fun FileIcon(mediaType: String, thumbnail: ByteArray? = null) {
   }
 }
 
-/** The files sent with a message, in the thread: each opens full size, in the phone's own app for its kind. */
+/**
+ * The files sent with a message, in the thread: its photos as pictures, two across, each opened in the app's own viewer
+ * ([PhotoGrid]); any other file as a row that opens full size in the phone's own app for its kind. [sentAt] is the message's
+ * time, said under an opened photo.
+ */
 @Composable
-fun MessageFiles(files: List<AttachmentRef>, tafId: String, actions: FileActions) {
+fun MessageFiles(files: List<AttachmentRef>, tafId: String, actions: FileActions, sentAt: String? = null) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   var opening by remember { mutableStateOf<String?>(null) }
+  val photos = files.filter(::isPhoto)
   Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    files.forEach { file ->
+    if (photos.isNotEmpty()) PhotoGrid(photos, tafId, actions, sentAt)
+    files.filterNot(::isPhoto).forEach { file ->
       val shape = RoundedCornerShape(12.dp)
       Row(
         Modifier

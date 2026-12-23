@@ -892,7 +892,10 @@ private fun MessageBody(
         }
       }
       // The files sent with it, each opened full size.
-      if (message.attachments.isNotEmpty()) MessageFiles(message.attachments, tafId, files)
+      if (message.attachments.isNotEmpty()) {
+        val is24 = android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)
+        MessageFiles(message.attachments, tafId, files, sentAt = bot.tafs.app.model.messageTime(message.at, is24))
+      }
       // Written while a card waited: these words were the card's answer (`answers`).
       if (message.answers != null) Text(Chat.ANSWERED_CARD, style = scaled(12, color = Theme.dim))
       MessageTime(message)

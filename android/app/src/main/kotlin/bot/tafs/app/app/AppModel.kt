@@ -1269,6 +1269,13 @@ const val KEPT_FILES = "kept-files"
  * The app's state and what changes it, as iOS's AppModel has it. The phone never decides: in
  * production KIFF decides every action; [CardCheck] only drives the sample.
  */
+/** How Coach's first draft is claimed by tafs cloud: KIFF's claim secret, or the claim sealed to tafs cloud, which the phone never opens. */
+sealed interface CoachClaim {
+  val value: String
+  data class Secret(override val value: String) : CoachClaim
+  data class Sealed(override val value: String) : CoachClaim
+}
+
 class AppModel(
   private val store: SampleStore?,
   private val signer: ApprovalSigning,
@@ -1671,13 +1678,18 @@ class AppModel(
   private var talksFirstServed = false
 
   /**
-   * Coach talks first only on a session KIFF takes its draft from: one that holds this phone's approval key and isn't view-only.
-   * KIFF refuses `POST /v1/me/agent-drafts` from a view-only session, `no_tools` included, and a phone with no fingerprint signs
-   * in view-only. So that phone keeps the wall, with Check again once a fingerprint is added (docs/coach.md).
+   * Coach talks first on a session KIFF takes its first draft from (docs/coach.md, "A device that approves nothing starts Coach
+   * too"): one that holds this phone's approval key, or a phone that holds none at all (no fingerprint: KIFF's view-only), whose
+   * draft KIFF answers with the claim sealed to tafs cloud (kiff/cloud#527). Not a session whose approval key KIFF holds for
+   * another device: that one signs in again, and its start stops as any start does.
    */
   private fun showTalksFirst() {
-    _coachTalksFirst.value = talksFirstServed && sessionHasApprovalKey && !_state.value.approvalViewOnly
+    _coachTalksFirst.value = talksFirstServed && talksFirstSession()
   }
+
+  /** Whether this session may send Coach's talks-first draft: its approval key is KIFF's, or this phone has none to lose. */
+  private fun talksFirstSession(): Boolean =
+    sessionHasApprovalKey && !_state.value.approvalViewOnly || _state.value.noApprovalKeyHere && !sessionHasApprovalKey
 
   /** The phone's microphone and speaker for a voice call; the application gives them (none in tests). */
   var voiceAudio: () -> bot.tafs.app.kiff.VoiceAudio? = { null }
@@ -4860,7 +4872,9 @@ class AppModel(
     val talksFirst = _coachTalksFirst.value && _state.value.coachCloudId == null
     // Set once the start's own read of Coach's tools failed or still said `to_give`: they're read again on the next thread read.
     var readToolsAgain = false
-    if (_state.value.approvalKeyLost) {
+    // A phone with no approval key at all reads as view-only, and so as having lost one: talking first, it has nothing to lose.
+    val keyless = talksFirst && _state.value.noApprovalKeyHere && !sessionHasApprovalKey
+    if (_state.value.approvalKeyLost && !keyless) {
       startFailed(KiffClient.APPROVAL_KEY_LOST)
       return false
     }
@@ -4870,7 +4884,7 @@ class AppModel(
     // first Send (or Start) starts Coach and gives its tools under one fingerprint, with no second screen.
     _state.value.coachStart?.takeIf { _state.value.coachCloudId == null && it.startable }?.let { return startCoachTogether(it) }
     // A phone that signed in before it could approve registers its approval key now, before anything is signed.
-    if (!sessionHasApprovalKey) registerApprovalKey()
+    if (!sessionHasApprovalKey && !keyless) registerApprovalKey()
     _state.update { it.copy(startingCoach = true, coachStartError = null) }
     val generation = accountGeneration
     val signer = signer
@@ -4883,7 +4897,7 @@ class AppModel(
       planque.signer = sign
       var setup = _state.value.coachCloudId?.let { id -> CloudSetup(id, kiffAgent = _state.value.coachAgent) }
       // The draft this Start made, and its claim: set only when Coach wasn't there yet.
-      var claim: Pair<String, String>? = null
+      var claim: Pair<String, CoachClaim>? = null
       try {
         // Whether Coach is there yet: a read, which makes nothing.
         if (setup == null) setup = cloud.setup()
@@ -4905,18 +4919,25 @@ class AppModel(
         if (setup == null) {
           approvalReason = Words.Coach.Prompt.start
           val draft = kiff.submitNoToolsDraft(COACH_AGENT, "Coach", signedBy = if (asksNothing) sign else null)
-          val secret = draft.claimSecret
           if (generation != accountGeneration) return false
-          if (secret == null) {
+          // KIFF answers with exactly one: the claim secret, or to a session that approves nothing, the claim sealed to tafs
+          // cloud. Both, or neither, isn't KIFF's answer: nothing is claimed.
+          val answered = coachClaim(draft)
+          if (answered == null) {
             startFailed(Words.Coach.didntStart(why = ErrorWords.OURS))
             return false
           }
-          claim = draft.id to secret
+          claim = draft.id to answered
         }
         keepKiffAlerts()
         if (!enrolForCoach(::startFailed)) return false
         if (generation != accountGeneration) return false
-        claim?.let { (draft, secret) -> setup = cloud.startSetup(draft, secret) }
+        claim?.let { (draft, answered) ->
+          setup = when (answered) {
+            is CoachClaim.Secret -> cloud.startSetup(draft, answered.value)
+            is CoachClaim.Sealed -> cloud.startSetupSealed(draft, answered.value)
+          }
+        }
       } catch (e: SignerException) {
         if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { startFailed(it) }
         return false
@@ -4982,6 +5003,21 @@ class AppModel(
   } catch (e: PlanqueError.Server) {
     if (e.status != 403 || e.code != KiffClient.WINDOW_REQUIRED || !sessionHasApprovalKey) throw e
     routineInWindow(Words.Coach.Prompt.start) { call() }
+  }
+
+  /**
+   * What tafs cloud claims Coach's key with, from KIFF's answer to Coach's first draft: exactly one of the claim secret or, to a
+   * session that approves nothing, the claim sealed to tafs cloud. Both or neither isn't KIFF's answer: null, and nothing is
+   * claimed (as Linux's `talks_first.rs`).
+   */
+  internal fun coachClaim(draft: bot.tafs.app.kiff.AgentDraft): CoachClaim? {
+    val secret = draft.claimSecret?.takeIf { it.isNotBlank() }
+    val sealed = draft.sealedClaim?.takeIf { it.isNotBlank() }
+    return when {
+      secret != null && sealed == null -> CoachClaim.Secret(secret)
+      sealed != null && secret == null -> CoachClaim.Sealed(sealed)
+      else -> null
+    }
   }
 
   private suspend fun enrolForCoach(failed: (String) -> Unit): Boolean {
@@ -9767,12 +9803,16 @@ class AppModel(
   suspend fun openFile(ref: AttachmentRef, tafId: String): java.io.File? {
     val target = filesTarget(tafId) ?: return null
     return try {
-      val data = cloud.attachment(target, ref.id)
       // tafs cloud's id and the person's name, each kept to one plain path part: neither can reach outside the folder.
       val folder = ref.id.filter { it.isLetterOrDigit() || it == '_' || it == '-' }.ifBlank { "file" }
       val dir = java.io.File(openedFiles, folder).apply { mkdirs() }
       val name = java.io.File(ref.name).name.takeUnless { it.isBlank() || it == "." || it == ".." } ?: "file"
-      java.io.File(dir, name).apply { writeBytes(data) }
+      val copy = java.io.File(dir, name)
+      // A copy already kept for this file is the same file (its id names it once): the thread's photos and the viewer read it
+      // again without downloading it again. Sign-out removes the folder, as before.
+      if (copy.isFile && copy.length() > 0 && (ref.size <= 0 || copy.length() == ref.size)) return copy
+      val data = cloud.attachment(target, ref.id)
+      copy.apply { writeBytes(data) }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

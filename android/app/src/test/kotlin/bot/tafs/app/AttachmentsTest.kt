@@ -469,6 +469,39 @@ class AttachmentsTest {
     assertFalse(copy.exists())
   }
 
+  /**
+   * A photo in the thread and the same photo opened read one kept copy: it's downloaded once, not once per look. A copy whose size
+   * isn't the file's (cut short) is downloaded again.
+   */
+  @Test fun aSentFileIsDownloadedOnceAndItsKeptCopyReadAfter() = runTest {
+    reads()
+    transport.answer("GET /v1/tafs/taf_1/attachments/$att2", 200, """{"url":"https://storage.example/down/$att2?sig=s"}""")
+    transport.answer("GET /down/$att2", 200, "photo bytes")
+    val m = model()
+    val ref = bot.tafs.app.model.AttachmentRef(att2, "image", "image/jpeg", "Photo 1.jpg", 11)
+    val first = m.openFile(ref, "refunds-1")!!
+    val again = m.openFile(ref, "refunds-1")!!
+    assertEquals(first.canonicalPath, again.canonicalPath)
+    assertEquals("photo bytes", again.readText())
+    assertEquals(1, transport.requestsTo("GET /down/$att2").size)
+    // Cut short: downloaded again, whole.
+    first.writeText("photo")
+    transport.answer("GET /v1/tafs/taf_1/attachments/$att2", 200, """{"url":"https://storage.example/down/$att2?sig=s"}""")
+    transport.answer("GET /down/$att2", 200, "photo bytes")
+    assertEquals("photo bytes", m.openFile(ref, "refunds-1")!!.readText())
+    assertEquals(2, transport.requestsTo("GET /down/$att2").size)
+  }
+
+  /** Only a file whose media type is an image is drawn as a photo; every other kind stays a row that opens in its own app. */
+  @Test fun onlyAnImageIsDrawnAsAPhoto() {
+    fun ref(type: String) = bot.tafs.app.model.AttachmentRef("a", "", type, "f", 1)
+    assertTrue(bot.tafs.app.views.isPhoto(ref("image/jpeg")))
+    assertTrue(bot.tafs.app.views.isPhoto(ref("image/png")))
+    assertFalse(bot.tafs.app.views.isPhoto(ref("application/pdf")))
+    assertFalse(bot.tafs.app.views.isPhoto(ref("text/csv")))
+    assertFalse(bot.tafs.app.views.isPhoto(ref("")))
+  }
+
   @Test fun neitherTheIdNorTheNameCanReachOutsideTheAppsFolder() = runTest {
     reads()
     transport.answer("GET /v1/tafs/taf_1/attachments/../../shared_prefs", 200, """{"url":"https://storage.example/down/x?sig=s"}""")
