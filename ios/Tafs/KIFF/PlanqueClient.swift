@@ -506,7 +506,8 @@ final class PlanqueClient {
     /// digest is checked here over what came, as every grant's is, and its words' language is kept (`wordsLang`). planque
     /// refuses any other digest (404 `digest_not_this`).
     func grant(_ id: String, digest: String, signedBy readSigner: (@MainActor (Data) throws -> String)? = nil) async throws -> Grant? {
-        let data = try await raw("GET", "grants?grant=\(escaped(id))&digest=\(escaped(digest))", body: nil, signer: readSigner)
+        let path = "grants" + "?grant=\(escaped(id))" + "&digest=\(escaped(digest))"
+        let data = try await raw("GET", path, body: nil, signer: readSigner)
         let read = try Self.readGrants(data)
         return read.count == 1 && read[0].id == id ? read[0] : nil
     }
