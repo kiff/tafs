@@ -1,0 +1,2 @@
+- **Google Play's listing puts the watch under its own heading:** the two Wear OS lines, the tile's and the complication's, stand under "WEAR OS" in all 16 full descriptions. No word of them changes.
+- **Android 204's notes on Google Play say what's new since the version people have there,** 1.78.0, and not since the build before 204, which only our own team's phones had: photos open in a chat, the sign-in with the Terms ticked, and two fixes, in all 16 listing languages.

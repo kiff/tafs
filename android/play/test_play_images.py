@@ -440,7 +440,7 @@ class WearWords(unittest.TestCase):
     def wear_lines(self, locale):
         """The two lines that name the watch: the one that says Wear OS (the tile), and the bullet after it (the complication)."""
         lines = self.description(locale).splitlines()
-        at = [i for i, line in enumerate(lines) if re.search(r"wear[\s-]os", line)]
+        at = [i for i, line in enumerate(lines) if line.startswith("•") and re.search(r"wear[\s-]os", line)]
         self.assertTrue(at and at[0] + 1 < len(lines), f"{locale}: no line names Wear OS, with the complication's after it")
         return lines[at[0]], lines[at[0] + 1]
 
