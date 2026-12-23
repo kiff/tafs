@@ -371,6 +371,8 @@ export const en = {
   approval_no_app_title: (taf: string) => `Set up ${taf}`,
   approval_no_app_title_unnamed: "Set up the taf",
   approval_no_app_text: "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+  // An approval whose lines this app can't draw yet: nothing to sign on it until the app is updated.
+  approval_update_app: "This version of tafs can't show everything this approval covers. Update tafs to approve it.",
   approval_no_app_old_iphone: "This version of tafs for iPhone can't approve a taf with no app. Approve it in tafs on Android.",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
@@ -1333,25 +1335,10 @@ export const en = {
   // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
-  // A taf's phone line to approve (doors/phone-connect.ts, phone_connect): the step's title, intro, the callers' notice to
-  // confirm first, and a line per relay tool to connect. The number is drawn from the step's line, never from these words.
-  pl_title: (taf: string) => `Give ${taf} a phone number`,
-  pl_intro: (credits: number) => `This number costs ${credits} credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.`,
-  pl_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
-  pl_claim: "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
-  pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
-  // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
-  pl_confirm: "I'll publish this notice",
-  pl_claim_button: "Get this number",
-  pl_open: "Open the phone step",
-  pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
+  // A taf's phone line, approved on the one card in Coach's chat (doors/phone-connect.ts): while its number is being claimed,
+  // and why it wasn't.
+  pl_claiming: (last4: string) => `Claiming the number ending in ${last4}…`,
   pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
-  pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
-  // The phone line's one approval (phoneApproveStep): its intro, the notice as signed, the claim's Card line, and a claim
-  // that failed after it. Beside the step-by-step flow's pl_* lines, which still serve the apps that draw that flow.
-  pl_one_intro: (credits: number, taf: string) => `This number costs ${credits} credits a month. Approving claims it for ${taf} and covers this month, and nothing is charged until the claim goes through.`,
-  pl_one_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
-  pl_one_claim: (taf: string, credits: number) => `Claim: takes this one number for ${taf}'s phone door, once, for this month's ${credits} credits.`,
   pl_claim_failed: "The number couldn't be claimed, and nothing was charged. Coach can propose another.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:

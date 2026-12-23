@@ -227,6 +227,9 @@ final class PlanqueClient {
         /// the grant's digest covers it. The owner reads KIFF's words for it before
         /// approving. Set by `grants()`, never decoded.
         var profile: JCS.Value?
+        /// The language of planque's words for the request (`lang`), as its entry carried them: the phone's own, or, read by a
+        /// computer's ask's digest, the one that computer read them in. Never decoded.
+        var wordsLang: String?
 
         /// For an extension grant, the phone's own signature over its sites for the Chrome it was approved for (raw r‖s,
         /// `tafs-chrome/sites/v1`), and the Chrome whose pairing carried those sites when a re-pairing replaced the one they
@@ -494,12 +497,28 @@ final class PlanqueClient {
     func grants(signedBy readSigner: (@MainActor (Data) throws -> String)? = nil) async throws -> [Grant] {
         // Each grant read on its own, as the Mac's list: one this app can't read is left out, never the whole list with it,
         // so the other cards still read. A planque grant of a newer shape once kept every approval card on "Reading…".
+        let data = try await raw("GET", "grants", body: nil, signer: readSigner)
+        return try Self.readGrants(data)
+    }
+
+    /// The one grant a computer's ask names, in the words of the ask's own digest (`?grant=&digest=`, kiff/planque#1010):
+    /// planque's own text for one of the grant's languages, worked out again there, never anything the asker sent. Its
+    /// digest is checked here over what came, as every grant's is, and its words' language is kept (`wordsLang`). planque
+    /// refuses any other digest (404 `digest_not_this`).
+    func grant(_ id: String, digest: String, signedBy readSigner: (@MainActor (Data) throws -> String)? = nil) async throws -> Grant? {
+        let path = "grants" + "?grant=\(escaped(id))" + "&digest=\(escaped(digest))"
+        let data = try await raw("GET", path, body: nil, signer: readSigner)
+        let read = try Self.readGrants(data)
+        return read.count == 1 && read[0].id == id ? read[0] : nil
+    }
+
+    /// planque's list read whole: each grant with its own entry's digest checked, its profile, and its words' language.
+    private static func readGrants(_ data: Data) throws -> [Grant] {
         struct Lenient: Decodable {
             let grant: Grant?
             init(from decoder: Decoder) throws { grant = try? Grant(from: decoder) }
         }
         struct Response: Decodable { let grants: [Lenient] }
-        let data = try await raw("GET", "grants", body: nil, signer: readSigner)
         let read = try KIFFClient.decoder.decode(Response.self, from: data).grants
         let unread = read.filter { $0.grant == nil }.count
         if unread > 0 { DriveDiagnostics.shared.error("planque grants not read: \(unread) of \(read.count)") }
@@ -516,6 +535,7 @@ final class PlanqueClient {
             guard var grant = read[i].grant else { return nil }
             guard paired, raws[i]["id"]?.string == grant.id, let request = raws[i]["request"] else { return grant }
             grant.profile = request["profile"]
+            grant.wordsLang = raws[i]["lang"]?.string
             guard let covered = Self.digestCovers(raws[i]), let canonical = try? JCS.canonical(covered) else { return grant }
             let hash = SHA256.hash(data: canonical).map { String(format: "%02x", $0) }.joined()
             grant.digestMatches = hash == grant.digest

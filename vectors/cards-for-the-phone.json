@@ -1,5 +1,5 @@
 {
-  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A draft may name the connections its one approval also makes (`connections`): the Card is then asked though its apps aren't connected, where the draft names this card's app at the digest planque has. That's read from KIFF's draft and never from the card's marks: tafs cloud marks the same card `takes: none` on a computer with a key. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `own_key` is the same rows for a computer that signs with a key of its own: `asks` null is a card it signs itself, and `card` one that only the phone's key can sign, so it has the phone's button there too. `card_key` is the same rows again for a computer whose key signs a Card and never an app's connection (Linux, with a security key): that one goes to the phone. `held` is the same for a call that waits in Needs you, as KIFF serves it in /v1/me/exceptions: `held` where the phone is asked to approve that call once, by its id, and null where it isn't (`askable` is KIFF's word, `askable_reason` why not). `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one. `history` is about a card that's over: true when nothing is left on it to approve or decline, so it's folded and says where to look. That's a newer card for the same connection; or, for a card that didn't go through, a later card of the same draft that signed it, which only the settled answers `approved` and `already approved` say, never the words drawn for them.",
+  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A draft may name the connections its one approval also makes (`connections`): the Card is then asked though its apps aren't connected, where the draft names this card's app at the digest planque has. That's read from KIFF's draft and never from the card's marks: tafs cloud marks the same card `takes: none` on a computer with a key. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `own_key` is the same rows for a computer that signs with a key of its own: `asks` null is a card it signs itself, and `card` one that only the phone's key can sign, so it has the phone's button there too. `card_key` is the same rows again for a computer whose key signs a Card and never an app's connection (Linux, with a security key): that one goes to the phone. `held` is the same for a call that waits in Needs you, as KIFF serves it in /v1/me/exceptions: `held` where the phone is asked to approve that call once, by its id, and null where it isn't (`askable` is KIFF's word, `askable_reason` why not). `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one. `history` is about a card that's over: true when nothing is left on it to approve or decline, so it's folded and says where to look. That's a newer card for the same connection; or, for a card that didn't go through, a later card of the same draft that signed it, which only the settled answers `approved` and `already approved` say, never the words drawn for them. A card with no app and no `text` is over KIFF's own lines (`category_lines`): the Card is asked where every line came with a group the app draws and all of them are drawn, and never where the draft holds a Card with no lines, or one line can't be placed.",
   "cards": [
     {
       "name": "C1 an app connected for the first time",
@@ -1250,7 +1250,7 @@
             "signs": {
               "card": false,
               "takes": "none",
-              "words": "What's asked changed since this was shown"
+              "words": "What you're asked to approve changed since it was shown. Read it again, then approve."
             }
           }
         }
@@ -1357,7 +1357,7 @@
             "signs": {
               "card": false,
               "takes": "none",
-              "words": "Connecting Mail and Sheets"
+              "words": "Connecting Mail and Sheets…"
             }
           }
         }
@@ -1697,6 +1697,588 @@
         "cards": []
       },
       "asks": null
+    },
+    {
+      "name": "N5 a draft with no app and KIFF's lines for its Cards",
+      "why": "a phone line, its card served with no text: KIFF's lines are what's read, each drawn whole, and the one yes is over them",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Desk",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint"
+            }
+          }
+        }
+      ],
+      "grant": null,
+      "draft": {
+        "id": "d_1",
+        "agent_id": "agt_desk",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "aggregates": [
+              {
+                "limit": 1,
+                "quantity": "count",
+                "quantity_of": {
+                  "kind": "count"
+                },
+                "window": "lifetime"
+              }
+            ],
+            "domain": "gateway",
+            "grants": [
+              {
+                "action": "phone_number_claim",
+                "gate": "limits",
+                "kind_choices": [
+                  "money"
+                ],
+                "kind_floor": "money",
+                "kind_known": true,
+                "opens": [
+                  {
+                    "class": "money",
+                    "within": true
+                  }
+                ],
+                "per_action_max": [
+                  {
+                    "max": 2000,
+                    "quantity": "sum(credits)",
+                    "quantity_of": {
+                      "kind": "sum",
+                      "parameter": "credits"
+                    },
+                    "scale": 0,
+                    "unit": "credits"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716011234"
+                  ]
+                },
+                "tool_class": "money"
+              }
+            ],
+            "hold_expiry": "24h",
+            "id": "phone-claim-dddd0000000000000000",
+            "lines": [
+              "+5716011234: 2,000 credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours.",
+              "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+              "May move money",
+              "1 call in total, then it asks you",
+              "so at most 2,000 credits in total",
+              "A call that asks you is refused if you don't answer within 1 day"
+            ],
+            "on_exceed": "owner",
+            "subject": "agt_desk",
+            "valid_until": "2026-12-16T10:30:00Z"
+          },
+          {
+            "aggregates": [
+              {
+                "limit": 0,
+                "quantity": "count",
+                "quantity_of": {
+                  "kind": "count"
+                },
+                "window": "calendar_day"
+              }
+            ],
+            "domain": "gateway",
+            "grants": [
+              {
+                "action": "phone_number_release",
+                "gate": "asks",
+                "kind_choices": [
+                  "money"
+                ],
+                "kind_floor": "money",
+                "kind_known": true,
+                "opens": [
+                  {
+                    "class": "money"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716011234"
+                  ]
+                },
+                "tool_class": "money"
+              }
+            ],
+            "hold_expiry": "24h",
+            "id": "phone-release-dddd0000000000000000",
+            "lines": [
+              "Giving +5716011234 back asks you each time, and can't be undone.",
+              "May move money",
+              "Each call asks you first",
+              "A call that asks you is refused if you don't answer within 1 day"
+            ],
+            "on_exceed": "owner",
+            "subject": "agt_desk"
+          }
+        ],
+        "category_lines": [
+          {
+            "category": "money",
+            "group": "goes_ahead",
+            "words": "Get a phone number: goes ahead"
+          },
+          {
+            "category": "money",
+            "group": "asks_first",
+            "words": "Give a phone number back: asks you first"
+          },
+          {
+            "category": "limit",
+            "group": "goes_ahead",
+            "words": "+5716011234: 2,000 credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours."
+          },
+          {
+            "category": "limit",
+            "group": "goes_ahead",
+            "words": "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number."
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "1 call in total, then it asks you"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "so at most 2,000 credits in total"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "A call that asks you is refused if you don't answer within 1 day"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "Giving +5716011234 back asks you each time, and can't be undone."
+          },
+          {
+            "category": "unclear",
+            "group": "cant",
+            "words": "If it can't tell what a step would do, it doesn't do it."
+          },
+          {
+            "category": "closed",
+            "group": "cant",
+            "words": "Anything else that changes something, sends or shares data: can't"
+          }
+        ]
+      },
+      "asks": "card"
+    },
+    {
+      "name": "N6 the same, with a line in a group the app doesn't know",
+      "why": "a line the app can't place is a term nobody read, so nothing is asked, whatever tafs cloud marked",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Set up Desk",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint"
+            }
+          }
+        }
+      ],
+      "grant": null,
+      "draft": {
+        "id": "d_1",
+        "agent_id": "agt_desk",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "aggregates": [
+              {
+                "limit": 1,
+                "quantity": "count",
+                "quantity_of": {
+                  "kind": "count"
+                },
+                "window": "lifetime"
+              }
+            ],
+            "domain": "gateway",
+            "grants": [
+              {
+                "action": "phone_number_claim",
+                "gate": "limits",
+                "kind_choices": [
+                  "money"
+                ],
+                "kind_floor": "money",
+                "kind_known": true,
+                "opens": [
+                  {
+                    "class": "money",
+                    "within": true
+                  }
+                ],
+                "per_action_max": [
+                  {
+                    "max": 2000,
+                    "quantity": "sum(credits)",
+                    "quantity_of": {
+                      "kind": "sum",
+                      "parameter": "credits"
+                    },
+                    "scale": 0,
+                    "unit": "credits"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716011234"
+                  ]
+                },
+                "tool_class": "money"
+              }
+            ],
+            "hold_expiry": "24h",
+            "id": "phone-claim-dddd0000000000000000",
+            "lines": [
+              "+5716011234: 2,000 credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours.",
+              "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+              "May move money",
+              "1 call in total, then it asks you",
+              "so at most 2,000 credits in total",
+              "A call that asks you is refused if you don't answer within 1 day"
+            ],
+            "on_exceed": "owner",
+            "subject": "agt_desk",
+            "valid_until": "2026-12-16T10:30:00Z"
+          },
+          {
+            "aggregates": [
+              {
+                "limit": 0,
+                "quantity": "count",
+                "quantity_of": {
+                  "kind": "count"
+                },
+                "window": "calendar_day"
+              }
+            ],
+            "domain": "gateway",
+            "grants": [
+              {
+                "action": "phone_number_release",
+                "gate": "asks",
+                "kind_choices": [
+                  "money"
+                ],
+                "kind_floor": "money",
+                "kind_known": true,
+                "opens": [
+                  {
+                    "class": "money"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716011234"
+                  ]
+                },
+                "tool_class": "money"
+              }
+            ],
+            "hold_expiry": "24h",
+            "id": "phone-release-dddd0000000000000000",
+            "lines": [
+              "Giving +5716011234 back asks you each time, and can't be undone.",
+              "May move money",
+              "Each call asks you first",
+              "A call that asks you is refused if you don't answer within 1 day"
+            ],
+            "on_exceed": "owner",
+            "subject": "agt_desk"
+          }
+        ],
+        "category_lines": [
+          {
+            "category": "money",
+            "group": "goes_ahead",
+            "words": "Get a phone number: goes ahead"
+          },
+          {
+            "category": "money",
+            "group": "asks_first",
+            "words": "Give a phone number back: asks you first"
+          },
+          {
+            "category": "limit",
+            "group": "later",
+            "words": "+5716011234: 2,000 credits a month, until you give it back. Your yes claims this number, once: its first month's credits are held, and charged only once it's yours."
+          },
+          {
+            "category": "limit",
+            "group": "goes_ahead",
+            "words": "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number."
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "1 call in total, then it asks you"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "so at most 2,000 credits in total"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "A call that asks you is refused if you don't answer within 1 day"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "Giving +5716011234 back asks you each time, and can't be undone."
+          },
+          {
+            "category": "unclear",
+            "group": "cant",
+            "words": "If it can't tell what a step would do, it doesn't do it."
+          },
+          {
+            "category": "closed",
+            "group": "cant",
+            "words": "Anything else that changes something, sends or shares data: can't"
+          }
+        ]
+      },
+      "asks": null
+    },
+    {
+      "name": "N7 the same draft for somebody who reads German",
+      "why": "the lines are KIFF's in the person's language, drawn as they came: no app reads a term out of their words",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "draft": "d_1",
+            "draft_version": "v3",
+            "title": "Desk einrichten",
+            "signs": {
+              "card": true,
+              "takes": "fingerprint"
+            }
+          }
+        }
+      ],
+      "grant": null,
+      "draft": {
+        "id": "d_1",
+        "agent_id": "agt_desk",
+        "status": "draft",
+        "version": "v3",
+        "cards": [
+          {
+            "aggregates": [
+              {
+                "limit": 1,
+                "quantity": "count",
+                "quantity_of": {
+                  "kind": "count"
+                },
+                "window": "lifetime"
+              }
+            ],
+            "domain": "gateway",
+            "grants": [
+              {
+                "action": "phone_number_claim",
+                "gate": "limits",
+                "kind_choices": [
+                  "money"
+                ],
+                "kind_floor": "money",
+                "kind_known": true,
+                "opens": [
+                  {
+                    "class": "money",
+                    "within": true
+                  }
+                ],
+                "per_action_max": [
+                  {
+                    "max": 2000,
+                    "quantity": "sum(credits)",
+                    "quantity_of": {
+                      "kind": "sum",
+                      "parameter": "credits"
+                    },
+                    "scale": 0,
+                    "unit": "credits"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716011234"
+                  ]
+                },
+                "tool_class": "money"
+              }
+            ],
+            "hold_expiry": "24h",
+            "id": "phone-claim-dddd0000000000000000",
+            "lines": [
+              "+5716011234: 2.000 Credits im Monat, bis du sie zurückgibst. Mit deinem Ja wird diese Nummer einmal beansprucht: Die Credits des ersten Monats werden zurückgehalten und erst abgebucht, wenn sie dir gehört.",
+              "Anrufer müssen erfahren, dass eine KI diese Nummer beantwortet, wer du bist und wie man dich erreicht, warum ihre Anrufe angenommen werden, wie sie aufbewahrt werden und welche Rechte sie haben. Mit deiner Genehmigung bestätigst du, dass du diesen Hinweis veröffentlichst, bevor du die Nummer weitergibst.",
+              "Darf Geld bewegen",
+              "1 Aufruf insgesamt, danach wirst du gefragt",
+              "also höchstens 2.000 credits insgesamt",
+              "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Tag antwortest"
+            ],
+            "on_exceed": "owner",
+            "subject": "agt_desk",
+            "valid_until": "2026-12-16T10:30:00Z"
+          },
+          {
+            "aggregates": [
+              {
+                "limit": 0,
+                "quantity": "count",
+                "quantity_of": {
+                  "kind": "count"
+                },
+                "window": "calendar_day"
+              }
+            ],
+            "domain": "gateway",
+            "grants": [
+              {
+                "action": "phone_number_release",
+                "gate": "asks",
+                "kind_choices": [
+                  "money"
+                ],
+                "kind_floor": "money",
+                "kind_known": true,
+                "opens": [
+                  {
+                    "class": "money"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716011234"
+                  ]
+                },
+                "tool_class": "money"
+              }
+            ],
+            "hold_expiry": "24h",
+            "id": "phone-release-dddd0000000000000000",
+            "lines": [
+              "+5716011234 zurückzugeben fragt dich jedes Mal und lässt sich nicht rückgängig machen.",
+              "Darf Geld bewegen",
+              "Bei jedem Aufruf wirst du zuerst gefragt",
+              "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Tag antwortest"
+            ],
+            "on_exceed": "owner",
+            "subject": "agt_desk"
+          }
+        ],
+        "category_lines": [
+          {
+            "category": "money",
+            "group": "goes_ahead",
+            "words": "Eine Telefonnummer bekommen: läuft ohne Rückfrage"
+          },
+          {
+            "category": "money",
+            "group": "asks_first",
+            "words": "Eine Telefonnummer zurückgeben: fragt dich zuerst"
+          },
+          {
+            "category": "limit",
+            "group": "goes_ahead",
+            "words": "+5716011234: 2.000 Credits im Monat, bis du sie zurückgibst. Mit deinem Ja wird diese Nummer einmal beansprucht: Die Credits des ersten Monats werden zurückgehalten und erst abgebucht, wenn sie dir gehört."
+          },
+          {
+            "category": "limit",
+            "group": "goes_ahead",
+            "words": "Anrufer müssen erfahren, dass eine KI diese Nummer beantwortet, wer du bist und wie man dich erreicht, warum ihre Anrufe angenommen werden, wie sie aufbewahrt werden und welche Rechte sie haben. Mit deiner Genehmigung bestätigst du, dass du diesen Hinweis veröffentlichst, bevor du die Nummer weitergibst."
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "1 Aufruf insgesamt, danach wirst du gefragt"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "also höchstens 2.000 credits insgesamt"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "Ein Aufruf, der dich fragt, wird abgelehnt, wenn du nicht innerhalb von 1 Tag antwortest"
+          },
+          {
+            "category": "limit",
+            "group": "asks_first",
+            "words": "+5716011234 zurückzugeben fragt dich jedes Mal und lässt sich nicht rückgängig machen."
+          },
+          {
+            "category": "unclear",
+            "group": "cant",
+            "words": "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht."
+          },
+          {
+            "category": "closed",
+            "group": "cant",
+            "words": "Alles andere, was etwas ändert, sendet oder Daten weitergibt: kann er nicht"
+          }
+        ]
+      },
+      "asks": "card"
     },
     {
       "name": "V1 a new version of a taf, on its card in Coach",

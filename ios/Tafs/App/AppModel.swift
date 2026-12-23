@@ -1087,7 +1087,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askError = nil
+        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2288,7 +2288,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askError = nil
+        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -3697,14 +3697,20 @@ final class AppModel: ObservableObject {
             return
         }
         var frames: [String: AskFrame] = [:]
-        for ask in read { if let frame = await askFrame(ask) { frames[ask.id] = frame } }
+        var unchecked: Set<String> = []
+        for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked) { frames[ask.id] = frame } }
         guard gen == accountGeneration else { return }
         askFrames = frames
+        askUnchecked = unchecked
         asks = read
         asksUnread = false
     }
 
-    private func askFrame(_ ask: Ask) async -> AskFrame? {
+    /// The asks for a connection whose digest this phone couldn't work out over planque's own words: no frame, and the card says
+    /// so (`approval.digest_unchecked`) in place of "can't be approved here".
+    @Published private(set) var askUnchecked: Set<String> = []
+
+    private func askFrame(_ ask: Ask, unchecked: inout Set<String>) async -> AskFrame? {
         guard let act = askAct(ask) else { return nil }
         do {
             switch act {
@@ -3744,8 +3750,24 @@ final class AppModel: ObservableObject {
                 // this phone's own approve body byte for byte the ask's. Anything else is Decline only.
                 // KIFF closes the ask only on the approval key's signature: a phone without one draws Decline only.
                 guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
-                await refreshConnections()
-                guard let grant = Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
+                // Read by the ask's own digest (kiff/planque#1010): planque answers in the words that digest is of, which are
+                // the computer's language when it reads planque in another, and this phone works the digest out again over
+                // them. A digest planque refuses, or one that doesn't check here, is never drawn: the card says so.
+                guard let fields = Asks.bodyFields(ask), let digest = fields["digest"] as? String, !digest.isEmpty else { return nil }
+                planque.tenant = tenant
+                let signer = self.signer
+                let read: PlanqueClient.Grant?
+                do {
+                    read = try await planque.grant(id, digest: digest, signedBy: { try signer.signConfirmed($0) })
+                } catch PlanqueClient.PlanqueError.server(let status, _, _) where status == 404 {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let checked = Self.askedGrant(read, digest: digest) else {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let grant = Self.grantAskFrame(checked, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
                 // A profile's words are read here, as the phone's own approval card reads them, and drawn before Approve; unread,
                 // Decline only.
                 if grant.profile != nil {
@@ -3764,6 +3786,13 @@ final class AppModel: ObservableObject {
     /// The grant a computer's connection ask is drawn from (3.1): this phone's own read of it, on its own account, a request
     /// nobody answered whose digest is planque's, and this phone's own approve body byte for byte the ask's. Else none:
     /// Decline only.
+    /// The grant planque answered for an ask's digest, only where this phone worked that same digest out again over the words
+    /// that came (`digestMatches`): never one whose words it couldn't check, nor another digest than the ask's.
+    static func askedGrant(_ read: PlanqueClient.Grant?, digest: String) -> PlanqueClient.Grant? {
+        guard let read, read.digestMatches, read.digest == digest else { return nil }
+        return read
+    }
+
     static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
         guard let grant, let own, tenant == own, grant.status == "pending", grant.digestMatches,
               (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
@@ -6756,6 +6785,18 @@ final class AppModel: ObservableObject {
     @Published var chatPlanNeeded: [UUID: String] = [:]
     /// How long a sample taf takes to answer; tests set it to zero, and the UI tests slow it.
     var sampleReplyDelay: UInt64 = Screenshots.sampleReplySeconds.map { UInt64($0 * 1_000_000_000) } ?? 700_000_000
+    /// How many parts a UI test has let the stepped sample answer go on to (`Screenshots.sampleReplyStepped`).
+    private(set) var sampleStepsGiven = 0
+    /// A UI test saw the sample answer's part: it goes on to the next.
+    func sampleNextStep() { sampleStepsGiven += 1 }
+    /// Waits for the UI test's `n`th step, at most five minutes; false once the session changed or the sample ended.
+    private func sampleStep(_ n: Int, current: () -> Bool) async -> Bool {
+        for _ in 0..<3000 where sampleStepsGiven < n {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard current(), mode == .sample else { return false }
+        }
+        return current() && mode == .sample
+    }
 
     static let chatLimit = 2000
 
@@ -6864,7 +6905,19 @@ final class AppModel: ObservableObject {
                 return current() && mode == .sample
             }
             chatStates[tafID, default: ChatState()].live = LiveAnswer(started: started)
-            if beat > 0 {
+            if Screenshots.sampleReplyStepped {
+                // Each part stays until the UI test has seen it: working (step 1), then writing (step 2), then done.
+                let first = sampleStepsGiven
+                chatStates[tafID]?.live?.thinking += Words.Sample.Reply.lookingLately
+                chatStates[tafID]?.live?.began("memory", words: tafActivityWords("memory"), call: "sample-1")
+                guard await sampleStep(first + 1, current: current) else { return .notTried }
+                chatStates[tafID]?.live?.ended("sample-1", .done)
+                let words = reply.split(separator: " ", omittingEmptySubsequences: false)
+                chatStates[tafID]?.live?.text = words.prefix(max(1, words.count / 2)).joined(separator: " ")
+                chatStates[tafID]?.live?.thinking = ""
+                guard await sampleStep(first + 2, current: current) else { return .notTried }
+                chatStates[tafID]?.live?.text = words.joined(separator: " ")
+            } else if beat > 0 {
                 for line in [Words.Sample.Reply.lookingLately, Words.NeedsYou.answerNamesEach] {
                     guard await wait() else { return .notTried }
                     chatStates[tafID]?.live?.thinking += line
@@ -9203,7 +9256,15 @@ final class AppModel: ObservableObject {
         let grant: PlanqueClient.Grant
         var draft: KIFFClient.AgentDraft?
         do {
-            guard let found = try await planque.grants().first(where: { $0.id == grantID }) else {
+            // A computer's ask is read by the digest drawn for it (kiff/planque#1010), in the words that digest is of: planque's
+            // list is in this phone's language, whose digest isn't the one drawn when the computer asked in another.
+            let read: PlanqueClient.Grant?
+            if ask != nil, let shown {
+                read = try await planque.grant(grantID, digest: shown, signedBy: { try signer.signConfirmed($0) })
+            } else {
+                read = try await planque.grants().first(where: { $0.id == grantID })
+            }
+            guard let found = read else {
                 lastError = Words.Connect.noSuchConnection
                 return nil
             }
@@ -13461,6 +13522,9 @@ enum Screenshots {
     /// `-sampleSendFails YES`: the sample taf's chat keeps each message as not sent, for a UI test that a
     /// message that couldn't go lets the pin go and the chat goes to its end, as on Android.
     static var sampleSendFails: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleSendFails") }
+    /// `-sampleReplyStepped YES`: the sample taf goes from one part of its answer to the next (working, writing, done) only
+    /// when a UI test taps `sample-next`, so a slow simulator is slower, never too late to see a part.
+    static var sampleReplyStepped: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleReplyStepped") }
     /// `-sampleReplyLinks YES`: the sample taf's answer ends with a `tel:` link and an https link, each labelled with its own
     /// address, for a UI test that a link in an answer opens only through `PageLinks.ask` (no long-press Open Link).
     /// The https one shows readable, host first (`ChatLinks.shown`).

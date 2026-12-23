@@ -185,13 +185,17 @@ enum Words {
         static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
-        /// Declined on {device}. Nothing was sent.
+        /// Declines the request from {device}. Nothing is approved.
+        static func askDeclineSheet(device: String) -> String { Words.line("approval.ask_decline_sheet", device) }
+        /// Declined on {device}. Nothing was approved.
         static func askDeclinedOn(device: String) -> String { Words.line("approval.ask_declined_on", device) }
-        /// Declined on your phone. Nothing was sent.
+        /// Declined on your phone. Nothing was approved.
         static var askDeclinedOnUnnamed: String { Words.line("approval.ask_declined_on_unnamed") }
-        /// No answer from {device}. Nothing was sent.
+        /// For {taf}.
+        static func askForTaf(taf: String) -> String { Words.line("approval.ask_for_taf", taf) }
+        /// No answer from {device}. Nothing was approved.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
-        /// No answer from your phone. Nothing was sent.
+        /// No answer from your phone. Nothing was approved.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
@@ -205,8 +209,12 @@ enum Words {
         static func askStaleAsker(device: String) -> String { Words.line("approval.ask_stale_asker", device) }
         /// The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.
         static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
+        /// Too late: the request from {device} had already run out. Nothing was approved: ask again from {device}.
+        static func askTooLate(device: String) -> String { Words.line("approval.ask_too_late", device) }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
+        /// {device} is waiting for your approval.
+        static func askWaitingHome(device: String) -> String { Words.line("approval.ask_waiting_home", device) }
         /// This comes from {device}.
         static func askedFromDevice(device: String) -> String { Words.line("approval.asked_from_device", device) }
         enum Biometry {
@@ -4052,6 +4060,26 @@ enum Words {
             static func didNotHappen(title: String) -> String { Words.line("needs_you.prompt.did_not_happen", title) }
             /// Say it happened: {title}
             static func happened(title: String) -> String { Words.line("needs_you.prompt.happened", title) }
+        }
+        enum RanOut {
+            /// Asked {time}
+            static func asked(time: String) -> String { Words.line("needs_you.ran_out.asked", time) }
+            /// Do it now
+            static var doItNow: String { Words.line("needs_you.ran_out.do_it_now") }
+            /// Not answered in time
+            static var label: String { Words.line("needs_you.ran_out.label") }
+            /// Leave it
+            static var leaveIt: String { Words.line("needs_you.ran_out.leave_it") }
+            /// No money moved.
+            static var noMoneyMoved: String { Words.line("needs_you.ran_out.no_money_moved") }
+            /// Nothing was done.
+            static var nothingDone: String { Words.line("needs_you.ran_out.nothing_done") }
+            /// Nothing was paid.
+            static var nothingPaid: String { Words.line("needs_you.ran_out.nothing_paid") }
+            /// Nothing was sent.
+            static var nothingSent: String { Words.line("needs_you.ran_out.nothing_sent") }
+            /// Ran out {time}
+            static func ranOut(time: String) -> String { Words.line("needs_you.ran_out.ran_out", time) }
         }
         /// Refuse
         static var refuse: String { Words.line("needs_you.refuse") }

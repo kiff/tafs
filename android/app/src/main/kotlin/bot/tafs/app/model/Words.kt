@@ -108,8 +108,10 @@ object Words {
     fun askApprovedOn(device: String): String = Res.s(R.string.approval_ask_approved_on, device)
     val askApprovedOnUnnamed: String get() = Res.s(R.string.approval_ask_approved_on_unnamed)
     val askCantApproveHere: String get() = Res.s(R.string.approval_ask_cant_approve_here)
+    fun askDeclineSheet(device: String): String = Res.s(R.string.approval_ask_decline_sheet, device)
     fun askDeclinedOn(device: String): String = Res.s(R.string.approval_ask_declined_on, device)
     val askDeclinedOnUnnamed: String get() = Res.s(R.string.approval_ask_declined_on_unnamed)
+    fun askForTaf(taf: String): String = Res.s(R.string.approval_ask_for_taf, taf)
     fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
     val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
@@ -118,7 +120,9 @@ object Words {
     fun askStale(device: String): String = Res.s(R.string.approval_ask_stale, device)
     fun askStaleAsker(device: String): String = Res.s(R.string.approval_ask_stale_asker, device)
     val askStaleUnnamed: String get() = Res.s(R.string.approval_ask_stale_unnamed)
+    fun askTooLate(device: String): String = Res.s(R.string.approval_ask_too_late, device)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
+    fun askWaitingHome(device: String): String = Res.s(R.string.approval_ask_waiting_home, device)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
       val face: String get() = Res.s(R.string.approval_biometry_face)
@@ -2167,6 +2171,17 @@ object Words {
       fun answerMac(summary: String): String = Res.s(R.string.needs_you_prompt_answer_mac, summary)
       fun didNotHappen(title: String): String = Res.s(R.string.needs_you_prompt_did_not_happen, title)
       fun happened(title: String): String = Res.s(R.string.needs_you_prompt_happened, title)
+    }
+    object RanOut {
+      fun asked(time: String): String = Res.s(R.string.needs_you_ran_out_asked, time)
+      val doItNow: String get() = Res.s(R.string.needs_you_ran_out_do_it_now)
+      val label: String get() = Res.s(R.string.needs_you_ran_out_label)
+      val leaveIt: String get() = Res.s(R.string.needs_you_ran_out_leave_it)
+      val noMoneyMoved: String get() = Res.s(R.string.needs_you_ran_out_no_money_moved)
+      val nothingDone: String get() = Res.s(R.string.needs_you_ran_out_nothing_done)
+      val nothingPaid: String get() = Res.s(R.string.needs_you_ran_out_nothing_paid)
+      val nothingSent: String get() = Res.s(R.string.needs_you_ran_out_nothing_sent)
+      fun ranOut(time: String): String = Res.s(R.string.needs_you_ran_out_ran_out, time)
     }
     val refuse: String get() = Res.s(R.string.needs_you_refuse)
     object Refused {

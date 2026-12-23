@@ -1076,6 +1076,10 @@ description and a mark for which rows they fit.
 `handlers/card_gate.go`). Each grant carries `gate` (none, closed, asks, limits, open, unknown), and with it `gate_when` (the values
 an opening holds for, in KIFF's words), `gate_why: access` with `gate_else` (what the tool's other calls get), and `gate_limit: guard`
 (the only count is KIFF's daily safety limit). The rows group by kind and by that served rule, so one heading never holds two rules.
+Where only the calls that can give someone access are gated (`gate_why: access`) and KIFF says what the others get (`gate_else`), the
+row is headed by those ordinary calls (`ToolKindRow.headGate`, `headKind`: let through as they come, they read as a change, or a read
+for a read), and the access ask or refusal is the one line under it; where every call can give someone access, it stays headed by
+that gate.
 A grant with no gate, or one KIFF can't say yet, reads "not known" with `unknown_why_gate_missing` or `unknown_why_hands_out`; an
 unknown tool's why follows its gate (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). A signed kind below KIFF's floor
 is drawn at its class. Every case of the shared `vectors/card-gate.json` is drawn as it says (`ToolKindsTests`), as on Android.
@@ -1543,6 +1547,13 @@ send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?fo
   shared table's N1 and N2, `vectors/cards-for-the-phone.json`), is titled `approval.no_app.title` and says
   `approval.no_app.text` in place of the Card's lines. A switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
   act, or one whose frame can't be read, says it can't be approved here (`approval.ask_cant_approve_here`) and offers Decline only.
+  A connection's approve is read by the ask's own digest (`PlanqueClient.grant(_:digest:)`, `GET …/grants?grant=&digest=`):
+  planque answers in the words that digest is of, which are the computer's language when it reads planque in another. The
+  phone works the digest out again over the words that came (`AppModel.askedGrant`), shows them as they are, never
+  translated, and says so above them when they aren't in the phone's language (`approval.digest_lang`). A digest planque
+  refuses (`404 digest_not_this`), or one that doesn't check here, is never drawn: the card says it couldn't be checked
+  (`approval.digest_unchecked`), and offers Decline only. Its Approve reads the grant by that same digest again
+  (`connect(…, ask:)`), never planque's list, which is in the phone's language, so what's signed is what was drawn.
   "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes
