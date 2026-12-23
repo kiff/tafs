@@ -5401,8 +5401,10 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: PlanqueError.Server) {
-      // planque has no account for this one, or doesn't know this device: nothing to approve from here.
-      bot.tafs.app.drive.DriveDiagnostics.error("connections read: planque ${e.status}")
+      // planque has no account for this one, or doesn't know this device: nothing to approve from here. In the log too, by status.
+      val line = "connections read: planque ${e.status}"
+      bot.tafs.app.drive.DriveDiagnostics.error(line)
+      runCatching { android.util.Log.w(bot.tafs.app.kiff.PlanqueClient.LOG_TAG, line) }
       if (generation == accountGeneration) {
         if (e.status in setOf(401, 403, 404)) _state.update { it.copy(planqueReady = false, connectionsError = null) }
         else _state.update { it.copy(connectionsError = ErrorWords.of(e)) }
@@ -5410,7 +5412,9 @@ class AppModel(
       return
     } catch (e: Exception) {
       // Said where the connections are drawn, and kept for diagnostics: a read that failed silently left rows that opened nothing.
-      bot.tafs.app.drive.DriveDiagnostics.error("connections read: ${e::class.simpleName}")
+      val line = "connections read: ${e::class.simpleName}"
+      bot.tafs.app.drive.DriveDiagnostics.error(line)
+      runCatching { android.util.Log.w(bot.tafs.app.kiff.PlanqueClient.LOG_TAG, line) }
       if (generation == accountGeneration) _state.update { it.copy(connectionsError = ErrorWords.of(e)) }
       return
     }
@@ -6202,8 +6206,14 @@ class AppModel(
    * its draft for a switch or live. Null for an act with no frame here (extra room, go back, a trial) or one that couldn't be
    * read: that ask offers only Decline, so the phone never signs what it doesn't show.
    */
+  /** An ask with no frame, logged with the step that said no: its act's kind and a fixed reason, never its id or content. */
+  private fun notDrawn(act: bot.tafs.app.kiff.AskAct?, why: String): bot.tafs.app.kiff.AskFrame? {
+    runCatching { android.util.Log.i(ASKS_LOG, "ask not drawn: " + (act?.let { it::class.simpleName } ?: "-") + " " + why) }
+    return null
+  }
+
   private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
-    val act = askAct(ask) ?: return null
+    val act = askAct(ask) ?: return notDrawn(null, "no_act")
     return try {
       when (act) {
         bot.tafs.app.kiff.AskAct.NewCard -> kiff.previewCard(ask.body.toByteArray()).takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
@@ -6234,8 +6244,8 @@ class AppModel(
       }
     } catch (e: CancellationException) {
       throw e
-    } catch (_: Exception) {
-      null
+    } catch (e: Exception) {
+      notDrawn(act, "error_" + e.javaClass.simpleName)
     }
   }
 
@@ -6298,16 +6308,20 @@ class AppModel(
    * the ask offers Decline only.
    */
   private suspend fun planqueGrantAsked(ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant): bot.tafs.app.kiff.AskFrame? {
-    if (act.tenant != kiffTenant || !_state.value.planqueReady) return null
+    if (act.tenant != kiffTenant) return notDrawn(act, "other_account")
+    // planque is read first, then asked whether it's ready: at a start the asks are read before planque is, and judged by the
+    // state before that read, a connection asked for was never drawn, however long it waited.
     refreshConnections()
-    val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return null
-    if (grant.status != "pending" || !grant.digestMatches) return null
-    val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return null
-    if (!mine.contentEquals(ask.body.toByteArray())) return null
+    if (!_state.value.planqueReady) return notDrawn(act, "planque_not_ready")
+    val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return notDrawn(act, "grant_not_read")
+    if (grant.status != "pending") return notDrawn(act, "grant_not_waiting")
+    if (!grant.digestMatches) return notDrawn(act, "digest_differs")
+    val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return notDrawn(act, "no_body_here")
+    if (!mine.contentEquals(ask.body.toByteArray())) return notDrawn(act, "body_differs")
     // A profile is drawn, and signed, only with KIFF's words for exactly it: unread, the ask offers Decline only.
     if (grant.request.profile == null) return bot.tafs.app.kiff.AskFrame.Grant(grant)
     loadProfileWords(grant.id)
-    val words = _state.value.profileWordsFor(grant) ?: return null
+    val words = _state.value.profileWordsFor(grant) ?: return notDrawn(act, "profile_words_unread")
     return bot.tafs.app.kiff.AskFrame.Grant(grant, words)
   }
 
