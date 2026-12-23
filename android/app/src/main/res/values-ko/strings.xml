@@ -94,6 +94,7 @@
     <string name="approval_ask_stale">%1$s에서 기다리는 동안 요청이 바뀌었습니다. 승인된 것은 없습니다. 새 요청을 보려면 다시 요청하세요.</string>
     <string name="approval_ask_stale_asker">%1$s에서 요청한 뒤 이 요청이 바뀌었습니다. 승인된 것은 없습니다. 새 요청을 보려면 %1$s에서 다시 요청하세요.</string>
     <string name="approval_ask_stale_unnamed">휴대폰에서 기다리는 동안 요청이 바뀌었습니다. 승인된 것은 없습니다. 새 요청을 보려면 다시 요청하세요.</string>
+    <string name="approval_ask_too_late">너무 늦었습니다. %1$s의 요청은 이미 만료되었습니다. 승인된 것은 없습니다. %1$s에서 다시 요청하세요.</string>
     <string name="approval_ask_wait_left">얼굴이나 지문으로 확인하세요. %1$s 남음.</string>
     <string name="approval_asked_from_device">%1$s에서 보낸 요청입니다.</string>
     <string name="approval_biometry_face">얼굴 인식</string>
@@ -2038,6 +2039,15 @@
     <string name="needs_you_prompt_answer_mac">%1$s에 답변</string>
     <string name="needs_you_prompt_did_not_happen">일어나지 않았다고 알리기: %1$s</string>
     <string name="needs_you_prompt_happened">일어났다고 알리기: %1$s</string>
+    <string name="needs_you_ran_out_asked">질문 시각: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">지금 실행</string>
+    <string name="needs_you_ran_out_label">제시간에 답하지 않음</string>
+    <string name="needs_you_ran_out_leave_it">그대로 두기</string>
+    <string name="needs_you_ran_out_no_money_moved">돈은 움직이지 않았습니다.</string>
+    <string name="needs_you_ran_out_nothing_done">아무것도 실행되지 않았습니다.</string>
+    <string name="needs_you_ran_out_nothing_paid">아무것도 결제되지 않았습니다.</string>
+    <string name="needs_you_ran_out_nothing_sent">아무것도 보내지 않았습니다.</string>
+    <string name="needs_you_ran_out_ran_out">만료 시각: %1$s</string>
     <string name="needs_you_refuse">거절</string>
     <string name="needs_you_refused_approver_only">이 계정에서는 승인자만 보류된 호출에 답변합니다.</string>
     <string name="needs_you_refused_card_changer">이 호출이 보류된 Card를 내가 변경했으므로 다른 승인자가 답변합니다.</string>

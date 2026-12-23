@@ -22,6 +22,7 @@
   "approval.ask_stale": "La sol·licitud ha canviat mentre esperava a {device}. No s'ha aprovat res: torna a demanar per veure la nova.",
   "approval.ask_stale_asker": "Aquesta sol·licitud ha canviat després que {device} la demanés. No s'ha aprovat res: torna a demanar des de {device} per veure la nova.",
   "approval.ask_stale_unnamed": "La sol·licitud ha canviat mentre esperava al teu telèfon. No s'ha aprovat res: torna a demanar per veure la nova.",
+  "approval.ask_too_late": "Massa tard: la sol·licitud de {device} ja havia vençut. No s'ha aprovat res: torna a demanar des de {device}.",
   "approval.ask_wait_left": "Confirma-ho amb la cara o l'empremta. Queden {time}.",
   "approval.asked_from_device": "Ho demana {device}.",
   "approval.biometry.face": "el desbloqueig facial",

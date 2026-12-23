@@ -22,6 +22,7 @@
   "approval.ask_stale": "Užklausa pasikeitė, kol laukė įrenginyje {device}. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.",
   "approval.ask_stale_asker": "Ši užklausa pasikeitė po to, kai jos paprašė įrenginys {device}. Niekas nepatvirtinta: prašykite dar kartą iš įrenginio {device}, kad pamatytumėte naują.",
   "approval.ask_stale_unnamed": "Užklausa pasikeitė, kol laukė jūsų telefone. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.",
+  "approval.ask_too_late": "Per vėlu: įrenginio {device} užklausa jau buvo pasibaigusi. Niekas nepatvirtinta: prašykite dar kartą iš įrenginio {device}.",
   "approval.ask_wait_left": "Patvirtinkite veidu arba piršto atspaudu. Liko {time}.",
   "approval.asked_from_device": "Prašymą atsiuntė įrenginys {device}.",
   "approval.biometry.face": "atrakinimas veidu",

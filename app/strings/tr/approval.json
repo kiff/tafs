@@ -22,6 +22,7 @@
   "approval.ask_stale": "İstek {device} cihazında beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.",
   "approval.ask_stale_asker": "Bu istek {device} cihazı istedikten sonra değişti. Hiçbir şey onaylanmadı: yenisini görmek için {device} cihazından yeniden isteyin.",
   "approval.ask_stale_unnamed": "İstek telefonunuzda beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.",
+  "approval.ask_too_late": "Çok geç: {device} cihazından gelen isteğin süresi zaten dolmuştu. Hiçbir şey onaylanmadı: {device} cihazından yeniden isteyin.",
   "approval.ask_wait_left": "Yüzünüz veya parmak izinizle onaylayın. {time} kaldı.",
   "approval.asked_from_device": "Bu istek {device} cihazından geliyor.",
   "approval.biometry.face": "yüz tanıma",

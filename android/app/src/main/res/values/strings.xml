@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">The request changed while it waited on %1$s. Nothing was approved: ask again to see the new one.</string>
     <string name="approval_ask_stale_asker">This request changed after %1$s asked. Nothing was approved: ask again from %1$s to see the new one.</string>
     <string name="approval_ask_stale_unnamed">The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.</string>
+    <string name="approval_ask_too_late">Too late: the request from %1$s had already run out. Nothing was approved: ask again from %1$s.</string>
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
@@ -2112,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">answer %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Say it didn\'t happen: %1$s</string>
     <string name="needs_you_prompt_happened">Say it happened: %1$s</string>
+    <string name="needs_you_ran_out_asked">Asked %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Do it now</string>
+    <string name="needs_you_ran_out_label">Not answered in time</string>
+    <string name="needs_you_ran_out_leave_it">Leave it</string>
+    <string name="needs_you_ran_out_no_money_moved">No money moved.</string>
+    <string name="needs_you_ran_out_nothing_done">Nothing was done.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nothing was paid.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nothing was sent.</string>
+    <string name="needs_you_ran_out_ran_out">Ran out %1$s</string>
     <string name="needs_you_refuse">Refuse</string>
     <string name="needs_you_refused_approver_only">Only an approver answers held calls on this account.</string>
     <string name="needs_you_refused_card_changer">You changed the Card this was held against, so another approver answers it.</string>

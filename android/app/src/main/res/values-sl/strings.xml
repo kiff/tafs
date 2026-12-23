@@ -97,6 +97,7 @@
     <string name="approval_ask_stale">Zahteva se je spremenila, medtem ko je čakala v napravi %1$s. Nič ni bilo odobreno: prosite znova, da vidite novo.</string>
     <string name="approval_ask_stale_asker">Ta zahteva se je spremenila, potem ko jo je naprava %1$s zahtevala. Nič ni bilo odobreno: prosite znova iz naprave %1$s, da vidite novo.</string>
     <string name="approval_ask_stale_unnamed">Zahteva se je spremenila, medtem ko je čakala v vašem telefonu. Nič ni bilo odobreno: prosite znova, da vidite novo.</string>
+    <string name="approval_ask_too_late">Prepozno: zahteva iz naprave %1$s je že potekla. Nič ni bilo odobreno: prosite znova iz naprave %1$s.</string>
     <string name="approval_ask_wait_left">Potrdite z obrazom ali prstnim odtisom. Še %1$s.</string>
     <string name="approval_asked_from_device">Zahtevo pošilja naprava %1$s.</string>
     <string name="approval_biometry_face">odklepanje z obrazom</string>
@@ -2260,6 +2261,15 @@
     <string name="needs_you_prompt_answer_mac">odgovoriti: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Povej, da se ni zgodilo: %1$s</string>
     <string name="needs_you_prompt_happened">Povej, da se je zgodilo: %1$s</string>
+    <string name="needs_you_ran_out_asked">Vprašano %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Izvedite zdaj</string>
+    <string name="needs_you_ran_out_label">Ni bilo pravočasnega odgovora</string>
+    <string name="needs_you_ran_out_leave_it">Pustite</string>
+    <string name="needs_you_ran_out_no_money_moved">Denar se ni premaknil.</string>
+    <string name="needs_you_ran_out_nothing_done">Nič ni bilo narejeno.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nič ni bilo plačano.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nič ni bilo poslano.</string>
+    <string name="needs_you_ran_out_ran_out">Poteklo %1$s</string>
     <string name="needs_you_refuse">Zavrni</string>
     <string name="needs_you_refused_approver_only">Na zadržane klice v tem računu odgovarja samo odobritelj.</string>
     <string name="needs_you_refused_card_changer">Spremenili ste Card, po kateri je bilo to zadržano, zato odgovori drug odobritelj.</string>

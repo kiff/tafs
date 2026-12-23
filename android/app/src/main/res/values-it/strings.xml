@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">La richiesta è cambiata mentre aspettava su %1$s. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.</string>
     <string name="approval_ask_stale_asker">Questa richiesta è cambiata dopo che %1$s l\'ha chiesta. Non è stato approvato nulla: chiedi di nuovo da %1$s per vedere quella nuova.</string>
     <string name="approval_ask_stale_unnamed">La richiesta è cambiata mentre aspettava sul tuo telefono. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.</string>
+    <string name="approval_ask_too_late">Troppo tardi: la richiesta da %1$s era già scaduta. Non è stato approvato nulla: chiedi di nuovo da %1$s.</string>
     <string name="approval_ask_wait_left">Conferma con il volto o l\'impronta. %1$s rimanenti.</string>
     <string name="approval_asked_from_device">Arriva da %1$s.</string>
     <string name="approval_biometry_face">lo sblocco con il volto</string>
@@ -2112,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">rispondere a %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Di\' che non è successo: %1$s</string>
     <string name="needs_you_prompt_happened">Di\' che è successo: %1$s</string>
+    <string name="needs_you_ran_out_asked">Chiesto %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Fallo ora</string>
+    <string name="needs_you_ran_out_label">Nessuna risposta in tempo</string>
+    <string name="needs_you_ran_out_leave_it">Lascia stare</string>
+    <string name="needs_you_ran_out_no_money_moved">Non si è mosso denaro.</string>
+    <string name="needs_you_ran_out_nothing_done">Non è stato fatto nulla.</string>
+    <string name="needs_you_ran_out_nothing_paid">Non è stato pagato nulla.</string>
+    <string name="needs_you_ran_out_nothing_sent">Non è stato inviato nulla.</string>
+    <string name="needs_you_ran_out_ran_out">Scaduto %1$s</string>
     <string name="needs_you_refuse">Rifiuta</string>
     <string name="needs_you_refused_approver_only">In questo account solo un approvatore risponde alle chiamate trattenute.</string>
     <string name="needs_you_refused_card_changer">Hai modificato la Card in base alla quale questa è stata trattenuta, quindi risponde un altro approvatore.</string>

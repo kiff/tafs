@@ -22,6 +22,7 @@
   "approval.ask_stale": "La solicitud cambió mientras esperaba en {device}. No se aprobó nada: vuelve a pedirla para ver la nueva.",
   "approval.ask_stale_asker": "Esta solicitud cambió después de que {device} la pidiera. No se aprobó nada: vuelve a pedirla desde {device} para ver la nueva.",
   "approval.ask_stale_unnamed": "La solicitud cambió mientras esperaba en tu teléfono. No se aprobó nada: vuelve a pedirla para ver la nueva.",
+  "approval.ask_too_late": "Demasiado tarde: la solicitud de {device} ya había caducado. No se aprobó nada: vuelve a pedirla desde {device}.",
   "approval.ask_wait_left": "Confírmalo con tu cara o tu huella. Quedan {time}.",
   "approval.asked_from_device": "Esto viene de {device}.",
   "approval.biometry.face": "el desbloqueo facial",

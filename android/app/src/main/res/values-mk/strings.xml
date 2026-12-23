@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">Барањето се промени додека чекаше на %1$s. Ништо не е одобрено: побарај повторно за да го видиш новото.</string>
     <string name="approval_ask_stale_asker">Ова барање се промени откако %1$s го побара. Ништо не е одобрено: побарај повторно од %1$s за да го видиш новото.</string>
     <string name="approval_ask_stale_unnamed">Барањето се промени додека чекаше на твојот телефон. Ништо не е одобрено: побарај повторно за да го видиш новото.</string>
+    <string name="approval_ask_too_late">Предоцна: барањето од %1$s веќе беше истечено. Ништо не е одобрено: побарај повторно од %1$s.</string>
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
@@ -2112,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">одговори на %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Кажи дека не се случило: %1$s</string>
     <string name="needs_you_prompt_happened">Кажи дека се случило: %1$s</string>
+    <string name="needs_you_ran_out_asked">Прашано %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Направи го сега</string>
+    <string name="needs_you_ran_out_label">Не е одговорено навреме</string>
+    <string name="needs_you_ran_out_leave_it">Остави го</string>
+    <string name="needs_you_ran_out_no_money_moved">Не се помрднаа пари.</string>
+    <string name="needs_you_ran_out_nothing_done">Ништо не е направено.</string>
+    <string name="needs_you_ran_out_nothing_paid">Ништо не е платено.</string>
+    <string name="needs_you_ran_out_nothing_sent">Ништо не е испратено.</string>
+    <string name="needs_you_ran_out_ran_out">Истече %1$s</string>
     <string name="needs_you_refuse">Одбиј</string>
     <string name="needs_you_refused_approver_only">Само одобрувач одговара на задржани барања на оваа сметка.</string>
     <string name="needs_you_refused_card_changer">Го промени Card против кој ова беше задржано, па друг одобрувач одговара.</string>

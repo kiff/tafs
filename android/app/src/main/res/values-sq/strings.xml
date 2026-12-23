@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">Kërkesa ndryshoi ndërsa priste te pajisja %1$s. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>
     <string name="approval_ask_stale_asker">Kjo kërkesë ndryshoi pasi pajisja %1$s e kërkoi. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$s për të parë të renë.</string>
     <string name="approval_ask_stale_unnamed">Kërkesa ndryshoi ndërsa priste te telefoni juaj. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>
+    <string name="approval_ask_too_late">Tepër vonë: kërkesa nga pajisja %1$s kishte skaduar tashmë. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$s.</string>
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
@@ -2112,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">përgjigjuni: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Thoni që nuk ndodhi: %1$s</string>
     <string name="needs_you_prompt_happened">Thoni që ndodhi: %1$s</string>
+    <string name="needs_you_ran_out_asked">U pyet %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Bëje tani</string>
+    <string name="needs_you_ran_out_label">Nuk u përgjigj në kohë</string>
+    <string name="needs_you_ran_out_leave_it">Lëre</string>
+    <string name="needs_you_ran_out_no_money_moved">Nuk lëvizën para.</string>
+    <string name="needs_you_ran_out_nothing_done">Nuk u bë asgjë.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nuk u pagua asgjë.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nuk u dërgua asgjë.</string>
+    <string name="needs_you_ran_out_ran_out">Skadoi %1$s</string>
     <string name="needs_you_refuse">Refuzoni</string>
     <string name="needs_you_refused_approver_only">Vetëm një miratues u përgjigjet thirrjeve të mbajtura në këtë llogari.</string>
     <string name="needs_you_refused_card_changer">Ju e ndryshuat Card-in kundrejt të cilit u mbajt kjo, ndaj i përgjigjet një miratues tjetër.</string>

@@ -22,6 +22,7 @@
   "approval.ask_stale": "Permintaan berubah saat menunggu di {device}. Tidak ada yang disetujui: minta lagi untuk melihat yang baru.",
   "approval.ask_stale_asker": "Permintaan ini berubah setelah {device} memintanya. Tidak ada yang disetujui: minta lagi dari {device} untuk melihat yang baru.",
   "approval.ask_stale_unnamed": "Permintaan berubah saat menunggu di ponsel Anda. Tidak ada yang disetujui: minta lagi untuk melihat yang baru.",
+  "approval.ask_too_late": "Terlambat: permintaan dari {device} sudah habis waktunya. Tidak ada yang disetujui: minta lagi dari {device}.",
   "approval.ask_wait_left": "Konfirmasikan dengan wajah atau sidik jari Anda. Sisa {time}.",
   "approval.asked_from_device": "Ini berasal dari {device}.",
   "approval.biometry.face": "buka kunci dengan wajah",
