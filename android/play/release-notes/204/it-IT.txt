@@ -1,0 +1,5 @@
+Novità:
+• Le foto di una chat appaiono come immagini e si aprono con un tocco, con zoom, download e condivisione.
+Correzioni:
+• Una foto o un file non caricato trattiene il tuo messaggio, con Riprova.
+• Su un telefono che usa l'impronta, il pulsante per approvare non parla più di sblocco con il volto.
