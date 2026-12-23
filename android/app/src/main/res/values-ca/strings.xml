@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Aquest dispositiu no pot aprovar. Aprova en un altre dispositiu amb la sessió iniciada al teu compte.</string>
     <string name="approval_device_can_not_approve_phone">Aquest dispositiu no pot aprovar això. Aprova-ho al telèfon.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s no t\'ha reconegut, així que no s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
+    <string name="approval_digest_lang">Es mostra en la llengua en què ho va demanar el teu ordinador: %1$s.</string>
+    <string name="approval_digest_unchecked">No s’ha pogut comprovar aquesta sol·licitud en aquest telèfon, així que no es mostra. No s’ha aprovat res.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>
     <string name="approval_first_taf">Configurar un taf necessita aprovacions: Coach et demana que n\'aprovis les eines i el Card del taf.</string>

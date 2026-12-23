@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">See seade ei saa kinnitada. Kinnita mõnes teises seadmes, mis on sinu kontole sisse logitud.</string>
     <string name="approval_device_can_not_approve_phone">See seade ei saa seda kinnitada. Kinnita see oma telefonis.</string>
     <string name="approval_did_not_recognise_you_nothing">Tuvastamine ei õnnestunud (%1$s), seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.</string>
+    <string name="approval_digest_lang">Näidatud keeles, milles sinu arvuti küsis: %1$s.</string>
+    <string name="approval_digest_unchecked">Seda taotlust ei õnnestunud selles telefonis kontrollida, seega seda ei näidata. Midagi ei kinnitatud.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID või Touch ID</string>
     <string name="approval_first_taf">Tafi seadistamine vajab kinnitusi: Coach palub sul kinnitada selle tööriistad ja tafi Cardi.</string>

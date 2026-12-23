@@ -83,6 +83,9 @@ val NOTHING_SENT get() = Words.NeedsYou.nothingSent
 internal const val HELD_UNREAD = "needs-you-held-unread"
 internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 
+/** The tag on Needs you's line for asks it couldn't read. */
+internal const val ASKS_UNREAD = "needs-you-asks-unread"
+
 /** Where a held call is answered in KIFF today, for a call KIFF holds; null for the sample's, which this phone answers. */
 val LocalAnswerPage = staticCompositionLocalOf<(HeldCall) -> String?> { { null } }
 
@@ -236,6 +239,10 @@ fun NeedsYouView(
   askError: String? = null,
   /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: no such rows. */
   onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)? = null,
+  /** The last read of the asks failed (AppModel.asksUnread): said, never drawn as nothing asked. */
+  asksUnread: Boolean = false,
+  /** Reads the asks again, from the failed read's Try again. */
+  onRetryAsks: (() -> Unit)? = null,
 ) {
   val asked = if (onAsk == null) emptyList() else asks
   val turns = if (onYourTurn == null) emptyList() else state.yourTurns
@@ -301,8 +308,15 @@ fun NeedsYouView(
     if (heldUnread > 0) item(key = "held-unread") {
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
+    // A computer's ask this phone couldn't read is said, with the way to read again: never drawn as nothing asked.
+    if (asksUnread && onAsk != null) item(key = "asks-unread") {
+      Column(Modifier.testTag(ASKS_UNREAD).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(Words.NeedsYou.asksUnread, style = scaled(14, color = Theme.amberText))
+        onRetryAsks?.let { OutlineButton(Words.Common.tryAgain, it, Modifier.fillMaxWidth()) }
+      }
+    }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty()) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty() && !(asksUnread && onAsk != null)) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -323,6 +337,8 @@ fun NeedsYouView(
         val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
         val title = if (frame == null) null
           else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
+          // A taf with no app's confirm isn't a new Card: titled as what it sets up.
+          else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
           else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
         AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
       }
@@ -943,6 +959,10 @@ internal fun AskPanel(
         frame.lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
       }
       is bot.tafs.app.kiff.AskFrame.Draft -> Box(Modifier.testTag(ASK_FRAME + ask.id)) { DraftCardsView(frame.draft) }
+      // No Card to draw: the phone's own line says what a taf with no app can't do.
+      is bot.tafs.app.kiff.AskFrame.NoApp -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+        Text(Words.Approval.NoApp.text, style = scaled(14, color = Theme.ink))
+      }
       is bot.tafs.app.kiff.AskFrame.Version -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
         frame.draft?.let { DraftCardsView(it) }

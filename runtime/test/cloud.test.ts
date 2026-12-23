@@ -11679,6 +11679,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const c = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
     expect(c.runs).toMatchObject([{ started: expect.stringMatching(/07:45/), called_nothing: true }, { run: job.id, started: expect.stringMatching(/07:43/), calls: 2, calls_not_done: 1 }]);
     expect(c.runs[0]).not.toHaveProperty("calls_not_done");
+    // What it hands over is what KIFF answers to: kiff_card asked by the taf's own id finds no such agent.
+    const inKIFF = (await coachTool("tafs_state", {}, callOf, deps) as { tafs: Array<{ id: string; kiff_agent: string }> }).tafs.find((t) => t.id === RAE)!.kiff_agent;
+    expect(inKIFF).not.toBe(RAE);
+    expect(c).toMatchObject({ kiff_agent: inKIFF });
+    expect(await coachTool("taf_run", { taf: RAE, run: job.id }, callOf, deps)).toMatchObject({ kiff_agent: inKIFF });
     // The newest run in tafs_state is that question, and Coach is told what its status doesn't say.
     const state = await coachTool("tafs_state", {}, callOf, deps) as { reading: string };
     expect(state.reading).toContain("not that each call went through");

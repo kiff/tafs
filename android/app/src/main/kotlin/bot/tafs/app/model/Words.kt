@@ -142,6 +142,8 @@ object Words {
     val deviceCanNotApproveApprove: String get() = Res.s(R.string.approval_device_can_not_approve_approve)
     val deviceCanNotApprovePhone: String get() = Res.s(R.string.approval_device_can_not_approve_phone)
     fun didNotRecogniseYouNothing(either: String): String = Res.s(R.string.approval_did_not_recognise_you_nothing, either)
+    fun digestLang(language: String): String = Res.s(R.string.approval_digest_lang, language)
+    val digestUnchecked: String get() = Res.s(R.string.approval_digest_unchecked)
     val faceId: String get() = Res.s(R.string.approval_face_id)
     val faceIdTouchId: String get() = Res.s(R.string.approval_face_id_touch_id)
     val firstTaf: String get() = Res.s(R.string.approval_first_taf)

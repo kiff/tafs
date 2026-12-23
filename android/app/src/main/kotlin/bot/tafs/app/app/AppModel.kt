@@ -1652,6 +1652,13 @@ class AppModel(
   val askError: StateFlow<String?> = _askError
 
   /**
+   * The last read of this phone's asks failed, so Needs you can't say nothing was asked: it says the read failed, with Try again.
+   * An empty list is drawn as empty only once it was read.
+   */
+  private val _asksUnread = MutableStateFlow(false)
+  val asksUnread: StateFlow<Boolean> = _asksUnread
+
+  /**
    * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
    * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
    */
@@ -2071,6 +2078,7 @@ class AppModel(
     _refusals.value = emptyList()
     _reconnects.value = emptyList()
     _asks.value = emptyList()
+    _asksUnread.value = false
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
@@ -2803,6 +2811,7 @@ class AppModel(
     _refusals.value = emptyList()
     _reconnects.value = emptyList()
     _asks.value = emptyList()
+    _asksUnread.value = false
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
@@ -5381,8 +5390,10 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: PlanqueError.Server) {
-      // planque has no account for this one, or doesn't know this device: nothing to approve from here.
-      bot.tafs.app.drive.DriveDiagnostics.error("connections read: planque ${e.status}")
+      // planque has no account for this one, or doesn't know this device: nothing to approve from here. In the log too, by status.
+      val line = "connections read: planque ${e.status}"
+      bot.tafs.app.drive.DriveDiagnostics.error(line)
+      runCatching { android.util.Log.w(bot.tafs.app.kiff.PlanqueClient.LOG_TAG, line) }
       if (generation == accountGeneration) {
         if (e.status in setOf(401, 403, 404)) _state.update { it.copy(planqueReady = false, connectionsError = null) }
         else _state.update { it.copy(connectionsError = ErrorWords.of(e)) }
@@ -5390,7 +5401,9 @@ class AppModel(
       return
     } catch (e: Exception) {
       // Said where the connections are drawn, and kept for diagnostics: a read that failed silently left rows that opened nothing.
-      bot.tafs.app.drive.DriveDiagnostics.error("connections read: ${e::class.simpleName}")
+      val line = "connections read: ${e::class.simpleName}"
+      bot.tafs.app.drive.DriveDiagnostics.error(line)
+      runCatching { android.util.Log.w(bot.tafs.app.kiff.PlanqueClient.LOG_TAG, line) }
       if (generation == accountGeneration) _state.update { it.copy(connectionsError = ErrorWords.of(e)) }
       return
     }
@@ -6157,15 +6170,24 @@ class AppModel(
     refreshChromes()
   }
 
-  /** Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was. */
+  /**
+   * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was and says
+   * so ([asksUnread]), never as nothing asked; the log keeps the read's outcome, its status and never its content.
+   */
   suspend fun loadAsks() {
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
-    val asks = try { kiff.asksForMe() } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
+    val asks = try { kiff.asksForMe() } catch (e: CancellationException) { throw e } catch (e: Exception) {
+      runCatching { android.util.Log.w(ASKS_LOG, "asks read failed: " + ((e as? bot.tafs.app.kiff.KiffError.Server)?.status?.toString() ?: e.javaClass.simpleName)) }
+      if (generation == accountGeneration) _asksUnread.value = true
+      return
+    }
     val frames = asks.mapNotNull { ask -> askFrame(ask)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
+    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} drawn") }
     _askFrames.value = frames
     _asks.value = asks
+    _asksUnread.value = false
   }
 
   /**
@@ -6173,8 +6195,14 @@ class AppModel(
    * its draft for a switch or live. Null for an act with no frame here (extra room, go back, a trial) or one that couldn't be
    * read: that ask offers only Decline, so the phone never signs what it doesn't show.
    */
+  /** An ask with no frame, logged with the step that said no: its act's kind and a fixed reason, never its id or content. */
+  private fun notDrawn(act: bot.tafs.app.kiff.AskAct?, why: String): bot.tafs.app.kiff.AskFrame? {
+    runCatching { android.util.Log.i(ASKS_LOG, "ask not drawn: " + (act?.let { it::class.simpleName } ?: "-") + " " + why) }
+    return null
+  }
+
   private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
-    val act = askAct(ask) ?: return null
+    val act = askAct(ask) ?: return notDrawn(null, "no_act")
     return try {
       when (act) {
         bot.tafs.app.kiff.AskAct.NewCard -> kiff.previewCard(ask.body.toByteArray()).takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
@@ -6184,7 +6212,14 @@ class AppModel(
           val fields = bot.tafs.app.kiff.Asks.bodyFields(ask) ?: return null
           if (fields.keys.any { it != "version" }) return null
           val named = (fields["version"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return null
-          kiff.draft(act.draft).takeIf { !it.cards.isNullOrEmpty() && it.version == named }?.let { bot.tafs.app.kiff.AskFrame.Draft(it) }
+          val draft = kiff.draft(act.draft)
+          when {
+            draft.version != named -> null
+            !draft.cards.isNullOrEmpty() -> bot.tafs.app.kiff.AskFrame.Draft(draft)
+            // A taf with no app: its Cards read and none, by the draft half of the phone's own no-app rule. Unread is never none.
+            noAppDraft(draft, act.draft, named) -> bot.tafs.app.kiff.AskFrame.NoApp(draft)
+            else -> null
+          }
         }
         // A switch's `stop_blocking` (stopping tasks that wait on the owner) or `redraft`, and going live's `check`, aren't drawn:
         // a body that asks for any of them, or for anything else, gets no frame.
@@ -6198,8 +6233,8 @@ class AppModel(
       }
     } catch (e: CancellationException) {
       throw e
-    } catch (_: Exception) {
-      null
+    } catch (e: Exception) {
+      notDrawn(act, "error_" + e.javaClass.simpleName)
     }
   }
 
@@ -6262,16 +6297,20 @@ class AppModel(
    * the ask offers Decline only.
    */
   private suspend fun planqueGrantAsked(ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant): bot.tafs.app.kiff.AskFrame? {
-    if (act.tenant != kiffTenant || !_state.value.planqueReady) return null
+    if (act.tenant != kiffTenant) return notDrawn(act, "other_account")
+    // planque is read first, then asked whether it's ready: at a start the asks are read before planque is, and judged by the
+    // state before that read, a connection asked for was never drawn, however long it waited.
     refreshConnections()
-    val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return null
-    if (grant.status != "pending" || !grant.digestMatches) return null
-    val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return null
-    if (!mine.contentEquals(ask.body.toByteArray())) return null
+    if (!_state.value.planqueReady) return notDrawn(act, "planque_not_ready")
+    val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return notDrawn(act, "grant_not_read")
+    if (grant.status != "pending") return notDrawn(act, "grant_not_waiting")
+    if (!grant.digestMatches) return notDrawn(act, "digest_differs")
+    val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return notDrawn(act, "no_body_here")
+    if (!mine.contentEquals(ask.body.toByteArray())) return notDrawn(act, "body_differs")
     // A profile is drawn, and signed, only with KIFF's words for exactly it: unread, the ask offers Decline only.
     if (grant.request.profile == null) return bot.tafs.app.kiff.AskFrame.Grant(grant)
     loadProfileWords(grant.id)
-    val words = _state.value.profileWordsFor(grant) ?: return null
+    val words = _state.value.profileWordsFor(grant) ?: return notDrawn(act, "profile_words_unread")
     return bot.tafs.app.kiff.AskFrame.Grant(grant, words)
   }
 
@@ -13415,6 +13454,9 @@ class AppModel(
   }
 
   companion object {
+    /** The log tag of this phone's asks reads: their outcome and status, never their content. */
+    const val ASKS_LOG = "tafs.asks"
+
     /** How often a held approval window is renewed by use, at most ([usedApp]). */
     val WINDOW_RENEW_EVERY: java.time.Duration = java.time.Duration.ofSeconds(30)
 
@@ -13548,14 +13590,23 @@ class AppModel(
      */
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
-      if (draft == null || draft.id != c.draft) return null
-      if (draft.signed || draft.version.isBlank() || draft.version != words.draftVersion) return null
-      val cards = draft.cards ?: return null
-      if (cards.isEmpty()) return words
+      return words.takeIf { noAppDraft(draft, c.draft, words.draftVersion) }
+    }
+
+    /**
+     * The draft half of a taf with no app's approval, alone: KIFF's draft [id] as this phone read it, unsigned, at [version],
+     * holding no Card, or only tafs cloud's item Cards ([bot.tafs.app.kiff.ItemCards.only], read on KIFF's Cards as sent). Read,
+     * never unknown: Cards null or absent is false. The phone's own no-app card ([noAppApprovable]) and a computer's ask to
+     * confirm such a draft (`AskFrame.NoApp`) both stand on it, so the rule is written once.
+     */
+    fun noAppDraft(draft: bot.tafs.app.kiff.AgentDraft?, id: String?, version: String): Boolean {
+      if (draft == null || id.isNullOrBlank() || draft.id != id) return false
+      if (draft.signed || draft.version.isBlank() || draft.version != version) return false
+      val cards = draft.cards ?: return false
+      if (cards.isEmpty()) return true
       // Item Cards only: every one checked on KIFF's own Cards, and the same Cards the typed read has, one for one.
-      val raw = draft.rawCards ?: return null
-      if (raw.size != cards.size || !bot.tafs.app.kiff.ItemCards.only(raw, draft.agentId)) return null
-      return words
+      val raw = draft.rawCards ?: return false
+      return raw.size == cards.size && bot.tafs.app.kiff.ItemCards.only(raw, draft.agentId)
     }
 
     /**
