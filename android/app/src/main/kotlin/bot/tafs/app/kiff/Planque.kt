@@ -194,6 +194,11 @@ data class Grant(
   val telegram: BotView? = null,
   /** Whether [digest] is the hash of the request as received: the app shows Approve only then. Set by the client, never read from planque. */
   @Transient val digestMatches: Boolean = false,
+  /**
+   * The language of planque's words for the request (`lang`), as its entry carried them: this phone's own, or, read by a computer's
+   * ask's digest ([PlanqueClient.grant]), the one that computer read them in. Never decoded.
+   */
+  @Transient val wordsLang: String? = null,
   /** planque answered connected to this phone's approval, before its list says so. Never read, only set. */
   @Transient val connectedNow: Boolean = false,
   /** planque's name for the connection ("Gmail · name@example.com"): never an id. None from a planque before it. */
@@ -429,8 +434,21 @@ class PlanqueClient(
    * Every grant for the account, each with its digest checked against its request. [signedBy] signs this read alone, leaving
    * [signer] as it is: a refresh that runs while a confirmed step waits on the vendor's page must not end that step's signer.
    */
-  suspend fun grants(signedBy: ((ByteArray) -> String)? = null): List<Grant> {
-    val data = raw("GET", "grants", null, signedBy)
+  suspend fun grants(signedBy: ((ByteArray) -> String)? = null): List<Grant> = readGrants(raw("GET", "grants", null, signedBy))
+
+  /**
+   * The one grant a computer's ask names, in the words of the ask's own digest (`?grant=&digest=`, kiff/planque#1010): planque's
+   * own text for one of the grant's languages, never anything the asker sent. Its digest is checked here over what came, as
+   * every grant's is, and its words' language is kept ([Grant.wordsLang]). planque refuses any other digest (404
+   * `digest_not_this`, a [PlanqueError.Server]). Null when the answer isn't that one grant.
+   */
+  suspend fun grant(id: String, digest: String, signedBy: ((ByteArray) -> String)? = null): Grant? {
+    val read = readGrants(raw("GET", "grants?grant=${escaped(id)}&digest=${escaped(digest)}", null, signedBy))
+    return read.singleOrNull()?.takeIf { it.id == id }
+  }
+
+  /** planque's list read whole: each grant with its own entry's digest checked, and its words' language. */
+  private fun readGrants(data: ByteArray): List<Grant> {
     // The grants as planque sent them, numbers as written, so each digest is planque's.
     val raws = grantEntries(String(data))
     // Each read on its own: one planque wrote in a shape this app can't read is left out alone, never every card with it.
@@ -445,7 +463,7 @@ class PlanqueClient(
       val covered = raw?.let(::digestCovers)
       val matches = covered != null && runCatching { sha256Hex(Jcs.canonical(covered).toByteArray()) == grant.digest }.getOrDefault(false)
       if (!matches) logMismatch(grant.digest, grant.status, raw?.get("digest_v"), if (raw == null) unpairedCause(ids, raws, i) else mismatchCause(raw, covered))
-      grant.copy(digestMatches = matches)
+      grant.copy(digestMatches = matches, wordsLang = (raw?.get("lang") as? JsonPrimitive)?.takeIf { it.isString }?.content)
     }
   }
 

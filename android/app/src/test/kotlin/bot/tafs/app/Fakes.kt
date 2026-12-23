@@ -127,7 +127,8 @@ class FakeTransport : Transport {
     synchronized(this) { blocked[key(request)] }?.let { Thread.sleep(it) }
     val next = synchronized(this) {
       synchronized(log) { log += request }
-      val key = key(request)
+      // An answer for this exact query, where a test gave one ("GET /path?a=1"); else the path's, as every other request.
+      val key = URI.create(request.url).rawQuery?.let { key(request) + "?" + it }?.takeIf { queued.containsKey(it) } ?: key(request)
       val list = queued[key] ?: return HttpResponse(404, """{"error":"not_found"}""".toByteArray())
       val i = used.getOrDefault(key, 0)
       used[key] = i + 1
