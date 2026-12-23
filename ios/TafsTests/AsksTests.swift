@@ -370,6 +370,9 @@ final class AsksModelTests: XCTestCase {
     /// gone isn't left standing with nothing to answer.
     func testARefusedDeclineReadsTheAsksAgain() async throws {
         let model = await kiffModel()
+        // A session with this phone's key and its account, as a decline needs (`declineAsk`'s first guard).
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
         let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
         StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine)]}"#)
@@ -379,6 +382,7 @@ final class AsksModelTests: XCTestCase {
         StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
         let declined = await model.declineAsk(model.asks[0], reason: "Decline")
         XCTAssertFalse(declined)
+        XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/me/asks/a1/decline" }, "the decline was sent")
         XCTAssertNotNil(model.askError, "the refusal is said")
         XCTAssertTrue(model.asks.isEmpty, "and the asks are read again: the one that changed meanwhile is gone")
     }
