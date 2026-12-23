@@ -7038,7 +7038,11 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
     const { s, tap, w } = await job();
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    // Its version is read before its apps: an old card says it's out of date, and Coach isn't asked for a new draft by it.
+    s.grants = [gmail()];
+    expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
     expect(w.told()).toBeUndefined();
+    s.grants = [gmail(), sheets()];
     s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"]) as never;
     const r = await tap({ draft: "drf_2" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
@@ -7088,6 +7092,9 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
       expect(String(w.told()?.answer), why).toMatch(/^failed: the Google Sheets connection in this draft \(grant grt_sheets\) isn't as KIFF read it/);
       expect(s.connects, why).toBeUndefined();
     }
+    // Drafted over another taf's connection: draft and planque agree on every value of it, and it's still not this taf's.
+    const other = await job([gmail(), sheets({}, { agent: "other-x" })]);
+    expect((await other.tap()).body).toMatchObject({ outcome: "answered", note: en.approval_app_changed("Google Sheets") });
     // Seen as the chat is read, Coach hears it before the person taps anything.
     const { s, w, read } = await job();
     s.grants = [gmail()];
