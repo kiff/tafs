@@ -355,6 +355,43 @@ final class AsksModelTests: XCTestCase {
         XCTAssertTrue(AppModel.askableHeld(plain, now: now), "the same hold with no purchase: askable, so each refusal above is the purchase's")
     }
 
+    func testAReadOfTheAsksThatFailsIsSaidAndOneThatAnswersClearsIt() async throws {
+        let model = await kiffModel()
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (503, #"{"error":"unavailable"}"#)
+        await model.loadAsks()
+        XCTAssertTrue(model.asksUnread, "a read that fails is said on Needs you, with Try again")
+        XCTAssertTrue(model.asks.isEmpty, "and no list is drawn as if it were read")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        await model.loadAsks()
+        XCTAssertFalse(model.asksUnread, "a read that answers clears it")
+    }
+
+    func testANoAppDraftIsDrawnOnlyWithItsCardsReadAndNoneStillADraft() async throws {
+        // The shared table's N1 and N2 (vectors/cards-for-the-phone.json): a taf with no app is approved on the phone as its own
+        // Coach approves it, its Cards read and none; unread, or signed already, it gets no frame and Decline only.
+        let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
+                               sha: "7222843dc1c40134b70d43ce41cdc9828094b722b762389cc7f9d3efafa20652")
+        for (draft, drawn, why) in [
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"3","cards":[]}"#, true, "its Cards read and none, still a draft"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"3"}"#, false, "its Cards unread"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"3","cards":null}"#, false, "its Cards null"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"confirmed","version":"3","cards":[]}"#, false, "signed already"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"4","cards":[]}"#, false, "at another version"),
+        ] {
+            let model = await kiffModel()
+            StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm)]}"#)
+            StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, draft)
+            await model.loadAsks()
+            XCTAssertEqual(model.asks.map(\.id), ["a1"], why)
+            if drawn {
+                guard case .draft(let read)? = model.askFrames["a1"] else { return XCTFail("drawn: \(why)") }
+                XCTAssertEqual(read.cards?.isEmpty, true, why)
+            } else {
+                XCTAssertNil(model.askFrames["a1"], "no frame: \(why)")
+            }
+        }
+    }
+
     func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
         let model = await kiffModel()
         let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
