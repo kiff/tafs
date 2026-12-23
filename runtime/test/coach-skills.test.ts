@@ -60,15 +60,18 @@ describe("Coach's skills, as files", () => {
     // available. The skill says to search for it by name first, whatever the owner's words.
     const plain = dial.body.replace(/\s+/g, " ");
     expect(plain).toContain("A phone number as a taf's door, however it's asked");
-    expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it; it isn't offered only if that search finds nothing.");
-    // What a line does, costs and needs is the tool's to say, never the skill's too.
-    expect(plain).not.toMatch(/last four digits|callers' notice|toll-free|the claim goes through/);
+    expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
+    // An account with one approval approves the line once; every other account confirms, approves and claims. The
+    // skill is the same for both, so it counts no steps, and says nothing is charged until the claim goes through.
+    expect(plain).not.toMatch(/asks them again|then claim/);
+    expect(plain).toContain("they approve the line in tafs, in the taf's doors");
+    expect(plain).toContain("nothing is charged until the claim goes through. Never count its steps.");
   });
 
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@38", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@20", "the-mission@5", "the-tafs@7", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@38", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@19", "the-mission@5", "the-tafs@7", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -565,7 +568,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@20"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@19"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@7"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@3"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
@@ -580,12 +583,12 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(() => skillRef("no-such-skill")).toThrow("no Coach skill named no-such-skill");
   });
 
-  it("has taf_phone_line itself say what a line does: it picks the number, which is never said whole, and nothing is charged before the claim", () => {
-    const { description } = TOOLS.find((t) => t.name === "taf_phone_line")!;
-    expect(description).toContain("never name, choose or repeat one of your own or the owner's");
-    expect(description).toContain("never the full number, and never how many steps");
-    expect(description).toContain("once, on a card in this chat where KIFF's lines say the number, what it costs and the callers' notice");
-    expect(description).toContain("nothing is charged until the claim goes through");
+  it("proposes a phone line only through taf_phone_line, which picks the number, and never says the full number", () => {
+    const body = COACH_SKILLS.find((s) => s.name === "the-dial")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("call it {taf, country, type}");
+    expect(body).toContain("never name, choose or repeat a number of your own or the owner's");
+    expect(body).toContain("Never say the full number.");
+    expect(body).toContain("it shows the callers' notice");
   });
 
 });
