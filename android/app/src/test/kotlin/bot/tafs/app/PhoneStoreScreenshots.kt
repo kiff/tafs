@@ -144,7 +144,12 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
   /** The Record: what each taf did and what was held, as it happened, in the sample's words. */
   @Test fun record() {
     phone()
-    app(sample())
+    // The sample's rounds play over the morning, as a day's would, and not all in its first minute: each look at the clock is
+    // a few minutes on, from six hours ago, up to now.
+    val now = java.time.Instant.now()
+    var at = now.minus(java.time.Duration.ofHours(6))
+    val model = testModel(clock = { at.also { at = minOf(now, at.plus(java.time.Duration.ofMinutes(23))) } }).also { it.showForScreenshots() }
+    app(model)
     tap(Words.Record.title)
     shot("7-record")
   }
