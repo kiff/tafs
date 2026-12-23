@@ -1,0 +1,2 @@
+- **Android: a computer's ask to set up a taf with no app can be approved on the phone.** It's titled "Set up a taf with no app", says it can't act in any app or move money, and offers Approve, where it offered only Decline before. A draft whose Cards weren't read still offers Decline only. ([docs/android-app.md](../docs/android-app.md))
+- **Android: when the phone can't read what a computer asked, Needs you says so,** with Try again, and no longer shows that nothing is waiting. ([docs/android-app.md](../docs/android-app.md))

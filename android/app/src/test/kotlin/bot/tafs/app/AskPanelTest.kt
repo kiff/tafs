@@ -42,6 +42,17 @@ class AskPanelTest {
     compose.onNodeWithText(Words.Approval.askedFromDevice(device = "Work Mac")).assertIsDisplayed()
   }
 
+  /** A taf with no app's confirm: its own title and the phone's line for what it can't do, then Approve, never "New Card". */
+  @Test fun aTafWithNoAppIsShownAsWhatItSetsUpAboveApprove() {
+    val draft = bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "email-replies", status = "draft", version = "v7", cards = emptyList())
+    compose.setContent { TafsTheme { AskPanel(ask, Words.Approval.NoApp.title, AskFrame.NoApp(draft), null) { _, _ -> } } }
+    compose.onNodeWithTag(ASK_FRAME + "ask_1").assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.NoApp.title).assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.NoApp.text).assertIsDisplayed()
+    compose.onNodeWithText(Words.Version.newCard).assertDoesNotExist()
+    compose.onNodeWithText(Words.Coach.Approval.decline).assertIsDisplayed()
+  }
+
   @Test fun withNoFrameItOffersDeclineOnly() {
     compose.setContent { TafsTheme { AskPanel(ask, null, null, null) { _, _ -> } } }
     compose.onNodeWithText(Words.Approval.askCantApproveHere).assertIsDisplayed()

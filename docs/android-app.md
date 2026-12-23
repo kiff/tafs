@@ -2636,7 +2636,10 @@ request, the window, each refusal) and `PairComputerTest` (the sheet).
 
 A paired computer can ask this phone for what only an approval key gives ([design/add-this-mac.md](../design/add-this-mac.md)).
 Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
-`change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`).
+`change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`). A read that fails is never taken for nothing
+asked: the list stays as last read, Needs you says "Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval." with Try again
+(`AppModel.asksUnread`), and the screen doesn't say nothing waits. The log keeps each read's outcome under `tafs.asks`:
+how many are open and drawn, or the failed read's status, never an ask's content.
 
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch or
@@ -2648,7 +2651,12 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
 - **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
   already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
-  as the version sheet does (`DraftCardsView`). A version's switch or live shows its note and the Cards its draft brings, or
+  as the version sheet does (`DraftCardsView`). A taf with no app's confirm (`AskFrame.NoApp`) is drawn when KIFF's draft
+  was read holding no Card, unsigned, at the version the ask names, by the same draft check as the phone's own no-app card
+  (`AppModel.noAppDraft`, the rows of `vectors/approve-offered.json`); its Cards unread (null or absent) is never none, so
+  no frame. It's titled "Set up a taf with no app", with the phone's own line under it ("No app is connected and it has no
+  Card, so it can't act in any app or move money. Approve to set it up.", `approval.no_app.text`), since a computer's ask brings no card of tafs cloud's to take words
+  from; Approve sends the stored confirm, as for any draft. A version's switch or live shows its note and the Cards its draft brings, or
   none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Coach's tools
   step is drawn from this phone's own start, never from the ask (`AppModel.coachToolsAsked`): only while Coach isn't set
   up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
