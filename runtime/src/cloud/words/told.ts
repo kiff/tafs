@@ -88,13 +88,13 @@ export function ownWordsIn(words: string, known: readonly (string | undefined)[]
   const read = pieces.map((p) => {
     const byEld = eld.detect(p);
     const lang = byEld.language;
-    const sure = byEld.isReliable();
-    const reads = !!lang && known.includes(lang) && !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && (sure || francFirstThree(p).includes(lang));
-    return { lang, sure, reads, n: letters(p) };
+    const eldSure = byEld.isReliable();
+    const reads = !!lang && known.includes(lang) && !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && (eldSure || francFirstThree(p).includes(lang));
+    return { lang, eldSure, reads, n: letters(p) };
   });
   for (const lang of new Set(read.filter((r) => r.reads).map((r) => r.lang))) {
     const ours = read.filter((r) => r.reads && r.lang === lang).reduce((n, r) => n + r.n, 0);
-    const other = read.filter((r) => r.sure && r.lang && r.lang !== lang).reduce((n, r) => n + r.n, 0);
+    const other = read.filter((r) => r.eldSure && r.lang && r.lang !== lang).reduce((n, r) => n + r.n, 0);
     if (other > 0 && ours > other) continue;
     return lang;
   }
