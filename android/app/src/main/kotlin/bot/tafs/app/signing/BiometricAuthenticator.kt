@@ -162,17 +162,14 @@ object Biometry {
   }
 
   /**
-   * Whether a fingerprint is set up on this phone: true or false as the fingerprint service answers (`USE_FINGERPRINT`, granted
-   * at install), false with no sensor, and null when the service gave no answer, so the method isn't known. Android's
-   * biometric library answers only "a strong method", not which.
+   * Whether a fingerprint is set up on this phone, as far as an app can know: false with no fingerprint sensor, and null with one,
+   * since which strong method is set up can't be asked. Android's biometric library answers only "a strong method", not which, and
+   * the platform's fingerprint service isn't in the SDK this app builds against (37): androidx's `FingerprintManagerCompat` now
+   * answers false whatever is set up, which named "face unlock" on a phone with a fingerprint set up and no face. So a phone with
+   * a fingerprint sensor reads "your face or fingerprint", and its approve button names no method.
    */
-  @Suppress("DEPRECATION")
-  private fun fingerprintEnrolled(context: Context): Boolean? =
-    if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) {
-      false
-    } else {
-      runCatching { androidx.core.hardware.fingerprint.FingerprintManagerCompat.from(context).hasEnrolledFingerprints() }.getOrNull()
-    }
+  internal fun fingerprintEnrolled(context: Context): Boolean? =
+    if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) false else null
 }
 
 /**

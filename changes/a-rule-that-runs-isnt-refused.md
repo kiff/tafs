@@ -1,0 +1,1 @@
+- **A yes isn't refused because KIFF asks for some of a tool's calls.** A taf that adds dates by itself, and asks before it invites somebody, is approved on the rules its owner agreed ([coach](../docs/coach.md)).

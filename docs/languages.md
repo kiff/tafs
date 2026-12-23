@@ -65,6 +65,9 @@ the terms below, so a word on a button is the word in a notification, an email a
 - **A server picks** the best of the languages it speaks by `q`, else English.
 - **With no request** (an email, an alert for a scheduled run, Coach's line once a task ends), a server
   uses the person's last language, kept from their signed-in requests. English until one is seen.
+- **A taf's own language** (`ownerLang`, what it writes for its owner on a run nobody wrote to: a schedule, a door,
+  a tap) is the language Coach answered them in, which Coach names on its result (`owner_lang`). It's the taf's alone: a
+  model's word never changes the account's setting. Without one, or with a code tafs doesn't have, the account's. The phone's language alone made a Spanish chat's taf report in English.
 
 ## The voice
 
@@ -1639,21 +1642,25 @@ screen is **"Conta"**.
   language and each phone gets its own.
 - **Coach and every taf** are told the reply rule with each message, English included: a
   `[tafs language]` line before the owner's words, after tafs' own opening lines, so the thread
-  still shows only the owner's words. **The rule:** answer in the language of the person's message, or of their last one when this
-  has none of their words (an approval answered, a wait: 18 Dec, a Setup Eval run's English owner got "I'm waiting for
+  still shows only the owner's words. **One rule, on every app:** the language of the person's message, or of their last one when this
+  has none of their words (an approval answered, a wait: 18 Dec, an English owner got "I'm waiting for
   you to open Refunds" in Spanish first, then an apology and the English);
-  if that isn't clear (a short line, a number, a name), in the app's language; never in a data
-  source's (a sheet, an email, a page, an account's locale: 18 Nov, an English message to a taf on a
+  if that isn't clear (a short line, a number, a name), the conversation's so far; and only when it has none yet, the app's
+  language. The Chrome extension sends its *browser's* language, which says nothing about the person (a French Chrome and an English
+  owner: "Wiki lookup" came back in French, 23 Nov), so there the last one is English.
+  Never a data source's (a sheet, an email, a page, an account's locale: 18 Nov, an English message to a taf on a
   French Google account came back in French). The whole answer is in that one language, from its first word, with
   no word about which language it's in (12 Dec, an English message to an inbox taf from a Spanish app began in French
-  and then said it was answering in English). A message a taf sends a customer keeps the customer's
-  language. **From the Chrome extension** (a request from its own origin, to the side panel's routes) the line names **no language for the person**: the extension sends its *browser's* language as `Accept-Language`, which says nothing about them (a French Chrome and an English owner: "Wiki lookup" came back in French, 23 Nov). The rule there is: the language of the message; if that isn't clear, the language of the conversation so far, else English. Coach also writes what the app shows (questions, cards, a version's note, a taf's
-  summary) in the app's language. A line the person types that starts as one of tafs' own (`[tafs language]`, `[tafs time zone]`, `[tafs usage]`) is
+  and then said it was answering in English).
+- **What Coach writes for the person goes with its answer:** questions, cards, a version's note, a taf's name and summary. Until
+  22 Dec they were in the app's language, and the line opened by naming it as the person's: an English sentence typed in a French app
+  got a French taf. **What stays in the device's language** is what the app and tafs cloud draw themselves (buttons, the Start card's "Start Bo?"), and KIFF's lines on a Card: a person signs in the language their own phone is set to. A message a taf sends a customer
+  keeps the customer's language. A line the person types that starts as one of tafs' own (`[tafs language]`, `[tafs time zone]`, `[tafs usage]`) is
   dropped from their message, so only tafs cloud's rule reaches the taf. A taf's message sent again under its `client_message_id` matches
-  kiff/agents' digest with the line or without it (one sent before the line). For an account outside UTC, a
-  `[tafs time zone]` line beside it says the account's zone and the time there now, and that every
-  time Coach writes (a cron, an at, a time in a message) is in it, as the owner says it: kiff/agents'
-  own date line is in UTC, and a cron converted to it ran an hour early.
+  kiff/agents' digest with the line or without it (one sent before the line). A `[tafs time zone]`
+  line beside it says the person's own zone, UTC too, and the time there now, that every time Coach
+  writes (a cron, an at, a time in a message) is in it, as they say it, and that an hour is said with
+  its place: kiff/agents' own date line is in UTC, and a cron converted to it ran an hour early.
 - **A taf** follows the person writing in its chat. Its reports and alerts to its owner go in the
   account's language, as tafs cloud keeps it from the person's Coach chats: its instructions say so
   from its build, or its next Upgrade once the language changes. A message to a customer keeps the

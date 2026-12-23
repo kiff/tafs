@@ -361,6 +361,7 @@
     "device.tablet",
     "door.status.open",
     "files.type",
+    "guide.later",
     "home.overview.column_card",
     "home.overview.column_taf",
     "home.status",

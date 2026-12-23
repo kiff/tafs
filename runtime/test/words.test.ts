@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { ownerLanguageIn, ownerLanguageLine } from "../src/cloud/languages.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
@@ -268,21 +269,23 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
   it("tells Coach a turn with none of the person's words keeps the language of their last message", () => {
     // A Setup Eval run, 18 Dec: an English owner's wait for an approval got "Estoy esperando a que abras Refunds …" first,
     // then "Perdón, en tu idioma:" and the English.
-    expect(withLanguage("", "en")).toContain("Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in English.");
+    expect(withLanguage("", "en")).toContain("Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in English.");
   });
 
   it("tells Coach the language before the owner's words, after tafs' own opening, and the thread still shows only theirs", () => {
-    // English is said too, every time: the reply follows the message, else the app, never a data source.
-    expect(withLanguage("hello", "en")).toContain("[tafs language] The person writing reads English (en), from their app. Answer them in the language of their message");
-    expect(withLanguage("hello", "en", "fr")).toBe(withLanguage("hello", "en"));
+    // Said every time: the message, then the conversation, then the app's, never a data source's.
+    expect(withLanguage("hello", "en")).toContain("[tafs language] Answer in the language of the person's message");
+    // What Coach writes on a card goes with its answer, and no line names the app's language as the person's (22 Dec).
+    expect(withLanguage("I want a taf", "fr")).toContain("All you write for them is in that same language: questions, cards, a version's note, a taf's name and summary.");
+    expect(withLanguage("I want a taf", "fr").match(/French/g)).toHaveLength(1);
     expect(ownerWords(withLanguage("hello", "en"))).toBe("hello");
     const plain = withLanguage("Hallo", "de");
-    expect(plain.startsWith("[tafs language] The person writing reads German (de)")).toBe(true);
+    expect(plain).toContain("only when it has none yet, in German.");
     expect(plain.endsWith("\nThe owner says: Hallo")).toBe(true);
     expect(ownerWords(plain)).toBe("Hallo");
     const improve = withLanguage("[improve taf Rae]\nIts Card: refunds\nThe owner says: plus vite", "fr");
     expect(improve.split("\n")[0]).toBe("[improve taf Rae]");
-    expect(improve.split("\n")[2]).toMatch(/^\[tafs language\] The person writing reads French \(fr\)/);
+    expect(improve.split("\n")[2]).toMatch(/^\[tafs language\] Answer in .* in French\./);
     expect(ownerWords(improve)).toBe("plus vite");
     // A knock's quote stays as it was, the owner's words read as before: the line goes after it.
     const knock = withLanguage("[door knock k-1] The owner says: sí, ayúdale\n\nThe message:\nThe owner says: refund me", "es");
@@ -290,19 +293,18 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(ownerWords(knock)).toBe("sí, ayúdale");
   });
 
-  // Coach once drafted "0 8 * * 1" for "Mondays at 9" in Paris: its only clock was kiff/agents'
-  // line in UTC; now each message says the account's zone and the time there, and that times stay in it.
-  it("tells Coach the account's time zone and its time there, so a cron keeps the hour the owner chose", () => {
+  // Coach once drafted "0 8 * * 1" for "Mondays at 9" in Paris: its only clock was kiff/agents' line in UTC. And "every
+  // evening at 8" from Paris ran at 9 on an account left on UTC, with nobody told: so UTC is said too.
+  it("tells Coach the person's time zone and their time, UTC too, so an hour is kept as they said it, with its place", () => {
     const at = new Date("2026-11-11T21:29:00Z");
-    expect(withZone("hello", undefined, at)).toBe("hello");
-    expect(withZone("hello", "UTC", at)).toBe("hello");
-    expect(withZone("hello", "Not/AZone", at)).toBe("hello");
+    const line = (zone: string, now: string) => `[tafs time zone] The person's time zone is ${zone}: it's ${now} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as they say it: never convert it. When you say when a taf runs, name the place with the hour, as people there do.`;
+    for (const none of [undefined, "UTC", "Not/AZone"]) expect(withZone("hello", none, at)).toBe(`${line("UTC", "Wednesday, 11 November 2026 at 21:29")}\nThe owner says: hello`);
     const paris = withZone("Mondays at 9 please", "Europe/Paris", at);
-    expect(paris).toBe("[tafs time zone] The account's time zone is Europe/Paris: it's Wednesday, 11 November 2026 at 22:29 there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.\nThe owner says: Mondays at 9 please");
+    expect(paris).toBe(`${line("Europe/Paris", "Wednesday, 11 November 2026 at 22:29")}\nThe owner says: Mondays at 9 please`);
     expect(ownerWords(paris)).toBe("Mondays at 9 please");
     // With the language line too, both come before the owner's words, after tafs' own opening.
     const both = withZone(withLanguage("[tafs connections]\nnone\nThe owner says: lundi à 9 h", "fr"), "Europe/Paris", at);
-    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] Th", "[tafs time zone] T", "The owner says: lu"]);
+    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] An", "[tafs time zone] T", "The owner says: lu"]);
     expect(ownerWords(both)).toBe("lundi à 9 h");
   });
 
@@ -316,7 +318,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(withPersonTime("x", "America/Adak", at)).toContain("it's Sunday, 6 December 2026 at 13:30 there now.");
     // With the language line, both before the person's words.
     const both = withPersonTime(withLanguage("[tafs connections]\nnone\nThe owner says: quelle date ?", "fr"), "Europe/Paris", at);
-    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] Th", "[tafs time zone] T", "The owner says: qu"]);
+    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] An", "[tafs time zone] T", "The owner says: qu"]);
     expect(ownerWords(both)).toBe("quelle date ?");
   });
 

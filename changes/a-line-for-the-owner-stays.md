@@ -1,0 +1,1 @@
+- **What a taf left for you:** when a taf answers someone, stops for your yes, and then writes its answer again without the line it had left for you, the answer now waits for you as a draft instead of going out by itself.

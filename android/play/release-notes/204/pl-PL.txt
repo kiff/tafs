@@ -1,0 +1,5 @@
+Nowości:
+• Zdjęcia w czacie widać jako obrazy i otwierają się po dotknięciu, z powiększaniem, pobieraniem i udostępnianiem.
+Poprawki:
+• Zdjęcie lub plik, który się nie wysłał, wstrzymuje Twoją wiadomość, z opcją Spróbuj ponownie.
+• Na telefonie z odciskiem palca przycisk zatwierdzania nie mówi już o rozpoznawaniu twarzy.

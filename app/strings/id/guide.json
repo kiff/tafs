@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Tambahkan ponsel saya",
+  "guide.add_title": "Tambahkan ponsel Anda, sekali saja",
+  "guide.done_body": "Mulai sekarang, ponsel Anda bergetar saat ada yang memerlukan Anda.",
+  "guide.done_title": "Semua siap",
+  "guide.goes_on": "“{what}” sekarang ada di ponsel Anda.",
+  "guide.later": "Nanti",
+  "guide.phone_body": "Anda tetap bekerja di sini. Saat sesuatu memerlukan ya dari Anda, ponsel Anda bergetar, Anda konfirmasi dengan wajah atau sidik jari, dan komputer ini berlanjut. Seperti dengan bank Anda.",
+  "guide.phone_title": "Komputer ini tidak bisa membacanya. Ponsel Anda bisa.",
+  "guide.step_here": "Konfirmasi di sini dengan wajah atau sidik jari.",
+  "guide.step_open": "Buka tafs di ponsel Anda. Belum punya tafs? Unduh dari App Store atau Google Play.",
+  "guide.step_path": "Buka {account}, {devices}, {pair}.",
+  "guide.step_scan": "Pindai kode ini, lalu konfirmasi di ponsel Anda dengan wajah atau sidik jari.",
+  "guide.yes_body": "tafs Anda bekerja untuk Anda, tetapi hanya Anda yang memutuskan apa yang boleh mereka lakukan. Anda menyatakannya dengan sidik jari atau wajah Anda. Tidak ada taf yang bisa melakukannya untuk Anda, begitu juga tafs.",
+  "guide.yes_title": "Sidik jari Anda adalah ya Anda"
+}

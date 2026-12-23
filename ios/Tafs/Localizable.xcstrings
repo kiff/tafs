@@ -443338,6 +443338,3688 @@
         }
       }
     },
+    "guide.add_my_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة هاتفي"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonumu əlavə et"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавяне на моя телефон"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমার ফোন যোগ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix el meu telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat můj telefon"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Handy hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add my phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir mi teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisa minu telefon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter mon téléphone"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוספת הטלפון שלי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरा फ़ोन जोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj moj telefon"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonom hozzáadása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավելացնել իմ հեռախոսը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan ponsel saya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi il mio telefono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンを追加"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჩემი ტელეფონის დამატება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ថែមទូរសព្ទរបស់ខ្ញុំ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 휴대폰 추가"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພີ່ມໂທລະສັບຂອງຂ້ອຍ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridėti mano telefoną"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pievienot manu tālruni"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додај го мојот телефон"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Миний утсыг нэмэх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरो फोन थप्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mijn telefoon toevoegen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj mój telefon"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar o meu telemóvel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar meu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă telefonul meu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridať môj telefón"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj moj telefon"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shto telefonin tim"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj moj telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มโทรศัพท์ของฉัน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonymy goş"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonumu ekle"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میرا فون شامل کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm điện thoại của tôi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增我的手機"
+          }
+        }
+      }
+    },
+    "guide.add_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف هاتفك، مرة واحدة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzu bir dəfə əlavə edin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавете телефона си, веднъж"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোন একবার যোগ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix el teu telèfon, una vegada"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidejte svůj telefon, jednou"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge dein Handy hinzu, einmal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your phone, once"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade tu teléfono, una vez"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisa oma telefon, üks kord"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez votre téléphone, une fois"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוספת הטלפון, פעם אחת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना फ़ोन एक बार जोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte svoj telefon, jednom"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add hozzá a telefonodat, egyszer"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավելացրեք ձեր հեռախոսը, մեկ անգամ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan ponsel Anda, sekali saja"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi il tuo telefono, una volta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンを追加しましょう（1回だけ）"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაამატეთ თქვენი ტელეფონი, ერთხელ"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ថែមទូរសព្ទរបស់អ្នក ម្ដងប៉ុណ្ណោះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰을 한 번만 추가하세요"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພີ່ມໂທລະສັບຂອງທ່ານ ຄັ້ງດຽວ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridėkite savo telefoną, vieną kartą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pievieno savu tālruni, vienreiz"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додај го својот телефон, еднаш"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утсаа нэг удаа нэмнэ үү"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आफ्नो फोन एक पटक थप्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg je telefoon toe, één keer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj swój telefon, raz"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione o seu telemóvel, uma vez"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicione seu celular, uma vez"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adăugați-vă telefonul, o singură dată"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridajte svoj telefón, raz"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte svoj telefon, enkrat"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shtoni telefonin tuaj, një herë"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte svoj telefon, jednom"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มโทรศัพท์ของคุณ ครั้งเดียว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzy bir gezek goşuň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzu bir kez ekleyin"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنا فون ایک بار شامل کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm điện thoại của bạn, một lần"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增您的手機，只需一次"
+          }
+        }
+      }
+    },
+    "guide.done_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من الآن، يهتز هاتفك عندما يحتاج إليك شيء."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundan sonra nəyəsə ehtiyacınız olanda telefonunuz titrəyəcək."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсега телефонът ви вибрира, когато нещо ви чака."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন থেকে কোনো কিছুতে আপনাকে লাগলে আপনার ফোন কাঁপবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir d’ara, el telèfon vibra quan alguna cosa et necessita."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od teď telefon zavibruje, když vás něco potřebuje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab jetzt vibriert dein Handy, wenn etwas dich braucht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From now on, your phone buzzes when something needs you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir de ahora, tu teléfono vibra cuando algo te necesita."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nüüdsest vibreerib sinu telefon, kui miski sind vajab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désormais, votre téléphone vibre quand quelque chose vous attend."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מעכשיו הטלפון רוטט כשמשהו צריך אותך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अब से, जब किसी चीज़ को आपकी ज़रूरत होगी, आपका फ़ोन वाइब्रेट करेगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od sada telefon zavibrira kad vas nešto treba."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostantól a telefonod rezeg, ha valamihez szükség van rád."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այսուհետ հեռախոսը կթրթռա, երբ ինչ-որ բան ձեր կարիքն ունենա։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai sekarang, ponsel Anda bergetar saat ada yang memerlukan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’ora in poi il telefono vibra quando qualcosa ha bisogno di te."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これからは、あなたが必要なときにスマートフォンが振動します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამიერიდან ტელეფონი ივიბრირებს, როცა რამეს დასჭირდებით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ចាប់ពីពេលនេះ ទូរសព្ទរបស់អ្នកនឹងញ័រ ពេលមានអ្វីត្រូវការអ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제부터 확인할 일이 생기면 휴대폰이 진동합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕັ້ງແຕ່ນີ້ໄປ ໂທລະສັບຈະສັ່ນເມື່ອມີສິ່ງທີ່ຕ້ອງການທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuo šiol telefonas suvibruoja, kai kam nors jūsų reikia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No šī brīža tavs tālrunis novibrē, kad tevi kaut kas gaida."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсега телефонот вибрира кога нешто те бара."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одооноос ямар нэг зүйлд та хэрэгтэй үед утас тань чичирнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अबदेखि कुनै कुरालाई तपाईं चाहिँदा तपाईंको फोन कम्पन हुनेछ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vanaf nu trilt je telefoon als iets je nodig heeft."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od teraz telefon zawibruje, gdy coś będzie Cię potrzebować."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir de agora, o telemóvel vibra quando algo precisa de si."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir de agora, seu celular vibra quando algo precisa de você."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De acum, telefonul vibrează când ceva are nevoie de dumneavoastră."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odteraz telefón zavibruje, keď vás niečo potrebuje."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odslej telefon zavibrira, ko vas nekaj potrebuje."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tani e tutje, telefoni dridhet kur diçka ka nevojë për ju."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od sada telefon zavibrira kad vam nešto treba."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต่อจากนี้ โทรศัพท์จะสั่นเมื่อมีสิ่งที่ต้องการคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mundan beýläk bir zada siz gerek bolanda telefonyňyz yrgyldar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundan sonra bir şey sizi beklediğinde telefonunuz titrer."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اب سے جب کسی چیز کو آپ کی ضرورت ہو، آپ کا فون وائبریٹ کرے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ giờ, điện thoại sẽ rung khi có việc cần bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從現在起，有事需要您時，手機會震動。"
+          }
+        }
+      }
+    },
+    "guide.done_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شيء جاهز"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hər şey hazırdır"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всичко е готово"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব প্রস্তুত"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tot a punt"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vše připraveno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles bereit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All set"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo listo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kõik on valmis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est prêt"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכול מוכן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सब तैयार है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sve je spremno"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden kész"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ամեն ինչ պատրաստ է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua siap"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto pronto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備完了"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ყველაფერი მზადაა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រួចរាល់ហើយ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 준비됐습니다"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພ້ອມແລ້ວ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viskas paruošta"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viss gatavs"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сè е подготвено"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүгд бэлэн"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबै तयार छ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gotowe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo pronto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo pronto"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totul e gata"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všetko pripravené"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vse je pripravljeno"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gjithçka gati"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sve je spremno"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พร้อมแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hemme zat taýýar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şey hazır"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سب تیار ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xong"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一切就緒"
+          }
+        }
+      }
+    },
+    "guide.goes_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» على هاتفك الآن."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” indi telefonunuzdadır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ вече е на телефона ви."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” এখন আপনার ফোনে আছে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» ja és al teu telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ je teď ve vašem telefonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ ist jetzt auf deinem Handy."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” is on your phone now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» ya está en tu teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ on nüüd sinu telefonis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %1$@ » est maintenant sur votre téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "״%1$@״ נמצא עכשיו בטלפון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” अब आपके फ़ोन पर है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@” sada je na vašem telefonu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@” most a telefonodon van."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@»-ն այժմ ձեր հեռախոսում է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” sekarang ada di ponsel Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» ora è sul tuo telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%1$@」がスマートフォンに届きました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ ახლა თქვენს ტელეფონზეა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” ឥឡូវនៅលើទូរសព្ទរបស់អ្នកហើយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%1$@’이(가) 이제 휴대폰에 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” ຢູ່ໃນໂທລະສັບຂອງທ່ານແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ dabar yra jūsų telefone."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” tagad ir tavā tālrunī."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ сега е на твојот телефон."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” одоо таны утсан дээр байна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” अब तपाईंको फोनमा छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%1$@’ staat nu op je telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@” jest teraz na Twoim telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» está agora no seu telemóvel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” já está no seu celular."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@” este acum pe telefonul dumneavoastră."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ je teraz vo vašom telefóne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "»%1$@« je zdaj v vašem telefonu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%1$@» tani është në telefonin tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@” je sada na vašem telefonu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” อยู่บนโทรศัพท์ของคุณแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” indi telefonyňyzda."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” artık telefonunuzda."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” اب آپ کے فون پر ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” giờ đã ở trên điện thoại của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%1$@」現在已在您的手機上。"
+          }
+        }
+      }
+    },
+    "guide.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لاحقًا"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonra"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По-късно"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Més tard"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Později"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más tarde"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiljem"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחר כך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बाद में"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasnije"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Később"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավելի ուշ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanti"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più tardi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "後で"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოგვიანებით"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ពេលក្រោយ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພາຍຫຼັງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vėliau"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vēlāk"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подоцна"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дараа"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पछि"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Później"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais tarde"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais tarde"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mai târziu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neskôr"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozneje"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Më vonë"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasnije"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไว้ทีหลัง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soňrak"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha sonra"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد میں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍後"
+          }
+        }
+      }
+    },
+    "guide.phone_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تواصل العمل هنا. عندما يحتاج شيء إلى موافقتك، يهتز هاتفك، فتؤكد بوجهك أو ببصمتك، ويتابع هذا الكمبيوتر. كما في مصرفك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada işləməyə davam edirsiniz. Nəyəsə sizin “bəli”niz lazım olanda telefonunuz titrəyir, üzünüz və ya barmaq izinizlə təsdiqləyirsiniz və bu kompüter davam edir. Bankınızda olduğu kimi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продължавате да работите тук. Когато нещо чака вашето „да“, телефонът ви вибрира, потвърждавате с лицето или пръстовия си отпечатък и този компютър продължава. Като с вашата банка."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি এখানে কাজ চালিয়ে যান। কোনো কিছুতে আপনার হ্যাঁ লাগলে আপনার ফোন কাঁপে, আপনি মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করেন, আর এই কম্পিউটার এগিয়ে যায়। আপনার ব্যাংকের মতো।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continues treballant aquí. Quan alguna cosa necessita el teu sí, el telèfon vibra, confirmes amb la cara o l’empremta, i aquest ordinador continua. Com amb el teu banc."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pracujete tu dál. Když něco potřebuje vaše ano, telefon zavibruje, potvrdíte obličejem nebo otiskem prstu a tento počítač pokračuje. Jako u vaší banky."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du arbeitest hier weiter. Wenn etwas dein Ja braucht, vibriert dein Handy, du bestätigst mit deinem Gesicht oder Fingerabdruck, und dieser Computer macht weiter. Wie bei deiner Bank."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You keep working here. When something needs your yes, your phone buzzes, you confirm with your face or fingerprint, and this computer goes on. Like with your bank."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigues trabajando aquí. Cuando algo necesita tu sí, tu teléfono vibra, confirmas con tu cara o tu huella, y este ordenador sigue. Como con tu banco."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Töötad siin edasi. Kui miski vajab sinu jah-i, sinu telefon vibreerib, kinnitad näo või sõrmejäljega ja see arvuti jätkab. Nagu sinu pangas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous continuez ici. Quand quelque chose attend votre oui, votre téléphone vibre, vous confirmez avec votre visage ou votre empreinte, et cet ordinateur continue. Comme avec votre banque."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ממשיכים לעבוד כאן. כשמשהו צריך את ה״כן״ שלך, הטלפון רוטט, מאשרים בפנים או בטביעת אצבע, והמחשב הזה ממשיך. כמו בבנק."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप यहाँ काम करते रहें। जब किसी चीज़ को आपकी हाँ चाहिए, आपका फ़ोन वाइब्रेट करता है, आप चेहरे या फ़िंगरप्रिंट से पुष्टि करते हैं, और यह कंप्यूटर आगे बढ़ता है। जैसे आपके बैंक में।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovdje nastavljate raditi. Kad nešto treba vaše da, telefon zavibrira, potvrdite licem ili otiskom prsta i ovo računalo nastavlja. Kao kod vaše banke."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itt dolgozol tovább. Ha valamihez az igened kell, a telefonod rezeg, az arcoddal vagy az ujjlenyomatoddal megerősíted, és ez a számítógép folytatja. Mint a bankodnál."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դուք շարունակում եք աշխատել այստեղ։ Երբ ինչ-որ բանի ձեր «այո»-ն է պետք, հեռախոսը թրթռում է, հաստատում եք դեմքով կամ մատնահետքով, և այս համակարգիչը շարունակում է։ Ինչպես ձեր բանկում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda tetap bekerja di sini. Saat sesuatu memerlukan ya dari Anda, ponsel Anda bergetar, Anda konfirmasi dengan wajah atau sidik jari, dan komputer ini berlanjut. Seperti dengan bank Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continui a lavorare qui. Quando qualcosa ha bisogno del tuo sì, il telefono vibra, confermi con il volto o l’impronta e questo computer va avanti. Come con la tua banca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで作業を続けられます。あなたの「はい」が必要になると、スマートフォンが振動し、顔か指紋で確認すると、このコンピュータが続きを進めます。銀行と同じです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აქ აგრძელებთ მუშაობას. როცა რამეს თქვენი თანხმობა სჭირდება, ტელეფონი ვიბრირებს, ადასტურებთ სახით ან თითის ანაბეჭდით და ეს კომპიუტერი აგრძელებს. როგორც თქვენს ბანკში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកបន្តធ្វើការនៅទីនេះ។ ពេលមានអ្វីត្រូវការការយល់ព្រមរបស់អ្នក ទូរសព្ទរបស់អ្នកញ័រ អ្នកបញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃ ហើយកុំព្យូទ័រនេះបន្ត។ ដូចនៅធនាគាររបស់អ្នកដែរ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 계속 작업하세요. 승인이 필요하면 휴대폰이 진동하고, 얼굴이나 지문으로 확인하면 이 컴퓨터가 이어서 진행합니다. 은행 앱처럼요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານເຮັດວຽກຕໍ່ຢູ່ນີ້ໄດ້. ເມື່ອມີສິ່ງທີ່ຕ້ອງການຄຳຕົກລົງຂອງທ່ານ ໂທລະສັບຈະສັ່ນ ທ່ານຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມື ແລ້ວຄອມພິວເຕີນີ້ກໍເຮັດຕໍ່. ຄືກັບທະນາຄານຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūs toliau dirbate čia. Kai kam nors reikia jūsų taip, telefonas suvibruoja, patvirtinate veidu arba piršto atspaudu, ir šis kompiuteris tęsia. Kaip jūsų banke."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu turpini strādāt šeit. Kad kaut kam vajag tavu jā, tavs tālrunis novibrē, tu apstiprini ar seju vai pirksta nospiedumu, un šis dators turpina. Kā tavā bankā."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжуваш да работиш тука. Кога нешто бара твое „да“, телефонот вибрира, потврдуваш со лицето или отпечатокот и овој компјутер продолжува. Како кај твојата банка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та энд үргэлжлүүлэн ажиллана. Ямар нэг зүйлд таны “тийм” хэрэгтэй үед утас чичирч, та царай эсвэл хурууны хээгээрээ баталгаажуулахад энэ компьютер үргэлжилнэ. Банк шиг."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईं यहीँ काम गरिरहनुहुन्छ। कुनै कुरामा तपाईंको हो चाहिँदा तपाईंको फोन कम्पन हुन्छ, तपाईं अनुहार वा औंठाछापले पुष्टि गर्नुहुन्छ, अनि यो कम्प्युटर अगाडि बढ्छ। तपाईंको बैंकमा जस्तै।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je werkt hier gewoon verder. Als iets je ja nodig heeft, trilt je telefoon, bevestig je met je gezicht of vingerafdruk, en gaat deze computer verder. Net als bij je bank."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pracujesz tu dalej. Gdy coś potrzebuje Twojego tak, telefon zawibruje, potwierdzasz twarzą lub odciskiem palca, a ten komputer działa dalej. Jak w Twoim banku."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua a trabalhar aqui. Quando algo precisa do seu sim, o telemóvel vibra, confirma com o rosto ou a impressão digital, e este computador continua. Como com o seu banco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você continua trabalhando aqui. Quando algo precisa do seu sim, seu celular vibra, você confirma com o rosto ou a digital, e este computador continua. Como no seu banco."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuați să lucrați aici. Când ceva are nevoie de „da”-ul dumneavoastră, telefonul vibrează, confirmați cu fața sau cu amprenta, iar acest computer continuă. Ca la banca dumneavoastră."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pracujete tu ďalej. Keď niečo potrebuje vaše áno, telefón zavibruje, potvrdíte tvárou alebo odtlačkom prsta a tento počítač pokračuje. Ako vo vašej banke."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tukaj delate naprej. Ko nekaj potrebuje vaš da, telefon zavibrira, potrdite z obrazom ali prstnim odtisom in ta računalnik nadaljuje. Kot pri vaši banki."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazhdoni të punoni këtu. Kur diçka ka nevojë për po-në tuaj, telefoni dridhet, konfirmoni me fytyrën ose gjurmën e gishtit dhe ky kompjuter vazhdon. Si me bankën tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovde nastavljate da radite. Kad nešto traži vaše da, telefon zavibrira, potvrdite licem ili otiskom prsta i ovaj računar nastavlja. Kao kod vaše banke."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณทำงานต่อที่นี่ได้ เมื่อมีสิ่งที่ต้องให้คุณตอบตกลง โทรศัพท์จะสั่น คุณยืนยันด้วยใบหน้าหรือลายนิ้วมือ แล้วคอมพิวเตอร์เครื่องนี้ก็ทำงานต่อ เหมือนกับธนาคารของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz şu ýerde işläp otyrsyňyz. Bir zada siziň “hawa”-ňyz gerek bolanda telefonyňyz yrgyldaýar, ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaýarsyňyz we bu kompýuter dowam edýär. Bankyňyzdaky ýaly."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada çalışmaya devam edersiniz. Bir şey evetinizi beklediğinde telefonunuz titrer, yüzünüzle ya da parmak izinizle onaylarsınız ve bu bilgisayar devam eder. Bankanızda olduğu gibi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ یہاں کام جاری رکھتے ہیں۔ جب کسی چیز کو آپ کی ہاں چاہیے، آپ کا فون وائبریٹ کرتا ہے، آپ چہرے یا فنگر پرنٹ سے تصدیق کرتے ہیں، اور یہ کمپیوٹر آگے بڑھتا ہے۔ جیسے آپ کے بینک میں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn tiếp tục làm việc ở đây. Khi có việc cần bạn đồng ý, điện thoại rung, bạn xác nhận bằng khuôn mặt hoặc vân tay, và máy tính này tiếp tục. Giống như với ngân hàng của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您可以繼續在這裡工作。當有事需要您同意時，手機會震動，您用臉部或指紋確認，這部電腦就會繼續。就像您的銀行一樣。"
+          }
+        }
+      }
+    },
+    "guide.phone_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع هذا الكمبيوتر قراءتها. هاتفك يستطيع."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompüter onu oxuya bilmir. Telefonunuz oxuya bilir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този компютър не може да го прочете. Телефонът ви може."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কম্পিউটার এটা পড়তে পারে না। আপনার ফোন পারে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest ordinador no la pot llegir. El teu telèfon, sí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento počítač ho přečíst nedokáže. Váš telefon ano."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Computer kann ihn nicht lesen. Dein Handy schon."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer can't read it. Your phone can."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ordenador no puede leerla. Tu teléfono sí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See arvuti ei saa seda lugeda. Sinu telefon saab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur ne peut pas la lire. Votre téléphone, si."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המחשב הזה לא יכול לקרוא אותה. הטלפון יכול."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कंप्यूटर इसे नहीं पढ़ सकता। आपका फ़ोन पढ़ सकता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo ga računalo ne može pročitati. Vaš telefon može."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a számítógép nem tudja leolvasni. A telefonod igen."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս համակարգիչը չի կարող այն կարդալ։ Ձեր հեռախոսը կարող է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ini tidak bisa membacanya. Ponsel Anda bisa."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo computer non può leggerla. Il tuo telefono sì."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータでは読み取れません。スマートフォンなら読み取れます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს კომპიუტერი მას ვერ წაიკითხავს. თქვენი ტელეფონი შეძლებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កុំព្យូទ័រនេះមិនអាចអានវាបានទេ។ ទូរសព្ទរបស់អ្នកអាច។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터는 읽을 수 없습니다. 휴대폰은 읽을 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄອມພິວເຕີນີ້ອ່ານບໍ່ໄດ້. ໂທລະສັບຂອງທ່ານອ່ານໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis kompiuteris jo neperskaito. Jūsų telefonas gali."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis dators to nevar nolasīt. Tavs tālrunis var."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој компјутер не може да го прочита. Твојот телефон може."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ компьютер үүнийг уншиж чадахгүй. Таны утас чадна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कम्प्युटरले यसलाई पढ्न सक्दैन। तपाईंको फोनले सक्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze computer kan hem niet lezen. Je telefoon wel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten komputer go nie odczyta. Twój telefon tak."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador não a consegue ler. O seu telemóvel consegue."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador não consegue ler. Seu celular consegue."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest computer nu o poate citi. Telefonul dumneavoastră poate."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento počítač ho prečítať nedokáže. Váš telefón áno."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta računalnik ga ne more prebrati. Vaš telefon ga lahko."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky kompjuter nuk mund ta lexojë. Telefoni juaj mundet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj računar ne može da ga pročita. Vaš telefon može."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คอมพิวเตอร์เครื่องนี้อ่านไม่ได้ แต่โทรศัพท์ของคุณอ่านได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompýuter ony okap bilmeýär. Telefonyňyz okap bilýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bilgisayar onu okuyamaz. Telefonunuz okuyabilir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کمپیوٹر اسے نہیں پڑھ سکتا۔ آپ کا فون پڑھ سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính này không đọc được. Điện thoại của bạn đọc được."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部電腦無法讀取。您的手機可以。"
+          }
+        }
+      }
+    },
+    "guide.step_here": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكّد هنا بوجهك أو ببصمتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada üzünüz və ya barmaq izinizlə təsdiqləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потвърдете тук с лицето или пръстовия си отпечатък."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখানে মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma aquí amb la cara o l’empremta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrďte zde obličejem nebo otiskem prstu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätige hier mit deinem Gesicht oder Fingerabdruck."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm here with your face or fingerprint."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma aquí con tu cara o tu huella."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnita siin näo või sõrmejäljega."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmez ici avec votre visage ou votre empreinte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לאשר כאן בפנים או בטביעת אצבע."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ चेहरे या फ़िंगरप्रिंट से पुष्टि करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrdite ovdje licem ili otiskom prsta."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erősítsd meg itt az arcoddal vagy az ujjlenyomatoddal."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատեք այստեղ դեմքով կամ մատնահետքով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfirmasi di sini dengan wajah atau sidik jari."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferma qui con il volto o l’impronta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで顔か指紋で確認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაადასტურეთ აქ სახით ან თითის ანაბეჭდით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បញ្ជាក់នៅទីនេះដោយមុខ ឬស្នាមម្រាមដៃ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 얼굴이나 지문으로 확인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຢືນຢັນຢູ່ນີ້ດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມື."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinkite čia veidu arba piršto atspaudu."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprini šeit ar seju vai pirksta nospiedumu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потврди тука со лицето или отпечатокот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энд царай эсвэл хурууны хээгээрээ баталгаажуулна уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ अनुहार वा औंठाछापले पुष्टि गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bevestig hier met je gezicht of vingerafdruk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potwierdź tutaj twarzą lub odciskiem palca."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme aqui com o rosto ou a impressão digital."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirme aqui com o rosto ou a digital."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmați aici cu fața sau cu amprenta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrďte tu tvárou alebo odtlačkom prsta."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrdite tukaj z obrazom ali prstnim odtisom."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfirmoni këtu me fytyrën ose gjurmën e gishtit."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrdite ovde licem ili otiskom prsta."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยืนยันที่นี่ด้วยใบหน้าหรือลายนิ้วมือ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu ýerde ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada yüzünüzle ya da parmak izinizle onaylayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہاں چہرے یا فنگر پرنٹ سے تصدیق کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xác nhận tại đây bằng khuôn mặt hoặc vân tay."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在這裡用臉部或指紋確認。"
+          }
+        }
+      }
+    },
+    "guide.step_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح tafs على هاتفك. لا يوجد tafs بعد؟ نزّله من App Store أو Google Play."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda tafs-ı açın. Hələ tafs yoxdur? App Store və ya Google Play-dən yükləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отворете tafs на телефона си. Още нямате tafs? Изтеглете го от App Store или Google Play."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনে tafs খুলুন। এখনো tafs নেই? App Store বা Google Play থেকে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre tafs al telèfon. Encara no tens tafs? Baixa’l de l’App Store o de Google Play."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevřete tafs v telefonu. Ještě nemáte tafs? Stáhněte ho z App Storu nebo Google Play."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne tafs auf deinem Handy. Noch kein tafs? Hol es dir im App Store oder bei Google Play."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open tafs on your phone. No tafs yet? Get it from the App Store or Google Play."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre tafs en tu teléfono. ¿Aún no tienes tafs? Descárgalo en App Store o Google Play."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ava telefonis tafs. Tafsi veel pole? Laadi see App Store’ist või Google Playst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez tafs sur votre téléphone. Pas encore tafs ? Téléchargez-le sur l’App Store ou Google Play."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את tafs בטלפון. עוד אין tafs? אפשר להוריד מ-App Store או מ-Google Play."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने फ़ोन पर tafs खोलें। अभी tafs नहीं है? इसे App Store या Google Play से पाएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorite tafs na telefonu. Još nemate tafs? Preuzmite ga s App Storea ili Google Playa."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyisd meg a tafst a telefonodon. Még nincs tafsod? Töltsd le az App Store-ból vagy a Google Playről."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բացեք tafs-ը հեռախոսում։ Դեռ tafs չունե՞ք։ Ներբեռնեք App Store-ից կամ Google Play-ից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka tafs di ponsel Anda. Belum punya tafs? Unduh dari App Store atau Google Play."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri tafs sul telefono. Non hai ancora tafs? Scaricalo dall’App Store o da Google Play."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンで tafs を開きます。まだ tafs がない場合は、App Store または Google Play から入手してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გახსენით tafs ტელეფონზე. ჯერ არ გაქვთ tafs? ჩამოტვირთეთ App Store-დან ან Google Play-დან."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បើក tafs នៅលើទូរសព្ទរបស់អ្នក។ មិនទាន់មាន tafs ទេ? ទាញយកពី App Store ឬ Google Play។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 tafs를 여세요. 아직 tafs가 없나요? App Store나 Google Play에서 받으세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເປີດ tafs ໃນໂທລະສັບ. ຍັງບໍ່ມີ tafs ບໍ? ດາວໂຫຼດຈາກ App Store ຫຼື Google Play."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefone atidarykite tafs. Dar neturite tafs? Atsisiųskite jį iš „App Store“ arba „Google Play“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atver tafs savā tālrunī. Vēl nav tafs? Lejupielādē to no App Store vai Google Play."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отвори tafs на телефонот. Сè уште немаш tafs? Преземи го од App Store или Google Play."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утсан дээрээ tafs-ыг нээнэ үү. tafs хараахан алга уу? App Store эсвэл Google Play-ээс татаж авна уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आफ्नो फोनमा tafs खोल्नुहोस्। अझै tafs छैन? App Store वा Google Play बाट लिनुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open tafs op je telefoon. Nog geen tafs? Download het in de App Store of Google Play."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz tafs na telefonie. Nie masz jeszcze tafs? Pobierz go z App Store lub Google Play."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o tafs no telemóvel. Ainda não tem o tafs? Transfira-o da App Store ou do Google Play."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o tafs no celular. Ainda não tem o tafs? Baixe na App Store ou no Google Play."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschideți tafs pe telefon. Nu aveți încă tafs? Descărcați-l din App Store sau Google Play."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorte tafs v telefóne. Ešte nemáte tafs? Stiahnite si ho z App Storu alebo Google Play."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odprite tafs v telefonu. Še nimate tafs? Prenesite ga iz App Stora ali Google Playa."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapni tafs në telefon. Nuk keni ende tafs? Merreni nga App Store ose Google Play."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorite tafs na telefonu. Još nemate tafs? Preuzmite ga sa App Store-a ili Google Play-a."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด tafs บนโทรศัพท์ ยังไม่มี tafs? ดาวน์โหลดจาก App Store หรือ Google Play"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzda tafs-y açyň. Entek tafs ýokmy? Ony App Store-dan ýa-da Google Play-den alyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda tafs'ı açın. Henüz tafs yok mu? App Store'dan veya Google Play'den indirin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنے فون پر tafs کھولیں۔ ابھی tafs نہیں ہے؟ اسے App Store یا Google Play سے حاصل کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở tafs trên điện thoại. Chưa có tafs? Tải về từ App Store hoặc Google Play."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在手機上開啟 tafs。還沒有 tafs？請從 App Store 或 Google Play 下載。"
+          }
+        }
+      }
+    },
+    "guide.step_path": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتقل إلى %1$@، %2$@، %3$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@ bölməsinə keçin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отидете в %1$@, %2$@, %3$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@-এ যান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ves a %1$@, %2$@, %3$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přejděte do %1$@, %2$@, %3$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geh zu %1$@, %2$@, %3$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to %1$@, %2$@, %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve a %1$@, %2$@, %3$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mine: %1$@, %2$@, %3$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allez dans %1$@, %2$@, %3$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לעבור אל %1$@, %2$@, %3$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@ पर जाएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idite na %1$@, %2$@, %3$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menj ide: %1$@, %2$@, %3$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անցեք՝ %1$@, %2$@, %3$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka %1$@, %2$@, %3$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai in %1$@, %2$@, %3$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@、%3$@の順に進みます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გადადით: %1$@, %2$@, %3$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ចូលទៅ %1$@, %2$@, %3$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@(으)로 이동하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໄປທີ່ %1$@, %2$@, %3$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eikite į %1$@, %2$@, %3$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atver %1$@, %2$@, %3$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оди во %1$@, %2$@, %3$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@ руу орно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@ मा जानुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga naar %1$@, %2$@, %3$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przejdź do: %1$@, %2$@, %3$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vá a %1$@, %2$@, %3$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vá a %1$@, %2$@, %3$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesați %1$@, %2$@, %3$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prejdite do %1$@, %2$@, %3$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pojdite na %1$@, %2$@, %3$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkoni te %1$@, %2$@, %3$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idite na %1$@, %2$@, %3$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไปที่ %1$@ %2$@ %3$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@ bölümine geçiň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@, %3$@ bölümüne gidin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@، %2$@، %3$@ پر جائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vào %1$@, %2$@, %3$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往%1$@、%2$@、%3$@。"
+          }
+        }
+      }
+    },
+    "guide.step_scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امسح هذا الرمز، ثم أكّد على هاتفك بوجهك أو ببصمتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kodu skan edin və telefonunuzda üzünüz və ya barmaq izinizlə təsdiqləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканирайте този код и потвърдете на телефона с лицето или пръстовия си отпечатък."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কোড স্ক্যান করুন, তারপর ফোনে মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneja aquest codi i confirma al telèfon amb la cara o l’empremta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naskenujte tento kód a potvrďte v telefonu obličejem nebo otiskem prstu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne diesen Code und bestätige auf deinem Handy mit deinem Gesicht oder Fingerabdruck."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan this code, and confirm on your phone with your face or fingerprint."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea este código y confirma en tu teléfono con tu cara o tu huella."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanni see kood ja kinnita telefonis näo või sõrmejäljega."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez ce code, puis confirmez sur votre téléphone avec votre visage ou votre empreinte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לסרוק את הקוד הזה ולאשר בטלפון בפנים או בטביעת אצבע."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कोड स्कैन करें, और अपने फ़ोन पर चेहरे या फ़िंगरप्रिंट से पुष्टि करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenirajte ovaj kôd i potvrdite na telefonu licem ili otiskom prsta."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvasd be ezt a kódot, és erősítsd meg a telefonodon az arcoddal vagy az ujjlenyomatoddal."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սկանավորեք այս կոդը և հաստատեք հեռախոսում դեմքով կամ մատնահետքով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai kode ini, lalu konfirmasi di ponsel Anda dengan wajah atau sidik jari."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona questo codice e conferma sul telefono con il volto o l’impronta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコードをスキャンし、スマートフォンで顔か指紋で確認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაასკანერეთ ეს კოდი და დაადასტურეთ ტელეფონზე სახით ან თითის ანაბეჭდით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ស្កែនលេខកូដនេះ ហើយបញ្ជាក់នៅលើទូរសព្ទដោយមុខ ឬស្នាមម្រាមដៃ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 코드를 스캔하고 휴대폰에서 얼굴이나 지문으로 확인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສະແກນລະຫັດນີ້ ແລ້ວຢືນຢັນໃນໂທລະສັບດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມື."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuskaitykite šį kodą ir patvirtinkite telefone veidu arba piršto atspaudu."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenē šo kodu un apstiprini tālrunī ar seju vai pirksta nospiedumu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скенирај го овој код и потврди на телефонот со лицето или отпечатокот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ кодыг скан хийгээд утсан дээрээ царай эсвэл хурууны хээгээрээ баталгаажуулна уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कोड स्क्यान गर्नुहोस्, अनि फोनमा अनुहार वा औंठाछापले पुष्टि गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan deze code en bevestig op je telefoon met je gezicht of vingerafdruk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeskanuj ten kod i potwierdź na telefonie twarzą lub odciskiem palca."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leia este código e confirme no telemóvel com o rosto ou a impressão digital."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leia este código e confirme no celular com o rosto ou a digital."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanați acest cod și confirmați pe telefon cu fața sau cu amprenta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naskenujte tento kód a potvrďte v telefóne tvárou alebo odtlačkom prsta."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenirajte to kodo in potrdite v telefonu z obrazom ali prstnim odtisom."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanoni këtë kod dhe konfirmoni në telefon me fytyrën ose gjurmën e gishtit."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenirajte ovaj kôd i potvrdite na telefonu licem ili otiskom prsta."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สแกนรหัสนี้ แล้วยืนยันบนโทรศัพท์ด้วยใบหน้าหรือลายนิ้วมือ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kody skanirläň we telefonyňyzda ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kodu tarayın ve telefonunuzda yüzünüzle ya da parmak izinizle onaylayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کوڈ اسکین کریں، اور اپنے فون پر چہرے یا فنگر پرنٹ سے تصدیق کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét mã này, rồi xác nhận trên điện thoại bằng khuôn mặt hoặc vân tay."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描此代碼，然後在手機上用臉部或指紋確認。"
+          }
+        }
+      }
+    },
+    "guide.yes_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل tafs لصالحك، لكنك وحدك من يقرر ما يُسمح لها بفعله. تقول ذلك ببصمتك أو بوجهك. لا يستطيع أي taf فعل ذلك نيابةً عنك، ولا tafs كذلك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-larınız sizin üçün işləyir, amma nə edə biləcəklərinə yalnız siz qərar verirsiniz. Bunu barmaq iziniz və ya üzünüzlə bildirirsiniz. Heç bir taf bunu sizin yerinizə edə bilməz, tafs da."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашите tafs работят за вас, но само вие решавате какво могат да правят. Казвате го с пръстовия си отпечатък или с лицето си. Нито един taf не може да го направи вместо вас, нито tafs."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার tafs আপনার জন্য কাজ করে, কিন্তু তারা কী করতে পারবে তা শুধু আপনিই ঠিক করেন। আপনি তা জানান আঙুলের ছাপ বা মুখ দিয়ে। কোনো taf আপনার হয়ে এটা করতে পারে না, tafs-ও পারে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els teus taf treballen per a tu, però només tu decideixes què poden fer. Ho dius amb la teva empremta o la teva cara. Cap taf no ho pot fer per tu, ni tampoc tafs."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše tafs pracují pro vás, ale jen vy rozhodujete, co smějí dělat. Říkáte to otiskem prstu nebo obličejem. Žádný taf to za vás udělat nemůže, a tafs také ne."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine tafs arbeiten für dich, aber nur du entscheidest, was sie dürfen. Das sagst du mit deinem Fingerabdruck oder deinem Gesicht. Kein taf kann es für dich tun, und tafs auch nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your tafs work for you, but only you decide what they may do. You say so with your fingerprint or your face. No taf can do it for you, and neither can tafs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus tafs trabajan para ti, pero solo tú decides lo que pueden hacer. Lo dices con tu huella o tu cara. Ningún taf puede hacerlo por ti, y tafs tampoco."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu tafsid töötavad sinu heaks, aga ainult sina otsustad, mida nad teha võivad. Ütled seda oma sõrmejälje või näoga. Ükski taf ei saa seda sinu eest teha, ega ka tafs."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tafs travaillent pour vous, mais vous seul décidez de ce qu’ils peuvent faire. Vous le dites avec votre empreinte ou votre visage. Aucun taf ne peut le faire à votre place, et tafs non plus."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-tafs עובדים בשבילך, אבל רק את/ה מחליט/ה מה מותר להם לעשות. אומרים זאת בטביעת אצבע או בפנים. אף taf לא יכול לעשות זאת במקומך, וגם לא tafs."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके tafs आपके लिए काम करते हैं, लेकिन वे क्या कर सकते हैं यह सिर्फ़ आप तय करते हैं। यह आप अपने फ़िंगरप्रिंट या चेहरे से बताते हैं। कोई taf आपकी जगह यह नहीं कर सकता, और tafs भी नहीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši tafs rade za vas, ali samo vi odlučujete što smiju raditi. To kažete otiskom prsta ili licem. Nijedan taf to ne može učiniti umjesto vas, a ni tafs."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafsaid neked dolgoznak, de csak te döntöd el, mit tehetnek. Ezt az ujjlenyomatoddal vagy az arcoddal mondod meg. Egy taf sem teheti meg helyetted, és a tafs sem."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր tafs-ը աշխատում են ձեզ համար, բայց միայն դուք եք որոշում, թե ինչ կարող են անել։ Դա ասում եք մատնահետքով կամ դեմքով։ Ոչ մի taf չի կարող դա անել ձեր փոխարեն, ոչ էլ tafs-ը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs Anda bekerja untuk Anda, tetapi hanya Anda yang memutuskan apa yang boleh mereka lakukan. Anda menyatakannya dengan sidik jari atau wajah Anda. Tidak ada taf yang bisa melakukannya untuk Anda, begitu juga tafs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi tafs lavorano per te, ma solo tu decidi cosa possono fare. Lo dici con la tua impronta o il tuo volto. Nessun taf può farlo al posto tuo, e nemmeno tafs."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs はあなたのために働きますが、何をしてよいかを決めるのはあなただけです。それを指紋か顔で伝えます。taf があなたに代わって決めることはできず、tafs にもできません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი tafs თქვენთვის მუშაობს, მაგრამ მხოლოდ თქვენ წყვეტთ, რისი გაკეთება შეუძლიათ. ამას თითის ანაბეჭდით ან სახით ამბობთ. ვერცერთი taf ვერ გააკეთებს ამას თქვენ ნაცვლად, ვერც tafs."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs របស់អ្នកធ្វើការឱ្យអ្នក ប៉ុន្តែមានតែអ្នកទេដែលសម្រេចថាពួកវាអាចធ្វើអ្វីបាន។ អ្នកប្រាប់វាដោយស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។ គ្មាន taf ណាអាចធ្វើវាជំនួសអ្នកបានទេ ហើយ tafs ក៏មិនអាចដែរ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs는 당신을 위해 일하지만, 무엇을 할 수 있는지는 당신만 정합니다. 지문이나 얼굴로 그 뜻을 전합니다. 어떤 taf도 당신 대신 할 수 없고, tafs도 할 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ຂອງທ່ານເຮັດວຽກໃຫ້ທ່ານ ແຕ່ມີແຕ່ທ່ານທີ່ຕັດສິນວ່າພວກມັນເຮັດຫຍັງໄດ້. ທ່ານບອກດ້ວຍລາຍນິ້ວມື ຫຼື ໃບໜ້າ. ບໍ່ມີ taf ໃດເຮັດແທນທ່ານໄດ້ ແລະ tafs ກໍບໍ່ໄດ້ຄືກັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų tafs dirba jums, bet tik jūs sprendžiate, ką jie gali daryti. Tai pasakote piršto atspaudu arba veidu. Joks taf negali to padaryti už jus, ir tafs taip pat."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavi tafs strādā tavā labā, bet tikai tu izlem, ko tie drīkst darīt. To tu pasaki ar pirksta nospiedumu vai seju. Neviens taf to nevar izdarīt tavā vietā, un arī tafs ne."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите tafs работат за тебе, но само ти одлучуваш што смеат да прават. Тоа го кажуваш со отпечатокот од прст или со лицето. Ниеден taf не може да го направи тоа наместо тебе, ниту tafs."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны tafs таны төлөө ажилладаг ч тэд юу хийж болохыг зөвхөн та шийднэ. Та үүнийг хурууны хээ эсвэл царайгаараа хэлнэ. Ямар ч taf үүнийг таны оронд хийж чадахгүй, tafs ч чадахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंका tafs तपाईंका लागि काम गर्छन्, तर उनीहरूले के गर्न पाउँछन् भन्ने तपाईं मात्र तय गर्नुहुन्छ। तपाईं यो आफ्नो औंठाछाप वा अनुहारले भन्नुहुन्छ। कुनै पनि taf ले तपाईंको सट्टा यो गर्न सक्दैन, tafs ले पनि सक्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je tafs werken voor jou, maar alleen jij beslist wat ze mogen doen. Dat zeg je met je vingerafdruk of je gezicht. Geen taf kan het voor je doen, en tafs ook niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje tafs pracują dla Ciebie, ale tylko Ty decydujesz, co mogą robić. Mówisz to odciskiem palca lub twarzą. Żaden taf nie zrobi tego za Ciebie, tafs też nie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus tafs trabalham para si, mas só o utilizador decide o que podem fazer. Di-lo com a impressão digital ou o rosto. Nenhum taf o pode fazer por si, nem o tafs."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus tafs trabalham para você, mas só você decide o que eles podem fazer. Você diz isso com sua digital ou seu rosto. Nenhum taf pode fazer isso por você, nem o tafs."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tafs-urile dumneavoastră lucrează pentru dumneavoastră, dar doar dumneavoastră decideți ce au voie să facă. O spuneți cu amprenta sau cu fața. Niciun taf nu poate face asta în locul dumneavoastră, nici tafs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše tafs pracujú pre vás, ale len vy rozhodujete, čo smú robiť. Hovoríte to odtlačkom prsta alebo tvárou. Žiadny taf to za vás urobiť nemôže, a ani tafs."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši tafs delajo za vas, a samo vi odločate, kaj smejo početi. To poveste s prstnim odtisom ali obrazom. Noben taf tega ne more storiti namesto vas, tudi tafs ne."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ët tuaj punojnë për ju, por vetëm ju vendosni çfarë mund të bëjnë. Këtë e thoni me gjurmën e gishtit ose me fytyrën. Asnjë taf nuk mund ta bëjë në vendin tuaj, as tafs."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši tafs rade za vas, ali samo vi odlučujete šta smeju da rade. To kažete otiskom prsta ili licem. Nijedan taf to ne može da uradi umesto vas, a ni tafs."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ทำงานให้คุณ แต่มีเพียงคุณที่ตัดสินใจว่าทำอะไรได้บ้าง คุณบอกด้วยลายนิ้วมือหรือใบหน้า ไม่มี taf ใดทำแทนคุณได้ และ tafs ก็ทำไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-laryňyz siziň üçin işleýär, ýöne olaryň näme edip biljekdigini diňe siz çözýärsiňiz. Muny barmak yzyňyz ýa-da ýüzüňiz bilen aýdýarsyňyz. Hiç bir taf muny siziň ýerňize edip bilmez, tafs hem."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs'larınız sizin için çalışır, ama ne yapabileceklerine yalnızca siz karar verirsiniz. Bunu parmak izinizle ya da yüzünüzle söylersiniz. Hiçbir taf bunu sizin yerinize yapamaz, tafs da yapamaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے tafs آپ کے لیے کام کرتے ہیں، لیکن وہ کیا کر سکتے ہیں یہ صرف آپ طے کرتے ہیں۔ یہ آپ اپنے فنگر پرنٹ یا چہرے سے بتاتے ہیں۔ کوئی taf یہ آپ کی جگہ نہیں کر سکتا، اور نہ ہی tafs۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các tafs làm việc cho bạn, nhưng chỉ bạn quyết định chúng được làm gì. Bạn nói điều đó bằng vân tay hoặc khuôn mặt. Không taf nào có thể làm thay bạn, tafs cũng không."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的 tafs 為您工作，但只有您能決定它們可以做什麼。您用指紋或臉部來表示。沒有任何 taf 能代替您同意，tafs 也不能。"
+          }
+        }
+      }
+    },
+    "guide.yes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بصمتك هي موافقتك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barmaq iziniz sizin “bəli”nizdir"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашият пръстов отпечатък е вашето „да“"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার আঙুলের ছাপই আপনার হ্যাঁ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La teva empremta és el teu sí"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš otisk prstu je vaše ano"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Fingerabdruck ist dein Ja"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your fingerprint is your yes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu huella es tu sí"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu sõrmejälg on sinu jah"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre empreinte est votre oui"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "טביעת האצבע היא ה״כן״ שלך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका फ़िंगरप्रिंट ही आपकी हाँ है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš otisak prsta vaše je da"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az ujjlenyomatod a te igened"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր մատնահետքը ձեր «այո»-ն է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sidik jari Anda adalah ya Anda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua impronta è il tuo sì"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指紋があなたの「はい」です"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი თითის ანაბეჭდი თქვენი თანხმობაა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ស្នាមម្រាមដៃរបស់អ្នក គឺជាការយល់ព្រមរបស់អ្នក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지문이 바로 당신의 승인입니다"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລາຍນິ້ວມືຂອງທ່ານ ຄືຄຳຕົກລົງຂອງທ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų piršto atspaudas yra jūsų taip"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavs pirksta nospiedums ir tavs jā"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твојот отпечаток од прст е твоето „да“"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны хурууны хээ бол таны “тийм”"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको औंठाछाप नै तपाईंको हो हो"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je vingerafdruk is je ja"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój odcisk palca to Twoje tak"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sua impressão digital é o seu sim"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua digital é o seu sim"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amprenta dumneavoastră este „da”-ul dumneavoastră"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš odtlačok prsta je vaše áno"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš prstni odtis je vaš da"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gjurma e gishtit është po-ja juaj"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš otisak prsta je vaše da"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลายนิ้วมือของคุณคือคำว่าใช่ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barmak yzyňyz siziň “hawa”-ňyzdyr"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmak iziniz sizin evetiniz"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا فنگر پرنٹ آپ کی ہاں ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vân tay là câu đồng ý của bạn"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的指紋就是您的同意"
+          }
+        }
+      }
+    },
     "halt.again": {
       "extractionState": "manual",
       "localizations": {

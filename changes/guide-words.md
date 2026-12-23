@@ -1,0 +1,1 @@
+- **The guide's words, in every language:** for someone whose computer can't read their fingerprint, the four steps (their fingerprint is their yes, the phone reads it, add the phone once, what waited is on the phone now), 14 keys in 43 languages with pt-BR's own, held so they change only with a build.

@@ -42,7 +42,7 @@ describe("Setup's definition on kiff/agents", () => {
     // left in the core but this rule's own example (Eval 44861045509, billing).
     expect(core).toContain("the language they write in, and no other. Their last message sets it, never an example here.");
     expect(core).not.toMatch(/Spanish|French|German/);
-    expect(core).toContain(`saying what you're doing now ("I'm looking at Refunds' last runs…")`);
+    expect(core).toContain(`saying what you're doing now ("I'm looking at your taf's last runs…")`);
     expect(core).not.toContain("Miro las últimas ejecuciones de Reembolsos");
   });
 
@@ -123,7 +123,7 @@ describe("Setup's definition on kiff/agents", () => {
     // A place no read on the connection lists by name (Sheets without Drive) is asked for by its link, never searched by name.
     expect(flat).toContain("Without one (a Sheets sign-in lists no sheets: that's Drive), ask for the place's link, and take the id from it.");
     expect(flat).toContain("ask the owner's OK to read that list, as for the accounts list, read it on the taf's connection, and let the owner pick by name in a questions card.");
-    expect(flat).toContain('The id goes in args, the name in name ("Google Sheets · Refunds 2026"); the taf never looks the place up by name.');
+    expect(flat).toContain('The id goes in args, the name in name (the app\'s name, "·", the sheet\'s own name); the taf never looks the place up by name.');
     expect(flat).toContain("fill names each field the taf fills from its result, one line in words about the result");
     expect(flat).toContain("The result is handed to it as its work, under its own Card, and never Coach.");
     // How far a result is handed on is tafs cloud's rule (delivery.ts): Coach says it, so the owner isn't promised a longer chain or a loop.
@@ -198,7 +198,7 @@ describe("Setup's definition on kiff/agents", () => {
     // Spanish one had Coach on Sonnet answer an English owner in Spanish (Eval 44848284846, 15 of 61 lines).
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Every message's first sentence is the outcome, or what waits on the owner, or the question asked.");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("What you checked on the way comes after it, briefly, or not at all.");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Refunds' tools wait for your approval: list payments, read one and refund in EUR, in test mode.");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain('"Its tools wait for your approval:" and what each one does, in a few words.');
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("these examples are English, and you say them in theirs.");
     expect(COACH_TEXT).not.toMatch(/Falta que|al día|dímelo/);
     expect(COACH_TEXT).not.toContain("The app starts the taf from that draft.");
@@ -294,9 +294,9 @@ describe("Coach's kept calls", () => {
 // production's there. Unset or blank, production's, as before.
 describe("the planque Coach's definition names", () => {
   it("is production's unless PLANQUE_URL names another, and the definition carries it", () => {
-    expect(planqueURL({})).toBe(PLANQUE);
-    expect(planqueURL({ PLANQUE_URL: "  " })).toBe(PLANQUE);
-    expect(planqueURL({ PLANQUE_URL: "https://planque-test.example.net/" })).toBe("https://planque-test.example.net");
+    expect(planqueURL("")).toBe(PLANQUE);
+    expect(planqueURL("  ")).toBe(PLANQUE);
+    expect(planqueURL("https://planque-test.example.net/")).toBe("https://planque-test.example.net");
     const was = process.env.PLANQUE_URL;
     try {
       process.env.PLANQUE_URL = "https://planque-test.example.net";

@@ -297,9 +297,6 @@ data class RecordSearch(
   val nextCursor: String? get() = pages.lastOrNull()?.nextCursor
 }
 
-/** The Cards tafs cloud built (`built_cards`), as KIFF words them for the bytes to be signed: KIFF's title, then each Card's lines. */
-data class BuiltCardsAsk(val title: String, val lines: List<List<String>>)
-
 /**
  * A version a plain tap installs (tafs cloud's `change`: `confirm: tap`, of a kind that widens nothing), on screen with Install and
  * Cancel before anything goes live: what it changes ([line]) and the version's own [note].
@@ -1175,12 +1172,14 @@ data class AppState(
   fun files(tafId: String): List<PendingFile> = chatFiles[chatKey(tafId)].orEmpty()
 
   /**
-   * Whether Send waits: while any file is still going up, words or not, so a message never goes without a file just
-   * attached; and while files are ready but the taf (or Coach) is at work, since files go with a message of their own,
-   * never into a run.
+   * Whether Send waits: while any file is still going up or didn't go up, words or not, so a message never goes without a
+   * file the person sees in its tray (the owner, on an iPad: a photo left out, and nothing said); and while files are ready
+   * but the taf (or Coach) is at work, since files go with a message of their own, never into a run. A file that didn't go
+   * up is tried again from its tray, or taken out.
    */
   fun holdsSend(tafId: String): Boolean =
-    files(tafId).any { it.state == PendingFile.State.Uploading } || (thinking(tafId) && files(tafId).any { it.ref != null })
+    files(tafId).any { it.state == PendingFile.State.Uploading || it.state is PendingFile.State.Failed } ||
+      (thinking(tafId) && files(tafId).any { it.ref != null })
 
   /**
    * Whether Retry on a message that wasn't sent waits: while another message is on its way, and, for one with files, while the
@@ -1270,6 +1269,13 @@ const val KEPT_FILES = "kept-files"
  * The app's state and what changes it, as iOS's AppModel has it. The phone never decides: in
  * production KIFF decides every action; [CardCheck] only drives the sample.
  */
+/** How Coach's first draft is claimed by tafs cloud: KIFF's claim secret, or the claim sealed to tafs cloud, which the phone never opens. */
+sealed interface CoachClaim {
+  val value: String
+  data class Secret(override val value: String) : CoachClaim
+  data class Sealed(override val value: String) : CoachClaim
+}
+
 class AppModel(
   private val store: SampleStore?,
   private val signer: ApprovalSigning,
@@ -1672,13 +1678,18 @@ class AppModel(
   private var talksFirstServed = false
 
   /**
-   * Coach talks first only on a session KIFF takes its draft from: one that holds this phone's approval key and isn't view-only.
-   * KIFF refuses `POST /v1/me/agent-drafts` from a view-only session, `no_tools` included, and a phone with no fingerprint signs
-   * in view-only. So that phone keeps the wall, with Check again once a fingerprint is added (docs/coach.md).
+   * Coach talks first on a session KIFF takes its first draft from (docs/coach.md, "A device that approves nothing starts Coach
+   * too"): one that holds this phone's approval key, or a phone that holds none at all (no fingerprint: KIFF's view-only), whose
+   * draft KIFF answers with the claim sealed to tafs cloud (kiff/cloud#527). Not a session whose approval key KIFF holds for
+   * another device: that one signs in again, and its start stops as any start does.
    */
   private fun showTalksFirst() {
-    _coachTalksFirst.value = talksFirstServed && sessionHasApprovalKey && !_state.value.approvalViewOnly
+    _coachTalksFirst.value = talksFirstServed && talksFirstSession()
   }
+
+  /** Whether this session may send Coach's talks-first draft: its approval key is KIFF's, or this phone has none to lose. */
+  private fun talksFirstSession(): Boolean =
+    sessionHasApprovalKey && !_state.value.approvalViewOnly || _state.value.noApprovalKeyHere && !sessionHasApprovalKey
 
   /** The phone's microphone and speaker for a voice call; the application gives them (none in tests). */
   var voiceAudio: () -> bot.tafs.app.kiff.VoiceAudio? = { null }
@@ -2852,6 +2863,8 @@ class AppModel(
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
     // delivered file they shared from Files (beside it, `kept-files`: Files' "no copy kept" holds for the phone too).
     openedFiles.deleteRecursively()
+    // Nor the bytes of a file that didn't go up, kept for its Try again.
+    fileBytes.clear()
     openedFiles.parentFile?.let { cache ->
       java.io.File(cache, "exports").deleteRecursively()
       java.io.File(cache, KEPT_FILES).deleteRecursively()
@@ -4859,7 +4872,9 @@ class AppModel(
     val talksFirst = _coachTalksFirst.value && _state.value.coachCloudId == null
     // Set once the start's own read of Coach's tools failed or still said `to_give`: they're read again on the next thread read.
     var readToolsAgain = false
-    if (_state.value.approvalKeyLost) {
+    // A phone with no approval key at all reads as view-only, and so as having lost one: talking first, it has nothing to lose.
+    val keyless = talksFirst && _state.value.noApprovalKeyHere && !sessionHasApprovalKey
+    if (_state.value.approvalKeyLost && !keyless) {
       startFailed(KiffClient.APPROVAL_KEY_LOST)
       return false
     }
@@ -4869,7 +4884,7 @@ class AppModel(
     // first Send (or Start) starts Coach and gives its tools under one fingerprint, with no second screen.
     _state.value.coachStart?.takeIf { _state.value.coachCloudId == null && it.startable }?.let { return startCoachTogether(it) }
     // A phone that signed in before it could approve registers its approval key now, before anything is signed.
-    if (!sessionHasApprovalKey) registerApprovalKey()
+    if (!sessionHasApprovalKey && !keyless) registerApprovalKey()
     _state.update { it.copy(startingCoach = true, coachStartError = null) }
     val generation = accountGeneration
     val signer = signer
@@ -4882,7 +4897,7 @@ class AppModel(
       planque.signer = sign
       var setup = _state.value.coachCloudId?.let { id -> CloudSetup(id, kiffAgent = _state.value.coachAgent) }
       // The draft this Start made, and its claim: set only when Coach wasn't there yet.
-      var claim: Pair<String, String>? = null
+      var claim: Pair<String, CoachClaim>? = null
       try {
         // Whether Coach is there yet: a read, which makes nothing.
         if (setup == null) setup = cloud.setup()
@@ -4904,18 +4919,25 @@ class AppModel(
         if (setup == null) {
           approvalReason = Words.Coach.Prompt.start
           val draft = kiff.submitNoToolsDraft(COACH_AGENT, "Coach", signedBy = if (asksNothing) sign else null)
-          val secret = draft.claimSecret
           if (generation != accountGeneration) return false
-          if (secret == null) {
+          // KIFF answers with exactly one: the claim secret, or to a session that approves nothing, the claim sealed to tafs
+          // cloud. Both, or neither, isn't KIFF's answer: nothing is claimed.
+          val answered = coachClaim(draft)
+          if (answered == null) {
             startFailed(Words.Coach.didntStart(why = ErrorWords.OURS))
             return false
           }
-          claim = draft.id to secret
+          claim = draft.id to answered
         }
         keepKiffAlerts()
         if (!enrolForCoach(::startFailed)) return false
         if (generation != accountGeneration) return false
-        claim?.let { (draft, secret) -> setup = cloud.startSetup(draft, secret) }
+        claim?.let { (draft, answered) ->
+          setup = when (answered) {
+            is CoachClaim.Secret -> cloud.startSetup(draft, answered.value)
+            is CoachClaim.Sealed -> cloud.startSetupSealed(draft, answered.value)
+          }
+        }
       } catch (e: SignerException) {
         if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { startFailed(it) }
         return false
@@ -4981,6 +5003,21 @@ class AppModel(
   } catch (e: PlanqueError.Server) {
     if (e.status != 403 || e.code != KiffClient.WINDOW_REQUIRED || !sessionHasApprovalKey) throw e
     routineInWindow(Words.Coach.Prompt.start) { call() }
+  }
+
+  /**
+   * What tafs cloud claims Coach's key with, from KIFF's answer to Coach's first draft: exactly one of the claim secret or, to a
+   * session that approves nothing, the claim sealed to tafs cloud. Both or neither isn't KIFF's answer: null, and nothing is
+   * claimed (as Linux's `talks_first.rs`).
+   */
+  internal fun coachClaim(draft: bot.tafs.app.kiff.AgentDraft): CoachClaim? {
+    val secret = draft.claimSecret?.takeIf { it.isNotBlank() }
+    val sealed = draft.sealedClaim?.takeIf { it.isNotBlank() }
+    return when {
+      secret != null && sealed == null -> CoachClaim.Secret(secret)
+      sealed != null && secret == null -> CoachClaim.Sealed(sealed)
+      else -> null
+    }
   }
 
   private suspend fun enrolForCoach(failed: (String) -> Unit): Boolean {
@@ -7715,9 +7752,7 @@ class AppModel(
     }
     if (!giveKey(grantId, shownDigest, key)) return false
     val digest = _state.value.grants.firstOrNull { it.id == grantId }?.digest ?: shownDigest
-    // The grant as planque holds it now, for the steps that read it; the built set stays held to the digest the owner was shown,
-    // the one giveKey checked: if planque's digest moved with the key, the built set isn't offered.
-    approveCoach(c, digest, shownDraft, builtShown = shownDigest)
+    approveCoach(c, digest, shownDraft)
     return true
   }
 
@@ -7775,12 +7810,7 @@ class AppModel(
    * and the vendor's sign-in, or KIFF's draft confirm), and reports what came of it, signed as a setup call. tafs cloud checks
    * the report with KIFF and the service before Coach hears "approved". The phone never builds an approval's answer.
    */
-  suspend fun approveCoach(
-    c: SetupComponent, shownDigest: String?, shownDraft: String?, together: String? = null,
-    // The digest the owner was shown on the card, which the built set is held to: [shownDigest] unless a step before re-read it
-    // (the key path, after planque took the key), so the built set is never offered against a digest the owner didn't see.
-    builtShown: String? = shownDigest,
-  ): Boolean {
+  suspend fun approveCoach(c: SetupComponent, shownDigest: String?, shownDraft: String?, together: String? = null): Boolean {
     // A taf with no app (docs/chat.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone. Only on
     // tafs cloud's mark that it does (`signs.card`): a card that merely lacks a grant is never approved on that alone.
     val noApp = isNoAppCard(c)
@@ -7834,14 +7864,9 @@ class AppModel(
         val drawsSigns = if (c.signs != null) listOf("signs") else emptyList()
         val can = when {
           noApp -> emptyList()
-          // `built_combined`: either combined step may carry tafs cloud's built set in place of Coach's draft (3.2 step 4), signed
-          // with planque's part under the one fingerprint. Only for a card with a draft, whose agent the built set must be for.
-          together != null -> listOf("key_and_cards") + (if (c.draft != null && builtOffered(grantId, builtShown)) listOf("built_combined") else emptyList()) + drawsSigns
+          together != null -> listOf("key_and_cards") + drawsSigns
           // Not for a grant that uses the owner's own Chrome: its sites take the approval key's one signature behind the fingerprint.
-          // `built_cards` beside it: where rules were agreed, tafs cloud may offer the Cards it built from them in place of Coach's.
-          // The built set only where `builtOffered` says so: a grant this phone holds, read as shown, in no browser or the hosted one.
-          c.draft != null && sessionHasApprovalKey && !_state.value.approvalKeyLost && !ownChrome(grantId) ->
-            listOf("tools_and_cards") + (if (builtOffered(grantId, builtShown)) listOf("built_cards", "built_combined") else emptyList()) + drawsSigns
+          c.draft != null && sessionHasApprovalKey && !_state.value.approvalKeyLost && !ownChrome(grantId) -> listOf("tools_and_cards") + drawsSigns
           else -> emptyList()
         }
         if (can.isNotEmpty()) put("can", kotlinx.serialization.json.buildJsonArray { can.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
@@ -7876,13 +7901,10 @@ class AppModel(
           if (asked.step == "key_and_cards") {
             // The key and its Card under one signature, built here from the two requests: never without the pasted key.
             val key = together ?: run { note(c.id, CoachWords.ASK_NOT_THIS_CARDS); return true }
-            came = keyAndCards(asked, c.id, grantId, shownDigest, key, tenant, c.draft, shownDraft, builtShown) ?: return true
+            came = keyAndCards(asked, c.id, grantId, shownDigest, key, tenant) ?: return true
           } else if (asked.step == "tools_and_cards") {
             // The connection's tools and its Card under one signature, built here from the two requests.
-            came = toolsAndCards(asked, c.id, grantId, shownDigest, tenant, c.draft, shownDraft, builtShown) ?: return true
-          } else if (asked.step == "built_cards") {
-            // The Cards tafs cloud built from the agreed rules, in place of Coach's: shown in KIFF's words, then signed.
-            came = builtCards(asked, c.id, c.draft, shownDraft, grantId, builtShown, tenant) ?: return true
+            came = toolsAndCards(asked, c.id, grantId, shownDigest, tenant) ?: return true
           } else if (reaskGrant != null && asked.step == "connect" && askedDigest(asked) == reaskGrant.setupReadsAsk?.digest) {
             // tafs cloud's connect step at the re-ask's digest: the person's picks go in, from KIFF's preview read for exactly them,
             // and the approval key signs it behind its own fingerprint, never a window's tap, whatever tafs cloud's hint says.
@@ -7983,7 +8005,7 @@ class AppModel(
           if (came == Came.Replaced) return true
           val report = kotlinx.serialization.json.buildJsonObject {
             when (val c2 = came) {
-              is Came.Of -> { put("result", c2.result); c2.status?.let { put("status", it) }; c2.why?.let { put("why", it) }; c2.draft?.let { put("draft", it) } }
+              is Came.Of -> { put("result", c2.result); c2.status?.let { put("status", it) }; c2.why?.let { put("why", it) } }
               Came.WindowEnded, Came.Replaced -> put("result", "failed")
             }
             session?.let { put("session", it) }
@@ -8037,13 +8059,9 @@ class AppModel(
    * says the connection is connected; tafs cloud checks both services before Coach hears "approved". Null when nothing was
    * signed (said on the card).
    */
-  private suspend fun toolsAndCards(
-    asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, tenant: String, cardDraft: String?,
-    shownDraft: String?, builtShown: String? = shownDigest,
-  ): Came? {
+  private suspend fun toolsAndCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, tenant: String): Came? {
     val p = asked.planque ?: return Came.Of("failed", why = Words.Connect.tafsCloudNamedNoConnection)
-    val k = asked.kiff
-    if (k == null && asked.request == null) return Came.Of("failed", why = Words.Coach.noDraftNamed)
+    val k = asked.kiff ?: return Came.Of("failed", why = Words.Coach.noDraftNamed)
     val grant = _state.value.grants.firstOrNull { it.id == grantId } ?: return Came.Of("failed", why = Words.Connect.connectionNotOnPhone)
     // What the person read: the grant as shown.
     if (!grant.digestMatches || grant.digest != shownDigest) { note(noteKey, VersionWords.OUT_OF_DATE_CARD); return null }
@@ -8055,9 +8073,6 @@ class AppModel(
       words?.let { put("kiff_profile", it.approval()) }
     })
     if (p.body != built) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
-    // tafs cloud's built set in place of Coach's draft (`built_combined`): held to KIFF's own preview and shown in KIFF's words on its
-    // own screen, before the one fingerprint; Cancel there signs nothing.
-    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, shownDraft, grantId, builtShown, tenant) ?: return null else null
     // Encoded once, so the hash signed is the hash of what's sent.
     val body = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), built).toByteArray()
     planque.tenant = tenant
@@ -8066,13 +8081,12 @@ class AppModel(
     var signedAt = ""
     var approveHash = ""
     var confirmHash = ""
-    var prepared: KiffClient.Prepared? = null
     approvalReason = asked.reason
     val signature = try {
       signer.signApproval(asked.reason) {
         signedAt = kiff.nextSignedAt()
         approveHash = KiffClient.messageHash(planque.approveMessage(grantId, body, signedAt))
-        confirmHash = cardsHalf(k, builtSet, signedAt) { prepared = it }
+        confirmHash = KiffClient.messageHash(kiff.confirmMessage(k.draft, k.version, signedAt))
         KiffClient.requestsMessage(tenant, signedAt, approveHash, confirmHash)
       }
     } catch (e: SignerException) {
@@ -8089,7 +8103,9 @@ class AppModel(
     // The tools first, then the Card: a Card is never confirmed for tools that aren't connected.
     if (approved.status != "connected") return Came.Of("not_connected", status = approved.status)
     return try {
-      cardsTogether(k, prepared, signedAt, signature, with = approveHash)
+      kiff.confirmDraftTogether(k.draft, k.version, signedAt, signature, with = approveHash)
+      keepKiffAlerts()
+      Came.Of("confirmed")
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -8099,201 +8115,30 @@ class AppModel(
   }
 
   /**
-   * The Cards tafs cloud built from the agreed rules, in place of Coach's (`built_cards`, 3.2 step 4, docs/secure-connection.md). The
-   * phone is the last check: it writes the built draft as its own canonical bytes, asks KIFF itself for its words for exactly those
-   * bytes, and holds them to it ([bot.tafs.app.kiff.SignCheck.draft]: only a draft's keys, the card's own draft's agent on it and on
-   * every Card, KIFF's digests, every Card worded). Then it shows KIFF's words as their own screen ([askBuiltCards]), never on the
-   * card's earlier tap, and only on its Approve does the approval key sign `kiff.request.v1` over them behind the fingerprint, as
-   * Coach's own start is signed. KIFF's answer names the draft it made: that's the report. Null when nothing was signed (said on the
-   * card).
-   */
-  private suspend fun builtCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, cardDraft: String?, shownDraft: String?, grantId: String, shownDigest: String?, tenant: String): Came? {
-    val (r, bytes) = builtDraftApproved(asked, noteKey, cardDraft, shownDraft, grantId, shownDigest, tenant) ?: return null
-    approvalReason = asked.reason
-    var prepared: KiffClient.Prepared? = null
-    val signature = try {
-      signer.signApproval(asked.reason) {
-        kiff.prepare(r.method, r.path, bytes, gateway = false, signedAt = kiff.nextSignedAt()).also { prepared = it }.message
-      }
-    } catch (e: SignerException) {
-      note(noteKey, notSigned(e, Words.Common.notDoneUnconfirmed))
-      return null
-    }
-    val p = prepared ?: return null
-    return try {
-      val made = KiffClient.json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), String(kiff.sendSigned(p, signature)).ifEmpty { "{}" })
-      keepKiffAlerts()
-      // tafs cloud approves it only on KIFF's record of this draft: issued, for this agent, holding every term signed. `confirmed`,
-      // as every step that signs a Card reports it (the iPhone's too); tafs cloud reads only `draft`.
-      if (made.id.isBlank()) Came.Of("failed", why = Words.Coach.noDraftNamed)
-      else Came.Of("confirmed", draft = made.id)
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      Came.Of("failed", why = failedWhy(e))
-    }
-  }
-
-  /**
-   * tafs cloud's built set for this card, held and shown before anything is signed, for `built_cards` and for either combined step's
-   * `built_combined`: the card's own draft's agent read from KIFF, the request's body written as this phone's canonical bytes, KIFF's
-   * own preview of exactly those bytes held to them ([bot.tafs.app.kiff.SignCheck.draft]), and KIFF's title and lines on their own
-   * screen ([askBuiltCards]). The request and the bytes the owner approved there; null when nothing is to be signed (said on the card).
-   */
-  private suspend fun builtDraftApproved(
-    asked: bot.tafs.app.kiff.ApprovalAsk,
-    noteKey: String,
-    cardDraft: String?,
-    shownDraft: String?,
-    grantId: String,
-    shownDigest: String?,
-    tenant: String,
-  ): Pair<bot.tafs.app.kiff.BuiltRequest, ByteArray>? {
-    // Only where this phone asked for it (`can`): the approval key held and not lost, and the grant one `builtOffered` takes.
-    // tafs cloud answering the step anyway never makes it signed.
-    if (!sessionHasApprovalKey || _state.value.approvalKeyLost || !builtOffered(grantId, shownDigest)) { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
-    val r = asked.request ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
-    val draftId = cardDraft ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
-    kiff.tenant = tenant
-    // The card's own draft says whose Cards these are: Coach's draft's agent, read from KIFF, never from tafs cloud's request. KIFF
-    // not answering is "couldn't read what to approve", with why; a draft with no agent isn't this card's.
-    val agent = try {
-      kiff.draft(draftId).agentId
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      note(noteKey, Words.Connect.approveNotRead(why = ErrorWords.of(e)))
-      return null
-    }.takeIf { it.isNotBlank() } ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
-    val bytes = bot.tafs.app.kiff.Jcs.canonical(r.body).toByteArray()
-    // KIFF's words for exactly these bytes, from this phone's own session; unread, nothing is shown, and the card says why.
-    val preview = try {
-      kiff.previewDraft(bytes)
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      note(noteKey, Words.Connect.approveNotRead(why = ErrorWords.of(e)))
-      return null
-    }
-    // A built set that replaces Coach's draft names exactly the draft and version this card showed the owner (shownDraft), or
-    // nothing is signed; KIFF decides whether the replacement counts.
-    val expected = bot.tafs.app.kiff.SignCheck.Expected(agent, bot.tafs.app.kiff.SignCheck.Replaces(draftId, shownDraft))
-    val lines = when (val out = bot.tafs.app.kiff.SignCheck.draft(String(bytes), preview, expected)) {
-      is bot.tafs.app.kiff.SignCheck.Out.Sign -> out.lines
-      is bot.tafs.app.kiff.SignCheck.Out.Refuse -> { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
-    }
-    // The heading is KIFF's own title for these Cards: with none, the screen would be headed in tafs cloud's words, so nothing is shown.
-    val title = (preview?.get("card_title") as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
-      ?: run { note(noteKey, CoachWords.ASK_NOT_THIS_CARDS); return null }
-    // KIFF's words for exactly these bytes, on their own screen: Approve there, or nothing is signed.
-    if (!askBuiltCards(BuiltCardsAsk(title, lines))) { note(noteKey, Words.Common.notDoneUnconfirmed); return null }
-    return r to bytes
-  }
-
-  /**
-   * The Card half of a combined step at [signedAt], as its message hash for `kiff.requests.v1`: Coach's draft confirm at the version
-   * shown ([k]), or the built set's request to KIFF's draft route over exactly the bytes approved on its screen ([built]), handed to
-   * [keep] so what's sent is what's signed.
-   */
-  private fun cardsHalf(
-    k: bot.tafs.app.kiff.KiffAsk?,
-    built: Pair<bot.tafs.app.kiff.BuiltRequest, ByteArray>?,
-    signedAt: String,
-    keep: (KiffClient.Prepared) -> Unit,
-  ): String {
-    if (built != null) {
-      val (r, bytes) = built
-      return kiff.prepare(r.method, r.path, bytes, gateway = false, signedAt = signedAt).also(keep).hash
-    }
-    val ask = k ?: throw SignerException(Words.Coach.noDraftNamed)
-    return KiffClient.messageHash(kiff.confirmMessage(ask.draft, ask.version, signedAt))
-  }
-
-  /**
-   * The Card half sent under the one signature, once the other service took its own: Coach's draft confirmed, reported `confirmed`;
-   * or the built set sent to KIFF ([prepared]), reported `confirmed` with the draft KIFF made, which tafs cloud reads (none named:
-   * `failed`).
-   */
-  private suspend fun cardsTogether(k: bot.tafs.app.kiff.KiffAsk?, prepared: KiffClient.Prepared?, signedAt: String, signature: String, with: String): Came {
-    if (prepared != null) {
-      val made = KiffClient.json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), String(kiff.sendTogether(prepared, signature, with)).ifEmpty { "{}" })
-      keepKiffAlerts()
-      return if (made.id.isBlank()) Came.Of("failed", why = Words.Coach.noDraftNamed)
-      else Came.Of("confirmed", draft = made.id)
-    }
-    val ask = k ?: return Came.Of("failed", why = Words.Coach.noDraftNamed)
-    kiff.confirmDraftTogether(ask.draft, ask.version, signedAt, signature, with = with)
-    keepKiffAlerts()
-    return Came.Of("confirmed")
-  }
-
-  /** The owner's answer to the built Cards on screen, while it waits. */
-  private var builtAnswer: CompletableDeferred<Boolean>? = null
-
-  private val _builtCards = MutableStateFlow<BuiltCardsAsk?>(null)
-
-  /**
-   * The Cards tafs cloud built, in KIFF's words for exactly the bytes to be signed, waiting on the owner's Approve or Cancel
-   * ([askBuiltCards]); none while nothing asks. Its own flow, beside [state]: [AppState]'s constructor is at the JVM's limit.
-   */
-  val builtCardsShown: StateFlow<BuiltCardsAsk?> = _builtCards.asStateFlow()
-
-  /** Shows [ask] and waits for Approve (true) or Cancel (false). A new one answers the one before it with Cancel. */
-  internal suspend fun askBuiltCards(ask: BuiltCardsAsk): Boolean {
-    answerBuiltCards(false)
-    val answer = CompletableDeferred<Boolean>()
-    builtAnswer = answer
-    _builtCards.value = ask
-    return try {
-      answer.await()
-    } finally {
-      if (builtAnswer === answer) {
-        builtAnswer = null
-        _builtCards.value = null
-      }
-    }
-  }
-
-  /** The owner's answer to the built Cards on screen; nothing when none is. */
-  fun answerBuiltCards(ok: Boolean) {
-    val asked = builtAnswer ?: return
-    builtAnswer = null
-    _builtCards.value = null
-    asked.complete(ok)
-  }
-
-  /**
    * The key and its Card under one signature (`kiff.requests.v1`, docs/secure-connection.md). The phone builds both requests
    * itself (planque's key request, as [PlanqueClient.giveKey] sends it, and KIFF's draft confirm) with one `signed_at`, hashes
    * each message, and signs both hashes once with the approval key, behind the fingerprint. Each request goes with that one
    * signature and the other's hash; each service rebuilds its own and checks it. Null when nothing was signed (said on the card).
    */
-  private suspend fun keyAndCards(
-    asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, key: String, tenant: String,
-    cardDraft: String?, shownDraft: String?, builtShown: String? = shownDigest,
-  ): Came? {
-    val k = asked.kiff
-    if (k == null && asked.request == null) return Came.Of("failed", why = Words.Coach.noDraftNamed)
+  private suspend fun keyAndCards(asked: bot.tafs.app.kiff.ApprovalAsk, noteKey: String, grantId: String, shownDigest: String?, key: String, tenant: String): Came? {
+    val k = asked.kiff ?: return Came.Of("failed", why = Words.Coach.noDraftNamed)
     val grant = _state.value.grants.firstOrNull { it.id == grantId } ?: return Came.Of("failed", why = Words.Connect.connectionNotOnPhone)
     // What the person read: the grant as shown, and KIFF's words for its profile when it has one.
     if (!grant.digestMatches || grant.digest != shownDigest) { note(noteKey, VersionWords.OUT_OF_DATE_CARD); return null }
     val words = grant.request.profile?.let { _state.value.profileWordsFor(grant) ?: run { note(noteKey, Words.Connect.profileWordsUnread); return null } }
-    // tafs cloud's built set in place of Coach's draft (`built_combined`), as for the tools: shown in KIFF's words before the fingerprint.
-    val builtSet = if (k == null) builtDraftApproved(asked, noteKey, cardDraft, shownDraft, grantId, builtShown, tenant) ?: return null else null
     planque.tenant = tenant
     planque.deviceLoader = { kiff.thisDeviceId() }
     kiff.tenant = tenant
     var signedAt = ""
     var keyHash = ""
     var confirmHash = ""
-    var prepared: KiffClient.Prepared? = null
     approvalReason = asked.reason
     val signature = try {
       // The time is taken once the person approved, as for any signed call: inside the prompt's success.
       signer.signApproval(asked.reason) {
         signedAt = kiff.nextSignedAt()
         keyHash = KiffClient.messageHash(planque.keyMessage(grant, key, words, signedAt))
-        confirmHash = cardsHalf(k, builtSet, signedAt) { prepared = it }
+        confirmHash = KiffClient.messageHash(kiff.confirmMessage(k.draft, k.version, signedAt))
         KiffClient.requestsMessage(tenant, signedAt, keyHash, confirmHash)
       }
     } catch (e: SignerException) {
@@ -8310,7 +8155,9 @@ class AppModel(
     // The key first, then the Card: a Card is never confirmed for a key that didn't connect.
     if (given.status != "connected") return Came.Of("not_connected", status = given.status)
     return try {
-      cardsTogether(k, prepared, signedAt, signature, with = keyHash)
+      kiff.confirmDraftTogether(k.draft, k.version, signedAt, signature, with = keyHash)
+      keepKiffAlerts()
+      Came.Of("confirmed")
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -8321,7 +8168,7 @@ class AppModel(
 
   /** What came of the call tafs cloud asked for, as the report says it: never an answer, only what happened. */
   private sealed interface Came {
-    data class Of(val result: String, val status: String? = null, val why: String? = null, val draft: String? = null) : Came
+    data class Of(val result: String, val status: String? = null, val why: String? = null) : Came
 
     /** planque refused it: signed in an approval window that had ended, so nothing was done. */
     data object WindowEnded : Came
@@ -8655,19 +8502,6 @@ class AppModel(
       if (gen == accountGeneration) refreshConnections()
     }
   }
-
-  /**
-   * Whether tafs cloud's built set may be offered and signed for [grantId], failing closed: only a grant this phone holds, whose
-   * digest is the hash of the request it shows (`digestMatches`) and is the one the owner was shown ([shownDigest]), that isn't a
-   * re-ask of Setup's reads (any `setup_reads_ask`), and that runs in no browser or in planque's hosted one (a browser with no
-   * driver), as Windows reads it. The owner's own Chrome, a driver this app doesn't know, or one written another way is never
-   * offered; a browser or a re-ask that doesn't read drops the grant, so it's none. A grant not yet in its list says nothing, so
-   * it's never offered.
-   */
-  private fun builtOffered(grantId: String, shownDigest: String?): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.let {
-    it.digestMatches && !shownDigest.isNullOrEmpty() && it.digest == shownDigest && it.setupReadsAsk == null &&
-      (it.request.browser == null || it.request.browser.driver == null)
-  } == true
 
   /** Whether [grantId] uses the owner's own Chrome, as this phone holds the grant. */
   private fun ownChrome(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.request?.usesOwnChrome == true
@@ -9871,7 +9705,8 @@ class AppModel(
 
   /**
    * Adds a file to the chat's next message and uploads it: declared to tafs cloud, which checks its type and size, then its
-   * bytes straight to storage. One that can't go says why in the tray, and is left out of the message.
+   * bytes straight to storage. One that can't go says why in the tray, and holds the message until it's tried again and up,
+   * or taken out ([holdsSend], [retryFile]).
    */
   suspend fun attach(file: PreparedFile, tafId: String) {
     val target = filesTarget(tafId) ?: return
@@ -9883,6 +9718,18 @@ class AppModel(
     // The conversation it was picked in: the upload may end after another is on screen.
     val key = _state.value.chatKey(tafId)
     _state.update { it.copy(chatFiles = it.chatFiles + (key to it.files(key) + pending), fileNotices = it.fileNotices - tafId) }
+    upload(pending.id, file, target)
+  }
+
+  /**
+   * A file's bytes, by its tray id, kept until it's up so Try again can send them again. Only in memory: gone when the file is
+   * up, taken out, refused by tafs cloud for what it is, or the person signs out.
+   */
+  private val fileBytes = java.util.concurrent.ConcurrentHashMap<String, PreparedFile>()
+
+  /** Declares the file to tafs cloud and puts its bytes straight to storage, then says how it went in its tray. */
+  private suspend fun upload(id: String, file: PreparedFile, target: String) {
+    fileBytes[id] = file
     val generation = accountGeneration
     val state = try {
       val (ref, upload) = cloud.attach(target, file.mediaType, file.name, file.data.size.toLong(), FilePrep.sha256(file.data))
@@ -9899,8 +9746,23 @@ class AppModel(
       )
     }
     if (generation != accountGeneration) return
+    // Up, or refused for what it is: its bytes aren't sent again. Any other failure keeps them for Try again.
+    if (state !is PendingFile.State.Failed || state.why == FilePrep.NOT_TAKEN) fileBytes.remove(id)
     // Wherever the file is now: its conversation may have been named meanwhile, and its box moved with it (boxFollows).
-    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == pending.id) it.copy(state = state) else it } }) }
+    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == id) it.copy(state = state) else it } }) }
+  }
+
+  /** Whether a file in the tray that didn't go up can be tried again: its bytes are still here. */
+  fun canRetryFile(id: String): Boolean = fileBytes.containsKey(id)
+
+  /** A tray file that didn't go up goes again, at once: the person tapped Try again. */
+  suspend fun retryFile(id: String, tafId: String) {
+    val target = filesTarget(tafId) ?: return
+    val file = fileBytes[id] ?: return
+    val failed = _state.value.chatFiles.values.flatten().firstOrNull { it.id == id }?.state is PendingFile.State.Failed
+    if (!failed) return
+    _state.update { s -> s.copy(chatFiles = s.chatFiles.mapValues { (_, files) -> files.map { if (it.id == id) it.copy(state = PendingFile.State.Uploading) else it } }) }
+    upload(id, file, target)
   }
 
   /** A file picked that can't be attached: said in the tray, never uploaded. */
@@ -9909,6 +9771,7 @@ class AppModel(
   }
 
   fun removeFile(id: String, tafId: String) {
+    fileBytes.remove(id)
     _state.update { s ->
       val key = s.chatKey(tafId)
       val left = s.files(key).filterNot { it.id == id }
@@ -9940,12 +9803,16 @@ class AppModel(
   suspend fun openFile(ref: AttachmentRef, tafId: String): java.io.File? {
     val target = filesTarget(tafId) ?: return null
     return try {
-      val data = cloud.attachment(target, ref.id)
       // tafs cloud's id and the person's name, each kept to one plain path part: neither can reach outside the folder.
       val folder = ref.id.filter { it.isLetterOrDigit() || it == '_' || it == '-' }.ifBlank { "file" }
       val dir = java.io.File(openedFiles, folder).apply { mkdirs() }
       val name = java.io.File(ref.name).name.takeUnless { it.isBlank() || it == "." || it == ".." } ?: "file"
-      java.io.File(dir, name).apply { writeBytes(data) }
+      val copy = java.io.File(dir, name)
+      // A copy already kept for this file is the same file (its id names it once): the thread's photos and the viewer read it
+      // again without downloading it again. Sign-out removes the folder, as before.
+      if (copy.isFile && copy.length() > 0 && (ref.size <= 0 || copy.length() == ref.size)) return copy
+      val data = cloud.attachment(target, ref.id)
+      copy.apply { writeBytes(data) }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -13690,40 +13557,21 @@ class AppModel(
         }
         // The key and its Card under one signature the phone builds itself (`kiff.requests.v1`): no message from tafs cloud,
         // and the card's grant at the digest shown, and its draft at the version shown, as for each step alone.
-        // Its Card half is Coach's draft at the version shown (`kiff`), or tafs cloud's built set for the card's draft (`request`,
-        // `built_combined`), KIFF's draft route and nothing else, held to KIFF's preview before any signing. Never both, never neither.
         "key_and_cards", "tools_and_cards" -> {
           val p = asked.planque ?: return null
-          val k = asked.kiff
-          val r = asked.request
+          val k = asked.kiff ?: return null
           val digest = runCatching { p.body.jsonObject["digest"]?.jsonPrimitive?.content }.getOrNull() ?: return null
           val draft = c.draft ?: return null
           when {
             asked.scheme != "kiff.requests.v1" -> null
             p.grant != c.grant || shownDigest == null || digest != shownDigest -> null
-            (k == null) == (r == null) -> null
-            k != null && (k.draft != draft || shownDraft == null || k.version != shownDraft) -> null
-            r != null && (r.id != "draft" || r.method != "POST" || r.path != BUILT_DRAFT_PATH) -> null
-            else -> ""
-          }
-        }
-        // tafs cloud's built Cards for the card's connected grant: no message from tafs cloud (the phone builds KIFF's own from the
-        // request), and the request is KIFF's draft route and nothing else. What it says is held to KIFF's preview before any signing.
-        "built_cards" -> {
-          val r = asked.request ?: return null
-          when {
-            asked.scheme != "kiff.request.v1" || asked.message.isNotEmpty() -> null
-            c.draft == null -> null
-            r.id != "draft" || r.method != "POST" || r.path != BUILT_DRAFT_PATH -> null
+            k.draft != draft || shownDraft == null || k.version != shownDraft -> null
             else -> ""
           }
         }
         else -> null
       }
     }
-
-    /** KIFF's draft route, the one request a `built_cards` step signs. */
-    const val BUILT_DRAFT_PATH = "/v1/me/agent-drafts"
 
     /** planque's approve body for what the card showed: the digest, and `kiff_profile` only when KIFF's words were shown. */
     fun shownConnectBody(shownDigest: String, shownProfile: kotlinx.serialization.json.JsonObject?): kotlinx.serialization.json.JsonObject =
@@ -13817,7 +13665,7 @@ class AppModel(
     fun noAppConnecting(c: SetupComponent): String = "draft:" + c.draft
 
     fun stepMatchesMark(signsCard: Boolean?, step: String): Boolean =
-      signsCard == null || signsCard == (step in setOf("cards", "key_and_cards", "tools_and_cards", "built_cards"))
+      signsCard == null || signsCard == (step in setOf("cards", "key_and_cards", "tools_and_cards"))
     /** How long a live answer stands before a read saying nothing is at work clears it as ended. */
     const val STALE_LIVE_MS = 15_000L
     /** How often the thread is read while a stream is open, for a run that ended without the stream saying so. */

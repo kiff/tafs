@@ -8,7 +8,7 @@
  * taf how to work inside a Card: what to do when a call is held or refused.
  */
 
-import { type Lang, ownerLanguageLine } from "./cloud/words/index.js";
+import { type Lang, ownerLanguageLine } from "./cloud/languages.js";
 
 export interface Job {
   id: string;

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
+import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 import { gatesUnsaid } from "../src/cloud/rules.js";
 import { money } from "../src/cloud/allow.js";
@@ -23,6 +23,18 @@ export const RUN_START = JSON.parse(readFileSync(new URL("../../vectors/agents-r
 /** Whether kiff/agents takes this as a run's source (its sourceName). */
 export function runSourceOK(source: string): boolean {
   return source.length >= 1 && source.length <= RUN_START.max_source && [...source].every((c) => RUN_START.source_chars.includes(c));
+}
+
+/** The answers kiff/agents takes to a card whose answer is a word (contracts/card-answers.json, the same file on its side). */
+const CARD_ANSWERS = JSON.parse(readFileSync(new URL("../../contracts/card-answers.json", import.meta.url), "utf8")) as Record<string, { alone: string[]; with_why: string[] }> & { why_max: number };
+
+/** Whether kiff/agents takes this answer to a card of this type. A type that isn't answered with a word has its own check. */
+export function takesAnswer(type: string | undefined, answer: unknown): boolean {
+  if (type !== "approval" && type !== "sign_in" && type !== "drive") return true;
+  if (typeof answer !== "string") return false;
+  const { alone, with_why } = CARD_ANSWERS[type]!;
+  const why = with_why.filter((w) => answer.startsWith(w)).map((w) => [...answer.slice(w.length).trim()].length)[0];
+  return alone.includes(answer) || (why !== undefined && why > 0 && why <= CARD_ANSWERS.why_max);
 }
 
 /**
@@ -212,6 +224,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const halts = new Map<string, { on: boolean; at: string }>();
   /** Reads an agent surely hasn't, as kiff/agents' check-tool answers them (no_tool), by agent; "*" for one it can't read. */
   const missingTools = new Map<string, Set<string>>();
+  /** The first looks made, and how the next ones go (an answered look when there is none). */
+  const looks: { made: Look[]; answers: Looked[] } = { made: [], answers: [] };
   const halted = (tenant: string, agent?: string) => {
     const own = agent ? halts.get(k(tenant, agent)) : undefined;
     const all = halts.get(k(tenant, ""));
@@ -233,6 +247,11 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (missing?.has("404")) throw new AgentsError(404, "not found");
       if (missing?.has(tool)) throw new AgentsError(409, `the check reads ${tool}, which none of the agent's connections has now: name a read it has`, undefined, "no_tool");
       return { tool, has: true };
+    },
+    async look(tenant, id, look) {
+      calls.push(`look ${id} ${look.tool}`);
+      looks.made.push(look);
+      return looks.answers.shift() ?? { tool: look.tool, looked: true };
     },
     async switchVersion(tenant, id, n, cards) {
       calls.push(`switchVersion ${id} ${n}`);
@@ -788,6 +807,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (shown.type === "ask_owner" && session !== r.session) throw new AgentsError(409, "a question is answered from its own chat", undefined, "other_session");
       const option = shown.options?.find((o) => o.value === answer);
       if (shown.type === "confirm" && !option) throw new AgentsError(400, `${JSON.stringify(answer)} isn't one of the card's options`);
+      if (!takesAnswer(shown.type, answer)) throw new AgentsError(400, `kiff/agents takes no such answer to a ${shown.type}: ${JSON.stringify(answer)}`);
       const words = option?.label ?? (typeof answer === "string" ? answer : JSON.stringify(answer));
       q.answered = now().toISOString();
       q.result = { answer, words };
@@ -895,7 +915,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools };
+  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */

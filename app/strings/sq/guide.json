@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Shto telefonin tim",
+  "guide.add_title": "Shtoni telefonin tuaj, një herë",
+  "guide.done_body": "Tani e tutje, telefoni dridhet kur diçka ka nevojë për ju.",
+  "guide.done_title": "Gjithçka gati",
+  "guide.goes_on": "«{what}» tani është në telefonin tuaj.",
+  "guide.later": "Më vonë",
+  "guide.phone_body": "Vazhdoni të punoni këtu. Kur diçka ka nevojë për po-në tuaj, telefoni dridhet, konfirmoni me fytyrën ose gjurmën e gishtit dhe ky kompjuter vazhdon. Si me bankën tuaj.",
+  "guide.phone_title": "Ky kompjuter nuk mund ta lexojë. Telefoni juaj mundet.",
+  "guide.step_here": "Konfirmoni këtu me fytyrën ose gjurmën e gishtit.",
+  "guide.step_open": "Hapni tafs në telefon. Nuk keni ende tafs? Merreni nga App Store ose Google Play.",
+  "guide.step_path": "Shkoni te {account}, {devices}, {pair}.",
+  "guide.step_scan": "Skanoni këtë kod dhe konfirmoni në telefon me fytyrën ose gjurmën e gishtit.",
+  "guide.yes_body": "tafs-ët tuaj punojnë për ju, por vetëm ju vendosni çfarë mund të bëjnë. Këtë e thoni me gjurmën e gishtit ose me fytyrën. Asnjë taf nuk mund ta bëjë në vendin tuaj, as tafs.",
+  "guide.yes_title": "Gjurma e gishtit është po-ja juaj"
+}

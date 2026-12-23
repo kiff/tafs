@@ -1,0 +1,5 @@
+Novedades:
+• Las fotos de un chat se ven como imágenes y se abren con un toque, con zoom, descarga y compartir.
+Correcciones:
+• Una foto o un archivo que no se subió retiene tu mensaje, con Reintentar.
+• En un teléfono que usa huella digital, el botón de aprobar ya no dice desbloqueo facial.

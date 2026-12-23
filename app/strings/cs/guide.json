@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Přidat můj telefon",
+  "guide.add_title": "Přidejte svůj telefon, jednou",
+  "guide.done_body": "Od teď telefon zavibruje, když vás něco potřebuje.",
+  "guide.done_title": "Vše připraveno",
+  "guide.goes_on": "„{what}“ je teď ve vašem telefonu.",
+  "guide.later": "Později",
+  "guide.phone_body": "Pracujete tu dál. Když něco potřebuje vaše ano, telefon zavibruje, potvrdíte obličejem nebo otiskem prstu a tento počítač pokračuje. Jako u vaší banky.",
+  "guide.phone_title": "Tento počítač ho přečíst nedokáže. Váš telefon ano.",
+  "guide.step_here": "Potvrďte zde obličejem nebo otiskem prstu.",
+  "guide.step_open": "Otevřete tafs v telefonu. Ještě nemáte tafs? Stáhněte ho z App Storu nebo Google Play.",
+  "guide.step_path": "Přejděte do {account}, {devices}, {pair}.",
+  "guide.step_scan": "Naskenujte tento kód a potvrďte v telefonu obličejem nebo otiskem prstu.",
+  "guide.yes_body": "Vaše tafs pracují pro vás, ale jen vy rozhodujete, co smějí dělat. Říkáte to otiskem prstu nebo obličejem. Žádný taf to za vás udělat nemůže, a tafs také ne.",
+  "guide.yes_title": "Váš otisk prstu je vaše ano"
+}
