@@ -22,6 +22,7 @@
   "approval.ask_stale": "Sorğu {device} cihazında gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.",
   "approval.ask_stale_asker": "Bu sorğu {device} cihazı istədikdən sonra dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün {device} cihazından yenidən istəyin.",
   "approval.ask_stale_unnamed": "Sorğu telefonunuzda gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.",
+  "approval.ask_too_late": "Gecdir: {device} cihazından gələn sorğunun vaxtı artıq bitmişdi. Heç nə təsdiqlənmədi: {device} cihazından yenidən istəyin.",
   "approval.ask_wait_left": "Üzünüz və ya barmaq izinizlə təsdiq edin. {time} qalıb.",
   "approval.asked_from_device": "Bu sorğu {device} cihazından gəlir.",
   "approval.biometry.face": "üzlə kilid açmanı",

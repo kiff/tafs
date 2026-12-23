@@ -22,6 +22,7 @@
   "approval.ask_stale": "Žiadosť sa počas čakania v zariadení {device} zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú.",
   "approval.ask_stale_asker": "Táto žiadosť sa zmenila potom, ako o ňu požiadalo zariadenie {device}. Nič sa neschválilo: požiadajte znova zo zariadenia {device}, aby ste videli novú.",
   "approval.ask_stale_unnamed": "Žiadosť sa počas čakania vo vašom telefóne zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú.",
+  "approval.ask_too_late": "Príliš neskoro: žiadosť zo zariadenia {device} už vypršala. Nič sa neschválilo: požiadajte znova zo zariadenia {device}.",
   "approval.ask_wait_left": "Potvrďte to tvárou alebo odtlačkom prsta. Zostáva {time}.",
   "approval.asked_from_device": "Žiada o to zariadenie {device}.",
   "approval.biometry.face": "odomknutie tvárou",

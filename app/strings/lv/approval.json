@@ -22,6 +22,7 @@
   "approval.ask_stale": "Pieprasījums mainījās, kamēr tas gaidīja ierīcē {device}. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno.",
   "approval.ask_stale_asker": "Šis pieprasījums mainījās pēc tam, kad ierīce {device} to lūdza. Nekas netika apstiprināts: lūdz vēlreiz no ierīces {device}, lai redzētu jauno.",
   "approval.ask_stale_unnamed": "Pieprasījums mainījās, kamēr tas gaidīja tavā tālrunī. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno.",
+  "approval.ask_too_late": "Par vēlu: ierīces {device} pieprasījums jau bija beidzies. Nekas netika apstiprināts: lūdz vēlreiz no ierīces {device}.",
   "approval.ask_wait_left": "Apstiprini to ar seju vai pirksta nospiedumu. Atlicis {time}.",
   "approval.asked_from_device": "Pieprasījumu sūtīja ierīce {device}.",
   "approval.biometry.face": "sejas atbloķēšanu",

@@ -25092,6 +25092,269 @@
         }
       }
     },
+    "approval.ask_too_late": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فات الأوان: كانت مهلة الطلب من %1$@ قد انتهت. لم تتم الموافقة على شيء: اطلب مرة أخرى من %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gecdir: %1$@ cihazından gələn sorğunun vaxtı artıq bitmişdi. Heç nə təsdiqlənmədi: %1$@ cihazından yenidən istəyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твърде късно: заявката от %1$@ вече беше изтекла. Нищо не беше одобрено: поискайте отново от %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অনেক দেরি হয়ে গেছে: %1$@ থেকে আসা অনুরোধের সময় আগেই শেষ হয়ে গিয়েছিল। কিছু অনুমোদিত হয়নি: %1$@ থেকে আবার চান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Massa tard: la sol·licitud de %1$@ ja havia vençut. No s'ha aprovat res: torna a demanar des de %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Příliš pozdě: žádost ze zařízení %1$@ už vypršela. Nic se neschválilo: požádejte znovu ze zařízení %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu spät: Die Anfrage von %1$@ war schon abgelaufen. Nichts wurde genehmigt: Frag erneut von %1$@ aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too late: the request from %1$@ had already run out. Nothing was approved: ask again from %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demasiado tarde: la solicitud de %1$@ ya había caducado. No se aprobó nada: vuelve a pedirla desde %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liiga hilja: seadme %1$@ päring oli juba aegunud. Midagi ei kinnitatud: küsi seadmest %1$@ uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop tard : la demande de l'appareil %1$@ avait déjà expiré. Rien n'a été approuvé : redemandez depuis l'appareil %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מאוחר מדי: הזמן של הבקשה מ-%1$@ כבר פג. שום דבר לא אושר: אפשר לבקש שוב מ-%1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बहुत देर हो गई: %1$@ से आए अनुरोध का समय पहले ही खत्म हो चुका था। कुछ मंज़ूर नहीं हुआ: %1$@ से फिर से माँगें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prekasno: zahtjev s uređaja %1$@ već je istekao. Ništa nije odobreno: zatražite ponovno s uređaja %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túl késő: a kérés ideje már lejárt, innen: %1$@. Semmi sem lett jóváhagyva: kérd újra innen: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ուշ է․ %1$@ սարքից եկած հարցման ժամկետն արդեն լրացել էր։ Ոչինչ չհաստատվեց․ կրկին խնդրեք %1$@ սարքից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlambat: permintaan dari %1$@ sudah habis waktunya. Tidak ada yang disetujui: minta lagi dari %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troppo tardi: la richiesta da %1$@ era già scaduta. Non è stato approvato nulla: chiedi di nuovo da %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "間に合いませんでした。%1$@ からのリクエストはすでに期限切れでした。何も承認されていません。%1$@ からもう一度依頼してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაგვიანდა: მოთხოვნას მოწყობილობიდან %1$@ ვადა უკვე ამოეწურა. არაფერი დამტკიცებულა: ხელახლა ითხოვეთ მოწყობილობიდან: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "យឺតពេលហើយ៖ សំណើពី %1$@ បានផុតពេលរួចហើយ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "너무 늦었습니다. %1$@의 요청은 이미 만료되었습니다. 승인된 것은 없습니다. %1$@에서 다시 요청하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຊ້າເກີນໄປ: ຄຳຂໍຈາກ %1$@ ໝົດເວລາແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງຈາກ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per vėlu: įrenginio %1$@ užklausa jau buvo pasibaigusi. Niekas nepatvirtinta: prašykite dar kartą iš įrenginio %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par vēlu: ierīces %1$@ pieprasījums jau bija beidzies. Nekas netika apstiprināts: lūdz vēlreiz no ierīces %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предоцна: барањето од %1$@ веќе беше истечено. Ништо не е одобрено: побарај повторно од %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хэтэрхий оройтлоо: %1$@-ээс ирсэн хүсэлтийн хугацаа аль хэдийн дууссан байсан. Юу ч зөвшөөрөгдөөгүй: %1$@-ээс дахин хүснэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "धेरै ढिलो भयो: %1$@ बाट आएको अनुरोधको समय पहिल्यै सकिएको थियो। केही स्वीकृत भएन: %1$@ बाट फेरि माग्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te laat: het verzoek van %1$@ was al verlopen. Er is niets goedgekeurd: vraag opnieuw vanaf %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za późno: prośba z urządzenia %1$@ już wygasła. Nic nie zostało zatwierdzone: poproś ponownie z urządzenia %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarde demais: o pedido de %1$@ já tinha expirado. Nada foi aprovado: peça de novo a partir de %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarde demais: o pedido de %1$@ já tinha expirado. Nada foi aprovado: peça de novo em %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prea târziu: solicitarea de pe %1$@ expirase deja. Nu s-a aprobat nimic: cereți din nou de pe %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Príliš neskoro: žiadosť zo zariadenia %1$@ už vypršala. Nič sa neschválilo: požiadajte znova zo zariadenia %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepozno: zahteva iz naprave %1$@ je že potekla. Nič ni bilo odobreno: prosite znova iz naprave %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tepër vonë: kërkesa nga pajisja %1$@ kishte skaduar tashmë. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prekasno: zahtev sa uređaja %1$@ je već istekao. Ništa nije odobreno: zatražite ponovo sa uređaja %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช้าเกินไป: คำขอจาก %1$@ หมดเวลาไปแล้ว ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งจาก %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gijä galdy: %1$@ enjamyndan gelen haýyşyň möhleti eýýäm gutarypdy. Hiç zat tassyklanmady: %1$@ enjamyndan täzeden soraň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çok geç: %1$@ cihazından gelen isteğin süresi zaten dolmuştu. Hiçbir şey onaylanmadı: %1$@ cihazından yeniden isteyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بہت دیر ہو گئی: %1$@ سے آئی درخواست کا وقت پہلے ہی ختم ہو چکا تھا۔ کچھ منظور نہیں ہوا: %1$@ سے دوبارہ مانگیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quá muộn: yêu cầu từ %1$@ đã hết hạn. Không có gì được phê duyệt: hãy yêu cầu lại từ %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "太遲了：來自 %1$@ 的請求已逾時。未核准任何項目：請從 %1$@ 再次請求。"
+          }
+        }
+      }
+    },
     "approval.ask_wait_left": {
       "extractionState": "manual",
       "localizations": {

@@ -205,6 +205,8 @@ enum Words {
         static func askStaleAsker(device: String) -> String { Words.line("approval.ask_stale_asker", device) }
         /// The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.
         static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
+        /// Too late: the request from {device} had already run out. Nothing was approved: ask again from {device}.
+        static func askTooLate(device: String) -> String { Words.line("approval.ask_too_late", device) }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.

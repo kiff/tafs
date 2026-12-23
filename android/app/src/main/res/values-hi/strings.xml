@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">%1$s पर प्रतीक्षा करते समय अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए फिर से माँगें।</string>
     <string name="approval_ask_stale_asker">%1$s के माँगने के बाद यह अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए %1$s से फिर से माँगें।</string>
     <string name="approval_ask_stale_unnamed">आपके फ़ोन पर प्रतीक्षा करते समय अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए फिर से माँगें।</string>
+    <string name="approval_ask_too_late">बहुत देर हो गई: %1$s से आए अनुरोध का समय पहले ही खत्म हो चुका था। कुछ मंज़ूर नहीं हुआ: %1$s से फिर से माँगें।</string>
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>

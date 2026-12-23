@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">%1$s پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
     <string name="approval_ask_stale_asker">%1$s کے مانگنے کے بعد یہ درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے %1$s سے دوبارہ مانگیں۔</string>
     <string name="approval_ask_stale_unnamed">آپ کے فون پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_too_late">بہت دیر ہو گئی: %1$s سے آئی درخواست کا وقت پہلے ہی ختم ہو چکا تھا۔ کچھ منظور نہیں ہوا: %1$s سے دوبارہ مانگیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>

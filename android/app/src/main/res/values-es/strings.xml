@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">La solicitud cambió mientras esperaba en %1$s. No se aprobó nada: vuelve a pedirla para ver la nueva.</string>
     <string name="approval_ask_stale_asker">Esta solicitud cambió después de que %1$s la pidiera. No se aprobó nada: vuelve a pedirla desde %1$s para ver la nueva.</string>
     <string name="approval_ask_stale_unnamed">La solicitud cambió mientras esperaba en tu teléfono. No se aprobó nada: vuelve a pedirla para ver la nueva.</string>
+    <string name="approval_ask_too_late">Demasiado tarde: la solicitud de %1$s ya había caducado. No se aprobó nada: vuelve a pedirla desde %1$s.</string>
     <string name="approval_ask_wait_left">Confírmalo con tu cara o tu huella. Quedan %1$s.</string>
     <string name="approval_asked_from_device">Esto viene de %1$s.</string>
     <string name="approval_biometry_face">el desbloqueo facial</string>

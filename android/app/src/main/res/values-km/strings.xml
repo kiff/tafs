@@ -94,6 +94,7 @@
     <string name="approval_ask_stale">សំណើបានផ្លាស់ប្តូរ ខណៈវារង់ចាំនៅលើ %1$s។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតដើម្បីមើលសំណើថ្មី។</string>
     <string name="approval_ask_stale_asker">សំណើនេះបានផ្លាស់ប្តូរ បន្ទាប់ពី %1$s បានស្នើ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$s ដើម្បីមើលសំណើថ្មី។</string>
     <string name="approval_ask_stale_unnamed">សំណើបានផ្លាស់ប្តូរ ខណៈវារង់ចាំនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតដើម្បីមើលសំណើថ្មី។</string>
+    <string name="approval_ask_too_late">យឺតពេលហើយ៖ សំណើពី %1$s បានផុតពេលរួចហើយ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$s។</string>
     <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>

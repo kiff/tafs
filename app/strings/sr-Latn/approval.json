@@ -22,6 +22,7 @@
   "approval.ask_stale": "Zahtev se promenio dok je čekao na uređaju {device}. Ništa nije odobreno: zatražite ponovo da vidite novi.",
   "approval.ask_stale_asker": "Ovaj zahtev se promenio nakon što ga je uređaj {device} zatražio. Ništa nije odobreno: zatražite ponovo sa uređaja {device} da vidite novi.",
   "approval.ask_stale_unnamed": "Zahtev se promenio dok je čekao na vašem telefonu. Ništa nije odobreno: zatražite ponovo da vidite novi.",
+  "approval.ask_too_late": "Prekasno: zahtev sa uređaja {device} je već istekao. Ništa nije odobreno: zatražite ponovo sa uređaja {device}.",
   "approval.ask_wait_left": "Potvrdite licem ili otiskom prsta. Preostalo: {time}.",
   "approval.asked_from_device": "Traži ga uređaj {device}.",
   "approval.biometry.face": "otključavanje licem",

@@ -22,6 +22,7 @@
   "approval.ask_stale": "La richiesta è cambiata mentre aspettava su {device}. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.",
   "approval.ask_stale_asker": "Questa richiesta è cambiata dopo che {device} l'ha chiesta. Non è stato approvato nulla: chiedi di nuovo da {device} per vedere quella nuova.",
   "approval.ask_stale_unnamed": "La richiesta è cambiata mentre aspettava sul tuo telefono. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.",
+  "approval.ask_too_late": "Troppo tardi: la richiesta da {device} era già scaduta. Non è stato approvato nulla: chiedi di nuovo da {device}.",
   "approval.ask_wait_left": "Conferma con il volto o l'impronta. {time} rimanenti.",
   "approval.asked_from_device": "Arriva da {device}.",
   "approval.biometry.face": "lo sblocco con il volto",

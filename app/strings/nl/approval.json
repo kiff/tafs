@@ -22,6 +22,7 @@
   "approval.ask_stale": "Het verzoek is veranderd terwijl het op {device} wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.",
   "approval.ask_stale_asker": "Dit verzoek is veranderd nadat {device} erom vroeg. Er is niets goedgekeurd: vraag opnieuw vanaf {device} om het nieuwe te zien.",
   "approval.ask_stale_unnamed": "Het verzoek is veranderd terwijl het op je telefoon wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.",
+  "approval.ask_too_late": "Te laat: het verzoek van {device} was al verlopen. Er is niets goedgekeurd: vraag opnieuw vanaf {device}.",
   "approval.ask_wait_left": "Bevestig het met je gezicht of vingerafdruk. Nog {time}.",
   "approval.asked_from_device": "Dit komt van {device}.",
   "approval.biometry.face": "gezichtsontgrendeling",

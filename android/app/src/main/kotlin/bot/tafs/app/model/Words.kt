@@ -118,6 +118,7 @@ object Words {
     fun askStale(device: String): String = Res.s(R.string.approval_ask_stale, device)
     fun askStaleAsker(device: String): String = Res.s(R.string.approval_ask_stale_asker, device)
     val askStaleUnnamed: String get() = Res.s(R.string.approval_ask_stale_unnamed)
+    fun askTooLate(device: String): String = Res.s(R.string.approval_ask_too_late, device)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {

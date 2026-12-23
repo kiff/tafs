@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">La demande a changé pendant qu\'elle attendait sur l\'appareil %1$s. Rien n\'a été approuvé : redemandez pour voir la nouvelle.</string>
     <string name="approval_ask_stale_asker">Cette demande a changé après que l\'appareil %1$s l\'a faite. Rien n\'a été approuvé : redemandez depuis l\'appareil %1$s pour voir la nouvelle.</string>
     <string name="approval_ask_stale_unnamed">La demande a changé pendant qu\'elle attendait sur votre téléphone. Rien n\'a été approuvé : redemandez pour voir la nouvelle.</string>
+    <string name="approval_ask_too_late">Trop tard : la demande de l\'appareil %1$s avait déjà expiré. Rien n\'a été approuvé : redemandez depuis l\'appareil %1$s.</string>
     <string name="approval_ask_wait_left">Confirmez avec votre visage ou votre empreinte digitale. %1$s restant.</string>
     <string name="approval_asked_from_device">Cette demande vient de l\'appareil %1$s.</string>
     <string name="approval_biometry_face">le déverrouillage par le visage</string>

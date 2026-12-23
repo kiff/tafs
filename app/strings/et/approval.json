@@ -22,6 +22,7 @@
   "approval.ask_stale": "Päring muutus, kui see seadmes {device} ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha.",
   "approval.ask_stale_asker": "See päring muutus pärast seda, kui seade {device} selle küsis. Midagi ei kinnitatud: küsi seadmest {device} uuesti, et uut näha.",
   "approval.ask_stale_unnamed": "Päring muutus, kui see sinu telefonis ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha.",
+  "approval.ask_too_late": "Liiga hilja: seadme {device} päring oli juba aegunud. Midagi ei kinnitatud: küsi seadmest {device} uuesti.",
   "approval.ask_wait_left": "Kinnita see näo või sõrmejäljega. {time} jäänud.",
   "approval.asked_from_device": "Taotlus tuleb seadmest {device}.",
   "approval.biometry.face": "näoga avamise",
