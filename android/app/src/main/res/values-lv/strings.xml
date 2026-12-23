@@ -212,6 +212,7 @@
     <string name="approval_unpaired_asked">Pieprasīts no datora, kas pierakstījies tavā kontā, bet nav savienots pārī ar šo tālruni.</string>
     <string name="approval_unpaired_computer">%1$s · pierakstījies kopš %2$s</string>
     <string name="approval_unpaired_declined">Noraidīts, un šis dators ir izrakstīts.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Noraidīts, bet šis dators joprojām ir pierakstījies. Izraksti to sadaļā Ierīces.</string>
     <string name="approval_unpaired_not_me">Tas nebiju es</string>
     <string name="approval_view_only">Vēlreiz pieraksties šajā tālrunī, lai apstiprinātu, vai apstiprini no sava otra tālruņa.</string>
     <string name="approval_view_only_mac">Šis Mac var tikai skatīt. Lai apstiprinātu šeit, pievieno to no sava tālruņa: Konts › Ierīces › Pievienot ierīci.</string>

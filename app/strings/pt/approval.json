@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Pedido a partir de um computador com sessão iniciada na sua conta, e não associado a este telemóvel.",
   "approval.unpaired.computer": "{computer} · com sessão iniciada desde {when}",
   "approval.unpaired.declined": "Recusado, e a sessão desse computador foi terminada.",
+  "approval.unpaired.declined_still_signed_in": "Recusado, mas esse computador ainda tem sessão iniciada. Termine-a em Dispositivos.",
   "approval.unpaired.not_me": "Não fui eu",
   "approval.view_only": "Inicie sessão novamente neste telefone para aprovar, ou aprove a partir do seu outro telefone.",
   "approval.view_only_mac": "Este Mac só pode ver. Para aprovar aqui, adicione-o a partir do seu telefone: Conta › Dispositivos › Adicionar um dispositivo.",

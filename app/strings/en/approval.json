@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Asked from a computer signed in to your account, and not paired with this phone.",
   "approval.unpaired.computer": "{computer} · signed in since {when}",
   "approval.unpaired.declined": "Declined, and that computer is signed out.",
+  "approval.unpaired.declined_still_signed_in": "Declined, but that computer is still signed in. Sign it out in Devices.",
   "approval.unpaired.not_me": "This wasn't me",
   "approval.view_only": "Sign in again on this phone to approve, or approve from your other phone.",
   "approval.view_only_mac": "This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.",

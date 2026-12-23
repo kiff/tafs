@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Հարցումը համակարգչից է, որը մուտք է գործել ձեր հաշիվ, բայց զուգակցված չէ այս հեռախոսի հետ։</string>
     <string name="approval_unpaired_computer">%1$s · մուտք՝ %2$s</string>
     <string name="approval_unpaired_declined">Մերժված է, և այդ համակարգիչը դուրս է բերվել։</string>
+    <string name="approval_unpaired_declined_still_signed_in">Մերժված է, բայց այդ համակարգիչը դեռ մուտք գործած է։ Դուրս բերեք այն Սարքեր բաժնում։</string>
     <string name="approval_unpaired_not_me">Սա ես չէի</string>
     <string name="approval_view_only">Նորից մուտք գործեք այս հեռախոսում՝ հաստատելու համար, կամ հաստատեք ձեր մյուս հեռախոսից։</string>
     <string name="approval_view_only_mac">Այս Mac-ը կարող է միայն դիտել։ Այստեղ հաստատելու համար ավելացրեք այն ձեր հեռախոսից․ Հաշիվ › Սարքեր › Ավելացնել սարք։</string>

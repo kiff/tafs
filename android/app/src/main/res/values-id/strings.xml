@@ -206,6 +206,7 @@
     <string name="approval_unpaired_asked">Diminta dari komputer yang masuk ke akun Anda, tetapi tidak dipasangkan dengan ponsel ini.</string>
     <string name="approval_unpaired_computer">%1$s · masuk sejak %2$s</string>
     <string name="approval_unpaired_declined">Ditolak, dan komputer itu telah dikeluarkan.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Ditolak, tetapi komputer itu masih masuk. Keluarkan di Perangkat.</string>
     <string name="approval_unpaired_not_me">Ini bukan saya</string>
     <string name="approval_view_only">Masuk lagi di ponsel ini untuk menyetujui, atau setujui dari ponsel Anda yang lain.</string>
     <string name="approval_view_only_mac">Mac ini hanya dapat melihat. Untuk menyetujui di sini, tambahkan dari ponsel Anda: Akun › Perangkat › Tambah perangkat.</string>
