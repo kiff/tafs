@@ -1110,7 +1110,7 @@ export const ja: Words = {
   runs_more: "すべての実行を表示",
   runs_end: "保存されている実行にはこれより古いものはありません",
   tz_words: (zone: string) => `${zone}の時刻`,
-  tz_schedule: (zone: string) => `スケジュールはまだ${zone}を使用しています。更新するには、アカウントのタイムゾーンをもう一度適用してください。`,
+  card_day: (place: string) => `Cardの1日は午前0時（${place}）に始まります。`,
   steps_done: (n: number) => `完了・${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `手順${i}/${n}${label ? `・${label}` : ""}`,
   loop_title: "読み込み中",

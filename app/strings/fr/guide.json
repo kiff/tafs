@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Ajouter mon téléphone",
+  "guide.add_title": "Ajoutez votre téléphone, une fois",
+  "guide.done_body": "Désormais, votre téléphone vibre quand quelque chose vous attend.",
+  "guide.done_title": "C’est prêt",
+  "guide.goes_on": "« {what} » est maintenant sur votre téléphone.",
+  "guide.later": "Plus tard",
+  "guide.phone_body": "Vous continuez ici. Quand quelque chose attend votre oui, votre téléphone vibre, vous confirmez avec votre visage ou votre empreinte, et cet ordinateur continue. Comme avec votre banque.",
+  "guide.phone_title": "Cet ordinateur ne peut pas la lire. Votre téléphone, si.",
+  "guide.step_here": "Confirmez ici avec votre visage ou votre empreinte.",
+  "guide.step_open": "Ouvrez tafs sur votre téléphone. Pas encore tafs ? Téléchargez-le sur l’App Store ou Google Play.",
+  "guide.step_path": "Allez dans {account}, {devices}, {pair}.",
+  "guide.step_scan": "Scannez ce code, puis confirmez sur votre téléphone avec votre visage ou votre empreinte.",
+  "guide.yes_body": "Vos tafs travaillent pour vous, mais vous seul décidez de ce qu’ils peuvent faire. Vous le dites avec votre empreinte ou votre visage. Aucun taf ne peut le faire à votre place, et tafs non plus.",
+  "guide.yes_title": "Votre empreinte est votre oui"
+}

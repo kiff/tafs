@@ -11,6 +11,21 @@ export function offsetIn(d: Date, zone: string): string {
   return m ? `${m[1]}${m[2]}:${m[3]}` : "+00:00";
 }
 
+/**
+ * A zone as people name it, winter and summer alike, in their language: "Central European Time", "heure d\u2019Europe centrale".
+ * The platform's own words (CLDR), so every language has them; UTC, and a zone it can't name, by its own name.
+ */
+export function placeOfZone(zone: string, lang: string): string {
+  if (zone === "UTC") return "UTC";
+  try {
+    // As the zone is now: Paris had no summer time in 1970.
+    const named = (as: "longGeneric" | "shortOffset") => new Intl.DateTimeFormat(lang, { timeZone: zone, timeZoneName: as }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value;
+    const name = named("longGeneric");
+    // One with no name in their language is said by its offset ("GMT-3"), which reads in every one: never by its identifier.
+    return name && !/\p{Nd}/u.test(name) ? name : named("shortOffset") ?? zone;
+  } catch { return zone; }
+}
+
 /** `d` in `zone`, to the second, with the zone's offset at that moment. */
 export function isoIn(d: Date, zone: string): string {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {

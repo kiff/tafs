@@ -1108,7 +1108,7 @@ export const nl: Words = {
   runs_more: "Alle runs tonen",
   runs_end: "Niets ouders in de bewaarde runs",
   tz_words: (zone) => `Tijden in ${zone}`,
-  tz_schedule: (zone) => `Zijn planning gebruikt nog ${zone}. Pas de tijdzone van het account opnieuw toe om die bij te werken.`,
+  card_day: (place: string) => `Een dag op de Card begint om middernacht (${place}).`,
   steps_done: (n) => `Klaar · ${n} van ${n}`,
   steps_at: (i, n, label) => `Stap ${i} van ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Leest nog",

@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "スマートフォンを追加",
+  "guide.add_title": "スマートフォンを追加しましょう（1回だけ）",
+  "guide.done_body": "これからは、あなたが必要なときにスマートフォンが振動します。",
+  "guide.done_title": "準備完了",
+  "guide.goes_on": "「{what}」がスマートフォンに届きました。",
+  "guide.later": "後で",
+  "guide.phone_body": "ここで作業を続けられます。あなたの「はい」が必要になると、スマートフォンが振動し、顔か指紋で確認すると、このコンピュータが続きを進めます。銀行と同じです。",
+  "guide.phone_title": "このコンピュータでは読み取れません。スマートフォンなら読み取れます。",
+  "guide.step_here": "ここで顔か指紋で確認してください。",
+  "guide.step_open": "スマートフォンで tafs を開きます。まだ tafs がない場合は、App Store または Google Play から入手してください。",
+  "guide.step_path": "{account}、{devices}、{pair}の順に進みます。",
+  "guide.step_scan": "このコードをスキャンし、スマートフォンで顔か指紋で確認してください。",
+  "guide.yes_body": "tafs はあなたのために働きますが、何をしてよいかを決めるのはあなただけです。それを指紋か顔で伝えます。taf があなたに代わって決めることはできず、tafs にもできません。",
+  "guide.yes_title": "指紋があなたの「はい」です"
+}

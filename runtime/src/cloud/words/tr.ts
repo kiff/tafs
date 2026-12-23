@@ -1103,7 +1103,7 @@ export const tr: Words = {
   runs_more: "Tüm çalıştırmaları göster",
   runs_end: "Saklanan çalıştırmalarda daha eski bir şey yok",
   tz_words: (zone: string) => `${zone} saatleriyle`,
-  tz_schedule: (zone: string) => `Zamanlaması hâlâ ${zone} kullanıyor. Güncellemek için hesabın saat dilimini yeniden uygulayın.`,
+  card_day: (place: string) => `Card'ındaki bir gün gece yarısı başlar (${place}).`,
   steps_done: (n: number) => `Bitti · ${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `Adım ${i}/${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Hâlâ okuyor",

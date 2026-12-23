@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Dodaj moj telefon",
+  "guide.add_title": "Dodajte svoj telefon, jednom",
+  "guide.done_body": "Od sada telefon zavibrira kad vas nešto treba.",
+  "guide.done_title": "Sve je spremno",
+  "guide.goes_on": "„{what}” sada je na vašem telefonu.",
+  "guide.later": "Kasnije",
+  "guide.phone_body": "Ovdje nastavljate raditi. Kad nešto treba vaše da, telefon zavibrira, potvrdite licem ili otiskom prsta i ovo računalo nastavlja. Kao kod vaše banke.",
+  "guide.phone_title": "Ovo ga računalo ne može pročitati. Vaš telefon može.",
+  "guide.step_here": "Potvrdite ovdje licem ili otiskom prsta.",
+  "guide.step_open": "Otvorite tafs na telefonu. Još nemate tafs? Preuzmite ga s App Storea ili Google Playa.",
+  "guide.step_path": "Idite na {account}, {devices}, {pair}.",
+  "guide.step_scan": "Skenirajte ovaj kôd i potvrdite na telefonu licem ili otiskom prsta.",
+  "guide.yes_body": "Vaši tafs rade za vas, ali samo vi odlučujete što smiju raditi. To kažete otiskom prsta ili licem. Nijedan taf to ne može učiniti umjesto vas, a ni tafs.",
+  "guide.yes_title": "Vaš otisak prsta vaše je da"
+}

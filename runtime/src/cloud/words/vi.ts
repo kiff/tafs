@@ -1103,7 +1103,7 @@ export const vi: Words = {
   runs_more: "Hiện tất cả các lần chạy",
   runs_end: "Không còn gì cũ hơn trong các lần chạy được giữ lại",
   tz_words: (zone: string) => `Giờ theo ${zone}`,
-  tz_schedule: (zone: string) => `Lịch của nó vẫn dùng ${zone}. Hãy áp dụng lại múi giờ của tài khoản để cập nhật.`,
+  card_day: (place: string) => `Một ngày trên Card của taf này bắt đầu lúc nửa đêm (${place}).`,
   steps_done: (n: number) => `Xong · ${n}/${n}`,
   steps_at: (i: number, n: number, label: string) => `Bước ${i}/${n}${label ? ` · ${label}` : ""}`,
   loop_title: "Vẫn đang đọc",
