@@ -92,6 +92,7 @@
           },
           "result": {
             "taf": "Refunds",
+            "kiff_agent": "agent_rae",
             "run": "run2",
             "status": "RUNNING",
             "trigger": "owner",
