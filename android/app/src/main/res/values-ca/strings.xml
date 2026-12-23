@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Ho demana un ordinador que ha iniciat la sessió al teu compte i no està vinculat a aquest telèfon.</string>
     <string name="approval_unpaired_computer">%1$s · amb sessió iniciada des de %2$s</string>
     <string name="approval_unpaired_declined">S’ha rebutjat, i s’ha tancat la sessió d’aquest ordinador.</string>
+    <string name="approval_unpaired_declined_still_signed_in">S’ha rebutjat, però aquest ordinador encara té la sessió iniciada. Tanca-la a Dispositius.</string>
     <string name="approval_unpaired_not_me">No he estat jo</string>
     <string name="approval_view_only">Torna a iniciar la sessió en aquest telèfon per aprovar, o aprova des de l\'altre telèfon.</string>
     <string name="approval_view_only_mac">Aquest Mac només pot veure. Per aprovar aquí, afegeix-lo des del telèfon: Compte › Dispositius › Afegeix un dispositiu.</string>

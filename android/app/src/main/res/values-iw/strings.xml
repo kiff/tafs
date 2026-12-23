@@ -212,6 +212,7 @@
     <string name="approval_unpaired_asked">בקשה ממחשב שמחובר לחשבון שלך ולא מותאם לטלפון הזה.</string>
     <string name="approval_unpaired_computer">%1$s · מחובר מאז %2$s</string>
     <string name="approval_unpaired_declined">נדחה, והמחשב הזה נותק מהחשבון.</string>
+    <string name="approval_unpaired_declined_still_signed_in">נדחה, אבל המחשב הזה עדיין מחובר. אפשר לנתק אותו בהתקנים.</string>
     <string name="approval_unpaired_not_me">זה לא הייתי אני</string>
     <string name="approval_view_only">יש להיכנס שוב בטלפון הזה כדי לאשר, או לאשר מהטלפון האחר שלך.</string>
     <string name="approval_view_only_mac">ה-Mac הזה יכול רק להציג. כדי לאשר כאן יש להוסיף אותו מהטלפון: חשבון › התקנים › הוספת התקן.</string>
