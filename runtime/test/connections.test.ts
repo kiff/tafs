@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_TAFS_NAMED, tafsLine, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, connectJob, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_TAFS_NAMED, tafsLine, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -420,5 +420,36 @@ describe("the tafs a Coach chat names", () => {
     expect(said).toContain(`"Taf ${MAX_TAFS_NAMED + 1}"`);
     expect(said.endsWith("; and 2 older, not named here.")).toBe(true);
     expect(tafsLine([])).toBeUndefined();
+  });
+});
+
+describe("planque connecting a job the person approved (POST /v1/accounts/{tenant}/drafts/{draft}/connect)", () => {
+  const ask = (answer: () => Response | Promise<Response>, seen: Array<{ url: string; init?: RequestInit }> = []) =>
+    connectJob((async (url: string, init?: RequestInit) => { seen.push({ url, init }); return answer(); }) as never, "https://planque.test/", "t_acme", "drf_1", "ana");
+  const json = (body: unknown, status = 200) => () => new Response(JSON.stringify(body), { status });
+
+  it("asks with the person's session and the draft's id alone, and never follows a redirect with it", async () => {
+    const seen: Array<{ url: string; init?: RequestInit }> = [];
+    await ask(json({ connections: [] }), seen);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.url).toBe("https://planque.test/v1/accounts/t_acme/drafts/drf_1/connect");
+    expect(seen[0]!.init).toMatchObject({ method: "POST", headers: { authorization: "Bearer ana" }, body: "{}", redirect: "manual" });
+  });
+
+  it("gives what became of each grant, and a status it doesn't know is never connected", async () => {
+    expect(await ask(json({ connections: [
+      { grant: "grt_a", app: "A", status: "connected" }, { grant: "grt_b", app: "B", status: "changed" }, { grant: "grt_c", app: "C", status: "failed" },
+      { grant: "grt_d", app: "D", status: "connecting" }, { grant: "grt_e", app: "E" }, { app: "no grant", status: "connected" }, null,
+    ] }))).toEqual({ outcome: "answered", connections: [
+      { grant: "grt_a", status: "connected" }, { grant: "grt_b", status: "changed" }, { grant: "grt_c", status: "failed" }, { grant: "grt_d", status: "failed" }, { grant: "grt_e", status: "failed" },
+    ] });
+  });
+
+  it("a refusal is planque's word that no approval opens them; anything else is asked again, never taken as connected", async () => {
+    for (const status of [403, 404]) expect(await ask(json({}, status)), String(status)).toEqual({ outcome: "not_agreed", status });
+    for (const status of [302, 401, 409, 429, 500, 502, 503]) expect(await ask(json({ connections: [{ grant: "grt_a", status: "connected" }] }, status)), String(status)).toEqual({ outcome: "again" });
+    expect(await ask(() => { throw new TypeError("fetch failed"); })).toEqual({ outcome: "again" });
+    expect(await ask(() => new Response("<html>"))).toEqual({ outcome: "again" });
+    for (const body of [{}, { connections: {} }, null]) expect(await ask(json(body)), JSON.stringify(body)).toEqual({ outcome: "again" });
   });
 });

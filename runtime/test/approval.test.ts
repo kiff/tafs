@@ -59,7 +59,15 @@ interface Services {
   /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
   connectionsDown?: boolean;
   grants: unknown[];
-  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
+  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown }>;
+  /** Each time planque was asked to connect a job's apps, as asked: its path, session and proof. */
+  connects?: Array<{ path: string; session: string; proof?: string }>;
+  /** planque's connect fails with this status; -1 is a network that never answered. Unset, it connects as planque does. */
+  connectDown?: number;
+  /** Grants planque can't open for now: its connect answers `failed` for each. */
+  connectFails?: string[];
+  /** How this session approves, as KIFF shows it (`approval_mode`): "passkey" on a computer. */
+  approvalMode?: string;
   /** What KIFF answers the device-signature check: signed, or a status. */
   signed: true | number;
   /** KIFF's code with a refused signature (`error`), as its 400s and 403s send it. */
@@ -98,10 +106,32 @@ function services(): Services {
   return { grants: [grant()], drafts: {}, signed: true, checks: [], proofs: [], mandates: [] };
 }
 
+/**
+ * planque connecting a confirmed draft's apps, as its route does: by KIFF's record of the approval and never the caller's
+ * word, each grant opened only while it's pending with the digest that was approved.
+ */
+function connectAs(s: Services, path: string, draft: string, headers: Record<string, string>): Response {
+  (s.connects ??= []).push({ path, session: headers.authorization ?? "", proof: headers["Planque-Device-Signature"] });
+  if (s.connectDown === -1) throw new TypeError("fetch failed");
+  if (s.connectDown) return new Response("{}", { status: s.connectDown });
+  const d = s.drafts[draft];
+  if (d?.status !== "confirmed" && d?.status !== "claimed") return new Response("{}", { status: 403 });
+  const connections = (d.connections as Array<{ grant: string; app: string; digest: string }>).map((c) => {
+    const g = (s.grants as Array<{ id: string; status: string; digest: string }>).find((x) => x.id === c.grant);
+    if (s.connectFails?.includes(c.grant)) return { grant: c.grant, app: c.app, status: "failed" };
+    if (!g || g.digest !== c.digest || (g.status !== "pending" && g.status !== "connected")) return { grant: c.grant, app: c.app, status: "changed" };
+    s.grants = s.grants.map((x) => (x === g ? { ...g, status: "connected" } : x));
+    return { grant: c.grant, app: c.app, status: "connected" };
+  });
+  return new Response(JSON.stringify({ connections }), { status: 200 });
+}
+
 function net(s: Services) {
   return (async (url: string, init?: RequestInit) => {
     const headers = (init?.headers ?? {}) as Record<string, string>;
     if (url.startsWith("https://planque.test/")) {
+      const job = /^https:\/\/planque\.test(\/v1\/accounts\/t_acme\/drafts\/([^/]+)\/connect)$/.exec(url);
+      if (job && init?.method === "POST") return connectAs(s, job[1]!, decodeURIComponent(job[2]!), headers);
       // planque takes each signed proof once (verifySigned), where the test asks for it.
       s.proofs.push(headers["Planque-Device-Signature"] ?? "");
       (s.grantLangs ??= []).push(headers["accept-language"] ?? "");
@@ -119,7 +149,7 @@ function net(s: Services) {
     if (!me) return new Response("{}", { status: 401 });
     if (url.endsWith("/v1/me/access")) return typeof s.refundsAccess === "number" ? new Response("{}", { status: s.refundsAccess })
       : new Response(JSON.stringify({ agents: { "setup-acme": { use: true, oversee: false, manage: true }, "refunds-x": s.refundsAccess ?? { use: true, oversee: false, manage: false } } }), { status: 200 });
-    if (url.endsWith("/v1/me")) return new Response(JSON.stringify(me), { status: 200 });
+    if (url.endsWith("/v1/me")) return new Response(JSON.stringify({ ...me, ...(s.approvalMode ? { approval_mode: s.approvalMode } : {}) }), { status: 200 });
     if (url.endsWith("/v1/me/device-signature")) {
       s.checks.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
       return s.signed === true ? new Response(JSON.stringify({ signed: true, grant: "dg_1", grant_until: "2026-10-16T12:01:30Z", ...(s.signedKey ? { key: s.signedKey } : {}), ...(s.signedWindow ? { window: s.signedWindow } : {}) }), { status: 200 }) : new Response(JSON.stringify({ error: s.signedCode ?? "no" }), { status: s.signed });
@@ -6814,6 +6844,371 @@ describe("an approval for a taf with a Card names its grant", () => {
     for (const status of ["failed", "disconnected", "ending", "revoked"]) {
       expect(cardGrantOf("refunds-x", [connected({ status }) as never]), status).toBeUndefined();
     }
+  });
+});
+
+// One job, one yes: a new taf's draft names the apps it needs (KIFF's `connections`), each signed in already. The person
+// reads KIFF's lines for its rules and for every connection, and one signature over the draft approves them all.
+describe("one yes for a whole job: its rules and every app it connects", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+  type Shown = { component: { id?: string; grant?: string; title?: unknown; connection?: unknown; signs?: { card: boolean; takes?: string; words?: string } }; answer?: { state: string; words?: string } };
+  type G = ReturnType<typeof grant> & Record<string, unknown>;
+  /** An app signed in for the taf, its connection still waiting for the yes. */
+  const app = (id: string, vendor: string, tool: string, over: Record<string, unknown> = {}, request: Record<string, unknown> = {}): G =>
+    grant({ id, vendor, signed_in: true, ...over }, { kind: "connector", server: `${id}.example`, tools: [{ tool, name: tool, read_only: true }], ...request });
+  const gmail = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_gmail", "Gmail", "read_mail", over, request);
+  const sheets = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_sheets", "Google Sheets", "read_rows", over, request);
+  const drive = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_drive", "Google Drive", "find_file", over, request);
+  /** A grant as the draft names it, and KIFF's line for it. */
+  const named = (g: G) => ({ grant: g.id, digest: g.digest, app: g.vendor, account: "Demo Shop", profile: { kind: "kiff.profile.v1", tools: {} }, tools: (g.request.tools as Array<{ tool: string }>).map((t) => t.tool) });
+  const lineOf = (g: G) => ({ category: "connection", words: `Connects ${g.vendor}` });
+  const cardsOver = (...actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action, tool_class: "read" })), on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], lines: actions }];
+  const draftOver = (grants: G[], actions: string[], over: Record<string, unknown> = {}) => ({ status: "draft", version: "v3", agent_id: "refunds-x", cards: cardsOver(...actions),
+    connections: grants.map(named) as unknown, category_lines: [{ category: "reads", words: "Reads your mail" }, ...grants.map(lineOf)] as unknown, ...over });
+
+  /** Coach's one card for a job over `grants`; `card` is what Coach put on it. */
+  async function job(grants: G[] = [gmail(), sheets()], opts: { draft?: ReturnType<typeof draftOver>; card?: Record<string, unknown>; also?: G[]; set?: Partial<Services> } = {}) {
+    forgetHeldGrants();
+    const s = services();
+    s.grants = [...grants, ...(opts.also ?? [])];
+    s.drafts.drf_1 = (opts.draft ?? draftOver(grants, grants.flatMap((g) => named(g).tools))) as never;
+    s.connections = ["read_mail", "read_rows", "find_file"].map((name) => ({ name, class: "read" }));
+    Object.assign(s, opts.set);
+    const w = await world(s, { grant: undefined, draft: "drf_1", title: "Coach's words", ...opts.card });
+    /** Every answer to the card in the chat: one card is answered once. */
+    const heard = () => (w.agents.events.get(w.stored.session) ?? []).filter((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1").length;
+    return { s, w, heard,
+      read: async () => (((await w.call("GET", CHAT, undefined)).body.components) as Shown[]).find((c) => c.component.id === "a1")!,
+      tap: (body: Record<string, unknown> = {}) => w.call("POST", ASK, { grant: grants[0]!.id, shown_digest: grants[0]!.digest, draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "signs"], ...body }),
+      report: (id: unknown) => w.call("POST", `${ASK}/${String(id)}`, { result: "confirmed" }, SIGNED),
+      issue: (id = "drf_1") => { s.drafts[id] = { ...s.drafts[id]!, status: "confirmed" }; },
+      /** The connections' tools kept on the taf, which it runs with. */
+      kept: () => w.tafs.held.get("t_acme#taf-rrrr0000000000000000")?.tools ?? [],
+      /** What Coach reads beside the next message of an approval it heard late. */
+      notes: () => [...w.coach.held].filter(([, v]) => JSON.stringify(v.value ?? "").includes("[approval a1]")).length };
+  }
+  const askID = (r: { body: Record<string, unknown> }) => (r.body.ask as { id: string }).id;
+  const MESSAGE = "tafs.cards.v1|t_acme|drf_1|v3";
+
+  it("two apps: one card, one signature over the draft at its version, and approved once planque connected both", async () => {
+    const { s, w, read, tap, report, issue, kept } = await job();
+    const shown = await read();
+    // The card carries the draft's own first grant, behind the fingerprint, and none of Coach's words.
+    expect(shown.component).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint", words: "Gmail · Google Sheets" } });
+    expect(shown.component).not.toHaveProperty("title");
+    expect(shown.answer).toBeUndefined();
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: MESSAGE, key: "critical", kiff: { draft: "drf_1", version: "v3" } } });
+    // One thing to sign: no app's own approve goes with it, and nothing is connected before KIFF has the yes.
+    expect(r.body.ask).not.toHaveProperty("planque");
+    expect(s.connects).toBeUndefined();
+    issue();
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(w.told()?.answer).toBe("approved");
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
+    // Asked once, for the draft, with the person's session and not their proof, which planque takes once.
+    expect(s.connects).toEqual([{ path: "/v1/accounts/t_acme/drafts/drf_1/connect", session: "Bearer ana", proof: undefined }]);
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+  });
+
+  it("three apps: one signature, and a Card that leaves out any one app's tool is never signed", async () => {
+    const three = [gmail(), sheets(), drive()];
+    const { s, w, read, tap, report, issue } = await job(three);
+    expect((await read()).component.signs).toMatchObject({ card: true, words: "Gmail · Google Drive · Google Sheets" });
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { message: MESSAGE } });
+    issue();
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(s.connects).toHaveLength(1);
+    expect(w.told()?.answer).toBe("approved");
+    // The last app's tool, on no Card.
+    const short = await job(three, { draft: draftOver(three, ["read_mail", "read_rows"]) });
+    const no = await short.tap();
+    expect(no.body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('"find_file"') });
+    expect(no.body.ask).toBeUndefined();
+  });
+
+  it("an app the taf has connected already isn't in the draft's connections, and its Card is signed with the others", async () => {
+    const { s, tap, report, issue } = await job([gmail()], { also: [sheets({ status: "connected" })], draft: draftOver([gmail()], ["read_mail", "read_rows"]) });
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { message: MESSAGE } });
+    issue();
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+  });
+
+  it("an app its Cards cover that waits and isn't in the draft's connections: nothing signed, and Coach hears which", async () => {
+    const { tap, w } = await job([gmail()], { also: [sheets()], draft: draftOver([gmail()], ["read_mail", "read_rows"]) });
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "answered", note: en.approval_app_not_yet("Google Sheets") });
+    expect(String(w.told()?.answer)).toContain("the Card also covers Google Sheets's tools (grant grt_sheets)");
+  });
+
+  it("a redraft in between: the replaced draft signs nothing, and the new one's card takes one signature over its own version", async () => {
+    const { s, w, read, tap } = await job();
+    expect((await read()).component.signs?.card).toBe(true);
+    s.drafts.drf_1 = { ...s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" };
+    s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
+    // Even at the same version as the card showed.
+    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect((await read()).component.signs).toEqual({ card: false, takes: "none" });
+    expect(w.told()).toBeUndefined();
+    const again = await job(undefined, { card: { draft: "drf_2" }, set: { drafts: { drf_2: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v4" }) as never } } });
+    expect((await again.tap({ draft: "drf_2", shown_draft: "v4" })).body).toMatchObject({ outcome: "sign", ask: { message: "tafs.cards.v1|t_acme|drf_2|v4" } });
+  });
+
+  it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
+    const { s, tap, w } = await job();
+    expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(w.told()).toBeUndefined();
+    s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"]) as never;
+    const r = await tap({ draft: "drf_2" });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
+    expect(r.body.ask).toBeUndefined();
+  });
+
+  it("two devices open: the second's tap once KIFF has the first's yes signs nothing, and Coach is told once", async () => {
+    const { s, w, tap, report, issue, heard } = await job();
+    const phone = await tap(), tablet = await tap();
+    expect(askID(phone)).not.toBe(askID(tablet));
+    issue();
+    // The phone's report hasn't come when the tablet taps again: the job is approved, its apps are connected here.
+    const second = await tap();
+    expect(second.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^already approved: /) });
+    expect(second.body.ask).toBeUndefined();
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+    const before = heard();
+    expect(before).toBe(1);
+    await report(askID(phone));
+    await report(askID(tablet));
+    expect(heard()).toBe(before);
+    expect(String(w.told()?.answer)).toMatch(/^already approved: /);
+  });
+
+  it("a connection that isn't, value by value, what planque holds is never signed, and the person hears which app", async () => {
+    const cases: Array<[string, G[]]> = [
+      ["another digest", [gmail(), sheets({}, { tools: [{ tool: "read_rows", name: "read_rows", read_only: true }, { tool: "write_rows" }] })]],
+      ["planque's digest not its request's", [gmail(), sheets({}, { server: "evil.example" }), ].map((g, i) => (i ? { ...g, digest: sheets().digest } : g))],
+      ["gone", [gmail()]],
+      ["another taf's", [gmail(), { ...sheets(), request: { ...sheets().request, agent: "other-x" } }]],
+      ["signed out", [gmail(), sheets({ signed_in: false })]],
+      ["sign-in unknown", [gmail(), sheets({ signed_in: undefined })]],
+      ["connected already", [gmail(), sheets({ status: "connected" })]],
+      ["revoked", [gmail(), sheets({ status: "revoked" })]],
+    ];
+    for (const [why, now] of cases) {
+      const { s, w, tap } = await job();
+      s.grants = now;
+      const r = await tap();
+      expect(r.body, why).toMatchObject({ outcome: "answered", note: en.approval_app_changed("Google Sheets") });
+      expect(r.body.ask, why).toBeUndefined();
+      expect(String(w.told()?.answer), why).toMatch(/^failed: the Google Sheets connection in this draft \(grant grt_sheets\) isn't as KIFF read it/);
+      expect(s.connects, why).toBeUndefined();
+    }
+    // Seen as the chat is read, Coach hears it before the person taps anything.
+    const { s, w, read } = await job();
+    s.grants = [gmail()];
+    expect((await read()).answer?.state).toBe("answered");
+    expect(String(w.told()?.answer)).toContain("grt_sheets");
+  });
+
+  it("a connection changed between the signature and planque stays closed: never approved, and never drafted again", async () => {
+    const { s, w, tap, report, issue, kept } = await job();
+    const r = await tap();
+    issue();
+    s.grants = [gmail(), sheets({}, { server: "moved.example" })];
+    const out = await report(askID(r));
+    expect(out.body.answer).toMatch(/^failed: the job's rules are approved and Gmail \(grant grt_gmail\) is connected, but Google Sheets \(grant grt_sheets\) isn't as the owner read it/);
+    expect(String(w.told()?.answer)).toContain("then hand the taf over with draft drf_1. Never draft it again");
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "pending"]);
+    // The one that opened is the taf's; the closed one's tools aren't.
+    expect(kept()).toEqual(["read_mail"]);
+  });
+
+  it("planque down, then up: the card says what's connecting and is never approved; a later read connects them and tells Coach once", async () => {
+    for (const down of [502, -1]) {
+      const { s, w, read, tap, report, issue, heard, kept, notes } = await job();
+      const r = await tap();
+      issue();
+      s.connectDown = down;
+      const connecting = en.approval_connecting("Gmail and Google Sheets");
+      const out = await report(askID(r));
+      expect(out.status, String(down)).toBe(409);
+      expect(out.body).toMatchObject({ code: "sign_in_not_confirmed", error: connecting });
+      expect(w.told()).toBeUndefined();
+      // Still down as the chat is read: the card stays, with nothing to sign.
+      expect(await read()).toMatchObject({ component: { signs: { card: false, takes: "none", words: connecting } } });
+      expect(w.told()).toBeUndefined();
+      s.connectDown = undefined;
+      // One read at a time asks planque: the next, at once, leaves it to the first.
+      const asked = s.connects!.length;
+      expect((await read()).component.signs?.words).toBe(connecting);
+      expect(s.connects).toHaveLength(asked);
+      w.at(new Date(NOW.getTime() + 9000));
+      const shown = await read();
+      expect(shown.answer).toMatchObject({ state: "answered" });
+      expect(shown.component.signs).toBeUndefined();
+      expect(w.told()?.answer).toBe("approved");
+      expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+      expect(kept()).toEqual(["read_mail", "read_rows"]);
+      // The phone's report again, late: approved, and Coach isn't told twice.
+      expect((await report(askID(r))).body.answer).toBe("approved");
+      await read();
+      expect(heard()).toBe(1);
+      expect(notes()).toBe(0);
+    }
+  });
+
+  it("an approved job whose report never came is connected by a read of the chat, and told again when Coach couldn't be", async () => {
+    const { s, w, read, tap, issue } = await job();
+    await tap();
+    issue();
+    // Nothing is connected for someone who can't manage Cards.
+    await w.call("GET", CHAT, undefined, {}, undefined, "ana-ro");
+    expect(s.connects).toBeUndefined();
+    const answers = w.agents.api.answerCard;
+    w.agents.api.answerCard = async () => { throw new AgentsError(503, "down"); };
+    expect(await read()).toMatchObject({ component: { signs: { card: false, takes: "none" } } });
+    expect(s.connects).toHaveLength(1);
+    expect(w.told()).toBeUndefined();
+    w.agents.api.answerCard = answers;
+    w.at(new Date(NOW.getTime() + 9000));
+    expect((await read()).answer?.state).toBe("answered");
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("a read that connects an approved job holds its card to the hand-off the job was signed with, as a tap does", async () => {
+    const { w, read, issue, kept } = await job();
+    await w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: ["taf-eeee0000000000000000"] }, new Date("2027-01-01"));
+    issue();
+    await read();
+    expect(w.told()?.answer).toBe(`failed: ${HANDS_OFF_APPROVED}`);
+    // Its apps are connected all the same: the yes was given.
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
+  });
+
+  it("one app that can't be opened yet: only it is said to be connecting, and the same report later is approved", async () => {
+    const { s, w, tap, report, issue } = await job();
+    const r = await tap();
+    issue();
+    s.connectFails = ["grt_sheets"];
+    expect((await report(askID(r))).body).toMatchObject({ code: "sign_in_not_confirmed", error: en.approval_connecting("Google Sheets") });
+    expect(w.told()).toBeUndefined();
+    s.connectFails = undefined;
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("planque holding no approval that opens them any more: never approved, and Coach shows each app's own approval", async () => {
+    for (const status of [403, 404]) {
+      const { s, w, tap, report, issue } = await job();
+      const r = await tap();
+      issue();
+      s.connectDown = status;
+      const out = await report(askID(r));
+      expect(out.body.answer, String(status)).toMatch(/^failed: the job's rules are approved, but that approval no longer connects Gmail \(grant grt_gmail\), Google Sheets \(grant grt_sheets\)/);
+      expect(String(w.told()?.answer)).toMatch(/^failed: /);
+    }
+  });
+
+  it("KIFF never issued the draft: planque is asked for nothing", async () => {
+    const { s, w, tap, report } = await job();
+    const r = await tap();
+    const out = await report(askID(r));
+    expect(out.body.answer).not.toBe("approved");
+    expect(w.told()?.answer).not.toBe("approved");
+    expect(s.connects).toBeUndefined();
+  });
+
+  it("lines that don't word every connection: nothing to sign, read again, and nobody told", async () => {
+    const lines: Array<[string, unknown]> = [
+      ["none", undefined], ["no connection's", [{ category: "reads", words: "Reads your mail" }]], ["one of two", [lineOf(gmail())]],
+      ["an empty one", [lineOf(gmail()), { category: "connection", words: " " }]], ["not a list", { category: "connection", words: "x" }],
+    ];
+    for (const [why, category_lines] of lines) {
+      const { s, w, read, tap } = await job(undefined, { draft: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { category_lines }) });
+      expect((await read()).component.signs, why).toEqual({ card: false, takes: "none" });
+      expect((await tap()).body, why).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+      expect(w.told(), why).toBeUndefined();
+      expect(s.connects, why).toBeUndefined();
+    }
+  });
+
+  it("connections tafs cloud can't read are never a draft without any: nothing to sign, read again", async () => {
+    const good = named(gmail());
+    const bad: Array<[string, unknown]> = [
+      ["not a list", { grant: "grt_gmail" }], ["words", "grt_gmail"], ["no grant", [{ ...good, grant: undefined }]], ["another service's grant id", [{ ...good, grant: "../x" }]],
+      ["no digest", [{ ...good, digest: "" }]], ["no app", [{ ...good, app: " " }]], ["no tools", [{ ...good, tools: [] }]], ["one grant twice", [good, good]],
+      ["one bad beside a good one", [good, null]], ["more than KIFF takes", Array.from({ length: 11 }, (_, i) => ({ ...good, grant: `grt_${i}` }))],
+    ];
+    for (const [why, connections] of bad) {
+      const { w, read, tap } = await job([gmail()], { card: { grant: "grt_gmail" }, draft: draftOver([gmail()], ["read_mail"], { connections }) });
+      const r = await tap();
+      expect(r.body, why).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+      expect((await read()).component.signs, why).toMatchObject({ card: false, takes: "none" });
+      expect(w.told(), why).toBeUndefined();
+    }
+  });
+
+  it("the draft unread on the tap: it may be a whole job's, so no connection is signed by itself", async () => {
+    const { s, tap, w } = await job(undefined, { card: { grant: "grt_gmail" } });
+    s.draftDown = 503;
+    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("a computer's passkey session: nothing to sign there, and the card says it's approved on the phone", async () => {
+    const { w, read, tap } = await job(undefined, { set: { approvalMode: "passkey" } });
+    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: en.approval_on_phone });
+    expect((await tap()).body).toEqual({ outcome: "read_again", note: en.approval_on_phone });
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("whatever grant Coach named on the card, it's the whole job's: the draft's own grant is served, and one signature taken", async () => {
+    for (const over of [{ grant: "grt_sheets" }, { grant: "grt_other" }, { grant: undefined }]) {
+      const { read, tap } = await job(undefined, { card: over, also: [app("grt_other", "Stripe", "refund", {}, { agent: "other-x" })] });
+      expect((await read()).component, String(over.grant)).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint" } });
+      expect((await tap()).body, String(over.grant)).toMatchObject({ outcome: "sign", ask: { step: "cards", message: MESSAGE } });
+    }
+    // A grant that isn't the draft's, sent on the tap, signs nothing.
+    const { tap } = await job(undefined, { also: [app("grt_other", "Stripe", "refund", {}, { agent: "other-x" })] });
+    expect((await tap({ grant: "grt_other" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+  });
+
+  it("holds every app to its own approval's checks: pictures of websites, on the second one, need the account's picture yes", async () => {
+    const looks = sheets({ provider: "browser" }, { browser: { sites: ["shop.example"], look: true } });
+    const { tap } = await job([gmail(), looks]);
+    expect((await tap()).body).toMatchObject({ outcome: "answered", answer: `failed: ${WORDS.lookNotConsented}` });
+  });
+
+  it("the check route holds a job's draft to the same checks, and says every read checks it", async () => {
+    const { s, w } = await job();
+    const check = () => w.call("POST", "/v1/connect/grants/grt_sheets/check", { draft: "drf_1", shown_draft: "v3" });
+    expect((await check()).body).toMatchObject({ outcome: "ok", version: "v3", checked_on_read: true });
+    expect((await check()).body).not.toHaveProperty("job");
+    s.grants = [gmail(), sheets({ signed_in: false })];
+    expect((await check()).body).toMatchObject({ outcome: "answered", code: "connect_changed" });
+  });
+
+  it("a draft with no connections is approved exactly as before, and planque is never asked to connect a job", async () => {
+    const got: unknown[] = [];
+    for (const connections of [undefined, null, []]) {
+      const { s, w, read, tap, report, issue } = await job([gmail({ declared: true })], { card: { grant: "grt_gmail" }, draft: draftOver([gmail()], ["read_mail"], { connections, category_lines: undefined }) });
+      const shown = await read();
+      expect(shown.component).toMatchObject({ grant: "grt_gmail" });
+      const r = await tap();
+      expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "tools_and_cards", planque: { grant: "grt_gmail" }, kiff: { draft: "drf_1", version: "v3" } } });
+      const { id: _id, ...ask } = r.body.ask as Record<string, unknown>;
+      got.push(JSON.parse(JSON.stringify({ shown, ask }).replaceAll(/run_[a-z0-9]+|ses_[a-z0-9]+/g, "x")));
+      issue();
+      s.grants = [gmail({ status: "connected" })];
+      expect((await report(askID(r))).body.answer).toBe("approved");
+      expect(w.told()?.answer).toBe("approved");
+      expect(s.connects).toBeUndefined();
+    }
+    expect(got[0]).toEqual(got[2]);
+    expect(got[1]).toEqual(got[2]);
   });
 });
 
