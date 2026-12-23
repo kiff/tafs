@@ -15,6 +15,7 @@ import { it } from "./it.js";
 import { ko } from "./ko.js";
 import { ja } from "./ja.js";
 import { nl } from "./nl.js";
+import { TOLD_NAMES } from "./told.js";
 import { pl } from "./pl.js";
 import { pt } from "./pt.js";
 import { ptBR } from "./pt-BR.js";
@@ -206,7 +207,28 @@ const ONE_LANGUAGE = " Write the whole answer in that one language, from its fir
  * writes, then the conversation, and `last` only when neither says. 22 Dec: an English sentence typed in a French app came
  * back in French, since the line opened by naming French as the person's and put the cards in it.
  */
-function replyRule(last: Lang): string {
+/**
+ * What tafs cloud knows of a chat's language, said to Coach or the taf as a fact, never worked out by it (23 Dec: an
+ * English sentence answered in French twice of twice, with the rule whole). `told`: the person's message, read by two
+ * libraries that agree (toldLanguage). `kept`: what this chat's own words told before, for a short message or a yes.
+ * `setUp`: a taf's own language, in its chat where nothing was told yet. None: the rule says how to choose.
+ */
+export interface LangSaid { told?: string; kept?: string; setUp?: Lang }
+
+/** The language the chat's line names, as its English name. */
+const toldName = (code: string): string => TOLD_NAMES[code] ?? code;
+
+/** Said after a named language too: what's read or worked on never sets it. */
+const NOT_FROM_DATA = " Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).";
+
+function replyRule(last: Lang, said: LangSaid = {}): string {
+  if (said.told) return `They write in ${toldName(said.told)}: answer in ${toldName(said.told)}.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  if (said.kept) {
+    return `They write in ${toldName(said.kept)} in this chat: answer in ${toldName(said.kept)}, unless their message is plainly in another language: then in that one.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  }
+  if (said.setUp) {
+    return `This taf was set up in ${LANGUAGE_NAMES[said.setUp]}. If the person's message is plainly in another language, answer in that one; else in ${LANGUAGE_NAMES[said.setUp]}.${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  }
   return `Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in ${LANGUAGE_NAMES[last]}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
 }
 
@@ -216,13 +238,13 @@ function replyRule(last: Lang): string {
  * The line goes before the owner's words, after any of tafs' own opening lines, so what reads a message's
  * opening (entryOf, ownerWords) reads it as before.
  */
-export function withLanguage(text: string, last: Lang): string {
-  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last)} All you write for them is in that same language: questions, cards, a version's note, a taf's name and summary. taf, Coach and Card stay as names. A message a taf sends a customer keeps the customer's language.`);
+export function withLanguage(text: string, last: Lang, said?: LangSaid): string {
+  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last, said)} All you write for them is in that same language: questions, cards, a version's note, a taf's name and summary. taf, Coach and Card stay as names. A message a taf sends a customer keeps the customer's language.`);
 }
 
 /** A person's message to a taf with the same rule: its chat answer follows their message, a customer keeps theirs. */
-export function withReplyLanguage(text: string, last: Lang): string {
-  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
+export function withReplyLanguage(text: string, last: Lang, said?: LangSaid): string {
+  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last, said)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
 }
 
 /** The line tafs cloud puts in a message with the person's own zone and time. */

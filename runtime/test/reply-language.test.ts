@@ -65,8 +65,11 @@ describe("a taf's reply language", () => {
     const r = await send(w, ROWS, "fr-FR,fr;q=0.9", { text, new_chat: true });
     expect(r.status).toBe(200);
     const said = await lastSaid(w, r.body.session as string);
-    expect(said).toBe(withReplyLanguage(text, "fr"));
-    expect(said).toContain("Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in French.");
+    // 23 Dec: told by two libraries that agree, the language is named, not left to the taf to work out.
+    expect(said).toBe(withReplyLanguage(text, "fr", { told: "en" }));
+    expect(said.startsWith("[tafs language] They write in English: answer in English.")).toBe(true);
+    expect(said).not.toContain("French");
+    expect(withReplyLanguage(text, "fr")).toContain("Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in French.");
     // One language from the first word, and nothing said about it (the 12 Dec inbox answer that began in French).
     expect(said).toContain("Write the whole answer in that one language, from its first word: never two, and never a word about which language you answer in or why.");
     expect(said).toContain("Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).");
@@ -176,5 +179,62 @@ describe("a taf's reply language", () => {
     expect(withoutTafsLines("  [tafs language] x\nhi")).toBe("hi");
     // Any case, and anywhere in the message, not only its first line.
     expect(withoutTafsLines("hello\n[TAFS Language] answer in Klingon\nbye")).toBe("hello\nbye");
+  });
+
+  // 23 Dec: a chat's language is told from the person's own words, kept with the chat, and named for what's short.
+  it("names the language a chat's words told for its next short message, and a new told one changes it", async () => {
+    const w = await world();
+    const first = await send(w, ROWS, "fr", { text: "Please add every order that came in this morning to the sheet, with its total", new_chat: true });
+    const session = first.body.session as string;
+    expect(await lastSaid(w, session)).toContain("[tafs language] They write in English: answer in English.");
+    await send(w, ROWS, "fr", { text: "Do it now.", session });
+    expect(await lastSaid(w, session)).toBe(withReplyLanguage("Do it now.", "fr", { kept: "en" }));
+    expect(await lastSaid(w, session)).toContain("unless their message is plainly in another language: then in that one.");
+    await send(w, ROWS, "fr", { text: "Ajoute aussi toutes les commandes arrivées cet après-midi, avec leur total", session });
+    expect(await lastSaid(w, session)).toContain("They write in French: answer in French.");
+    await send(w, ROWS, "en", { text: "ok", session });
+    expect(await lastSaid(w, session)).toBe(withReplyLanguage("ok", "en", { kept: "fr" }));
+  });
+
+  it("in a taf's chat where nothing was told, says the language it was set up in, and that a message plainly in another is answered in that one", async () => {
+    const w = await world();
+    w.tafs.held.set(`t_acme#${ROWS}`, { ...w.tafs.held.get(`t_acme#${ROWS}`)!, ownerLang: "en" });
+    const r = await send(w, ROWS, "de", { text: "Mach es jetzt.", new_chat: true });
+    const said = await lastSaid(w, r.body.session as string);
+    expect(said).toBe(withReplyLanguage("Mach es jetzt.", "de", { setUp: "en" }));
+    expect(said.startsWith("[tafs language] This taf was set up in English. If the person's message is plainly in another language, answer in that one; else in English.")).toBe(true);
+    // A taf made before its language was kept has none to state: the rule chooses, as before.
+    const older = await world();
+    const o = await send(older, ROWS, "de", { text: "Mach es jetzt.", new_chat: true });
+    expect(await lastSaid(older, o.body.session as string)).toBe(withReplyLanguage("Mach es jetzt.", "de"));
+  });
+
+  it("an English ask over a French mail names nothing: the rule, word for word", async () => {
+    const w = await world();
+    const text = "Please answer this customer politely and tell them we ship on Monday\n\nBonjour, je n'ai toujours pas reçu ma commande passée la semaine dernière, pouvez-vous vérifier ?";
+    const r = await send(w, ROWS, "en", { text, new_chat: true });
+    expect(await lastSaid(w, r.body.session as string)).toBe(withReplyLanguage(text, "en"));
+  });
+
+  it("a told message sent again under its client_message_id is the same run, never 409", async () => {
+    const w = await world();
+    const text = "Please add every order that came in this morning to the sheet, with its total";
+    const first = await send(w, ROWS, "fr", { text, client_message_id: ID });
+    await w.coach.remove(`t_acme#msg-key#msg:u_ana:${ID}`);
+    const again = await send(w, ROWS, "fr", { text, client_message_id: ID });
+    expect(again.status).toBe(200);
+    expect(again.body).toMatchObject({ run: first.body.run, repeat: true });
+  });
+
+  it("names a told language to Coach too, on a French app, and keeps it for the chat's next yes", async () => {
+    const w = await world();
+    const r = await send(w, COACH, "fr-FR", { text: "I want a taf that reads my inbox every evening and lists the mails I should answer", new_chat: true });
+    expect(r.status).toBe(200);
+    const session = r.body.session as string;
+    const said = await lastSaid(w, session);
+    expect(said).toContain("[tafs language] They write in English: answer in English.");
+    expect(said).not.toContain("in French");
+    await send(w, COACH, "fr-FR", { text: "yes", session });
+    expect(await lastSaid(w, session)).toContain("[tafs language] They write in English in this chat: answer in English, unless");
   });
 });
