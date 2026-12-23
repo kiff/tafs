@@ -532,6 +532,46 @@ export async function endConnections(fetchFn: Fetch, base: string, tenant: strin
   };
 }
 
+/** planque connects a job's apps, asking each vendor, so its answer is waited for this long; past it the job is asked again. */
+export const CONNECT_JOB_TIMEOUT_MS = 20_000;
+
+/**
+ * planque's answer to connecting the apps of a job the person approved: what became of each; `not_agreed` when it holds no
+ * approval of that draft that connects anything; `again` for anything else, since asking it again is safe.
+ */
+export type JobAnswer =
+  | { outcome: "answered"; connections: Array<{ grant: string; status: "connected" | "changed" | "failed" }> }
+  | { outcome: "not_agreed"; status: number }
+  | { outcome: "again" };
+
+/**
+ * Has planque connect every app a confirmed draft names (`POST /v1/accounts/{tenant}/drafts/{draft}/connect`), with the
+ * person's own session. planque checks KIFF's record of the approval itself, so this carries nothing but the draft's id. A
+ * grant that approval connected already reads `connected` again; `changed` is one that isn't as the person read it, and
+ * nothing but a new approval of its own opens it. A status planque adds later is `failed`: asked again, never connected.
+ */
+export async function connectJob(fetchFn: Fetch, base: string, tenant: string, draft: string, bearer: string, timeoutMs = CONNECT_JOB_TIMEOUT_MS): Promise<JobAnswer> {
+  let res: Response;
+  let got: { connections?: unknown };
+  try {
+    // Never followed: a redirect would carry the person's session to wherever planque's answer pointed.
+    res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/drafts/${encodeURIComponent(draft)}/connect`, {
+      method: "POST", headers: { authorization: `Bearer ${bearer}`, accept: "application/json", "content-type": "application/json" }, body: "{}",
+      redirect: "manual", signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (res.status === 403 || res.status === 404) return { outcome: "not_agreed", status: res.status };
+    if (!res.ok) return { outcome: "again" };
+    got = await res.json() as { connections?: unknown };
+  } catch {
+    return { outcome: "again" };
+  }
+  if (!Array.isArray(got?.connections)) return { outcome: "again" };
+  return { outcome: "answered", connections: got.connections.flatMap((x) => {
+    const c = (x && typeof x === "object" ? x : {}) as { grant?: unknown; status?: unknown };
+    return typeof c.grant === "string" ? [{ grant: c.grant, status: c.status === "connected" || c.status === "changed" ? c.status : "failed" as const }] : [];
+  }) };
+}
+
 /**
  * A KIFF agent id with the suffix a taf's agent gets when it's made ("news-digest-k3f9x2ab"): eight letters and
  * digits with a digit among them, so an ordinary word ("follow-up-invoices") is never taken for one.
