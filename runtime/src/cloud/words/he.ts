@@ -1108,7 +1108,7 @@ export const he: Partial<Words> = {
   runs_more: "הצגת כל ההפעלות",
   runs_end: "אין שום דבר ישן יותר בהפעלות השמורות",
   tz_words: (zone) => `השעות לפי ${zone}`,
-  tz_schedule: (zone) => `לוח הזמנים שלו עדיין משתמש ב-${zone}. יש להחיל שוב את אזור הזמן של החשבון כדי לעדכן אותו.`,
+  card_day: (place: string) => `יום ב-Card שלו מתחיל בחצות (${place}).`,
   steps_done: (n) => `בוצע · ${n} מתוך ${n}`,
   steps_at: (i, n, label) => `צעד ${i} מתוך ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "עדיין קורא",

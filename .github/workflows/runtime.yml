@@ -52,6 +52,10 @@ jobs:
       # Every installed package carries its registry signature, and those that publish one their provenance: a tarball
       # without it fails here (the sealed claim's HPKE library among them).
       - run: npm audit signatures
+      # What a taf is told is known by its files alone: a definition that reads anything else while it's built (the disk,
+      # the network, a setting of the server) fails here, before it could hold the Upgrade.
+      - run: node .github/upgrade/sources.mjs .
+        working-directory: ${{ github.workspace }}
       - run: npm run typecheck
       - run: npm test
       # The tests run the TypeScript; Lambda runs the bundle. A bundle that can't load answers 502 to

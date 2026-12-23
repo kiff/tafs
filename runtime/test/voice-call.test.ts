@@ -711,7 +711,7 @@ describe("who the call speaks for, and the person's time", () => {
     expect(r.name).toBe(long.slice(0, 80));
   });
 
-  it("says the call's zone in each spoken message to its taf, and a typed one says the device's; Coach's keeps its own line", async () => {
+  it("says the call's zone in each spoken message to its taf, and a typed one says the device's, Coach's too", async () => {
     const w = world();
     // 23:30 UTC on the 6th is already the 7th, 13:30, at UTC+14.
     const at = new Date("2026-12-06T23:30:00Z");
@@ -727,9 +727,9 @@ describe("who the call speaks for, and the person's time", () => {
     // A zone the device sends that isn't one, and an account in UTC: no line, as before.
     expect((await w.call("POST", `/v1/tafs/${SAM}/messages`, { token: "ana", zone: "Not/AZone", body: { text: "And now?" } })).status).toBe(200);
     expect(w.agents.saids.at(-1)!.text).not.toContain("[tafs time zone]");
-    // Coach: the account's zone for its crons (withZone), never the device's.
+    // Coach too: the hours they say are where they are, whatever the account's setting.
     expect((await w.call("POST", `/v1/tafs/${COACH}/messages`, { token: "ana", zone: "America/Adak", body: { text: "hello" } })).status).toBe(200);
-    expect(w.agents.saids.at(-1)!.text).not.toContain(ZONE);
+    expect(w.agents.saids.at(-1)!.text).toContain(`${ZONE} America/Adak: it's Sunday, 6 December 2026 at 13:30 there now.`);
   });
 });
 

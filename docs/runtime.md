@@ -40,7 +40,7 @@ the phone never does.
 definitions. To move it, run `runtime/scripts/vendor-kiff-skill.sh [commit]`
 (latest on main by default), read the diff of `SKILL.md`, and merge. The
 tests fail if a pasted section's heading is gone. Running tafs get the new pin
-through the Upgrade workflow, once kiff/agents' nightly eval has passed on it.
+through the [Upgrade](tafs.md#the-upgrade), once the change has had its Security read.
 
 ## tafs cloud
 

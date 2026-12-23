@@ -1,5 +1,4 @@
 import { type When, type Words, wider } from "./en.js";
-import { pt } from "./pt.js";
 
 /** As pt.ts's: "at" a time, a list as Brazil joins one, a line's first letter capitalized. */
 const at = (t: When) => (t.day ? `${t.day}, às ${t.hm}` : `às ${t.hm}`);
@@ -9,11 +8,10 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 /**
  * Brazilian Portuguese (pt-BR): pt's words with the lines that read differently in Brazil on top ("você" throughout,
  * "conexão", "Entrar", "celular", the gerund for "está a fazer"), as the apps' `app/strings/pt-BR/` is over `pt`.
- * Only those lines are here, so pt-BR never falls behind pt. Lines that state a legal rule (consent, terms, privacy,
+ * Only those lines are here, and words/index.ts puts them over pt's, so pt-BR never falls behind pt. Lines that state a legal rule (consent, terms, privacy,
  * age) aren't: they read as pt's until the language reviewer writes them (docs/languages.md, Regional variants).
  */
-export const ptBR: Words = {
-  ...pt,
+export const ptBR: Partial<Words> = {
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site: string) => `Ele precisa preencher e clicar em ${site}`,
   refusal_closed_body: "O Card dele ainda não permite. O Coach redige a mudança para você assinar.",
@@ -499,7 +497,6 @@ export const ptBR: Words = {
   install_not_a_read: (n) => `A versão ${n} não foi instalada: sua verificação prevista alteraria algo, e uma verificação só pode ler. Pode pedir ao Coach para mudar a verificação para uma que só leia e depois instalar essa versão.`,
   coach_line_answered: "Terminou: abra sua execução para ver a resposta.",
   runs_end: "Nada mais antigo nas execuções salvas",
-  tz_schedule: (zone) => `Seu agendamento ainda usa ${zone}. Aplique novamente o fuso horário da conta para o atualizar.`,
   check_found: (n, form) => (form === "one" ? `Sua verificação encontrou ${n} item novo.` : `Sua verificação encontrou ${n} itens novos.`),
   ct_tafs_state: "Ver como seus tafs estão configurados, as versões e as execuções",
   ct_taf_check: "Verificar o que está acontecendo com um taf",

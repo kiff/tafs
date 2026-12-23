@@ -1108,7 +1108,7 @@ export const ur: Partial<Words> = {
   runs_more: "تمام رنز دکھائیں",
   runs_end: "محفوظ رنز میں اس سے پرانا کچھ نہیں",
   tz_words: (zone) => `اوقات ${zone} میں`,
-  tz_schedule: (zone) => `اس کا شیڈول اب بھی ${zone} استعمال کرتا ہے۔ اسے اپ ڈیٹ کرنے کے لیے اکاؤنٹ کا ٹائم زون دوبارہ لاگو کریں۔`,
+  card_day: (place: string) => `اس کے Card کا ایک دن آدھی رات کو شروع ہوتا ہے (${place})۔`,
   steps_done: (n) => `مکمل · ${n} میں سے ${n}`,
   steps_at: (i, n, label) => `مرحلہ ${i} از ${n}${label ? ` · ${label}` : ""}`,
   loop_title: "ابھی پڑھ رہا ہے",
