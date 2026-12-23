@@ -138,6 +138,7 @@
   "approval.unpaired.asked": "Cerut de pe un computer conectat la contul tău, dar neasociat cu acest telefon.",
   "approval.unpaired.computer": "{computer} · conectat din {when}",
   "approval.unpaired.declined": "Refuzat, iar acel computer a fost deconectat.",
+  "approval.unpaired.declined_still_signed_in": "Refuzat, dar acel computer este încă conectat. Deconectează-l din Dispozitive.",
   "approval.unpaired.not_me": "Nu am fost eu",
   "approval.view_only": "Conectați-vă din nou pe acest telefon pentru a aproba sau aprobați de pe celălalt telefon.",
   "approval.view_only_mac": "Acest Mac poate doar vizualiza. Pentru a aproba aici, adăugați-l de pe telefon: Cont › Dispozitive › Adăugați un dispozitiv.",

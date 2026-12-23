@@ -138,6 +138,7 @@
   "approval.unpaired.asked": "בקשה ממחשב שמחובר לחשבון שלך ולא מותאם לטלפון הזה.",
   "approval.unpaired.computer": "{computer} · מחובר מאז {when}",
   "approval.unpaired.declined": "נדחה, והמחשב הזה נותק מהחשבון.",
+  "approval.unpaired.declined_still_signed_in": "נדחה, אבל המחשב הזה עדיין מחובר. אפשר לנתק אותו בהתקנים.",
   "approval.unpaired.not_me": "זה לא הייתי אני",
   "approval.view_only": "יש להיכנס שוב בטלפון הזה כדי לאשר, או לאשר מהטלפון האחר שלך.",
   "approval.view_only_mac": "ה-Mac הזה יכול רק להציג. כדי לאשר כאן יש להוסיף אותו מהטלפון: חשבון › התקנים › הוספת התקן.",

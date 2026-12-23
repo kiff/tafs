@@ -206,6 +206,7 @@
     <string name="approval_unpaired_asked">คำขอจากคอมพิวเตอร์ที่ลงชื่อเข้าใช้บัญชีของคุณ แต่ไม่ได้จับคู่กับโทรศัพท์เครื่องนี้</string>
     <string name="approval_unpaired_computer">%1$s · ลงชื่อเข้าใช้ตั้งแต่ %2$s</string>
     <string name="approval_unpaired_declined">ปฏิเสธแล้ว และคอมพิวเตอร์เครื่องนั้นถูกลงชื่อออกแล้ว</string>
+    <string name="approval_unpaired_declined_still_signed_in">ปฏิเสธแล้ว แต่คอมพิวเตอร์เครื่องนั้นยังลงชื่อเข้าใช้อยู่ ลงชื่อออกได้ในอุปกรณ์</string>
     <string name="approval_unpaired_not_me">ไม่ใช่ฉัน</string>
     <string name="approval_view_only">เข้าสู่ระบบอีกครั้งบนโทรศัพท์เครื่องนี้เพื่ออนุมัติ หรืออนุมัติจากโทรศัพท์เครื่องอื่นของคุณ</string>
     <string name="approval_view_only_mac">Mac เครื่องนี้ดูได้อย่างเดียว หากต้องการอนุมัติที่นี่ ให้เพิ่มจากโทรศัพท์ของคุณ: บัญชี › อุปกรณ์ › เพิ่มอุปกรณ์.</string>

@@ -438,6 +438,8 @@ enum Words {
             static func computer(computer: String, when: String) -> String { Words.line("approval.unpaired.computer", computer, when) }
             /// Declined, and that computer is signed out.
             static var declined: String { Words.line("approval.unpaired.declined") }
+            /// Declined, but that computer is still signed in. Sign it out in Devices.
+            static var declinedStillSignedIn: String { Words.line("approval.unpaired.declined_still_signed_in") }
             /// This wasn't me
             static var notMe: String { Words.line("approval.unpaired.not_me") }
         }
