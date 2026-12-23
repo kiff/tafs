@@ -1371,6 +1371,14 @@ enum Words {
         static var notSentShort: String { Words.line("chat.not_sent_short") }
         /// Not stopped. {why}
         static func notStopped(why: String) -> String { Words.line("chat.not_stopped", why) }
+        enum Offline {
+            /// Approve works again when the internet is back.
+            static var approve: String { Words.line("chat.offline.approve") }
+            /// No internet. You can keep writing.
+            static var line: String { Words.line("chat.offline.line") }
+            /// No internet. Your messages go by themselves when it's back.
+            static var waiting: String { Words.line("chat.offline.waiting") }
+        }
         enum Outcome {
             /// {title}: approved by you, done
             static func approved(title: String) -> String { Words.line("chat.outcome.approved", title) }
@@ -1392,6 +1400,8 @@ enum Words {
             static func sendsWhenDone(who: String) -> String { Words.line("chat.queued.sends_when_done", who) }
             /// this answer
             static var thisAnswer: String { Words.line("chat.queued.this_answer") }
+            /// Waiting to send
+            static var waiting: String { Words.line("chat.queued.waiting") }
         }
         /// Retry
         static var retry: String { Words.line("chat.retry") }

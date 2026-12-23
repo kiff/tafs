@@ -775,6 +775,9 @@
     <string name="chat_not_sent">Sporočilo ni bilo poslano. %1$s</string>
     <string name="chat_not_sent_short">Ni poslano</string>
     <string name="chat_not_stopped">Ni ustavljeno. %1$s</string>
+    <string name="chat_offline_approve">Odobritev bo spet delovala, ko se internet vrne.</string>
+    <string name="chat_offline_line">Ni interneta. Lahko pišete naprej.</string>
+    <string name="chat_offline_waiting">Ni interneta. Vaša sporočila se bodo poslala sama, ko se vrne.</string>
     <string name="chat_outcome_approved">%1$s: odobrili ste vi, opravljeno</string>
     <string name="chat_outcome_approved_done">%1$s: odobreno, opravljeno</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -784,6 +787,7 @@
     <string name="chat_queued_dont_send">Ne pošlji</string>
     <string name="chat_queued_sends_when_done">Pošlje se, ko %1$s konča</string>
     <string name="chat_queued_this_answer">ta odgovor</string>
+    <string name="chat_queued_waiting">Čaka na pošiljanje</string>
     <string name="chat_retry">Poskusi znova</string>
     <string name="chat_run_started">Zagon začet %1$s</string>
     <string name="chat_run_started_with">Zagon začet %1$s · %2$s</string>

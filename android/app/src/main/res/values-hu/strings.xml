@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Az üzenet nem ment el. %1$s</string>
     <string name="chat_not_sent_short">Nem ment el</string>
     <string name="chat_not_stopped">Nincs leállítva. %1$s</string>
+    <string name="chat_offline_approve">A jóváhagyás újra működik, amikor visszajön az internet.</string>
+    <string name="chat_offline_line">Nincs internet. Írhatsz tovább.</string>
+    <string name="chat_offline_waiting">Nincs internet. Az üzeneteid maguktól elmennek, amikor visszajön.</string>
     <string name="chat_outcome_approved">%1$s: te jóváhagytad, kész</string>
     <string name="chat_outcome_approved_done">%1$s: jóváhagyva, kész</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Ne küldd el</string>
     <string name="chat_queued_sends_when_done">Elmegy, amikor végez: %1$s</string>
     <string name="chat_queued_this_answer">ez a válasz</string>
+    <string name="chat_queued_waiting">Küldésre vár</string>
     <string name="chat_retry">Újra</string>
     <string name="chat_run_started">A futás elindult: %1$s</string>
     <string name="chat_run_started_with">A futás elindult: %1$s · %2$s</string>

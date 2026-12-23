@@ -747,6 +747,9 @@
     <string name="chat_not_sent">Ziņa netika nosūtīta. %1$s</string>
     <string name="chat_not_sent_short">Nav nosūtīts</string>
     <string name="chat_not_stopped">Nav pārtraukts. %1$s</string>
+    <string name="chat_offline_approve">Apstiprināšana atkal darbosies, kad internets atgriezīsies.</string>
+    <string name="chat_offline_line">Nav interneta. Vari turpināt rakstīt.</string>
+    <string name="chat_offline_waiting">Nav interneta. Tavi ziņojumi aizies paši, kad tas atgriezīsies.</string>
     <string name="chat_outcome_approved">%1$s: tu apstiprināji, izdarīts</string>
     <string name="chat_outcome_approved_done">%1$s: apstiprināts, izdarīts</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -756,6 +759,7 @@
     <string name="chat_queued_dont_send">Nesūtīt</string>
     <string name="chat_queued_sends_when_done">Tiks nosūtīts, kad %1$s būs gatavs</string>
     <string name="chat_queued_this_answer">šī atbilde</string>
+    <string name="chat_queued_waiting">Gaida nosūtīšanu</string>
     <string name="chat_retry">Mēģināt vēlreiz</string>
     <string name="chat_run_started">Palaišana sākās %1$s</string>
     <string name="chat_run_started_with">Palaišana sākās %1$s · %2$s</string>

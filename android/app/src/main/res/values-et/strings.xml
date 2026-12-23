@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Sõnumit ei saadetud. %1$s</string>
     <string name="chat_not_sent_short">Saatmata</string>
     <string name="chat_not_stopped">Ei lõpetatud. %1$s</string>
+    <string name="chat_offline_approve">Kinnitamine töötab jälle, kui internet on tagasi.</string>
+    <string name="chat_offline_line">Internetti pole. Võid edasi kirjutada.</string>
+    <string name="chat_offline_waiting">Internetti pole. Sinu sõnumid lähevad ise teele, kui see tagasi on.</string>
     <string name="chat_outcome_approved">%1$s: sina kinnitasid, tehtud</string>
     <string name="chat_outcome_approved_done">%1$s: kinnitatud, tehtud</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Ära saada</string>
     <string name="chat_queued_sends_when_done">Saadetakse, kui %1$s on valmis</string>
     <string name="chat_queued_this_answer">see vastus</string>
+    <string name="chat_queued_waiting">Ootab saatmist</string>
     <string name="chat_retry">Proovi uuesti</string>
     <string name="chat_run_started">Käivitus algas %1$s</string>
     <string name="chat_run_started_with">Käivitus algas %1$s · %2$s</string>

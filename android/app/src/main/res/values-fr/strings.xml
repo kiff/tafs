@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Le message n\'a pas été envoyé. %1$s</string>
     <string name="chat_not_sent_short">Non envoyé</string>
     <string name="chat_not_stopped">Non arrêté. %1$s</string>
+    <string name="chat_offline_approve">Approuver refonctionnera quand internet reviendra.</string>
+    <string name="chat_offline_line">Pas d’internet. Vous pouvez continuer à écrire.</string>
+    <string name="chat_offline_waiting">Pas d’internet. Vos messages partiront d’eux-mêmes quand il reviendra.</string>
     <string name="chat_outcome_approved">%1$s : approuvé par vous, terminé</string>
     <string name="chat_outcome_approved_done">%1$s : approuvé, terminé</string>
     <string name="chat_outcome_not_done">%1$s : %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Ne pas envoyer</string>
     <string name="chat_queued_sends_when_done">Part quand %1$s a terminé</string>
     <string name="chat_queued_this_answer">cette réponse</string>
+    <string name="chat_queued_waiting">En attente d’envoi</string>
     <string name="chat_retry">Réessayer</string>
     <string name="chat_run_started">Exécution lancée %1$s</string>
     <string name="chat_run_started_with">Exécution lancée %1$s · %2$s</string>
@@ -1807,7 +1811,7 @@
     <string name="guide_step_open">Ouvrez tafs sur votre téléphone. Pas encore tafs ? Téléchargez-le sur l’App Store ou Google Play.</string>
     <string name="guide_step_path">Allez dans %1$s, %2$s, %3$s.</string>
     <string name="guide_step_scan">Scannez ce code, puis confirmez sur votre téléphone avec votre visage ou votre empreinte.</string>
-    <string name="guide_yes_body">Vos tafs travaillent pour vous, mais vous seul décidez de ce qu’ils peuvent faire. Vous le dites avec votre empreinte ou votre visage. Aucun taf ne peut le faire à votre place, et tafs non plus.</string>
+    <string name="guide_yes_body">Vos tafs travaillent pour vous, mais c’est vous qui décidez de ce qu’ils peuvent faire. Vous le dites avec votre empreinte ou votre visage. Aucun taf ne peut le faire à votre place, et tafs non plus.</string>
     <string name="guide_yes_title">Votre empreinte est votre oui</string>
     <string name="halt_again">Bloquer à nouveau</string>
     <string name="halt_all_now">Tout bloquer maintenant</string>

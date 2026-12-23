@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Съобщението не беше изпратено. %1$s</string>
     <string name="chat_not_sent_short">Не е изпратено</string>
     <string name="chat_not_stopped">Не е спряно. %1$s</string>
+    <string name="chat_offline_approve">Одобряването ще работи отново, когато интернетът се върне.</string>
+    <string name="chat_offline_line">Няма интернет. Можете да продължите да пишете.</string>
+    <string name="chat_offline_waiting">Няма интернет. Съобщенията ви ще се изпратят сами, когато се върне.</string>
     <string name="chat_outcome_approved">%1$s: одобрено от вас, готово</string>
     <string name="chat_outcome_approved_done">%1$s: одобрено, готово</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Без изпращане</string>
     <string name="chat_queued_sends_when_done">Изпраща се, когато %1$s приключи</string>
     <string name="chat_queued_this_answer">този отговор</string>
+    <string name="chat_queued_waiting">Чака изпращане</string>
     <string name="chat_retry">Нов опит</string>
     <string name="chat_run_started">Изпълнението започна %1$s</string>
     <string name="chat_run_started_with">Изпълнението започна %1$s · %2$s</string>

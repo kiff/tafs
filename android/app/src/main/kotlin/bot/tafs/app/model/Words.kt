@@ -741,6 +741,11 @@ object Words {
     fun notSent(why: String): String = Res.s(R.string.chat_not_sent, why)
     val notSentShort: String get() = Res.s(R.string.chat_not_sent_short)
     fun notStopped(why: String): String = Res.s(R.string.chat_not_stopped, why)
+    object Offline {
+      val approve: String get() = Res.s(R.string.chat_offline_approve)
+      val line: String get() = Res.s(R.string.chat_offline_line)
+      val waiting: String get() = Res.s(R.string.chat_offline_waiting)
+    }
     object Outcome {
       fun approved(title: String): String = Res.s(R.string.chat_outcome_approved, title)
       fun approvedDone(title: String): String = Res.s(R.string.chat_outcome_approved_done, title)
@@ -753,6 +758,7 @@ object Words {
       val dontSend: String get() = Res.s(R.string.chat_queued_dont_send)
       fun sendsWhenDone(who: String): String = Res.s(R.string.chat_queued_sends_when_done, who)
       val thisAnswer: String get() = Res.s(R.string.chat_queued_this_answer)
+      val waiting: String get() = Res.s(R.string.chat_queued_waiting)
     }
     val retry: String get() = Res.s(R.string.chat_retry)
     fun runStarted(time: String): String = Res.s(R.string.chat_run_started, time)

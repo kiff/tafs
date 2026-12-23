@@ -691,6 +691,9 @@
     <string name="chat_not_sent">メッセージは送信されませんでした。%1$s</string>
     <string name="chat_not_sent_short">未送信</string>
     <string name="chat_not_stopped">停止しませんでした。%1$s</string>
+    <string name="chat_offline_approve">インターネットが戻ると、再び承認できます。</string>
+    <string name="chat_offline_line">インターネットに接続されていません。このまま書き続けられます。</string>
+    <string name="chat_offline_waiting">インターネットに接続されていません。接続が戻るとメッセージは自動で送信されます。</string>
     <string name="chat_outcome_approved">%1$s：あなたが承認、完了</string>
     <string name="chat_outcome_approved_done">%1$s：承認済み、完了</string>
     <string name="chat_outcome_not_done">%1$s：%2$s</string>
@@ -700,6 +703,7 @@
     <string name="chat_queued_dont_send">送信しない</string>
     <string name="chat_queued_sends_when_done">%1$sの完了後に送信</string>
     <string name="chat_queued_this_answer">この回答</string>
+    <string name="chat_queued_waiting">送信待ち</string>
     <string name="chat_retry">再試行</string>
     <string name="chat_run_started">%1$sに実行開始</string>
     <string name="chat_run_started_with">%1$sに実行開始・%2$s</string>

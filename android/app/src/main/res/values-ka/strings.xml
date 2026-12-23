@@ -719,6 +719,9 @@
     <string name="chat_not_sent">შეტყობინება არ გაიგზავნა. %1$s</string>
     <string name="chat_not_sent_short">არ გაიგზავნა</string>
     <string name="chat_not_stopped">არ გაჩერდა. %1$s</string>
+    <string name="chat_offline_approve">დამტკიცება ისევ იმუშავებს, როცა ინტერნეტი დაბრუნდება.</string>
+    <string name="chat_offline_line">ინტერნეტი არ არის. შეგიძლიათ წერა განაგრძოთ.</string>
+    <string name="chat_offline_waiting">ინტერნეტი არ არის. თქვენი შეტყობინებები თავად გაიგზავნება, როცა დაბრუნდება.</string>
     <string name="chat_outcome_approved">%1$s: თქვენ დაამტკიცეთ, შესრულდა</string>
     <string name="chat_outcome_approved_done">%1$s: დამტკიცდა, შესრულდა</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">არ გააგზავნოთ</string>
     <string name="chat_queued_sends_when_done">გაიგზავნება, როცა %1$s დაასრულებს</string>
     <string name="chat_queued_this_answer">ეს პასუხი</string>
+    <string name="chat_queued_waiting">გაგზავნას ელოდება</string>
     <string name="chat_retry">სცადეთ ხელახლა</string>
     <string name="chat_run_started">გაშვება დაიწყო %1$s</string>
     <string name="chat_run_started_with">გაშვება დაიწყო %1$s · %2$s</string>

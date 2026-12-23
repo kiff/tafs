@@ -719,6 +719,9 @@
     <string name="chat_not_sent">संदेश नहीं भेजा गया। %1$s</string>
     <string name="chat_not_sent_short">नहीं भेजा गया</string>
     <string name="chat_not_stopped">रोका नहीं गया। %1$s</string>
+    <string name="chat_offline_approve">इंटरनेट लौटने पर मंज़ूरी फिर से काम करेगी।</string>
+    <string name="chat_offline_line">इंटरनेट नहीं है। आप लिखते रह सकते हैं।</string>
+    <string name="chat_offline_waiting">इंटरनेट नहीं है। इंटरनेट लौटने पर आपके संदेश अपने-आप भेजे जाएँगे।</string>
     <string name="chat_outcome_approved">%1$s: आपने मंज़ूर किया, हो गया</string>
     <string name="chat_outcome_approved_done">%1$s: मंज़ूर, हो गया</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">न भेजें</string>
     <string name="chat_queued_sends_when_done">%1$s के पूरा होने पर भेजा जाता है</string>
     <string name="chat_queued_this_answer">यह उत्तर</string>
+    <string name="chat_queued_waiting">भेजे जाने की प्रतीक्षा</string>
     <string name="chat_retry">फिर कोशिश करें</string>
     <string name="chat_run_started">रन %1$s पर शुरू हुई</string>
     <string name="chat_run_started_with">रन %1$s पर शुरू हुई · %2$s</string>

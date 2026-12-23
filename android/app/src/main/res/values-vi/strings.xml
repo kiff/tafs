@@ -691,6 +691,9 @@
     <string name="chat_not_sent">Tin nhắn chưa được gửi. %1$s</string>
     <string name="chat_not_sent_short">Chưa gửi</string>
     <string name="chat_not_stopped">Chưa dừng. %1$s</string>
+    <string name="chat_offline_approve">Nút Phê duyệt hoạt động lại khi có internet.</string>
+    <string name="chat_offline_line">Không có internet. Bạn vẫn có thể tiếp tục viết.</string>
+    <string name="chat_offline_waiting">Không có internet. Tin nhắn của bạn sẽ tự gửi khi có lại mạng.</string>
     <string name="chat_outcome_approved">%1$s: bạn đã phê duyệt, đã xong</string>
     <string name="chat_outcome_approved_done">%1$s: đã phê duyệt, đã xong</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -700,6 +703,7 @@
     <string name="chat_queued_dont_send">Không gửi</string>
     <string name="chat_queued_sends_when_done">Gửi khi %1$s xong</string>
     <string name="chat_queued_this_answer">câu trả lời này</string>
+    <string name="chat_queued_waiting">Đang chờ gửi</string>
     <string name="chat_retry">Thử lại</string>
     <string name="chat_run_started">Lượt chạy bắt đầu lúc %1$s</string>
     <string name="chat_run_started_with">Lượt chạy bắt đầu lúc %1$s · %2$s</string>

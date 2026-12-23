@@ -691,6 +691,9 @@
     <string name="chat_not_sent">訊息未傳送。%1$s</string>
     <string name="chat_not_sent_short">未傳送</string>
     <string name="chat_not_stopped">未停止。%1$s</string>
+    <string name="chat_offline_approve">網路恢復後即可再次核准。</string>
+    <string name="chat_offline_line">沒有網路。您可以繼續輸入。</string>
+    <string name="chat_offline_waiting">沒有網路。網路恢復後，您的訊息會自動送出。</string>
     <string name="chat_outcome_approved">%1$s：由您核准，已完成</string>
     <string name="chat_outcome_approved_done">%1$s：已核准，已完成</string>
     <string name="chat_outcome_not_done">%1$s：%2$s</string>
@@ -700,6 +703,7 @@
     <string name="chat_queued_dont_send">不要傳送</string>
     <string name="chat_queued_sends_when_done">待%1$s完成後傳送</string>
     <string name="chat_queued_this_answer">此回覆</string>
+    <string name="chat_queued_waiting">等待傳送</string>
     <string name="chat_retry">重試</string>
     <string name="chat_run_started">執行已於 %1$s 開始</string>
     <string name="chat_run_started_with">執行已於 %1$s 開始 · %2$s</string>

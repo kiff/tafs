@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Мессеж илгээгдсэнгүй. %1$s</string>
     <string name="chat_not_sent_short">Илгээгээгүй</string>
     <string name="chat_not_stopped">Зогсоосонгүй. %1$s</string>
+    <string name="chat_offline_approve">Интернэт эргэж ирэхэд зөвшөөрөл дахин ажиллана.</string>
+    <string name="chat_offline_line">Интернэт алга. Та үргэлжлүүлэн бичиж болно.</string>
+    <string name="chat_offline_waiting">Интернэт алга. Интернэт эргэж ирэхэд таны мессежүүд өөрөө илгээгдэнэ.</string>
     <string name="chat_outcome_approved">%1$s: та зөвшөөрсөн, хийгдсэн</string>
     <string name="chat_outcome_approved_done">%1$s: зөвшөөрсөн, хийгдсэн</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Битгий илгээ</string>
     <string name="chat_queued_sends_when_done">%1$s дуусмагц илгээгдэнэ</string>
     <string name="chat_queued_this_answer">энэ хариулт</string>
+    <string name="chat_queued_waiting">Илгээхийг хүлээж байна</string>
     <string name="chat_retry">Дахин оролдох</string>
     <string name="chat_run_started">Ажиллалт %1$s-д эхэлсэн</string>
     <string name="chat_run_started_with">Ажиллалт %1$s-д эхэлсэн · %2$s</string>

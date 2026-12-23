@@ -691,6 +691,9 @@
     <string name="chat_not_sent">Pesan tidak terkirim. %1$s</string>
     <string name="chat_not_sent_short">Tidak terkirim</string>
     <string name="chat_not_stopped">Tidak dihentikan. %1$s</string>
+    <string name="chat_offline_approve">Setujui berfungsi lagi saat internet kembali.</string>
+    <string name="chat_offline_line">Tidak ada internet. Anda bisa terus menulis.</string>
+    <string name="chat_offline_waiting">Tidak ada internet. Pesan Anda terkirim sendiri saat internet kembali.</string>
     <string name="chat_outcome_approved">%1$s: disetujui oleh Anda, selesai</string>
     <string name="chat_outcome_approved_done">%1$s: disetujui, selesai</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -700,6 +703,7 @@
     <string name="chat_queued_dont_send">Jangan kirim</string>
     <string name="chat_queued_sends_when_done">Terkirim saat %1$s selesai</string>
     <string name="chat_queued_this_answer">jawaban ini</string>
+    <string name="chat_queued_waiting">Menunggu dikirim</string>
     <string name="chat_retry">Coba lagi</string>
     <string name="chat_run_started">Eksekusi dimulai %1$s</string>
     <string name="chat_run_started_with">Eksekusi dimulai %1$s · %2$s</string>

@@ -691,6 +691,9 @@
     <string name="chat_not_sent">ບໍ່ໄດ້ສົ່ງຂໍ້ຄວາມ. %1$s</string>
     <string name="chat_not_sent_short">ບໍ່ໄດ້ສົ່ງ</string>
     <string name="chat_not_stopped">ຢຸດບໍ່ໄດ້. %1$s</string>
+    <string name="chat_offline_approve">ການອະນຸມັດຈະໃຊ້ໄດ້ອີກເມື່ອອິນເຕີເນັດກັບມາ.</string>
+    <string name="chat_offline_line">ບໍ່ມີອິນເຕີເນັດ. ທ່ານສາມາດຂຽນຕໍ່ໄດ້.</string>
+    <string name="chat_offline_waiting">ບໍ່ມີອິນເຕີເນັດ. ຂໍ້ຄວາມຂອງທ່ານຈະສົ່ງເອງເມື່ອອິນເຕີເນັດກັບມາ.</string>
     <string name="chat_outcome_approved">%1$s: ທ່ານອະນຸມັດແລ້ວ, ສຳເລັດ</string>
     <string name="chat_outcome_approved_done">%1$s: ອະນຸມັດແລ້ວ, ສຳເລັດ</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -700,6 +703,7 @@
     <string name="chat_queued_dont_send">ຢ່າສົ່ງ</string>
     <string name="chat_queued_sends_when_done">ສົ່ງເມື່ອ %1$s ເຮັດແລ້ວ</string>
     <string name="chat_queued_this_answer">ຄຳຕອບນີ້</string>
+    <string name="chat_queued_waiting">ລໍຖ້າສົ່ງ</string>
     <string name="chat_retry">ລອງໃໝ່</string>
     <string name="chat_run_started">ເລີ່ມເຮັດວຽກ %1$s</string>
     <string name="chat_run_started_with">ເລີ່ມເຮັດວຽກ %1$s · %2$s</string>

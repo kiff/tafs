@@ -747,6 +747,9 @@
     <string name="chat_not_sent">ההודעה לא נשלחה. %1$s</string>
     <string name="chat_not_sent_short">לא נשלח</string>
     <string name="chat_not_stopped">לא נעצר. %1$s</string>
+    <string name="chat_offline_approve">האישור יעבוד שוב כשהאינטרנט יחזור.</string>
+    <string name="chat_offline_line">אין אינטרנט. אפשר להמשיך לכתוב.</string>
+    <string name="chat_offline_waiting">אין אינטרנט. ההודעות יישלחו מעצמן כשהוא יחזור.</string>
     <string name="chat_outcome_approved">%1$s: אושר על ידך, בוצע</string>
     <string name="chat_outcome_approved_done">%1$s: אושר, בוצע</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -756,6 +759,7 @@
     <string name="chat_queued_dont_send">לא לשלוח</string>
     <string name="chat_queued_sends_when_done">יישלח כש-%1$s יסיים</string>
     <string name="chat_queued_this_answer">התשובה הזו</string>
+    <string name="chat_queued_waiting">ממתינה לשליחה</string>
     <string name="chat_retry">ניסיון חוזר</string>
     <string name="chat_run_started">הריצה התחילה %1$s</string>
     <string name="chat_run_started_with">הריצה התחילה %1$s · %2$s</string>

@@ -719,6 +719,9 @@
     <string name="chat_not_sent">A mensagem não foi enviada. %1$s</string>
     <string name="chat_not_sent_short">Não enviado</string>
     <string name="chat_not_stopped">Não parado. %1$s</string>
+    <string name="chat_offline_approve">Aprovar volta a funcionar quando a internet voltar.</string>
+    <string name="chat_offline_line">Sem internet. Você pode continuar escrevendo.</string>
+    <string name="chat_offline_waiting">Sem internet. Suas mensagens vão sozinhas quando ela voltar.</string>
     <string name="chat_outcome_approved">%1$s: aprovada por você, concluída</string>
     <string name="chat_outcome_approved_done">%1$s: aprovada, concluída</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Não enviar</string>
     <string name="chat_queued_sends_when_done">Envia quando %1$s terminar</string>
     <string name="chat_queued_this_answer">esta resposta</string>
+    <string name="chat_queued_waiting">Aguardando envio</string>
     <string name="chat_retry">Tentar novamente</string>
     <string name="chat_run_started">Execução iniciada às %1$s</string>
     <string name="chat_run_started_with">Execução iniciada às %1$s · %2$s</string>

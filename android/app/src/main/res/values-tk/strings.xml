@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Habar iberilmedi. %1$s</string>
     <string name="chat_not_sent_short">Iberilmedi</string>
     <string name="chat_not_stopped">Durzulmady. %1$s</string>
+    <string name="chat_offline_approve">Internet gaýdyp gelende tassyklamak ýene işlär.</string>
+    <string name="chat_offline_line">Internet ýok. Ýazmagy dowam edip bilersiňiz.</string>
+    <string name="chat_offline_waiting">Internet ýok. Internet gaýdyp gelende hatlaryňyz özi iberiler.</string>
     <string name="chat_outcome_approved">%1$s: siz tassykladyňyz, edildi</string>
     <string name="chat_outcome_approved_done">%1$s: tassyklandy, edildi</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Ibermäň</string>
     <string name="chat_queued_sends_when_done">%1$s gutaranda iberilýär</string>
     <string name="chat_queued_this_answer">bu jogap</string>
+    <string name="chat_queued_waiting">Iberilmegine garaşýar</string>
     <string name="chat_retry">Täzeden synanyşyň</string>
     <string name="chat_run_started">Işleme %1$s başlandy</string>
     <string name="chat_run_started_with">Işleme %1$s başlandy · %2$s</string>

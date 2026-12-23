@@ -775,6 +775,9 @@
     <string name="chat_not_sent">Zpráva se neodeslala. %1$s</string>
     <string name="chat_not_sent_short">Neodesláno</string>
     <string name="chat_not_stopped">Nezastaveno. %1$s</string>
+    <string name="chat_offline_approve">Schválení bude znovu fungovat, až se internet vrátí.</string>
+    <string name="chat_offline_line">Není internet. Můžete psát dál.</string>
+    <string name="chat_offline_waiting">Není internet. Vaše zprávy se odešlou samy, až se vrátí.</string>
     <string name="chat_outcome_approved">%1$s: schválili jste, hotovo</string>
     <string name="chat_outcome_approved_done">%1$s: schváleno, hotovo</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -784,6 +787,7 @@
     <string name="chat_queued_dont_send">Neodesílat</string>
     <string name="chat_queued_sends_when_done">Odešle se, až %1$s skončí</string>
     <string name="chat_queued_this_answer">tato odpověď</string>
+    <string name="chat_queued_waiting">Čeká na odeslání</string>
     <string name="chat_retry">Zkusit znovu</string>
     <string name="chat_run_started">Běh začal %1$s</string>
     <string name="chat_run_started_with">Běh začal %1$s · %2$s</string>

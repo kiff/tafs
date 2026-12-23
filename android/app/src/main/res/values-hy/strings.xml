@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Հաղորդագրությունը չուղարկվեց։ %1$s</string>
     <string name="chat_not_sent_short">Չուղարկվեց</string>
     <string name="chat_not_stopped">Չկանգնեցվեց։ %1$s</string>
+    <string name="chat_offline_approve">Հաստատումը կրկին կաշխատի, երբ ինտերնետը վերադառնա։</string>
+    <string name="chat_offline_line">Ինտերնետ չկա։ Կարող եք շարունակել գրել։</string>
+    <string name="chat_offline_waiting">Ինտերնետ չկա։ Ձեր հաղորդագրություններն ինքնաբերաբար կուղարկվեն, երբ այն վերադառնա։</string>
     <string name="chat_outcome_approved">%1$s․ հաստատված է ձեր կողմից, կատարվեց</string>
     <string name="chat_outcome_approved_done">%1$s․ հաստատվեց, կատարվեց</string>
     <string name="chat_outcome_not_done">%1$s․ %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Մի ուղարկեք</string>
     <string name="chat_queued_sends_when_done">Կուղարկվի, երբ %1$s-ը ավարտի</string>
     <string name="chat_queued_this_answer">այս պատասխանը</string>
+    <string name="chat_queued_waiting">Սպասում է ուղարկման</string>
     <string name="chat_retry">Փորձեք նորից</string>
     <string name="chat_run_started">Գործարկումը սկսվեց %1$s</string>
     <string name="chat_run_started_with">Գործարկումը սկսվեց %1$s · %2$s</string>

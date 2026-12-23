@@ -719,6 +719,9 @@
     <string name="chat_not_sent">پیغام نہیں بھیجا گیا۔ %1$s</string>
     <string name="chat_not_sent_short">نہیں بھیجا گیا</string>
     <string name="chat_not_stopped">روکا نہیں گیا۔ %1$s</string>
+    <string name="chat_offline_approve">انٹرنیٹ واپس آنے پر منظوری دوبارہ کام کرے گی۔</string>
+    <string name="chat_offline_line">انٹرنیٹ نہیں ہے۔ آپ لکھتے رہ سکتے ہیں۔</string>
+    <string name="chat_offline_waiting">انٹرنیٹ نہیں ہے۔ انٹرنیٹ واپس آنے پر آپ کے پیغامات خود بھیجے جائیں گے۔</string>
     <string name="chat_outcome_approved">%1$s: آپ نے منظور کیا، ہو گیا</string>
     <string name="chat_outcome_approved_done">%1$s: منظور، ہو گیا</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">نہ بھیجیں</string>
     <string name="chat_queued_sends_when_done">%1$s کے مکمل ہونے پر بھیجا جاتا ہے</string>
     <string name="chat_queued_this_answer">یہ جواب</string>
+    <string name="chat_queued_waiting">بھیجنے کا انتظار</string>
     <string name="chat_retry">دوبارہ کوشش کریں</string>
     <string name="chat_run_started">رن %1$s پر شروع ہوا</string>
     <string name="chat_run_started_with">رن %1$s پر شروع ہوا · %2$s</string>

@@ -691,6 +691,9 @@
     <string name="chat_not_sent">សារមិនត្រូវបានផ្ញើទេ។ %1$s</string>
     <string name="chat_not_sent_short">មិនបានផ្ញើ</string>
     <string name="chat_not_stopped">មិនបានបញ្ឈប់ទេ។ %1$s</string>
+    <string name="chat_offline_approve">ការយល់ព្រមនឹងដំណើរការវិញ ពេលអ៊ីនធឺណិតត្រឡប់មកវិញ។</string>
+    <string name="chat_offline_line">គ្មានអ៊ីនធឺណិត។ អ្នកអាចបន្តសរសេរបាន។</string>
+    <string name="chat_offline_waiting">គ្មានអ៊ីនធឺណិត។ សាររបស់អ្នកនឹងផ្ញើដោយខ្លួនឯង ពេលអ៊ីនធឺណិតត្រឡប់មកវិញ។</string>
     <string name="chat_outcome_approved">%1$s៖ អ្នកបានអនុម័ត រួចរាល់</string>
     <string name="chat_outcome_approved_done">%1$s៖ បានអនុម័ត រួចរាល់</string>
     <string name="chat_outcome_not_done">%1$s៖ %2$s</string>
@@ -700,6 +703,7 @@
     <string name="chat_queued_dont_send">កុំផ្ញើ</string>
     <string name="chat_queued_sends_when_done">ផ្ញើនៅពេល %1$s រួចរាល់</string>
     <string name="chat_queued_this_answer">ចម្លើយនេះ</string>
+    <string name="chat_queued_waiting">កំពុងរង់ចាំផ្ញើ</string>
     <string name="chat_retry">ព្យាយាមម្តងទៀត</string>
     <string name="chat_run_started">ការដំណើរការបានចាប់ផ្តើម %1$s</string>
     <string name="chat_run_started_with">ការដំណើរការបានចាប់ផ្តើម %1$s · %2$s</string>

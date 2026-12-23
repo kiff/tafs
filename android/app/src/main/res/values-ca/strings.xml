@@ -719,6 +719,9 @@
     <string name="chat_not_sent">El missatge no s\'ha enviat. %1$s</string>
     <string name="chat_not_sent_short">No enviat</string>
     <string name="chat_not_stopped">No s\'ha aturat. %1$s</string>
+    <string name="chat_offline_approve">Aprova tornarà a funcionar quan torni internet.</string>
+    <string name="chat_offline_line">Sense internet. Pots continuar escrivint.</string>
+    <string name="chat_offline_waiting">Sense internet. Els teus missatges s’enviaran sols quan torni.</string>
     <string name="chat_outcome_approved">%1$s: aprovat per tu, fet</string>
     <string name="chat_outcome_approved_done">%1$s: aprovat, fet</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">No l\'enviïs</string>
     <string name="chat_queued_sends_when_done">S\'envia quan %1$s acabi</string>
     <string name="chat_queued_this_answer">aquesta resposta</string>
+    <string name="chat_queued_waiting">Esperant per enviar</string>
     <string name="chat_retry">Torna-ho a provar</string>
     <string name="chat_run_started">Execució iniciada %1$s</string>
     <string name="chat_run_started_with">Execució iniciada %1$s · %2$s</string>

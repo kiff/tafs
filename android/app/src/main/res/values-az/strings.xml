@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Mesaj göndərilmədi. %1$s</string>
     <string name="chat_not_sent_short">Göndərilmədi</string>
     <string name="chat_not_stopped">Dayandırılmadı. %1$s</string>
+    <string name="chat_offline_approve">İnternet qayıdanda təsdiq yenidən işləyəcək.</string>
+    <string name="chat_offline_line">İnternet yoxdur. Yazmağa davam edə bilərsiniz.</string>
+    <string name="chat_offline_waiting">İnternet yoxdur. İnternet qayıdanda mesajlarınız özü göndəriləcək.</string>
     <string name="chat_outcome_approved">%1$s: siz təsdiq etdiniz, tamamlandı</string>
     <string name="chat_outcome_approved_done">%1$s: təsdiq edildi, tamamlandı</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Göndərməyin</string>
     <string name="chat_queued_sends_when_done">%1$s bitirəndə göndərilir</string>
     <string name="chat_queued_this_answer">bu cavab</string>
+    <string name="chat_queued_waiting">Göndərilməyi gözləyir</string>
     <string name="chat_retry">Yenidən cəhd edin</string>
     <string name="chat_run_started">İş başladı: %1$s</string>
     <string name="chat_run_started_with">İş başladı: %1$s · %2$s</string>

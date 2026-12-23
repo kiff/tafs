@@ -775,6 +775,9 @@
     <string name="chat_not_sent">Žinutė neišsiųsta. %1$s</string>
     <string name="chat_not_sent_short">Neišsiųsta</string>
     <string name="chat_not_stopped">Nenutraukta. %1$s</string>
+    <string name="chat_offline_approve">Patvirtinimas vėl veiks, kai internetas grįš.</string>
+    <string name="chat_offline_line">Nėra interneto. Galite rašyti toliau.</string>
+    <string name="chat_offline_waiting">Nėra interneto. Jūsų žinutės išsiųs pačios, kai jis grįš.</string>
     <string name="chat_outcome_approved">%1$s: patvirtinote jūs, atlikta</string>
     <string name="chat_outcome_approved_done">%1$s: patvirtinta, atlikta</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -784,6 +787,7 @@
     <string name="chat_queued_dont_send">Nesiųsti</string>
     <string name="chat_queued_sends_when_done">Bus išsiųsta, kai baigs %1$s</string>
     <string name="chat_queued_this_answer">šis atsakymas</string>
+    <string name="chat_queued_waiting">Laukia siuntimo</string>
     <string name="chat_retry">Bandyti dar kartą</string>
     <string name="chat_run_started">Paleidimas pradėtas %1$s</string>
     <string name="chat_run_started_with">Paleidimas pradėtas %1$s · %2$s</string>

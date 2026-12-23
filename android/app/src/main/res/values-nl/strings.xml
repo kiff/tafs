@@ -719,6 +719,9 @@
     <string name="chat_not_sent">Het bericht is niet verzonden. %1$s</string>
     <string name="chat_not_sent_short">Niet verzonden</string>
     <string name="chat_not_stopped">Niet gestopt. %1$s</string>
+    <string name="chat_offline_approve">Goedkeuren werkt weer zodra het internet terug is.</string>
+    <string name="chat_offline_line">Geen internet. Je kunt verder schrijven.</string>
+    <string name="chat_offline_waiting">Geen internet. Je berichten gaan vanzelf zodra het terug is.</string>
     <string name="chat_outcome_approved">%1$s: door jou goedgekeurd, klaar</string>
     <string name="chat_outcome_approved_done">%1$s: goedgekeurd, klaar</string>
     <string name="chat_outcome_not_done">%1$s: %2$s</string>
@@ -728,6 +731,7 @@
     <string name="chat_queued_dont_send">Niet verzenden</string>
     <string name="chat_queued_sends_when_done">Wordt verzonden als %1$s klaar is</string>
     <string name="chat_queued_this_answer">dit antwoord</string>
+    <string name="chat_queued_waiting">Wacht op verzenden</string>
     <string name="chat_retry">Opnieuw proberen</string>
     <string name="chat_run_started">Run gestart %1$s</string>
     <string name="chat_run_started_with">Run gestart %1$s · %2$s</string>
