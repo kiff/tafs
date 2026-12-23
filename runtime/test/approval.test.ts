@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -90,7 +90,7 @@ interface Services {
   /** How long planque takes to answer the grants read, as when it's slow past the chat's read (27 Nov: 1.8 to 4 s). */
   grantsDelayMs?: number;
   /** What planque answers for one connection by its id (GET …/grants/{id}), where it isn't the list's: a status, or how long it takes. */
-  grantsByID?: Record<string, { status?: number; ms?: number; as?: string }>;
+  grantsByID?: Record<string, { status?: number; ms?: number }>;
   /** The connections read by their id, in order. */
   readByID?: string[];
   /** planque refusing the grants read (a status). */
@@ -141,8 +141,8 @@ function net(s: Services) {
       if (byID && (init?.method ?? "GET") === "GET") {
         if (!headers.authorization?.startsWith("Bearer ") || headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
         (s.readByID ??= []).push(byID);
-        const { status, ms, as } = s.grantsByID?.[byID] ?? {};
-        const found = s.grants.find((g) => g.id === (as ?? byID));
+        const { status, ms } = s.grantsByID?.[byID] ?? {};
+        const found = s.grants.find((g) => g.id === byID);
         if (ms) await new Promise((resolve) => setTimeout(resolve, ms));
         return status || !found ? new Response("{}", { status: status ?? 404 }) : new Response(JSON.stringify(found), { status: 200 });
       }
@@ -3523,12 +3523,10 @@ describe("each waiting approval card says what its fingerprint signs", () => {
   }, 20_000);
 
   it("takes no other connection's answer for the one it asked for", async () => {
-    const s = services();
-    s.grants = [grant({ status: "pending" }), { ...grant({ status: "connected" }), id: "g_other" }];
-    s.grantsDelayMs = 4000;
-    s.grantsByID = { g_1: { as: "g_other" } };
-    expect(await signs(await world(s))).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
-  }, 20_000);
+    const answers = (id: string) => (async () => new Response(JSON.stringify({ ...grant({ status: "connected" }), id }), { status: 200 })) as unknown as typeof fetch;
+    expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_1"))).toMatchObject({ id: "g_1" });
+    expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_other"))).toBeUndefined();
+  });
 
   it("reads no connection by its id when the list came in time, or when planque refuses this device's read", async () => {
     const s = services();
