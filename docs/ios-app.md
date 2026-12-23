@@ -654,14 +654,14 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   - tafs cloud's ask is read from the answer's own bytes (`ApprovalDecision.Ask.Built.read`), strictly: no key beyond the
     ask's own, `scheme` `kiff.request.v1`, an empty `message`, and a `request` of exactly `{id: "draft", method, path,
     body}`, `POST /v1/me/agent-drafts` on KIFF's own API (`builtCardsRequest`). tafs cloud's relayed `preview` is never read.
-  - As Android's: the phone writes the body as its own canonical JSON (`JCS.canonical`), asks KIFF itself for its words
+  - The phone writes the body as its own canonical JSON (`JCS.canonical`), asks KIFF itself for its words
     for exactly those bytes with its own session (`KIFFClient.previewDraft`), and holds them to that preview
     (`builtCardsCheck`, `SignCheck.draft`): only a draft's keys, the agent of the draft this card shows as the phone read
     it, at the top and as every Card's `subject` (a Card with none is refused), KIFF's digests, every Card worded, and
     KIFF's `card_title`. A body that takes the place of the draft the card shows (`replaces`) must name exactly that draft
     at the version the card showed the owner, as `{draft, version}`, both strings, and nothing else (`SignCheck`'s
     `replaces`); KIFF decides whether the replace counts. Words missing are said in the "couldn't be read" words; anything else, or a preview that
-    failed, is said on the card as not this card's, and nothing is drawn, signed or reported (as Android: a refusal
+    failed, is said on the card as not this card's, and nothing is drawn, signed or reported (a refusal
     before anything is signed reports nothing; a failure after the signature is reported `failed`).
   - What the person reads is KIFF's title and lines from that preview, never Coach's draft and never tafs cloud's, on a
     sheet of its own after the card's Approve (`BuiltCardsSheet`), blank lines dropped and no direction character.
@@ -671,8 +671,8 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     sends them. The report names KIFF's new draft (`{result: "confirmed", draft}`); an answer with no draft id is
     `failed`. tafs cloud answers "approved" only when KIFF's record says it's issued, for the same agent, with every
     signed term.
-  **The built Cards with an app's tools** (`tools_and_cards` with `request`, E4 3a′; `AppModel.approveToolsAndBuilt`), as
-  Android's: Approve also says `built_combined` on the same condition (never for a grant on the owner's own Chrome).
+  **The built Cards with an app's tools** (`tools_and_cards` with `request`, E4 3a′; `AppModel.approveToolsAndBuilt`):
+  Approve also says `built_combined` on the same condition (never for a grant on the owner's own Chrome).
   tafs cloud may then ask `tools_and_cards` with KIFF's draft route (`request`) in place of Coach's draft (`kiff`).
   - It's read as strictly (`ApprovalDecision.Ask.Built.readCombined`): the ask's own keys plus `planque`, `scheme`
     `kiff.requests.v1`, an empty `message`, no `kiff`. The planque part must be this card's approve for the digest shown
