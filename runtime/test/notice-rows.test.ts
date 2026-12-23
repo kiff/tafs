@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROW_KEYS, withError, withoutRows } from "../src/cloud/notice-rows.js";
+import { ROW_KEYS, withoutRows } from "../src/cloud/notice-rows.js";
 import type { AgreedRule } from "../src/cloud/rules.js";
 
 const RULES: AgreedRule[] = [
@@ -15,11 +15,8 @@ describe("the keys only tafs cloud sets on a notice (notice-rows.ts)", () => {
     const { withLine } = await import("../src/cloud/handler.js");
     const served = withLine(NOTICE) as Record<string, unknown>;
     expect(served).not.toHaveProperty("limit_lines");
-    expect(served.rules).toEqual(NOTICE.rules);
-    // Coach's text is kept, with each rule's gate said after it by tafs cloud from its data alone (option 3, agreedNotice): the
-    // read with no figure only goes ahead, so it's left unsaid (a read KIFF asks for is refused by its data, rules_kiff_asks).
-    expect(served.text).toBe(`${NOTICE.text}\nCreate refund: Within these limits, it goes ahead without asking you. Past this limit, it's refused.`);
-    expect(served.text).not.toContain("Never allowed.");
+    // Coach's text is all it says, and its rules stay in the chat's record (rules.ts servedNotice).
+    expect(served).toEqual({ type: "notice", id: "rules-1", text: NOTICE.text });
     expect(withLine({ type: "notice", id: "n", text: "t", limit_lines: [{ tool: "x", words: "Coach's own" }] })).toEqual({ type: "notice", id: "n", text: "t" });
   });
 
@@ -35,15 +32,11 @@ describe("the keys only tafs cloud sets on a notice (notice-rows.ts)", () => {
     }
     const served = withLine({ ...NOTICE, ...PLANTED }) as Record<string, unknown>;
     for (const k of ROW_KEYS) expect(served).not.toHaveProperty(k);
-    expect(served.rules).toEqual(NOTICE.rules);
+    expect(served.text).toBe(NOTICE.text);
     // A notice with none is served as it came, and another card's own keys are its own.
     expect(withLine({ type: "notice", id: "n", text: "t" })).toEqual({ type: "notice", id: "n", text: "t" });
     expect(withLine({ type: "confirm", id: "k", text: "t", card_title: "x" })).toMatchObject({ card_title: "x" });
     expect(withoutRows({ type: "notice", ...PLANTED, limit_lines: [] })).toEqual({ type: "notice" });
   });
 
-  // No Agree is drawn on a notice whose text tafs cloud couldn't say whole (lines_error), and none of Coach's keys stay on it.
-  it("says why a notice has no Agree, over none of the row keys it brings", () => {
-    expect(withError({ ...NOTICE, ...PLANTED }, "preview")).toEqual({ type: "notice", id: "rules-1", text: NOTICE.text, rules: NOTICE.rules, lines_error: "preview" });
-  });
 });

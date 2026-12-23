@@ -200,12 +200,24 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
  */
 export interface JobConnect { grant: string; digest: string; app: string; account: string; profile: string; tools: string[] }
 
+/** One of the lines KIFF has the person read before they sign, as the apps draw it: its kind, and its words. */
+export interface DrawnLine { category: string; words: string }
+
+/** KIFF's lines of a draft, held to the shape KIFF writes: none when any isn't it, so nothing takes part of them for all. */
+function drawnLines(raw: unknown): DrawnLine[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out = raw.map((l) => (l && typeof l === "object" ? l : {}) as { category?: unknown; words?: unknown });
+  return out.every((l): l is DrawnLine => typeof l.category === "string" && typeof l.words === "string" && l.words.trim() !== "") ? out : undefined;
+}
+
 /** A draft as tafs cloud reads it from KIFF (draftRead). */
 export interface DraftRead {
   status: string;
   agent: string;
   version?: string;
   cards?: unknown[];
+  /** The lines the apps draw of it (KIFF's `category_lines`), in the place of the Cards' own. */
+  lines?: DrawnLine[];
   confirmKey?: "window" | "critical";
   label?: string;
   /** On a draft another replaced, the draft read in its place. */
@@ -262,6 +274,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
     // Its Cards as KIFF shows them (each with its actions, limits and what happens past them), for a check before signing.
     // KIFF shows a draft with no Card as null: that's a draft with none, not a read without them.
     ...(Array.isArray(d.cards) ? { cards: d.cards } : d.cards === null ? { cards: [] } : {}),
+    ...(drawnLines(d.category_lines) ? { lines: drawnLines(d.category_lines) } : {}),
     // Which key confirms it, as KIFF decides (kiff/tafs#494): "window" when the draft widens nothing a Card in
     // force allows, so a tap inside an approval window does; "critical" when it needs the fingerprint.
     ...(d.confirm_key === "window" || d.confirm_key === "critical" ? { confirmKey: d.confirm_key } : {}),
