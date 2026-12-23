@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Prošnja iz klepeta: {taf}",
   "needs_you.asked_in_coach": "Prošnja iz klepeta: Coach",
   "needs_you.asks_lapses": "{taf} prosi: {what}. {reason}. Poteče ob {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Zahtev iz vaših računalnikov ni bilo mogoče prebrati. Nič od tega, kar prosijo, se ne zgodi brez vaše odobritve.",
   "needs_you.card_unit.changed": "Ta zahteva se je spremenila. Preden jo opustite, jo znova preberite.",
   "needs_you.card_unit.dismiss_prompt": "Opusti {title}",
   "needs_you.card_unit.not_dismissed": "Zahteva ni bila opuščena. {why}",

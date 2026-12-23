@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s ჩაიკეტა ზედმეტი მცდელობის შემდეგ. ჩაკეტეთ ეს მოწყობილობა (%2$s), განბლოკეთ მისი პაროლით, შემდეგ შეამოწმეთ ხელახლა.</string>
     <string name="approval_locked_unlock_device">%1$s ჩაიკეტა ზედმეტი მცდელობის შემდეგ. განბლოკეთ ეს მოწყობილობა მისი პაროლით, შემდეგ სცადეთ ხელახლა.</string>
     <string name="approval_new_fingerprint">თუ მოგვიანებით სხვა თითის ანაბეჭდს დაამატებთ, ამ ტელეფონზე დამტკიცება შეწყდება, სანამ ხელახლა არ დაამტკიცებთ.</string>
+    <string name="approval_no_app_text">არცერთი აპი არ არის დაკავშირებული და მას არ აქვს Card, ამიტომ ვერცერთ აპში ვერ იმოქმედებს და ფულს ვერ გადაიტანს. დაადასტურეთ მის დასაყენებლად.</string>
+    <string name="approval_no_app_title">taf-ის დაყენება აპის გარეშე</string>
     <string name="approval_no_fingerprint">დაამატეთ თითის ანაბეჭდი ამ ტელეფონზე, რომ მისგან დაამტკიცოთ. უარის თქმა კვლავ მუშაობს.</string>
     <string name="approval_no_key">ხელმოსაწერი გასაღები არ არის</string>
     <string name="approval_not_confirmed">არ დადასტურდა</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s გამორთულია tafs-ისთვის. გახსენით პარამეტრები და ჩართეთ: %2$s tafs-ისთვის.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s გამორთულია tafs-ისთვის. ჩართეთ tafs-ის პარამეტრებში, რომ დაამტკიცოთ.</string>
+    <string name="approval_unpaired_asked">მოთხოვნა კომპიუტერიდან, რომელიც შესულია თქვენს ანგარიშზე, მაგრამ არ არის დაწყვილებული ამ ტელეფონთან.</string>
+    <string name="approval_unpaired_computer">%1$s · შესვლის დრო: %2$s</string>
+    <string name="approval_unpaired_declined">უარყოფილია და ის კომპიუტერი გამოყვანილია ანგარიშიდან.</string>
+    <string name="approval_unpaired_not_me">ეს მე არ ვყოფილვარ</string>
     <string name="approval_view_only">კვლავ შედით ამ ტელეფონზე დასამტკიცებლად ან დაამტკიცეთ სხვა ტელეფონიდან.</string>
     <string name="approval_view_only_mac">ამ Mac-ს მხოლოდ ნახვა შეუძლია. აქ დასამტკიცებლად დაამატეთ ის ტელეფონიდან: ანგარიში › მოწყობილობები › მოწყობილობის დამატება.</string>
     <string name="approval_why">ყოველი დამტკიცება, რომელსაც tafs-ში აძლევთ, Card, კავშირი ან გადახდა ლიმიტზე მეტი, ამ ტელეფონზე იწერება გასაღებით, რომელსაც მხოლოდ თქვენი თითის ანაბეჭდი ხსნის. თქვენი PIN ან ნიმუში ვერ ამტკიცებს.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">მოთხოვნილია ჩატში: %1$s</string>
     <string name="needs_you_asked_in_coach">მოთხოვნილია ჩატში: Coach</string>
     <string name="needs_you_asks_lapses">%1$s კითხულობს: %2$s. %3$s. ვადა ეწურება: %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">თქვენი კომპიუტერებიდან მოთხოვნების წაკითხვა ვერ მოხერხდა. თქვენი დადასტურების გარეშე არცერთი არ შესრულდება.</string>
     <string name="needs_you_card_unit_changed">ეს მოთხოვნა შეიცვალა. წაიკითხეთ ხელახლა, სანამ უარყოფთ.</string>
     <string name="needs_you_card_unit_dismiss_prompt">უარყავით: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">მოთხოვნა არ უარყოფილა. %1$s</string>

@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">অনেকবার চেষ্টার পর %1$s লক হয়ে গেছে। এই %2$s লক করুন, পাসকোড দিয়ে আনলক করুন, তারপর আবার যাচাই করুন।</string>
     <string name="approval_locked_unlock_device">অনেকবার চেষ্টার পর %1$s লক হয়ে গেছে। এই ডিভাইস পাসকোড দিয়ে আনলক করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="approval_new_fingerprint">পরে আরেকটি আঙুলের ছাপ যোগ করলে, আবার অনুমোদন না করা পর্যন্ত এই ফোনে অনুমোদন বন্ধ থাকে।</string>
+    <string name="approval_no_app_text">কোনো অ্যাপ সংযুক্ত নেই এবং এর কোনো Card নেই, তাই এটি কোনো অ্যাপে কাজ করতে বা টাকা সরাতে পারে না। সেট আপ করতে অনুমোদন করুন।</string>
+    <string name="approval_no_app_title">অ্যাপ ছাড়া একটি taf সেট আপ করুন</string>
     <string name="approval_no_fingerprint">এই ফোন থেকে অনুমোদন করতে এতে একটি আঙুলের ছাপ যোগ করুন। প্রত্যাখ্যান তবু কাজ করে।</string>
     <string name="approval_no_key">সই করার মতো কী নেই</string>
     <string name="approval_not_confirmed">নিশ্চিত হয়নি</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs-এর জন্য %1$s বন্ধ করা আছে। সেটিংস খুলে tafs-এর জন্য %2$s চালু করুন।</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs-এর জন্য %1$s বন্ধ করা আছে। অনুমোদন করতে tafs-এর সেটিংসে এটি চালু করুন।</string>
+    <string name="approval_unpaired_asked">আপনার অ্যাকাউন্টে সাইন ইন করা, কিন্তু এই ফোনের সাথে পেয়ার না করা একটি কম্পিউটার থেকে অনুরোধ।</string>
+    <string name="approval_unpaired_computer">%1$s · সাইন ইনের সময়: %2$s</string>
+    <string name="approval_unpaired_declined">প্রত্যাখ্যান করা হয়েছে, এবং সেই কম্পিউটারটি সাইন আউট হয়েছে।</string>
+    <string name="approval_unpaired_not_me">এটা আমি নই</string>
     <string name="approval_view_only">অনুমোদন করতে এই ফোনে আবার সাইন ইন করুন, অথবা আপনার অন্য ফোন থেকে অনুমোদন করুন।</string>
     <string name="approval_view_only_mac">এই Mac শুধু দেখতে পারে। এখানে অনুমোদন করতে আপনার ফোন থেকে এটি যোগ করুন: অ্যাকাউন্ট › ডিভাইস › ডিভাইস যোগ করুন।</string>
     <string name="approval_why">tafs-এ আপনার দেওয়া প্রতিটি অনুমোদন, Card, সংযোগ বা সীমার বেশি অর্থপ্রদান, এই ফোনে এমন একটি কী দিয়ে সই হয় যা শুধু আপনার আঙুলের ছাপ খোলে। আপনার PIN বা প্যাটার্ন অনুমোদন করতে পারে না।</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">%1$s-এর চ্যাটে চাওয়া হয়েছে</string>
     <string name="needs_you_asked_in_coach">Coach-এ চাওয়া হয়েছে</string>
     <string name="needs_you_asks_lapses">%1$s জিজ্ঞেস করছে: %2$s। %3$s। এটি %4$s-এ শেষ হয়ে যায়। %5$s</string>
+    <string name="needs_you_asks_unread">আপনার কম্পিউটার থেকে পাঠানো অনুরোধগুলো পড়া যায়নি। আপনার অনুমোদন ছাড়া কোনোটিই এগোবে না।</string>
     <string name="needs_you_card_unit_changed">এই অনুরোধ বদলেছে। বাতিল করার আগে আবার পড়ুন।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s বাতিল করুন</string>
     <string name="needs_you_card_unit_not_dismissed">অনুরোধ বাতিল হয়নি। %1$s</string>

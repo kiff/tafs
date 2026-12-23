@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Чатад хүссэн: {taf}",
   "needs_you.asked_in_coach": "Чатад хүссэн: Coach",
   "needs_you.asks_lapses": "{taf} асууж байна: {what}. {reason}. {time}-д хугацаа дуусна. {nothing_sent}",
+  "needs_you.asks_unread": "Таны компьютерүүдээс ирсэн хүсэлтийг уншиж чадсангүй. Таны зөвшөөрөлгүйгээр аль нь ч үргэлжлэхгүй.",
   "needs_you.card_unit.changed": "Энэ хүсэлт өөрчлөгдсөн. Хаахаасаа өмнө дахин уншина уу.",
   "needs_you.card_unit.dismiss_prompt": "{title}-ийг хаах",
   "needs_you.card_unit.not_dismissed": "Хүсэлтийг хаасангүй. {why}",

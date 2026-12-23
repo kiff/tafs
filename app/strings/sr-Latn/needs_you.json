@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Zatraženo u razgovoru: {taf}",
   "needs_you.asked_in_coach": "Zatraženo u razgovoru: Coach",
   "needs_you.asks_lapses": "{taf} pita: {what}. {reason}. Prestaje važiti u {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Zahteve sa vaših računara nije bilo moguće pročitati. Ništa od onoga što traže ne ide dalje bez vašeg odobrenja.",
   "needs_you.card_unit.changed": "Ovaj se zahtev promenio. Pročitajte ga ponovo pre odbacivanja.",
   "needs_you.card_unit.dismiss_prompt": "Odbacite: {title}",
   "needs_you.card_unit.not_dismissed": "Zahtev nije odbačen. {why}",

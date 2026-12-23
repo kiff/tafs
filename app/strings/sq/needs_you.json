@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Kërkuar në bisedë: {taf}",
   "needs_you.asked_in_coach": "Kërkuar në Coach",
   "needs_you.asks_lapses": "{taf} pyet: {what}. {reason}. Skadon në {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Kërkesat nga kompjuterët e tu nuk u lexuan dot. Asgjë nga ato që kërkojnë nuk vazhdon pa miratimin tënd.",
   "needs_you.card_unit.changed": "Kjo kërkesë ndryshoi. Lexojeni sërish para se ta hidhni poshtë.",
   "needs_you.card_unit.dismiss_prompt": "Hidhni poshtë: {title}",
   "needs_you.card_unit.not_dismissed": "Kërkesa nuk u hodh poshtë. {why}",

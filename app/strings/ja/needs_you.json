@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "{taf}のチャットで依頼",
   "needs_you.asked_in_coach": "Coachで依頼",
   "needs_you.asks_lapses": "{taf}からのリクエスト：{what}。{reason}。{time}に期限切れになります。{nothing_sent}",
+  "needs_you.asks_unread": "コンピューターからの依頼を読み込めませんでした。あなたが承認しない限り、どの依頼も進みません。",
   "needs_you.card_unit.changed": "このリクエストは変更されました。閉じる前にもう一度確認してください。",
   "needs_you.card_unit.dismiss_prompt": "{title}を閉じる",
   "needs_you.card_unit.not_dismissed": "リクエストを閉じられませんでした。{why}",

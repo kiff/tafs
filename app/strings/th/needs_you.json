@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "ขอในแชตของ {taf}",
   "needs_you.asked_in_coach": "ขอใน Coach",
   "needs_you.asks_lapses": "{taf} ถามว่า: {what} {reason} จะหมดอายุเมื่อ {time} {nothing_sent}",
+  "needs_you.asks_unread": "อ่านคำขอจากคอมพิวเตอร์ของคุณไม่ได้ ไม่มีคำขอใดดำเนินต่อหากคุณไม่อนุมัติ",
   "needs_you.card_unit.changed": "คำขอนี้เปลี่ยนไป อ่านอีกครั้งก่อนปิด",
   "needs_you.card_unit.dismiss_prompt": "ปิด {title}",
   "needs_you.card_unit.not_dismissed": "ยังไม่ได้ปิดคำขอ {why}",

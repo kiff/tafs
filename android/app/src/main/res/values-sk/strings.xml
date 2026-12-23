@@ -135,6 +135,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s je po príliš mnohých pokusoch zamknuté. Zamknite tento %2$s, odomknite ho kódom a skontrolujte to znova.</string>
     <string name="approval_locked_unlock_device">%1$s je po príliš mnohých pokusoch zamknuté. Odomknite toto zariadenie kódom a skúste to znova.</string>
     <string name="approval_new_fingerprint">Ak neskôr pridáte ďalší odtlačok prsta, schvaľovanie v tomto telefóne prestane fungovať, kým ho znova neschválite.</string>
+    <string name="approval_no_app_text">Nie je pripojená žiadna aplikácia a nemá Card, takže nemôže konať v žiadnej aplikácii ani hýbať peniazmi. Schváľte a nastavíte ho.</string>
+    <string name="approval_no_app_title">Nastaviť taf bez aplikácie</string>
     <string name="approval_no_fingerprint">Ak chcete z tohto telefónu schvaľovať, pridajte doň odtlačok prsta. Odmietať sa dá aj tak.</string>
     <string name="approval_no_key">Nie je čím podpísať</string>
     <string name="approval_not_confirmed">Nepotvrdené</string>
@@ -207,6 +209,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s je pre tafs vypnuté. Otvorte Nastavenia a zapnite pre tafs %2$s.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s je pre tafs vypnuté. Na schvaľovanie ho zapnite v nastaveniach tafs.</string>
+    <string name="approval_unpaired_asked">Žiadosť z počítača prihláseného do vášho účtu, ktorý nie je spárovaný s týmto telefónom.</string>
+    <string name="approval_unpaired_computer">%1$s · prihlásený od %2$s</string>
+    <string name="approval_unpaired_declined">Zamietnuté a ten počítač bol odhlásený.</string>
+    <string name="approval_unpaired_not_me">Nebolo to odo mňa</string>
     <string name="approval_view_only">Na schvaľovanie sa v tomto telefóne prihláste znova, alebo schváľte z druhého telefónu.</string>
     <string name="approval_view_only_mac">Tento Mac môže len prezerať. Ak chcete tu schvaľovať, pridajte ho z telefónu: Účet › Zariadenia › Pridať zariadenie.</string>
     <string name="approval_why">Každé schválenie, ktoré v tafs dáte, či ide o Card, pripojenie alebo platbu nad limit, sa podpisuje v tomto telefóne kľúčom, ktorý odomkne len váš odtlačok prsta. PIN ani vzor schvaľovať nemôžu.</string>
@@ -2176,6 +2182,7 @@
     <string name="needs_you_asked_in_chat">Žiadosť z chatu: %1$s</string>
     <string name="needs_you_asked_in_coach">Žiadosť z chatu: Coach</string>
     <string name="needs_you_asks_lapses">%1$s žiada: %2$s. %3$s. Vyprší o %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Žiadosti z vašich počítačov sa nepodarilo načítať. Nič z toho, o čo žiadajú, sa nevykoná bez vášho schválenia.</string>
     <string name="needs_you_card_unit_changed">Táto žiadosť sa zmenila. Pred zamietnutím si ju prečítajte znova.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Zamietnuť %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Žiadosť sa nezamietla. %1$s</string>

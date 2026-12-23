@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Sohbette istendi: {taf}",
   "needs_you.asked_in_coach": "Sohbette istendi: Coach",
   "needs_you.asks_lapses": "{taf} soruyor: {what}. {reason}. Süresi şu saatte dolar: {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Bilgisayarlarınızdan gelen istekler okunamadı. Onay vermeden hiçbiri ilerlemez.",
   "needs_you.card_unit.changed": "Bu istek değişti. Kapatmadan önce tekrar okuyun.",
   "needs_you.card_unit.dismiss_prompt": "Kapat: {title}",
   "needs_you.card_unit.not_dismissed": "İstek kapatılmadı. {why}",
