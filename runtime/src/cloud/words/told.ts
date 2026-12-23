@@ -8,8 +8,15 @@ import { franc } from "franc";
  * What a message means is never read, and no list of ours decides: this says which language, or nothing.
  */
 
-/** A paragraph shorter than this, in letters, isn't read: under it, no library's word is worth naming. */
+/** A paragraph this long, in letters, can be named firmly (0.14% wrong on our own catalogs, 23 Dec). */
 export const TOLD_MIN_LETTERS = 40;
+/**
+ * A paragraph this long, and under TOLD_MIN_LETTERS, is read too, but only ever said with the person's way out ("reads
+ * as"): on our own catalogs, 0.34% wrong from 30 letters and 0.57% from 20, against 1.28% under 20. A count's sixth row
+ * ("Remind me every Friday to send the timesheets.", 38 letters) went unread under the first floor, and was answered in
+ * the app's German.
+ */
+export const TOLD_SOFT_MIN_LETTERS = 20;
 
 /** franc's ISO 639-3 codes, as eld's ISO 639-1 ones, for the languages tafs speaks. */
 const FROM_ISO3: Record<string, string> = {
@@ -59,9 +66,14 @@ export type Told = { told: string; whole: boolean } | { untold: true } | { short
 export function toldLanguage(words: string): Told {
   const paragraphs = words.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => letters(p) > 0);
   const long = paragraphs.filter((p) => letters(p) >= TOLD_MIN_LETTERS);
-  if (!long.length) return { short: true };
-  const each = long.map(paragraphTold);
-  const first = each[0];
-  // A short ask over a long pasted mail ("What does this customer want?" over French) reads as the mail's: never whole.
-  return first && each.every((l) => l === first) ? { told: first, whole: long.length === paragraphs.length } : { untold: true };
+  const read = paragraphs.filter((p) => letters(p) >= TOLD_SOFT_MIN_LETTERS);
+  const longTold = long.map(paragraphTold);
+  // A long paragraph the two don't agree on, or two long ones told apart: the rule, word for word.
+  if (longTold.some((l) => !l) || new Set(longTold).size > 1) return { untold: true };
+  const told = read.map(paragraphTold).filter((l): l is string => !!l);
+  if (!told.length) return long.length ? { untold: true } : { short: true };
+  if (new Set(told).size > 1) return { untold: true };
+  // Whole only when every paragraph is long and told: a short ask over a long pasted mail ("What does this customer
+  // want?" over French) reads as the mail's, and a message of 20 to 39 letters is never whole.
+  return { told: told[0]!, whole: long.length === paragraphs.length && longTold.length === paragraphs.length };
 }

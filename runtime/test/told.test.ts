@@ -13,6 +13,9 @@ describe("the language a person's words are in", () => {
 
   it("says nothing of a short line: a yes, a time, an order of three words", () => {
     for (const s of ["yes", "7h30", "Do it now.", "Mach es jetzt.", "12", "ok, go"]) expect(toldLanguage(s), s).toEqual({ short: true });
+    // 20 to 39 letters: read, never whole; a short question both don't agree on stays short.
+    expect(toldLanguage("Remind me every Friday to send the timesheets.")).toEqual({ told: "en", whole: false });
+    expect(toldLanguage("Can you help me with my invoices?")).toEqual({ short: true });
     expect("Do it now, please, and tell me".replace(/\P{L}/gu, "").length).toBeLessThan(TOLD_MIN_LETTERS);
   });
 

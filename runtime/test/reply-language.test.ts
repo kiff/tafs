@@ -82,7 +82,8 @@ describe("a taf's reply language", () => {
     const w = await world();
     const r = await send(w, ROWS, "en-GB,en;q=0.9", { text: "Ajoute la commande A-1043, deux tasses bleues", new_chat: true });
     const said = await lastSaid(w, r.body.session as string);
-    expect(said.startsWith("[tafs language] Answer in the language of the person's message")).toBe(true);
+    // 23 Dec: 20 to 39 letters are read too, and said only with the way out: French, not the app's English.
+    expect(said.startsWith("[tafs language] Their message reads as French: answer in French, unless what they ask is plainly in another language")).toBe(true);
     expect(ownerWords(said)).toBe("Ajoute la commande A-1043, deux tasses bleues");
   });
 
@@ -260,4 +261,19 @@ describe("a taf's reply language", () => {
     expect(said).not.toContain("in French");
   });
 
+
+  // 23 Dec, the count's sixth row: 38 letters of plain English, unread under the first floor, answered in the app's German.
+  it("a sentence of 20 to 39 letters is named with its way out, never firmly and never kept: the count's sixth row", async () => {
+    const w = await world();
+    const text = "Remind me every Friday to send the timesheets.";
+    const r = await send(w, COACH, "de-DE", { text, new_chat: true });
+    const session = r.body.session as string;
+    expect(await lastSaid(w, session)).toContain("[tafs language] Their message reads as English: answer in English, unless what they ask is plainly in another language");
+    // On an English app it's still not firm: under 40 letters nothing is.
+    const en = await world();
+    const e = await send(en, COACH, "en", { text, new_chat: true });
+    expect(await lastSaid(en, e.body.session as string)).not.toContain("They write in English");
+    await send(en, COACH, "en", { text: "yes", session: e.body.session });
+    expect(await lastSaid(en, e.body.session as string)).not.toContain("in this chat");
+  });
 });
