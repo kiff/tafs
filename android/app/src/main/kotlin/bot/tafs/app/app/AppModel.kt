@@ -1667,6 +1667,14 @@ class AppModel(
   val asksUnread: StateFlow<Boolean> = _asksUnread
 
   /**
+   * The asks for a connection whose digest this phone couldn't work out over planque's own words for it, read by that digest
+   * (planque refused it, or it didn't check here): no frame, and the card says so (`approval.digest_unchecked`) in place of
+   * "can't be approved here". As the iPhone's `askUnchecked`.
+   */
+  private val _askUnchecked = MutableStateFlow<Set<String>>(emptySet())
+  val askUnchecked: StateFlow<Set<String>> = _askUnchecked
+
+  /**
    * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
    * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
    */
@@ -2088,6 +2096,7 @@ class AppModel(
     _reconnects.value = emptyList()
     _asks.value = emptyList()
     _asksUnread.value = false
+    _askUnchecked.value = emptySet()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
@@ -2823,6 +2832,7 @@ class AppModel(
     _reconnects.value = emptyList()
     _asks.value = emptyList()
     _asksUnread.value = false
+    _askUnchecked.value = emptySet()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
@@ -3943,7 +3953,7 @@ class AppModel(
       else if (tafId == COACH_CHAT) {
         // With this phone's read proof and the steps it signs, so each approval card says whether it signs the Card (`signs`).
         val proof = coachReadProof()
-        cloud.conversation(cloudId, session = _state.value.coachChat, proof = proof, can = if (proof != null && sessionHasApprovalKey) listOf("tools_and_cards", "key_and_cards", "signs") else emptyList())
+        cloud.conversation(cloudId, session = _state.value.coachChat, proof = proof, can = if (proof != null && sessionHasApprovalKey) listOf("tools_and_cards", "key_and_cards", "signs", "no_app_cards") else emptyList())
       } else cloud.conversation(cloudId)
     } catch (e: CancellationException) {
       throw e
@@ -6193,10 +6203,12 @@ class AppModel(
       if (generation == accountGeneration) _asksUnread.value = true
       return
     }
-    val frames = asks.mapNotNull { ask -> askFrame(ask)?.let { ask.id to it } }.toMap()
+    val unchecked = mutableSetOf<String>()
+    val frames = asks.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
     runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} drawn") }
     _askFrames.value = frames
+    _askUnchecked.value = unchecked
     _asks.value = asks
     _asksUnread.value = false
   }
@@ -6212,7 +6224,7 @@ class AppModel(
     return null
   }
 
-  private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
+  private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask, unchecked: MutableSet<String>? = null): bot.tafs.app.kiff.AskFrame? {
     val act = askAct(ask) ?: return notDrawn(null, "no_act")
     return try {
       when (act) {
@@ -6239,7 +6251,7 @@ class AppModel(
         is bot.tafs.app.kiff.AskAct.ApproveOnce -> bot.tafs.app.kiff.AskFrame.Held(act.exception)
         // Coach's tools step: drawn from this phone's own start and KIFF's own lines for its draft, never from the ask.
         bot.tafs.app.kiff.AskAct.CoachTools -> coachToolsAsked(ask)
-        is bot.tafs.app.kiff.AskAct.PlanqueGrant -> planqueGrantAsked(ask, act)
+        is bot.tafs.app.kiff.AskAct.PlanqueGrant -> planqueGrantAsked(ask, act, unchecked)
         else -> null
       }
     } catch (e: CancellationException) {
@@ -6303,19 +6315,32 @@ class AppModel(
     bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl, kiff.gatewayUrl, planque.baseUrl)
 
   /**
-   * A connection's approve a computer asked for, drawn from this phone's own read of planque on its own account: a request nobody
-   * answered, its digest planque's, and this phone's own approve body byte for byte the ask's. Anything else gets no frame, so
-   * the ask offers Decline only.
+   * A connection's approve a computer asked for, drawn from this phone's own read of planque on its own account, by the ask's own
+   * digest: a request nobody answered, in the words that digest is of, worked out again here, and this phone's own approve body
+   * byte for byte the ask's. Anything else gets no frame, so the ask offers Decline only; one whose digest planque refused or
+   * that didn't check here is put in [unchecked], and the card says so.
    */
-  private suspend fun planqueGrantAsked(ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant): bot.tafs.app.kiff.AskFrame? {
+  private suspend fun planqueGrantAsked(
+    ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.PlanqueGrant, unchecked: MutableSet<String>? = null,
+  ): bot.tafs.app.kiff.AskFrame? {
     if (act.tenant != kiffTenant) return notDrawn(act, "other_account")
     // planque is read first, then asked whether it's ready: at a start the asks are read before planque is, and judged by the
     // state before that read, a connection asked for was never drawn, however long it waited.
     refreshConnections()
     if (!_state.value.planqueReady) return notDrawn(act, "planque_not_ready")
-    val grant = _state.value.grants.firstOrNull { it.id == act.grant } ?: return notDrawn(act, "grant_not_read")
+    val digest = askedDigest(ask) ?: return notDrawn(act, "no_digest")
+    // Read by the ask's own digest (kiff/planque#1010): planque answers in the words that digest is of, which are the computer's
+    // language when it reads planque in another, and this phone works the digest out again over them. A digest planque refuses,
+    // or one that doesn't check here, is never drawn: the card says so.
+    val read = try {
+      grantByDigest(act.grant, digest)
+    } catch (e: PlanqueError.Server) {
+      if (e.status != 404) throw e
+      unchecked?.add(ask.id)
+      return notDrawn(act, "digest_not_this")
+    }
+    val grant = askedGrant(read, digest) ?: run { unchecked?.add(ask.id); return notDrawn(act, "digest_unchecked") }
     if (grant.status != "pending") return notDrawn(act, "grant_not_waiting")
-    if (!grant.digestMatches) return notDrawn(act, "digest_differs")
     val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return notDrawn(act, "no_body_here")
     if (!mine.contentEquals(ask.body.toByteArray())) return notDrawn(act, "body_differs")
     // A profile is drawn, and signed, only with KIFF's words for exactly it: unread, the ask offers Decline only.
@@ -6323,6 +6348,19 @@ class AppModel(
     loadProfileWords(grant.id)
     val words = _state.value.profileWordsFor(grant) ?: return notDrawn(act, "profile_words_unread")
     return bot.tafs.app.kiff.AskFrame.Grant(grant, words)
+  }
+
+  /** The digest a connection's ask approves, from its body (`digest`), or null. */
+  private fun askedDigest(ask: bot.tafs.app.kiff.Ask): String? =
+    (bot.tafs.app.kiff.Asks.bodyFields(ask)?.get("digest") as? kotlinx.serialization.json.JsonPrimitive)
+      ?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() }
+
+  /** planque's grant [id] in the words of [digest], read signed by this device, as the list is ([refreshConnections]). */
+  private suspend fun grantByDigest(id: String, digest: String): Grant? {
+    planque.tenant = kiffTenant ?: return null
+    planque.deviceLoader = { kiff.thisDeviceId() }
+    val signer = signer
+    return planque.grant(id, digest) { signer.signConfirmed(it) }
   }
 
   /**
@@ -6427,7 +6465,8 @@ class AppModel(
     _askError.value = null
     try {
       kiff.tenant = tenant
-      approvalReason = reason
+      // The fingerprint's own sheet says what Decline does, and to which computer: it approves nothing.
+      approvalReason = bot.tafs.app.views.askComputer(ask).takeIf { it.isNotBlank() }?.let(Words.Approval::askDeclineSheet) ?: reason
       val signer = signer
       kiff.setupSigner = { signer.signConfirmed(it) }
       try { kiff.declineAsk(ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
@@ -7497,7 +7536,11 @@ class AppModel(
       val grant: Grant
       var draft: AgentDraft? = null
       try {
-        grant = planque.grants().firstOrNull { it.id == grantId } ?: return Connected.Failed(Words.Connect.noSuchConnection, told = "There's no connection with that id.")
+        // A computer's ask is read by the digest it was drawn by (planqueGrantAsked), in the words that digest is of: the list is in
+        // this phone's language, and where the computer read planque in another, its grant's digest isn't the ask's. The checks
+        // below hold it as they hold the list's: its digest worked out again here, the one drawn, and the approve body the ask's.
+        val read = if (ask != null && shownDigest != null) planque.grant(grantId, shownDigest) else planque.grants().firstOrNull { it.id == grantId }
+        grant = read ?: return Connected.Failed(Words.Connect.noSuchConnection, told = "There's no connection with that id.")
         if (draftId != null && grant.connected) draft = kiff.draft(draftId)
       } catch (e: CancellationException) {
         throw e
@@ -13540,6 +13583,12 @@ class AppModel(
   }
 
   companion object {
+    /**
+     * The grant planque answered for an ask's [digest], only where this phone worked that same digest out again over the words
+     * that came ([Grant.digestMatches]): never one whose words it couldn't check, nor another digest than the ask's. As the iPhone's.
+     */
+    internal fun askedGrant(read: Grant?, digest: String): Grant? = read?.takeIf { it.digestMatches && it.digest == digest }
+
     /** The log tag of this phone's asks reads: their outcome and status, never their content. */
     const val ASKS_LOG = "tafs.asks"
 
@@ -13664,25 +13713,30 @@ class AppModel(
       if (!isNoAppCard(c) || c.signs?.card != true || c.signs?.nothingToSign == true) return null
       // Words that show nothing once drawn (blank, or only characters that draw nothing) are none: no Approve under them.
       fun line(s: String?): String? = s?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }
-      return NoAppWords(line(c.title) ?: return null, line(c.text) ?: return null, line(c.draftVersion) ?: return null)
+      // No text of its own when KIFF's lines say what it sets up (a phone line's card): those are drawn instead, never nothing.
+      // A text that's sent and draws nothing is no words at all, as a title or version that draws nothing is.
+      val text = c.text?.let { line(it) ?: return null }
+      return NoAppWords(line(c.title) ?: return null, text, line(c.draftVersion) ?: return null)
     }
 
     /**
      * What a no-app card is approved under, or none: both checks, neither alone. tafs cloud's checked words ([noAppWords]), and
-     * KIFF's draft as this phone read it, the card's own, unsigned and at the words' version, holding no Card, or only tafs cloud's
-     * item Cards, each exactly as tafs cloud gives it for the draft's own agent ([bot.tafs.app.kiff.ItemCards.only], read on KIFF's
-     * Cards as sent). Read, never unknown. So what the fingerprint approves is never vouched for by the words' writer only. As
-     * the iPhone's `noAppApprovable`.
+     * KIFF's draft as this phone read it, the card's own, unsigned and at the words' version, holding no Card, or Cards whose lines
+     * KIFF sent whole and this phone draws ([noAppDraft]). Read, never unknown. A card with no text of its own needs those lines:
+     * with no Card and no text, nothing would say what it sets up. So what the fingerprint approves is never vouched for by the
+     * words' writer only. As the iPhone's `noAppApprovable`.
      */
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
-      return words.takeIf { noAppDraft(draft, c.draft, words.draftVersion) }
+      if (!noAppDraft(draft, c.draft, words.draftVersion)) return null
+      return words.takeIf { it.text != null || !draft?.cards.isNullOrEmpty() }
     }
 
     /**
      * The draft half of a taf with no app's approval, alone: KIFF's draft [id] as this phone read it, unsigned, at [version],
-     * holding no Card, or only tafs cloud's item Cards ([bot.tafs.app.kiff.ItemCards.only], read on KIFF's Cards as sent). Read,
-     * never unknown: Cards null or absent is false. The phone's own no-app card ([noAppApprovable]) and a computer's ask to
+     * holding no Card, or Cards whose lines KIFF sent (`category_lines`), every one placed, so the card draws them as any other
+     * Card's ([bot.tafs.app.kiff.DraftLines]: one line it can't place, and there are none). Read, never unknown: Cards null or absent
+     * is false, and so are Cards with terms and no words of KIFF's ([bot.tafs.app.kiff.AgentDraft.opensUnworded]). The phone's own no-app card ([noAppApprovable]) and a computer's ask to
      * confirm such a draft (`AskFrame.NoApp`) both stand on it, so the rule is written once.
      */
     fun noAppDraft(draft: bot.tafs.app.kiff.AgentDraft?, id: String?, version: String): Boolean {
@@ -13690,9 +13744,8 @@ class AppModel(
       if (draft.signed || draft.version.isBlank() || draft.version != version) return false
       val cards = draft.cards ?: return false
       if (cards.isEmpty()) return true
-      // Item Cards only: every one checked on KIFF's own Cards, and the same Cards the typed read has, one for one.
-      val raw = draft.rawCards ?: return false
-      return raw.size == cards.size && bot.tafs.app.kiff.ItemCards.only(raw, draft.agentId)
+      // Cards: drawn only from KIFF's own lines, read whole, never from the Cards' terms.
+      return draft.lines != null && !draft.opensUnworded
     }
 
     /**
@@ -13706,9 +13759,10 @@ class AppModel(
         draft.signed -> "signed"
         draft.version.isBlank() || draft.version != words.draftVersion -> "version"
         draft.cards == null -> "cards_not_read"
-        draft.cards.isEmpty() -> null
-        draft.rawCards == null || draft.rawCards.size != draft.cards.size -> "cards_read_differently"
-        else -> bot.tafs.app.kiff.ItemCards.refusal(draft.rawCards, draft.agentId)?.let { "item Cards: $it" }
+        draft.cards.isEmpty() -> if (words.text == null) "no_text_no_card" else null
+        draft.lines == null -> "lines_not_read"
+        draft.opensUnworded -> "card_words_missing"
+        else -> null
       }
     }
 
@@ -13998,7 +14052,7 @@ internal fun endpointOn(base: String, address: String): String {
 private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
 
 /** A taf with no app's approval, in tafs cloud's checked words ([AppModel.noAppWords]): what its one fingerprint approves. */
-data class NoAppWords(val title: String, val text: String, val draftVersion: String)
+data class NoAppWords(val title: String, val text: String?, val draftVersion: String)
 
 /** tafs cloud's code for a Go back whose version is live already (install line B). */
 
