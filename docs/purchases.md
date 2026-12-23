@@ -1,8 +1,9 @@
 # Purchases: the held purchase on the phone
 
 A taf that buys something does it within its Card. When the Card's mode is **Ask me each time**,
-or a purchase goes past a limit of **Buy within these limits**, KIFF holds it, and the owner
-answers it on the phone. This page covers the apps' half. KIFF builds the case, decides it,
+KIFF holds each purchase, and the owner answers it on the phone. Past one of the Card's limits, in
+either mode, a purchase is refused and nothing is held ([needs-from-kiff.md](needs-from-kiff.md),
+item 16). This page covers the apps' half. KIFF builds the case, decides it,
 issues the single-use card and signs the receipt. The phone draws KIFF's words and signs the
 owner's answer.
 

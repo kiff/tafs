@@ -214,3 +214,21 @@ and, once another currency is served, `card_total`.
 - **tafs's part:** the commerce contract lists them as `added`, and the apps treat them as optional until KIFF sends
   them. Every key KIFF has today, `delivery` above all, is required.
 
+## 16. A purchase past one of its limits waits for the owner — open
+
+A person who says "buy within €150 a purchase, and ask me for a bigger one" wants two things: under €150 the
+purchase goes ahead, and over it they're asked. KIFF's purchase rule can give the first and not the second. In
+either of its modes, a purchase past one of the rule's figures (`per_purchase`, `per_day`, `purchases_per_day`,
+`purchases_per_hour`) is refused, never held for the owner, and no approve-once lifts it (`purchase_rule.go`,
+`purchaseTerm`).
+
+- **What tafs does meanwhile:** a figure the person wants to be asked about turns the whole pay to **Ask me each
+  time** (`payAsksEachTime`, `runtime/src/cloud/rules.ts`). Every purchase then waits for the owner, under the
+  figure too, and the Card and its words say so. It asks more than the person wanted, never less, and only the
+  figures that refuse go on the rule.
+- **The need:** a figure of the purchase rule that holds instead of refusing. In **Buy within these limits**, a
+  purchase past it opens a held case the owner answers on the phone, as **Ask me each time** does, and a purchase
+  past a figure that refuses stays refused. Said on the rule for each figure, and signed with the Card.
+- **tafs's part, once KIFF has it:** an agreed figure that asks goes on the purchase rule as a figure that holds,
+  in place of turning the pay to ask each time, and the held purchase is drawn as today's
+  ([purchases.md](purchases.md)). Until then, nothing in tafs promises it.
