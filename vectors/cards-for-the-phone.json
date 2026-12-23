@@ -2095,89 +2095,14 @@
         "used_by": [],
         "shares_sign_in": [
           {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "invoice-totals-from-my-inbox-2w3ilun2",
-            "taf": "Invoice totals from my inbox"
+            "grant": "grt_DDDDDDDDDDDDDDDD",
+            "agent": "mail-digest-aaaaaaaa",
+            "taf": "Mail digest"
           },
           {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "client-change-requests-digest-zsqfxjy3",
-            "taf": "Client change requests digest"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "taf-rvz7crd4",
-            "taf": "毎週の請求書まとめ"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "taf-lzymy36l",
-            "taf": "週次の請求書まとめ"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "quote-requests-to-sheet-bu2nkbxx",
-            "taf": "Quote requests to sheet"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "anhang-und-onedrive-dateien-nen-3fccz4w7",
-            "taf": "Anhang und OneDrive-Dateien nennen"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "dates-de-l-ecole-dans-l-agenda-unt3h34r",
-            "taf": "Dates de l'école dans l'agenda"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-die-tabelle-apgliydw",
-            "taf": "Urlaubsanfragen in die Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "morning-client-change-requests-alxg5zcz",
-            "taf": "Morning client change requests"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "mails-a-repondre-ce-soir-arnynfbh",
-            "taf": "Mails à répondre ce soir"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "weekly-price-request-emails-4muu5auj",
-            "taf": "Weekly price-request emails"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-neue-tabelle-dxtzdvab",
-            "taf": "Urlaubsanfragen in neue Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-neuer-tabell-qim7jxjo",
-            "taf": "Urlaubsanfragen in neuer Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "invoice-2026-117-payment-check-inrtmua7",
-            "taf": "Invoice 2026-117 payment check"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "fechas-del-colegio-en-mi-calend-6qxa576s",
-            "taf": "Fechas del colegio en mi calendario"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-eine-neue-ta-srpnnhrn",
-            "taf": "Urlaubsanfragen in eine neue Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "riepilogo-serale-delle-prenotaz-ir7a3y4y",
-            "taf": "Riepilogo serale delle prenotazioni"
+            "grant": "grt_EEEEEEEEEEEEEEEE",
+            "agent": "quote-requests-aaaaaaaa",
+            "taf": "Quote requests"
           }
         ],
         "health": {
@@ -3004,89 +2929,14 @@
         "used_by": [],
         "shares_sign_in": [
           {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "invoice-totals-from-my-inbox-2w3ilun2",
-            "taf": "Invoice totals from my inbox"
+            "grant": "grt_DDDDDDDDDDDDDDDD",
+            "agent": "mail-digest-aaaaaaaa",
+            "taf": "Mail digest"
           },
           {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "client-change-requests-digest-zsqfxjy3",
-            "taf": "Client change requests digest"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "taf-rvz7crd4",
-            "taf": "毎週の請求書まとめ"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "taf-lzymy36l",
-            "taf": "週次の請求書まとめ"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "quote-requests-to-sheet-bu2nkbxx",
-            "taf": "Quote requests to sheet"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "anhang-und-onedrive-dateien-nen-3fccz4w7",
-            "taf": "Anhang und OneDrive-Dateien nennen"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "dates-de-l-ecole-dans-l-agenda-unt3h34r",
-            "taf": "Dates de l'école dans l'agenda"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-die-tabelle-apgliydw",
-            "taf": "Urlaubsanfragen in die Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "morning-client-change-requests-alxg5zcz",
-            "taf": "Morning client change requests"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "mails-a-repondre-ce-soir-arnynfbh",
-            "taf": "Mails à répondre ce soir"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "weekly-price-request-emails-4muu5auj",
-            "taf": "Weekly price-request emails"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-neue-tabelle-dxtzdvab",
-            "taf": "Urlaubsanfragen in neue Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-neuer-tabell-qim7jxjo",
-            "taf": "Urlaubsanfragen in neuer Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "invoice-2026-117-payment-check-inrtmua7",
-            "taf": "Invoice 2026-117 payment check"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "fechas-del-colegio-en-mi-calend-6qxa576s",
-            "taf": "Fechas del colegio en mi calendario"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-eine-neue-ta-srpnnhrn",
-            "taf": "Urlaubsanfragen in eine neue Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "riepilogo-serale-delle-prenotaz-ir7a3y4y",
-            "taf": "Riepilogo serale delle prenotazioni"
+            "grant": "grt_EEEEEEEEEEEEEEEE",
+            "agent": "quote-requests-aaaaaaaa",
+            "taf": "Quote requests"
           }
         ],
         "health": {
@@ -3492,89 +3342,14 @@
         "used_by": [],
         "shares_sign_in": [
           {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "invoice-totals-from-my-inbox-2w3ilun2",
-            "taf": "Invoice totals from my inbox"
+            "grant": "grt_DDDDDDDDDDDDDDDD",
+            "agent": "mail-digest-aaaaaaaa",
+            "taf": "Mail digest"
           },
           {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "client-change-requests-digest-zsqfxjy3",
-            "taf": "Client change requests digest"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "taf-rvz7crd4",
-            "taf": "毎週の請求書まとめ"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "taf-lzymy36l",
-            "taf": "週次の請求書まとめ"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "quote-requests-to-sheet-bu2nkbxx",
-            "taf": "Quote requests to sheet"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "anhang-und-onedrive-dateien-nen-3fccz4w7",
-            "taf": "Anhang und OneDrive-Dateien nennen"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "dates-de-l-ecole-dans-l-agenda-unt3h34r",
-            "taf": "Dates de l'école dans l'agenda"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-die-tabelle-apgliydw",
-            "taf": "Urlaubsanfragen in die Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "morning-client-change-requests-alxg5zcz",
-            "taf": "Morning client change requests"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "mails-a-repondre-ce-soir-arnynfbh",
-            "taf": "Mails à répondre ce soir"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "weekly-price-request-emails-4muu5auj",
-            "taf": "Weekly price-request emails"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-neue-tabelle-dxtzdvab",
-            "taf": "Urlaubsanfragen in neue Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-neuer-tabell-qim7jxjo",
-            "taf": "Urlaubsanfragen in neuer Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "invoice-2026-117-payment-check-inrtmua7",
-            "taf": "Invoice 2026-117 payment check"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "fechas-del-colegio-en-mi-calend-6qxa576s",
-            "taf": "Fechas del colegio en mi calendario"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "urlaubsanfragen-in-eine-neue-ta-srpnnhrn",
-            "taf": "Urlaubsanfragen in eine neue Tabelle"
-          },
-          {
-            "grant": "grt_CCCCCCCCCCCCCCCC",
-            "agent": "riepilogo-serale-delle-prenotaz-ir7a3y4y",
-            "taf": "Riepilogo serale delle prenotazioni"
+            "grant": "grt_EEEEEEEEEEEEEEEE",
+            "agent": "quote-requests-aaaaaaaa",
+            "taf": "Quote requests"
           }
         ],
         "health": {
