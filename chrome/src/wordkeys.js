@@ -938,6 +938,8 @@ export const HELD = Object.freeze({
     "alerts_intro.right_away_body",
     "approval.ask_cant_approve_here",
     "approval.asked_from_device",
+    "approval.digest_lang",
+    "approval.digest_unchecked",
     "approval.no_app.text",
     "approval.no_app.title",
     "approval.on_my_phone",

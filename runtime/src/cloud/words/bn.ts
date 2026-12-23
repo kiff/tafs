@@ -29,4 +29,6 @@ export const bn: Partial<Words> = {
   ai_consent_paused_not_given: "বিরতিতে আছে: এই taf-এর রানগুলোর জন্য AI ব্যবহারের অনুমতি প্রত্যাহার করা হয়েছে। আবার অনুমতি দেওয়া হলে, অথবা tafs পরিচালনা করেন এমন কেউ এর দায়িত্ব নিলে এটি চলবে।",
   ai_consent_paused_left: "বিরতিতে আছে: যাঁর AI সম্মতি এর রানগুলো ব্যবহার করত, তিনি আর অ্যাকাউন্টে নেই। tafs পরিচালনা করেন এমন কেউ এর দায়িত্ব নিলে এটি চলবে।",
   push_ask_body: "আপনার কম্পিউটার আপনার অনুমোদন চাইছে। দেখতে tafs খুলুন।",
+  // The card for a taf with no app (en.ts approval_no_app_text), as the apps' catalog says it (app/strings).
+  approval_no_app_text: "কোনো অ্যাপ সংযুক্ত নেই এবং এর কোনো Card নেই, তাই এটি কোনো অ্যাপে কাজ করতে বা টাকা সরাতে পারে না। সেট আপ করতে অনুমোদন করুন।",
 };

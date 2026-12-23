@@ -30352,6 +30352,532 @@
         }
       }
     },
+    "approval.digest_lang": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معروض باللغة التي طلب بها جهاز الكمبيوتر لديك: %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompüterinizin soruşduğu dildə göstərilir: %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показано на езика, на който попита вашият компютър: %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার কম্পিউটার যে ভাষায় জানতে চেয়েছে সেই ভাষায় দেখানো হচ্ছে: %1$@।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es mostra en la llengua en què ho va demanar el teu ordinador: %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazeno v jazyce, ve kterém se zeptal váš počítač: %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angezeigt in der Sprache, in der dein Computer gefragt hat: %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown in the language your computer asked in: %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra en el idioma en que preguntó tu ordenador: %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näidatud keeles, milles sinu arvuti küsis: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiché dans la langue de la demande de votre ordinateur : %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוצג בשפה שבה המחשב שלך ביקש: %1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके कंप्यूटर ने जिस भाषा में पूछा, उसी में दिखाया गया है: %1$@।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikazano na jeziku na kojem je pitalo vaše računalo: %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A számítógéped kérésének nyelvén látható: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ցուցադրված է այն լեզվով, որով հարցրել է ձեր համակարգիչը՝ %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditampilkan dalam bahasa yang diminta komputer Anda: %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrato nella lingua in cui ha chiesto il tuo computer: %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピューターが依頼した言語で表示しています: %1$@。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ნაჩვენებია იმ ენაზე, რომელზეც თქვენმა კომპიუტერმა იკითხა: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បង្ហាញជាភាសាដែលកុំព្យូទ័ររបស់អ្នកបានស្នើ៖ %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터가 요청한 언어로 표시됩니다: %1$@."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສະແດງເປັນພາສາທີ່ຄອມພິວເຕີຂອງທ່ານຂໍ: %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodoma kalba, kuria paklausė jūsų kompiuteris: %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parādīts valodā, kurā jautāja tavs dators: %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прикажано на јазикот на кој праша вашиот компјутер: %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны компьютерын асуусан хэлээр харуулж байна: %1$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको कम्प्युटरले सोधेको भाषामा देखाइएको छ: %1$@।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getoond in de taal waarin je computer het vroeg: %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyświetlono w języku, w którym zapytał Twój komputer: %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrado no idioma em que o seu computador pediu: %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrado no idioma em que seu computador pediu: %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișat în limba în care a cerut computerul tău: %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazené v jazyku, v ktorom sa opýtal váš počítač: %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikazano v jeziku, v katerem je vprašal vaš računalnik: %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shfaqet në gjuhën në të cilën pyeti kompjuteri yt: %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikazano na jeziku na kojem je pitao vaš računar: %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แสดงในภาษาที่คอมพิวเตอร์ของคุณใช้ขอ: %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompýuteriňiziň soran dilinde görkezilýär: %1$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarınızın sorduğu dilde gösteriliyor: %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسی زبان میں دکھایا گیا ہے جس میں آپ کے کمپیوٹر نے پوچھا: %1$@۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị bằng ngôn ngữ mà máy tính của bạn đã yêu cầu: %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以你的電腦提出請求時的語言顯示：%1$@。"
+          }
+        }
+      }
+    },
+    "approval.digest_unchecked": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق من هذا الطلب على هذا الهاتف، لذا لا يُعرض. لم تتم الموافقة على أي شيء."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sorğunu bu telefonda yoxlamaq mümkün olmadı, ona görə göstərilmir. Heç nə təsdiqlənmədi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази заявка не можа да бъде проверена на този телефон, затова не се показва. Нищо не е одобрено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফোনে অনুরোধটি যাচাই করা যায়নি, তাই এটি দেখানো হচ্ছে না। কিছুই অনুমোদন করা হয়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s’ha pogut comprovar aquesta sol·licitud en aquest telèfon, així que no es mostra. No s’ha aprovat res."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuto žádost se v tomto telefonu nepodařilo ověřit, proto se nezobrazuje. Nic nebylo schváleno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anfrage konnte auf diesem Handy nicht geprüft werden und wird deshalb nicht angezeigt. Nichts wurde genehmigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This request couldn't be checked on this phone, so it isn't shown. Nothing was approved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo comprobar esta solicitud en este teléfono, así que no se muestra. No se aprobó nada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda taotlust ei õnnestunud selles telefonis kontrollida, seega seda ei näidata. Midagi ei kinnitatud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette demande n’a pas pu être vérifiée sur ce téléphone, elle n’est donc pas affichée. Rien n’a été approuvé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לבדוק את הבקשה הזו בטלפון הזה, ולכן היא לא מוצגת. שום דבר לא אושר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस अनुरोध की इस फ़ोन पर जाँच नहीं हो सकी, इसलिए इसे दिखाया नहीं गया है। कुछ भी मंज़ूर नहीं किया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj zahtjev nije bilo moguće provjeriti na ovom telefonu pa se ne prikazuje. Ništa nije odobreno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a kérést ezen a telefonon nem sikerült ellenőrizni, ezért nem jelenik meg. Semmi sem lett jóváhagyva."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս հարցումը հնարավոր չեղավ ստուգել այս հեռախոսում, ուստի այն չի ցուցադրվում։ Ոչինչ չի հաստատվել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan ini tidak dapat diperiksa di ponsel ini, jadi tidak ditampilkan. Tidak ada yang disetujui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile verificare questa richiesta su questo telefono, quindi non viene mostrata. Non è stato approvato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンではこの依頼を確認できなかったため、表示されません。何も承認されていません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ მოთხოვნის შემოწმება ამ ტელეფონზე ვერ მოხერხდა, ამიტომ ის არ ჩანს. არაფერი დამტკიცებულა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចពិនិត្យសំណើនេះនៅលើទូរសព្ទនេះបានទេ ដូច្នេះវាមិនត្រូវបានបង្ហាញទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 이 요청을 확인할 수 없어 표시하지 않습니다. 승인된 것은 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ສາມາດກວດສອບຄຳຂໍນີ້ໃນໂທລະສັບນີ້ໄດ້ ຈຶ່ງບໍ່ສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šio prašymo nepavyko patikrinti šiame telefone, todėl jis nerodomas. Niekas nepatvirtinta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šo pieprasījumu neizdevās pārbaudīt šajā tālrunī, tāpēc tas netiek rādīts. Nekas netika apstiprināts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова барање не можеше да се провери на овој телефон, па не се прикажува. Ништо не е одобрено."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ хүсэлтийг энэ утсан дээр шалгаж чадаагүй тул харуулахгүй. Юу ч батлагдаагүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो अनुरोध यो फोनमा जाँच गर्न सकिएन, त्यसैले देखाइएको छैन। केही पनि स्वीकृत भएको छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit verzoek kon op deze telefoon niet worden gecontroleerd, dus het wordt niet getoond. Er is niets goedgekeurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się sprawdzić tej prośby na tym telefonie, więc nie jest wyświetlana. Nic nie zostało zatwierdzone."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar este pedido neste telemóvel, por isso não é mostrado. Nada foi aprovado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar este pedido neste celular, por isso ele não é mostrado. Nada foi aprovado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această cerere nu a putut fi verificată pe acest telefon, așa că nu este afișată. Nu s-a aprobat nimic."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túto žiadosť sa v tomto telefóne nepodarilo overiť, preto sa nezobrazuje. Nič nebolo schválené."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te zahteve v tem telefonu ni bilo mogoče preveriti, zato ni prikazana. Nič ni bilo odobreno."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo kërkesë nuk u verifikua dot në këtë telefon, prandaj nuk shfaqet. Asgjë nuk u miratua."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj zahtev nije bilo moguće proveriti na ovom telefonu, pa se ne prikazuje. Ništa nije odobreno."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตรวจสอบคำขอนี้บนโทรศัพท์เครื่องนี้ไม่ได้ จึงไม่แสดง ยังไม่มีการอนุมัติใดๆ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu haýyşy bu telefonda barlap bolmady, şonuň üçin görkezilmeýär. Hiç zat tassyklanmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu istek bu telefonda doğrulanamadı, bu yüzden gösterilmiyor. Hiçbir şey onaylanmadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس درخواست کی اس فون پر جانچ نہیں ہو سکی، اس لیے یہ نہیں دکھائی گئی۔ کچھ بھی منظور نہیں کیا گیا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể kiểm tra yêu cầu này trên điện thoại này nên yêu cầu không được hiển thị. Chưa có gì được phê duyệt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法在這支手機上驗證此請求，因此不會顯示。沒有任何項目被核准。"
+          }
+        }
+      }
+    },
     "approval.face_id": {
       "extractionState": "manual",
       "localizations": {

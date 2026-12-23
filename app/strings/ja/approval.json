@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "このデバイスでは承認できません。アカウントにサインインしている別のデバイスで承認してください。",
   "approval.device_can_not_approve_phone": "このデバイスではこれを承認できません。スマートフォンで承認してください。",
   "approval.did_not_recognise_you_nothing": "{either}であなたを認識できなかったため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。",
+  "approval.digest_lang": "コンピューターが依頼した言語で表示しています: {language}。",
+  "approval.digest_unchecked": "このスマートフォンではこの依頼を確認できなかったため、表示されません。何も承認されていません。",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face IDまたはTouch ID",
   "approval.first_taf": "tafの設定には承認が必要です。Coachが、ツールとtafのCardの承認を求めます。",

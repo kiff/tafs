@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Dit apparaat kan niet goedkeuren. Keur goed op een ander apparaat dat met je account is ingelogd.",
   "approval.device_can_not_approve_phone": "Dit apparaat kan dit niet goedkeuren. Keur het goed op je telefoon.",
   "approval.did_not_recognise_you_nothing": "{either} heeft je niet herkend, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.",
+  "approval.digest_lang": "Getoond in de taal waarin je computer het vroeg: {language}.",
+  "approval.digest_unchecked": "Dit verzoek kon op deze telefoon niet worden gecontroleerd, dus het wordt niet getoond. Er is niets goedgekeurd.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID of Touch ID",
   "approval.first_taf": "Een taf instellen vraagt om goedkeuringen: Coach vraagt je zijn tools en de Card van het taf goed te keuren.",

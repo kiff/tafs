@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">এই ডিভাইস অনুমোদন করতে পারে না। আপনার অ্যাকাউন্টে সাইন ইন করা অন্য ডিভাইসে অনুমোদন করুন।</string>
     <string name="approval_device_can_not_approve_phone">এই ডিভাইস এটি অনুমোদন করতে পারে না। আপনার ফোনে এটি অনুমোদন করুন।</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s আপনাকে চিনতে পারেনি, তাই কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
+    <string name="approval_digest_lang">আপনার কম্পিউটার যে ভাষায় জানতে চেয়েছে সেই ভাষায় দেখানো হচ্ছে: %1$s।</string>
+    <string name="approval_digest_unchecked">এই ফোনে অনুরোধটি যাচাই করা যায়নি, তাই এটি দেখানো হচ্ছে না। কিছুই অনুমোদন করা হয়নি।</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID বা Touch ID</string>
     <string name="approval_first_taf">taf সেট আপ করতে অনুমোদন লাগে: Coach আপনাকে তার টুল ও taf-এর Card অনুমোদন করতে বলে।</string>

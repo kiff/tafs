@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā ir pierakstīts tavs konts.",
   "approval.device_can_not_approve_phone": "Šī ierīce nevar to apstiprināt. Apstiprini to savā tālrunī.",
   "approval.did_not_recognise_you_nothing": "{either} tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.",
+  "approval.digest_lang": "Parādīts valodā, kurā jautāja tavs dators: {language}.",
+  "approval.digest_unchecked": "Šo pieprasījumu neizdevās pārbaudīt šajā tālrunī, tāpēc tas netiek rādīts. Nekas netika apstiprināts.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID vai Touch ID",
   "approval.first_taf": "taf iestatīšanai vajag apstiprinājumus: Coach lūgs tev apstiprināt tā rīkus un taf Card.",

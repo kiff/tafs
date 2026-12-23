@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Энэ төхөөрөмж зөвшөөрч чадахгүй. Таны бүртгэлд нэвтэрсэн өөр төхөөрөмж дээр зөвшөөрнө үү.</string>
     <string name="approval_device_can_not_approve_phone">Энэ төхөөрөмж үүнийг зөвшөөрч чадахгүй. Утсан дээрээ зөвшөөрнө үү.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s таныг таньсангүй тул юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
+    <string name="approval_digest_lang">Таны компьютерын асуусан хэлээр харуулж байна: %1$s.</string>
+    <string name="approval_digest_unchecked">Энэ хүсэлтийг энэ утсан дээр шалгаж чадаагүй тул харуулахгүй. Юу ч батлагдаагүй.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID эсвэл Touch ID</string>
     <string name="approval_first_taf">Taf тохируулахад зөвшөөрөл шаардлагатай: Coach таныг түүний хэрэгслүүд болон taf-ын Card-ыг зөвшөөрөхийг хүснэ.</string>

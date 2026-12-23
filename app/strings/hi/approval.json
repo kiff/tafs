@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "यह डिवाइस मंज़ूर नहीं कर सकता। अपने खाते में साइन इन किसी और डिवाइस पर मंज़ूर करें।",
   "approval.device_can_not_approve_phone": "यह डिवाइस इसे मंज़ूर नहीं कर सकता। इसे अपने फ़ोन पर मंज़ूर करें।",
   "approval.did_not_recognise_you_nothing": "{either} ने आपको नहीं पहचाना, इसलिए कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।",
+  "approval.digest_lang": "आपके कंप्यूटर ने जिस भाषा में पूछा, उसी में दिखाया गया है: {language}।",
+  "approval.digest_unchecked": "इस अनुरोध की इस फ़ोन पर जाँच नहीं हो सकी, इसलिए इसे दिखाया नहीं गया है। कुछ भी मंज़ूर नहीं किया गया।",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID या Touch ID",
   "approval.first_taf": "taf बनाने के लिए मंज़ूरियाँ चाहिए: Coach आपसे उसके टूल और taf के Card को मंज़ूर करने को कहता है।",

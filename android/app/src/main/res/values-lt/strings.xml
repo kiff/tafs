@@ -117,6 +117,8 @@
     <string name="approval_device_can_not_approve_approve">Šis įrenginys negali tvirtinti. Tvirtinkite kitame įrenginyje, prisijungusiame prie jūsų paskyros.</string>
     <string name="approval_device_can_not_approve_phone">Šis įrenginys negali to patvirtinti. Patvirtinkite telefone.</string>
     <string name="approval_did_not_recognise_you_nothing">Jūsų neatpažino (%1$s), todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
+    <string name="approval_digest_lang">Rodoma kalba, kuria paklausė jūsų kompiuteris: %1$s.</string>
+    <string name="approval_digest_unchecked">Šio prašymo nepavyko patikrinti šiame telefone, todėl jis nerodomas. Niekas nepatvirtinta.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID arba Touch ID</string>
     <string name="approval_first_taf">Nustatant taf reikia patvirtinimų: Coach paprašys patvirtinti jo įrankius ir taf Card.</string>

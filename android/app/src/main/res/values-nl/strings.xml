@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Dit apparaat kan niet goedkeuren. Keur goed op een ander apparaat dat met je account is ingelogd.</string>
     <string name="approval_device_can_not_approve_phone">Dit apparaat kan dit niet goedkeuren. Keur het goed op je telefoon.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s heeft je niet herkend, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
+    <string name="approval_digest_lang">Getoond in de taal waarin je computer het vroeg: %1$s.</string>
+    <string name="approval_digest_unchecked">Dit verzoek kon op deze telefoon niet worden gecontroleerd, dus het wordt niet getoond. Er is niets goedgekeurd.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID of Touch ID</string>
     <string name="approval_first_taf">Een taf instellen vraagt om goedkeuringen: Coach vraagt je zijn tools en de Card van het taf goed te keuren.</string>
