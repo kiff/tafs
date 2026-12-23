@@ -1,0 +1,1 @@
+- **The Android guide quotes the card's new words:** where it says what a card whose words changed tells you, it now has "Nothing was approved." in its middle, as the app does. ([docs/android-app.md](../docs/android-app.md))
