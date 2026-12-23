@@ -2779,6 +2779,8 @@ final class SetupTests: XCTestCase {
         XCTAssertFalse(try first("declined"), "declined: nothing is signed")
         XCTAssertFalse(try first("failed: again"), "failed again: nothing is signed")
         XCTAssertFalse(try first("approved", draft: "drf_2"), "another draft says nothing of it")
+        // The second app connected, its Card still a draft ("Next, its Card."): nothing is signed, so the first keeps Decline.
+        XCTAssertFalse(try first("connected"), "connected isn't a signature")
 
         var both = SetupThread()
         both.components = [

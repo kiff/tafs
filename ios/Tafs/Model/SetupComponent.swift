@@ -709,7 +709,9 @@ struct SetupThread: Equatable {
             guard other.component.id != id, other.component.type == .approval, other.firstAt > shown.firstAt else { return false }
             if let grant = c.grant, other.component.grant == grant { return true }
             guard failed, let draft = c.draft, other.component.draft == draft else { return false }
-            return ["approved", "already approved"].contains(answer(to: other.component.id)?.text)
+            // Signed by tafs cloud's settled answer alone: "connected" is an app connected with its Card still a draft.
+            let settled = components.last { $0.component.id == other.component.id }?.answer?.answer
+            return settled == "approved" || settled == "already approved" || settled?.hasPrefix("already approved:") == true
         }
     }
 
