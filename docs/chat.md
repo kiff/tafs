@@ -820,7 +820,9 @@ taf or chat.
 then asks with (`takesOf`). Connecting an app (`connect`) is a tap inside an open approval window. The key or added
 tools signed with their Card (`key_and_cards`, `tools_and_cards`) always take the fingerprint. A Card alone (`cards`)
 takes the key KIFF names for its draft (`confirm_key`, read within the same 1.5 s), and the fingerprint while KIFF
-names none. When KIFF's draft can't be read, `takes` is left out. The apps draw KIFF's window words ("No fingerprint
+names none. **When KIFF's draft can't be read in that time, the card says so before the tap, and Approve signs nothing:** `{"card": false, "takes": "none", "words"}`,
+"The Card couldn't be checked yet", whatever its connection's own step would be. It may be a whole job's, and the tap answers the
+same (`read_again`): the apps draw Approve, and it reads the card again. The apps draw KIFF's window words ("No fingerprint
 for the next 4 minutes", [approvals.md](approvals.md#one-fingerprint-then-taps-the-approval-window)) only on a
 `"tap"` card: on any other, Approve asks for the fingerprint, and the card doesn't say otherwise. A card whose
 Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded` answers it with no step (a connected app
