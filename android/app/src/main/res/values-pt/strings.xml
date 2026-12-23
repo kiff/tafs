@@ -2693,10 +2693,10 @@
     <string name="sample_coach_ask">Quero gerir as respostas de suporte da minha loja online</string>
     <string name="sample_coach_change">Alterá-las</string>
     <string name="sample_coach_connect_first">Primeiro ligo o seu serviço de apoio.</string>
-    <string name="sample_coach_connected">Ligado. Estas são as regras que usaria.</string>
+    <string name="sample_coach_connected">Ligado. Eis o que vai fazer.</string>
     <string name="sample_coach_grant">Ler os seus pedidos de suporte e responder-lhes.</string>
     <string name="sample_coach_plan_line">Passo 3 de 6 · As suas regras</string>
-    <string name="sample_coach_rules">Responder a até 40 pedidos por dia. Qualquer promessa de reembolso, desconto ou substituição aguarda por si.</string>
+    <string name="sample_coach_rules">Lê cada novo pedido de suporte e responde-lhe, no tom da sua loja.</string>
     <string name="sample_coach_rules_title">Usar estas regras?</string>
     <string name="sample_coach_step_card">O seu Card</string>
     <string name="sample_coach_step_connect">Ligar o seu serviço de apoio</string>

@@ -2693,10 +2693,10 @@
     <string name="sample_coach_ask">Voglio gestire le risposte al supporto del mio negozio online</string>
     <string name="sample_coach_change">Modificale</string>
     <string name="sample_coach_connect_first">Prima collego il tuo helpdesk.</string>
-    <string name="sample_coach_connected">Collegato. Ecco le regole che userei.</string>
+    <string name="sample_coach_connected">Collegato. Ecco che cosa farà.</string>
     <string name="sample_coach_grant">Leggere i tuoi ticket e rispondere.</string>
     <string name="sample_coach_plan_line">Passo 3 di 6 · Le tue regole</string>
-    <string name="sample_coach_rules">Rispondere fino a 40 ticket al giorno. Ogni promessa di rimborso, sconto o sostituzione aspetta te.</string>
+    <string name="sample_coach_rules">Legge ogni nuovo ticket e risponde, con il tono del tuo negozio.</string>
     <string name="sample_coach_rules_title">Usare queste regole?</string>
     <string name="sample_coach_step_card">La tua Card</string>
     <string name="sample_coach_step_connect">Collega il tuo helpdesk</string>

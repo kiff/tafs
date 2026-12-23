@@ -671310,19 +671310,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbunden. Diese Regeln würde ich nehmen."
+            "value": "Verbunden. Das wird er tun."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connected. Here are the rules I'd use."
+            "value": "Connected. Here's what it will do."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectado. Estas son las reglas que usaría."
+            "value": "Conectado. Esto es lo que hará."
           }
         },
         "et": {
@@ -671334,7 +671334,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecté. Voici les règles que je propose."
+            "value": "Connecté. Voici ce qu'il fera."
           }
         },
         "he": {
@@ -671376,7 +671376,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collegato. Ecco le regole che userei."
+            "value": "Collegato. Ecco che cosa farà."
           }
         },
         "ja": {
@@ -671442,19 +671442,19 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gekoppeld. Deze regels zou ik gebruiken."
+            "value": "Gekoppeld. Dit gaat het doen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Połączono. Oto zasady, których użyłbym."
+            "value": "Połączono. Oto, co będzie robić."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligado. Estas são as regras que usaria."
+            "value": "Ligado. Eis o que vai fazer."
           }
         },
         "pt-BR": {
@@ -672099,19 +672099,19 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bis zu 40 Tickets am Tag beantworten. Jedes Versprechen einer Erstattung, eines Rabatts oder eines Ersatzes wartet auf dich."
+            "value": "Er liest jedes neue Ticket und beantwortet es im Ton deines Shops."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Answer up to 40 tickets a day. Any promise of a refund, a discount or a replacement waits for you."
+            "value": "It reads each new ticket and replies to it, in your shop's tone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Responder hasta 40 tickets al día. Cualquier promesa de reembolso, descuento o cambio te espera."
+            "value": "Lee cada ticket nuevo y lo responde, con el tono de tu tienda."
           }
         },
         "et": {
@@ -672123,7 +672123,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Répondre jusqu'à 40 tickets par jour. Toute promesse de remboursement, de remise ou de remplacement vous attend."
+            "value": "Il lit chaque nouveau ticket et y répond, dans le ton de votre boutique."
           }
         },
         "he": {
@@ -672165,7 +672165,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rispondere fino a 40 ticket al giorno. Ogni promessa di rimborso, sconto o sostituzione aspetta te."
+            "value": "Legge ogni nuovo ticket e risponde, con il tono del tuo negozio."
           }
         },
         "ja": {
@@ -672231,19 +672231,19 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tot 40 tickets per dag beantwoorden. Elke belofte van een terugbetaling, korting of vervanging wacht op jou."
+            "value": "Het leest elk nieuw ticket en beantwoordt het, in de toon van je winkel."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpowiadać na maksymalnie 40 zgłoszeń dziennie. Każda obietnica zwrotu, rabatu lub wymiany czeka na Ciebie."
+            "value": "Czyta każde nowe zgłoszenie i na nie odpowiada, w tonie Twojego sklepu."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Responder a até 40 pedidos por dia. Qualquer promessa de reembolso, desconto ou substituição aguarda por si."
+            "value": "Lê cada novo pedido de suporte e responde-lhe, no tom da sua loja."
           }
         },
         "pt-BR": {

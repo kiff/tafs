@@ -10265,7 +10265,7 @@ class AppModel(
         val now = clock()
         val rule = taf.card.rules.firstOrNull { it.action == proposed.action }
         val call = HeldCall(tafId = tafId, proposed = proposed, reason = decision.reason, heldAt = now,
-          expiresAt = now.plus(Duration.ofMinutes(10)), nextSteps = rule?.nextSteps ?: emptyList())
+          expiresAt = now.plus(Duration.ofDays(1)), nextSteps = rule?.nextSteps ?: emptyList())
         _state.update { it.copy(held = listOf(call) + it.held) }
         update(taf.copy(state = TafState.waiting, now = Words.Taf.Now.waitingOn(summary = proposed.summary)))
         log(tafId, RecordEntry.Kind.held, Words.Record.held(summary = proposed.summary), decision.reason, proposed)
