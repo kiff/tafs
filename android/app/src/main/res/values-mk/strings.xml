@@ -634,7 +634,6 @@
     <string name="card_window_this_week">оваа недела</string>
     <string name="card_window_today">денес</string>
     <string name="card_within_card">во рамки на Card</string>
-    <string name="card_words_unread">Зборовите на KIFF за оваа Card не можеа да се прочитаат.</string>
     <string name="chat_answer_copy_label">Копирај го овој одговор</string>
     <string name="chat_answer_more">Повеќе дејства</string>
     <string name="chat_answered_card_above">Наместо тоа напиша</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Дополнителен простор од тебе · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Неговиот Card го доби просторот за овој вкупен износ, додека не се врати. Ако е и над лимитот за едно барање, барањето повторно се задржува за тоа</string>
     <string name="record_filter_all">Сите</string>
-    <string name="record_filter_all_activity">Сета активност</string>
     <string name="record_filter_done">Направено</string>
     <string name="record_filter_held">Задржано</string>
     <string name="record_filter_money_moved">Пари се префрлени</string>

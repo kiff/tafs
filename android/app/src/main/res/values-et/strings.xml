@@ -634,7 +634,6 @@
     <string name="card_window_this_week">sel nädalal</string>
     <string name="card_window_today">täna</string>
     <string name="card_within_card">Cardi piires</string>
-    <string name="card_words_unread">KIFFi sõnu selle Cardi kohta ei õnnestunud lugeda.</string>
     <string name="chat_answer_copy_label">Kopeeri see vastus</string>
     <string name="chat_answer_more">Rohkem toiminguid</string>
     <string name="chat_answered_card_above">Kirjutasid selle asemel</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Sinu antud lisaruum · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Selle Card sai selle kogusumma jaoks ruumi, kuni see lähtestub. Kui see ületab ka ühe päringu limiidi, peetakse päring selle tõttu uuesti kinni</string>
     <string name="record_filter_all">Kõik</string>
-    <string name="record_filter_all_activity">Kõik tegevused</string>
     <string name="record_filter_done">Tehtud</string>
     <string name="record_filter_held">Kinni peetud</string>
     <string name="record_filter_money_moved">Raha liikus</string>

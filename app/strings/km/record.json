@@ -63,7 +63,6 @@
   "record.extra_room": "កន្លែងបន្ថែមដោយអ្នក · {at} · {summary}",
   "record.extra_room_detail": "Card របស់វាបានទទួលកន្លែងសម្រាប់សរុបនេះ រហូតដល់វាកំណត់ឡើងវិញ។ ប្រសិនបើលើសដែនកំណត់សម្រាប់ការហៅមួយផងដែរ ការហៅត្រូវបានផ្អាកទុកម្តងទៀតសម្រាប់នោះ",
   "record.filter.all": "ទាំងអស់",
-  "record.filter.all_activity": "សកម្មភាពទាំងអស់",
   "record.filter.done": "បានធ្វើ",
   "record.filter.held": "ផ្អាកទុក",
   "record.filter.money_moved": "លុយបានផ្លាស់ទី",

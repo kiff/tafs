@@ -65,7 +65,6 @@
   "record.extra_room": "Hapësirë shtesë nga ju · {at} · {summary}",
   "record.extra_room_detail": "Card-i i tij mori hapësirën për këtë total, deri sa të rivendoset. Mbi një kufi për një thirrje gjithashtu, thirrja mbahet sërish për këtë",
   "record.filter.all": "Të gjitha",
-  "record.filter.all_activity": "I gjithë aktiviteti",
   "record.filter.done": "Të kryera",
   "record.filter.held": "E mbajtur",
   "record.filter.money_moved": "Para të zhvendosura",

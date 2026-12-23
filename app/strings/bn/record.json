@@ -65,7 +65,6 @@
   "record.extra_room": "আপনি বাড়তি জায়গা দিয়েছেন · {at} · {summary}",
   "record.extra_room_detail": "এর Card এই মোটের জন্য জায়গা পেয়েছে, রিসেট না হওয়া পর্যন্ত। এক কলের সীমাও ছাড়ালে, কলটি সেজন্য আবার ধরে রাখা হয়",
   "record.filter.all": "সব",
-  "record.filter.all_activity": "সব কার্যকলাপ",
   "record.filter.done": "সম্পন্ন",
   "record.filter.held": "ধরে রাখা",
   "record.filter.money_moved": "অর্থ সরেছে",

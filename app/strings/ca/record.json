@@ -65,7 +65,6 @@
   "record.extra_room": "Marge addicional per tu · {at} · {summary}",
   "record.extra_room_detail": "El seu Card ha rebut el marge per a aquest total, fins que es reiniciï. Si també supera un límit per a una crida, la crida es reté de nou per això",
   "record.filter.all": "Tot",
-  "record.filter.all_activity": "Tota l'activitat",
   "record.filter.done": "Fets",
   "record.filter.held": "Retinguts",
   "record.filter.money_moved": "Diners moguts",

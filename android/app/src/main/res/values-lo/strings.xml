@@ -609,7 +609,6 @@
     <string name="card_window_this_week">ອາທິດນີ້</string>
     <string name="card_window_today">ມື້ນີ້</string>
     <string name="card_within_card">ພາຍໃນ Card</string>
-    <string name="card_words_unread">ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ບໍ່ໄດ້.</string>
     <string name="chat_answer_copy_label">ສຳເນົາຄຳຕອບນີ້</string>
     <string name="chat_answer_more">ການກະທຳເພີ່ມ</string>
     <string name="chat_answered_card_above">ທ່ານໄດ້ຂຽນແທນ</string>
@@ -2408,7 +2407,6 @@
     <string name="record_extra_room">ທ່ານເພີ່ມພື້ນທີ່ · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card ຂອງມັນໄດ້ພື້ນທີ່ສຳລັບຍອດລວມນີ້ ຈົນກວ່າຈະຕັ້ງໃໝ່. ຖ້າເກີນຂີດຈຳກັດຕໍ່ການໂທໜຶ່ງເທື່ອນຳ ການໂທຖືກພັກໄວ້ອີກສຳລັບອັນນັ້ນ</string>
     <string name="record_filter_all">ທັງໝົດ</string>
-    <string name="record_filter_all_activity">ກິດຈະກຳທັງໝົດ</string>
     <string name="record_filter_done">ສຳເລັດ</string>
     <string name="record_filter_held">ພັກໄວ້</string>
     <string name="record_filter_money_moved">ເງິນເຄື່ອນ</string>

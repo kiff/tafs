@@ -634,7 +634,6 @@
     <string name="card_window_this_week">bu həftə</string>
     <string name="card_window_today">bu gün</string>
     <string name="card_within_card">Card daxilində</string>
-    <string name="card_words_unread">KIFF-in bu Card üçün sözləri oxuna bilmədi.</string>
     <string name="chat_answer_copy_label">Bu cavabı kopyalayın</string>
     <string name="chat_answer_more">Digər əməliyyatlar</string>
     <string name="chat_answered_card_above">Bunun əvəzinə yazdınız</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Siz əlavə yer verdiniz · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card-ı bu cəm üçün yeri aldı, o sıfırlanana qədər. Bir çağırış limitini də aşırsa, çağırış bunun üçün yenidən saxlanılır</string>
     <string name="record_filter_all">Hamısı</string>
-    <string name="record_filter_all_activity">Bütün fəaliyyət</string>
     <string name="record_filter_done">Tamamlananlar</string>
     <string name="record_filter_held">Saxlanılanlar</string>
     <string name="record_filter_money_moved">Pul köçürülənlər</string>

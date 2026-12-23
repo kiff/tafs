@@ -65,7 +65,6 @@
   "record.extra_room": "Margen extra por ti · {at} · {summary}",
   "record.extra_room_detail": "Su Card obtuvo el margen para este total, hasta que se reinicie. Si también supera un límite por llamada, la llamada vuelve a quedar retenida por eso",
   "record.filter.all": "Todo",
-  "record.filter.all_activity": "Toda la actividad",
   "record.filter.done": "Hechas",
   "record.filter.held": "Retenidas",
   "record.filter.money_moved": "Dinero movido",

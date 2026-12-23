@@ -63,7 +63,6 @@
   "record.extra_room": "由您增加額度 · {at} · {summary}",
   "record.extra_room_detail": "它的 Card 取得了這個總額的額度，直到重設為止。若同時超過單次呼叫的上限，這次呼叫會因此再次被保留",
   "record.filter.all": "全部",
-  "record.filter.all_activity": "所有活動",
   "record.filter.done": "已完成",
   "record.filter.held": "已保留",
   "record.filter.money_moved": "金額異動",

@@ -1203,8 +1203,6 @@ enum Words {
         }
         /// within the Card
         static var withinCard: String { Words.line("card.within_card") }
-        /// KIFF's words for this Card couldn't be read.
-        static var wordsUnread: String { Words.line("card.words_unread") }
     }
     enum Chat {
         enum Answer {
@@ -4850,8 +4848,6 @@ enum Words {
         enum Filter {
             /// All
             static var all: String { Words.line("record.filter.all") }
-            /// All activity
-            static var allActivity: String { Words.line("record.filter.all_activity") }
             /// Done
             static var done: String { Words.line("record.filter.done") }
             /// Held

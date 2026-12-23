@@ -65,7 +65,6 @@
   "record.extra_room": "Допълнителен лимит от вас · {at} · {summary}",
   "record.extra_room_detail": "Неговата Card получи лимита за този общ лимит, докато не се нулира. Ако е и над лимита за една заявка, заявката се задържа отново заради това",
   "record.filter.all": "Всички",
-  "record.filter.all_activity": "Цялата дейност",
   "record.filter.done": "Направени",
   "record.filter.held": "Задържани",
   "record.filter.money_moved": "Преведени пари",

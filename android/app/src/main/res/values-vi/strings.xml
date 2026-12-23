@@ -609,7 +609,6 @@
     <string name="card_window_this_week">tuần này</string>
     <string name="card_window_today">hôm nay</string>
     <string name="card_within_card">trong phạm vi Card</string>
-    <string name="card_words_unread">Không thể đọc lời của KIFF cho Card này.</string>
     <string name="chat_answer_copy_label">Sao chép câu trả lời này</string>
     <string name="chat_answer_more">Thêm thao tác</string>
     <string name="chat_answered_card_above">Bạn đã viết thay vào đó</string>
@@ -2408,7 +2407,6 @@
     <string name="record_extra_room">Bạn cấp thêm dư địa · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Card của nó đã có dư địa cho tổng này, cho đến khi được đặt lại. Nếu còn vượt giới hạn cho một lượt gọi, lượt gọi vẫn bị giữ lại vì điều đó</string>
     <string name="record_filter_all">Tất cả</string>
-    <string name="record_filter_all_activity">Mọi hoạt động</string>
     <string name="record_filter_done">Đã làm</string>
     <string name="record_filter_held">Đang giữ</string>
     <string name="record_filter_money_moved">Tiền đã chuyển</string>

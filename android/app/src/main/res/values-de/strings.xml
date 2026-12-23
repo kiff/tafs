@@ -634,7 +634,6 @@
     <string name="card_window_this_week">diese Woche</string>
     <string name="card_window_today">heute</string>
     <string name="card_within_card">innerhalb der Card</string>
-    <string name="card_words_unread">KIFFs Worte zu dieser Card konnten nicht gelesen werden.</string>
     <string name="chat_answer_copy_label">Diese Antwort kopieren</string>
     <string name="chat_answer_more">Weitere Aktionen</string>
     <string name="chat_answered_card_above">Du hast stattdessen geschrieben</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Zusatzspielraum von dir · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Seine Card hat den Spielraum für diese Summe bekommen, bis sie zurückgesetzt wird. Liegt der Aufruf auch über einem Limit für einen Aufruf, wird er dafür erneut zurückgehalten</string>
     <string name="record_filter_all">Alle</string>
-    <string name="record_filter_all_activity">Alle Aktivitäten</string>
     <string name="record_filter_done">Erledigt</string>
     <string name="record_filter_held">Zurückgehalten</string>
     <string name="record_filter_money_moved">Geld bewegt</string>
