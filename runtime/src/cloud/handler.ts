@@ -10714,7 +10714,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   try {
     const input = context();
     const ai = await aiBound(event, deps);
-    const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
+    const at = await granted(event, setup.kiffAgent, { requester: member(me), ...(await deliveredTo(me.tenantID, setup, deps)) }, deps);
     let sent = await withCoachSkills(me, setup, at, input, event, deps);
     // kiff/agents refuses a start past its bound (a taf with long Cards and vendor messages: Overdue, 20 Nov): the context
     // gives up what Coach's own lines around it leave no room for, never the owner's words.
@@ -11561,6 +11561,20 @@ function ownerKey(me: KIFFIdentity): string {
  * chat (`new_chat_after_handover: true`); the run's `session` event names it (`new_session: true`).
  */
 async function chatAt(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<RunAt> {
+  const [at, to] = await Promise.all([chatChosen(event, me, taf, deps), deliveredTo(me.tenantID, taf, deps)]);
+  return { ...at, ...to };
+}
+
+/**
+ * The person's one saved address, for a run of Coach's (RunAt.deliverTo): a taf that buys is drafted to deliver there, and
+ * nobody is asked for what they saved. Any other taf's run has none: it acts on its Card alone.
+ */
+async function deliveredTo(tenant: string, taf: Taf, deps: Deps): Promise<Pick<RunAt, "deliverTo">> {
+  const to = taf.job === SETUP_JOB && deps.coach ? await savedAddress({ store: deps.coach, tenant }) : undefined;
+  return to ? { deliverTo: to } : {};
+}
+
+async function chatChosen(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<RunAt> {
   const body = parseBody(event);
   if (body.new_chat === true) return granted(event, taf.kiffAgent, { requester: member(me) }, deps);
   const chosen = str(body.session).trim();
@@ -16381,7 +16395,7 @@ async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, lin
   const until = fresh ? new Date(fresh.until) : new Date(now.getTime() + GO_ON_WINDOW_MS);
   await deps.coach.put(key, { n: (fresh?.n ?? 0) + 1, until: until.toISOString() }, until);
   await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
-    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on" }, undefined, coachNotify(tenant, deps));
+    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on", ...(await deliveredTo(tenant, setup, deps)) }, undefined, coachNotify(tenant, deps));
   return true;
 }
 

@@ -1578,7 +1578,8 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   }
   // A checkout pay's limits are its purchase rule, as the owner agreed them: never a sum on it, a count of its calls, or a
   // limit moved into the taf's instructions (30 Nov, a test purchase).
-  const pay = payRulesOff([grant, ...others], cards, agreement.rules);
+  const buys = [grant, ...others].some((g) => (g.request.tools ?? []).some((t) => isCheckoutPay(t)));
+  const pay = payRulesOff([grant, ...others], cards, agreement.rules, buys ? await savedAddress(ctx) : undefined);
   if (pay) return payAnswer(pay, W);
   // KIFF's own count on a read tool is KIFF's, whatever over Coach gave it (readsCountDropped).
   const rules = readsCountDropped(agreement.rules, [grant, ...others]);

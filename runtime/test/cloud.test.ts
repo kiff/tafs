@@ -12114,6 +12114,36 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await startWith()).not.toContain("Buying:");
   });
 
+  // 23 Dec: a purchase needs its address on the Card, and nobody wrote the saved one there, so KIFF refused every purchase.
+  // kiff/agents writes it as it drafts, from what's sent beside the person's message to Coach: never in the words Coach reads.
+  it("sends the one saved address beside each message to Coach, never in its words, and to no other taf", async () => {
+    const home = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
+    const sent: unknown[] = [];
+    const start = w.agents.api.startRun.bind(w.agents.api);
+    w.agents.api.startRun = async (...a: Parameters<typeof start>) => { sent.push(a[3]?.deliverTo); return start(...a); };
+    const keep = (to: Array<typeof home>, version: number) => coach.put(buyingKey("t_acme"), { version, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: to } }, new Date(w.now.getTime() + 864e5));
+    const started = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "Buy office paper when we run low", new_chat: true });
+    await keep([home], 1);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "go on", session: started.session });
+    // Several: which one is the person's to say, so none goes.
+    await keep([home, { ...home, line1: "9 quai de Bercy" }], 2);
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and now", session: started.session });
+    expect(sent).toEqual([undefined, home, undefined]);
+    await keep([home], 3);
+    const other = `taf-${"b".repeat(20)}`;
+    w.tafs.held.set(`t_acme#${other}`, { ...w.tafs.held.get(`t_acme#${CHARGEBACKS}`)!, id: other });
+    w.account.access = { "chargebacks-k1": { use: true, oversee: true, manage: true } };
+    await w.agents.api.putAgent("t_acme", other, {} as never);
+    await send(deps, `/v1/tafs/${other}/messages`, { text: "Refund the last one", new_chat: true });
+    expect(sent.at(-1)).toBeUndefined();
+    expect(sent).toHaveLength(4);
+    expect(JSON.stringify((await w.agents.api.session("t_acme", started.session)).events)).not.toContain("rue des Lilas");
+  });
+
   // Bench 16, after tafs#3912: the apps' live chat went on, so no start's lines came, and Coach asked for an address with
   // one kept. A chat that goes on hears the line once, and again only when it changes.
   it("says how many delivery addresses are kept once in a chat that goes on, and again only when it changes", async () => {
