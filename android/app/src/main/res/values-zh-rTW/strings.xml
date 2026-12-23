@@ -140,6 +140,7 @@
     <string name="approval_not_recognized">請再試一次；若您的指紋已變更，請重新登入。</string>
     <string name="approval_not_recognized_biometry">請再試一次；若您的%1$s已變更，請重新登入。</string>
     <string name="approval_nothing_approved_request_kept_approve">未核准任何項目。請求仍保留：準備好時再次核准。</string>
+    <string name="approval_on_my_phone">在我的手機上核准</string>
     <string name="approval_open_settings">開啟設定</string>
     <string name="approval_prompt_approve_on_kiff">在 KIFF 上核准</string>
     <string name="approval_ready_approve">這部%1$s已可用%2$s核准。</string>

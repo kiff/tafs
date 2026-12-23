@@ -68,6 +68,7 @@
   "approval.not_recognized": "Provoni sërish, ose hyni sërish nëse gjurmët e gishtave ndryshuan.",
   "approval.not_recognized_biometry": "Provoni sërish, ose hyni sërish nëse ndryshoi: {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.",
+  "approval.on_my_phone": "Mirato në telefonin tim",
   "approval.open_settings": "Hapni cilësimet",
   "approval.prompt.approve_on_kiff": "Miratoni në KIFF",
   "approval.ready_approve": "Kjo pajisje ({device}) është gati të miratojë me: {either}.",

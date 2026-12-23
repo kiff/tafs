@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Փորձեք նորից կամ նորից մուտք գործեք, եթե մատնահետքերը փոխվել են։</string>
     <string name="approval_not_recognized_biometry">Փորձեք նորից կամ նորից մուտք գործեք, եթե փոխվել է՝ %1$s։</string>
     <string name="approval_nothing_approved_request_kept_approve">Ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
+    <string name="approval_on_my_phone">Հաստատել իմ հեռախոսով</string>
     <string name="approval_open_settings">Բացեք կարգավորումները</string>
     <string name="approval_prompt_approve_on_kiff">Հաստատեք KIFF-ում</string>
     <string name="approval_ready_approve">Այս սարքը (%1$s) պատրաստ է հաստատել՝ %2$s։</string>

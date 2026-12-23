@@ -140,6 +140,7 @@
     <string name="approval_not_recognized">Coba lagi, atau masuk lagi jika sidik jari Anda berubah.</string>
     <string name="approval_not_recognized_biometry">Coba lagi, atau masuk lagi jika %1$s Anda berubah.</string>
     <string name="approval_nothing_approved_request_kept_approve">Tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
+    <string name="approval_on_my_phone">Setujui di ponsel saya</string>
     <string name="approval_open_settings">Buka pengaturan</string>
     <string name="approval_prompt_approve_on_kiff">Setujui di KIFF</string>
     <string name="approval_ready_approve">%1$s ini siap menyetujui dengan %2$s.</string>

@@ -143,6 +143,7 @@
     <string name="approval_not_recognized">Skúste to znova, alebo sa znova prihláste, ak sa vaše odtlačky prstov zmenili.</string>
     <string name="approval_not_recognized_biometry">Skúste to znova, alebo sa znova prihláste, ak sa %1$s zmenilo.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nič sa neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
+    <string name="approval_on_my_phone">Schváliť v mojom telefóne</string>
     <string name="approval_open_settings">Otvoriť nastavenia</string>
     <string name="approval_prompt_approve_on_kiff">Schváliť v KIFF</string>
     <string name="approval_ready_approve">Tento %1$s je pripravený schvaľovať cez %2$s.</string>

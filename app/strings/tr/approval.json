@@ -68,6 +68,7 @@
   "approval.not_recognized": "Tekrar deneyin veya parmak izleriniz değiştiyse tekrar oturum açın.",
   "approval.not_recognized_biometry": "Tekrar deneyin veya şu değiştiyse tekrar oturum açın: {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.",
+  "approval.on_my_phone": "Telefonumda onayla",
   "approval.open_settings": "Ayarları aç",
   "approval.prompt.approve_on_kiff": "KIFF'te onayla",
   "approval.ready_approve": "Bu {device} şununla onay vermeye hazır: {either}.",

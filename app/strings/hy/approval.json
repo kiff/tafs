@@ -68,6 +68,7 @@
   "approval.not_recognized": "Փորձեք նորից կամ նորից մուտք գործեք, եթե մատնահետքերը փոխվել են։",
   "approval.not_recognized_biometry": "Փորձեք նորից կամ նորից մուտք գործեք, եթե փոխվել է՝ {biometry}։",
   "approval.nothing_approved_request_kept_approve": "Ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։",
+  "approval.on_my_phone": "Հաստատել իմ հեռախոսով",
   "approval.open_settings": "Բացեք կարգավորումները",
   "approval.prompt.approve_on_kiff": "Հաստատեք KIFF-ում",
   "approval.ready_approve": "Այս սարքը ({device}) պատրաստ է հաստատել՝ {either}։",

@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Дахин оролдоно уу, эсвэл хурууны хээ тань өөрчлөгдсөн бол дахин нэвтэрнэ үү.</string>
     <string name="approval_not_recognized_biometry">Дахин оролдоно уу, эсвэл таны %1$s өөрчлөгдсөн бол дахин нэвтэрнэ үү.</string>
     <string name="approval_nothing_approved_request_kept_approve">Юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
+    <string name="approval_on_my_phone">Утсан дээрээ батлах</string>
     <string name="approval_open_settings">Тохиргоог нээх</string>
     <string name="approval_prompt_approve_on_kiff">KIFF дээр зөвшөөрөх</string>
     <string name="approval_ready_approve">Энэ %1$s %2$s-ээр зөвшөөрөхөд бэлэн байна.</string>

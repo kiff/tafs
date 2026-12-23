@@ -68,6 +68,7 @@
   "approval.not_recognized": "請再試一次；若您的指紋已變更，請重新登入。",
   "approval.not_recognized_biometry": "請再試一次；若您的{biometry}已變更，請重新登入。",
   "approval.nothing_approved_request_kept_approve": "未核准任何項目。請求仍保留：準備好時再次核准。",
+  "approval.on_my_phone": "在我的手機上核准",
   "approval.open_settings": "開啟設定",
   "approval.prompt.approve_on_kiff": "在 KIFF 上核准",
   "approval.ready_approve": "這部{device}已可用{either}核准。",

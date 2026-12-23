@@ -141,6 +141,7 @@
     <string name="approval_not_recognized">Опитайте отново или влезте отново, ако пръстовите ви отпечатъци са се променили.</string>
     <string name="approval_not_recognized_biometry">Опитайте отново или влезте отново, ако %1$s се е променил.</string>
     <string name="approval_nothing_approved_request_kept_approve">Нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
+    <string name="approval_on_my_phone">Одобри на моя телефон</string>
     <string name="approval_open_settings">Отваряне на Настройки</string>
     <string name="approval_prompt_approve_on_kiff">Одобряване в KIFF</string>
     <string name="approval_ready_approve">Този %1$s е готов да одобрява с %2$s.</string>

@@ -68,6 +68,7 @@
   "approval.not_recognized": "もう一度試すか、指紋が変更された場合はもう一度サインインしてください。",
   "approval.not_recognized_biometry": "もう一度試すか、{biometry}が変更された場合はもう一度サインインしてください。",
   "approval.nothing_approved_request_kept_approve": "何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。",
+  "approval.on_my_phone": "自分のスマートフォンで承認",
   "approval.open_settings": "設定を開く",
   "approval.prompt.approve_on_kiff": "KIFFで承認",
   "approval.ready_approve": "この{device}は{either}で承認できます。",

@@ -68,6 +68,7 @@
   "approval.not_recognized": "Try again, or sign in again if your fingerprints changed.",
   "approval.not_recognized_biometry": "Try again, or sign in again if your {biometry} changed.",
   "approval.nothing_approved_request_kept_approve": "Nothing was approved. The request is kept: approve again when you're ready.",
+  "approval.on_my_phone": "Approve on my phone",
   "approval.open_settings": "Open settings",
   "approval.prompt.approve_on_kiff": "Approve on KIFF",
   "approval.ready_approve": "This {device} is ready to approve with {either}.",

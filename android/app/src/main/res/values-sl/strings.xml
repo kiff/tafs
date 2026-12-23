@@ -143,6 +143,7 @@
     <string name="approval_not_recognized">Poskusite znova ali se znova prijavite, če so se vaši prstni odtisi spremenili.</string>
     <string name="approval_not_recognized_biometry">Poskusite znova ali se znova prijavite, če se je %1$s spremenilo.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nič ni bilo odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
+    <string name="approval_on_my_phone">Odobri v mojem telefonu</string>
     <string name="approval_open_settings">Odpri nastavitve</string>
     <string name="approval_prompt_approve_on_kiff">Odobri v KIFF</string>
     <string name="approval_ready_approve">Ta %1$s je pripravljen za odobravanje z %2$s.</string>

@@ -142,6 +142,7 @@
     <string name="approval_not_recognized">Încercați din nou sau conectați-vă din nou dacă amprentele s-au schimbat.</string>
     <string name="approval_not_recognized_biometry">Încercați din nou sau conectați-vă din nou dacă %1$s s-a schimbat.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
+    <string name="approval_on_my_phone">Aprobă pe telefonul meu</string>
     <string name="approval_open_settings">Deschideți Configurări</string>
     <string name="approval_prompt_approve_on_kiff">Aprobați în KIFF</string>
     <string name="approval_ready_approve">Acest dispozitiv (%1$s) este gata să aprobe cu %2$s.</string>

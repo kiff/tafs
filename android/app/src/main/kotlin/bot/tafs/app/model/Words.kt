@@ -172,6 +172,7 @@ object Words {
     val notRecognized: String get() = Res.s(R.string.approval_not_recognized)
     fun notRecognizedBiometry(biometry: String): String = Res.s(R.string.approval_not_recognized_biometry, biometry)
     val nothingApprovedRequestKeptApprove: String get() = Res.s(R.string.approval_nothing_approved_request_kept_approve)
+    val onMyPhone: String get() = Res.s(R.string.approval_on_my_phone)
     val openSettings: String get() = Res.s(R.string.approval_open_settings)
     object Prompt {
       val approveOnKiff: String get() = Res.s(R.string.approval_prompt_approve_on_kiff)

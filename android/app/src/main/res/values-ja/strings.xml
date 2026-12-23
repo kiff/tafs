@@ -140,6 +140,7 @@
     <string name="approval_not_recognized">もう一度試すか、指紋が変更された場合はもう一度サインインしてください。</string>
     <string name="approval_not_recognized_biometry">もう一度試すか、%1$sが変更された場合はもう一度サインインしてください。</string>
     <string name="approval_nothing_approved_request_kept_approve">何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
+    <string name="approval_on_my_phone">自分のスマートフォンで承認</string>
     <string name="approval_open_settings">設定を開く</string>
     <string name="approval_prompt_approve_on_kiff">KIFFで承認</string>
     <string name="approval_ready_approve">この%1$sは%2$sで承認できます。</string>

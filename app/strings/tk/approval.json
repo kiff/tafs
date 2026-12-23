@@ -68,6 +68,7 @@
   "approval.not_recognized": "Täzeden synanyşyň, ýa-da barmak yzlaryňyz üýtgän bolsa täzeden giriň.",
   "approval.not_recognized_biometry": "Täzeden synanyşyň, ýa-da {biometry} üýtgän bolsa täzeden giriň.",
   "approval.nothing_approved_request_kept_approve": "Hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.",
+  "approval.on_my_phone": "Telefonymda tassykla",
   "approval.open_settings": "Sazlamalary açyň",
   "approval.prompt.approve_on_kiff": "KIFF-de tassyklaň",
   "approval.ready_approve": "Bu {device} {either} bilen tassyklamaga taýýar.",

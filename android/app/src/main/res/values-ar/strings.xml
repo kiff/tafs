@@ -145,6 +145,7 @@
     <string name="approval_not_recognized">حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّرت بصماتك.</string>
     <string name="approval_not_recognized_biometry">حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّر %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
+    <string name="approval_on_my_phone">الموافقة على هاتفي</string>
     <string name="approval_open_settings">فتح الإعدادات</string>
     <string name="approval_prompt_approve_on_kiff">الموافقة على KIFF</string>
     <string name="approval_ready_approve">هذا الجهاز (%1$s) جاهز للموافقة بـ %2$s.</string>

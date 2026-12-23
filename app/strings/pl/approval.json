@@ -68,6 +68,7 @@
   "approval.not_recognized": "Spróbuj ponownie albo zaloguj się ponownie, jeśli Twoje odciski palców się zmieniły.",
   "approval.not_recognized_biometry": "Spróbuj ponownie albo zaloguj się ponownie, jeśli Twoje {biometry} się zmieniło.",
   "approval.nothing_approved_request_kept_approve": "Nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.",
+  "approval.on_my_phone": "Zatwierdź na moim telefonie",
   "approval.open_settings": "Otwórz ustawienia",
   "approval.prompt.approve_on_kiff": "Zatwierdź w KIFF",
   "approval.ready_approve": "Ten {device} jest gotowy do zatwierdzania przez {either}.",

@@ -68,6 +68,7 @@
   "approval.not_recognized": "Pokušajte ponovno ili se ponovno prijavite ako su se otisci prstiju promijenili.",
   "approval.not_recognized_biometry": "Pokušajte ponovno ili se ponovno prijavite ako se promijenilo sljedeće: {biometry}.",
   "approval.nothing_approved_request_kept_approve": "Ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite.",
+  "approval.on_my_phone": "Odobri na mojem telefonu",
   "approval.open_settings": "Otvorite postavke",
   "approval.prompt.approve_on_kiff": "Odobrite u KIFF-u",
   "approval.ready_approve": "Ovaj {device} spreman je za odobravanje: {either}.",
