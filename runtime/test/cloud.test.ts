@@ -11638,18 +11638,59 @@ describe("Coach's result, handed over by tafs cloud", () => {
     };
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
     const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
-    type Check = { not_done: Array<{ tool: string }>; newest_run?: { started: string; status: string } };
+    type Check = { not_done: Array<{ tool: string }>; runs?: Array<{ started: string; status: string; calls?: number; calls_not_done?: number }> };
     await at("2026-12-17T01:00:30.000Z", { tool: "outlook_create_draft", outcome: "failed", reason: "The app said: AuthenticationException" });
     const failing = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
     expect(failing.not_done.map((x) => x.tool)).toEqual(["outlook_create_draft"]);
     await at("2026-12-17T02:15:40.000Z", { tool: "outlook_create_draft", outcome: "done" });
     const over = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
     expect(over.not_done).toEqual([]);
-    expect(over.newest_run).toMatchObject({ status: "COMPLETED" });
-    expect(over.newest_run!.started).toMatch(/02:15/);
+    expect(over.runs).toMatchObject([{ status: "COMPLETED", calls: 1, calls_not_done: 0 }, { calls: 1, calls_not_done: 1 }]);
+    expect(over.runs![0].started).toMatch(/02:15/);
     // A later failure is still listed: only a call that got past clears it.
     await at("2026-12-17T02:30:40.000Z", { tool: "outlook_create_draft", outcome: "failed", reason: "The app said: AuthenticationException" });
     expect((await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check).not_done.map((x) => x.tool)).toEqual(["outlook_create_draft"]);
+  });
+
+  // A person asked their taf "did you do it?" two minutes after its run, and then asked Coach. The question was the taf's newest
+  // run, and it had ended well: Coach said the job ran "at 08:45, with no errors", when it ran at 08:43 and a step had failed.
+  it("tells Coach which of a taf's runs did its job, how its calls went, and what it can't read", async () => {
+    const w = world();
+    const at = async (time: string, opts: Record<string, unknown>, calls: unknown[]) => {
+      const r = await w.agents.api.startRun("t_acme", RAE, "Go", opts);
+      const stored = w.agents.runs.find((x) => x.id === r.id)!;
+      stored.status = "COMPLETED";
+      stored.created = stored.updated = time;
+      const l = w.agents.events.get(r.session)!;
+      for (const body of calls) l.push({ session: r.session, run: r.id, seq: l.length + 1, time, kind: "called", body });
+      return r;
+    };
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const job = await at("2026-12-23T07:43:00.000Z", {}, [{ tool: "read_inbox", outcome: "done" }, { tool: "read_mail", outcome: "failed", reason: "The app said: not found" }]);
+    await at("2026-12-23T07:45:00.000Z", {}, []);
+    type Check = { runs: Array<Record<string, unknown>>; reading: string };
+    const c = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
+    expect(c.runs).toMatchObject([{ started: expect.stringMatching(/07:45/), called_nothing: true }, { run: job.id, started: expect.stringMatching(/07:43/), calls: 2, calls_not_done: 1 }]);
+    expect(c.runs[0]).not.toHaveProperty("calls_not_done");
+    // The newest run in tafs_state is that question, and Coach is told what its status doesn't say.
+    const state = await coachTool("tafs_state", {}, callOf, deps) as { reading: string };
+    expect(state.reading).toContain("not that each call went through");
+    // A record that can't be read never reads as one with nothing failed.
+    const session = w.agents.api.session.bind(w.agents.api);
+    vi.spyOn(w.agents.api, "session").mockImplementation(async (tenant, id, ...rest) => {
+      if (id === job.session) throw new Error("down");
+      return session(tenant, id, ...rest);
+    });
+    const unread = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
+    expect(unread.runs[1]).toMatchObject({ run: job.id, record: "couldn't be read just now" });
+    expect(unread.runs[1]).not.toHaveProperty("called_nothing");
+    expect(unread.reading).toContain("never that nothing failed");
+    expect(await coachTool("taf_run", { taf: RAE, run: job.id }, callOf, deps)).toMatchObject({ record: expect.stringContaining("couldn't be read") });
+    // Nor is a schedule that can't be read none.
+    vi.spyOn(w.agents.api, "getSchedule").mockRejectedValue(new Error("down"));
+    const blind = await coachTool("tafs_state", {}, callOf, deps) as { tafs: Array<Record<string, unknown>> };
+    expect(blind.tafs.find((t) => t.id === RAE)).toMatchObject({ schedule_unread: expect.stringContaining("never that it has none") });
   });
 
   it("taf_check marks a call KIFF refused as closed on the Card, from the kept refusal, and only that one", async () => {
