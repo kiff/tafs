@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Hesabınızda oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi.</string>
     <string name="approval_unpaired_computer">%1$s · oturum açılış: %2$s</string>
     <string name="approval_unpaired_declined">Reddedildi ve o bilgisayarın oturumu kapatıldı.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Reddedildi, ancak o bilgisayarda oturum hâlâ açık. Cihazlar bölümünden oturumu kapatın.</string>
     <string name="approval_unpaired_not_me">Bu ben değildim</string>
     <string name="approval_view_only">Onaylamak için bu telefonda tekrar oturum açın veya diğer telefonunuzdan onaylayın.</string>
     <string name="approval_view_only_mac">Bu Mac yalnızca görüntüleyebilir. Burada onaylamak için telefonunuzdan ekleyin: Hesap › Cihazlar › Cihaz ekle.</string>

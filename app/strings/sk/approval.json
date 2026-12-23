@@ -138,6 +138,7 @@
   "approval.unpaired.asked": "Žiadosť z počítača prihláseného do vášho účtu, ktorý nie je spárovaný s týmto telefónom.",
   "approval.unpaired.computer": "{computer} · prihlásený od {when}",
   "approval.unpaired.declined": "Zamietnuté a ten počítač bol odhlásený.",
+  "approval.unpaired.declined_still_signed_in": "Zamietnuté, ale ten počítač je stále prihlásený. Odhláste ho v časti Zariadenia.",
   "approval.unpaired.not_me": "Nebolo to odo mňa",
   "approval.view_only": "Na schvaľovanie sa v tomto telefóne prihláste znova, alebo schváľte z druhého telefónu.",
   "approval.view_only_mac": "Tento Mac môže len prezerať. Ak chcete tu schvaľovať, pridajte ho z telefónu: Účet › Zariadenia › Pridať zariadenie.",

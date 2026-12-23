@@ -43,7 +43,7 @@
     "subject": "desk-ab12",
     "domain": "gateway",
     "on_exceed": "owner",
-    "hold_expiry": "10m",
+    "hold_expiry": "24h",
     "grants": [
      {
       "action": "door_answer_de5c0000000000000000",
@@ -74,7 +74,7 @@
     "subject": "desk-ab12",
     "domain": "gateway",
     "on_exceed": "owner",
-    "hold_expiry": "10m",
+    "hold_expiry": "24h",
     "grants": [
      {
       "action": "door_send_de5c0000000000000000",
@@ -421,7 +421,7 @@
      "subject": "desk-ab12",
      "domain": "gateway",
      "on_exceed": "owner",
-     "hold_expiry": "10m",
+     "hold_expiry": "24h",
      "grants": [
       {
        "action": "door_answer_de5c0000000000000000",

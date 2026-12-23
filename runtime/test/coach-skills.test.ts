@@ -71,7 +71,7 @@ describe("Coach's skills, as files", () => {
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@38", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@19", "the-mission@4", "the-tafs@7", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@38", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@19", "the-mission@5", "the-tafs@7", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -397,6 +397,14 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     }
   });
 
+  // The limits a person signs are KIFF's lines on the approval. Said by Coach too, the two can differ, and a number in the job
+  // ("Invoice 2026-117") reads as a limit nobody set.
+  it("the mission has Coach say the job, leaves what runs, what asks and each limit to KIFF, and names a question's wait", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "the-mission")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("KIFF's lines on it say what runs, what asks and each limit. Your notice says the job.");
+    expect(body).toContain("how long a question waits for them, as this job needs");
+  });
+
   // The watch's request (docs/watch-ask.md): its one skill, whatever the account's state; no phone entry ever loads it.
   // Eval 45028072347 (route, 0 of 3): Coach's watch line ran to 234 characters, with the run's counts ("So far this run has
   // 1 call sent, 0 held…", from kiff/agents' tally after taf_task) and a sentence of why for an ambiguous request; the
@@ -495,17 +503,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     for (const tool of ["tafs_state", "taf_task", "taf_run", "read_skill"]) expect(toolSkills(tool)).not.toContain("ask-a-taf@7");
   });
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@4"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "the-mission@4"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@5"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "the-mission@5"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@4", "the-tafs@7"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@4", "the-tafs@7"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@5", "the-tafs@7"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@5", "the-tafs@7"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@38", "cards-and-holds@4", "halting@3", "the-mission@4", "the-tafs@7"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@38", "cards-and-holds@4", "halting@3", "the-mission@5", "the-tafs@7"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.

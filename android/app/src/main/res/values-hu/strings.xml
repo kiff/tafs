@@ -209,6 +209,7 @@
     <string name="approval_unpaired_asked">Egy olyan számítógép kéri, amely be van jelentkezve a fiókodba, de nincs párosítva ezzel a telefonnal.</string>
     <string name="approval_unpaired_computer">%1$s · bejelentkezés: %2$s</string>
     <string name="approval_unpaired_declined">Elutasítva, és az a számítógép ki lett jelentkeztetve.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Elutasítva, de az a számítógép még be van jelentkezve. Jelentkeztesd ki az Eszközök között.</string>
     <string name="approval_unpaired_not_me">Nem én voltam</string>
     <string name="approval_view_only">A jóváhagyáshoz jelentkezz be újra ezen a telefonon, vagy hagyd jóvá a másik telefonodról.</string>
     <string name="approval_view_only_mac">Ez a Mac csak megtekinteni tud. Ha itt akarsz jóváhagyni, add hozzá a telefonodról: Fiók › Eszközök › Eszköz hozzáadása.</string>

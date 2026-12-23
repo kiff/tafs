@@ -215,6 +215,7 @@
     <string name="approval_unpaired_asked">Žádost z počítače přihlášeného k vašemu účtu, který není spárovaný s tímto telefonem.</string>
     <string name="approval_unpaired_computer">%1$s · přihlášen od %2$s</string>
     <string name="approval_unpaired_declined">Odmítnuto a ten počítač byl odhlášen.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Odmítnuto, ale ten počítač je stále přihlášený. Odhlaste ho v části Zařízení.</string>
     <string name="approval_unpaired_not_me">Nebylo to ode mě</string>
     <string name="approval_view_only">Pro schvalování se v tomto telefonu přihlaste znovu, nebo schvalte z druhého telefonu.</string>
     <string name="approval_view_only_mac">Tento Mac může jen prohlížet. Chcete-li tady schvalovat, přidejte ho z telefonu: Účet › Zařízení › Přidat zařízení.</string>

@@ -136,6 +136,7 @@
   "approval.unpaired.asked": "Ho demana un ordinador que ha iniciat la sessió al teu compte i no està vinculat a aquest telèfon.",
   "approval.unpaired.computer": "{computer} · amb sessió iniciada des de {when}",
   "approval.unpaired.declined": "S’ha rebutjat, i s’ha tancat la sessió d’aquest ordinador.",
+  "approval.unpaired.declined_still_signed_in": "S’ha rebutjat, però aquest ordinador encara té la sessió iniciada. Tanca-la a Dispositius.",
   "approval.unpaired.not_me": "No he estat jo",
   "approval.view_only": "Torna a iniciar la sessió en aquest telèfon per aprovar, o aprova des de l'altre telèfon.",
   "approval.view_only_mac": "Aquest Mac només pot veure. Per aprovar aquí, afegeix-lo des del telèfon: Compte › Dispositius › Afegeix un dispositiu.",

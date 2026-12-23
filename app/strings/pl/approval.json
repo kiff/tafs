@@ -140,6 +140,7 @@
   "approval.unpaired.asked": "Prośba z komputera zalogowanego na Twoje konto, który nie jest sparowany z tym telefonem.",
   "approval.unpaired.computer": "{computer} · zalogowany od {when}",
   "approval.unpaired.declined": "Odrzucono, a ten komputer został wylogowany.",
+  "approval.unpaired.declined_still_signed_in": "Odrzucono, ale ten komputer jest nadal zalogowany. Wyloguj go w sekcji Urządzenia.",
   "approval.unpaired.not_me": "To nie ja",
   "approval.view_only": "Zaloguj się ponownie na tym telefonie, aby zatwierdzać, lub zatwierdź na drugim telefonie.",
   "approval.view_only_mac": "Ten Mac może tylko wyświetlać. Aby zatwierdzać tutaj, dodaj go na telefonie: Konto › Urządzenia › Dodaj urządzenie.",

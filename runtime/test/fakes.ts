@@ -2,16 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
-import { gatesUnsaid } from "../src/cloud/rules.js";
-import { money } from "../src/cloud/allow.js";
-import { type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
-/** A rules notice a test shows as it is, without the gate lines Coach's skill adds (the fake agents' `show`): `ungated({...})`. */
-const UNGATED = new WeakSet<object>();
-export function ungated<T extends object>(component: T): T {
-  UNGATED.add(component);
-  return component;
-}
 import type { DoorStore } from "../src/cloud/doors/model.js";
 import type { Accounts, AgentsAPI, Archived, Claim, Claims, Keys, Names, Removal, Removals, Slots, Taf, Tafs } from "../src/cloud/handler.js";
 
@@ -876,7 +867,6 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
   };
 
-  /** The tools a test's KIFF asks for on every call, by planque's name (a read it classes money): a rules notice's gate says so. */
   /** What the agent said in a run, as kiff/agents records it: a job run's last answer is its report. */
   const say = (run: Run, text: string, at?: string) => {
     const s = sessions.find((x) => x.id === run.session)!;
@@ -886,22 +876,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     events.set(run.session, list);
     s.updated = time;
   };
-  /**
-   * A component the agent showed in a run (kiff/agents#91), as kiff/agents records it. A rules notice is shown as Coach's skill
-   * writes it: with each rule's gate line, word for word as tafs cloud words it from the rules' data (rules.ts gatesUnsaid), in
-   * its language. A test
-   * of a notice without its gate pushes the event itself.
-   */
-  const show = (run: Run, given: object, at?: string) => {
-    const c = given as Record<string, unknown>;
-    let component = given;
-    if (c.type === "notice" && Array.isArray(c.rules) && typeof c.text === "string" && !UNGATED.has(given)) {
-      const lang: Lang = typeof c.lang === "string" && (LANGUAGES as readonly string[]).includes(c.lang) ? (c.lang as Lang) : "en";
-      // Option 3: the gate lines from the rules' data alone, as tafs cloud serves, records and checks them (agreed-text.ts):
-      // no grants and no KIFF classes; a read KIFF asks for each call is refused by its data (rules_kiff_asks), never said over.
-      const lines = gatesUnsaid(c, wordsIn(lang), (m, u) => money(m, u, lang));
-      if (lines.length) component = { ...c, text: `${c.text}\n${lines.join("\n")}` };
-    }
+  /** A component the agent showed in a run (kiff/agents#91), as kiff/agents records it. */
+  const show = (run: Run, component: object, at?: string) => {
     const s = sessions.find((x) => x.id === run.session)!;
     const list = events.get(run.session) ?? [];
     const time = at ?? now().toISOString();
@@ -1121,4 +1097,37 @@ export function signsRemovals(f: typeof fetch): typeof fetch {
   return (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/me/device-signature")
     ? new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 })
     : f(url as never, init)) as typeof fetch;
+}
+
+/**
+ * A draft with the lines KIFF draws on every read of one (kiff/cloud card_lines.go and card_terms.go): on each Card a line for
+ * each tool and one for each term, and `category_lines`, which the apps draw in their place, with what each kind of call does
+ * and every term once in the Card's own words. A test that sets a Card's `lines`, or the draft's `category_lines`, has its own: `[]` for a draft KIFF drew none for.
+ */
+export function asKIFFDraws<D extends { cards?: unknown; category_lines?: unknown }>(draft: D): D {
+  if (!Array.isArray(draft.cards) || !draft.cards.length) return draft;
+  type Rec = Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Rec[];
+  const limits = new Set<string>();
+  const cards = (draft.cards as Rec[]).map((c) => {
+    if ("lines" in c) { for (const l of list(c.lines) as unknown[]) if (typeof l === "string" && l.trim()) limits.add(l); return c; }
+    // As kiff/cloud cardwords.Say has them: a term is drawn, and a bare tool, what it opens and a count of 0 are said by kind.
+    const lines: string[] = [], term = (l: string) => { lines.push(l); limits.add(l); };
+    for (const g of list(c.grants)) {
+      if (list(g.per_action_max).length || g.resources) term(`${String(g.action)}: ${JSON.stringify([g.per_action_max, g.resources])}`);
+      else lines.push(String(g.action));
+      for (const o of list(g.opens)) if (o.argument) term(`opens ${JSON.stringify(o)}`); else lines.push(`opens ${String(o.class)}`);
+      if (g.purchase) term(`buys: ${JSON.stringify(g.purchase)}`);
+    }
+    for (const a of list(c.aggregates)) {
+      if (a.origin === "guard") term("KIFF's own stop");
+      else if (a.quantity === "count" && a.limit === 0 && !a.per) lines.push("each call asks");
+      else term(`in total: ${JSON.stringify([a.quantity, a.limit, a.window, a.per, a.actions])}`);
+    }
+    if (c.on_exceed === "owner") term(`a question waits ${String(c.hold_expiry ?? "as KIFF has it")}`);
+    return { lines, ...c };
+  });
+  const category_lines = [{ group: "goes_ahead", category: "read", words: "Reads: goes ahead" }, ...[...limits].map((words) => ({ group: "asks_first", category: "limit", words })),
+    { group: "cant", category: "closed", words: "Everything else: can't" }];
+  return { ...draft, category_lines: draft.category_lines ?? category_lines, cards };
 }

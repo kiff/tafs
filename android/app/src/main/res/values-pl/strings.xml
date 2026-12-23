@@ -215,6 +215,7 @@
     <string name="approval_unpaired_asked">Prośba z komputera zalogowanego na Twoje konto, który nie jest sparowany z tym telefonem.</string>
     <string name="approval_unpaired_computer">%1$s · zalogowany od %2$s</string>
     <string name="approval_unpaired_declined">Odrzucono, a ten komputer został wylogowany.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Odrzucono, ale ten komputer jest nadal zalogowany. Wyloguj go w sekcji Urządzenia.</string>
     <string name="approval_unpaired_not_me">To nie ja</string>
     <string name="approval_view_only">Zaloguj się ponownie na tym telefonie, aby zatwierdzać, lub zatwierdź na drugim telefonie.</string>
     <string name="approval_view_only_mac">Ten Mac może tylko wyświetlać. Aby zatwierdzać tutaj, dodaj go na telefonie: Konto › Urządzenia › Dodaj urządzenie.</string>

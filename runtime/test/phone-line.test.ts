@@ -68,7 +68,7 @@ describe("the taf's phone Card", () => {
     expect(d).toEqual({
       agent_id: "agt_desk", label: "Desk",
       cards: [{
-        id: "phone-line-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        id: "phone-line-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "24h",
         grants: [
           { action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: ["+5716011234"] },
             per_action_max: [{ quantity: "sum(credits)", max: 2000 }] },

@@ -138,6 +138,7 @@
   "approval.unpaired.asked": "Pieprasīts no datora, kas pierakstījies tavā kontā, bet nav savienots pārī ar šo tālruni.",
   "approval.unpaired.computer": "{computer} · pierakstījies kopš {when}",
   "approval.unpaired.declined": "Noraidīts, un šis dators ir izrakstīts.",
+  "approval.unpaired.declined_still_signed_in": "Noraidīts, bet šis dators joprojām ir pierakstījies. Izraksti to sadaļā Ierīces.",
   "approval.unpaired.not_me": "Tas nebiju es",
   "approval.view_only": "Vēlreiz pieraksties šajā tālrunī, lai apstiprinātu, vai apstiprini no sava otra tālruņa.",
   "approval.view_only_mac": "Šis Mac var tikai skatīt. Lai apstiprinātu šeit, pievieno to no sava tālruņa: Konts › Ierīces › Pievienot ierīci.",

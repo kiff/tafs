@@ -206,6 +206,7 @@
     <string name="approval_unpaired_asked">ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ບັນຊີຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້.</string>
     <string name="approval_unpaired_computer">%1$s · ເຂົ້າສູ່ລະບົບຕັ້ງແຕ່ %2$s</string>
     <string name="approval_unpaired_declined">ປະຕິເສດແລ້ວ ແລະຄອມພິວເຕີນັ້ນຖືກອອກຈາກລະບົບແລ້ວ.</string>
+    <string name="approval_unpaired_declined_still_signed_in">ປະຕິເສດແລ້ວ ແຕ່ຄອມພິວເຕີນັ້ນຍັງເຂົ້າສູ່ລະບົບຢູ່. ອອກຈາກລະບົບໃນອຸປະກອນ.</string>
     <string name="approval_unpaired_not_me">ນີ້ບໍ່ແມ່ນຂ້ອຍ</string>
     <string name="approval_view_only">ເຂົ້າສູ່ລະບົບອີກໃນໂທລະສັບນີ້ເພື່ອອະນຸມັດ ຫຼື ອະນຸມັດຈາກໂທລະສັບອີກເຄື່ອງຂອງທ່ານ.</string>
     <string name="approval_view_only_mac">Mac ນີ້ເບິ່ງໄດ້ຢ່າງດຽວ. ເພື່ອອະນຸມັດຢູ່ນີ້ ໃຫ້ເພີ່ມມັນຈາກໂທລະສັບຂອງທ່ານ: ບັນຊີ › ອຸປະກອນ › ເພີ່ມອຸປະກອນ.</string>

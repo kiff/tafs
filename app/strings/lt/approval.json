@@ -138,6 +138,7 @@
   "approval.unpaired.asked": "Prašo kompiuteris, prisijungęs prie jūsų paskyros, bet nesusietas su šiuo telefonu.",
   "approval.unpaired.computer": "{computer} · prisijungęs nuo {when}",
   "approval.unpaired.declined": "Atmesta, o tas kompiuteris atjungtas.",
+  "approval.unpaired.declined_still_signed_in": "Atmesta, bet tas kompiuteris vis dar prisijungęs. Atjunkite jį skiltyje „Įrenginiai“.",
   "approval.unpaired.not_me": "Tai buvau ne aš",
   "approval.view_only": "Kad galėtumėte tvirtinti, dar kartą prisijunkite šiame telefone arba tvirtinkite kitame savo telefone.",
   "approval.view_only_mac": "Šis Mac gali tik peržiūrėti. Kad galėtumėte tvirtinti čia, pridėkite jį iš telefono: Paskyra › Įrenginiai › Pridėti įrenginį.",
