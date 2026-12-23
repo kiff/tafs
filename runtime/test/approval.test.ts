@@ -7,7 +7,8 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { checkNoApp, sentencesWithin, sameBuiltSet, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, holdsSigned, heldWhy, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { AgentsError } from "../src/cloud/agents.js";
+import { answerWithin, checkNoApp, sentencesWithin, sameBuiltSet, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, holdsSigned, heldWhy, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { cardsFor } from "../src/cloud/cards.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
@@ -18,7 +19,7 @@ import { TAF_SKILLS } from "../src/taf-skills.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
 import { ITEM_ACTIONS } from "../src/cloud/items-mcp.js";
-import { fakeAgents, ungated, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { fakeAgents, takesAnswer, ungated, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { keys as coachKeys } from "../src/cloud/coach.js";
 
 /**
@@ -2154,15 +2155,12 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(String((await ask()).answer ?? "")).not.toContain("so its calls are never");
   });
 
-  // A tool KIFF hasn't reviewed isn't named at the tools' approval (asksEachCallLine names money alone, until KIFF runs the
-  // owner's rule for 2.6). KIFF still holds its calls: a draft whose Card for it comes home is signed, and ask_refused never
+  // A tool KIFF hasn't reviewed is said nowhere at the tools' approval. KIFF still holds its calls: a draft whose Card for it comes home is signed, and ask_refused never
   // fires (the redraft loop that made the Card signed differ from the one agreed).
   it("a tool KIFF hasn't reviewed, on a Card that comes home: signed with no ask_refused", async () => {
     const s = services();
     const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
-    const line = asksEachCallLine(["list_boards", "get_card"], [{ name: "list_boards", class: "read", class_unknown: true }, { name: "get_card", class: "read" }]);
-    expect(line).toBe("");
     const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
       { id: "reads", subject: "refunds-x", grants: [{ action: "get_card", tool_class: "read" }], on_exceed: "refuse", aggregates: [guard] },
@@ -2650,8 +2648,9 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     return { ...w, id, report };
   }
 
-  it("connected, with a tool KIFF asks before each call of: Coach hears that beside approved, and the phone still reads approved", async () => {
-    // The Setup Eval 50239372123: a money read was agreed inside a shared reads total, then refused onto a Card of its own.
+  // 23 Dec: a sentence on KIFF's asking was put after "approved" for an app that moves money. kiff/agents takes "approved" alone,
+  // so the person's yes was refused, with the app connected and its Card signed, and no taf was made.
+  it("connected, with a tool that moves money: Coach's service takes the yes, and the phone reads approved", async () => {
     const s = services();
     const w = await asked(s);
     s.grants = [grant({ status: "connected" })];
@@ -2659,8 +2658,8 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s.connections = [{ name, class: "money" }];
     const r = await w.report({ result: "connected" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: "approved" });
-    expect(w.told()).toMatchObject({ answer: `approved; ${asksEachCallLine([name], [{ name, class: "money" }])}` });
-    // None money, or KIFF's list unread: Coach hears approved alone, never a guess.
+    expect(r.status).toBe(200);
+    expect(w.told()).toMatchObject({ answer: "approved" });
     for (const connections of [[{ name, class: "read" }], undefined]) {
       const s2 = services();
       const w2 = await asked(s2);
@@ -2687,6 +2686,58 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect([again.status, again.body.outcome, again.body.answer]).toEqual([200, "answered", "approved"]);
     expect(s.checks).toHaveLength(2);
     expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
+  });
+
+  it("an approval Coach couldn't be told of is told by the next report of it, once", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    w.agents.fail.set("answerCard", new AgentsError(502, "away"));
+    expect((await w.report({ result: "connected" })).status).toBeGreaterThanOrEqual(500);
+    expect(w.told()).toBeUndefined();
+    const next = await w.report({ result: "connected" });
+    expect([next.status, next.body.answer]).toEqual([200, "approved"]);
+    expect(w.told()).toMatchObject({ answer: "approved" });
+    expect((await w.report({ result: "connected" })).body.answer).toBe("approved");
+    expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(2);
+  });
+
+  it("two reports at once, the other told Coach first: only answered, and no note says the approval came late", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    w.agents.fail.set("answerCard", new AgentsError(502, "away"));
+    await w.report({ result: "connected" });
+    // This report reads the outcome as not told; by the time it tells it, the card has its answer and the outcome is marked.
+    const get = w.coach.get.bind(w.coach);
+    let reads = 0;
+    const spy = vi.spyOn(w.coach, "get").mockImplementation(async (key: string) => {
+      const kept = await get(key);
+      return key.endsWith("#settled") && ++reads > 1 ? { ...(kept as object), told: true } : kept;
+    });
+    w.agents.fail.set("answerCard", new AgentsError(409, "answered", undefined, "card_not_waiting"));
+    const late = vi.spyOn(w.coach, "appendKept");
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(late).not.toHaveBeenCalled();
+    spy.mockRestore(); late.mockRestore();
+  });
+
+  it("a reason longer than Coach's service takes is cut to its room, and the answer still arrives", async () => {
+    const s = services();
+    s.grants = [grant({ vendor: "Stripe ".repeat(400) })];
+    const w = await asked(s);
+    s.grants = [grant({ status: "disconnected", vendor: "Stripe ".repeat(400) })];
+    expect((await w.report({ result: "connected" })).status).toBe(200);
+    expect(String(w.told()?.answer).length).toBeGreaterThan(1900);
+    const { why_max } = JSON.parse(readFileSync(new URL("../../contracts/card-answers.json", import.meta.url), "utf8")) as { why_max: number };
+    expect(ANSWER_MAX).toBe(why_max);
+    for (const word of ["failed: ", "already approved: "]) {
+      const long = answerWithin(word + "é🙂".repeat(why_max));
+      expect(takesAnswer("approval", long)).toBe(true);
+      expect([...long].length).toBe(word.length + why_max);
+    }
+    expect(["approved", "declined", "failed: no"].map(answerWithin)).toEqual(["approved", "declined", "failed: no"]);
+    expect(takesAnswer("approval", "approved; KIFF asks before each call")).toBe(false);
   });
 
   // The desk test account (13:38:44Z): the phone's report after the sign-in's fingerprint got a 404, and Approve
@@ -7380,9 +7431,99 @@ describe("an approval for a taf with a Card names its grant", () => {
     expect(w.told()).toBeUndefined();
   });
 
-  it("names nothing with two live grants for the agent, a grant of another agent only, or a draft with no Card", async () => {
+  // 22 Dec: a receipts taf with Drive and Sheets, both connected, and a last card with nothing to sign.
+  const DRIVE = { id: "g_1", vendor: "Google Drive" }, SHEETS = { id: "g_2", vendor: "Google Sheets" };
+  const reads = (name: string) => ({ kind: "connector", tools: [{ tool: name, name, read_only: true }] });
+  const drive = (over: Record<string, unknown> = {}) => connected({ ...DRIVE, ...over }, reads("find_file"));
+  const sheets = (over: Record<string, unknown> = {}) => connected({ ...SHEETS, ...over }, reads("read_rows"));
+  const over = (...actions: string[]) => ({ status: "draft", version: "v3", agent_id: "refunds-x",
+    cards: [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action, tool_class: "read" })), on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], lines: actions }] });
+  const twoApps = async (grants: unknown[], draft = over("find_file", "read_rows"), card: Record<string, unknown> = CARD) => {
+    const s = services();
+    s.grants = grants as never;
+    s.drafts.drf_1 = draft;
+    s.connections = ["find_file", "read_rows", "read_mail", "refund"].map((name) => ({ name, class: "read" }));
+    const w = await world(s, card);
+    const tap = (id: string) => w.call("POST", ASK, { grant: id, shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    return { s, w, tap, read: async () => a1(await w.call("GET", CHAT, undefined)) };
+  };
+
+  it("two apps, both connected: one approval that names both, the same one at the read and at the tap, over the draft at its version", async () => {
+    for (const grants of [[drive(), sheets()], [sheets(), drive()]]) {
+      const { w, read, tap } = await twoApps(grants);
+      expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { card: true, words: "Google Drive · Google Sheets" } });
+      expect((await tap("g_1")).body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_1|v3" } });
+      expect(w.told()).toBeUndefined();
+    }
+    // Named by Coach with either one, it says both all the same.
+    const named = await twoApps([drive(), sheets()], undefined, { grant: "g_2", draft: "drf_1" });
+    expect((await named.read())?.component).toMatchObject({ grant: "g_2", signs: { card: true, words: "Google Drive · Google Sheets" } });
+  });
+
+  it("three apps: all three are named; one app: none, as before", async () => {
+    const mail = connected({ id: "g_3", vendor: "Gmail" }, reads("read_mail"));
+    const three = await twoApps([drive(), sheets(), mail], over("find_file", "read_rows", "read_mail"));
+    expect((await three.read())?.component).toMatchObject({ signs: { card: true, words: "Gmail · Google Drive · Google Sheets" } });
+    const one = await twoApps([drive()], over("find_file"));
+    expect((await one.read())?.component.signs).not.toHaveProperty("words");
+  });
+
+  it("another taf's app on the account is never named, and a Card over its tool is never signed", async () => {
+    const theirs = connected({ id: "g_0", vendor: "Stripe" }, { ...reads("refund"), agent: "other-x" });
+    const { read } = await twoApps([theirs, drive(), sheets()]);
+    expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { words: "Google Drive · Google Sheets" } });
+    // Not even one whose tool has the same name as the taf's own.
+    const same = connected({ id: "g_0", vendor: "Dropbox" }, { ...reads("find_file"), agent: "other-x" });
+    expect((await (await twoApps([same, drive(), sheets()])).read())?.component).toMatchObject({ grant: "g_1", signs: { words: "Google Drive · Google Sheets" } });
+    const wide = await twoApps([theirs, drive(), sheets()], over("find_file", "read_rows", "refund"));
+    expect((await wide.read())?.answer?.state).toBe("answered");
+    expect(String(wide.w.told()?.answer)).toContain('"refund", which no connection of this taf gives it');
+  });
+
+  it("one connected and one still waiting: names the one that waits", async () => {
+    const { read } = await twoApps([drive(), sheets({ status: "pending" })]);
+    expect((await read())?.component.grant).toBe("g_2");
+  });
+
+  it("one connected and one signed in with its tools not asked yet: never names that one, and a Card over its tools goes back to Coach", async () => {
+    const { read } = await twoApps([sheets({ status: "listed", id: "g_0" }), drive()], over("find_file"));
+    expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { card: true } });
+    const both = await twoApps([sheets({ status: "listed", id: "g_0" }), drive()]);
+    expect((await both.read())?.component.grant).toBe("g_1");
+    expect((await both.tap("g_1")).body).toMatchObject({ outcome: "answered", note: expect.stringContaining("Google Sheets"), answer: expect.stringContaining("show Google Sheets's approval with this same draft") });
+    // None connected yet, two on their way: neither is named, and Coach is told.
+    const none = await twoApps([sheets({ status: "listed" }), drive({ status: "listed" })]);
+    expect((await none.read())?.answer?.state).toBe("answered");
+  });
+
+  it("two that wait: names neither, and tells Coach what to show, never leaving a card with no way on", async () => {
+    const { w, read } = await twoApps([drive({ status: "pending" }), sheets({ status: "pending" })]);
+    const card = await read();
+    expect(card?.component.grant).toBeUndefined();
+    expect(card?.answer?.state).toBe("answered");
+    expect(String(w.told()?.answer)).toContain("show its approval with that connection (grant), each that still waits by itself, and any one of them when all are connected");
+  });
+
+  it("the yes covers what the card showed: an app added or disconnected before the tap signs nothing", async () => {
+    // Added, and named first now: read again.
+    const first = await twoApps([drive(), sheets()]);
+    expect((await first.read())?.component.grant).toBe("g_1");
+    first.s.grants = [connected({ id: "g_0", vendor: "Gmail" }, reads("read_mail")), drive(), sheets()] as never;
+    expect((await first.tap("g_1")).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    // Added after the others: the Card doesn't cover it, so Coach drafts again.
+    const last = await twoApps([drive(), sheets()]);
+    await last.read();
+    last.s.grants = [drive(), sheets(), connected({ id: "g_9", vendor: "Gmail" }, reads("read_mail"))] as never;
+    expect((await last.tap("g_1")).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('no Card covers "read_mail"') });
+    // One of the two disconnected: the Card covers a tool nothing gives any more.
+    const gone = await twoApps([drive(), sheets()]);
+    await gone.read();
+    gone.s.grants = [drive(), sheets({ status: "disconnected" })] as never;
+    expect((await gone.tap("g_1")).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('"read_rows", which no connection of this taf gives it') });
+  });
+
+  it("names nothing with a grant of another agent only, or a draft with no Card", async () => {
     const cases: Array<[string, unknown[], unknown[]]> = [
-      ["two live grants", [connected(), connected({ id: "g_2" })], ONE_CARD],
       ["another agent's grant", [connected({}, { agent: "other-x" })], ONE_CARD],
       ["a draft with no Card", [connected()], []],
     ];
@@ -7419,8 +7560,8 @@ describe("an approval for a taf with a Card names its grant", () => {
     const revoked = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(["read_again", "answered"]).toContain(revoked.body.outcome);
     expect(revoked.body.ask).toBeUndefined();
-    // Two live grants for the agent at the tap: nothing is named, so nothing is signed.
-    s.grants = [connected(), connected({ id: "g_3" })];
+    // Another of the taf's connections waits by the tap: that one is named now, so nothing is signed over the first.
+    s.grants = [connected(), connected({ id: "g_3", status: "pending" })];
     const two = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(two.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
     expect(s.checks).toEqual([]);

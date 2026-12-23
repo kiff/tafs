@@ -101,7 +101,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["card_id_taken", "money_lookup", "ask_refused", "ask_refused_rules", "rules_unpinned", "no_card", "card_unworded", "vendor_name", "stray", "uncovered", "uncovered_elsewhere",
   "rules_on_exceed", "rules_ask_unheld", "rules_money_unopened", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_line_figure", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_ways", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "gate_closed", "no_app_has_cards", "rules_gates_unsaid"]);
+  "pay_purchase", "pay_ways", "pay_total", "pay_rules_unheld", "pay_line_kept", "door_tool", "browse_act_opens", "opens_unneeded", "gate_closed", "no_app_has_cards", "no_app_has_grant", "rules_gates_unsaid"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -406,6 +406,14 @@ export function withTheRest<D extends { answer?: string }>(d: D, rest: string[],
 
 /** agents' bound on what follows "failed: " in a card's answer (kiff/agents tool/show/answer.go, MaxOwn). */
 export const ANSWER_MAX = 2000;
+
+/** An approval's answer as kiff/agents takes it: a reason longer than ANSWER_MAX characters is cut there, never refused whole. */
+export function answerWithin(answer: string): string {
+  const [, word, why] = /^(failed: |already approved: )([\s\S]*)$/.exec(answer) ?? [];
+  if (!word) return answer;
+  const said = [...why!.trim()];
+  return said.length > ANSWER_MAX ? word + said.slice(0, ANSWER_MAX).join("") : answer;
+}
 
 /**
  * The most closedRefusal adds after a refusal with this code (every code when it isn't known): the closed line, what the
@@ -862,25 +870,6 @@ export async function builtAtApproval(ctx: DecideContext, grants: readonly Appro
   return { cards: cardsAddressed(withBuilt(drafted, (ctx.buildCards ?? cardsFor)(brief)), address) };
 }
 
-/**
- * What Coach hears beside a connection's approval: the tools of it KIFF classes money, by KIFF's own connection list read
- * at that moment, never a name or a table of tafs'. KIFF asks before each of their calls, so a read among them is a rule of
- * its own in the notice from the start, and the Card signed is the one agreed (the Setup Eval 50239372123: a charge list
- * agreed inside a shared reads total, then refused onto a Card of its own). A tool KIFF hasn't reviewed (`class_unknown`)
- * isn't named here: the owner's rule for 2.6 lists it once with KIFF's best guess, and that waits on KIFF's half of it.
- * Empty when none is money, or when KIFF's list can't be read.
- */
-export function asksEachCallLine(tools: readonly string[], list: readonly unknown[] | undefined): string {
-  const money = new Set<string>();
-  for (const k of (list ?? []) as Array<{ name?: unknown; class?: unknown }>) {
-    if (typeof k.name !== "string") continue;
-    if (typeof k.class === "string" && k.class.trim().toLowerCase() === "money") money.add(k.name.trim().toLowerCase());
-  }
-  const named = tools.filter((t) => money.has(t.trim().toLowerCase())).map((t) => `"${t}"`).join(", ");
-  if (!named) return "";
-  return `KIFF asks the owner before each call of ${named} (it moves or shows money). Give a read among them a rule of its own in the notice, asked each time, with no limit and apart from the reads that go ahead. A write that moves money keeps the rule for it, with its figures and when it asks.`;
-}
-
 /** The one reading of the classes on KIFF's connection list: by KIFF name folded, a class KIFF marks unknown left out. */
 export function classesOf(list: unknown[] | undefined): Map<string, string> {
   const out = new Map<string, string>();
@@ -1050,6 +1039,19 @@ export function appsWaiting(grant: ApprovalGrant, others: ApprovalGrant[], cards
   }
   const waiting = others.filter((g) => g.id !== grant.id && g.status !== "connected" && (g.request.tools ?? []).some((t) => covered.has(fold(t.name))));
   return waitingNames(grant, waiting);
+}
+
+/**
+ * The apps a taf's Cards reach, by name, where there's more than one: the taf's own connections (`grant` and the same
+ * agent's, sameTafOf) that give a tool the Cards cover. The approval carries one connection's id, which signs nothing: the
+ * yes is to the draft at its version, over every app named here. Names alone, so they read the same in every language.
+ */
+export function appsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): string[] {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const covered = new Set(cards.flatMap((c) => { const g = (c as { grants?: unknown })?.grants; return Array.isArray(g) ? g.map((x) => fold((x as { action?: unknown })?.action)) : []; }));
+  const names = [grant, ...sameTafOf(grant, grants)].filter((g) => (g.request.tools ?? []).some((t) => covered.has(fold(t.name ?? t.tool)))).map((g) => appNameOf(g) || vendorOf(g));
+  const each = [...new Set(names)].sort((x, y) => x.localeCompare(y, "en"));
+  return each.length > 1 ? each : [];
 }
 
 /** The app as people know it, for telling two apps apart: planque's title for the connection, else its app's name. */
@@ -1475,16 +1477,22 @@ export function grantDigest(grant: Pick<ApprovalGrant, "digest_v" | "lang" | "te
 const LIVE_GRANT = new Set(["pending", "approved", "signed_in", "connected", "connecting", "listed", "needs_reconnect"]);
 
 /**
- * The grant an approval card that names a draft and no grant is for, when it's a taf with an app: the one live grant
+ * The grant an approval card that names a draft and no grant is for, when it's a taf with an app: a live grant
  * planque holds for the draft's agent (`agent`, KIFF's, never Coach's word). Coach shows a Card's approval with its grant
  * and its draft; one shown with the draft alone reads, to the apps, as a taf with no app, and a taf with a Card and an app
- * can never be signed that way, so the card stayed unreadable. Undefined with no agent, or none or more than one live
- * grant for it: nothing is named, and the card stays as it was.
+ * can never be signed that way. With several apps (22 Dec: Drive and Sheets, both connected, and no way to approve): the
+ * one that still waits for the person, or, all connected, any of them, since the Card's checks cover the taf's other
+ * connections (sameTafOf); the first by id, so a read and the tap name the same. Undefined with no agent, no live grant, two
+ * that wait, or several with none connected: Coach hears what to show.
  */
 export function cardGrantOf(agent: string | undefined, grants: ApprovalGrant[]): string | undefined {
   if (!agent) return undefined;
   const live = grants.filter((g) => g.request?.agent === agent && LIVE_GRANT.has(g.status));
-  return live.length === 1 ? live[0]!.id : undefined;
+  if (live.length < 2) return live[0]?.id;
+  const waits = live.filter((g) => APPROVABLE.has(g.status));
+  if (waits.length) return waits.length === 1 ? waits[0]!.id : undefined;
+  // One that can't be approved yet (signed in, its tools not asked) never carries it: a Card over its tools says that app goes first.
+  return live.filter((g) => g.status === "connected").map((g) => g.id).sort()[0];
 }
 
 /** The grants planque shows this phone, read with the proof the phone signed and tafs cloud forwards unchanged. */
@@ -2351,7 +2359,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
     return { outcome: "read_again", note: W.cardsUnread, code: "grants_unread" };
   }
   if (grants.some((g) => g.request?.agent === draft.agent)) {
-    return { outcome: "answered", answer: `failed: planque holds a connection for this taf's agent, so it's a taf with an app: show its approval with that connection (grant).`, note: W.noGrant, code: "no_app_has_grant" };
+    return { outcome: "answered", answer: `failed: planque holds a connection for this taf's agent, so it's a taf with an app: show its approval with that connection (grant), each that still waits by itself, and any one of them when all are connected.`, note: W.noGrant, code: "no_app_has_grant" };
   }
   // Its Cards are for tools no connection of its gives: never signed as a taf with no app, which has none to sign.
   if (draft.cards.length) {
@@ -2725,9 +2733,11 @@ export interface Outcome {
   connection?: { agent: string; tools: string[] };
   /**
    * A report of an ask another report settled already (a phone that reported from the sign-in's return and again after
-   * its fingerprint): the outcome that settled it, said again. Coach heard it once, so nothing is told or kept again.
+   * its fingerprint): the outcome that settled it, said again. Nothing is told or kept again, unless `untold`.
    */
   again?: true;
+  /** Said again, and Coach never heard it: telling it failed the first time (approvalTold). It's told now. */
+  untold?: true;
 }
 
 /** A connected grant's tools as KIFF names them, and its taf's agent; nothing when the grant names neither. */
@@ -2753,7 +2763,9 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
   // Signed with the key the ask asked for, as the report that settled it was.
   const { connection: _c, ...said } = outcome;
   const signedWith = pending?.reask ? "window" : pending?.key ?? "window";
-  await ctx.store.put(`${key}#settled`, { ...said, key: signedWith }, new Date(ctx.now.getTime() + ASK_KEPT_MS)).catch(() => undefined);
+  // `told` once Coach has it (approvalTold), never before: the telling can fail, and the next report then tells it.
+  const until = ctx.now.getTime() + ASK_KEPT_MS;
+  await ctx.store.put(`${key}#settled`, { ...said, key: signedWith, told: false, until }, new Date(until)).catch(() => undefined);
   // The Card this conversation approved for the connection: no other draft over it is approved here (redraftRefusal).
   // The waiting app approved with the draft it waited for: its note has done its work (liveWaitingDraft would also see
   // the draft confirmed; this saves the read).
@@ -2766,6 +2778,19 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
       new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS));
   }
   return outcome;
+}
+
+/** Coach has this ask's outcome: a later report of it is only answered. Kept no longer than the outcome is. */
+export async function approvalTold(askID: string, ctx: DecideContext): Promise<void> {
+  const key = `${keyOf(ctx.tenant, ctx.taf, ctx.component, askID)}#settled`;
+  const kept = (await ctx.store.get(key).catch(() => undefined)) as { until?: unknown } | undefined;
+  if (typeof kept?.until === "number") await ctx.store.put(key, { ...kept, told: true }, new Date(kept.until)).catch(() => undefined);
+}
+
+/** Whether Coach has this ask's outcome by now: two reports of it can come in at once. */
+export async function approvalWasTold(askID: string, ctx: DecideContext): Promise<boolean> {
+  const kept = await ctx.store.get(`${keyOf(ctx.tenant, ctx.taf, ctx.component, askID)}#settled`).catch(() => undefined) as { told?: unknown } | undefined;
+  return kept?.told === true;
 }
 
 /** How long a conversation's approved Card is remembered: past any set-up's end. */
@@ -2937,10 +2962,10 @@ export async function reaskNothingOpensOnRead(grant: ApprovalGrant, ctx: Pick<Re
 
 /** The outcome an earlier report of this ask settled it with, while an ask is kept; none for an ask never settled. */
 async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome: Outcome; key: "window" | "critical" | "approval" } | undefined> {
-  const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown }) | undefined;
+  const kept = (await ctx.store.get(`${key}#settled`).catch(() => undefined)) as (Partial<Outcome> & { key?: unknown; told?: unknown }) | undefined;
   if (typeof kept?.answer !== "string" || !(kept.answer === "approved" || kept.answer.startsWith("failed: "))) return undefined;
   const signedWith = kept.key === "critical" || kept.key === "approval" ? kept.key : "window";
-  return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true }, key: signedWith };
+  return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true, ...(kept.told === false ? { untold: true as const } : {}) }, key: signedWith };
 }
 
 

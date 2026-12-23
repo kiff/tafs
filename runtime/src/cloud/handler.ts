@@ -125,7 +125,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, asksEachCallLine, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
+import { answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, savedAddress } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5447,7 +5447,10 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       }
     }
     const takes = takesOf(step, confirmKey);
-    c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
+    // A Card over two apps names both above its lines, whichever connection the approval carries.
+    const signs = signsOf(step, draft, lang, grant);
+    const apps = signs.card && !signs.words && info?.cards ? appsLine(appsOnCards(grant, grants, info.cards)) : "";
+    c.component = { ...card, signs: { ...signs, ...(apps ? { words: apps } : {}), ...(takes ? { takes } : {}) } };
   }
 }
 
@@ -5477,7 +5480,8 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
         !info ? "draft_unread" : info.status !== "draft" ? "draft_status" : !info.version || !info.agent || !Array.isArray(info.cards) ? "draft_incomplete"
           : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : "has_cards";
       console.log(JSON.stringify({ event: "no_app_card_unsigned", why }));
-      if (why === "has_cards" && info?.version) {
+      // Coach hears it whatever it is, and shows one that can be approved: the person never waits on a card with no way on.
+      if ((why === "has_cards" || why === "has_grant") && info?.version) {
         const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version }, grants, deps, true);
         if (told) {
           c.answer = told;
@@ -5498,9 +5502,9 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
 
 /**
  * Approval cards that name a draft and no grant, but are for a taf with an app: the draft, as KIFF gives it to this person,
- * holds a Card, and planque, read with this phone's proof, holds exactly one live grant for the draft's agent
- * (cardGrantOf). Each gets that grant on its read, as if Coach had named it, and Approve holds the tap to the same naming
- * (decideCoded). A card that already names a grant is never touched; with none or two live grants, or a draft that can't be
+ * holds a Card, and planque, read with this phone's proof, holds a live grant for the draft's agent
+ * (cardGrantOf: one of several, by its rule). Each gets that grant on its read, as if Coach had named it, and Approve holds the tap to the same naming
+ * (decideCoded). A card that already names a grant is never touched; with no live grant, two that wait, or a draft that can't be
  * read in time, nothing is named. Returns the cards named.
  */
 async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<ThreadComponent[]> {
@@ -5517,6 +5521,18 @@ async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants
   }
   if (named.length) console.log(JSON.stringify({ event: "card_grant_named", cards: named.length }));
   return named;
+}
+
+/** The apps' names as an approval card draws them above its Card, whole names only: past what an app draws, "…" says there are more. */
+function appsLine(names: readonly string[]): string {
+  const each = names.map(shownLabel).filter(Boolean);
+  let line = "";
+  for (const [i, n] of each.entries()) {
+    const next = i ? `${line} · ${n}` : n;
+    if (next.length > HANDS_OFF_WORDS_MAX - 2) return `${line} …`;
+    line = next;
+  }
+  return line;
 }
 
 /** A draft's label as a card shows it: one line, no control or direction character, at most 60 characters; "" for none. */
@@ -7069,7 +7085,7 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
 /** Coach hears an approval's outcome from tafs cloud, as the person's answer to the card. */
 async function tellCoach(me: KIFFIdentity, taf: Taf, card: { session: string; run: string }, component: string, answer: string, deps: Deps) {
   try {
-    const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, answer, member(me));
+    const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, answerWithin(answer), member(me));
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
     if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
@@ -7199,8 +7215,9 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
   const outcome = await settleApproval(askID, report, { ...ctx, signed, session: card.session }).catch(approvalFailure);
   // Settled by an earlier report of it (the sign-in's return, then the fingerprint): the phone hears that outcome again,
-  // as "Already approved" reads, and Coach, which heard it once, isn't told twice.
-  if (outcome.again) return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), session: card.session };
+  // as "Already approved" reads, and Coach isn't told twice. One Coach never got (telling it failed) is told now.
+  const said = { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), session: card.session };
+  if (outcome.again && !outcome.untold) return said;
   await deps.coach!.remove(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined);
   if (outcome.connection) await keepConnectionTools(me.tenantID, outcome.connection, deps);
   // A connection just approved (sites added to a browser one included): the live sites read again, with this session.
@@ -7210,20 +7227,21 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   }
   let told: Awaited<ReturnType<typeof tellCoach>> | { session: string };
   try {
-    // Beside the approval of a connection's tools, the ones KIFF asks before each call of, by KIFF's own list read now (asksEachCallLine).
-    const classLine = outcome.answer === "approved" && outcome.connection
-      ? asksEachCallLine(outcome.connection.tools, await gatewayConnections(bearer(event), deps.fetch ?? fetch, deps.kiffGateway).catch(() => undefined))
-      : "";
-    told = await tellCoach(me, taf, card, component, classLine ? `${outcome.answer}; ${classLine}` : outcome.answer, deps);
+    // The answer alone, as kiff/agents takes it (contracts/card-answers.json): one word more and it's refused, and the yes is lost.
+    told = await tellCoach(me, taf, card, component, outcome.answer, deps);
+    await approvalTold(askID, ctx);
     await keepApprovalNote(deps, me.tenantID, card.session, component, outcome.answer, outcome.note);
   } catch (err) {
     // The card stopped waiting while the person approved (a message started a new run before this came in): the
     // approval still happened, so Coach reads its outcome with the next message in the card's chat, and the card shows
     // it, never "changed in the meantime" beside a connection that's made. Another chat never reads it.
     if (!(err instanceof HTTPError && err.status === 409)) throw err;
+    // Another report of the same approval told it first: the card stopped waiting for that alone.
+    if (outcome.again && await approvalWasTold(askID, ctx)) return said;
     const at = nowOf(deps);
     await deps.coach!.appendKept(coachKeys.chatNotes(me.tenantID, me.subject, card.session), { at: at.toISOString(), text: `[approval ${component}] The owner's approval was settled after their message: ${outcome.answer}`, taf: taf.name, taf_id: taf.id } satisfies CoachLine,
       new Date(at.getTime() + TASK_KEPT_MS));
+    await approvalTold(askID, ctx);
     told = { session: card.session };
   }
   return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), ...told };

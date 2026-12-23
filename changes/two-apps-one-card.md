@@ -1,0 +1,1 @@
+- **A taf with two apps can be approved.** Once both were connected, its last card could say "Couldn't read what to approve", with no Approve. It now signs the taf's Card and names both apps above it, and a card that can't be approved goes back to Coach, who shows the right one.
