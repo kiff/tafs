@@ -748,7 +748,9 @@
           },
           "answer": {
             "state": "answered",
-            "words": "approved"
+            "words": "Approve",
+            "answer": "approved",
+            "at": "2026-12-23T09:01:00Z"
           }
         }
       ],
