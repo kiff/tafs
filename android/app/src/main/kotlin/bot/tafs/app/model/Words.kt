@@ -108,8 +108,10 @@ object Words {
     fun askApprovedOn(device: String): String = Res.s(R.string.approval_ask_approved_on, device)
     val askApprovedOnUnnamed: String get() = Res.s(R.string.approval_ask_approved_on_unnamed)
     val askCantApproveHere: String get() = Res.s(R.string.approval_ask_cant_approve_here)
+    fun askDeclineSheet(device: String): String = Res.s(R.string.approval_ask_decline_sheet, device)
     fun askDeclinedOn(device: String): String = Res.s(R.string.approval_ask_declined_on, device)
     val askDeclinedOnUnnamed: String get() = Res.s(R.string.approval_ask_declined_on_unnamed)
+    fun askForTaf(taf: String): String = Res.s(R.string.approval_ask_for_taf, taf)
     fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
     val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
@@ -120,6 +122,7 @@ object Words {
     val askStaleUnnamed: String get() = Res.s(R.string.approval_ask_stale_unnamed)
     fun askTooLate(device: String): String = Res.s(R.string.approval_ask_too_late, device)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
+    fun askWaitingHome(device: String): String = Res.s(R.string.approval_ask_waiting_home, device)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
       val face: String get() = Res.s(R.string.approval_biometry_face)

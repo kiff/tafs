@@ -85,10 +85,12 @@
     <string name="approval_ask_approved_on">%1$s cihazında təsdiqləndi.</string>
     <string name="approval_ask_approved_on_unnamed">Telefonunuzda təsdiqləndi.</string>
     <string name="approval_ask_cant_approve_here">Bu sorğunu burada təsdiqləmək olmur. Onu rədd edə bilərsiniz.</string>
-    <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə göndərilmədi.</string>
-    <string name="approval_ask_declined_on_unnamed">Telefonunuzda rədd edildi. Heç nə göndərilmədi.</string>
-    <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə göndərilmədi.</string>
-    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi.</string>
+    <string name="approval_ask_decline_sheet">%1$s cihazından gələn sorğunu rədd edir. Heç nə təsdiqlənmir.</string>
+    <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə təsdiqlənmədi.</string>
+    <string name="approval_ask_declined_on_unnamed">Telefonunuzda rədd edildi. Heç nə təsdiqlənmədi.</string>
+    <string name="approval_ask_for_taf">%1$s üçün.</string>
+    <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
+    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz.</string>
     <string name="approval_ask_paused_row">Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi, cavabsız qaldı və ya ləğv edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz.</string>
@@ -97,6 +99,7 @@
     <string name="approval_ask_stale_unnamed">Sorğu telefonunuzda gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.</string>
     <string name="approval_ask_too_late">Gecdir: %1$s cihazından gələn sorğunun vaxtı artıq bitmişdi. Heç nə təsdiqlənmədi: %1$s cihazından yenidən istəyin.</string>
     <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
+    <string name="approval_ask_waiting_home">%1$s cihazı təsdiqinizi gözləyir.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>
     <string name="approval_biometry_face_or_fingerprint">üzünüzü və ya barmaq izinizi</string>
