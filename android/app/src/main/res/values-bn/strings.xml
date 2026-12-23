@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">অনেকবার চেষ্টার পর %1$s লক হয়ে গেছে। এই ডিভাইস পাসকোড দিয়ে আনলক করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="approval_new_fingerprint">পরে আরেকটি আঙুলের ছাপ যোগ করলে, আবার অনুমোদন না করা পর্যন্ত এই ফোনে অনুমোদন বন্ধ থাকে।</string>
     <string name="approval_no_app_text">কোনো অ্যাপ সংযুক্ত নেই এবং এর কোনো Card নেই, তাই এটি কোনো অ্যাপে কাজ করতে বা টাকা সরাতে পারে না। সেট আপ করতে অনুমোদন করুন।</string>
+    <string name="approval_no_app_title">অ্যাপ ছাড়া একটি taf সেট আপ করুন</string>
     <string name="approval_no_fingerprint">এই ফোন থেকে অনুমোদন করতে এতে একটি আঙুলের ছাপ যোগ করুন। প্রত্যাখ্যান তবু কাজ করে।</string>
     <string name="approval_no_key">সই করার মতো কী নেই</string>
     <string name="approval_not_confirmed">নিশ্চিত হয়নি</string>

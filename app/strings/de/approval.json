@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} ist nach zu vielen Versuchen gesperrt. Entsperre dieses Gerät mit seinem Code und versuch es dann erneut.",
   "approval.new_fingerprint": "Fügst du später einen weiteren Fingerabdruck hinzu, kann dieses Telefon nicht mehr genehmigen, bis du es erneut genehmigst.",
   "approval.no_app.text": "Keine App ist verbunden und er hat keine Card, also kann er in keiner App handeln und kein Geld bewegen. Zum Einrichten genehmigen.",
+  "approval.no_app.title": "Einen taf ohne App einrichten",
   "approval.no_fingerprint": "Füge diesem Telefon einen Fingerabdruck hinzu, um damit zu genehmigen. Ablehnen funktioniert weiterhin.",
   "approval.no_key": "Kein Schlüssel zum Signieren",
   "approval.not_confirmed": "Nicht bestätigt",

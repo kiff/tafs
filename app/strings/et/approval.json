@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "Liiga palju katseid, seega on lukus: {either}. Ava see seade pääsukoodiga ja proovi siis uuesti.",
   "approval.new_fingerprint": "Kui lisad hiljem veel ühe sõrmejälje, ei saa selles telefonis kinnitada enne, kui kinnitad selle uuesti.",
   "approval.no_app.text": "Ühtegi rakendust pole ühendatud ja tal pole Cardi, seega ei saa ta üheski rakenduses tegutseda ega raha liigutada. Kinnita, et see seadistada.",
+  "approval.no_app.title": "Seadista taf ilma rakenduseta",
   "approval.no_fingerprint": "Sellest telefonist kinnitamiseks lisa sellele sõrmejälg. Keeldumine töötab ikka.",
   "approval.no_key": "Pole võtit, millega allkirjastada",
   "approval.not_confirmed": "Kinnitamata",

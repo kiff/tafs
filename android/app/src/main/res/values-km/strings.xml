@@ -133,6 +133,7 @@
     <string name="approval_locked_unlock_device">%1$s ត្រូវបានចាក់សោបន្ទាប់ពីព្យាយាមច្រើនពេក។ ដោះសោឧបករណ៍នេះដោយលេខសម្ងាត់របស់វា រួចព្យាយាមម្តងទៀត។</string>
     <string name="approval_new_fingerprint">ប្រសិនបើអ្នកបន្ថែមស្នាមម្រាមដៃមួយទៀតពេលក្រោយ ការអនុម័តនៅលើទូរសព្ទនេះឈប់ រហូតដល់អ្នកអនុម័តវាម្តងទៀត។</string>
     <string name="approval_no_app_text">មិនមានកម្មវិធីណាត្រូវបានភ្ជាប់ ហើយវាគ្មាន Card ទេ ដូច្នេះវាមិនអាចធ្វើសកម្មភាពក្នុងកម្មវិធីណា ឬផ្លាស់ទីប្រាក់បានទេ។ យល់ព្រមដើម្បីរៀបចំវា។</string>
+    <string name="approval_no_app_title">រៀបចំ taf ដែលគ្មានកម្មវិធី</string>
     <string name="approval_no_fingerprint">បន្ថែមស្នាមម្រាមដៃទៅទូរសព្ទនេះដើម្បីអនុម័តពីវា។ ការបដិសេធនៅតែដំណើរការ។</string>
     <string name="approval_no_key">គ្មានកូនសោសម្រាប់ចុះហត្ថលេខា</string>
     <string name="approval_not_confirmed">មិនបានបញ្ជាក់</string>

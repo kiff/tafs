@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s gaty köp synanyşykdan soň gulplandy. Bu enjamy paroly bilen açyň, soňra täzeden synanyşyň.</string>
     <string name="approval_new_fingerprint">Soňra başga barmak yzy goşsaňyz, bu telefonda tassyklamak siz täzeden tassyklaýançaňyz durýar.</string>
     <string name="approval_no_app_text">Hiç bir programma birikdirilmedik we onuň Card-y ýok, şonuň üçin hiç bir programmada hereket edip ýa-da pul geçirip bilmez. Gurnamak üçin tassyklaň.</string>
+    <string name="approval_no_app_title">Programmasyz taf gurnaň</string>
     <string name="approval_no_fingerprint">Bu telefondan tassyklamak üçin oňa barmak yzy goşuň. Ret etmek henizem işleýär.</string>
     <string name="approval_no_key">Gol çekmek üçin açar ýok</string>
     <string name="approval_not_confirmed">Tassyklanmady</string>

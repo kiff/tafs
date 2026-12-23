@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} terkunci setelah terlalu banyak percobaan. Buka kunci perangkat ini dengan kode sandinya, lalu coba lagi.",
   "approval.new_fingerprint": "Jika Anda menambahkan sidik jari lain nanti, persetujuan di ponsel ini berhenti sampai Anda menyetujuinya lagi.",
   "approval.no_app.text": "Tidak ada aplikasi yang terhubung dan tidak punya Card, jadi tidak bisa bertindak di aplikasi mana pun atau memindahkan uang. Setujui untuk mengaturnya.",
+  "approval.no_app.title": "Siapkan taf tanpa aplikasi",
   "approval.no_fingerprint": "Tambahkan sidik jari ke ponsel ini untuk menyetujui darinya. Menolak tetap berfungsi.",
   "approval.no_key": "Tidak ada kunci untuk menandatangani",
   "approval.not_confirmed": "Belum dikonfirmasi",

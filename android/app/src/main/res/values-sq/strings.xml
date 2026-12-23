@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s është kyçur pas shumë përpjekjesh. Zhbllokojeni këtë pajisje me kodin e saj, pastaj provoni sërish.</string>
     <string name="approval_new_fingerprint">Nëse shtoni një gjurmë gishti tjetër më vonë, miratimi në këtë telefon ndalon derisa ta miratoni sërish.</string>
     <string name="approval_no_app_text">Asnjë aplikacion nuk është i lidhur dhe nuk ka Card, ndaj nuk mund të veprojë në asnjë aplikacion as të lëvizë para. Mirato për ta konfiguruar.</string>
+    <string name="approval_no_app_title">Konfiguro një taf pa aplikacion</string>
     <string name="approval_no_fingerprint">Shtoni një gjurmë gishti në këtë telefon për të miratuar prej tij. Refuzimi funksionon prapë.</string>
     <string name="approval_no_key">Nuk ka çelës për nënshkrim</string>
     <string name="approval_not_confirmed">Nuk u konfirmua</string>

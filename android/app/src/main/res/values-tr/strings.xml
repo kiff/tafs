@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">Çok fazla denemeden sonra kilitlendi: %1$s. Bu cihazı parolasıyla açın, sonra tekrar deneyin.</string>
     <string name="approval_new_fingerprint">Daha sonra başka bir parmak izi eklerseniz, bu telefonda onaylama, tekrar onaylayana kadar durur.</string>
     <string name="approval_no_app_text">Bağlı bir uygulama ve Card yok; bu yüzden hiçbir uygulamada işlem yapamaz ve para hareket ettiremez. Kurmak için onaylayın.</string>
+    <string name="approval_no_app_title">Uygulamasız bir taf kur</string>
     <string name="approval_no_fingerprint">Bu telefondan onaylamak için telefona bir parmak izi ekleyin. Reddetmek yine çalışır.</string>
     <string name="approval_no_key">İmzalamak için anahtar yok</string>
     <string name="approval_not_confirmed">Onaylanmadı</string>

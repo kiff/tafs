@@ -138,6 +138,7 @@
     <string name="approval_locked_unlock_device">تم قفل %1$s بعد محاولات كثيرة. افتح هذا الجهاز برمز المرور ثم حاول مرة أخرى.</string>
     <string name="approval_new_fingerprint">إذا أضفت بصمة أخرى لاحقًا، تتوقف الموافقة على هذا الهاتف حتى توافق عليه مرة أخرى.</string>
     <string name="approval_no_app_text">لا يوجد تطبيق متصل وليس لديه Card، لذا لا يمكنه العمل في أي تطبيق أو تحريك أي أموال. وافق لإعداده.</string>
+    <string name="approval_no_app_title">إعداد taf بلا تطبيق</string>
     <string name="approval_no_fingerprint">أضف بصمة إلى هذا الهاتف لتوافق منه. الرفض ما زال يعمل.</string>
     <string name="approval_no_key">لا يوجد مفتاح للتوقيع</string>
     <string name="approval_not_confirmed">لم يتم التأكيد</string>

@@ -135,6 +135,7 @@
     <string name="approval_locked_unlock_device">Zaključano zbog previše pokušaja: %1$s. Otključajte ovaj uređaj šifrom, pa pokušajte ponovno.</string>
     <string name="approval_new_fingerprint">Ako kasnije dodate još jedan otisak prsta, odobravanje na ovom telefonu prestaje dok ga ponovno ne odobrite.</string>
     <string name="approval_no_app_text">Nijedna aplikacija nije povezana i nema Card, pa ne može djelovati ni u jednoj aplikaciji ni pomicati novac. Odobrite da ga postavite.</string>
+    <string name="approval_no_app_title">Postavi taf bez aplikacije</string>
     <string name="approval_no_fingerprint">Dodajte otisak prsta na ovaj telefon da biste s njega odobravali. Odbijanje i dalje radi.</string>
     <string name="approval_no_key">Nema ključa za potpisivanje</string>
     <string name="approval_not_confirmed">Nije potvrđeno</string>

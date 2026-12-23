@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s ჩაიკეტა ზედმეტი მცდელობის შემდეგ. განბლოკეთ ეს მოწყობილობა მისი პაროლით, შემდეგ სცადეთ ხელახლა.</string>
     <string name="approval_new_fingerprint">თუ მოგვიანებით სხვა თითის ანაბეჭდს დაამატებთ, ამ ტელეფონზე დამტკიცება შეწყდება, სანამ ხელახლა არ დაამტკიცებთ.</string>
     <string name="approval_no_app_text">არცერთი აპი არ არის დაკავშირებული და მას არ აქვს Card, ამიტომ ვერცერთ აპში ვერ იმოქმედებს და ფულს ვერ გადაიტანს. დაადასტურეთ მის დასაყენებლად.</string>
+    <string name="approval_no_app_title">taf-ის დაყენება აპის გარეშე</string>
     <string name="approval_no_fingerprint">დაამატეთ თითის ანაბეჭდი ამ ტელეფონზე, რომ მისგან დაამტკიცოთ. უარის თქმა კვლავ მუშაობს.</string>
     <string name="approval_no_key">ხელმოსაწერი გასაღები არ არის</string>
     <string name="approval_not_confirmed">არ დადასტურდა</string>

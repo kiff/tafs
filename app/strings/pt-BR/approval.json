@@ -24,6 +24,7 @@
   "approval.locked_after_too_many_tries": "{either} está bloqueado após muitas tentativas. Bloqueie este {device}, desbloqueie-o com o código e verifique novamente.",
   "approval.locked_unlock_device": "{either} está bloqueado após muitas tentativas. Desbloqueie este dispositivo com o código e tente novamente.",
   "approval.no_app.text": "Nenhum app está conectado e ele não tem Card, então não pode agir em nenhum app nem movimentar dinheiro. Aprove para configurá-lo.",
+  "approval.no_app.title": "Configurar um taf sem app",
   "approval.no_fingerprint": "Adicione uma impressão digital a este telefone para aprovar a partir dele. Recusar continua funcionando.",
   "approval.not_recognized": "Tente novamente, ou entre novamente se as suas impressões digitais mudaram.",
   "approval.not_recognized_biometry": "Tente novamente, ou entre novamente se o seu {biometry} mudou.",

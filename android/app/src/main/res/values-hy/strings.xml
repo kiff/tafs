@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Ապակողպեք այս սարքը իր կոդով, ապա նորից փորձեք։</string>
     <string name="approval_new_fingerprint">Եթե հետագայում ավելացնեք ևս մեկ մատնահետք, այս հեռախոսով հաստատումը կդադարի, մինչև նորից չհաստատեք։</string>
     <string name="approval_no_app_text">Ոչ մի հավելված միացված չէ, և այն Card չունի, ուստի չի կարող գործել որևէ հավելվածում կամ գումար տեղափոխել։ Հաստատեք՝ այն կարգավորելու համար։</string>
+    <string name="approval_no_app_title">Կարգավորել taf առանց հավելվածի</string>
     <string name="approval_no_fingerprint">Ավելացրեք մատնահետք այս հեռախոսում՝ դրանից հաստատելու համար։ Մերժելը շարունակում է աշխատել։</string>
     <string name="approval_no_key">Չկա ստորագրելու բանալի</string>
     <string name="approval_not_confirmed">Չհաստատվեց</string>

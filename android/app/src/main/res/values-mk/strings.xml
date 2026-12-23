@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s е заклучен по премногу обиди. Отклучи го овој уред со неговата лозинка, па обиди се повторно.</string>
     <string name="approval_new_fingerprint">Ако подоцна додадеш друг отисок, одобрувањето на овој телефон запира додека не го одобриш повторно.</string>
     <string name="approval_no_app_text">Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобрете за да го поставите.</string>
+    <string name="approval_no_app_title">Постави taf без апликација</string>
     <string name="approval_no_fingerprint">Додај отисок на овој телефон за да одобруваш од него. Одбивањето сè уште работи.</string>
     <string name="approval_no_key">Нема клуч за потпишување</string>
     <string name="approval_not_confirmed">Не е потврдено</string>

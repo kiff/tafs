@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">Túl sok próbálkozás után zárolva: %1$s. Oldd fel ezt az eszközt a jelkódjával, majd próbáld újra.</string>
     <string name="approval_new_fingerprint">Ha később újabb ujjlenyomatot adsz hozzá, a jóváhagyás ezen a telefonon leáll, amíg újra jóvá nem hagyod.</string>
     <string name="approval_no_app_text">Nincs csatlakoztatott alkalmazás, és nincs Cardja, így egyetlen alkalmazásban sem tud műveletet végezni, és pénzt sem mozgathat. Hagyd jóvá a beállításhoz.</string>
+    <string name="approval_no_app_title">Taf beállítása app nélkül</string>
     <string name="approval_no_fingerprint">Adj hozzá ujjlenyomatot ehhez a telefonhoz, hogy jóváhagyhass róla. Az elutasítás továbbra is működik.</string>
     <string name="approval_no_key">Nincs kulcs az aláíráshoz</string>
     <string name="approval_not_confirmed">Nincs megerősítve</string>

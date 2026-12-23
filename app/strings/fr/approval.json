@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} est verrouillé après trop de tentatives. Déverrouillez cet appareil avec son code, puis réessayez.",
   "approval.new_fingerprint": "Si vous ajoutez plus tard une autre empreinte, l'approbation sur ce téléphone s'arrête jusqu'à ce que vous l'approuviez à nouveau.",
   "approval.no_app.text": "Aucune app n’est connectée et il n’a pas de Card : il ne peut donc agir dans aucune app ni déplacer d’argent. Approuvez pour le configurer.",
+  "approval.no_app.title": "Configurer un taf sans app",
   "approval.no_fingerprint": "Ajoutez une empreinte à ce téléphone pour approuver depuis celui-ci. Refuser reste possible.",
   "approval.no_key": "Aucune clé pour signer",
   "approval.not_confirmed": "Non confirmé",

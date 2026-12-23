@@ -135,6 +135,7 @@
     <string name="approval_locked_unlock_device">%1$s ir bloķēts pēc pārāk daudziem mēģinājumiem. Atbloķē šo ierīci ar piekļuves kodu, tad mēģini vēlreiz.</string>
     <string name="approval_new_fingerprint">Ja vēlāk pievienosi vēl kādu pirksta nospiedumu, apstiprināšana šajā tālrunī apstāsies, līdz tu to vēlreiz apstiprināsi.</string>
     <string name="approval_no_app_text">Nav savienotas lietotnes un nav Card, tāpēc tas nevar darboties nevienā lietotnē un kustināt naudu. Apstiprini, lai to iestatītu.</string>
+    <string name="approval_no_app_title">Iestatīt taf bez lietotnes</string>
     <string name="approval_no_fingerprint">Pievieno šim tālrunim pirksta nospiedumu, lai apstiprinātu no tā. Atteikt joprojām var.</string>
     <string name="approval_no_key">Nav atslēgas, ar ko parakstīt</string>
     <string name="approval_not_confirmed">Nav apstiprināts</string>

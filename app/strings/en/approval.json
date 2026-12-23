@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} is locked after too many tries. Unlock this device with its passcode, then try again.",
   "approval.new_fingerprint": "If you add another fingerprint later, approving on this phone stops until you approve it again.",
   "approval.no_app.text": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+  "approval.no_app.title": "Set up a taf with no app",
   "approval.no_fingerprint": "Add a fingerprint to this phone to approve from it. Refusing still works.",
   "approval.no_key": "No key to sign with",
   "approval.not_confirmed": "Not confirmed",

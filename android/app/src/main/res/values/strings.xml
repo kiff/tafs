@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s is locked after too many tries. Unlock this device with its passcode, then try again.</string>
     <string name="approval_new_fingerprint">If you add another fingerprint later, approving on this phone stops until you approve it again.</string>
     <string name="approval_no_app_text">No app is connected and it has no Card, so it can\'t act in any app or move money. Approve to set it up.</string>
+    <string name="approval_no_app_title">Set up a taf with no app</string>
     <string name="approval_no_fingerprint">Add a fingerprint to this phone to approve from it. Refusing still works.</string>
     <string name="approval_no_key">No key to sign with</string>
     <string name="approval_not_confirmed">Not confirmed</string>

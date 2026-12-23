@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s est verrouillé après trop de tentatives. Déverrouillez cet appareil avec son code, puis réessayez.</string>
     <string name="approval_new_fingerprint">Si vous ajoutez plus tard une autre empreinte, l\'approbation sur ce téléphone s\'arrête jusqu\'à ce que vous l\'approuviez à nouveau.</string>
     <string name="approval_no_app_text">Aucune app n’est connectée et il n’a pas de Card : il ne peut donc agir dans aucune app ni déplacer d’argent. Approuvez pour le configurer.</string>
+    <string name="approval_no_app_title">Configurer un taf sans app</string>
     <string name="approval_no_fingerprint">Ajoutez une empreinte à ce téléphone pour approuver depuis celui-ci. Refuser reste possible.</string>
     <string name="approval_no_key">Aucune clé pour signer</string>
     <string name="approval_not_confirmed">Non confirmé</string>

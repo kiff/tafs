@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} está bloqueado tras demasiados intentos. Desbloquea este dispositivo con su código y vuelve a intentarlo.",
   "approval.new_fingerprint": "Si más adelante añades otra huella, aprobar en este teléfono deja de funcionar hasta que lo vuelvas a aprobar.",
   "approval.no_app.text": "No hay ninguna app conectada y no tiene Card, así que no puede actuar en ninguna app ni mover dinero. Aprueba para configurarlo.",
+  "approval.no_app.title": "Configurar un taf sin app",
   "approval.no_fingerprint": "Añade una huella a este teléfono para aprobar desde él. Rechazar sigue funcionando.",
   "approval.no_key": "No hay clave con la que firmar",
   "approval.not_confirmed": "No confirmado",

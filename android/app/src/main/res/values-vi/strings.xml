@@ -133,6 +133,7 @@
     <string name="approval_locked_unlock_device">%1$s bị khóa sau quá nhiều lần thử. Hãy mở khóa thiết bị này bằng mật mã của nó, rồi thử lại.</string>
     <string name="approval_new_fingerprint">Nếu sau này bạn thêm một vân tay khác, việc phê duyệt trên điện thoại này sẽ dừng cho đến khi bạn phê duyệt lại.</string>
     <string name="approval_no_app_text">Không có ứng dụng nào được kết nối và nó không có Card, nên nó không thể thao tác trong ứng dụng nào hay chuyển tiền. Hãy phê duyệt để thiết lập.</string>
+    <string name="approval_no_app_title">Thiết lập taf không có ứng dụng</string>
     <string name="approval_no_fingerprint">Hãy thêm vân tay vào điện thoại này để phê duyệt từ đó. Từ chối vẫn dùng được.</string>
     <string name="approval_no_key">Không có khóa để ký</string>
     <string name="approval_not_confirmed">Chưa xác nhận</string>

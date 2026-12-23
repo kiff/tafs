@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} gaty köp synanyşykdan soň gulplandy. Bu enjamy paroly bilen açyň, soňra täzeden synanyşyň.",
   "approval.new_fingerprint": "Soňra başga barmak yzy goşsaňyz, bu telefonda tassyklamak siz täzeden tassyklaýançaňyz durýar.",
   "approval.no_app.text": "Hiç bir programma birikdirilmedik we onuň Card-y ýok, şonuň üçin hiç bir programmada hereket edip ýa-da pul geçirip bilmez. Gurnamak üçin tassyklaň.",
+  "approval.no_app.title": "Programmasyz taf gurnaň",
   "approval.no_fingerprint": "Bu telefondan tassyklamak üçin oňa barmak yzy goşuň. Ret etmek henizem işleýär.",
   "approval.no_key": "Gol çekmek üçin açar ýok",
   "approval.not_confirmed": "Tassyklanmady",

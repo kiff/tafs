@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s хэт олон оролдлогын дараа түгжигдсэн. Энэ төхөөрөмжийн түгжээг нууц кодоор нь тайлаад дахин оролдоно уу.</string>
     <string name="approval_new_fingerprint">Хэрэв дараа нь өөр хурууны хээ нэмбэл та дахин зөвшөөрөх хүртэл энэ утсан дээр зөвшөөрөх боломжгүй болно.</string>
     <string name="approval_no_app_text">Ямар ч апп холбогдоогүй бөгөөд Card байхгүй тул аль ч апп дээр үйлдэл хийх, мөнгө шилжүүлэх боломжгүй. Тохируулахын тулд зөвшөөрнө үү.</string>
+    <string name="approval_no_app_title">Аппгүй taf тохируулах</string>
     <string name="approval_no_fingerprint">Энэ утсаар зөвшөөрөхийн тулд хурууны хээ нэмнэ үү. Татгалзах нь одоо ч ажиллана.</string>
     <string name="approval_no_key">Гарын үсэг зурах түлхүүр алга</string>
     <string name="approval_not_confirmed">Баталгаажаагүй</string>

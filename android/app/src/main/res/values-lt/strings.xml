@@ -136,6 +136,7 @@
     <string name="approval_locked_unlock_device">Po per daug bandymų užrakinta: %1$s. Atrakinkite šį įrenginį prieigos kodu ir bandykite dar kartą.</string>
     <string name="approval_new_fingerprint">Jei vėliau pridėsite dar vieną piršto atspaudą, tvirtinti šiame telefone nebus galima, kol jo dar kartą nepatvirtinsite.</string>
     <string name="approval_no_app_text">Neprijungta jokia programėlė ir neturi Card, todėl negali veikti jokioje programėlėje ir judinti pinigų. Patvirtinkite, kad jį nustatytumėte.</string>
+    <string name="approval_no_app_title">Nustatyti taf be programėlės</string>
     <string name="approval_no_fingerprint">Pridėkite piršto atspaudą šiame telefone, kad galėtumėte juo tvirtinti. Atmesti vis tiek galima.</string>
     <string name="approval_no_key">Nėra rakto pasirašyti</string>
     <string name="approval_not_confirmed">Nepatvirtinta</string>

@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} je po preveč poskusih zaklenjeno. Odklenite to napravo z geslom in poskusite znova.",
   "approval.new_fingerprint": "Če pozneje dodate še en prstni odtis, se odobravanje v tem telefonu ustavi, dokler ga znova ne odobrite.",
   "approval.no_app.text": "Nobena aplikacija ni povezana in nima Card, zato ne more delovati v nobeni aplikaciji niti premikati denarja. Odobrite, da ga nastavite.",
+  "approval.no_app.title": "Nastavi taf brez aplikacije",
   "approval.no_fingerprint": "Za odobravanje s tega telefona vanj dodajte prstni odtis. Zavračanje še vedno deluje.",
   "approval.no_key": "Ni ključa za podpis",
   "approval.not_confirmed": "Ni potrjeno",

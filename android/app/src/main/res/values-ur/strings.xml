@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">بہت زیادہ کوششوں کے بعد %1$s لاک ہو گیا۔ اس آلے کو اس کے پاس کوڈ سے ان لاک کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="approval_new_fingerprint">بعد میں دوسرا فنگر پرنٹ شامل کرنے پر اس فون پر منظوری تب تک رک جاتی ہے جب تک اسے دوبارہ منظور نہ کیا جائے۔</string>
     <string name="approval_no_app_text">کوئی ایپ منسلک نہیں اور اس کا کوئی Card نہیں، اس لیے یہ کسی ایپ میں کچھ نہیں کر سکتا اور نہ پیسے منتقل کر سکتا ہے۔ سیٹ کرنے کے لیے منظور کریں۔</string>
+    <string name="approval_no_app_title">بغیر ایپ کے taf سیٹ اپ کریں</string>
     <string name="approval_no_fingerprint">اس سے منظور کرنے کے لیے اس فون میں فنگر پرنٹ شامل کریں۔ مسترد کرنا پھر بھی کام کرتا ہے۔</string>
     <string name="approval_no_key">دستخط کرنے کے لیے کوئی کلید نہیں</string>
     <string name="approval_not_confirmed">تصدیق نہیں ہوئی</string>

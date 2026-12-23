@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} está bloqueado após demasiadas tentativas. Desbloqueie este dispositivo com o código e tente novamente.",
   "approval.new_fingerprint": "Se adicionar outra impressão digital mais tarde, as aprovações neste telefone param até o aprovar novamente.",
   "approval.no_app.text": "Nenhuma app está ligada e não tem Card, por isso não pode agir em nenhuma app nem movimentar dinheiro. Aprove para o configurar.",
+  "approval.no_app.title": "Configurar um taf sem app",
   "approval.no_fingerprint": "Adicione uma impressão digital a este telefone para aprovar a partir dele. Recusar continua a funcionar.",
   "approval.no_key": "Sem chave para assinar",
   "approval.not_confirmed": "Não confirmado",

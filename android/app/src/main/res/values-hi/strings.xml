@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">बहुत सारी कोशिशों के बाद %1$s लॉक हो गया। इस डिवाइस को उसके पासकोड से अनलॉक करें, फिर फिर कोशिश करें।</string>
     <string name="approval_new_fingerprint">यदि आप बाद में दूसरा फ़िंगरप्रिंट जोड़ते हैं, तो इस फ़ोन पर मंज़ूरी तब तक रुक जाती है जब तक आप इसे फिर मंज़ूर न करें।</string>
     <string name="approval_no_app_text">कोई ऐप कनेक्ट नहीं है और इसका कोई Card नहीं है, इसलिए यह किसी ऐप में कुछ नहीं कर सकता और न पैसे भेज सकता है। इसे सेट अप करने के लिए स्वीकृत करें।</string>
+    <string name="approval_no_app_title">बिना ऐप वाला taf सेट अप करें</string>
     <string name="approval_no_fingerprint">इससे मंज़ूर करने के लिए इस फ़ोन में फ़िंगरप्रिंट जोड़ें। अस्वीकार करना फिर भी काम करता है।</string>
     <string name="approval_no_key">हस्ताक्षर करने के लिए कोई कुंजी नहीं</string>
     <string name="approval_not_confirmed">पुष्टि नहीं हुई</string>

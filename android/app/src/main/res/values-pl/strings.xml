@@ -136,6 +136,7 @@
     <string name="approval_locked_unlock_device">%1$s jest zablokowane po zbyt wielu próbach. Odblokuj to urządzenie kodem, a potem spróbuj ponownie.</string>
     <string name="approval_new_fingerprint">Jeśli później dodasz kolejny odcisk palca, zatwierdzanie na tym telefonie przestanie działać, dopóki nie zatwierdzisz go ponownie.</string>
     <string name="approval_no_app_text">Nie jest połączona żadna aplikacja i nie ma Card, więc nie może działać w żadnej aplikacji ani przesuwać pieniędzy. Zatwierdź, aby go skonfigurować.</string>
+    <string name="approval_no_app_title">Skonfiguruj tafa bez aplikacji</string>
     <string name="approval_no_fingerprint">Dodaj odcisk palca na tym telefonie, aby z niego zatwierdzać. Odrzucanie nadal działa.</string>
     <string name="approval_no_key">Brak klucza do podpisu</string>
     <string name="approval_not_confirmed">Nie potwierdzono</string>

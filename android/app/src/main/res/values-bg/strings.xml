@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s е заключено след твърде много опити. Отключете това устройство с кода за достъп и опитайте отново.</string>
     <string name="approval_new_fingerprint">Ако по-късно добавите друг пръстов отпечатък, одобряването на този телефон спира, докато не го одобрите отново.</string>
     <string name="approval_no_app_text">Няма свързано приложение и няма Card, затова не може да действа в никое приложение, нито да движи пари. Одобрете, за да го настроите.</string>
+    <string name="approval_no_app_title">Настройване на taf без приложение</string>
     <string name="approval_no_fingerprint">Добавете пръстов отпечатък на този телефон, за да одобрявате от него. Отказването продължава да работи.</string>
     <string name="approval_no_key">Няма ключ за подписване</string>
     <string name="approval_not_confirmed">Не е потвърдено</string>

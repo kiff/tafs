@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "Zaključano zbog previše pokušaja: {either}. Otključajte ovaj uređaj šifrom, pa pokušajte ponovno.",
   "approval.new_fingerprint": "Ako kasnije dodate još jedan otisak prsta, odobravanje na ovom telefonu prestaje dok ga ponovno ne odobrite.",
   "approval.no_app.text": "Nijedna aplikacija nije povezana i nema Card, pa ne može djelovati ni u jednoj aplikaciji ni pomicati novac. Odobrite da ga postavite.",
+  "approval.no_app.title": "Postavi taf bez aplikacije",
   "approval.no_fingerprint": "Dodajte otisak prsta na ovaj telefon da biste s njega odobravali. Odbijanje i dalje radi.",
   "approval.no_key": "Nema ključa za potpisivanje",
   "approval.not_confirmed": "Nije potvrđeno",

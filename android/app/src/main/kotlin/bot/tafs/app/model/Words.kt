@@ -164,6 +164,7 @@ object Words {
     val newFingerprint: String get() = Res.s(R.string.approval_new_fingerprint)
     object NoApp {
       val text: String get() = Res.s(R.string.approval_no_app_text)
+      val title: String get() = Res.s(R.string.approval_no_app_title)
     }
     val noFingerprint: String get() = Res.s(R.string.approval_no_fingerprint)
     val noKey: String get() = Res.s(R.string.approval_no_key)

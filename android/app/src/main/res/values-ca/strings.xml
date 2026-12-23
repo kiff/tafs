@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s s\'ha bloquejat després de massa intents. Desbloqueja aquest dispositiu amb el codi d\'accés i torna-ho a provar.</string>
     <string name="approval_new_fingerprint">Si més endavant afegeixes una altra empremta, aprovar en aquest telèfon s\'atura fins que el tornis a aprovar.</string>
     <string name="approval_no_app_text">No hi ha cap app connectada i no té Card, així que no pot actuar en cap app ni moure diners. Aprova per configurar-lo.</string>
+    <string name="approval_no_app_title">Configura un taf sense app</string>
     <string name="approval_no_fingerprint">Afegeix una empremta a aquest telèfon per aprovar des d\'ell. Rebutjar continua funcionant.</string>
     <string name="approval_no_key">No hi ha cap clau per signar</string>
     <string name="approval_not_confirmed">No confirmat</string>

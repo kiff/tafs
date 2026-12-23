@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} çox cəhddən sonra kilidləndi. Bu cihazın kilidini parolla açın, sonra yenidən cəhd edin.",
   "approval.new_fingerprint": "Sonradan başqa barmaq izi əlavə etsəniz, bu telefonda təsdiq yenidən təsdiq edənə qədər dayanır.",
   "approval.no_app.text": "Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.",
+  "approval.no_app.title": "Tətbiqsiz taf qur",
   "approval.no_fingerprint": "Bu telefondan təsdiq etmək üçün ona barmaq izi əlavə edin. Rədd etmək yenə də işləyir.",
   "approval.no_key": "İmzalamaq üçün açar yoxdur",
   "approval.not_confirmed": "Təsdiqlənmədi",

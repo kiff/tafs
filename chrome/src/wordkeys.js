@@ -939,6 +939,7 @@ export const HELD = Object.freeze({
     "approval.ask_cant_approve_here",
     "approval.asked_from_device",
     "approval.no_app.text",
+    "approval.no_app.title",
     "approval.unpaired.asked",
     "approval.unpaired.computer",
     "approval.unpaired.declined",

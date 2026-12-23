@@ -133,6 +133,7 @@
     <string name="approval_locked_unlock_device">%1$s ถูกล็อกเพราะลองหลายครั้งเกินไป ปลดล็อกอุปกรณ์นี้ด้วยรหัสผ่าน แล้วลองอีกครั้ง</string>
     <string name="approval_new_fingerprint">หากคุณเพิ่มลายนิ้วมืออื่นภายหลัง การอนุมัติบนโทรศัพท์เครื่องนี้จะหยุดจนกว่าคุณจะอนุมัติอีกครั้ง</string>
     <string name="approval_no_app_text">ไม่มีแอปที่เชื่อมต่อและไม่มี Card จึงทำอะไรในแอปใดไม่ได้และเคลื่อนย้ายเงินไม่ได้ อนุมัติเพื่อตั้งค่า</string>
+    <string name="approval_no_app_title">ตั้งค่า taf ที่ไม่มีแอป</string>
     <string name="approval_no_fingerprint">เพิ่มลายนิ้วมือบนโทรศัพท์เครื่องนี้เพื่ออนุมัติจากเครื่อง การปฏิเสธยังใช้ได้</string>
     <string name="approval_no_key">ไม่มีกุญแจสำหรับลงนาม</string>
     <string name="approval_not_confirmed">ยังไม่ได้ยืนยัน</string>

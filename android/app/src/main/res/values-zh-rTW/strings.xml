@@ -133,6 +133,7 @@
     <string name="approval_locked_unlock_device">%1$s因嘗試次數過多而鎖定。請用密碼解鎖這部裝置，然後再試一次。</string>
     <string name="approval_new_fingerprint">如果您之後新增其他指紋，在您重新核准之前，這部手機將無法核准。</string>
     <string name="approval_no_app_text">沒有連接任何 App，也沒有 Card，所以它無法在任何 App 中執行動作，也無法移動資金。核准即可設定。</string>
+    <string name="approval_no_app_title">設定一個不使用 App 的 taf</string>
     <string name="approval_no_fingerprint">請在這部手機上新增指紋，才能用它核准。拒絕仍可使用。</string>
     <string name="approval_no_key">沒有可用來簽署的金鑰</string>
     <string name="approval_not_confirmed">尚未確認</string>

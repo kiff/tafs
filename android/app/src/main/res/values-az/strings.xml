@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s çox cəhddən sonra kilidləndi. Bu cihazın kilidini parolla açın, sonra yenidən cəhd edin.</string>
     <string name="approval_new_fingerprint">Sonradan başqa barmaq izi əlavə etsəniz, bu telefonda təsdiq yenidən təsdiq edənə qədər dayanır.</string>
     <string name="approval_no_app_text">Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.</string>
+    <string name="approval_no_app_title">Tətbiqsiz taf qur</string>
     <string name="approval_no_fingerprint">Bu telefondan təsdiq etmək üçün ona barmaq izi əlavə edin. Rədd etmək yenə də işləyir.</string>
     <string name="approval_no_key">İmzalamaq üçün açar yoxdur</string>
     <string name="approval_not_confirmed">Təsdiqlənmədi</string>

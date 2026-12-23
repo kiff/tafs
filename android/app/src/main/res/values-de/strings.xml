@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s ist nach zu vielen Versuchen gesperrt. Entsperre dieses Gerät mit seinem Code und versuch es dann erneut.</string>
     <string name="approval_new_fingerprint">Fügst du später einen weiteren Fingerabdruck hinzu, kann dieses Telefon nicht mehr genehmigen, bis du es erneut genehmigst.</string>
     <string name="approval_no_app_text">Keine App ist verbunden und er hat keine Card, also kann er in keiner App handeln und kein Geld bewegen. Zum Einrichten genehmigen.</string>
+    <string name="approval_no_app_title">Einen taf ohne App einrichten</string>
     <string name="approval_no_fingerprint">Füge diesem Telefon einen Fingerabdruck hinzu, um damit zu genehmigen. Ablehnen funktioniert weiterhin.</string>
     <string name="approval_no_key">Kein Schlüssel zum Signieren</string>
     <string name="approval_not_confirmed">Nicht bestätigt</string>

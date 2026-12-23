@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "Çok fazla denemeden sonra kilitlendi: {either}. Bu cihazı parolasıyla açın, sonra tekrar deneyin.",
   "approval.new_fingerprint": "Daha sonra başka bir parmak izi eklerseniz, bu telefonda onaylama, tekrar onaylayana kadar durur.",
   "approval.no_app.text": "Bağlı bir uygulama ve Card yok; bu yüzden hiçbir uygulamada işlem yapamaz ve para hareket ettiremez. Kurmak için onaylayın.",
+  "approval.no_app.title": "Uygulamasız bir taf kur",
   "approval.no_fingerprint": "Bu telefondan onaylamak için telefona bir parmak izi ekleyin. Reddetmek yine çalışır.",
   "approval.no_key": "İmzalamak için anahtar yok",
   "approval.not_confirmed": "Onaylanmadı",

@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "Túl sok próbálkozás után zárolva: {either}. Oldd fel ezt az eszközt a jelkódjával, majd próbáld újra.",
   "approval.new_fingerprint": "Ha később újabb ujjlenyomatot adsz hozzá, a jóváhagyás ezen a telefonon leáll, amíg újra jóvá nem hagyod.",
   "approval.no_app.text": "Nincs csatlakoztatott alkalmazás, és nincs Cardja, így egyetlen alkalmazásban sem tud műveletet végezni, és pénzt sem mozgathat. Hagyd jóvá a beállításhoz.",
+  "approval.no_app.title": "Taf beállítása app nélkül",
   "approval.no_fingerprint": "Adj hozzá ujjlenyomatot ehhez a telefonhoz, hogy jóváhagyhass róla. Az elutasítás továbbra is működik.",
   "approval.no_key": "Nincs kulcs az aláíráshoz",
   "approval.not_confirmed": "Nincs megerősítve",

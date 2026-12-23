@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} je po příliš mnoha pokusech zamčené. Odemkněte toto zařízení kódem a zkuste to znovu.",
   "approval.new_fingerprint": "Pokud později přidáte další otisk prstu, schvalování v tomto telefonu přestane fungovat, dokud ho znovu neschválíte.",
   "approval.no_app.text": "Není připojena žádná aplikace a nemá Card, takže nemůže jednat v žádné aplikaci ani hýbat penězi. Schvalte a nastavíte ho.",
+  "approval.no_app.title": "Nastavit taf bez aplikace",
   "approval.no_fingerprint": "Chcete-li z tohoto telefonu schvalovat, přidejte do něj otisk prstu. Odmítat jde i tak.",
   "approval.no_key": "Není čím podepsat",
   "approval.not_confirmed": "Nepotvrzeno",

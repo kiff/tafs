@@ -133,6 +133,7 @@
     <string name="approval_locked_unlock_device">%1$s terkunci setelah terlalu banyak percobaan. Buka kunci perangkat ini dengan kode sandinya, lalu coba lagi.</string>
     <string name="approval_new_fingerprint">Jika Anda menambahkan sidik jari lain nanti, persetujuan di ponsel ini berhenti sampai Anda menyetujuinya lagi.</string>
     <string name="approval_no_app_text">Tidak ada aplikasi yang terhubung dan tidak punya Card, jadi tidak bisa bertindak di aplikasi mana pun atau memindahkan uang. Setujui untuk mengaturnya.</string>
+    <string name="approval_no_app_title">Siapkan taf tanpa aplikasi</string>
     <string name="approval_no_fingerprint">Tambahkan sidik jari ke ponsel ini untuk menyetujui darinya. Menolak tetap berfungsi.</string>
     <string name="approval_no_key">Tidak ada kunci untuk menandatangani</string>
     <string name="approval_not_confirmed">Belum dikonfirmasi</string>

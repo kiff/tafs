@@ -135,6 +135,7 @@
     <string name="approval_locked_unlock_device">%1$s este blocat după prea multe încercări. Deblocați acest dispozitiv cu codul de acces, apoi încercați din nou.</string>
     <string name="approval_new_fingerprint">Dacă adăugați mai târziu o altă amprentă, aprobarea pe acest telefon se oprește până îl aprobați din nou.</string>
     <string name="approval_no_app_text">Nicio aplicație nu este conectată și nu are Card, așa că nu poate acționa în nicio aplicație și nici muta bani. Aprobați pentru a-l configura.</string>
+    <string name="approval_no_app_title">Configurează un taf fără aplicație</string>
     <string name="approval_no_fingerprint">Adăugați o amprentă pe acest telefon pentru a aproba de pe el. Refuzul funcționează în continuare.</string>
     <string name="approval_no_key">Nicio cheie cu care să se semneze</string>
     <string name="approval_not_confirmed">Neconfirmat</string>

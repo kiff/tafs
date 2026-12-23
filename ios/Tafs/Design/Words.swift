@@ -290,6 +290,8 @@ enum Words {
         enum NoApp {
             /// No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.
             static var text: String { Words.line("approval.no_app.text") }
+            /// Set up a taf with no app
+            static var title: String { Words.line("approval.no_app.title") }
         }
         /// Add a fingerprint to this phone to approve from it. Refusing still works.
         static var noFingerprint: String { Words.line("approval.no_fingerprint") }

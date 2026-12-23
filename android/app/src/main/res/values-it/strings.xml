@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s è bloccato dopo troppi tentativi. Sblocca questo dispositivo con il codice, poi riprova.</string>
     <string name="approval_new_fingerprint">Se in seguito aggiungi un\'altra impronta, le approvazioni su questo telefono si fermano finché non lo approvi di nuovo.</string>
     <string name="approval_no_app_text">Nessuna app è collegata e non ha una Card, quindi non può agire in nessuna app né muovere denaro. Approva per configurarlo.</string>
+    <string name="approval_no_app_title">Configurare un taf senza app</string>
     <string name="approval_no_fingerprint">Aggiungi un\'impronta a questo telefono per approvare da qui. Puoi comunque rifiutare.</string>
     <string name="approval_no_key">Nessuna chiave con cui firmare</string>
     <string name="approval_not_confirmed">Non confermato</string>

@@ -134,6 +134,7 @@
     <string name="approval_locked_unlock_device">%1$s está bloqueado após demasiadas tentativas. Desbloqueie este dispositivo com o código e tente novamente.</string>
     <string name="approval_new_fingerprint">Se adicionar outra impressão digital mais tarde, as aprovações neste telefone param até o aprovar novamente.</string>
     <string name="approval_no_app_text">Nenhuma app está ligada e não tem Card, por isso não pode agir em nenhuma app nem movimentar dinheiro. Aprove para o configurar.</string>
+    <string name="approval_no_app_title">Configurar um taf sem app</string>
     <string name="approval_no_fingerprint">Adicione uma impressão digital a este telefone para aprovar a partir dele. Recusar continua a funcionar.</string>
     <string name="approval_no_key">Sem chave para assinar</string>
     <string name="approval_not_confirmed">Não confirmado</string>

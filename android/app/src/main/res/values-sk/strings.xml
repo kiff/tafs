@@ -136,6 +136,7 @@
     <string name="approval_locked_unlock_device">%1$s je po príliš mnohých pokusoch zamknuté. Odomknite toto zariadenie kódom a skúste to znova.</string>
     <string name="approval_new_fingerprint">Ak neskôr pridáte ďalší odtlačok prsta, schvaľovanie v tomto telefóne prestane fungovať, kým ho znova neschválite.</string>
     <string name="approval_no_app_text">Nie je pripojená žiadna aplikácia a nemá Card, takže nemôže konať v žiadnej aplikácii ani hýbať peniazmi. Schváľte a nastavíte ho.</string>
+    <string name="approval_no_app_title">Nastaviť taf bez aplikácie</string>
     <string name="approval_no_fingerprint">Ak chcete z tohto telefónu schvaľovať, pridajte doň odtlačok prsta. Odmietať sa dá aj tak.</string>
     <string name="approval_no_key">Nie je čím podpísať</string>
     <string name="approval_not_confirmed">Nepotvrdené</string>

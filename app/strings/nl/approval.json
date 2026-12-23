@@ -61,6 +61,7 @@
   "approval.locked_unlock_device": "{either} is vergrendeld na te veel pogingen. Ontgrendel dit apparaat met de toegangscode en probeer het opnieuw.",
   "approval.new_fingerprint": "Voeg je later nog een vingerafdruk toe, dan stopt goedkeuren op deze telefoon tot je hem opnieuw goedkeurt.",
   "approval.no_app.text": "Er is geen app gekoppeld en het heeft geen Card, dus het kan in geen enkele app iets doen of geld verplaatsen. Keur goed om het in te stellen.",
+  "approval.no_app.title": "Een taf zonder app instellen",
   "approval.no_fingerprint": "Voeg een vingerafdruk toe aan deze telefoon om ermee goed te keuren. Weigeren werkt nog steeds.",
   "approval.no_key": "Geen sleutel om mee te ondertekenen",
   "approval.not_confirmed": "Niet bevestigd",
