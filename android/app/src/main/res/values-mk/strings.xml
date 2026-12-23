@@ -3376,7 +3376,7 @@
     <string name="version_now">Сега</string>
     <string name="version_number">Верзија %1$s</string>
     <string name="version_number_note">Верзија %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Она што се бара да го одобриш се промени откако беше прикажано. Прочитај го повторно, па одобри.</string>
+    <string name="version_out_of_date_card">Она што се бара да го одобриш се промени откако беше прикажано. Ништо не е одобрено. Прочитај го повторно, па одобри.</string>
     <string name="version_prompt_install">Инсталирај ја верзијата %1$s на %2$s, со нејзиниот Card</string>
     <string name="version_prompt_use">Користи ја верзијата %1$s на %2$s</string>
     <string name="version_prompt_use_coach">Користи ја верзијата %1$s на %2$s, како што побара Coach</string>

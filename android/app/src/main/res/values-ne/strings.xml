@@ -3376,7 +3376,7 @@
     <string name="version_now">अहिले</string>
     <string name="version_number">संस्करण %1$s</string>
     <string name="version_number_note">संस्करण %1$s: %2$s</string>
-    <string name="version_out_of_date_card">तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि परिवर्तन भयो। फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।</string>
+    <string name="version_out_of_date_card">तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि परिवर्तन भयो। केही स्वीकृत भएन। फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।</string>
     <string name="version_prompt_install">%2$s को संस्करण %1$s यसको Card सहित स्थापना गर्नुहोस्</string>
     <string name="version_prompt_use">%2$s को संस्करण %1$s प्रयोग गर्नुहोस्</string>
     <string name="version_prompt_use_coach">Coach ले भनेझैँ %2$s को संस्करण %1$s प्रयोग गर्नुहोस्</string>

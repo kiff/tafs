@@ -3286,7 +3286,7 @@
     <string name="version_now">ឥឡូវនេះ</string>
     <string name="version_number">កំណែ %1$s</string>
     <string name="version_number_note">កំណែ %1$s៖ %2$s</string>
-    <string name="version_out_of_date_card">អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរតាំងពីវាត្រូវបានបង្ហាញ។ អានវាម្តងទៀត រួចអនុម័ត។</string>
+    <string name="version_out_of_date_card">អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរតាំងពីវាត្រូវបានបង្ហាញ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ អានវាម្តងទៀត រួចអនុម័ត។</string>
     <string name="version_prompt_install">ដំឡើងកំណែ %1$s របស់ %2$s ជាមួយ Card របស់វា</string>
     <string name="version_prompt_use">ប្រើកំណែ %1$s របស់ %2$s</string>
     <string name="version_prompt_use_coach">ប្រើកំណែ %1$s របស់ %2$s តាមការស្នើរបស់ Coach</string>

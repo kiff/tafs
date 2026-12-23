@@ -49,7 +49,7 @@
   "version.now": "अभी",
   "version.number": "संस्करण {version}",
   "version.number_note": "संस्करण {version}: {note}",
-  "version.out_of_date_card": "जिसे मंज़ूर करने को कहा गया वह दिखाए जाने के बाद बदल गया। इसे फिर पढ़ें, फिर मंज़ूर करें।",
+  "version.out_of_date_card": "जिसे मंज़ूर करने को कहा गया वह दिखाए जाने के बाद बदल गया। कुछ मंज़ूर नहीं हुआ। इसे फिर पढ़ें, फिर मंज़ूर करें।",
   "version.prompt.install": "{taf} का संस्करण {n} उसके Card के साथ इंस्टॉल करें",
   "version.prompt.use": "{taf} का संस्करण {n} उपयोग करें",
   "version.prompt.use_coach": "{taf} का संस्करण {n} उपयोग करें, जैसा Coach ने माँगा",

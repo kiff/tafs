@@ -49,7 +49,7 @@
   "version.now": "Одоо",
   "version.number": "Хувилбар {version}",
   "version.number_note": "Хувилбар {version}: {note}",
-  "version.out_of_date_card": "Таныг зөвшөөрөхийг хүссэн зүйл харуулснаас хойш өөрчлөгдсөн. Дахин уншаад зөвшөөрнө үү.",
+  "version.out_of_date_card": "Таныг зөвшөөрөхийг хүссэн зүйл харуулснаас хойш өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй. Дахин уншаад зөвшөөрнө үү.",
   "version.prompt.install": "{taf}-ын {n}-р хувилбарыг Card-тай нь суулгах",
   "version.prompt.use": "{taf}-ын {n}-р хувилбарыг ашиглах",
   "version.prompt.use_coach": "{taf}-ын {n}-р хувилбарыг Coach-ийн хүссэнээр ашиглах",

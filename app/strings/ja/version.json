@@ -49,7 +49,7 @@
   "version.now": "現在",
   "version.number": "バージョン{version}",
   "version.number_note": "バージョン{version}：{note}",
-  "version.out_of_date_card": "承認を求められている内容は、表示後に変更されました。もう一度確認してから承認してください。",
+  "version.out_of_date_card": "承認を求められている内容は、表示後に変更されました。何も承認されていません。もう一度確認してから承認してください。",
   "version.prompt.install": "{taf}のバージョン{n}をCardとともにインストール",
   "version.prompt.use": "{taf}のバージョン{n}を使う",
   "version.prompt.use_coach": "Coachの依頼どおり{taf}のバージョン{n}を使う",

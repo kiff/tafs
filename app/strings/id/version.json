@@ -49,7 +49,7 @@
   "version.now": "Sekarang",
   "version.number": "Versi {version}",
   "version.number_note": "Versi {version}: {note}",
-  "version.out_of_date_card": "Yang diminta untuk Anda setujui berubah sejak ditampilkan. Baca lagi, lalu setujui.",
+  "version.out_of_date_card": "Yang diminta untuk Anda setujui berubah sejak ditampilkan. Tidak ada yang disetujui. Baca lagi, lalu setujui.",
   "version.prompt.install": "Pasang versi {n} dari {taf}, dengan Card miliknya",
   "version.prompt.use": "Pakai versi {n} dari {taf}",
   "version.prompt.use_coach": "Pakai versi {n} dari {taf}, seperti yang diminta Coach",

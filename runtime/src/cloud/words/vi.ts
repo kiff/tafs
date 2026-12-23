@@ -118,7 +118,7 @@ export const vi: Words = {
   suggest_label: (term) => `Đề xuất của Coach: ${term}`,
   gate_each: "mỗi lần",
   signin_no: "Để sau",
-  approval_out_of_date: "Nội dung bạn được yêu cầu phê duyệt đã thay đổi kể từ lúc hiển thị. Hãy đọc lại, rồi phê duyệt.",
+  approval_out_of_date: "Nội dung bạn được yêu cầu phê duyệt đã thay đổi kể từ lúc hiển thị. Không có gì được phê duyệt. Hãy đọc lại, rồi phê duyệt.",
   approval_words_unread: "Cách diễn đạt của KIFF cho kết nối này chưa được đọc. Hãy đọc lại, rồi phê duyệt.",
   approval_already: "Đã phê duyệt",
   approval_nothing_new: (vendor: string) => `${vendor} đã được kết nối. Không có gì mới để phê duyệt, nên chưa có gì được phê duyệt.`,

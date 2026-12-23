@@ -3376,7 +3376,7 @@
     <string name="version_now">Praegu</string>
     <string name="version_number">Versioon %1$s</string>
     <string name="version_number_note">Versioon %1$s: %2$s</string>
-    <string name="version_out_of_date_card">See, mida sul palutakse kinnitada, on pärast näitamist muutunud. Loe see uuesti läbi ja kinnita siis.</string>
+    <string name="version_out_of_date_card">See, mida sul palutakse kinnitada, on pärast näitamist muutunud. Midagi ei kinnitatud. Loe see uuesti läbi ja kinnita siis.</string>
     <string name="version_prompt_install">Paigalda tafi %2$s versioon %1$s koos selle Cardiga</string>
     <string name="version_prompt_use">Kasuta tafi %2$s versiooni %1$s</string>
     <string name="version_prompt_use_coach">Kasuta tafi %2$s versiooni %1$s, nagu Coach palus</string>

@@ -49,7 +49,7 @@
   "version.now": "Bây giờ",
   "version.number": "Phiên bản {version}",
   "version.number_note": "Phiên bản {version}: {note}",
-  "version.out_of_date_card": "Điều bạn được yêu cầu phê duyệt đã thay đổi kể từ khi nó được hiện. Hãy đọc lại, rồi phê duyệt.",
+  "version.out_of_date_card": "Điều bạn được yêu cầu phê duyệt đã thay đổi kể từ khi nó được hiện. Không có gì được phê duyệt. Hãy đọc lại, rồi phê duyệt.",
   "version.prompt.install": "Cài phiên bản {n} của {taf}, kèm Card của nó",
   "version.prompt.use": "Dùng phiên bản {n} của {taf}",
   "version.prompt.use_coach": "Dùng phiên bản {n} của {taf}, theo yêu cầu của Coach",

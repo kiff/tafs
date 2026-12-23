@@ -3466,7 +3466,7 @@
     <string name="version_now">Sada</string>
     <string name="version_number">Verzija %1$s</string>
     <string name="version_number_note">Verzija %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Ono što se traži da odobrite promijenilo se otkako je prikazano. Pročitajte ponovno, pa odobrite.</string>
+    <string name="version_out_of_date_card">Ono što se traži da odobrite promijenilo se otkako je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite.</string>
     <string name="version_prompt_install">Instalirajte verziju %1$s tafa %2$s, s njezinim Cardom</string>
     <string name="version_prompt_use">Koristite verziju %1$s tafa %2$s</string>
     <string name="version_prompt_use_coach">Koristite verziju %1$s tafa %2$s, kako je Coach tražio</string>

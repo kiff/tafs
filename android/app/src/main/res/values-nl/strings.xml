@@ -3376,7 +3376,7 @@
     <string name="version_now">Nu</string>
     <string name="version_number">Versie %1$s</string>
     <string name="version_number_note">Versie %1$s: %2$s</string>
-    <string name="version_out_of_date_card">Wat je moet goedkeuren, is gewijzigd sinds het werd getoond. Lees het opnieuw en keur het dan goed.</string>
+    <string name="version_out_of_date_card">Wat je moet goedkeuren, is gewijzigd sinds het werd getoond. Er is niets goedgekeurd. Lees het opnieuw en keur het dan goed.</string>
     <string name="version_prompt_install">Versie %1$s van %2$s installeren, met zijn Card</string>
     <string name="version_prompt_use">Versie %1$s van %2$s gebruiken</string>
     <string name="version_prompt_use_coach">Versie %1$s van %2$s gebruiken, zoals Coach vroeg</string>

@@ -3376,7 +3376,7 @@
     <string name="version_now">Most</string>
     <string name="version_number">%1$s. verzió</string>
     <string name="version_number_note">%1$s. verzió: %2$s</string>
-    <string name="version_out_of_date_card">Az, amit jóvá kell hagynod, megváltozott, amióta megjelent. Olvasd el újra, majd hagyd jóvá.</string>
+    <string name="version_out_of_date_card">Az, amit jóvá kell hagynod, megváltozott, amióta megjelent. Semmi sem lett jóváhagyva. Olvasd el újra, majd hagyd jóvá.</string>
     <string name="version_prompt_install">%2$s %1$s. verziójának telepítése, a Cardjával együtt</string>
     <string name="version_prompt_use">%2$s %1$s. verziójának használata</string>
     <string name="version_prompt_use_coach">%2$s %1$s. verziójának használata, ahogy a Coach kérte</string>
