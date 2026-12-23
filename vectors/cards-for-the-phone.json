@@ -1,5 +1,5 @@
 {
-  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A draft may name the connections its one approval also makes (`connections`): the Card is then asked though its apps aren't connected, where the draft names this card's app at the digest planque has. That's read from KIFF's draft and never from the card's marks: tafs cloud marks the same card `takes: none` on a computer with a key. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `own_key` is the same rows for a computer that signs with a key of its own: `asks` null is a card it signs itself, and `card` one that only the phone's key can sign, so it has the phone's button there too. `held` is the same for a call that waits in Needs you, as KIFF serves it in /v1/me/exceptions: `held` where the phone is asked to approve that call once, by its id, and null where it isn't (`askable` is KIFF's word, `askable_reason` why not). `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one.",
+  "about": "Which of Coach's cards a computer that can't sign hands to the phone, and which phone is asked. Every row of `cards` is read by each computer's app (Mac, Windows, Linux) and by both phones. `thread` is the cards as tafs cloud sends them in Coach's chat, `card` the id of the one the row is about, `grant` its request as planque lists it (GET /v1/accounts/{tenant}/grants; null: not read, or a taf with no app), its digest the real one of its `request`, and `draft` KIFF's draft as the device read it (GET /v1/me/agent-drafts/{id}; null: not read, or none named). `asks` is what the phone is asked for: `connection` (planque's approve of the grant), `card` (KIFF's confirm of the draft, at its version), `told` (the draft is confirmed already: Approve stays and only tells tafs cloud, and the phone isn't asked) or null, no ask: the card then says its own way on, and never a button. A computer that asks on a null row sends the person to a phone that offers Decline only; one that doesn't ask on a `connection` or a `card` row leaves a card nobody can approve. A phone draws the ask of a `connection` or a `card` row, with Approve, and none of a `told` or a null one. A draft may name the connections its one approval also makes (`connections`): the Card is then asked though its apps aren't connected, where the draft names this card's app at the digest planque has. That's read from KIFF's draft and never from the card's marks: tafs cloud marks the same card `takes: none` on a computer with a key. A kind the person picked on the computer isn't in the table: the phone confirms the draft as it stands, so it's not asked then. `own_key` is the same rows for a computer that signs with a key of its own: `asks` null is a card it signs itself, and `card` one that only the phone's key can sign, so it has the phone's button there too. `held` is the same for a call that waits in Needs you, as KIFF serves it in /v1/me/exceptions: `held` where the phone is asked to approve that call once, by its id, and null where it isn't (`askable` is KIFF's word, `askable_reason` why not). `phones` is KIFF's choice for a computer's ask: how the computer signed in, the phone that paired it (`paired_by`), the account's devices (`says_who_asks`: its app can say that a computer it never paired is asking), and the one asked; null is no phone, where the app opens the guide that adds one. `history` is about a card that's over: true when nothing is left on it to approve or decline, so it's folded and says where to look. That's a newer card for the same connection; or, for a card that didn't go through, a later card of the same draft that signed it, which only the settled answers `approved` and `already approved` say, never the words drawn for them.",
   "cards": [
     {
       "name": "C1 an app connected for the first time",
@@ -2010,6 +2010,412 @@
         "reason_text": "Your Card asks you first."
       },
       "asks": null
+    }
+  ],
+  "history": [
+    {
+      "name": "F1 didn't go through, and a later card signed the same draft",
+      "why": "the job's Card is signed on the other app's card, so nothing is left on this one",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        }
+      ],
+      "history": true
+    },
+    {
+      "name": "F2 the same, signed earlier",
+      "why": "the draft was signed before this tap, on the phone say: it's a signature all the same",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Already approved",
+            "answer": "already approved"
+          }
+        }
+      ],
+      "history": true
+    },
+    {
+      "name": "F3 the later card only connected its app",
+      "why": "`connected` is an app connected with its Card still a draft: nothing is signed, so this one keeps its Decline",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "connected"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F4 the later card was declined",
+      "why": "a no signs nothing",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Declined",
+            "answer": "declined"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F5 the later card didn't go through either",
+      "why": "nothing is signed",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: again"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F6 the later card waits",
+      "why": "nothing is signed yet",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F7 the later card signed another draft",
+      "why": "another taf's Card says nothing of this one",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_2",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F8 this card went through, and a later one signed the same draft",
+      "why": "only its own connection's newer card makes it history: it says what was approved",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_BBBBBBBBBBBBBBBB",
+            "service": "mcp.sheets.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "Approved",
+            "answer": "approved"
+          }
+        }
+      ],
+      "history": false
+    },
+    {
+      "name": "F9 a newer card for the same connection",
+      "why": "it's asked again below, whatever became of this one",
+      "card": "ap1",
+      "thread": [
+        {
+          "at": "2026-12-23T09:00:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap1",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          },
+          "answer": {
+            "state": "answered",
+            "words": "It didn't go through",
+            "answer": "failed: the other app isn't connected yet"
+          }
+        },
+        {
+          "at": "2026-12-23T09:01:05Z",
+          "session": "s1",
+          "run": "r1",
+          "component": {
+            "type": "approval",
+            "id": "ap2",
+            "waits": "owner",
+            "grant": "grt_AAAAAAAAAAAAAAAA",
+            "service": "mcp.mail.example",
+            "draft": "d_1",
+            "draft_version": "v3"
+          }
+        }
+      ],
+      "history": true
     }
   ],
   "phones": [
