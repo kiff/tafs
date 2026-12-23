@@ -1,0 +1,2 @@
+- **Coach says what a taf's run really did.** Asked how a taf's job went, Coach answers from the run that did the job, at its own time, and names each step that didn't work. It took the taf's newest turn before, a question in its chat included, and "completed" for "with no errors". What can't be read is said, and never told as nothing failed, or as no schedule.
+- **Coach offers to look in junk too, when missing something would cost you.** A customer's first mail can land there. It's one line on the questions Coach already asks, and yours to refuse.
