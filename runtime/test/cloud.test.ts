@@ -6846,6 +6846,39 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }
   });
 
+  // One rule for every act that needs a signature: whoever refuses it says how it goes on. KIFF says the way, tafs cloud the
+  // act; without KIFF's word the refusal is as it was, for the apps people have.
+  it("says how a refused act goes on, with the act's own facts, only where KIFF says the way", async () => {
+    const goOn = { way: "phone", phone: { name: "Pixel 8", update: false } };
+    const refused = async (me: Record<string, unknown>, path: string, method = "POST", lang = "en") => {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, [{ n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true }]);
+      const base = depsOf(w);
+      const deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        const r = await (base.fetch as typeof fetch)(url, init);
+        return String(url).endsWith("/v1/me") ? new Response(JSON.stringify({ ...(await r.json() as object), ...me }), { status: r.status }) : r;
+      }) as typeof fetch };
+      const r = await handle({ rawPath: path, rawQueryString: "", headers: { authorization: "Bearer ana", "accept-language": lang }, requestContext: { http: { method } } } as unknown as HTTPEvent, deps);
+      expect(r.statusCode, r.body).toBe(403);
+      return JSON.parse(r.body) as { code: string; error: string; go_on?: { way: string; phone: unknown; act: { kind: string; lines: unknown[]; each_time: boolean; digest: string } } };
+    };
+    const path = `/v1/tafs/${RAE}`;
+    const plain = await refused({}, path, "DELETE");
+    expect(plain).toMatchObject({ code: "signature_required" });
+    expect(plain).not.toHaveProperty("go_on");
+    const said = await refused({ go_on: goOn }, path, "DELETE");
+    expect(said).toMatchObject({ code: plain.code, error: plain.error, go_on: { ...goOn, act: { kind: "taf_remove", each_time: true } } });
+    expect(said.go_on!.act.lines).toEqual([{ field: "taf", to: expect.any(String) }]);
+    // Signed over facts: the same act is the same digest in another language, and another act another one.
+    expect((await refused({ go_on: goOn }, path, "DELETE", "ja")).go_on!.act.digest).toBe(said.go_on!.act.digest);
+    // A session that only views hears it too, before anything is read or begun.
+    const view = await refused({ approval_mode: "view", device_session: true, device_id: "dev_ipad", device_platform: "ios", go_on: goOn }, `${path}/versions/1/switch`);
+    expect(view).toMatchObject({ code: "view_only", go_on: { way: "phone", act: { kind: "version_switch", lines: [{ field: "taf" }, { field: "version", to: 1 }] } } });
+    expect(view.go_on!.act.digest).not.toBe(said.go_on!.act.digest);
+    // A way this service doesn't know is never passed on.
+    expect(await refused({ go_on: { way: "carrier_pigeon" } }, path, "DELETE")).not.toHaveProperty("go_on");
+  });
+
   // View-only changes nothing of which version runs: not a switch begun (it stops the taf's runs, and can withdraw a held
   // call), nor a version whose Card the owner already confirmed made live. Only a session that approves does either.
   it("begins no switch and makes no version live from a view-only session, its Card confirmed or not", async () => {

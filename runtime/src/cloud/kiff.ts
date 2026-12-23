@@ -40,6 +40,11 @@ export interface KIFFIdentity {
   deviceSession?: boolean;
   /** How that device's session approves, as KIFF shows it (`approval_mode`): view, key, passkey or device_key. */
   approvalMode?: string;
+  /**
+   * How an act this session can't sign goes on (`go_on`), as KIFF alone says it: here, on the person's phone, after a guide,
+   * or at one place there. Passed on as it came, with the act. Absent: KIFF says nothing of it.
+   */
+  goOn?: { way: "here" | "phone" | "guide" | "there" } & Record<string, unknown>;
   /** The device the session signed in from, from KIFF's session record (`device_id`), never from the request. */
   deviceID?: string;
   /** That device's platform as KIFF stored it at pairing (`device_platform`): "chrome" for the browser extension. */
@@ -102,6 +107,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     account_kind?: string;
     device_session?: boolean;
     approval_mode?: string;
+    go_on?: unknown;
     device_id?: string;
     device_platform?: string;
     session_id?: string;
@@ -130,6 +136,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(me.account_kind === undefined || me.account_kind === null || me.account_kind === "" ? { accountKindUnset: true } : {}),
     ...(me.device_session === true ? { deviceSession: true } : {}),
     ...(typeof me.approval_mode === "string" && me.approval_mode ? { approvalMode: me.approval_mode } : {}),
+    ...(goOnOf(me.go_on) ? { goOn: goOnOf(me.go_on) } : {}),
     ...(typeof me.device_id === "string" && me.device_id ? { deviceID: me.device_id } : {}),
     ...(typeof me.device_platform === "string" && me.device_platform ? { devicePlatform: me.device_platform } : {}),
     ...(typeof me.session_id === "string" && SESSION_ID.test(me.session_id) ? { sessionID: me.session_id } : {}),
@@ -634,4 +641,10 @@ export async function activeMembers(token: string, doFetch: Fetch = fetch, base 
   const out = await ask<{ members?: Array<{ subject?: unknown; status?: unknown }> }>(token, "GET", "/v1/tenant/members", undefined, doFetch, base);
   if (!Array.isArray(out.members)) throw new KIFFError(502, "KIFF listed no people");
   return new Set(out.members.filter((m) => m.status === "active" && typeof m.subject === "string").map((m) => m.subject as string));
+}
+
+/** KIFF's `go_on`, only when it names a way this service knows: a new one is never passed on as if it were understood. */
+function goOnOf(v: unknown): KIFFIdentity["goOn"] {
+  const way = (v as { way?: unknown } | undefined)?.way;
+  return way === "here" || way === "phone" || way === "guide" || way === "there" ? { ...(v as Record<string, unknown>), way } : undefined;
 }

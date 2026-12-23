@@ -115,6 +115,7 @@ import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
  */
 type KeptAPIDraft = { draft?: APIDraft; made: string; expires: string; used?: { door: string; at: string } };
 import { canonical } from "./jcs.js";
+import { type Act, actDigest, type ActKind, type ActLine, changes } from "./act.js";
 import { type AccountEvent, type EventLog, logEvent } from "./events.js";
 import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.js";
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
@@ -1218,12 +1219,13 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { signature, passkey } = signedBy(event);
     // No signed yes to the current words counts as all off: from there, anything turned on widens.
     const wider = widens(answered(before) ? before!.choices : undefined, asked.choices);
+    const asks = actOn("chrome_choices", undefined, { field: "chrome", to: chrome.name }, ...changes(before?.choices, asked.choices));
     // The choices are the account's Chrome's, for every taf: turning one on is for someone who manages the account's tafs.
     // Anyone may turn one off, since that only narrows.
     if (wider && !me.capabilities.includes("cards.manage")) throw new HTTPError(403, "only someone who manages this account's tafs can turn a choice on", { code: "manage_needed" });
     // Turning a choice on widens what runs may do in that Chrome: the approval key, behind the fingerprint, each time.
-    if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
-    if (signature || passkey) await actSigned(event, deps);
+    if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed", ...goOnWith(me, asks) });
+    if (signature || passkey) await actSigned(event, me, deps, asks);
     const kept = await keepChromeChoices(deps.coach, me.tenantID, id, before, asked.choices, !!(signature || passkey), nowOf(deps));
     // Another change landed between the read and the write: refused, as a stale `after` is.
     if (!kept) throw new HTTPError(409, "this Chrome's choices changed since they were read: read them again", { code: "choices_changed", chrome: chromeChoicesView(chrome, await chromeChoicesOf(deps.coach, me.tenantID, id)) });
@@ -1242,9 +1244,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (asked.after !== (before?.changed_at ?? null)) throw new HTTPError(409, "the hosted browser's choice changed since it was read: read it again", { code: "choices_changed", hosted: hostedChoicesView(before) });
     const { signature, passkey } = signedBy(event);
     const wider = hostedWidens(hostedAnswered(before) ? before!.choices : undefined, asked.choices);
+    const asks = actOn("hosted_choices", undefined, ...changes(before?.choices, asked.choices));
     if (wider && !me.capabilities.includes("cards.manage")) throw new HTTPError(403, "only someone who manages this account's tafs can turn a choice on", { code: "manage_needed" });
-    if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
-    if (signature || passkey) await actSigned(event, deps);
+    if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed", ...goOnWith(me, asks) });
+    if (signature || passkey) await actSigned(event, me, deps, asks);
     const kept = await keepHostedChoices(deps.coach, me.tenantID, before, asked.choices, !!(signature || passkey), nowOf(deps));
     if (!kept) throw new HTTPError(409, "the hosted browser's choice changed since it was read: read it again", { code: "choices_changed", hosted: hostedChoicesView(await hostedChoicesOf(deps.coach, me.tenantID)) });
     return { hosted: hostedChoicesView(kept) };
@@ -3556,19 +3559,34 @@ interface SignedAct {
 }
 
 /**
+ * How a refused act goes on, beside its refusal: what KIFF said of this session (`go_on` on GET /v1/me: signed here, on the
+ * person's phone, after a guide, or at one place there), and the act's facts with the digest a phone signs. KIFF alone says the
+ * way, since it alone knows the person's devices: where it says none, the refusal is as it always was.
+ */
+function goOnWith(me: KIFFIdentity, act: Act | "own_device"): { go_on?: Record<string, unknown> } {
+  if (!me.goOn || act === "own_device") return {};
+  return { go_on: { ...me.goOn, act: { ...act, digest: actDigest(act) } } };
+}
+
+/** The facts of an act on a taf: which taf, then what changes. Each time, the fingerprint: the approval key signs them all. */
+const actOn = (kind: ActKind, taf: Pick<Taf, "name"> | undefined, ...lines: ActLine[]): Act =>
+  ({ kind, lines: [...(taf ? [{ field: "taf", to: taf.name }] : []), ...lines], each_time: true });
+
+/**
  * The one place a request's signature is asked for: whether this person's device signed exactly this method, path and
  * body, each signature taken once (`checkSigned`; KIFF checks it, tafs cloud holds no key). Refused with a 403 or a 400
  * and its code. An approval's own report is checked by `settle`, the one other caller of checkSigned.
  */
-async function actSigned(event: HTTPEvent, deps: Deps, act: SignedAct = {}): Promise<void> {
+async function actSigned(event: HTTPEvent, me: KIFFIdentity, deps: Deps, act: Act | "own_device", how: SignedAct = {}): Promise<void> {
   const { signature, passkey } = signedBy(event);
-  if (act.said && !act.missingAsChecked && !signature && !passkey) throw new HTTPError(403, act.said, { code: "signature_required" });
+  if (how.said && !how.missingAsChecked && !signature && !passkey) throw new HTTPError(403, how.said, { code: "signature_required", ...goOnWith(me, act) });
   const signed = { method: event.requestContext.http.method.toUpperCase(), uri: event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : ""), body: rawBody(event),
-    signature, ...(act.deviceOnly ? {} : { passkey }), ...(act.ask ? { ask: act.ask } : {}) };
+    signature, ...(how.deviceOnly ? {} : { passkey }), ...(how.ask ? { ask: how.ask } : {}) };
   try {
-    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event), signed }, act.key ?? "approval");
+    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event), signed }, how.key ?? "approval");
   } catch (err) {
-    if (act.said && err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, act.said, { code: err.code });
+    if (how.said && err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, how.said, { code: err.code, ...goOnWith(me, act) });
+    if (err instanceof ApprovalError && err.status === 403) throw new HTTPError(403, err.message, { ...(err.code ? { code: err.code } : {}), ...goOnWith(me, act) });
     return approvalFailure(err);
   }
 }
@@ -3583,7 +3601,7 @@ async function actSigned(event: HTTPEvent, deps: Deps, act: SignedAct = {}): Pro
  */
 async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<void> {
   if (taf.removing) return;
-  await actSigned(event, deps, { said: wordsIn(langOf(event)).remove_signed });
+  await actSigned(event, me, deps, actOn("taf_remove", taf), { said: wordsIn(langOf(event)).remove_signed });
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
 }
 
@@ -3616,10 +3634,10 @@ function kiffAskOf(event: HTTPEvent): string {
  * what it shows, even where a tap would do. KIFF checks the approval key's
  * signature and closes the ask with it. A request with no ask is untouched.
  */
-async function askedSigned(event: HTTPEvent, deps: Deps): Promise<void> {
+async function askedSigned(event: HTTPEvent, me: KIFFIdentity, deps: Deps, act: Act): Promise<void> {
   const ask = kiffAskOf(event);
   if (!ask || askChecked.has(event)) return;
-  await actSigned(event, deps, { said: wordsIn(langOf(event)).version_signed, ask });
+  await actSigned(event, me, deps, act, { said: wordsIn(langOf(event)).version_signed, ask });
   askChecked.add(event);
   console.log(JSON.stringify({ event: "asked_signed", route: event.rawPath.split("/").at(-1) }));
 }
@@ -3635,10 +3653,10 @@ const askChecked = new WeakSet<HTTPEvent>();
  * held call), a version made live with or without its Card, a trial installed. Nor does a session KIFF names no approval
  * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words).
  */
-function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
+function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string, act: Act): void {
   if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
   console.log(JSON.stringify({ event: "view_only_refused", route }));
-  throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only" });
+  throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only", ...goOnWith(me, act) });
 }
 
 /**
@@ -3668,13 +3686,14 @@ async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: numbe
  * Before any of that, the session itself must be one that approves (approvingSession), as its routes have checked
  * already: a tap is the approving device's own act, never a viewer's.
  */
-async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
+async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps, kind: "version_live" | "trial_install" = "version_live"): Promise<void> {
+  const act = actOn(kind, taf, { field: "version", to: n });
   const log = (signed: true | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
-  approvingSession(event, me, "version_install");
+  approvingSession(event, me, "version_install", act);
   // An asked install is signed and checked whatever its change allows (askedSigned, once per request): a tap is only the
   // device's own.
   if (kiffAskOf(event)) {
-    await askedSigned(event, deps);
+    await askedSigned(event, me, deps, act);
     return log(true);
   }
   if (change.confirm === "tap") return log("tap");
@@ -3683,9 +3702,9 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
     // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
     const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
     console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
-    throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+    throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required", ...goOnWith(me, act) });
   }
-  await actSigned(event, deps, { said: wordsIn(langOf(event)).version_signed });
+  await actSigned(event, me, deps, act, { said: wordsIn(langOf(event)).version_signed });
   log(true);
 }
 
@@ -6705,7 +6724,7 @@ async function driveRoute(event: HTTPEvent, method: string, parts: string[], me:
     // A drive sends what's on the person's screen to Coach's model (docs/drive.md). Pause and stop are never refused.
     await requireAIConsent(event, me, deps);
     const body = parseBody(event);
-    await actSigned(event, deps);
+    await actSigned(event, me, deps, actOn("drive_start", undefined));
     // The card first: a start for a card that isn't there starts nothing (#554). Without
     // one, the session must be one of the person's own chats with Coach (#554).
     const component = str(body.component).trim();
@@ -8453,8 +8472,9 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return { draft, ...checkMovedOf(plan) };
   }
   if (sub === "switch") {
-    approvingSession(event, me, "switch");
-    await askedSigned(event, deps);
+    const act = actOn("version_switch", taf, { field: "version", to: n });
+    approvingSession(event, me, "switch", act);
+    await askedSigned(event, me, deps, act);
     if (version.live) throw new HTTPError(409, "that version is live already");
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
@@ -8496,7 +8516,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // as an install's, for the live version, with nothing else changed: no new version, no switch, no Cards. Checked as
     // the install checks it (the pair, this request's signature as the person's approval key, the taf's own Slack bot,
     // the channel free), then planque's subscription forwarded and the door made or mended.
-    approvingSession(event, me, "door");
+    approvingSession(event, me, "door", actOn("slack_door", taf, { field: "channel", to: str((parseBody(event).door as { channel?: unknown } | undefined)?.channel) }));
     if (!version.live) throw new HTTPError(409, "set up the door of the version that's live", { code: "door_not_live_version" });
     if (parseBody(event).door === undefined) throw new HTTPError(400, "say the door: {door: {grant, channel, subscribe}}", { code: "door_pair_invalid" });
     const pair = await doorPairChecked(event, me, taf, n, deps, true);
@@ -8505,12 +8525,13 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return { live: n, door };
   }
   if (sub === "live") {
-    approvingSession(event, me, "live");
+    const act = actOn("version_live", taf, { field: "version", to: n });
+    approvingSession(event, me, "live", act);
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
     // anything else is read or begun. A mismatch refuses the whole install, so no install is ever half-tied to another door.
     const pair = await doorPairChecked(event, me, taf, n, deps);
     // Asked by a computer: signed and checked now, before anything is read or begun, whatever the install needs after.
-    await askedSigned(event, deps);
+    await askedSigned(event, me, deps, act);
     // The draft the switch waits for: prepared by switch, or the version's own.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
@@ -8694,9 +8715,10 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     return { session: run.session, run: run.id, trial };
   }
   if (sub === "install" && method === "POST") {
-    approvingSession(event, me, "trial_install");
-    await askedSigned(event, deps);
     const open = await openTrialOf(me, taf, deps);
+    const act = actOn("trial_install", taf, { field: "version", to: open.n });
+    approvingSession(event, me, "trial_install", act);
+    await askedSigned(event, me, deps, act);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
     // live as /live installs one with no Card draft, on a plain tap only when nothing widens, else signed.
@@ -8710,7 +8732,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
         const live = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, open.n, err); });
         if (!sameCards(live, version.cards)) throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
       }
-      await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps);
+      await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps, "trial_install");
     } else {
       if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
       // Held as /live holds a confirmed draft before it goes live: a trial opened before its open checked it is too.
@@ -9302,7 +9324,8 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
     if ((own && (own.grant !== pair.grant || own.channel !== pair.channel)) || (held && held.taf !== taf.id)) {
       throw new PairError("door_taken", "this taf's Slack door is on another channel, or that channel is another taf's: change the door first");
     }
-    await actSigned(event, deps, { said: wordsIn(langOf(event)).version_signed, deviceOnly: true, ...(kiffAskOf(event) ? { ask: kiffAskOf(event) } : {}) });
+    await actSigned(event, me, deps, repair ? actOn("slack_door", taf, { field: "channel", to: pair.channel }) : actOn("version_live", taf, { field: "version", to: n }, { field: "channel", to: pair.channel }),
+      { said: wordsIn(langOf(event)).version_signed, deviceOnly: true, ...(kiffAskOf(event) ? { ask: kiffAskOf(event) } : {}) });
     if (kiffAskOf(event)) askChecked.add(event);
     console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
@@ -13388,7 +13411,7 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
     console.log(JSON.stringify({ event: "half_made_discard", refused: "not_found", tenant: me.tenantID, agent }));
     throw new HTTPError(404, "no taf being set up of yours by that agent");
   }
-  await discardSigned(event, agent, deps).catch((err) => {
+  await discardSigned(event, me, agent, deps).catch((err) => {
     console.log(JSON.stringify({ event: "half_made_discard", refused: err instanceof HTTPError ? err.status : "error", tenant: me.tenantID, agent }));
     throw err;
   });
@@ -13805,8 +13828,8 @@ const DISCARD_REREADS = 3;
 const DISCARD_REREAD_MS = 700;
 
 /** A discard is signed by the phone as a removal is: unsigned, it's refused. */
-async function discardSigned(event: HTTPEvent, agent: string, deps: Deps): Promise<void> {
-  await actSigned(event, deps, { said: wordsIn(langOf(event)).remove_signed });
+async function discardSigned(event: HTTPEvent, me: KIFFIdentity, agent: string, deps: Deps): Promise<void> {
+  await actSigned(event, me, deps, actOn("setup_discard", undefined, { field: "agent", to: agent }), { said: wordsIn(langOf(event)).remove_signed });
 }
 
 /** Where tafs cloud keeps the name Coach gave an agent whose taf wasn't made, so it outlives the chat's result. */
@@ -17722,7 +17745,7 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   // application hand the taf work is signed on the phone. Pausing isn't: stopping is always safe.
   const kind = a && a !== "knocks" ? await doorKindOf(ctx, me.tenantID, taf.id, a) : undefined;
   if (parts.length === 4 && method === "POST" && body.kind === "api") {
-    await doorSigned(event, me, deps);
+    await doorSigned(event, me, deps, actOn("door_make", taf, { field: "draft", to: str(body.draft_id) }));
     // Only the draft Coach made and tafs cloud keeps (design 4): the signed body names it by draft_id, it's the read's
     // body byte for byte (canonical), with no key the apps don't draw (vectors/door-draft-keys.json), and it's used once.
     // A body made elsewhere, changed, lapsed or replayed makes nothing.
@@ -17747,15 +17770,15 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (kind === "api") {
     if (parts.length === 5 && method === "PATCH" && body.open === false) return setOpen(ctx, owner, taf, a!, false);
     if (parts.length === 5 && method === "PATCH" && body.open === true) {
-      await doorSigned(event, me, deps);
+      await doorSigned(event, me, deps, actOn("door_open", taf, { field: "door", to: a! }));
       const opened = await setOpen(ctx, owner, taf, a!, true);
       // What waited while it was paused starts now, oldest first.
       await startNext(ctx, me.tenantID, taf.id, a!, (await deps.doors!.config()).publicURL).catch((err) => console.error("api door not started:", errorKind(err)));
       return opened;
     }
-    if (parts.length === 5 && method === "DELETE") { await doorSigned(event, me, deps); return removeDoor(ctx, owner, taf, a!); }
-    if (parts.length === 6 && method === "POST" && b === "keys") { await doorSigned(event, me, deps); return newAPIDoorKey(ctx, owner, taf, a!, body); }
-    if (parts.length === 7 && method === "DELETE" && b === "keys" && c) { await doorSigned(event, me, deps); return revokeAPIDoorKey(ctx, owner, taf, a!, decodeURIComponent(c)); }
+    if (parts.length === 5 && method === "DELETE") { await doorSigned(event, me, deps, actOn("door_remove", taf, { field: "door", to: a! })); return removeDoor(ctx, owner, taf, a!); }
+    if (parts.length === 6 && method === "POST" && b === "keys") { await doorSigned(event, me, deps, actOn("door_key_new", taf, { field: "door", to: a! })); return newAPIDoorKey(ctx, owner, taf, a!, body); }
+    if (parts.length === 7 && method === "DELETE" && b === "keys" && c) { await doorSigned(event, me, deps, actOn("door_key_revoke", taf, { field: "door", to: a! }, { field: "key", to: decodeURIComponent(c) })); return revokeAPIDoorKey(ctx, owner, taf, a!, decodeURIComponent(c)); }
     if (parts.length === 5 && method === "PATCH") throw new HTTPError(400, "open is true or false");
     throw new HTTPError(404, "not found");
   }
@@ -17769,28 +17792,30 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   // A held reply: sending it writes to someone outside, so it takes the phone's signature, as an approval does;
   // discarding it sends nothing.
   if (parts.length === 6 && method === "POST" && a === "replies") {
-    if (body.action === "send") await doorSigned(event, me, deps);
+    if (body.action === "send") await doorSigned(event, me, deps, actOn("reply_send", taf, { field: "reply", to: decodeURIComponent(b ?? "") }));
     return answerHeldReply(ctx, owner, taf, decodeURIComponent(b ?? ""), body);
   }
   // How a phone door answers: live has the voice AI talk with every caller, so turning it on takes the phone's signature;
   // back to voicemail is always safe.
   if (parts.length === 5 && method === "PATCH" && a && body.mode !== undefined) {
     if (Object.keys(body).length !== 1) throw new HTTPError(400, "change the mode on its own");
-    if (body.mode === "live") await doorSigned(event, me, deps);
+    if (body.mode === "live") await doorSigned(event, me, deps, actOn("door_live", taf, { field: "door", to: a }));
     return setPhoneMode(ctx, owner, taf, a, body);
   }
   // A phone door's greeting: what every caller hears first, so setting it takes the phone's signature; clearing it
   // goes back to the line's own greeting and is always safe.
   if (parts.length === 5 && method === "PATCH" && a && body.greeting !== undefined) {
     if (body.open !== undefined || body.replies !== undefined || body.proven_senders !== undefined) throw new HTTPError(400, "change the greeting on its own");
-    if (body.greeting !== null) await doorSigned(event, me, deps);
+    if (body.greeting !== null) await doorSigned(event, me, deps, actOn("door_greeting", taf, { field: "door", to: a }, ...changes(undefined, { greeting: body.greeting })));
     return setGreeting(ctx, owner, taf, a, body);
   }
   // How the door answers: sending replies on its own, or running for any proven sender, writes to people outside with
   // no one reading first, so turning either on takes the phone's signature; turning it off is always safe.
   if (parts.length === 5 && method === "PATCH" && a && (body.replies !== undefined || body.proven_senders !== undefined)) {
     if (body.open !== undefined) throw new HTTPError(400, "change open on its own");
-    if (body.replies === "auto" || body.proven_senders === true) await doorSigned(event, me, deps);
+    if (body.replies === "auto" || body.proven_senders === true) {
+      await doorSigned(event, me, deps, actOn("door_answers", taf, { field: "door", to: a }, ...changes(undefined, { replies: body.replies, proven_senders: body.proven_senders })));
+    }
     return setAnswers(ctx, owner, taf, a, body);
   }
   if (parts.length === 5 && method === "PATCH" && a) {
@@ -17873,7 +17898,7 @@ async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: 
     const body = parseBody(event);
     if (!["close", "archive", "keep", "undo"].includes(String(body.action)) && await driving(me, deps)) throw answerIsYours("a case");
     // The actions the case's answer marks signed, and only those, take the phone's signature or a computer's passkey.
-    if ((SIGNED_ACTIONS as readonly string[]).includes(String(body.action))) await doorSigned(event, me, deps);
+    if ((SIGNED_ACTIONS as readonly string[]).includes(String(body.action))) await doorSigned(event, me, deps, actOn("case_action", taf, { field: "case", to: id }, { field: "action", to: String(body.action) }));
     return actOnCase(ctx, owner, taf, id, body);
   }
   throw new HTTPError(404, "not found");
@@ -17884,8 +17909,8 @@ async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: 
  * KIFF says whether this phone signed exactly this method, path and body, and takes each signature once, so a
  * replayed New key makes no second key (409 `signature_taken`). Unsigned is 403 `signature_missing`.
  */
-async function doorSigned(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<void> {
-  await actSigned(event, deps, { said: wordsIn(langOf(event)).door_api_signed, missingAsChecked: true });
+async function doorSigned(event: HTTPEvent, me: KIFFIdentity, deps: Deps, act: Act): Promise<void> {
+  await actSigned(event, me, deps, act, { said: wordsIn(langOf(event)).door_api_signed, missingAsChecked: true });
   console.log(JSON.stringify({ event: "door_api_signed", tenant: me.tenantID, method: event.requestContext.http.method.toUpperCase() }));
 }
 
@@ -18494,7 +18519,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (fields.logo_sha256 && !(await store.get(brandKeys.logo(me.tenantID, fields.logo_sha256)))) {
       throw new HTTPError(400, w.refused.logo_unknown, { code: "brand_logo_unknown" });
     }
-    await actSigned(event, deps, { said: w.refused.signed });
+    await actSigned(event, me, deps, actOn("brand_set", undefined, { field: "name", from: kit?.name ?? "", to: fields.name }, { field: "kit", to: kitSHA256(fields) }), { said: w.refused.signed });
     const next: Kit = { ...kitForm(fields), version: (kit?.version ?? 0) + 1, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: me.subject } };
     if (next.logo_sha256) {
       const logo = await store.get(brandKeys.logo(me.tenantID, next.logo_sha256));
@@ -18639,7 +18664,7 @@ async function watchRoute(event: HTTPEvent, method: string, parts: string[], dep
   // The phone's device key signed it (checks 2 and 5): a removed phone's key is refused by KIFF.
   // A retry signs again (a signature is taken once), so the client's id is looked up first: the same request comes back.
   const known = (await store.get(watchKeys.client(me.tenantID, me.subject, client))) as string | undefined;
-  await actSigned(event, deps, { key: "window", deviceOnly: true });
+  await actSigned(event, me, deps, "own_device", { key: "window", deviceOnly: true });
   if (known) {
     const kept = await ownAsk(store, me.tenantID, me.subject, known);
     if (kept) return { ask: shownAsk(kept, lang) };
