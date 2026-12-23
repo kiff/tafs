@@ -633,7 +633,7 @@ things (`runtime/src/cloud/approval.ts`):
   it word for word (`gatesUnsaid`, `rules_gates_unsaid`), it says where KIFF asks on every call
   (`approval_rules_kiff_asks`), and the Card holds the agreed figures and past-limit choice (`rules_figures`,
   `rules_on_exceed`). KIFF's own lines for each Card are drawn on the approval, in the person's language
-  (kiff/tafs#3943). The design that gives the notice's lines to KIFF alone is kiff/work#1651.
+  (kiff/tafs#3943).
   **A notice that can't be agreed to.** Where KIFF's class for one of a notice's tools can't be read, the notice is served
   with `lines_error: "preview"` (`withError`, `notice-rows.ts`), the apps draw no Agree on it, and tafs cloud answers any
   Agree on it 409 `rows_none`. An Agree on a text that changed since it was served is 409 `rows_changed`, and the app reads
