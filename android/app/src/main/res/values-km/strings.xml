@@ -132,6 +132,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s ត្រូវបានចាក់សោបន្ទាប់ពីព្យាយាមច្រើនពេក។ ចាក់សោ %2$s នេះ ដោះសោដោយលេខសម្ងាត់របស់វា រួចពិនិត្យម្តងទៀត។</string>
     <string name="approval_locked_unlock_device">%1$s ត្រូវបានចាក់សោបន្ទាប់ពីព្យាយាមច្រើនពេក។ ដោះសោឧបករណ៍នេះដោយលេខសម្ងាត់របស់វា រួចព្យាយាមម្តងទៀត។</string>
     <string name="approval_new_fingerprint">ប្រសិនបើអ្នកបន្ថែមស្នាមម្រាមដៃមួយទៀតពេលក្រោយ ការអនុម័តនៅលើទូរសព្ទនេះឈប់ រហូតដល់អ្នកអនុម័តវាម្តងទៀត។</string>
+    <string name="approval_no_app_text">មិនមានកម្មវិធីណាត្រូវបានភ្ជាប់ ហើយវាគ្មាន Card ទេ ដូច្នេះវាមិនអាចធ្វើសកម្មភាពក្នុងកម្មវិធីណា ឬផ្លាស់ទីប្រាក់បានទេ។ យល់ព្រមដើម្បីរៀបចំវា។</string>
+    <string name="approval_no_app_title">រៀបចំ taf ដែលគ្មានកម្មវិធី</string>
     <string name="approval_no_fingerprint">បន្ថែមស្នាមម្រាមដៃទៅទូរសព្ទនេះដើម្បីអនុម័តពីវា។ ការបដិសេធនៅតែដំណើរការ។</string>
     <string name="approval_no_key">គ្មានកូនសោសម្រាប់ចុះហត្ថលេខា</string>
     <string name="approval_not_confirmed">មិនបានបញ្ជាក់</string>
@@ -198,6 +200,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s ត្រូវបានបិទសម្រាប់ tafs។ បើកការកំណត់ ហើយបើក %2$s សម្រាប់ tafs។</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s ត្រូវបានបិទសម្រាប់ tafs។ បើកវាក្នុងការកំណត់របស់ tafs ដើម្បីអនុម័ត។</string>
+    <string name="approval_unpaired_asked">សំណើពីកុំព្យូទ័រដែលបានចូលគណនីរបស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។</string>
+    <string name="approval_unpaired_computer">%1$s · បានចូលតាំងពី %2$s</string>
+    <string name="approval_unpaired_declined">បានបដិសេធ ហើយកុំព្យូទ័រនោះត្រូវបានចាកចេញ។</string>
+    <string name="approval_unpaired_not_me">នេះមិនមែនជាខ្ញុំទេ</string>
     <string name="approval_view_only">ចូលម្តងទៀតនៅលើទូរសព្ទនេះដើម្បីអនុម័ត ឬអនុម័តពីទូរសព្ទផ្សេងរបស់អ្នក។</string>
     <string name="approval_view_only_mac">Mac នេះអាចមើលបានតែប៉ុណ្ណោះ។ ដើម្បីអនុម័តនៅទីនេះ សូមបន្ថែមវាពីទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍ › បន្ថែមឧបករណ៍។</string>
     <string name="approval_why">រាល់ការអនុម័តដែលអ្នកផ្តល់ក្នុង tafs, Card, ការតភ្ជាប់ ឬការទូទាត់លើសដែនកំណត់ ត្រូវបានចុះហត្ថលេខានៅលើទូរសព្ទនេះ ដោយកូនសោដែលមានតែស្នាមម្រាមដៃរបស់អ្នកដោះសោបាន។ PIN ឬលំនាំរបស់អ្នកមិនអាចអនុម័តបានទេ។</string>
@@ -1966,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">បានស្នើក្នុងការសន្ទនារបស់ %1$s</string>
     <string name="needs_you_asked_in_coach">បានស្នើក្នុង Coach</string>
     <string name="needs_you_asks_lapses">%1$s សួរ៖ %2$s។ %3$s។ វាផុតកំណត់នៅ %4$s។ %5$s</string>
+    <string name="needs_you_asks_unread">មិនអាចអានសំណើពីកុំព្យូទ័ររបស់អ្នកបានទេ។ គ្មានសំណើណាមួយដំណើរការដោយគ្មានការយល់ព្រមរបស់អ្នកទេ។</string>
     <string name="needs_you_card_unit_changed">សំណើនេះបានផ្លាស់ប្តូរ។ អានវាម្តងទៀតមុនពេលបដិសេធចោល។</string>
     <string name="needs_you_card_unit_dismiss_prompt">បដិសេធចោល %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">សំណើមិនត្រូវបានបដិសេធចោលទេ។ %1$s</string>

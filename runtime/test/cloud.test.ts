@@ -11276,7 +11276,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=the-mission@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=the-mission@4`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -11284,23 +11284,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,the-mission@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,the-mission@4`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=halting@3,the-mission@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=halting@3,the-mission@4`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@3,the-tafs@7`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@4,the-tafs@7`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@3,the-tafs@7`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@4,the-tafs@7`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
@@ -11317,7 +11317,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@38,cards-and-holds@4,halting@3,the-mission@3,the-tafs@7`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@38,cards-and-holds@4,halting@3,the-mission@4,the-tafs@7`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).toContain("a-browser-taf@38");
@@ -11352,7 +11352,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("the-mission@3");
+    expect(w.agents.calls.at(-1)).toContain("the-mission@4");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,
@@ -11644,18 +11644,59 @@ describe("Coach's result, handed over by tafs cloud", () => {
     };
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
     const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
-    type Check = { not_done: Array<{ tool: string }>; newest_run?: { started: string; status: string } };
+    type Check = { not_done: Array<{ tool: string }>; runs?: Array<{ started: string; status: string; calls?: number; calls_not_done?: number }> };
     await at("2026-12-17T01:00:30.000Z", { tool: "outlook_create_draft", outcome: "failed", reason: "The app said: AuthenticationException" });
     const failing = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
     expect(failing.not_done.map((x) => x.tool)).toEqual(["outlook_create_draft"]);
     await at("2026-12-17T02:15:40.000Z", { tool: "outlook_create_draft", outcome: "done" });
     const over = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
     expect(over.not_done).toEqual([]);
-    expect(over.newest_run).toMatchObject({ status: "COMPLETED" });
-    expect(over.newest_run!.started).toMatch(/02:15/);
+    expect(over.runs).toMatchObject([{ status: "COMPLETED", calls: 1, calls_not_done: 0 }, { calls: 1, calls_not_done: 1 }]);
+    expect(over.runs![0].started).toMatch(/02:15/);
     // A later failure is still listed: only a call that got past clears it.
     await at("2026-12-17T02:30:40.000Z", { tool: "outlook_create_draft", outcome: "failed", reason: "The app said: AuthenticationException" });
     expect((await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check).not_done.map((x) => x.tool)).toEqual(["outlook_create_draft"]);
+  });
+
+  // A person asked their taf "did you do it?" two minutes after its run, and then asked Coach. The question was the taf's newest
+  // run, and it had ended well: Coach said the job ran "at 08:45, with no errors", when it ran at 08:43 and a step had failed.
+  it("tells Coach which of a taf's runs did its job, how its calls went, and what it can't read", async () => {
+    const w = world();
+    const at = async (time: string, opts: Record<string, unknown>, calls: unknown[]) => {
+      const r = await w.agents.api.startRun("t_acme", RAE, "Go", opts);
+      const stored = w.agents.runs.find((x) => x.id === r.id)!;
+      stored.status = "COMPLETED";
+      stored.created = stored.updated = time;
+      const l = w.agents.events.get(r.session)!;
+      for (const body of calls) l.push({ session: r.session, run: r.id, seq: l.length + 1, time, kind: "called", body });
+      return r;
+    };
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const job = await at("2026-12-23T07:43:00.000Z", {}, [{ tool: "read_inbox", outcome: "done" }, { tool: "read_mail", outcome: "failed", reason: "The app said: not found" }]);
+    await at("2026-12-23T07:45:00.000Z", {}, []);
+    type Check = { runs: Array<Record<string, unknown>>; reading: string };
+    const c = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
+    expect(c.runs).toMatchObject([{ started: expect.stringMatching(/07:45/), called_nothing: true }, { run: job.id, started: expect.stringMatching(/07:43/), calls: 2, calls_not_done: 1 }]);
+    expect(c.runs[0]).not.toHaveProperty("calls_not_done");
+    // The newest run in tafs_state is that question, and Coach is told what its status doesn't say.
+    const state = await coachTool("tafs_state", {}, callOf, deps) as { reading: string };
+    expect(state.reading).toContain("not that each call went through");
+    // A record that can't be read never reads as one with nothing failed.
+    const session = w.agents.api.session.bind(w.agents.api);
+    vi.spyOn(w.agents.api, "session").mockImplementation(async (tenant, id, ...rest) => {
+      if (id === job.session) throw new Error("down");
+      return session(tenant, id, ...rest);
+    });
+    const unread = await coachTool("taf_check", { taf: RAE }, callOf, deps) as Check;
+    expect(unread.runs[1]).toMatchObject({ run: job.id, record: "couldn't be read just now" });
+    expect(unread.runs[1]).not.toHaveProperty("called_nothing");
+    expect(unread.reading).toContain("never that nothing failed");
+    expect(await coachTool("taf_run", { taf: RAE, run: job.id }, callOf, deps)).toMatchObject({ record: expect.stringContaining("couldn't be read") });
+    // Nor is a schedule that can't be read none.
+    vi.spyOn(w.agents.api, "getSchedule").mockRejectedValue(new Error("down"));
+    const blind = await coachTool("tafs_state", {}, callOf, deps) as { tafs: Array<Record<string, unknown>> };
+    expect(blind.tafs.find((t) => t.id === RAE)).toMatchObject({ schedule_unread: expect.stringContaining("never that it has none") });
   });
 
   it("taf_check marks a call KIFF refused as closed on the Card, from the kept refusal, and only that one", async () => {
@@ -12158,7 +12199,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).not.toContain("Docs");
     expect(ownerWords(text)).toBe("I want a taf that chases overdue invoices");
     // The skills are chosen from how the owner opened, as before.
-    expect(w.agents.calls.at(-1)).toContain("skills=cards-and-holds@4,halting@3,the-mission@3");
+    expect(w.agents.calls.at(-1)).toContain("skills=cards-and-holds@4,halting@3,the-mission@4");
     // The same chat goes on with what the session holds: nothing is read or sent again.
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and remind them twice", session: started.session });
     expect(asked).toHaveLength(1);

@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Söhbətdə istənib: {taf}",
   "needs_you.asked_in_coach": "Söhbətdə istənib: Coach",
   "needs_you.asks_lapses": "{taf} soruşur: {what}. {reason}. Vaxtı {time}-da bitir. {nothing_sent}",
+  "needs_you.asks_unread": "Kompüterlərinizdən gələn sorğuları oxumaq mümkün olmadı. Təsdiqiniz olmadan heç biri irəliləmir.",
   "needs_you.card_unit.changed": "Bu sorğu dəyişdi. Onu bağlamazdan əvvəl yenidən oxuyun.",
   "needs_you.card_unit.dismiss_prompt": "{title} bağlansın",
   "needs_you.card_unit.not_dismissed": "Sorğu bağlanmadı. {why}",

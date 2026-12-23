@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Jautāts sarunā: {taf}",
   "needs_you.asked_in_coach": "Jautāts sarunā: Coach",
   "needs_you.asks_lapses": "{taf} lūdz: {what}. {reason}. Derīgs līdz {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Tavu datoru pieprasījumus neizdevās nolasīt. Nekas no tā, ko tie lūdz, nenotiek bez tava apstiprinājuma.",
   "needs_you.card_unit.changed": "Šis pieprasījums mainījās. Pirms to noraidi, izlasi to vēlreiz.",
   "needs_you.card_unit.dismiss_prompt": "Noraidīt: {title}",
   "needs_you.card_unit.not_dismissed": "Pieprasījums netika noraidīts. {why}",

@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Asked in {taf|possessive} chat",
   "needs_you.asked_in_coach": "Asked in Coach",
   "needs_you.asks_lapses": "{taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval.",
   "needs_you.card_unit.changed": "This request changed. Read it again before dismissing it.",
   "needs_you.card_unit.dismiss_prompt": "Dismiss {title}",
   "needs_you.card_unit.not_dismissed": "The request wasn't dismissed. {why}",

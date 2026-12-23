@@ -132,6 +132,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s因嘗試次數過多而鎖定。請鎖定這部%2$s，用其密碼解鎖，然後再次檢查。</string>
     <string name="approval_locked_unlock_device">%1$s因嘗試次數過多而鎖定。請用密碼解鎖這部裝置，然後再試一次。</string>
     <string name="approval_new_fingerprint">如果您之後新增其他指紋，在您重新核准之前，這部手機將無法核准。</string>
+    <string name="approval_no_app_text">沒有連接任何 App，也沒有 Card，所以它無法在任何 App 中執行動作，也無法移動資金。核准即可設定。</string>
+    <string name="approval_no_app_title">設定一個不使用 App 的 taf</string>
     <string name="approval_no_fingerprint">請在這部手機上新增指紋，才能用它核准。拒絕仍可使用。</string>
     <string name="approval_no_key">沒有可用來簽署的金鑰</string>
     <string name="approval_not_confirmed">尚未確認</string>
@@ -198,6 +200,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs 的%1$s已關閉。請開啟「設定」，並為 tafs 開啟%2$s。</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs 的%1$s已關閉。請在 tafs 的設定中開啟，才能核准。</string>
+    <string name="approval_unpaired_asked">來自一台已登入你的帳戶、但未與這支手機配對的電腦。</string>
+    <string name="approval_unpaired_computer">%1$s · 自 %2$s 起登入</string>
+    <string name="approval_unpaired_declined">已拒絕，該電腦已被登出。</string>
+    <string name="approval_unpaired_not_me">這不是我</string>
     <string name="approval_view_only">請在這部手機上重新登入以核准，或從您的另一部手機核准。</string>
     <string name="approval_view_only_mac">這部 Mac 僅供檢視。若要在此核准，請從您的手機新增它：帳號 ›「裝置」›「新增裝置」。</string>
     <string name="approval_why">您在 tafs 中給出的每一項核准，不論是 Card、連線，或超過上限的付款，都會在這部手機上以只有您的指紋才能解鎖的金鑰簽署。您的 PIN 或圖形無法核准。</string>
@@ -1966,6 +1972,7 @@
     <string name="needs_you_asked_in_chat">在 %1$s 的對話中提出</string>
     <string name="needs_you_asked_in_coach">在 Coach 中提出</string>
     <string name="needs_you_asks_lapses">%1$s 詢問：%2$s。%3$s。將於 %4$s 失效。%5$s</string>
+    <string name="needs_you_asks_unread">無法讀取你的電腦傳來的請求。未經你核准，任何請求都不會進行。</string>
     <string name="needs_you_card_unit_changed">此請求已變更。請重新閱讀後再關閉。</string>
     <string name="needs_you_card_unit_dismiss_prompt">關閉%1$s</string>
     <string name="needs_you_card_unit_not_dismissed">未能關閉此請求。%1$s</string>

@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Demandé dans le chat de {taf}",
   "needs_you.asked_in_coach": "Demandé dans Coach",
   "needs_you.asks_lapses": "{taf} demande : {what}. {reason}. Expire à {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Les demandes de vos ordinateurs n’ont pas pu être lues. Rien de ce qu’ils demandent ne se fait sans votre approbation.",
   "needs_you.card_unit.changed": "Cette demande a changé. Relisez-la avant de l'ignorer.",
   "needs_you.card_unit.dismiss_prompt": "Ignorer {title}",
   "needs_you.card_unit.not_dismissed": "La demande n'a pas été ignorée. {why}",

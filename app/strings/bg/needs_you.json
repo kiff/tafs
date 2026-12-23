@@ -20,6 +20,7 @@
   "needs_you.asked_in_chat": "Поискано в чата на {taf}",
   "needs_you.asked_in_coach": "Поискано в Coach",
   "needs_you.asks_lapses": "{taf} иска: {what}. {reason}. Изтича в {time}. {nothing_sent}",
+  "needs_you.asks_unread": "Заявките от вашите компютри не можаха да бъдат прочетени. Нищо от тях не продължава без вашето одобрение.",
   "needs_you.card_unit.changed": "Тази заявка се промени. Прочетете я отново, преди да я отхвърлите.",
   "needs_you.card_unit.dismiss_prompt": "Отхвърляне: {title}",
   "needs_you.card_unit.not_dismissed": "Заявката не беше отхвърлена. {why}",

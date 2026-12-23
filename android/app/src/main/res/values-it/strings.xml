@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s è bloccato dopo troppi tentativi. Blocca questo %2$s, sbloccalo con il codice, poi controlla di nuovo.</string>
     <string name="approval_locked_unlock_device">%1$s è bloccato dopo troppi tentativi. Sblocca questo dispositivo con il codice, poi riprova.</string>
     <string name="approval_new_fingerprint">Se in seguito aggiungi un\'altra impronta, le approvazioni su questo telefono si fermano finché non lo approvi di nuovo.</string>
+    <string name="approval_no_app_text">Nessuna app è collegata e non ha una Card, quindi non può agire in nessuna app né muovere denaro. Approva per configurarlo.</string>
+    <string name="approval_no_app_title">Configurare un taf senza app</string>
     <string name="approval_no_fingerprint">Aggiungi un\'impronta a questo telefono per approvare da qui. Puoi comunque rifiutare.</string>
     <string name="approval_no_key">Nessuna chiave con cui firmare</string>
     <string name="approval_not_confirmed">Non confermato</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s è disattivato per tafs. Apri Impostazioni e attiva %2$s per tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s è disattivato per tafs. Attivalo nelle impostazioni di tafs per approvare.</string>
+    <string name="approval_unpaired_asked">Richiesto da un computer che ha effettuato l’accesso al tuo account e non è associato a questo telefono.</string>
+    <string name="approval_unpaired_computer">%1$s · connesso da %2$s</string>
+    <string name="approval_unpaired_declined">Rifiutato, e quel computer è stato disconnesso.</string>
+    <string name="approval_unpaired_not_me">Non ero io</string>
     <string name="approval_view_only">Accedi di nuovo su questo telefono per approvare, oppure approva dall\'altro telefono.</string>
     <string name="approval_view_only_mac">Questo Mac può solo visualizzare. Per approvare qui, aggiungilo dal tuo telefono: Account › Dispositivi › Aggiungi un dispositivo.</string>
     <string name="approval_why">Ogni approvazione che dai in tafs, una Card, un collegamento o un pagamento oltre un limite, viene firmata su questo telefono con una chiave che solo la tua impronta sblocca. Il PIN o la sequenza non possono approvare.</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Chiesto nella chat di %1$s</string>
     <string name="needs_you_asked_in_coach">Chiesto in Coach</string>
     <string name="needs_you_asks_lapses">%1$s chiede: %2$s. %3$s. Scade alle %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Non è stato possibile leggere le richieste dei tuoi computer. Nulla di ciò che chiedono va avanti senza la tua approvazione.</string>
     <string name="needs_you_card_unit_changed">Questa richiesta è cambiata. Rileggila prima di ignorarla.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Ignora %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">La richiesta non è stata ignorata. %1$s</string>

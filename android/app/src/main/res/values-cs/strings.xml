@@ -135,6 +135,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s je po příliš mnoha pokusech zamčené. Zamkněte tento %2$s, odemkněte ho kódem a zkontrolujte to znovu.</string>
     <string name="approval_locked_unlock_device">%1$s je po příliš mnoha pokusech zamčené. Odemkněte toto zařízení kódem a zkuste to znovu.</string>
     <string name="approval_new_fingerprint">Pokud později přidáte další otisk prstu, schvalování v tomto telefonu přestane fungovat, dokud ho znovu neschválíte.</string>
+    <string name="approval_no_app_text">Není připojena žádná aplikace a nemá Card, takže nemůže jednat v žádné aplikaci ani hýbat penězi. Schvalte a nastavíte ho.</string>
+    <string name="approval_no_app_title">Nastavit taf bez aplikace</string>
     <string name="approval_no_fingerprint">Chcete-li z tohoto telefonu schvalovat, přidejte do něj otisk prstu. Odmítat jde i tak.</string>
     <string name="approval_no_key">Není čím podepsat</string>
     <string name="approval_not_confirmed">Nepotvrzeno</string>
@@ -207,6 +209,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s je pro tafs vypnuté. Otevřete Nastavení a zapněte pro tafs %2$s.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s je pro tafs vypnuté. Pro schvalování ho zapněte v nastavení tafs.</string>
+    <string name="approval_unpaired_asked">Žádost z počítače přihlášeného k vašemu účtu, který není spárovaný s tímto telefonem.</string>
+    <string name="approval_unpaired_computer">%1$s · přihlášen od %2$s</string>
+    <string name="approval_unpaired_declined">Odmítnuto a ten počítač byl odhlášen.</string>
+    <string name="approval_unpaired_not_me">Nebylo to ode mě</string>
     <string name="approval_view_only">Pro schvalování se v tomto telefonu přihlaste znovu, nebo schvalte z druhého telefonu.</string>
     <string name="approval_view_only_mac">Tento Mac může jen prohlížet. Chcete-li tady schvalovat, přidejte ho z telefonu: Účet › Zařízení › Přidat zařízení.</string>
     <string name="approval_why">Každé schválení, které v tafs dáte, ať jde o Card, připojení nebo platbu nad limit, se podepisuje v tomto telefonu klíčem, který odemkne jen váš otisk prstu. PIN ani gesto schvalovat nemohou.</string>
@@ -2176,6 +2182,7 @@
     <string name="needs_you_asked_in_chat">Žádost z chatu: %1$s</string>
     <string name="needs_you_asked_in_coach">Žádost z chatu: Coach</string>
     <string name="needs_you_asks_lapses">%1$s žádá: %2$s. %3$s. Vyprší v %4$s. %5$s</string>
+    <string name="needs_you_asks_unread">Žádosti z vašich počítačů se nepodařilo načíst. Nic z toho, oč žádají, neproběhne bez vašeho schválení.</string>
     <string name="needs_you_card_unit_changed">Tato žádost se změnila. Před zamítnutím si ji přečtěte znovu.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Zamítnout %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Žádost se nezamítla. %1$s</string>

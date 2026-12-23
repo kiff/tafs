@@ -133,6 +133,8 @@
     <string name="approval_locked_after_too_many_tries">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Կողպեք այս սարքը (%2$s), ապակողպեք իր կոդով, ապա նորից ստուգեք։</string>
     <string name="approval_locked_unlock_device">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Ապակողպեք այս սարքը իր կոդով, ապա նորից փորձեք։</string>
     <string name="approval_new_fingerprint">Եթե հետագայում ավելացնեք ևս մեկ մատնահետք, այս հեռախոսով հաստատումը կդադարի, մինչև նորից չհաստատեք։</string>
+    <string name="approval_no_app_text">Ոչ մի հավելված միացված չէ, և այն Card չունի, ուստի չի կարող գործել որևէ հավելվածում կամ գումար տեղափոխել։ Հաստատեք՝ այն կարգավորելու համար։</string>
+    <string name="approval_no_app_title">Կարգավորել taf առանց հավելվածի</string>
     <string name="approval_no_fingerprint">Ավելացրեք մատնահետք այս հեռախոսում՝ դրանից հաստատելու համար։ Մերժելը շարունակում է աշխատել։</string>
     <string name="approval_no_key">Չկա ստորագրելու բանալի</string>
     <string name="approval_not_confirmed">Չհաստատվեց</string>
@@ -201,6 +203,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s-ը անջատված է tafs-ի համար։ Բացեք Կարգավորումները և միացրեք՝ %2$s tafs-ի համար։</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s-ը անջատված է tafs-ի համար։ Միացրեք tafs-ի կարգավորումներում՝ հաստատելու համար։</string>
+    <string name="approval_unpaired_asked">Հարցումը համակարգչից է, որը մուտք է գործել ձեր հաշիվ, բայց զուգակցված չէ այս հեռախոսի հետ։</string>
+    <string name="approval_unpaired_computer">%1$s · մուտք՝ %2$s</string>
+    <string name="approval_unpaired_declined">Մերժված է, և այդ համակարգիչը դուրս է բերվել։</string>
+    <string name="approval_unpaired_not_me">Սա ես չէի</string>
     <string name="approval_view_only">Նորից մուտք գործեք այս հեռախոսում՝ հաստատելու համար, կամ հաստատեք ձեր մյուս հեռախոսից։</string>
     <string name="approval_view_only_mac">Այս Mac-ը կարող է միայն դիտել։ Այստեղ հաստատելու համար ավելացրեք այն ձեր հեռախոսից․ Հաշիվ › Սարքեր › Ավելացնել սարք։</string>
     <string name="approval_why">Յուրաքանչյուր հաստատում, որ տալիս եք tafs-ում՝ Card, կապ կամ վճարում՝ սահմանաչափից ավելի, ստորագրվում է այս հեռախոսում բանալիով, որը բացում է միայն ձեր մատնահետքը։ Ձեր PIN-ը կամ նախշը չի կարող հաստատել։</string>
@@ -2036,6 +2042,7 @@
     <string name="needs_you_asked_in_chat">Խնդրվել է զրույցում՝ %1$s</string>
     <string name="needs_you_asked_in_coach">Խնդրվել է զրույցում՝ Coach</string>
     <string name="needs_you_asks_lapses">%1$s-ը հարցնում է՝ %2$s։ %3$s։ Ժամկետը լրանում է %4$s։ %5$s</string>
+    <string name="needs_you_asks_unread">Ձեր համակարգիչներից ստացված հարցումները չհաջողվեց կարդալ։ Առանց ձեր հաստատման դրանցից ոչ մեկը չի կատարվի։</string>
     <string name="needs_you_card_unit_changed">Այս հարցումը փոխվել է։ Նորից կարդացեք այն, նախքան մերժելը։</string>
     <string name="needs_you_card_unit_dismiss_prompt">Մերժեք՝ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Հարցումը չմերժվեց։ %1$s</string>
