@@ -946,6 +946,7 @@ export const HELD = Object.freeze({
     "approval.unpaired.asked",
     "approval.unpaired.computer",
     "approval.unpaired.declined",
+    "approval.unpaired.declined_still_signed_in",
     "approval.unpaired.not_me",
     "chrome.pictures_admin_off",
     "chrome.pictures_deleting",

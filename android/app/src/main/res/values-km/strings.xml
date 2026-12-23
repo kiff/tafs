@@ -94,6 +94,7 @@
     <string name="approval_ask_stale">សំណើបានផ្លាស់ប្តូរ ខណៈវារង់ចាំនៅលើ %1$s។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតដើម្បីមើលសំណើថ្មី។</string>
     <string name="approval_ask_stale_asker">សំណើនេះបានផ្លាស់ប្តូរ បន្ទាប់ពី %1$s បានស្នើ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$s ដើម្បីមើលសំណើថ្មី។</string>
     <string name="approval_ask_stale_unnamed">សំណើបានផ្លាស់ប្តូរ ខណៈវារង់ចាំនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតដើម្បីមើលសំណើថ្មី។</string>
+    <string name="approval_ask_too_late">យឺតពេលហើយ៖ សំណើពី %1$s បានផុតពេលរួចហើយ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$s។</string>
     <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>
@@ -206,6 +207,7 @@
     <string name="approval_unpaired_asked">សំណើពីកុំព្យូទ័រដែលបានចូលគណនីរបស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។</string>
     <string name="approval_unpaired_computer">%1$s · បានចូលតាំងពី %2$s</string>
     <string name="approval_unpaired_declined">បានបដិសេធ ហើយកុំព្យូទ័រនោះត្រូវបានចាកចេញ។</string>
+    <string name="approval_unpaired_declined_still_signed_in">បានបដិសេធ ប៉ុន្តែកុំព្យូទ័រនោះនៅតែចូលគណនី។ សូមចាកចេញវានៅក្នុងឧបករណ៍។</string>
     <string name="approval_unpaired_not_me">នេះមិនមែនជាខ្ញុំទេ</string>
     <string name="approval_view_only">ចូលម្តងទៀតនៅលើទូរសព្ទនេះដើម្បីអនុម័ត ឬអនុម័តពីទូរសព្ទផ្សេងរបស់អ្នក។</string>
     <string name="approval_view_only_mac">Mac នេះអាចមើលបានតែប៉ុណ្ណោះ។ ដើម្បីអនុម័តនៅទីនេះ សូមបន្ថែមវាពីទូរសព្ទរបស់អ្នក៖ គណនី › ឧបករណ៍ › បន្ថែមឧបករណ៍។</string>
@@ -2037,6 +2039,15 @@
     <string name="needs_you_prompt_answer_mac">ឆ្លើយ %1$s</string>
     <string name="needs_you_prompt_did_not_happen">និយាយថាវាមិនបានកើតឡើង៖ %1$s</string>
     <string name="needs_you_prompt_happened">និយាយថាវាបានកើតឡើង៖ %1$s</string>
+    <string name="needs_you_ran_out_asked">បានសួរ %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">ធ្វើឥឡូវនេះ</string>
+    <string name="needs_you_ran_out_label">មិនបានឆ្លើយទាន់ពេល</string>
+    <string name="needs_you_ran_out_leave_it">ទុកចោល</string>
+    <string name="needs_you_ran_out_no_money_moved">គ្មានប្រាក់ត្រូវបានផ្ទេរទេ។</string>
+    <string name="needs_you_ran_out_nothing_done">មិនបានធ្វើអ្វីទេ។</string>
+    <string name="needs_you_ran_out_nothing_paid">មិនបានបង់អ្វីទេ។</string>
+    <string name="needs_you_ran_out_nothing_sent">មិនបានផ្ញើអ្វីទេ។</string>
+    <string name="needs_you_ran_out_ran_out">ផុតពេល %1$s</string>
     <string name="needs_you_refuse">បដិសេធ</string>
     <string name="needs_you_refused_approver_only">មានតែអ្នកអនុម័តប៉ុណ្ណោះដែលឆ្លើយការហៅដែលផ្អាកទុកលើគណនីនេះ។</string>
     <string name="needs_you_refused_card_changer">អ្នកបានផ្លាស់ប្តូរ Card ដែលវាត្រូវបានផ្អាកទុកប្រឆាំង ដូច្នេះអ្នកអនុម័តម្នាក់ទៀតឆ្លើយ។</string>

@@ -6785,6 +6785,18 @@ final class AppModel: ObservableObject {
     @Published var chatPlanNeeded: [UUID: String] = [:]
     /// How long a sample taf takes to answer; tests set it to zero, and the UI tests slow it.
     var sampleReplyDelay: UInt64 = Screenshots.sampleReplySeconds.map { UInt64($0 * 1_000_000_000) } ?? 700_000_000
+    /// How many parts a UI test has let the stepped sample answer go on to (`Screenshots.sampleReplyStepped`).
+    private(set) var sampleStepsGiven = 0
+    /// A UI test saw the sample answer's part: it goes on to the next.
+    func sampleNextStep() { sampleStepsGiven += 1 }
+    /// Waits for the UI test's `n`th step, at most five minutes; false once the session changed or the sample ended.
+    private func sampleStep(_ n: Int, current: () -> Bool) async -> Bool {
+        for _ in 0..<3000 where sampleStepsGiven < n {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard current(), mode == .sample else { return false }
+        }
+        return current() && mode == .sample
+    }
 
     static let chatLimit = 2000
 
@@ -6893,7 +6905,19 @@ final class AppModel: ObservableObject {
                 return current() && mode == .sample
             }
             chatStates[tafID, default: ChatState()].live = LiveAnswer(started: started)
-            if beat > 0 {
+            if Screenshots.sampleReplyStepped {
+                // Each part stays until the UI test has seen it: working (step 1), then writing (step 2), then done.
+                let first = sampleStepsGiven
+                chatStates[tafID]?.live?.thinking += Words.Sample.Reply.lookingLately
+                chatStates[tafID]?.live?.began("memory", words: tafActivityWords("memory"), call: "sample-1")
+                guard await sampleStep(first + 1, current: current) else { return .notTried }
+                chatStates[tafID]?.live?.ended("sample-1", .done)
+                let words = reply.split(separator: " ", omittingEmptySubsequences: false)
+                chatStates[tafID]?.live?.text = words.prefix(max(1, words.count / 2)).joined(separator: " ")
+                chatStates[tafID]?.live?.thinking = ""
+                guard await sampleStep(first + 2, current: current) else { return .notTried }
+                chatStates[tafID]?.live?.text = words.joined(separator: " ")
+            } else if beat > 0 {
                 for line in [Words.Sample.Reply.lookingLately, Words.NeedsYou.answerNamesEach] {
                     guard await wait() else { return .notTried }
                     chatStates[tafID]?.live?.thinking += line
@@ -13498,6 +13522,9 @@ enum Screenshots {
     /// `-sampleSendFails YES`: the sample taf's chat keeps each message as not sent, for a UI test that a
     /// message that couldn't go lets the pin go and the chat goes to its end, as on Android.
     static var sampleSendFails: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleSendFails") }
+    /// `-sampleReplyStepped YES`: the sample taf goes from one part of its answer to the next (working, writing, done) only
+    /// when a UI test taps `sample-next`, so a slow simulator is slower, never too late to see a part.
+    static var sampleReplyStepped: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleReplyStepped") }
     /// `-sampleReplyLinks YES`: the sample taf's answer ends with a `tel:` link and an https link, each labelled with its own
     /// address, for a UI test that a link in an answer opens only through `PageLinks.ask` (no long-press Open Link).
     /// The https one shows readable, host first (`ChatLinks.shown`).

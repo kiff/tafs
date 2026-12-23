@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">Sorğu %1$s cihazında gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.</string>
     <string name="approval_ask_stale_asker">Bu sorğu %1$s cihazı istədikdən sonra dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün %1$s cihazından yenidən istəyin.</string>
     <string name="approval_ask_stale_unnamed">Sorğu telefonunuzda gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.</string>
+    <string name="approval_ask_too_late">Gecdir: %1$s cihazından gələn sorğunun vaxtı artıq bitmişdi. Heç nə təsdiqlənmədi: %1$s cihazından yenidən istəyin.</string>
     <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>
@@ -209,6 +210,7 @@
     <string name="approval_unpaired_asked">Hesabınıza daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur.</string>
     <string name="approval_unpaired_computer">%1$s · daxil olma vaxtı: %2$s</string>
     <string name="approval_unpaired_declined">Rədd edildi və həmin kompüterdən çıxış edildi.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Rədd edildi, amma həmin kompüter hələ də daxil olub. Ondan Cihazlar bölməsində çıxış edin.</string>
     <string name="approval_unpaired_not_me">Bu mən deyildim</string>
     <string name="approval_view_only">Təsdiq etmək üçün bu telefonda yenidən daxil olun və ya digər telefonunuzdan təsdiq edin.</string>
     <string name="approval_view_only_mac">Bu Mac yalnız baxa bilər. Burada təsdiq etmək üçün onu telefonunuzdan əlavə edin: Hesab › Cihazlar › Cihaz əlavə et.</string>
@@ -2111,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">cavab verin: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Bunun baş vermədiyini bildirin: %1$s</string>
     <string name="needs_you_prompt_happened">Bunun baş verdiyini bildirin: %1$s</string>
+    <string name="needs_you_ran_out_asked">Soruşulub: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">İndi et</string>
+    <string name="needs_you_ran_out_label">Vaxtında cavab verilmədi</string>
+    <string name="needs_you_ran_out_leave_it">Belə qalsın</string>
+    <string name="needs_you_ran_out_no_money_moved">Heç bir pul hərəkət etmədi.</string>
+    <string name="needs_you_ran_out_nothing_done">Heç nə edilmədi.</string>
+    <string name="needs_you_ran_out_nothing_paid">Heç nə ödənilmədi.</string>
+    <string name="needs_you_ran_out_nothing_sent">Heç nə göndərilmədi.</string>
+    <string name="needs_you_ran_out_ran_out">Vaxtı bitib: %1$s</string>
     <string name="needs_you_refuse">Rədd edin</string>
     <string name="needs_you_refused_approver_only">Bu hesabda saxlanılan çağırışlara yalnız təsdiqləyici cavab verir.</string>
     <string name="needs_you_refused_card_changer">Bunun saxlandığı Card-ı siz dəyişdiniz, ona görə ona başqa təsdiqləyici cavab verir.</string>

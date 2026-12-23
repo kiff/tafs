@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">%1$s дээр хүлээж байх хооронд хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд дахин хүснэ үү.</string>
     <string name="approval_ask_stale_asker">%1$s хүссэний дараа энэ хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд %1$s-ээс дахин хүснэ үү.</string>
     <string name="approval_ask_stale_unnamed">Таны утсан дээр хүлээж байх хооронд хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд дахин хүснэ үү.</string>
+    <string name="approval_ask_too_late">Хэтэрхий оройтлоо: %1$s-ээс ирсэн хүсэлтийн хугацаа аль хэдийн дууссан байсан. Юу ч зөвшөөрөгдөөгүй: %1$s-ээс дахин хүснэ үү.</string>
     <string name="approval_ask_wait_left">Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$s үлдсэн.</string>
     <string name="approval_asked_from_device">Илгээсэн төхөөрөмж: %1$s.</string>
     <string name="approval_biometry_face">царайгаар түгжээ тайлах</string>
@@ -209,6 +210,7 @@
     <string name="approval_unpaired_asked">Таны бүртгэлд нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ.</string>
     <string name="approval_unpaired_computer">%1$s · нэвтэрсэн цаг: %2$s</string>
     <string name="approval_unpaired_declined">Татгалзлаа, тэр компьютерийг гаргалаа.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Татгалзсан ч тэр компьютер нэвтэрсэн хэвээр байна. Төхөөрөмжүүд хэсгээс гаргана уу.</string>
     <string name="approval_unpaired_not_me">Энэ би биш</string>
     <string name="approval_view_only">Зөвшөөрөхийн тулд энэ утсан дээр дахин нэвтэрнэ үү, эсвэл өөр утаснаасаа зөвшөөрнө үү.</string>
     <string name="approval_view_only_mac">Энэ Mac зөвхөн харах боломжтой. Энд зөвшөөрөхийн тулд утсаасаа нэмнэ үү: Бүртгэл › Төхөөрөмжүүд › Төхөөрөмж нэмэх.</string>
@@ -2111,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">%1$s-д хариулах</string>
     <string name="needs_you_prompt_did_not_happen">Болоогүй гэж хэлэх: %1$s</string>
     <string name="needs_you_prompt_happened">Болсон гэж хэлэх: %1$s</string>
+    <string name="needs_you_ran_out_asked">Асуусан: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Одоо хийх</string>
+    <string name="needs_you_ran_out_label">Хугацаандаа хариулаагүй</string>
+    <string name="needs_you_ran_out_leave_it">Орхих</string>
+    <string name="needs_you_ran_out_no_money_moved">Ямар ч мөнгө шилжээгүй.</string>
+    <string name="needs_you_ran_out_nothing_done">Юу ч хийгдээгүй.</string>
+    <string name="needs_you_ran_out_nothing_paid">Юу ч төлөгдөөгүй.</string>
+    <string name="needs_you_ran_out_nothing_sent">Юу ч илгээгдээгүй.</string>
+    <string name="needs_you_ran_out_ran_out">Хугацаа дууссан: %1$s</string>
     <string name="needs_you_refuse">Татгалзах</string>
     <string name="needs_you_refused_approver_only">Энэ бүртгэл дээр зөвхөн зөвшөөрөгч түр барьсан дуудлагад хариулна.</string>
     <string name="needs_you_refused_card_changer">Та үүнийг түр барьсан Card-ыг өөрчилсөн тул өөр зөвшөөрөгч хариулна.</string>

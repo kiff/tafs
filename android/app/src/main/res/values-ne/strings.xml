@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">%1$s मा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।</string>
     <string name="approval_ask_stale_asker">%1$s ले मागेपछि यो अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न %1$s बाट फेरि माग्नुहोस्।</string>
     <string name="approval_ask_stale_unnamed">तपाईंको फोनमा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।</string>
+    <string name="approval_ask_too_late">धेरै ढिलो भयो: %1$s बाट आएको अनुरोधको समय पहिल्यै सकिएको थियो। केही स्वीकृत भएन: %1$s बाट फेरि माग्नुहोस्।</string>
     <string name="approval_ask_wait_left">अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>
     <string name="approval_biometry_face">अनुहारले अनलक</string>
@@ -209,6 +210,7 @@
     <string name="approval_unpaired_asked">तपाईंको खातामा साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।</string>
     <string name="approval_unpaired_computer">%1$s · साइन इन समय: %2$s</string>
     <string name="approval_unpaired_declined">अस्वीकार गरियो, र त्यो कम्प्युटर साइन आउट गरियो।</string>
+    <string name="approval_unpaired_declined_still_signed_in">अस्वीकार गरियो, तर त्यो कम्प्युटर अझै साइन इन छ। उपकरणहरूमा गएर साइन आउट गर्नुहोस्।</string>
     <string name="approval_unpaired_not_me">यो म होइन</string>
     <string name="approval_view_only">स्वीकृत गर्न यो फोनमा फेरि साइन इन गर्नुहोस्, वा आफ्नो अर्को फोनबाट स्वीकृत गर्नुहोस्।</string>
     <string name="approval_view_only_mac">यो Mac ले हेर्न मात्र मिल्छ। यहाँ स्वीकृत गर्न आफ्नो फोनबाट थप्नुहोस्: खाता › उपकरणहरू › उपकरण थप्नुहोस्।</string>
@@ -2111,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">%1$s को जवाफ दिनुहोस्</string>
     <string name="needs_you_prompt_did_not_happen">भएन भन्नुहोस्: %1$s</string>
     <string name="needs_you_prompt_happened">भयो भन्नुहोस्: %1$s</string>
+    <string name="needs_you_ran_out_asked">सोधिएको: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">अहिले गर्नुहोस्</string>
+    <string name="needs_you_ran_out_label">समयमै जवाफ दिइएन</string>
+    <string name="needs_you_ran_out_leave_it">रहन दिनुहोस्</string>
+    <string name="needs_you_ran_out_no_money_moved">कुनै पैसा सरेन।</string>
+    <string name="needs_you_ran_out_nothing_done">केही गरिएन।</string>
+    <string name="needs_you_ran_out_nothing_paid">केही पनि भुक्तानी गरिएन।</string>
+    <string name="needs_you_ran_out_nothing_sent">केही पनि पठाइएन।</string>
+    <string name="needs_you_ran_out_ran_out">समय सकियो: %1$s</string>
     <string name="needs_you_refuse">अस्वीकार गर्नुहोस्</string>
     <string name="needs_you_refused_approver_only">यस खातामा रोकिएका कलको जवाफ स्वीकृतिकर्ताले मात्र दिन्छन्।</string>
     <string name="needs_you_refused_card_changer">तपाईंले यो जुन Card विरुद्ध रोकिएको थियो त्यो परिवर्तन गर्नुभयो, त्यसैले अर्को स्वीकृतिकर्ताले जवाफ दिन्छन्।</string>

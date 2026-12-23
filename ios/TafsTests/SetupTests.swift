@@ -2754,6 +2754,42 @@ final class SetupTests: XCTestCase {
         XCTAssertFalse(thread.replaced("mode"), "a question names no connection")
     }
 
+    /// With two apps, the taf's Card is refused on the first app's card (the other app waits) and signed on the second's: the
+    /// first is history then, with nothing on it to approve or decline. A decline, a second failure or another draft keeps it,
+    /// and a card that went through is history only by its own connection. Fails when a refused card's draft isn't read
+    /// (plant: the `failed && c.draft` branch in `replaced` taken out).
+    func testARefusedCardIsHistoryOnceALaterCardSignedItsDraft() throws {
+        let t0 = Date(timeIntervalSince1970: 1_792_500_000)
+        func card(_ id: String, grant: String, draft: String, answer: String, words: String, _ at: TimeInterval) throws -> ShownComponent {
+            var c = ShownComponent(firstAt: t0.addingTimeInterval(at), session: "s1", run: "r1",
+                                   component: try SetupTests.component(#"{"type":"approval","id":"\#(id)","grant":"\#(grant)","draft":"\#(draft)"}"#))
+            c.answer = TafsCloud.CardAnswer(words: words, answer: answer)
+            return c
+        }
+        func first(_ later: String, draft: String = "drf_1") throws -> Bool {
+            var thread = SetupThread()
+            thread.components = [
+                try card("first", grant: "g1", draft: "drf_1", answer: "failed: the other app waits", words: "Genehmigen · hat nicht geklappt", 0),
+                try card("second", grant: "g2", draft: draft, answer: later, words: "Genehmigt", 60),
+            ]
+            return thread.replaced("first")
+        }
+        XCTAssertTrue(try first("approved"), "signed on the second card")
+        XCTAssertTrue(try first("already approved: the draft is signed"), "already signed")
+        XCTAssertFalse(try first("declined"), "declined: nothing is signed")
+        XCTAssertFalse(try first("failed: again"), "failed again: nothing is signed")
+        XCTAssertFalse(try first("approved", draft: "drf_2"), "another draft says nothing of it")
+        // The second app connected, its Card still a draft ("Next, its Card."): nothing is signed, so the first keeps Decline.
+        XCTAssertFalse(try first("connected"), "connected isn't a signature")
+
+        var both = SetupThread()
+        both.components = [
+            try card("a", grant: "g1", draft: "drf_1", answer: "approved", words: "Approved", 0),
+            try card("b", grant: "g2", draft: "drf_1", answer: "approved", words: "Approved", 60),
+        ]
+        XCTAssertFalse(both.replaced("a"), "it went through: only its own connection folds it")
+    }
+
     /// A request refused for itself (kiff/tafs#138: a tool name already connected) isn't
     /// offered again unchanged: a 4xx is the request's own, a lapsed sign-in or a timeout
     /// isn't, and a grant planque failed can't be approved again either.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SETUP_JOB } from "../src/cloud/definition-of.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { withoutTafsLines, withPersonTime, withReplyLanguage } from "../src/cloud/words/index.js";
+import { withoutTafsLines, withLanguage, withPersonTime, withReplyLanguage } from "../src/cloud/words/index.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A taf answers in the language of the person's message; if that isn't clear, in their app's language; never in a
@@ -85,6 +85,19 @@ describe("a taf's reply language", () => {
     // 23 Dec: 20 to 39 letters are read too, and said only with the way out: French, not the app's English.
     expect(said.startsWith("[tafs language] Their message reads as French: answer in French, unless what they ask is plainly in another language")).toBe(true);
     expect(ownerWords(said)).toBe("Ajoute la commande A-1043, deux tasses bleues");
+  });
+
+  it("says the form of you the app uses with the language it names, and the other for whoever writes that way", () => {
+    const de = " Say du to them, or Sie where they write to you that way.";
+    for (const how of [withReplyLanguage, withLanguage]) {
+      expect(how("Hallo", "en", { told: "de" })).toContain(`They write in German: answer in German.${de}`);
+      expect(how("Hallo", "en", { seems: "de" })).toContain(`then in that one.${de}`);
+      expect(how("Hallo", "en", { kept: "de" })).toContain(`then in that one.${de}`);
+      expect(how("Hallo", "en", { setUp: "de" })).toContain(`else in German.${de}`);
+      expect(how("Bonjour", "en", { told: "fr" })).toContain(" Say vous to them, or tu where they write to you that way.");
+      // English has one, a language with none settled says nothing, and with no language named there's none to say.
+      for (const said of [{ told: "en" }, { told: "ja" }, undefined]) expect(how("Hi", "de", said)).not.toContain("to them, or");
+    }
   });
 
   it("says it on every message of a chat, not only the first: the person may switch language mid-chat", async () => {

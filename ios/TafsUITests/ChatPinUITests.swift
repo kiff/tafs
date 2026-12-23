@@ -4,13 +4,14 @@ import XCTest
 /// chat at once and stays there while the taf thinks, works and answers; the work block sits
 /// under it with the answer below, and it folds in place to "Worked for" when the run ends;
 /// when the thread's stored copy then replaces the message shown, nothing moves (the 859 test).
-/// The sample taf streams its answer as a real one does, so this runs with no server; it is
-/// slowed so each part lasts longer than a slow simulator takes to look.
+/// The sample taf streams its answer as a real one does, so this runs with no server; it goes from
+/// one part to the next only once the test has seen it (`-sampleReplyStepped`, `sample-next`), so a
+/// slow simulator makes it slower, never too late to see a part.
 final class ChatPinUITests: TafsUITestCase {
     @MainActor
     func testASentMessageGoesToTheTopAndTheWorkSitsUnderIt() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-screenshots", "YES", "-tab", "tafs", "-screen", "chat", "-sampleReplySeconds", "20"]
+        app.launchArguments = ["-screenshots", "YES", "-tab", "tafs", "-screen", "chat", "-sampleReplyStepped", "YES"]
         launch(app)
 
         let field = app.descendants(matching: .any)["chat-field"]
@@ -23,7 +24,7 @@ final class ChatPinUITests: TafsUITestCase {
 
         let thread = app.descendants(matching: .any)["chat-thread"]
         let sent = app.staticTexts.matching(identifier: "owner-message").matching(NSPredicate(format: "label == %@", words)).firstMatch
-        XCTAssertTrue(sent.waitForExistence(timeout: 3), "the sent message")
+        XCTAssertTrue(sent.waitForExistence(timeout: 20), "the sent message")
         /// How far the sent message is from the top of the thread.
         func fromTop() -> CGFloat { sent.frame.minY - thread.frame.minY }
         /// Where things are, and what the pin says, for a failure.
@@ -43,12 +44,18 @@ final class ChatPinUITests: TafsUITestCase {
         XCTAssertLessThan(fromTop(), atTop, "it stayed at the top while the taf worked: \(seen())")
         XCTAssertGreaterThanOrEqual(work.frame.minY, sent.frame.maxY - slack, "the work block is under the message")
         let workAt = work.frame.minY
+        // Seen: the sample goes on to writing.
+        let next = app.buttons["sample-next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "the sample's next step")
+        next.tap()
 
         // While it writes: the answer streams below the work block, and nothing above moved.
         let answer = app.descendants(matching: .any)["answer-streaming"]
         XCTAssertTrue(answer.waitForExistence(timeout: 60), "the streaming answer")
         XCTAssertGreaterThanOrEqual(answer.frame.minY, work.frame.maxY - slack, "the answer streams below the work block")
         XCTAssertLessThan(fromTop(), atTop, "it stayed at the top while the answer streamed: \(seen())")
+        // Seen: the sample ends its run.
+        next.tap()
 
         // Done: the block folds in place to "Worked for", still under the message, above the answer.
         let summary = app.descendants(matching: .any)["work-summary"]

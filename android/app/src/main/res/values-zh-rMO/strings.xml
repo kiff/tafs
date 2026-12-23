@@ -94,6 +94,7 @@
     <string name="approval_ask_stale">請求在 %1$s 上等待時已變更。未核准任何項目：再次請求即可查看新的請求。</string>
     <string name="approval_ask_stale_asker">%1$s 提出請求後，此請求已變更。未核准任何項目：從 %1$s 再次請求即可查看新的請求。</string>
     <string name="approval_ask_stale_unnamed">請求在您的手機上等待時已變更。未核准任何項目：再次請求即可查看新的請求。</string>
+    <string name="approval_ask_too_late">太遲了：來自 %1$s 的請求已逾時。未核准任何項目：請從 %1$s 再次請求。</string>
     <string name="approval_ask_wait_left">請使用臉部或指紋確認。剩餘 %1$s。</string>
     <string name="approval_asked_from_device">此請求來自 %1$s。</string>
     <string name="approval_biometry_face">臉部解鎖</string>
@@ -206,6 +207,7 @@
     <string name="approval_unpaired_asked">來自一台已登入你的帳戶、但未與這支手機配對的電腦。</string>
     <string name="approval_unpaired_computer">%1$s · 自 %2$s 起登入</string>
     <string name="approval_unpaired_declined">已拒絕，該電腦已被登出。</string>
+    <string name="approval_unpaired_declined_still_signed_in">已拒絕，但該電腦仍處於登入狀態。請在「裝置」中將其登出。</string>
     <string name="approval_unpaired_not_me">這不是我</string>
     <string name="approval_view_only">請在這部手機上重新登入以核准，或從您的另一部手機核准。</string>
     <string name="approval_view_only_mac">這部 Mac 僅供檢視。若要在此核准，請從您的手機新增它：帳號 ›「裝置」›「新增裝置」。</string>
@@ -2037,6 +2039,15 @@
     <string name="needs_you_prompt_answer_mac">回覆%1$s</string>
     <string name="needs_you_prompt_did_not_happen">表示未曾發生：%1$s</string>
     <string name="needs_you_prompt_happened">表示已經發生：%1$s</string>
+    <string name="needs_you_ran_out_asked">詢問時間：%1$s</string>
+    <string name="needs_you_ran_out_do_it_now">立即執行</string>
+    <string name="needs_you_ran_out_label">未及時回覆</string>
+    <string name="needs_you_ran_out_leave_it">不用了</string>
+    <string name="needs_you_ran_out_no_money_moved">沒有任何資金移動。</string>
+    <string name="needs_you_ran_out_nothing_done">沒有執行任何動作。</string>
+    <string name="needs_you_ran_out_nothing_paid">沒有支付任何款項。</string>
+    <string name="needs_you_ran_out_nothing_sent">沒有傳送任何內容。</string>
+    <string name="needs_you_ran_out_ran_out">逾時時間：%1$s</string>
     <string name="needs_you_refuse">拒絕</string>
     <string name="needs_you_refused_approver_only">此帳號中只有核准者能回覆已保留的呼叫。</string>
     <string name="needs_you_refused_card_changer">您變更了這項保留所依據的 Card，因此由另一位核准者回覆。</string>

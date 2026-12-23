@@ -97,6 +97,7 @@
     <string name="approval_ask_stale">Žiadosť sa počas čakania v zariadení %1$s zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú.</string>
     <string name="approval_ask_stale_asker">Táto žiadosť sa zmenila potom, ako o ňu požiadalo zariadenie %1$s. Nič sa neschválilo: požiadajte znova zo zariadenia %1$s, aby ste videli novú.</string>
     <string name="approval_ask_stale_unnamed">Žiadosť sa počas čakania vo vašom telefóne zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú.</string>
+    <string name="approval_ask_too_late">Príliš neskoro: žiadosť zo zariadenia %1$s už vypršala. Nič sa neschválilo: požiadajte znova zo zariadenia %1$s.</string>
     <string name="approval_ask_wait_left">Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$s.</string>
     <string name="approval_asked_from_device">Žiada o to zariadenie %1$s.</string>
     <string name="approval_biometry_face">odomknutie tvárou</string>
@@ -215,6 +216,7 @@
     <string name="approval_unpaired_asked">Žiadosť z počítača prihláseného do vášho účtu, ktorý nie je spárovaný s týmto telefónom.</string>
     <string name="approval_unpaired_computer">%1$s · prihlásený od %2$s</string>
     <string name="approval_unpaired_declined">Zamietnuté a ten počítač bol odhlásený.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Zamietnuté, ale ten počítač je stále prihlásený. Odhláste ho v časti Zariadenia.</string>
     <string name="approval_unpaired_not_me">Nebolo to odo mňa</string>
     <string name="approval_view_only">Na schvaľovanie sa v tomto telefóne prihláste znova, alebo schváľte z druhého telefónu.</string>
     <string name="approval_view_only_mac">Tento Mac môže len prezerať. Ak chcete tu schvaľovať, pridajte ho z telefónu: Účet › Zariadenia › Pridať zariadenie.</string>
@@ -2259,6 +2261,15 @@
     <string name="needs_you_prompt_answer_mac">odpovedať: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Povedať, že sa to nestalo: %1$s</string>
     <string name="needs_you_prompt_happened">Povedať, že sa to stalo: %1$s</string>
+    <string name="needs_you_ran_out_asked">Opýtané %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Urobiť teraz</string>
+    <string name="needs_you_ran_out_label">Nezodpovedané včas</string>
+    <string name="needs_you_ran_out_leave_it">Nechať tak</string>
+    <string name="needs_you_ran_out_no_money_moved">Žiadne peniaze sa nepohli.</string>
+    <string name="needs_you_ran_out_nothing_done">Nič sa neurobilo.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nič sa nezaplatilo.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nič sa neodoslalo.</string>
+    <string name="needs_you_ran_out_ran_out">Vypršalo %1$s</string>
     <string name="needs_you_refuse">Odmietnuť</string>
     <string name="needs_you_refused_approver_only">Na pozdržané volania v tomto účte odpovedá len schvaľovateľ.</string>
     <string name="needs_you_refused_card_changer">Zmenili ste Card, podľa ktorej sa to pozdržalo, takže odpovie iný schvaľovateľ.</string>

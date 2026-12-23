@@ -20,7 +20,7 @@
   "needs_you.asked_in_chat": "Побарано во разговорот со {taf}",
   "needs_you.asked_in_coach": "Побарано во Coach",
   "needs_you.asks_lapses": "{taf} бара: {what}. {reason}. Истекува во {time}. {nothing_sent}",
-  "needs_you.asks_unread": "Барањата од вашите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без ваше одобрување.",
+  "needs_you.asks_unread": "Барањата од твоите компјутери не можеа да се прочитаат. Ништо од нив не продолжува без твое одобрување.",
   "needs_you.card_unit.changed": "Ова барање се промени. Прочитај го повторно пред да го отфрлиш.",
   "needs_you.card_unit.dismiss_prompt": "Отфрли {title}",
   "needs_you.card_unit.not_dismissed": "Барањето не е отфрлено. {why}",
@@ -47,10 +47,10 @@
   "needs_you.extra_room_with": "Дополнителен простор со {biometry}",
   "needs_you.get_alert_when_call_waits": "Добиј известување кога некое барање чека на твојот одговор, дури и кога tafs е затворен.",
   "needs_you.held_unread": {
-    "one": "Задржани барања што не можат да се прикажат тука: {count}. Ништо задржано не продолжува без ваше одобрување.",
-    "other": "Задржани барања што не можат да се прикажат тука: {count}. Ништо задржано не продолжува без ваше одобрување."
+    "one": "Задржани барања што не можат да се прикажат тука: {count}. Ништо задржано не продолжува без твое одобрување.",
+    "other": "Задржани барања што не можат да се прикажат тука: {count}. Ништо задржано не продолжува без твое одобрување."
   },
-  "needs_you.held_unreadable": "Ова задржано барање не може да се прочита, па не може да се одобри. Сѐ уште можете да го одбиете.",
+  "needs_you.held_unreadable": "Ова задржано барање не може да се прочита, па не може да се одобри. Сѐ уште можеш да го одбиеш.",
   "needs_you.install_from_card": "Инсталирај ја од нејзината картичка: верзијата станува активна, па Coach слуша.",
   "needs_you.ios_asks_next_confirming_sets": "iOS прашува следно, па {biometry}.",
   "needs_you.knocks": {
@@ -86,6 +86,15 @@
   "needs_you.prompt.answer_mac": "одговори на {summary}",
   "needs_you.prompt.did_not_happen": "Кажи дека не се случило: {title}",
   "needs_you.prompt.happened": "Кажи дека се случило: {title}",
+  "needs_you.ran_out.asked": "Прашано {time}",
+  "needs_you.ran_out.do_it_now": "Направи го сега",
+  "needs_you.ran_out.label": "Не е одговорено навреме",
+  "needs_you.ran_out.leave_it": "Остави го",
+  "needs_you.ran_out.no_money_moved": "Не се помрднаа пари.",
+  "needs_you.ran_out.nothing_done": "Ништо не е направено.",
+  "needs_you.ran_out.nothing_paid": "Ништо не е платено.",
+  "needs_you.ran_out.nothing_sent": "Ништо не е испратено.",
+  "needs_you.ran_out.ran_out": "Истече {time}",
   "needs_you.refuse": "Одбиј",
   "needs_you.refused.approver_only": "Само одобрувач одговара на задржани барања на оваа сметка.",
   "needs_you.refused.card_changer": "Го промени Card против кој ова беше задржано, па друг одобрувач одговара.",

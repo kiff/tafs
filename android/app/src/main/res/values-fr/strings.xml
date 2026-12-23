@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">La demande a changé pendant qu\'elle attendait sur l\'appareil %1$s. Rien n\'a été approuvé : redemandez pour voir la nouvelle.</string>
     <string name="approval_ask_stale_asker">Cette demande a changé après que l\'appareil %1$s l\'a faite. Rien n\'a été approuvé : redemandez depuis l\'appareil %1$s pour voir la nouvelle.</string>
     <string name="approval_ask_stale_unnamed">La demande a changé pendant qu\'elle attendait sur votre téléphone. Rien n\'a été approuvé : redemandez pour voir la nouvelle.</string>
+    <string name="approval_ask_too_late">Trop tard : la demande de l\'appareil %1$s avait déjà expiré. Rien n\'a été approuvé : redemandez depuis l\'appareil %1$s.</string>
     <string name="approval_ask_wait_left">Confirmez avec votre visage ou votre empreinte digitale. %1$s restant.</string>
     <string name="approval_asked_from_device">Cette demande vient de l\'appareil %1$s.</string>
     <string name="approval_biometry_face">le déverrouillage par le visage</string>
@@ -209,6 +210,7 @@
     <string name="approval_unpaired_asked">Demandé depuis un ordinateur connecté à votre compte, et non associé à ce téléphone.</string>
     <string name="approval_unpaired_computer">%1$s · connecté depuis %2$s</string>
     <string name="approval_unpaired_declined">Refusé, et cet ordinateur est déconnecté.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Refusé, mais cet ordinateur est toujours connecté. Déconnectez-le dans Appareils.</string>
     <string name="approval_unpaired_not_me">Ce n’était pas moi</string>
     <string name="approval_view_only">Reconnectez-vous sur ce téléphone pour approuver, ou approuvez depuis votre autre téléphone.</string>
     <string name="approval_view_only_mac">Ce Mac peut seulement consulter. Pour approuver ici, ajoutez-le depuis votre téléphone : Compte › Appareils › Ajouter un appareil.</string>
@@ -2111,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">répondre à %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Indiquer que ce n\'est pas arrivé : %1$s</string>
     <string name="needs_you_prompt_happened">Indiquer que c\'est arrivé : %1$s</string>
+    <string name="needs_you_ran_out_asked">Demandé %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Le faire maintenant</string>
+    <string name="needs_you_ran_out_label">Sans réponse à temps</string>
+    <string name="needs_you_ran_out_leave_it">Laisser</string>
+    <string name="needs_you_ran_out_no_money_moved">Aucun argent n\'a bougé.</string>
+    <string name="needs_you_ran_out_nothing_done">Rien n\'a été fait.</string>
+    <string name="needs_you_ran_out_nothing_paid">Rien n\'a été payé.</string>
+    <string name="needs_you_ran_out_nothing_sent">Rien n\'a été envoyé.</string>
+    <string name="needs_you_ran_out_ran_out">Expiré %1$s</string>
     <string name="needs_you_refuse">Refuser</string>
     <string name="needs_you_refused_approver_only">Seul un approbateur répond aux appels retenus sur ce compte.</string>
     <string name="needs_you_refused_card_changer">Vous avez modifié la Card par rapport à laquelle ceci a été retenu : un autre approbateur y répond donc.</string>

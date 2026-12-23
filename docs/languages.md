@@ -1675,6 +1675,9 @@ screen is **"Conta"**.
   is said as a fact; a taf made before that was kept has none, and the rule chooses. Paragraphs that differ, or none read:
   the rule above, word for word. tafs cloud's own lines (a tap on Continue) tell nothing. Close pairs (Croatian and
   Serbian, Indonesian and Malay) are never named. What a message means is never read: only which language it's in.
+- **With the language goes its form of "you"** (`words/index.ts` `YOU`): "Say du to them, or Sie where they write to you that way."
+  It's the one the catalogs use ("The voice", above, and each language's own section), so Coach and a taf write as the app
+  around them does. A language with no choice settled here has nothing said of it.
 - **What Coach writes for the person goes with its answer:** questions, cards, a version's note, a taf's name and summary. Until
   22 Dec they were in the app's language, and the line opened by naming it as the person's: an English sentence typed in a French app
   got a French taf. **What stays in the device's language** is what the app and tafs cloud draw themselves (buttons, the Start card's "Start Bo?"), and KIFF's lines on a Card: a person signs in the language their own phone is set to. A message a taf sends a customer

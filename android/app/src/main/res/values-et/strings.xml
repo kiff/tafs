@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">Päring muutus, kui see seadmes %1$s ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha.</string>
     <string name="approval_ask_stale_asker">See päring muutus pärast seda, kui seade %1$s selle küsis. Midagi ei kinnitatud: küsi seadmest %1$s uuesti, et uut näha.</string>
     <string name="approval_ask_stale_unnamed">Päring muutus, kui see sinu telefonis ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha.</string>
+    <string name="approval_ask_too_late">Liiga hilja: seadme %1$s päring oli juba aegunud. Midagi ei kinnitatud: küsi seadmest %1$s uuesti.</string>
     <string name="approval_ask_wait_left">Kinnita see näo või sõrmejäljega. %1$s jäänud.</string>
     <string name="approval_asked_from_device">Taotlus tuleb seadmest %1$s.</string>
     <string name="approval_biometry_face">näoga avamise</string>
@@ -209,6 +210,7 @@
     <string name="approval_unpaired_asked">Taotlus arvutist, mis on sinu kontole sisse logitud, kuid pole selle telefoniga seotud.</string>
     <string name="approval_unpaired_computer">%1$s · sisse logitud alates %2$s</string>
     <string name="approval_unpaired_declined">Keeldutud ja see arvuti on välja logitud.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Keeldutud, kuid see arvuti on endiselt sisse logitud. Logi see välja jaotises Seadmed.</string>
     <string name="approval_unpaired_not_me">See polnud mina</string>
     <string name="approval_view_only">Kinnitamiseks logi selles telefonis uuesti sisse või kinnita oma teisest telefonist.</string>
     <string name="approval_view_only_mac">See Mac saab ainult vaadata. Siin kinnitamiseks lisa see telefonist: Konto › Seadmed › Lisa seade.</string>
@@ -2111,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">vasta: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Ütle, et seda ei juhtunud: %1$s</string>
     <string name="needs_you_prompt_happened">Ütle, et see juhtus: %1$s</string>
+    <string name="needs_you_ran_out_asked">Küsitud %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Tee kohe</string>
+    <string name="needs_you_ran_out_label">Õigeks ajaks vastamata</string>
+    <string name="needs_you_ran_out_leave_it">Jäta</string>
+    <string name="needs_you_ran_out_no_money_moved">Raha ei liikunud.</string>
+    <string name="needs_you_ran_out_nothing_done">Midagi ei tehtud.</string>
+    <string name="needs_you_ran_out_nothing_paid">Midagi ei makstud.</string>
+    <string name="needs_you_ran_out_nothing_sent">Midagi ei saadetud.</string>
+    <string name="needs_you_ran_out_ran_out">Aegus %1$s</string>
     <string name="needs_you_refuse">Keeldu</string>
     <string name="needs_you_refused_approver_only">Sellel kontol vastab kinni peetud päringutele ainult kinnitaja.</string>
     <string name="needs_you_refused_card_changer">Sina muutsid Cardi, mille alusel see kinni peeti, seega vastab sellele teine kinnitaja.</string>

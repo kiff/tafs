@@ -96,6 +96,7 @@
     <string name="approval_ask_stale">Zahtev se promenio dok je čekao na uređaju %1$s. Ništa nije odobreno: zatražite ponovo da vidite novi.</string>
     <string name="approval_ask_stale_asker">Ovaj zahtev se promenio nakon što ga je uređaj %1$s zatražio. Ništa nije odobreno: zatražite ponovo sa uređaja %1$s da vidite novi.</string>
     <string name="approval_ask_stale_unnamed">Zahtev se promenio dok je čekao na vašem telefonu. Ništa nije odobreno: zatražite ponovo da vidite novi.</string>
+    <string name="approval_ask_too_late">Prekasno: zahtev sa uređaja %1$s je već istekao. Ništa nije odobreno: zatražite ponovo sa uređaja %1$s.</string>
     <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
@@ -212,6 +213,7 @@
     <string name="approval_unpaired_asked">Traži računar prijavljen na vaš nalog koji nije uparen sa ovim telefonom.</string>
     <string name="approval_unpaired_computer">%1$s · prijavljen od %2$s</string>
     <string name="approval_unpaired_declined">Odbijeno, a taj računar je odjavljen.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Odbijeno, ali taj računar je još uvek prijavljen. Odjavite ga u Uređajima.</string>
     <string name="approval_unpaired_not_me">Ovo nije bilo moje</string>
     <string name="approval_view_only">Prijavite se ponovo na ovom telefonu da biste odobravali ili odobrite sa drugog telefona.</string>
     <string name="approval_view_only_mac">Ovaj Mac može samo da prikazuje. Da biste odobravali ovde, dodajte ga sa telefona: Nalog › Uređaji › Dodaj uređaj.</string>
@@ -2185,6 +2187,15 @@
     <string name="needs_you_prompt_answer_mac">odgovorite: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Recite da se nije dogodilo: %1$s</string>
     <string name="needs_you_prompt_happened">Recite da se dogodilo: %1$s</string>
+    <string name="needs_you_ran_out_asked">Pitano %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Učinite sada</string>
+    <string name="needs_you_ran_out_label">Nije odgovoreno na vreme</string>
+    <string name="needs_you_ran_out_leave_it">Ostavite</string>
+    <string name="needs_you_ran_out_no_money_moved">Novac se nije pomerio.</string>
+    <string name="needs_you_ran_out_nothing_done">Ništa nije urađeno.</string>
+    <string name="needs_you_ran_out_nothing_paid">Ništa nije plaćeno.</string>
+    <string name="needs_you_ran_out_nothing_sent">Ništa nije poslato.</string>
+    <string name="needs_you_ran_out_ran_out">Isteklo %1$s</string>
     <string name="needs_you_refuse">Odbijte</string>
     <string name="needs_you_refused_approver_only">Na zadržane pozive na ovom nalogu odgovara samo odobravatelj.</string>
     <string name="needs_you_refused_card_changer">Promenili ste Card prema kom je ovo zadržano pa odgovara drugi odobravatelj.</string>

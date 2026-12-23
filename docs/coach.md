@@ -545,38 +545,18 @@ things (`runtime/src/cloud/approval.ts`):
   rule as `deliver_to` (`{line1, postal_code, city, country}` and `name`, `line2`, `region` when
   given; read whole, on a checkout pay only, else the notice carries no rules), and the drafted
   `purchase.deliver_to` is exactly it, field for field: one left off, another, or one the rules
-  never agreed is answered `pay_purchase`. KIFF refuses a checkout delivered anywhere else. One of
-  the pay's lines (naming it, or no tool) writes the address as given, each field as its own words;
-  else the agreement is answered `pay_address_unwritten`, naming the field. Its words are cut from
-  that line alone before the figures are read. A figure written as money (beside its currency) is
-  held only by an amount's limit, a plain number only by a count's or KIFF's count, so a street's
-  number, a postcode or a count never holds a figure the rules don't carry (`pay_line_kept`).
-  **The rules the owner agreed, as data** (`rules.ts`). A rules `notice` may carry, beside its
-  lines, `rules: [{tool, over: "ask" | "refuse"}]`: one entry per tool the draft will cover, at
+  never agreed is answered `pay_purchase`. KIFF refuses a checkout delivered anywhere else. The
+  notice says no address: where a purchase is delivered is on the Card, and the person reads it in KIFF's line for it.
+  **The rules the owner agreed, as data** (`rules.ts`). A rules `notice` carries, beside Coach's
+  sentence, `rules: [{tool, over: "ask" | "refuse"}]`: one entry per tool the draft will cover, at
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
   since the rules are agreed before the tools are declared. A taf with no tools (a door that answers
   by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
-  covering a write after it is still refused as never agreed. **The Agree of an older chat.** A chat opened before the
-  notice and its approval became one tap may still show a confirm of the notice, with an Agree. No Agree goes through blind
-  (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
-  in a message (409 `rules_blank`), when the confirm names no notice in `agrees`, when the notice
-  isn't in the conversation at or before the confirm (the newest with that id counts), or its newest
-  showing, which the agreement records, isn't whole either or isn't that same notice (its rules and rows: a
-  notice shown again with other rules is agreed under its own confirm, and that Agree is refused as 409
-  `rules_changed`, "these rules changed after you were asked, so this Agree no longer counts"), when its text
-  has no row, or fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
-  isn't drawn; each rule may carry its own `line`, and kiff/agents' `show`
-  writes the notice's text from them, one a row),
-  or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
-  connection's approval shown, or a connection asked of planque), where it lists nothing the taf
-  may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
-  tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. The conversation
-  read and the message stream serve `agreeable` on each confirm that asks for an Agree (it offers `agree`, or names
-  a notice), from the same check (`blindAgree`): `false` where its Agree would be refused, `true` otherwise. An app draws its Agree from it and keeps no copy of the rule. The stream
-  checks the stored conversation together with the cards it showed this turn (kiff/agents stores a turn's events after it
-  streams them). It leaves the field out when it can't read the conversation or finds no such notice, and the
-  conversation read has it. The apps draw the notice as before and ignore
-  the fields. At the check, tafs cloud reads the card's conversation with the person's access and takes the newest rules
+  covering a write after it is still refused as never agreed. **No separate Agree.** The approval is the
+  one yes. A confirm that asks for an Agree (it offers `agree`, or names a notice in `agrees`) may still wait in an older
+  chat: the conversation read and the message stream serve it `agreeable: false`, so no app draws its Agree, and tafs cloud
+  refuses an `agree`, by its button or its old form in a message (409 `rules_blank`, `agreeChecks`), whatever an app
+  drew. Any other answer to it goes through. At the check, tafs cloud reads the card's conversation with the person's access and takes the newest rules
   notice shown in it. Then each Card covering a tool of the taf's connections has `on_exceed: "owner"`
   where its rule says ask and `"refuse"` where it says refuse, matched through
   `request.tools[].tool` → `name` (a Card that says nothing holds, as KIFF does); otherwise it's
@@ -599,8 +579,8 @@ things (`runtime/src/cloud/approval.ts`):
   doesn't, and says so on every answer (`rules_unchecked: true`).
   **What the person reads is what's checked.** The notice counts only as this person was served it: tafs cloud keeps a
   digest of the text each chat read or stream gave them, for 30 days, and Approve holds the Cards to the newest notice
-  whose served text is the one it checks (`rulesServed`). One served since without its rows, or that says something else now
-  (a class KIFF changed), answers **read_again** and signs nothing. An approval drawn before the newest notice is out of
+  whose served text is the one it checks (`rulesServed`). One that
+  says something else now answers **read_again** and signs nothing. An approval drawn before the newest notice is out of
   date: it answers **read_again**, and Coach shows it again under an id of its own; the old id never signs. The chat and the
   check put the thread's cards in one order (`asDrawn`: the time, then the place in the run), so "newest" is the last one drawn.
   **Coach's suggestions.** What the person didn't ask for reads "Coach's suggestion: …" before the rule, in the notice's
@@ -608,64 +588,27 @@ things (`runtime/src/cloud/approval.ts`):
   are in none of the person's own messages before the notice, whether Coach marked it or not. An amount and a count of the
   same number are two figures: "€50" is an amount, and a number with no currency beside it ("up to 50 each") counts as both. A Card
   they approved makes its figures theirs too; an app they only connected makes none. A tool is marked by Coach
-  (`suggested` on its rule), and one that goes ahead must carry the words in the notice too, since no figure of its shows it
-  (`rules_gates_unsaid`). It's a label only: signing it is a yes like any other, and nothing is refused for it.
-  **Each rule's gate, in the words the owner agrees to (design (A); Setup Eval runs 22 and 23; option 3, 19 Dec).** Each
-  rule's gate comes from its data alone (`rules.ts` `gatesOf`), never from Coach's words, a tool's name or KIFF's classes:
-  - asks before each use (a count of 0 asked, or a rule that asks with no figure);
-  - goes ahead (no figure, or only KIFF's own count written as KIFF's): tafs cloud says no line for it, served, recorded or
-    checked alike, and silence promises no asking. Where KIFF asks every call (a read-only tool KIFF classes money, a
-    browser's fill or click), every reader says "asks you before each use" instead, a limited read too: each tells it from
-    the same two halves (`agreed-asks.ts`), the session's own planque requests (read-only) and KIFF's classes read with the
-    reader's own session. Where KIFF's classes can't be read, such a tool's gate is left unsaid and the notice is served
-    with `lines_error`, so no Agree stands on it. tafs cloud keeps the served text's digest server-side, and an Agree on a
-    text that changed since (a class that changed) is refused `rows_changed`;
-  - goes ahead within its figures, then waits for the owner or is refused past each, named with its figure and window,
-    and a figure kept per something with what it's kept for ("Past 1 in total for each order"; a thing tafs cloud has no
-    word for is "each item (sheet row)"). KIFF's own guard (a count of 10,000 a calendar day, kept per nothing, matched
-    whole) is named only as "this limit": it's never drawn as a count, on any rule. Coach's text still says an
-    owner's own figure in digits, a write's own 10,000 a day included (`rules_unsaid`);
-  - never allowed (a count of 0 refused).
-
-  Each gate is a line `Tool: gate.` (`gate_*` words), named by the tool, so where it sits can't make it read as another
-  tool's. **The record is the text the owner was served** (`agreed-text.ts` `agreedNotice`): serving (`withLine`), the
-  agreement Approve records (`rulesAgreement`) and Approve's check read one function over the stored notice, in the notice's
-  own language (its `lang`, else the account's, never the reader's), so they are the same bytes by construction. Coach's text
-  is kept, and each rule's gate line is added after it unless the text already says a gate for that tool, under its title or
-  its own name. A notice written without its gate lines is agreed with them and signed on the first Agree. One Coach wrote
-  itself that the data contradicts is never said over, so Approve refuses it (`rules_gates_unsaid`), quoting
-  the exact line. A read KIFF asks for on every call (a read it classes money, KIFF's gate "asks" on the draft, a browser's
-  fill and click) whose rule doesn't ask each call is refused by its data (`rules_kiff_asks`) until the rule asks: the words
-  never promise less asking than KIFF does. KIFF's classes that can't be read are never "no class": with a read-only tool
-  no Card classes, Approve reads again (`gates_unread`) and signs nothing.
-
-  **What the owner reads on a rules notice, today.** The apps draw the notice's `text`: Coach's own words, then a gate
-  line for each rule that tafs cloud writes from the rule's data (`withGateWords`, served and recorded alike by
-  `agreed-text.ts` since kiff/tafs#3855), each named by the tool's own name or its catalog title (`toolNamed`). Setup's
-  definition carries no kept words, so kiff/agents' show offers the notice no `lines` and Coach writes its text itself
-  (`setupdef.ts`); with lines, show writes the text from every line before tafs cloud reads the notice (kiff/agents
-  `drawLines`). No app draws the notice's `lines`, so the money lines `withoutMoneyLines` drops change nothing the
-  owner reads. Approve holds the text to the rules: each figure is said (`rules_unsaid`), each rule's gate line is in
-  it word for word (`gatesUnsaid`, `rules_gates_unsaid`), it says where KIFF asks on every call
-  (`approval_rules_kiff_asks`), and the Card holds the agreed figures and past-limit choice (`rules_figures`,
-  `rules_on_exceed`). KIFF's own lines for each Card are drawn on the approval, in the person's language
-  (kiff/tafs#3943).
-  **A notice that can't be agreed to.** Where KIFF's class for one of a notice's tools can't be read, the notice is served
-  with `lines_error: "preview"` (`withError`, `notice-rows.ts`), the apps draw no Agree on it, and tafs cloud answers any
-  Agree on it 409 `rows_none`. An Agree on a text that changed since it was served is 409 `rows_changed`, and the app reads
-  the thread again. Elsewhere Agree is tafs cloud's `agreeable` on the confirm: the notice it agrees to isn't blank (its
-  rules, with a row of its text for each) and is the one shown above the confirm (`agreeRefused`). No app keeps a copy of
-  that rule.
-  **A money tool's lines.** The notice's own lines naming a money tool (a rule with a figure on an amount, a checkout's
-  pay aside) are dropped from what tafs cloud sends (`rules.ts`, `withoutMoneyLines`), whatever their `kept` says
-  (Approve still reads the notice as stored, a connection's line held to the grant's pins), but the text the apps draw
-  was written from them already, so the owner still reads Coach's words about it.
-  Its Cards are checked against the rule alone, never against words. No list of phrases reads what Coach meant.
-  tafs cloud writes no lines of its own for the figures. A notice's row keys are never Coach's to write: `cards`,
-  `card_title`, `rows_digest`, `lines_error`, and
-  `limit_lines`, which the apps once read. Any a notice brings are Coach's, and are dropped from every notice, with rules
-  or none, before it's sent or an Agree is checked over it (`withoutRows`, `notice-rows.ts`). So no app
-  draws Coach's lines as KIFF's, and no Agree stands on a digest Coach wrote.
+  (`suggested` on its rule). It's a label only: signing it is a yes like any other, and nothing is refused for it. Each is a
+  line of its own after Coach's sentence, "Coach's suggestion: Refund charge: €50 a day" (`servedNotice`), in the notice's
+  own language, else the account's. A figure that can't be said truly (a count of 0, KIFF's own stop, an amount with no
+  currency) leaves the tool named alone.
+  **What the person reads, and who says it.** Coach's notice is one sentence on the job. What each tool may do, when it asks,
+  each limit, who it may reach and how long a question waits are KIFF's lines, on the approval, in the person's language
+  (`category_lines`). So nothing reads Coach's sentence for a figure or a promise: "Invoice 2026-117" is the job's own
+  number, and was once taken for a limit nobody had set. The rules stay data: the Cards are held to them, and the notice is
+  served without them and without any `lines` (`noticeAsServed`, `agreed-text.ts`), by one function for what the apps are
+  sent and what Approve checks, so the two are the same bytes. An app that counts a notice's rows against its rules has no
+  rules to count.
+  **A term with no line of KIFF's isn't put to a signature** (`card_unworded`, `unwordedCard`). KIFF's answer is held against
+  itself, and no word of it is read: a Card's own `lines` come whole or not at all; the apps draw `category_lines` in their
+  place; so each of the Card's own lines is among them, but for what the lines by kind say already (`saidByKind`): a
+  tool's bare name, what it opens for every call, a count of 0, and all of a Card that refuses every call. KIFF's own stop and
+  how long a question waits are terms like any other, and so is a line KIFF adds one day. The same words are drawn once, for
+  two Cards or two purchases under one rule, and are true of each. A Card with tools has at least one line by kind. A tap, a taf being put on its version and an install all check it.
+  **What stays KIFF's.** Its Cards are checked against the rules alone, never against words. No list of phrases reads what
+  Coach meant. A notice's row keys are never Coach's to write: `cards`, `card_title`, `rows_digest`, `lines_error`, and
+  `limit_lines`, which the apps once read. Any a notice brings are dropped before it's sent (`withoutRows`,
+  `notice-rows.ts`), so no app draws Coach's lines as KIFF's.
   **The figures the owner agreed.** A rule may also carry the figures the owner read,
   `limits: [{quantity, window, limit}]`, 1 to 4: `quantity` as a Card writes it (`count` or
   `sum(<arg>)`, the argument 1 to 64 letters, digits, `_` or `.`, as kiff/agents' schema takes it; matched exactly, so `sum( amount )` is another quantity), `window` `call` (each
@@ -680,11 +623,11 @@ things (`runtime/src/cloud/approval.ts`):
   all: an empty list, a fifth figure, the same quantity, window and per twice with the same answer past it, or a limit that isn't
   such a number leaves the notice with no rules. KIFF's own count (`count`, `calendar_day`, 10,000,
   no `per`), which a notice may list as "KIFF adds it", is never the owner's figure: it is dropped
-  from the agreed rules as they're read, so it's neither held to the notice's words nor required on a
+  from the agreed rules as they're read, so it isn't required on a
   Card (Eval 45062249364: read as agreed, it made Setup agree to it, then require it on the refund's
   Card, until Coach changed the owner's rule). On a read tool, that count is KIFF's whatever `over` it carries
-  (`readsCountDropped`): reads refuse past it anyway, and read as the owner's per-tool figure it was asked for in each read
-  tool's words, against the reads Card's one count (an Eval, 26 Nov). A write's own 10,000 that refuses stays the owner's. The same notice shown again with another figure
+  (`readsCountDropped`): reads refuse past it anyway, and it's one count on the
+  reads' Card, never each tool's (an Eval, 26 Nov). A write's own 10,000 that refuses stays the owner's. The same notice shown again with another figure
   is other rules, and blocks the draft until agreed. At the check, each agreed figure is on a
   Card covering the tool with exactly that figure: `call` as a `per_action_max` of that quantity
   on the tool's grant, a total as an aggregate of that quantity with that `window`
@@ -719,18 +662,7 @@ things (`runtime/src/cloud/approval.ts`):
   43927756622: after a refused draft, Coach signed an hour's €50 held beside the agreed €5 a refund
   and €50 a day refused). A total for each item (`per`) is unagreed unless a figure with the same
   quantity, window and per names it, on any rule with figures. A count of 0 (each call asks) only asks, so it isn't
-  refused here. **A figure the notice's words don't say is refused** (`rules_unsaid`): the owner
-  agrees to what they read, so each agreed figure's number, in the Card's units or in hundredths,
-  is in the notice's `text` in digits ("€5", "5,00 €", "1.000"), or, for 1, as a word for one that
-  is never an article, with its language's per word at most three words after it ("one invoice per
-  order", "één factuur per bestelling", "eins pro Bestellung", "jedna faktura dla każdego
-  zamówienia"). An article never says 1 ("a", "un", "una", "ein", "een", "um": "una factura enviada
-  por correo" says no limit), nor a per word that is mostly a preposition ("na", "za", "je"), nor a
-  pair from two languages. Anything else, another figure in words, is unsaid.
-  The Cards stay as drafted: Coach hears the figures, shows the rules again with each one in
-  digits, and drafts again (Eval 44765665210: the
-  notice said "a draft invoice for each one", the Card held 10 a day and 1 per order, and it was
-  signed).
+  refused here.
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again.
@@ -1005,13 +937,10 @@ purchase rule: money opened, asked each time unless the owner gave limits for bu
 the owner's categories and limits in minor units, and never a sum, since a pay declares no amount
 (`a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
 every purchase asking is the purchase rule's mode.
-Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud refuses a notice that keeps a pay's
-limit in the instructions or by the connection, or says a figure its rules don't carry (`pay_line_kept`).
+Each of a pay's limits is in its rules, and on its Card.
 A pay's ways are part of packing the taf: Coach puts on the pay's rule the ways the job's shops need (`a-browser-taf@37`),
 and the person sees them on the Card they sign. A rule with no ways signs nothing, since a pay with none is refused at its
-first purchase, and Coach hears to pick them, never to ask (`pay_ways`). A rules notice whose words write KIFF's own count
-(10,000 a day) as a figure, on rules where the owner set no such limit, is refused (`rules_guard_count`): KIFF's count is a
-guard, never drawn as a count. A streamed message's log line names the skills its run started with, as name@version, so a
+first purchase, and Coach hears to pick them, never to ask (`pay_ways`). A streamed message's log line names the skills its run started with, as name@version, so a
 run shows which skills wrote its cards. A browser taf gets the product read whenever its job reports products with their
 prices, a search too, and Coach never asks
 planque for a browser grant's catalog, which it doesn't have: its tools are the ones its request named (`a-browser-taf@34`;

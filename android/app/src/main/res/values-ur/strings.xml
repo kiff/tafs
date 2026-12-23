@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">%1$s پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
     <string name="approval_ask_stale_asker">%1$s کے مانگنے کے بعد یہ درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے %1$s سے دوبارہ مانگیں۔</string>
     <string name="approval_ask_stale_unnamed">آپ کے فون پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_too_late">بہت دیر ہو گئی: %1$s سے آئی درخواست کا وقت پہلے ہی ختم ہو چکا تھا۔ کچھ منظور نہیں ہوا: %1$s سے دوبارہ مانگیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
@@ -209,6 +210,7 @@
     <string name="approval_unpaired_asked">آپ کے اکاؤنٹ میں سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔</string>
     <string name="approval_unpaired_computer">%1$s · سائن ان کا وقت: %2$s</string>
     <string name="approval_unpaired_declined">مسترد کر دیا گیا، اور اس کمپیوٹر کو سائن آؤٹ کر دیا گیا۔</string>
+    <string name="approval_unpaired_declined_still_signed_in">مسترد کر دیا گیا، لیکن وہ کمپیوٹر اب بھی سائن ان ہے۔ اسے ڈیوائسز میں جا کر سائن آؤٹ کریں۔</string>
     <string name="approval_unpaired_not_me">یہ میری طرف سے نہیں تھا</string>
     <string name="approval_view_only">منظور کرنے کے لیے اس فون پر دوبارہ سائن اِن کریں، یا اپنے دوسرے فون سے منظور کریں۔</string>
     <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ › آلات › آلہ شامل کریں۔</string>
@@ -2111,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">%1$s کا جواب دیں</string>
     <string name="needs_you_prompt_did_not_happen">کہیں کہ یہ نہیں ہوا: %1$s</string>
     <string name="needs_you_prompt_happened">کہیں کہ یہ ہوا: %1$s</string>
+    <string name="needs_you_ran_out_asked">پوچھا گیا: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">ابھی کریں</string>
+    <string name="needs_you_ran_out_label">وقت پر جواب نہیں دیا گیا</string>
+    <string name="needs_you_ran_out_leave_it">رہنے دیں</string>
+    <string name="needs_you_ran_out_no_money_moved">کوئی رقم منتقل نہیں ہوئی۔</string>
+    <string name="needs_you_ran_out_nothing_done">کچھ نہیں کیا گیا۔</string>
+    <string name="needs_you_ran_out_nothing_paid">کچھ ادا نہیں کیا گیا۔</string>
+    <string name="needs_you_ran_out_nothing_sent">کچھ نہیں بھیجا گیا۔</string>
+    <string name="needs_you_ran_out_ran_out">وقت ختم: %1$s</string>
     <string name="needs_you_refuse">مسترد کریں</string>
     <string name="needs_you_refused_approver_only">اس اکاؤنٹ پر روکی گئی کالوں کا جواب صرف منظور کنندہ دیتا ہے۔</string>
     <string name="needs_you_refused_card_changer">آپ نے وہ Card بدلا جس کے خلاف یہ روکا گیا تھا، اس لیے کوئی اور منظور کنندہ اس کا جواب دیتا ہے۔</string>

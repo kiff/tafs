@@ -95,6 +95,7 @@
     <string name="approval_ask_stale">O pedido mudou enquanto esperava em %1$s. Nada foi aprovado: peça de novo para ver o novo.</string>
     <string name="approval_ask_stale_asker">Este pedido mudou depois de %1$s o ter pedido. Nada foi aprovado: peça de novo a partir de %1$s para ver o novo.</string>
     <string name="approval_ask_stale_unnamed">O pedido mudou enquanto esperava no seu telefone. Nada foi aprovado: peça de novo para ver o novo.</string>
+    <string name="approval_ask_too_late">Tarde demais: o pedido de %1$s já tinha expirado. Nada foi aprovado: peça de novo a partir de %1$s.</string>
     <string name="approval_ask_wait_left">Confirme com o rosto ou a impressão digital. Faltam %1$s.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
     <string name="approval_biometry_face">desbloqueio facial</string>
@@ -209,6 +210,7 @@
     <string name="approval_unpaired_asked">Pedido a partir de um computador com sessão iniciada na sua conta, e não associado a este telemóvel.</string>
     <string name="approval_unpaired_computer">%1$s · com sessão iniciada desde %2$s</string>
     <string name="approval_unpaired_declined">Recusado, e a sessão desse computador foi terminada.</string>
+    <string name="approval_unpaired_declined_still_signed_in">Recusado, mas esse computador ainda tem sessão iniciada. Termine-a em Dispositivos.</string>
     <string name="approval_unpaired_not_me">Não fui eu</string>
     <string name="approval_view_only">Inicie sessão novamente neste telefone para aprovar, ou aprove a partir do seu outro telefone.</string>
     <string name="approval_view_only_mac">Este Mac só pode ver. Para aprovar aqui, adicione-o a partir do seu telefone: Conta › Dispositivos › Adicionar um dispositivo.</string>
@@ -2111,6 +2113,15 @@
     <string name="needs_you_prompt_answer_mac">responder %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Dizer que não aconteceu: %1$s</string>
     <string name="needs_you_prompt_happened">Dizer que aconteceu: %1$s</string>
+    <string name="needs_you_ran_out_asked">Perguntado %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Fazer agora</string>
+    <string name="needs_you_ran_out_label">Sem resposta a tempo</string>
+    <string name="needs_you_ran_out_leave_it">Deixar</string>
+    <string name="needs_you_ran_out_no_money_moved">Nenhum dinheiro foi movimentado.</string>
+    <string name="needs_you_ran_out_nothing_done">Nada foi feito.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nada foi pago.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nada foi enviado.</string>
+    <string name="needs_you_ran_out_ran_out">Expirou %1$s</string>
     <string name="needs_you_refuse">Recusar</string>
     <string name="needs_you_refused_approver_only">Nesta conta, só um aprovador responde a chamadas retidas.</string>
     <string name="needs_you_refused_card_changer">Alterou o Card com base no qual isto foi retido, por isso é outro aprovador que responde.</string>

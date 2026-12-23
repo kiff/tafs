@@ -284,6 +284,12 @@ final class ToolKindsTests: XCTestCase {
             let why = (c["why"] as? String).map { word($0) }
             let drawnWhy = row.sureness == .unknown || row.gateNotKnown ? ToolKinds.unknownWhy(row, app: "Stripe") : nil
             XCTAssertEqual(drawnWhy, why, name)
+            // The heading it's filed under, where the case names it: the tool's ordinary calls, not the ones that let somebody in.
+            if let group = c["group"] as? String {
+                let kinds: [String: ToolKind] = ["may_do.kind.read": .read, "may_do.kind.change": .write, "may_do.kind.irreversible": .irreversible,
+                                                 "may_do.kind.delete": .delete, "may_do.kind.money": .money]
+                XCTAssertEqual(ToolKinds.groups(rows).map(\.kind), [try XCTUnwrap(kinds[group], "\(name): a heading this test doesn't know")], name)
+            }
         }
     }
 
@@ -303,7 +309,9 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertFalse(rows[1].mayBeSaidToRead, "already signed a read: saying it again changes nothing")
         XCTAssertTrue(rows[1].readFloor, "still a read floor")
         XCTAssertEqual(ToolKinds.unknownWhy(rows[0], app: "Stripe"), Words.MayDo.Kind.unknownWhy(app: "Stripe"))
-        XCTAssertEqual(ToolKinds.unknownWhy(rows[1], app: "Stripe"), Words.MayDo.Kind.unknownWhyWrite)
+        // Signed a read, its access calls asking and its other calls within the Card's limits: headed by those other calls,
+        // which need no why (the shared table's "signed a read, access asks, other calls within the Card's limits").
+        XCTAssertNil(ToolKinds.unknownWhy(rows[1], app: "Stripe"))
         // A pick on this approval is still the person's to take back: its why stays "you can say so".
         let picked = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]}"#), picks: ["drafted": .read])
         XCTAssertTrue(picked[0].mayBeSaidToRead)

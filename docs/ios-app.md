@@ -1076,6 +1076,10 @@ description and a mark for which rows they fit.
 `handlers/card_gate.go`). Each grant carries `gate` (none, closed, asks, limits, open, unknown), and with it `gate_when` (the values
 an opening holds for, in KIFF's words), `gate_why: access` with `gate_else` (what the tool's other calls get), and `gate_limit: guard`
 (the only count is KIFF's daily safety limit). The rows group by kind and by that served rule, so one heading never holds two rules.
+Where only the calls that can give someone access are gated (`gate_why: access`) and KIFF says what the others get (`gate_else`), the
+row is headed by those ordinary calls (`ToolKindRow.headGate`, `headKind`: let through as they come, they read as a change, or a read
+for a read), and the access ask or refusal is the one line under it; where every call can give someone access, it stays headed by
+that gate.
 A grant with no gate, or one KIFF can't say yet, reads "not known" with `unknown_why_gate_missing` or `unknown_why_hands_out`; an
 unknown tool's why follows its gate (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). A signed kind below KIFF's floor
 is drawn at its class. Every case of the shared `vectors/card-gate.json` is drawn as it says (`ToolKindsTests`), as on Android.
