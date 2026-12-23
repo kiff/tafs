@@ -1132,7 +1132,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             HomeView(
               state,
               onNeedsYou = { tab = Tab.NeedsYou },
-              askWaiting = if (state.mode == Mode.kiff) asks.firstOrNull()?.let(bot.tafs.app.views::askComputer)?.takeIf { it.isNotBlank() } else null,
+              askWaiting = if (state.mode == Mode.kiff) asks.firstOrNull()?.let { bot.tafs.app.views.askComputer(it) }?.takeIf { it.isNotBlank() } else null,
               // The sample plays its next round; signed in, KIFF is read again.
               onPlayNext = { if (state.mode == Mode.sample) model.playNextDemoActions() else model.refresh() },
               onOpenTaf = { coachOpen = false; trialTaf = null; overviewOpen = false; calendarOpen = false; openTaf = it },
