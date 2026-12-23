@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Jetzt erledigen</string>
     <string name="needs_you_ran_out_label">Nicht rechtzeitig beantwortet</string>
     <string name="needs_you_ran_out_leave_it">Liegen lassen</string>
+    <string name="needs_you_ran_out_no_money_moved">Es wurde kein Geld bewegt.</string>
     <string name="needs_you_ran_out_nothing_done">Es wurde nichts getan.</string>
+    <string name="needs_you_ran_out_nothing_paid">Es wurde nichts bezahlt.</string>
+    <string name="needs_you_ran_out_nothing_sent">Es wurde nichts gesendet.</string>
     <string name="needs_you_ran_out_ran_out">Abgelaufen %1$s</string>
     <string name="needs_you_refuse">Ablehnen</string>
     <string name="needs_you_refused_approver_only">In diesem Konto beantwortet nur ein Genehmiger zurückgehaltene Aufrufe.</string>

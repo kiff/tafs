@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Tee kohe</string>
     <string name="needs_you_ran_out_label">Õigeks ajaks vastamata</string>
     <string name="needs_you_ran_out_leave_it">Jäta</string>
+    <string name="needs_you_ran_out_no_money_moved">Raha ei liikunud.</string>
     <string name="needs_you_ran_out_nothing_done">Midagi ei tehtud.</string>
+    <string name="needs_you_ran_out_nothing_paid">Midagi ei makstud.</string>
+    <string name="needs_you_ran_out_nothing_sent">Midagi ei saadetud.</string>
     <string name="needs_you_ran_out_ran_out">Aegus %1$s</string>
     <string name="needs_you_refuse">Keeldu</string>
     <string name="needs_you_refused_approver_only">Sellel kontol vastab kinni peetud päringutele ainult kinnitaja.</string>

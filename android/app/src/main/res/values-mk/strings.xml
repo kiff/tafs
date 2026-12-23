@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Направи го сега</string>
     <string name="needs_you_ran_out_label">Не е одговорено навреме</string>
     <string name="needs_you_ran_out_leave_it">Остави го</string>
+    <string name="needs_you_ran_out_no_money_moved">Не се помрднаа пари.</string>
     <string name="needs_you_ran_out_nothing_done">Ништо не е направено.</string>
+    <string name="needs_you_ran_out_nothing_paid">Ништо не е платено.</string>
+    <string name="needs_you_ran_out_nothing_sent">Ништо не е испратено.</string>
     <string name="needs_you_ran_out_ran_out">Истече %1$s</string>
     <string name="needs_you_refuse">Одбиј</string>
     <string name="needs_you_refused_approver_only">Само одобрувач одговара на задржани барања на оваа сметка.</string>

@@ -2043,7 +2043,10 @@
     <string name="needs_you_ran_out_do_it_now">ເຮັດດຽວນີ້</string>
     <string name="needs_you_ran_out_label">ບໍ່ໄດ້ຕອບທັນເວລາ</string>
     <string name="needs_you_ran_out_leave_it">ປະໄວ້</string>
+    <string name="needs_you_ran_out_no_money_moved">ບໍ່ມີເງິນເຄື່ອນຍ້າຍ.</string>
     <string name="needs_you_ran_out_nothing_done">ບໍ່ໄດ້ເຮັດຫຍັງ.</string>
+    <string name="needs_you_ran_out_nothing_paid">ບໍ່ໄດ້ຈ່າຍຫຍັງ.</string>
+    <string name="needs_you_ran_out_nothing_sent">ບໍ່ໄດ້ສົ່ງຫຍັງ.</string>
     <string name="needs_you_ran_out_ran_out">ໝົດເວລາ %1$s</string>
     <string name="needs_you_refuse">ປະຕິເສດ</string>
     <string name="needs_you_refused_approver_only">ມີແຕ່ຜູ້ອະນຸມັດທີ່ຕອບການໂທທີ່ພັກໄວ້ໃນບັນຊີນີ້.</string>

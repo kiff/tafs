@@ -2174,7 +2174,10 @@ object Words {
       val doItNow: String get() = Res.s(R.string.needs_you_ran_out_do_it_now)
       val label: String get() = Res.s(R.string.needs_you_ran_out_label)
       val leaveIt: String get() = Res.s(R.string.needs_you_ran_out_leave_it)
+      val noMoneyMoved: String get() = Res.s(R.string.needs_you_ran_out_no_money_moved)
       val nothingDone: String get() = Res.s(R.string.needs_you_ran_out_nothing_done)
+      val nothingPaid: String get() = Res.s(R.string.needs_you_ran_out_nothing_paid)
+      val nothingSent: String get() = Res.s(R.string.needs_you_ran_out_nothing_sent)
       fun ranOut(time: String): String = Res.s(R.string.needs_you_ran_out_ran_out, time)
     }
     val refuse: String get() = Res.s(R.string.needs_you_refuse)

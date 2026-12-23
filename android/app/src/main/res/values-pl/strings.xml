@@ -2265,7 +2265,10 @@
     <string name="needs_you_ran_out_do_it_now">Zrób to teraz</string>
     <string name="needs_you_ran_out_label">Brak odpowiedzi na czas</string>
     <string name="needs_you_ran_out_leave_it">Zostaw</string>
+    <string name="needs_you_ran_out_no_money_moved">Żadne pieniądze nie zostały przesunięte.</string>
     <string name="needs_you_ran_out_nothing_done">Nic nie zostało zrobione.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nic nie zostało zapłacone.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nic nie zostało wysłane.</string>
     <string name="needs_you_ran_out_ran_out">Wygasło %1$s</string>
     <string name="needs_you_refuse">Odrzuć</string>
     <string name="needs_you_refused_approver_only">Na tym koncie na oczekujące wywołania odpowiada tylko zatwierdzający.</string>

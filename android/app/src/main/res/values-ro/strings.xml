@@ -2191,7 +2191,10 @@
     <string name="needs_you_ran_out_do_it_now">Fă-o acum</string>
     <string name="needs_you_ran_out_label">Fără răspuns la timp</string>
     <string name="needs_you_ran_out_leave_it">Lasă</string>
+    <string name="needs_you_ran_out_no_money_moved">Nu s-au mișcat bani.</string>
     <string name="needs_you_ran_out_nothing_done">Nu s-a făcut nimic.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nu s-a plătit nimic.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nu s-a trimis nimic.</string>
     <string name="needs_you_ran_out_ran_out">A expirat %1$s</string>
     <string name="needs_you_refuse">Refuzați</string>
     <string name="needs_you_refused_approver_only">Doar un aprobator răspunde la apelurile reținute în acest cont.</string>

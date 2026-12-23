@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">ابھی کریں</string>
     <string name="needs_you_ran_out_label">وقت پر جواب نہیں دیا گیا</string>
     <string name="needs_you_ran_out_leave_it">رہنے دیں</string>
+    <string name="needs_you_ran_out_no_money_moved">کوئی رقم منتقل نہیں ہوئی۔</string>
     <string name="needs_you_ran_out_nothing_done">کچھ نہیں کیا گیا۔</string>
+    <string name="needs_you_ran_out_nothing_paid">کچھ ادا نہیں کیا گیا۔</string>
+    <string name="needs_you_ran_out_nothing_sent">کچھ نہیں بھیجا گیا۔</string>
     <string name="needs_you_ran_out_ran_out">وقت ختم: %1$s</string>
     <string name="needs_you_refuse">مسترد کریں</string>
     <string name="needs_you_refused_approver_only">اس اکاؤنٹ پر روکی گئی کالوں کا جواب صرف منظور کنندہ دیتا ہے۔</string>

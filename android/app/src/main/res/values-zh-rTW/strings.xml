@@ -2043,7 +2043,10 @@
     <string name="needs_you_ran_out_do_it_now">立即執行</string>
     <string name="needs_you_ran_out_label">未及時回覆</string>
     <string name="needs_you_ran_out_leave_it">不用了</string>
+    <string name="needs_you_ran_out_no_money_moved">沒有任何資金移動。</string>
     <string name="needs_you_ran_out_nothing_done">沒有執行任何動作。</string>
+    <string name="needs_you_ran_out_nothing_paid">沒有支付任何款項。</string>
+    <string name="needs_you_ran_out_nothing_sent">沒有傳送任何內容。</string>
     <string name="needs_you_ran_out_ran_out">逾時時間：%1$s</string>
     <string name="needs_you_refuse">拒絕</string>
     <string name="needs_you_refused_approver_only">此帳號中只有核准者能回覆已保留的呼叫。</string>

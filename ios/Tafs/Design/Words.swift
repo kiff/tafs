@@ -4064,8 +4064,14 @@ enum Words {
             static var label: String { Words.line("needs_you.ran_out.label") }
             /// Leave it
             static var leaveIt: String { Words.line("needs_you.ran_out.leave_it") }
+            /// No money moved.
+            static var noMoneyMoved: String { Words.line("needs_you.ran_out.no_money_moved") }
             /// Nothing was done.
             static var nothingDone: String { Words.line("needs_you.ran_out.nothing_done") }
+            /// Nothing was paid.
+            static var nothingPaid: String { Words.line("needs_you.ran_out.nothing_paid") }
+            /// Nothing was sent.
+            static var nothingSent: String { Words.line("needs_you.ran_out.nothing_sent") }
             /// Ran out {time}
             static func ranOut(time: String) -> String { Words.line("needs_you.ran_out.ran_out", time) }
         }

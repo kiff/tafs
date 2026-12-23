@@ -2043,7 +2043,10 @@
     <string name="needs_you_ran_out_do_it_now">今すぐ実行</string>
     <string name="needs_you_ran_out_label">時間内に回答がありませんでした</string>
     <string name="needs_you_ran_out_leave_it">そのままにする</string>
+    <string name="needs_you_ran_out_no_money_moved">お金は動いていません。</string>
     <string name="needs_you_ran_out_nothing_done">何も実行されていません。</string>
+    <string name="needs_you_ran_out_nothing_paid">何も支払われていません。</string>
+    <string name="needs_you_ran_out_nothing_sent">何も送信されていません。</string>
     <string name="needs_you_ran_out_ran_out">期限切れ: %1$s</string>
     <string name="needs_you_refuse">拒否</string>
     <string name="needs_you_refused_approver_only">このアカウントでは、保留中の呼び出しには承認者のみが回答します。</string>

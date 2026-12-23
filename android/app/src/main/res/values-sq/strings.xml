@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Bëje tani</string>
     <string name="needs_you_ran_out_label">Nuk u përgjigj në kohë</string>
     <string name="needs_you_ran_out_leave_it">Lëre</string>
+    <string name="needs_you_ran_out_no_money_moved">Nuk lëvizën para.</string>
     <string name="needs_you_ran_out_nothing_done">Nuk u bë asgjë.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nuk u pagua asgjë.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nuk u dërgua asgjë.</string>
     <string name="needs_you_ran_out_ran_out">Skadoi %1$s</string>
     <string name="needs_you_refuse">Refuzoni</string>
     <string name="needs_you_refused_approver_only">Vetëm një miratues u përgjigjet thirrjeve të mbajtura në këtë llogari.</string>

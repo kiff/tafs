@@ -2043,7 +2043,10 @@
     <string name="needs_you_ran_out_do_it_now">ทำเลย</string>
     <string name="needs_you_ran_out_label">ไม่ได้ตอบทันเวลา</string>
     <string name="needs_you_ran_out_leave_it">ไม่ต้องทำ</string>
+    <string name="needs_you_ran_out_no_money_moved">ไม่มีการเคลื่อนย้ายเงิน</string>
     <string name="needs_you_ran_out_nothing_done">ไม่ได้ทำอะไร</string>
+    <string name="needs_you_ran_out_nothing_paid">ไม่ได้จ่ายอะไร</string>
+    <string name="needs_you_ran_out_nothing_sent">ไม่ได้ส่งอะไร</string>
     <string name="needs_you_ran_out_ran_out">หมดเวลาเมื่อ %1$s</string>
     <string name="needs_you_refuse">ปฏิเสธ</string>
     <string name="needs_you_refused_approver_only">เฉพาะผู้อนุมัติเท่านั้นที่ตอบการเรียกที่ถูกพักไว้ในบัญชีนี้ได้</string>

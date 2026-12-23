@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">अहिले गर्नुहोस्</string>
     <string name="needs_you_ran_out_label">समयमै जवाफ दिइएन</string>
     <string name="needs_you_ran_out_leave_it">रहन दिनुहोस्</string>
+    <string name="needs_you_ran_out_no_money_moved">कुनै पैसा सरेन।</string>
     <string name="needs_you_ran_out_nothing_done">केही गरिएन।</string>
+    <string name="needs_you_ran_out_nothing_paid">केही पनि भुक्तानी गरिएन।</string>
+    <string name="needs_you_ran_out_nothing_sent">केही पनि पठाइएन।</string>
     <string name="needs_you_ran_out_ran_out">समय सकियो: %1$s</string>
     <string name="needs_you_refuse">अस्वीकार गर्नुहोस्</string>
     <string name="needs_you_refused_approver_only">यस खातामा रोकिएका कलको जवाफ स्वीकृतिकर्ताले मात्र दिन्छन्।</string>

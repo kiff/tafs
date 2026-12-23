@@ -2191,7 +2191,10 @@
     <string name="needs_you_ran_out_do_it_now">Učinite sada</string>
     <string name="needs_you_ran_out_label">Nije odgovoreno na vreme</string>
     <string name="needs_you_ran_out_leave_it">Ostavite</string>
+    <string name="needs_you_ran_out_no_money_moved">Novac se nije pomerio.</string>
     <string name="needs_you_ran_out_nothing_done">Ništa nije urađeno.</string>
+    <string name="needs_you_ran_out_nothing_paid">Ništa nije plaćeno.</string>
+    <string name="needs_you_ran_out_nothing_sent">Ništa nije poslato.</string>
     <string name="needs_you_ran_out_ran_out">Isteklo %1$s</string>
     <string name="needs_you_refuse">Odbijte</string>
     <string name="needs_you_refused_approver_only">Na zadržane pozive na ovom nalogu odgovara samo odobravatelj.</string>

@@ -2043,7 +2043,10 @@
     <string name="needs_you_ran_out_do_it_now">ធ្វើឥឡូវនេះ</string>
     <string name="needs_you_ran_out_label">មិនបានឆ្លើយទាន់ពេល</string>
     <string name="needs_you_ran_out_leave_it">ទុកចោល</string>
+    <string name="needs_you_ran_out_no_money_moved">គ្មានប្រាក់ត្រូវបានផ្ទេរទេ។</string>
     <string name="needs_you_ran_out_nothing_done">មិនបានធ្វើអ្វីទេ។</string>
+    <string name="needs_you_ran_out_nothing_paid">មិនបានបង់អ្វីទេ។</string>
+    <string name="needs_you_ran_out_nothing_sent">មិនបានផ្ញើអ្វីទេ។</string>
     <string name="needs_you_ran_out_ran_out">ផុតពេល %1$s</string>
     <string name="needs_you_refuse">បដិសេធ</string>
     <string name="needs_you_refused_approver_only">មានតែអ្នកអនុម័តប៉ុណ្ណោះដែលឆ្លើយការហៅដែលផ្អាកទុកលើគណនីនេះ។</string>

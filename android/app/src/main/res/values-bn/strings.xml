@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">এখনই করুন</string>
     <string name="needs_you_ran_out_label">সময়মতো উত্তর দেওয়া হয়নি</string>
     <string name="needs_you_ran_out_leave_it">থাক</string>
+    <string name="needs_you_ran_out_no_money_moved">কোনো টাকা লেনদেন হয়নি।</string>
     <string name="needs_you_ran_out_nothing_done">কিছুই করা হয়নি।</string>
+    <string name="needs_you_ran_out_nothing_paid">কিছুই পরিশোধ করা হয়নি।</string>
+    <string name="needs_you_ran_out_nothing_sent">কিছুই পাঠানো হয়নি।</string>
     <string name="needs_you_ran_out_ran_out">সময় শেষ: %1$s</string>
     <string name="needs_you_refuse">প্রত্যাখ্যান করুন</string>
     <string name="needs_you_refused_approver_only">এই অ্যাকাউন্টে শুধু একজন অনুমোদনকারী ধরে রাখা কলের উত্তর দেন।</string>

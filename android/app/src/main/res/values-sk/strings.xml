@@ -2265,7 +2265,10 @@
     <string name="needs_you_ran_out_do_it_now">Urobiť teraz</string>
     <string name="needs_you_ran_out_label">Nezodpovedané včas</string>
     <string name="needs_you_ran_out_leave_it">Nechať tak</string>
+    <string name="needs_you_ran_out_no_money_moved">Žiadne peniaze sa nepohli.</string>
     <string name="needs_you_ran_out_nothing_done">Nič sa neurobilo.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nič sa nezaplatilo.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nič sa neodoslalo.</string>
     <string name="needs_you_ran_out_ran_out">Vypršalo %1$s</string>
     <string name="needs_you_refuse">Odmietnuť</string>
     <string name="needs_you_refused_approver_only">Na pozdržané volania v tomto účte odpovedá len schvaľovateľ.</string>

@@ -2265,7 +2265,10 @@
     <string name="needs_you_ran_out_do_it_now">Atlikti dabar</string>
     <string name="needs_you_ran_out_label">Neatsakyta laiku</string>
     <string name="needs_you_ran_out_leave_it">Palikti</string>
+    <string name="needs_you_ran_out_no_money_moved">Pinigai nepajudėjo.</string>
     <string name="needs_you_ran_out_nothing_done">Nieko nepadaryta.</string>
+    <string name="needs_you_ran_out_nothing_paid">Niekas nesumokėta.</string>
+    <string name="needs_you_ran_out_nothing_sent">Niekas neišsiųsta.</string>
     <string name="needs_you_ran_out_ran_out">Baigėsi %1$s</string>
     <string name="needs_you_refuse">Atmesti</string>
     <string name="needs_you_refused_approver_only">Šioje paskyroje į sulaikytas užklausas atsako tik tvirtintojas.</string>

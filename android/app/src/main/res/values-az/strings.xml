@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">İndi et</string>
     <string name="needs_you_ran_out_label">Vaxtında cavab verilmədi</string>
     <string name="needs_you_ran_out_leave_it">Belə qalsın</string>
+    <string name="needs_you_ran_out_no_money_moved">Heç bir pul hərəkət etmədi.</string>
     <string name="needs_you_ran_out_nothing_done">Heç nə edilmədi.</string>
+    <string name="needs_you_ran_out_nothing_paid">Heç nə ödənilmədi.</string>
+    <string name="needs_you_ran_out_nothing_sent">Heç nə göndərilmədi.</string>
     <string name="needs_you_ran_out_ran_out">Vaxtı bitib: %1$s</string>
     <string name="needs_you_refuse">Rədd edin</string>
     <string name="needs_you_refused_approver_only">Bu hesabda saxlanılan çağırışlara yalnız təsdiqləyici cavab verir.</string>

@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Végrehajtás most</string>
     <string name="needs_you_ran_out_label">Nem érkezett válasz időben</string>
     <string name="needs_you_ran_out_leave_it">Hagyd</string>
+    <string name="needs_you_ran_out_no_money_moved">Nem mozdult pénz.</string>
     <string name="needs_you_ran_out_nothing_done">Semmi sem történt.</string>
+    <string name="needs_you_ran_out_nothing_paid">Semmi sem lett kifizetve.</string>
+    <string name="needs_you_ran_out_nothing_sent">Semmi sem lett elküldve.</string>
     <string name="needs_you_ran_out_ran_out">Lejárt: %1$s</string>
     <string name="needs_you_refuse">Elutasítás</string>
     <string name="needs_you_refused_approver_only">Ebben a fiókban a visszatartott hívásokra csak jóváhagyó válaszolhat.</string>

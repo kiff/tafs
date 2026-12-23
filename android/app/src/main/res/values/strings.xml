@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Do it now</string>
     <string name="needs_you_ran_out_label">Not answered in time</string>
     <string name="needs_you_ran_out_leave_it">Leave it</string>
+    <string name="needs_you_ran_out_no_money_moved">No money moved.</string>
     <string name="needs_you_ran_out_nothing_done">Nothing was done.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nothing was paid.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nothing was sent.</string>
     <string name="needs_you_ran_out_ran_out">Ran out %1$s</string>
     <string name="needs_you_refuse">Refuse</string>
     <string name="needs_you_refused_approver_only">Only an approver answers held calls on this account.</string>

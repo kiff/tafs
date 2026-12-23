@@ -2191,7 +2191,10 @@
     <string name="needs_you_ran_out_do_it_now">Izpildīt tagad</string>
     <string name="needs_you_ran_out_label">Nav atbildēts laikā</string>
     <string name="needs_you_ran_out_leave_it">Atstāt</string>
+    <string name="needs_you_ran_out_no_money_moved">Nauda netika kustināta.</string>
     <string name="needs_you_ran_out_nothing_done">Nekas netika izdarīts.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nekas netika samaksāts.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nekas netika nosūtīts.</string>
     <string name="needs_you_ran_out_ran_out">Beidzās %1$s</string>
     <string name="needs_you_refuse">Atteikt</string>
     <string name="needs_you_refused_approver_only">Šajā kontā uz aizturētiem izsaukumiem atbild tikai apstiprinātājs.</string>

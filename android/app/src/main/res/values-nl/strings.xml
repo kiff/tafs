@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Nu doen</string>
     <string name="needs_you_ran_out_label">Niet op tijd beantwoord</string>
     <string name="needs_you_ran_out_leave_it">Laten</string>
+    <string name="needs_you_ran_out_no_money_moved">Er is geen geld verplaatst.</string>
     <string name="needs_you_ran_out_nothing_done">Er is niets gedaan.</string>
+    <string name="needs_you_ran_out_nothing_paid">Er is niets betaald.</string>
+    <string name="needs_you_ran_out_nothing_sent">Er is niets verzonden.</string>
     <string name="needs_you_ran_out_ran_out">Verlopen %1$s</string>
     <string name="needs_you_refuse">Weigeren</string>
     <string name="needs_you_refused_approver_only">Alleen een goedkeurder beantwoordt vastgehouden aanroepen in dit account.</string>

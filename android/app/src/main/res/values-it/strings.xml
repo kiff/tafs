@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Fallo ora</string>
     <string name="needs_you_ran_out_label">Nessuna risposta in tempo</string>
     <string name="needs_you_ran_out_leave_it">Lascia stare</string>
+    <string name="needs_you_ran_out_no_money_moved">Non si è mosso denaro.</string>
     <string name="needs_you_ran_out_nothing_done">Non è stato fatto nulla.</string>
+    <string name="needs_you_ran_out_nothing_paid">Non è stato pagato nulla.</string>
+    <string name="needs_you_ran_out_nothing_sent">Non è stato inviato nulla.</string>
     <string name="needs_you_ran_out_ran_out">Scaduto %1$s</string>
     <string name="needs_you_refuse">Rifiuta</string>
     <string name="needs_you_refused_approver_only">In questo account solo un approvatore risponde alle chiamate trattenute.</string>

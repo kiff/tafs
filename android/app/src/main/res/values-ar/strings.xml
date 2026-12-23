@@ -2413,7 +2413,10 @@
     <string name="needs_you_ran_out_do_it_now">نفّذه الآن</string>
     <string name="needs_you_ran_out_label">لم تتم الإجابة في الوقت المحدد</string>
     <string name="needs_you_ran_out_leave_it">اتركه</string>
+    <string name="needs_you_ran_out_no_money_moved">لم تتحرك أي أموال.</string>
     <string name="needs_you_ran_out_nothing_done">لم يتم تنفيذ أي شيء.</string>
+    <string name="needs_you_ran_out_nothing_paid">لم يتم دفع أي شيء.</string>
+    <string name="needs_you_ran_out_nothing_sent">لم يتم إرسال أي شيء.</string>
     <string name="needs_you_ran_out_ran_out">انتهت المهلة %1$s</string>
     <string name="needs_you_refuse">الرفض</string>
     <string name="needs_you_refused_approver_only">لا يردّ على طلبات الاستدعاء المعلّقة في هذا الحساب إلا المعتمِد.</string>

@@ -2265,7 +2265,10 @@
     <string name="needs_you_ran_out_do_it_now">Izvedite zdaj</string>
     <string name="needs_you_ran_out_label">Ni bilo pravočasnega odgovora</string>
     <string name="needs_you_ran_out_leave_it">Pustite</string>
+    <string name="needs_you_ran_out_no_money_moved">Denar se ni premaknil.</string>
     <string name="needs_you_ran_out_nothing_done">Nič ni bilo narejeno.</string>
+    <string name="needs_you_ran_out_nothing_paid">Nič ni bilo plačano.</string>
+    <string name="needs_you_ran_out_nothing_sent">Nič ni bilo poslano.</string>
     <string name="needs_you_ran_out_ran_out">Poteklo %1$s</string>
     <string name="needs_you_refuse">Zavrni</string>
     <string name="needs_you_refused_approver_only">Na zadržane klice v tem računu odgovarja samo odobritelj.</string>

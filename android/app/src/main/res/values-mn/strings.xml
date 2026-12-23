@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Одоо хийх</string>
     <string name="needs_you_ran_out_label">Хугацаандаа хариулаагүй</string>
     <string name="needs_you_ran_out_leave_it">Орхих</string>
+    <string name="needs_you_ran_out_no_money_moved">Ямар ч мөнгө шилжээгүй.</string>
     <string name="needs_you_ran_out_nothing_done">Юу ч хийгдээгүй.</string>
+    <string name="needs_you_ran_out_nothing_paid">Юу ч төлөгдөөгүй.</string>
+    <string name="needs_you_ran_out_nothing_sent">Юу ч илгээгдээгүй.</string>
     <string name="needs_you_ran_out_ran_out">Хугацаа дууссан: %1$s</string>
     <string name="needs_you_refuse">Татгалзах</string>
     <string name="needs_you_refused_approver_only">Энэ бүртгэл дээр зөвхөн зөвшөөрөгч түр барьсан дуудлагад хариулна.</string>

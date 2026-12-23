@@ -2043,7 +2043,10 @@
     <string name="needs_you_ran_out_do_it_now">Lakukan sekarang</string>
     <string name="needs_you_ran_out_label">Tidak dijawab tepat waktu</string>
     <string name="needs_you_ran_out_leave_it">Biarkan</string>
+    <string name="needs_you_ran_out_no_money_moved">Tidak ada uang yang berpindah.</string>
     <string name="needs_you_ran_out_nothing_done">Tidak ada yang dilakukan.</string>
+    <string name="needs_you_ran_out_nothing_paid">Tidak ada yang dibayar.</string>
+    <string name="needs_you_ran_out_nothing_sent">Tidak ada yang dikirim.</string>
     <string name="needs_you_ran_out_ran_out">Habis waktu %1$s</string>
     <string name="needs_you_refuse">Tolak</string>
     <string name="needs_you_refused_approver_only">Hanya penyetuju yang menjawab panggilan yang ditahan di akun ini.</string>

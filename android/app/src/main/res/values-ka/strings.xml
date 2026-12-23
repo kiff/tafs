@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">ახლავე შესრულება</string>
     <string name="needs_you_ran_out_label">დროულად პასუხი არ გაცემულა</string>
     <string name="needs_you_ran_out_leave_it">დატოვება</string>
+    <string name="needs_you_ran_out_no_money_moved">ფული არ გადაადგილებულა.</string>
     <string name="needs_you_ran_out_nothing_done">არაფერი გაკეთებულა.</string>
+    <string name="needs_you_ran_out_nothing_paid">არაფერი გადახდილა.</string>
+    <string name="needs_you_ran_out_nothing_sent">არაფერი გაგზავნილა.</string>
     <string name="needs_you_ran_out_ran_out">ვადა ამოიწურა: %1$s</string>
     <string name="needs_you_refuse">უარყავით</string>
     <string name="needs_you_refused_approver_only">ამ ანგარიშზე დაკავებულ ზარებს მხოლოდ დამმტკიცებელი პასუხობს.</string>

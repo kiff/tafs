@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Häzir ýerine ýetir</string>
     <string name="needs_you_ran_out_label">Wagtynda jogap berilmedi</string>
     <string name="needs_you_ran_out_leave_it">Goý</string>
+    <string name="needs_you_ran_out_no_money_moved">Hiç hili pul hereket etmedi.</string>
     <string name="needs_you_ran_out_nothing_done">Hiç zat edilmedi.</string>
+    <string name="needs_you_ran_out_nothing_paid">Hiç zat tölenmedi.</string>
+    <string name="needs_you_ran_out_nothing_sent">Hiç zat iberilmedi.</string>
     <string name="needs_you_ran_out_ran_out">Möhleti gutardy: %1$s</string>
     <string name="needs_you_refuse">Ret ediň</string>
     <string name="needs_you_refused_approver_only">Bu hasapda saklanan çagyryşlara diňe tassyklaýjy jogap berýär.</string>

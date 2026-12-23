@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Le faire maintenant</string>
     <string name="needs_you_ran_out_label">Sans réponse à temps</string>
     <string name="needs_you_ran_out_leave_it">Laisser</string>
+    <string name="needs_you_ran_out_no_money_moved">Aucun argent n\'a bougé.</string>
     <string name="needs_you_ran_out_nothing_done">Rien n\'a été fait.</string>
+    <string name="needs_you_ran_out_nothing_paid">Rien n\'a été payé.</string>
+    <string name="needs_you_ran_out_nothing_sent">Rien n\'a été envoyé.</string>
     <string name="needs_you_ran_out_ran_out">Expiré %1$s</string>
     <string name="needs_you_refuse">Refuser</string>
     <string name="needs_you_refused_approver_only">Seul un approbateur répond aux appels retenus sur ce compte.</string>

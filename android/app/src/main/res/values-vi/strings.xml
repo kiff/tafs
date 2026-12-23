@@ -2043,7 +2043,10 @@
     <string name="needs_you_ran_out_do_it_now">Làm ngay</string>
     <string name="needs_you_ran_out_label">Không được trả lời kịp thời</string>
     <string name="needs_you_ran_out_leave_it">Bỏ qua</string>
+    <string name="needs_you_ran_out_no_money_moved">Không có khoản tiền nào được chuyển.</string>
     <string name="needs_you_ran_out_nothing_done">Chưa có gì được thực hiện.</string>
+    <string name="needs_you_ran_out_nothing_paid">Chưa có gì được thanh toán.</string>
+    <string name="needs_you_ran_out_nothing_sent">Chưa có gì được gửi.</string>
     <string name="needs_you_ran_out_ran_out">Hết hạn %1$s</string>
     <string name="needs_you_refuse">Từ chối</string>
     <string name="needs_you_refused_approver_only">Chỉ người phê duyệt mới trả lời các lệnh gọi bị giữ trên tài khoản này.</string>

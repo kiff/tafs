@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Направете го сега</string>
     <string name="needs_you_ran_out_label">Без отговор навреме</string>
     <string name="needs_you_ran_out_leave_it">Оставете го</string>
+    <string name="needs_you_ran_out_no_money_moved">Не бяха движени пари.</string>
     <string name="needs_you_ran_out_nothing_done">Нищо не беше направено.</string>
+    <string name="needs_you_ran_out_nothing_paid">Нищо не беше платено.</string>
+    <string name="needs_you_ran_out_nothing_sent">Нищо не беше изпратено.</string>
     <string name="needs_you_ran_out_ran_out">Изтекло %1$s</string>
     <string name="needs_you_refuse">Отказ</string>
     <string name="needs_you_refused_approver_only">В този акаунт на задържани заявки отговаря само одобряващ.</string>

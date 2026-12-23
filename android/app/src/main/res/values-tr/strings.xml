@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Şimdi yap</string>
     <string name="needs_you_ran_out_label">Zamanında yanıtlanmadı</string>
     <string name="needs_you_ran_out_leave_it">Bırak</string>
+    <string name="needs_you_ran_out_no_money_moved">Hiç para hareket etmedi.</string>
     <string name="needs_you_ran_out_nothing_done">Hiçbir şey yapılmadı.</string>
+    <string name="needs_you_ran_out_nothing_paid">Hiçbir şey ödenmedi.</string>
+    <string name="needs_you_ran_out_nothing_sent">Hiçbir şey gönderilmedi.</string>
     <string name="needs_you_ran_out_ran_out">Süresi doldu: %1$s</string>
     <string name="needs_you_refuse">Reddet</string>
     <string name="needs_you_refused_approver_only">Bu hesapta tutulan çağrıları yalnızca bir onaylayıcı yanıtlar.</string>

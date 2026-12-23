@@ -2117,7 +2117,10 @@
     <string name="needs_you_ran_out_do_it_now">Կատարել հիմա</string>
     <string name="needs_you_ran_out_label">Ժամանակին չպատասխանվեց</string>
     <string name="needs_you_ran_out_leave_it">Թողնել</string>
+    <string name="needs_you_ran_out_no_money_moved">Գումար չի շարժվել։</string>
     <string name="needs_you_ran_out_nothing_done">Ոչինչ չի արվել։</string>
+    <string name="needs_you_ran_out_nothing_paid">Ոչինչ չի վճարվել։</string>
+    <string name="needs_you_ran_out_nothing_sent">Ոչինչ չի ուղարկվել։</string>
     <string name="needs_you_ran_out_ran_out">Ժամկետը լրացել է՝ %1$s</string>
     <string name="needs_you_refuse">Մերժեք</string>
     <string name="needs_you_refused_approver_only">Այս հաշվում պահված զանգերին պատասխանում է միայն հաստատողը։</string>
