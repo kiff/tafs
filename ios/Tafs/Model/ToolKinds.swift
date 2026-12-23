@@ -57,13 +57,16 @@ struct ToolKindRow: Equatable, Identifiable {
     var draftGate: Gate? = nil
     var id: String { action }
 
-    /// The gate the row is headed by: for an access gate KIFF says the tool's other calls of (`gate_else`), those other
-    /// calls', the access ask or refusal being the one line under it (`ToolKinds.accessLines`); else its own.
-    var headGate: Gate { access ? gateElse ?? gate : gate }
+    /// Whether the row is headed by the tool's ordinary calls: an access gate KIFF says asks or is closed, with what the other
+    /// calls get (`gate_else`). An access gate KIFF can't say yet heads the row itself, "not known", as the table has it.
+    var headedByOthers: Bool { access && gateElse != nil && (gate == .asks || gate == .closed) }
+    /// The gate the row is headed by: the ordinary calls' where `headedByOthers`, the access ask or refusal being the one
+    /// line under it (`ToolKinds.accessLines`); else its own.
+    var headGate: Gate { headedByOthers ? gateElse ?? gate : gate }
     /// The kind a rule of `headGate` is said for: a tool's other calls that KIFF lets through as they come (`gate_else: none`)
     /// are only ever a read or a plain change, whatever the tool's class (kiff/cloud card_gate.go), so they read as one.
     func headKind(_ base: ToolKind) -> ToolKind {
-        access && gateElse == ToolKindRow.Gate.none && base > .write ? .write : base
+        headedByOthers && gateElse == ToolKindRow.Gate.none && base > .write ? .write : base
     }
 
     /// What KIFF does with the grant's calls, served by KIFF (kiff/cloud handlers/card_gate.go) and never worked out here: none
@@ -199,15 +202,17 @@ enum ToolKinds {
         }
     }
 
-    /// For an access gate, the one line under the row: where the heading is the tool's other calls (`headGate`), the calls
-    /// that can give someone access ask, or are closed; where every call can give someone access, that alone. Empty otherwise,
-    /// and for a gate KIFF can't say yet.
+    /// For an access gate, the lines under the row: where it's headed by the tool's ordinary calls (`headedByOthers`), the
+    /// one line that the calls that can give someone access ask, or are closed; where every call can, that alone; where KIFF
+    /// can't say yet what the access calls get, what the other calls get.
     static func accessLines(_ row: ToolKindRow) -> [String] {
         guard row.access else { return [] }
         // Only a gate KIFF says asks or is closed names what the access calls do; one it can't say yet names nothing.
         let first: [String] = row.gate == .asks ? [Words.MayDo.Kind.accessAsks] : row.gate == .closed ? [Words.MayDo.Kind.accessClosed] : []
-        guard row.gateElse != nil else { return first.isEmpty ? [] : [Words.MayDo.Kind.accessEvery] }
-        return first
+        guard let other = row.gateElse else { return first.isEmpty ? [] : [Words.MayDo.Kind.accessEvery] }
+        // Headed by the ordinary calls: the access line alone. Not (a gate KIFF can't say yet): what the others get, under it.
+        return row.headedByOthers ? first
+            : first + [Words.MayDo.Kind.accessElse(rule: ruleOf(other, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit))]
     }
 
     /// Why a tool runs as its gate says, under a row KIFF doesn't know or whose gate isn't known: asks says it asks each time,
