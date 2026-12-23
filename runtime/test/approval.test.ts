@@ -5087,6 +5087,24 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String((await tap({ tool: "delete_note", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10 }] }, "asks", [{ quantity: "count", limit: 10, window: "calendar_day" }])).answer ?? "")).not.toContain(KIFF_ASKS);
   });
 
+  // A parent's calendar, 23 Dec: they agreed that a date goes in by itself, KIFF asks only when an event invites somebody, and
+  // their yes was refused as if every event asked.
+  it("signs a rule that runs where KIFF asks only for the calls that let somebody in", async () => {
+    const theTools = [...tools, { tool: "add_event", name: "add_event_k3", title: "Add an event" }];
+    const said = async (gate: Record<string, unknown>) => {
+      const t = await setUp("refuse", theTools);
+      t.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "add_event_k3", class: "irreversible" }];
+      t.rules("rules-1", [...RULES, { tool: "add_event", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }], true, undefined, undefined, undefined, false);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "add_event_k3", ...gate }], aggregates: [] }];
+      return String((await t.tap()).answer ?? "");
+    };
+    expect(await said({ gate: "asks", gate_why: "access", gate_else: "none" })).not.toContain("KIFF asks the owner before each use");
+    // Every call asks: its others too, or it has no others, or KIFF doesn't say it's only for some.
+    for (const gate of [{ gate: "asks", gate_why: "access", gate_else: "asks" }, { gate: "asks", gate_why: "access" }, { gate: "asks" }]) {
+      expect(await said(gate)).toContain("KIFF asks the owner before each use");
+    }
+  });
+
   // Bench 14 and 19, 20 Dec: a delete agreed as asking was drafted unopened, so KIFF closed it, and every call would be refused.
   // KIFF's own gate on the draft says so; a rule that lets the tool run or ask never agrees with it, one never allowed does.
   it("refuses a grant KIFF closes where the agreed rule runs or asks, never where the rule is never allowed", async () => {

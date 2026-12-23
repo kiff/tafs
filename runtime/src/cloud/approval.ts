@@ -1606,6 +1606,16 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
 }
 
 /**
+ * Whether KIFF asks before every call of a drafted grant. Where its gate is only for the calls that let somebody in
+ * (gate_why "access"), the others take gate_else: an event asks when it invites somebody, and a date alone is added. With
+ * no gate_else there are no other calls, so every one asks.
+ */
+function asksEveryCall(g: { gate?: unknown; gate_why?: unknown; gate_else?: unknown }): boolean {
+  const word = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  return word(g.gate_why) === "access" && word(g.gate_else) ? word(g.gate_else) === "asks" : word(g.gate) === "asks" || word(g.gate_else) === "asks";
+}
+
+/**
  * The gate lines the agreed rules notice's text lacks (rules.ts gatesUnsaid), in the notice's own language (its `lang`, else
  * the approving request's), with the tools KIFF asks for every call: a read KIFF classes money (its served class, or a
  * Card's `tool_class`) and a browser's fill and click. Each tool by planque's name, as the rules name it (its KIFF name less
@@ -1631,12 +1641,12 @@ async function gatesUnsaidOf(agreement: { body?: Record<string, unknown>; text?:
   // What the draft's Cards say of each tool, by KIFF name: its class (`tool_class`), and whether KIFF gates it to ask.
   const carded = new Map<string, { cls?: string; asks: boolean }>();
   for (const c of cards) {
-    for (const g of ((c as { grants?: unknown }).grants ?? []) as Array<{ action?: unknown; tool_class?: unknown; gate?: unknown; gate_else?: unknown }>) {
+    for (const g of ((c as { grants?: unknown }).grants ?? []) as Array<{ action?: unknown; tool_class?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown }>) {
       if (typeof g?.action !== "string") continue;
       const had = carded.get(fold(g.action)) ?? { asks: false };
       // "money" on any Card wins: a Card that says less can never take a tool out of the asked set.
       const cls = had.cls === "money" ? "money" : typeof g.tool_class === "string" ? fold(g.tool_class) : had.cls;
-      carded.set(fold(g.action), { cls, asks: had.asks || fold(g.gate) === "asks" || fold(g.gate_else) === "asks" });
+      carded.set(fold(g.action), { cls, asks: had.asks || asksEveryCall(g) });
     }
   }
   // Each tool KIFF asks for every call, as the rule that covers it names it (ruleOf, as the other checks map a numbered or
