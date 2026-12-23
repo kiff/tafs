@@ -137,6 +137,7 @@
     <string name="approval_locked_after_too_many_tries">تم قفل %1$s بعد محاولات كثيرة. اقفل هذا الجهاز (%2$s) وافتحه برمز المرور، ثم تحقق مرة أخرى.</string>
     <string name="approval_locked_unlock_device">تم قفل %1$s بعد محاولات كثيرة. افتح هذا الجهاز برمز المرور ثم حاول مرة أخرى.</string>
     <string name="approval_new_fingerprint">إذا أضفت بصمة أخرى لاحقًا، تتوقف الموافقة على هذا الهاتف حتى توافق عليه مرة أخرى.</string>
+    <string name="approval_no_app_text">لا يوجد تطبيق متصل وليس لديه Card، لذا لا يمكنه العمل في أي تطبيق أو تحريك أي أموال. وافق لإعداده.</string>
     <string name="approval_no_fingerprint">أضف بصمة إلى هذا الهاتف لتوافق منه. الرفض ما زال يعمل.</string>
     <string name="approval_no_key">لا يوجد مفتاح للتوقيع</string>
     <string name="approval_not_confirmed">لم يتم التأكيد</string>
@@ -213,6 +214,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s متوقف لـ tafs. افتح الإعدادات وشغّل %2$s لـ tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s متوقف لـ tafs. شغّله من إعدادات tafs لتتمكن من الموافقة.</string>
+    <string name="approval_unpaired_asked">طلب من كمبيوتر سجّل الدخول بكلمة مرورك ولم يُقرن بهذا الهاتف.</string>
+    <string name="approval_unpaired_computer">%1$s · مسجّل الدخول منذ %2$s</string>
+    <string name="approval_unpaired_declined">تم الرفض، وتم تسجيل خروج ذلك الكمبيوتر.</string>
+    <string name="approval_unpaired_not_me">لم أكن أنا</string>
     <string name="approval_view_only">سجّل الدخول مرة أخرى على هذا الهاتف لتوافق، أو وافق من هاتفك الآخر.</string>
     <string name="approval_view_only_mac">هذا الـ Mac للعرض فقط. لتوافق هنا، أضفه من هاتفك: الحساب › الأجهزة › إضافة جهاز.</string>
     <string name="approval_why">كل موافقة تمنحها في tafs، سواء على Card أو اتصال أو دفعة تتجاوز حدًا، تُوقَّع على هذا الهاتف بمفتاح لا يفتحه إلا بصمتك. لا يمكن لرمز PIN أو النمط أن يوافق.</string>

@@ -135,6 +135,7 @@
     <string name="approval_locked_after_too_many_tries">Po per daug bandymų užrakinta: %1$s. Užrakinkite šį įrenginį (%2$s), atrakinkite jį prieigos kodu ir patikrinkite dar kartą.</string>
     <string name="approval_locked_unlock_device">Po per daug bandymų užrakinta: %1$s. Atrakinkite šį įrenginį prieigos kodu ir bandykite dar kartą.</string>
     <string name="approval_new_fingerprint">Jei vėliau pridėsite dar vieną piršto atspaudą, tvirtinti šiame telefone nebus galima, kol jo dar kartą nepatvirtinsite.</string>
+    <string name="approval_no_app_text">Neprijungta jokia programėlė ir neturi Card, todėl negali veikti jokioje programėlėje ir judinti pinigų. Patvirtinkite, kad jį nustatytumėte.</string>
     <string name="approval_no_fingerprint">Pridėkite piršto atspaudą šiame telefone, kad galėtumėte juo tvirtinti. Atmesti vis tiek galima.</string>
     <string name="approval_no_key">Nėra rakto pasirašyti</string>
     <string name="approval_not_confirmed">Nepatvirtinta</string>
@@ -207,6 +208,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs programėlei išjungtas. Atidarykite nustatymus ir įjunkite %2$s tafs programėlei.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs programėlei išjungtas. Įjunkite jį tafs nustatymuose, kad galėtumėte tvirtinti.</string>
+    <string name="approval_unpaired_asked">Prašo kompiuteris, prisijungęs jūsų slaptažodžiu, bet nesusietas su šiuo telefonu.</string>
+    <string name="approval_unpaired_computer">%1$s · prisijungęs nuo %2$s</string>
+    <string name="approval_unpaired_declined">Atmesta, o tas kompiuteris atjungtas.</string>
+    <string name="approval_unpaired_not_me">Tai buvau ne aš</string>
     <string name="approval_view_only">Kad galėtumėte tvirtinti, dar kartą prisijunkite šiame telefone arba tvirtinkite kitame savo telefone.</string>
     <string name="approval_view_only_mac">Šis Mac gali tik peržiūrėti. Kad galėtumėte tvirtinti čia, pridėkite jį iš telefono: Paskyra › Įrenginiai › Pridėti įrenginį.</string>
     <string name="approval_why">Kiekvienas jūsų patvirtinimas tafs – Card, ryšys ar mokėjimas virš limito – pasirašomas šiame telefone raktu, kurį atrakina tik jūsų piršto atspaudas. PIN kodu ar atrakinimo piešiniu patvirtinti negalima.</string>

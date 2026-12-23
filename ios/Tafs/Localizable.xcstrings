@@ -35086,6 +35086,269 @@
         }
       }
     },
+    "approval.no_app.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد تطبيق متصل وليس لديه Card، لذا لا يمكنه العمل في أي تطبيق أو تحريك أي أموال. وافق لإعداده."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Няма свързано приложение и няма Card, затова не може да действа в никое приложение, нито да движи пари. Одобрете, за да го настроите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোনো অ্যাপ সংযুক্ত নেই এবং এর কোনো Card নেই, তাই এটি কোনো অ্যাপে কাজ করতে বা টাকা সরাতে পারে না। সেট আপ করতে অনুমোদন করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hi ha cap app connectada i no té Card, així que no pot actuar en cap app ni moure diners. Aprova per configurar-lo."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Není připojena žádná aplikace a nemá Card, takže nemůže jednat v žádné aplikaci ani hýbat penězi. Schvalte a nastavíte ho."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine App ist verbunden und er hat keine Card, also kann er in keiner App handeln und kein Geld bewegen. Zum Einrichten genehmigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna app conectada y no tiene Card, así que no puede actuar en ninguna app ni mover dinero. Aprueba para configurarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ühtegi rakendust pole ühendatud ja tal pole Cardi, seega ei saa ta üheski rakenduses tegutseda ega raha liigutada. Kinnita, et see seadistada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune app n’est connectée et il n’a pas de Card : il ne peut donc agir dans aucune app ni déplacer d’argent. Approuvez pour le configurer."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין אפליקציה מחוברת ואין לו Card, ולכן הוא לא יכול לפעול באף אפליקציה או להזיז כסף. יש לאשר כדי להגדיר אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई ऐप कनेक्ट नहीं है और इसका कोई Card नहीं है, इसलिए यह किसी ऐप में कुछ नहीं कर सकता और न पैसे भेज सकता है। इसे सेट अप करने के लिए स्वीकृत करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nijedna aplikacija nije povezana i nema Card, pa ne može djelovati ni u jednoj aplikaciji ni pomicati novac. Odobrite da ga postavite."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs csatlakoztatott alkalmazás, és nincs Cardja, így egyetlen alkalmazásban sem tud műveletet végezni, és pénzt sem mozgathat. Hagyd jóvá a beállításhoz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ոչ մի հավելված միացված չէ, և այն Card չունի, ուստի չի կարող գործել որևէ հավելվածում կամ գումար տեղափոխել։ Հաստատեք՝ այն կարգավորելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada aplikasi yang terhubung dan tidak punya Card, jadi tidak bisa bertindak di aplikasi mana pun atau memindahkan uang. Setujui untuk mengaturnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna app è collegata e non ha una Card, quindi non può agire in nessuna app né muovere denaro. Approva per configurarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "つながっているアプリはなく、Cardもないため、どのアプリでも操作できず、お金を動かすこともできません。設定するには承認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "არცერთი აპი არ არის დაკავშირებული და მას არ აქვს Card, ამიტომ ვერცერთ აპში ვერ იმოქმედებს და ფულს ვერ გადაიტანს. დაადასტურეთ მის დასაყენებლად."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនមានកម្មវិធីណាត្រូវបានភ្ជាប់ ហើយវាគ្មាន Card ទេ ដូច្នេះវាមិនអាចធ្វើសកម្មភាពក្នុងកម្មវិធីណា ឬផ្លាស់ទីប្រាក់បានទេ។ យល់ព្រមដើម្បីរៀបចំវា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결된 앱이 없고 Card도 없으므로 어떤 앱에서도 작업할 수 없고 돈을 옮길 수도 없습니다. 설정하려면 승인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ມີແອັບໃດເຊື່ອມຕໍ່ ແລະມັນບໍ່ມີ Card, ສະນັ້ນມັນບໍ່ສາມາດເຮັດຫຍັງໃນແອັບໃດ ຫຼືຍ້າຍເງິນໄດ້. ອະນຸມັດເພື່ອຕັ້ງຄ່າມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neprijungta jokia programėlė ir neturi Card, todėl negali veikti jokioje programėlėje ir judinti pinigų. Patvirtinkite, kad jį nustatytumėte."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nav savienotas lietotnes un nav Card, tāpēc tas nevar darboties nevienā lietotnē un kustināt naudu. Apstiprini, lai to iestatītu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобрете за да го поставите."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ямар ч апп холбогдоогүй бөгөөд Card байхгүй тул аль ч апп дээр үйлдэл хийх, мөнгө шилжүүлэх боломжгүй. Тохируулахын тулд зөвшөөрнө үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुनै एप जोडिएको छैन र यसको कुनै Card छैन, त्यसैले यसले कुनै पनि एपमा काम गर्न वा पैसा सार्न सक्दैन। यसलाई सेट अप गर्न स्वीकृत गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen app gekoppeld en het heeft geen Card, dus het kan in geen enkele app iets doen of geld verplaatsen. Keur goed om het in te stellen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie jest połączona żadna aplikacja i nie ma Card, więc nie może działać w żadnej aplikacji ani przesuwać pieniędzy. Zatwierdź, aby go skonfigurować."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma app está ligada e não tem Card, por isso não pode agir em nenhuma app nem movimentar dinheiro. Aprove para o configurar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum app está conectado e ele não tem Card, então não pode agir em nenhum app nem movimentar dinheiro. Aprove para configurá-lo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicio aplicație nu este conectată și nu are Card, așa că nu poate acționa în nicio aplicație și nici muta bani. Aprobați pentru a-l configura."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie je pripojená žiadna aplikácia a nemá Card, takže nemôže konať v žiadnej aplikácii ani hýbať peniazmi. Schváľte a nastavíte ho."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobena aplikacija ni povezana in nima Card, zato ne more delovati v nobeni aplikaciji niti premikati denarja. Odobrite, da ga nastavite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asnjë aplikacion nuk është i lidhur dhe nuk ka Card, ndaj nuk mund të veprojë në asnjë aplikacion as të lëvizë para. Mirato për ta konfiguruar."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nijedna aplikacija nije povezana i nema Card, pa ne može da deluje ni u jednoj aplikaciji niti da pomera novac. Odobrite da biste ga podesili."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีแอปที่เชื่อมต่อและไม่มี Card จึงทำอะไรในแอปใดไม่ได้และเคลื่อนย้ายเงินไม่ได้ อนุมัติเพื่อตั้งค่า"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiç bir programma birikdirilmedik we onuň Card-y ýok, şonuň üçin hiç bir programmada hereket edip ýa-da pul geçirip bilmez. Gurnamak üçin tassyklaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı bir uygulama ve Card yok; bu yüzden hiçbir uygulamada işlem yapamaz ve para hareket ettiremez. Kurmak için onaylayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوئی ایپ منسلک نہیں اور اس کا کوئی Card نہیں، اس لیے یہ کسی ایپ میں کچھ نہیں کر سکتا اور نہ پیسے منتقل کر سکتا ہے۔ سیٹ کرنے کے لیے منظور کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có ứng dụng nào được kết nối và nó không có Card, nên nó không thể thao tác trong ứng dụng nào hay chuyển tiền. Hãy phê duyệt để thiết lập."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有連接任何 App，也沒有 Card，所以它無法在任何 App 中執行動作，也無法移動資金。核准即可設定。"
+          }
+        }
+      }
+    },
     "approval.no_fingerprint": {
       "extractionState": "manual",
       "localizations": {
@@ -52050,6 +52313,1058 @@
           "stringUnit": {
             "state": "translated",
             "value": "tafs 的%1$@已關閉。請在 tafs 的設定中開啟，才能核准。"
+          }
+        }
+      }
+    },
+    "approval.unpaired.asked": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلب من كمبيوتر سجّل الدخول بكلمة مرورك ولم يُقرن بهذا الهاتف."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifrənizlə daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Иска го компютър, влязъл с вашата парола, но несдвоен с този телефон."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার পাসওয়ার্ড দিয়ে সাইন ইন করা, কিন্তু এই ফোনের সাথে পেয়ার না করা একটি কম্পিউটার থেকে অনুরোধ।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ho demana un ordinador que ha iniciat la sessió amb la teva contrasenya i no està vinculat a aquest telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádost z počítače přihlášeného vaším heslem, který není spárovaný s tímto telefonem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angefragt von einem Computer, der mit deinem Passwort angemeldet ist, aber nicht mit diesem Handy gekoppelt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asked from a computer signed in with your password, and not paired with this phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo pide un ordenador que inició sesión con tu contraseña y no está vinculado a este teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taotlus arvutist, mis on sisse logitud sinu parooliga, kuid pole selle telefoniga seotud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandé depuis un ordinateur connecté avec votre mot de passe, et non associé à ce téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בקשה ממחשב שנכנס עם הסיסמה שלך ולא מותאם לטלפון הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके पासवर्ड से साइन इन किए गए, लेकिन इस फ़ोन से पेयर न किए गए कंप्यूटर से अनुरोध।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traži računalo prijavljeno vašom lozinkom koje nije upareno s ovim telefonom."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy olyan számítógép kéri, amely a jelszavaddal jelentkezett be, de nincs párosítva ezzel a telefonnal."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հարցումը համակարգչից է, որը մուտք է գործել ձեր գաղտնաբառով, բայց զուգակցված չէ այս հեռախոսի հետ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diminta dari komputer yang masuk dengan kata sandi Anda, tetapi tidak dipasangkan dengan ponsel ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richiesto da un computer che ha effettuato l’accesso con la tua password e non è associato a questo telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのパスワードでサインインしているものの、このスマートフォンとペアリングされていないコンピューターからの依頼です。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოთხოვნა კომპიუტერიდან, რომელიც შესულია თქვენი პაროლით, მაგრამ არ არის დაწყვილებული ამ ტელეფონთან."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សំណើពីកុំព្យូទ័រដែលបានចូលដោយពាក្យសម្ងាត់របស់អ្នក ប៉ុន្តែមិនបានផ្គូផ្គងជាមួយទូរសព្ទនេះទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비밀번호로 로그인했지만 이 휴대폰과 페어링되지 않은 컴퓨터에서 요청했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄຳຂໍຈາກຄອມພິວເຕີທີ່ເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດຜ່ານຂອງທ່ານ ແຕ່ບໍ່ໄດ້ຈັບຄູ່ກັບໂທລະສັບນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prašo kompiuteris, prisijungęs jūsų slaptažodžiu, bet nesusietas su šiuo telefonu."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieprasīts no datora, kas pierakstījies ar tavu paroli, bet nav savienots pārī ar šo tālruni."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барање од компјутер најавен со вашата лозинка, а не спарен со овој телефон."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны нууц үгээр нэвтэрсэн, гэхдээ энэ утастай хослоогүй компьютерээс хүсэлт ирлээ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको पासवर्डले साइन इन गरिएको, तर यो फोनसँग जोडा नमिलाइएको कम्प्युटरबाट अनुरोध।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gevraagd vanaf een computer die met je wachtwoord is ingelogd en niet aan deze telefoon is gekoppeld."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośba z komputera zalogowanego Twoim hasłem, który nie jest sparowany z tym telefonem."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedido a partir de um computador com sessão iniciada com a sua palavra-passe, e não associado a este telemóvel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedido de um computador conectado com sua senha e não pareado com este celular."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerut de pe un computer conectat cu parola ta, dar neasociat cu acest telefon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žiadosť z počítača prihláseného vaším heslom, ktorý nie je spárovaný s týmto telefónom."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahteva iz računalnika, ki je prijavljen z vašim geslom in ni seznanjen s tem telefonom."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kërkesë nga një kompjuter i hyrë me fjalëkalimin tënd, por i paçiftuar me këtë telefon."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traži računar prijavljen vašom lozinkom koji nije uparen sa ovim telefonom."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอจากคอมพิวเตอร์ที่ลงชื่อเข้าใช้ด้วยรหัสผ่านของคุณ แต่ไม่ได้จับคู่กับโทรศัพท์เครื่องนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açarsözüňiz bilen giren, ýöne bu telefon bilen jübütlenmedik kompýuterden haýyş."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şifrenizle oturum açmış ama bu telefonla eşlenmemiş bir bilgisayardan istendi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے پاس ورڈ سے سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu từ một máy tính đã đăng nhập bằng mật khẩu của bạn nhưng chưa ghép nối với điện thoại này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自一台以你的密碼登入、但未與這支手機配對的電腦。"
+          }
+        }
+      }
+    },
+    "approval.unpaired.computer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · مسجّل الدخول منذ %2$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · daxil olma vaxtı: %2$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · влязъл от %2$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · সাইন ইনের সময়: %2$@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · amb sessió iniciada des de %2$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · přihlášen od %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · angemeldet seit %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · signed in since %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · con sesión iniciada desde %2$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · sisse logitud alates %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · connecté depuis %2$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · מחובר מאז %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · साइन इन का समय: %2$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · prijavljeno od %2$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · bejelentkezés: %2$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · մուտք՝ %2$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · masuk sejak %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · connesso da %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@からサインイン中"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · შესვლის დრო: %2$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · បានចូលតាំងពី %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@부터 로그인됨"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · ເຂົ້າສູ່ລະບົບຕັ້ງແຕ່ %2$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · prisijungęs nuo %2$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · pierakstījies kopš %2$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · најавен од %2$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · нэвтэрсэн цаг: %2$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · साइन इन समय: %2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · ingelogd sinds %2$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · zalogowany od %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · com sessão iniciada desde %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · conectado desde %2$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · conectat din %2$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · prihlásený od %2$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · prijavljen od %2$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · i hyrë që nga %2$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · prijavljen od %2$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · ลงชื่อเข้าใช้ตั้งแต่ %2$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · giriş wagty: %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · oturum açılış: %2$@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · سائن ان کا وقت: %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · đăng nhập từ %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · 自 %2$@ 起登入"
+          }
+        }
+      }
+    },
+    "approval.unpaired.declined": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الرفض، وتم تسجيل خروج ذلك الكمبيوتر."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rədd edildi və həmin kompüterdən çıxış edildi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказано и този компютър е изведен от профила."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রত্যাখ্যান করা হয়েছে, এবং সেই কম্পিউটারটি সাইন আউট হয়েছে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’ha rebutjat, i s’ha tancat la sessió d’aquest ordinador."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odmítnuto a ten počítač byl odhlášen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelehnt, und dieser Computer ist abgemeldet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Declined, and that computer is signed out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazado, y se ha cerrado la sesión de ese ordenador."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeldutud ja see arvuti on välja logitud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refusé, et cet ordinateur est déconnecté."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדחה, והמחשב הזה נותק מהחשבון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकार किया गया, और उस कंप्यूटर को साइन आउट कर दिया गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, a to je računalo odjavljeno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elutasítva, és az a számítógép ki lett jelentkeztetve."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մերժված է, և այդ համակարգիչը դուրս է բերվել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditolak, dan komputer itu telah dikeluarkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rifiutato, e quel computer è stato disconnesso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否しました。そのコンピューターはサインアウトされました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უარყოფილია და ის კომპიუტერი გამოყვანილია ანგარიშიდან."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានបដិសេធ ហើយកុំព្យូទ័រនោះត្រូវបានចាកចេញ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절했고, 그 컴퓨터는 로그아웃되었습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປະຕິເສດແລ້ວ ແລະຄອມພິວເຕີນັ້ນຖືກອອກຈາກລະບົບແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmesta, o tas kompiuteris atjungtas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noraidīts, un šis dators ir izrakstīts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одбиено, а тој компјутер е одјавен."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Татгалзлаа, тэр компьютерийг гаргалаа."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकार गरियो, र त्यो कम्प्युटर साइन आउट गरियो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geweigerd, en die computer is uitgelogd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucono, a ten komputer został wylogowany."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusado, e a sessão desse computador foi terminada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusado, e esse computador foi desconectado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuzat, iar acel computer a fost deconectat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamietnuté a ten počítač bol odhlásený."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrnjeno, ta računalnik je odjavljen."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U refuzua dhe ai kompjuter u nxor nga llogaria."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, a taj računar je odjavljen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปฏิเสธแล้ว และคอมพิวเตอร์เครื่องนั้นถูกลงชื่อออกแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ret edildi we ol kompýuter ulgamdan çykaryldy."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddedildi ve o bilgisayarın oturumu kapatıldı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسترد کر دیا گیا، اور اس کمپیوٹر کو سائن آؤٹ کر دیا گیا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã từ chối và máy tính đó đã bị đăng xuất."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕，該電腦已被登出。"
+          }
+        }
+      }
+    },
+    "approval.unpaired.not_me": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم أكن أنا"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu mən deyildim"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не бях аз"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটা আমি নই"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he estat jo"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebylo to ode mě"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das war ich nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This wasn't me"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he sido yo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See polnud mina"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’était pas moi"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זה לא הייתי אני"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह मेरी ओर से नहीं था"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nije bilo moje"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem én voltam"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սա ես չէի"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini bukan saya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ero io"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分ではありません"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მე არ ვყოფილვარ"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នេះមិនមែនជាខ្ញុំទេ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제가 아니에요"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ນີ້ບໍ່ແມ່ນຂ້ອຍ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai buvau ne aš"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tas nebiju es"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова не бев јас"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ би биш"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो म होइन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit was ik niet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie ja"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não fui eu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não fui eu"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu am fost eu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebolo to odo mňa"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To ni bilo moje"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuk isha unë"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo nije bilo moje"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ใช่ฉัน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu men däldim"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ben değildim"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ میری طرف سے نہیں تھا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không phải tôi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是我"
           }
         }
       }

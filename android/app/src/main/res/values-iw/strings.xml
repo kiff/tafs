@@ -134,6 +134,7 @@
     <string name="approval_locked_after_too_many_tries">%1$s ננעל אחרי יותר מדי ניסיונות. יש לנעול את ההתקן הזה (%2$s), לפתוח אותו עם קוד הגישה ולבדוק שוב.</string>
     <string name="approval_locked_unlock_device">%1$s ננעל אחרי יותר מדי ניסיונות. יש לפתוח את ההתקן הזה עם קוד הגישה ולנסות שוב.</string>
     <string name="approval_new_fingerprint">הוספת טביעת אצבע נוספת מאוחר יותר עוצרת את האישור בטלפון הזה, עד שמאשרים אותו שוב.</string>
+    <string name="approval_no_app_text">אין אפליקציה מחוברת ואין לו Card, ולכן הוא לא יכול לפעול באף אפליקציה או להזיז כסף. יש לאשר כדי להגדיר אותו.</string>
     <string name="approval_no_fingerprint">כדי לאשר מהטלפון הזה יש להוסיף לו טביעת אצבע. דחייה עדיין עובדת.</string>
     <string name="approval_no_key">אין מפתח לחתימה</string>
     <string name="approval_not_confirmed">לא אושר</string>
@@ -204,6 +205,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s כבוי עבור tafs. יש לפתוח את ההגדרות ולהפעיל את %2$s עבור tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s כבוי עבור tafs. יש להפעיל אותו בהגדרות של tafs כדי לאשר.</string>
+    <string name="approval_unpaired_asked">בקשה ממחשב שנכנס עם הסיסמה שלך ולא מותאם לטלפון הזה.</string>
+    <string name="approval_unpaired_computer">%1$s · מחובר מאז %2$s</string>
+    <string name="approval_unpaired_declined">נדחה, והמחשב הזה נותק מהחשבון.</string>
+    <string name="approval_unpaired_not_me">זה לא הייתי אני</string>
     <string name="approval_view_only">יש להיכנס שוב בטלפון הזה כדי לאשר, או לאשר מהטלפון האחר שלך.</string>
     <string name="approval_view_only_mac">ה-Mac הזה יכול רק להציג. כדי לאשר כאן יש להוסיף אותו מהטלפון: חשבון › התקנים › הוספת התקן.</string>
     <string name="approval_why">כל אישור שלך ב-tafs, Card, חיבור או תשלום מעל מגבלה, נחתם בטלפון הזה במפתח שרק טביעת האצבע שלך פותחת. ה-PIN או הדפוס שלך לא יכולים לאשר.</string>

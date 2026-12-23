@@ -134,6 +134,7 @@
     <string name="approval_locked_after_too_many_tries">%1$s este blocat după prea multe încercări. Blocați acest dispozitiv (%2$s), deblocați-l cu codul de acces, apoi verificați din nou.</string>
     <string name="approval_locked_unlock_device">%1$s este blocat după prea multe încercări. Deblocați acest dispozitiv cu codul de acces, apoi încercați din nou.</string>
     <string name="approval_new_fingerprint">Dacă adăugați mai târziu o altă amprentă, aprobarea pe acest telefon se oprește până îl aprobați din nou.</string>
+    <string name="approval_no_app_text">Nicio aplicație nu este conectată și nu are Card, așa că nu poate acționa în nicio aplicație și nici muta bani. Aprobați pentru a-l configura.</string>
     <string name="approval_no_fingerprint">Adăugați o amprentă pe acest telefon pentru a aproba de pe el. Refuzul funcționează în continuare.</string>
     <string name="approval_no_key">Nicio cheie cu care să se semneze</string>
     <string name="approval_not_confirmed">Neconfirmat</string>
@@ -204,6 +205,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s este dezactivat pentru tafs. Deschideți Configurări și activați %2$s pentru tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s este dezactivat pentru tafs. Activați-l în setările tafs pentru a aproba.</string>
+    <string name="approval_unpaired_asked">Cerut de pe un computer conectat cu parola ta, dar neasociat cu acest telefon.</string>
+    <string name="approval_unpaired_computer">%1$s · conectat din %2$s</string>
+    <string name="approval_unpaired_declined">Refuzat, iar acel computer a fost deconectat.</string>
+    <string name="approval_unpaired_not_me">Nu am fost eu</string>
     <string name="approval_view_only">Conectați-vă din nou pe acest telefon pentru a aproba sau aprobați de pe celălalt telefon.</string>
     <string name="approval_view_only_mac">Acest Mac poate doar vizualiza. Pentru a aproba aici, adăugați-l de pe telefon: Cont › Dispozitive › Adăugați un dispozitiv.</string>
     <string name="approval_why">Fiecare aprobare pe care o dați în tafs, fie un Card, o conexiune sau o plată peste o limită, se semnează pe acest telefon cu o cheie pe care doar amprenta dvs. o deblochează. PIN-ul sau modelul nu pot aproba.</string>

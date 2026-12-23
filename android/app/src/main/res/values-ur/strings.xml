@@ -133,6 +133,7 @@
     <string name="approval_locked_after_too_many_tries">بہت زیادہ کوششوں کے بعد %1$s لاک ہو گیا۔ اس %2$s کو لاک کریں، اس کے پاس کوڈ سے ان لاک کریں، پھر دوبارہ جانچیں۔</string>
     <string name="approval_locked_unlock_device">بہت زیادہ کوششوں کے بعد %1$s لاک ہو گیا۔ اس آلے کو اس کے پاس کوڈ سے ان لاک کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="approval_new_fingerprint">بعد میں دوسرا فنگر پرنٹ شامل کرنے پر اس فون پر منظوری تب تک رک جاتی ہے جب تک اسے دوبارہ منظور نہ کیا جائے۔</string>
+    <string name="approval_no_app_text">کوئی ایپ منسلک نہیں اور اس کا کوئی Card نہیں، اس لیے یہ کسی ایپ میں کچھ نہیں کر سکتا اور نہ پیسے منتقل کر سکتا ہے۔ سیٹ کرنے کے لیے منظور کریں۔</string>
     <string name="approval_no_fingerprint">اس سے منظور کرنے کے لیے اس فون میں فنگر پرنٹ شامل کریں۔ مسترد کرنا پھر بھی کام کرتا ہے۔</string>
     <string name="approval_no_key">دستخط کرنے کے لیے کوئی کلید نہیں</string>
     <string name="approval_not_confirmed">تصدیق نہیں ہوئی</string>
@@ -201,6 +202,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs کے لیے %1$s بند ہے۔ سیٹنگز کھولیں اور tafs کے لیے %2$s آن کریں۔</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs کے لیے %1$s بند ہے۔ منظور کرنے کے لیے اسے tafs کی سیٹنگز میں آن کریں۔</string>
+    <string name="approval_unpaired_asked">آپ کے پاس ورڈ سے سائن ان، مگر اس فون سے جوڑا نہ گیا کمپیوٹر سے درخواست۔</string>
+    <string name="approval_unpaired_computer">%1$s · سائن ان کا وقت: %2$s</string>
+    <string name="approval_unpaired_declined">مسترد کر دیا گیا، اور اس کمپیوٹر کو سائن آؤٹ کر دیا گیا۔</string>
+    <string name="approval_unpaired_not_me">یہ میری طرف سے نہیں تھا</string>
     <string name="approval_view_only">منظور کرنے کے لیے اس فون پر دوبارہ سائن اِن کریں، یا اپنے دوسرے فون سے منظور کریں۔</string>
     <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ › آلات › آلہ شامل کریں۔</string>
     <string name="approval_why">tafs میں آپ کی ہر منظوری، Card، کنکشن یا حد سے اوپر کی ادائیگی، اس فون پر ایک کلید سے دستخط ہوتی ہے جسے صرف آپ کا فنگر پرنٹ کھولتا ہے۔ آپ کا PIN یا پیٹرن منظور نہیں کر سکتا۔</string>

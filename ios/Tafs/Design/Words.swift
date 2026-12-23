@@ -287,6 +287,10 @@ enum Words {
         static func lockedUnlockDevice(either: String) -> String { Words.line("approval.locked_unlock_device", either) }
         /// If you add another fingerprint later, approving on this phone stops until you approve it again.
         static var newFingerprint: String { Words.line("approval.new_fingerprint") }
+        enum NoApp {
+            /// No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.
+            static var text: String { Words.line("approval.no_app.text") }
+        }
         /// Add a fingerprint to this phone to approve from it. Refusing still works.
         static var noFingerprint: String { Words.line("approval.no_fingerprint") }
         /// No key to sign with
@@ -419,6 +423,16 @@ enum Words {
         static func turnedOffTafsOpenSettings(either: String, either2: String) -> String { Words.line("approval.turned_off_tafs_open_settings", either, either2) }
         /// {either} is turned off for tafs. Turn it on in tafs' settings to approve.
         static func turnedOffTafsTurnTafs(either: String) -> String { Words.line("approval.turned_off_tafs_turn_tafs", either) }
+        enum Unpaired {
+            /// Asked from a computer signed in with your password, and not paired with this phone.
+            static var asked: String { Words.line("approval.unpaired.asked") }
+            /// {computer} · signed in since {when}
+            static func computer(computer: String, when: String) -> String { Words.line("approval.unpaired.computer", computer, when) }
+            /// Declined, and that computer is signed out.
+            static var declined: String { Words.line("approval.unpaired.declined") }
+            /// This wasn't me
+            static var notMe: String { Words.line("approval.unpaired.not_me") }
+        }
         /// Sign in again on this phone to approve, or approve from your other phone.
         static var viewOnly: String { Words.line("approval.view_only") }
         /// This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.

@@ -132,6 +132,7 @@
     <string name="approval_locked_after_too_many_tries">%1$s ถูกล็อกเพราะลองหลายครั้งเกินไป ล็อก%2$sเครื่องนี้ ปลดล็อกด้วยรหัสผ่าน แล้วตรวจสอบอีกครั้ง</string>
     <string name="approval_locked_unlock_device">%1$s ถูกล็อกเพราะลองหลายครั้งเกินไป ปลดล็อกอุปกรณ์นี้ด้วยรหัสผ่าน แล้วลองอีกครั้ง</string>
     <string name="approval_new_fingerprint">หากคุณเพิ่มลายนิ้วมืออื่นภายหลัง การอนุมัติบนโทรศัพท์เครื่องนี้จะหยุดจนกว่าคุณจะอนุมัติอีกครั้ง</string>
+    <string name="approval_no_app_text">ไม่มีแอปที่เชื่อมต่อและไม่มี Card จึงทำอะไรในแอปใดไม่ได้และเคลื่อนย้ายเงินไม่ได้ อนุมัติเพื่อตั้งค่า</string>
     <string name="approval_no_fingerprint">เพิ่มลายนิ้วมือบนโทรศัพท์เครื่องนี้เพื่ออนุมัติจากเครื่อง การปฏิเสธยังใช้ได้</string>
     <string name="approval_no_key">ไม่มีกุญแจสำหรับลงนาม</string>
     <string name="approval_not_confirmed">ยังไม่ได้ยืนยัน</string>
@@ -198,6 +199,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s ถูกปิดสำหรับ tafs เปิดการตั้งค่าแล้วเปิด %2$s สำหรับ tafs</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s ถูกปิดสำหรับ tafs เปิดในการตั้งค่าของ tafs เพื่ออนุมัติ</string>
+    <string name="approval_unpaired_asked">คำขอจากคอมพิวเตอร์ที่ลงชื่อเข้าใช้ด้วยรหัสผ่านของคุณ แต่ไม่ได้จับคู่กับโทรศัพท์เครื่องนี้</string>
+    <string name="approval_unpaired_computer">%1$s · ลงชื่อเข้าใช้ตั้งแต่ %2$s</string>
+    <string name="approval_unpaired_declined">ปฏิเสธแล้ว และคอมพิวเตอร์เครื่องนั้นถูกลงชื่อออกแล้ว</string>
+    <string name="approval_unpaired_not_me">ไม่ใช่ฉัน</string>
     <string name="approval_view_only">เข้าสู่ระบบอีกครั้งบนโทรศัพท์เครื่องนี้เพื่ออนุมัติ หรืออนุมัติจากโทรศัพท์เครื่องอื่นของคุณ</string>
     <string name="approval_view_only_mac">Mac เครื่องนี้ดูได้อย่างเดียว หากต้องการอนุมัติที่นี่ ให้เพิ่มจากโทรศัพท์ของคุณ: บัญชี › อุปกรณ์ › เพิ่มอุปกรณ์.</string>
     <string name="approval_why">ทุกการอนุมัติที่คุณให้ใน tafs ไม่ว่าจะเป็น Card การเชื่อมต่อ หรือการชำระเงินที่เกินขีดจำกัด จะลงนามบนโทรศัพท์เครื่องนี้ด้วยกุญแจที่ปลดล็อกได้ด้วยลายนิ้วมือของคุณเท่านั้น PIN หรือรูปแบบการปลดล็อกอนุมัติไม่ได้</string>

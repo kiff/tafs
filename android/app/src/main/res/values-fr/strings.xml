@@ -133,6 +133,7 @@
     <string name="approval_locked_after_too_many_tries">%1$s est verrouillé après trop de tentatives. Verrouillez %3$s, déverrouillez-le avec son code, puis vérifiez à nouveau.</string>
     <string name="approval_locked_unlock_device">%1$s est verrouillé après trop de tentatives. Déverrouillez cet appareil avec son code, puis réessayez.</string>
     <string name="approval_new_fingerprint">Si vous ajoutez plus tard une autre empreinte, l\'approbation sur ce téléphone s\'arrête jusqu\'à ce que vous l\'approuviez à nouveau.</string>
+    <string name="approval_no_app_text">Aucune app n’est connectée et il n’a pas de Card : il ne peut donc agir dans aucune app ni déplacer d’argent. Approuvez pour le configurer.</string>
     <string name="approval_no_fingerprint">Ajoutez une empreinte à ce téléphone pour approuver depuis celui-ci. Refuser reste possible.</string>
     <string name="approval_no_key">Aucune clé pour signer</string>
     <string name="approval_not_confirmed">Non confirmé</string>
@@ -201,6 +202,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s est désactivé pour tafs. Ouvrez Réglages et activez %2$s pour tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s est désactivé pour tafs. Activez-le dans les réglages de tafs pour approuver.</string>
+    <string name="approval_unpaired_asked">Demandé depuis un ordinateur connecté avec votre mot de passe, et non associé à ce téléphone.</string>
+    <string name="approval_unpaired_computer">%1$s · connecté depuis %2$s</string>
+    <string name="approval_unpaired_declined">Refusé, et cet ordinateur est déconnecté.</string>
+    <string name="approval_unpaired_not_me">Ce n’était pas moi</string>
     <string name="approval_view_only">Reconnectez-vous sur ce téléphone pour approuver, ou approuvez depuis votre autre téléphone.</string>
     <string name="approval_view_only_mac">Ce Mac peut seulement consulter. Pour approuver ici, ajoutez-le depuis votre téléphone : Compte › Appareils › Ajouter un appareil.</string>
     <string name="approval_why">Chaque approbation que vous donnez dans tafs, une Card, une connexion ou un paiement au-delà d\'une limite, est signée sur ce téléphone avec une clé que seule votre empreinte déverrouille. Votre code PIN ou votre schéma ne peut pas approuver.</string>

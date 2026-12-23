@@ -162,6 +162,9 @@ object Words {
     fun lockedAfterTooManyTries(either: String, device: String): String = Res.s(R.string.approval_locked_after_too_many_tries, either, device, Words.demonstrative(device))
     fun lockedUnlockDevice(either: String): String = Res.s(R.string.approval_locked_unlock_device, either)
     val newFingerprint: String get() = Res.s(R.string.approval_new_fingerprint)
+    object NoApp {
+      val text: String get() = Res.s(R.string.approval_no_app_text)
+    }
     val noFingerprint: String get() = Res.s(R.string.approval_no_fingerprint)
     val noKey: String get() = Res.s(R.string.approval_no_key)
     val notConfirmed: String get() = Res.s(R.string.approval_not_confirmed)
@@ -232,6 +235,12 @@ object Words {
     val touchId: String get() = Res.s(R.string.approval_touch_id)
     fun turnedOffTafsOpenSettings(either: String, either2: String): String = Res.s(R.string.approval_turned_off_tafs_open_settings, either, either2)
     fun turnedOffTafsTurnTafs(either: String): String = Res.s(R.string.approval_turned_off_tafs_turn_tafs, either)
+    object Unpaired {
+      val asked: String get() = Res.s(R.string.approval_unpaired_asked)
+      fun computer(computer: String, `when`: String): String = Res.s(R.string.approval_unpaired_computer, computer, `when`)
+      val declined: String get() = Res.s(R.string.approval_unpaired_declined)
+      val notMe: String get() = Res.s(R.string.approval_unpaired_not_me)
+    }
     val viewOnly: String get() = Res.s(R.string.approval_view_only)
     val viewOnlyMac: String get() = Res.s(R.string.approval_view_only_mac)
     val why: String get() = Res.s(R.string.approval_why)

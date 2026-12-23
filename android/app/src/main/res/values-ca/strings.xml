@@ -133,6 +133,7 @@
     <string name="approval_locked_after_too_many_tries">%1$s s\'ha bloquejat després de massa intents. Bloqueja aquest dispositiu (%2$s), desbloqueja\'l amb el codi d\'accés i torna a comprovar.</string>
     <string name="approval_locked_unlock_device">%1$s s\'ha bloquejat després de massa intents. Desbloqueja aquest dispositiu amb el codi d\'accés i torna-ho a provar.</string>
     <string name="approval_new_fingerprint">Si més endavant afegeixes una altra empremta, aprovar en aquest telèfon s\'atura fins que el tornis a aprovar.</string>
+    <string name="approval_no_app_text">No hi ha cap app connectada i no té Card, així que no pot actuar en cap app ni moure diners. Aprova per configurar-lo.</string>
     <string name="approval_no_fingerprint">Afegeix una empremta a aquest telèfon per aprovar des d\'ell. Rebutjar continua funcionant.</string>
     <string name="approval_no_key">No hi ha cap clau per signar</string>
     <string name="approval_not_confirmed">No confirmat</string>
@@ -201,6 +202,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s està desactivat per a tafs. Obre els Ajustos i activa %2$s per a tafs.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s està desactivat per a tafs. Activa\'l als ajustos de tafs per aprovar.</string>
+    <string name="approval_unpaired_asked">Ho demana un ordinador que ha iniciat la sessió amb la teva contrasenya i no està vinculat a aquest telèfon.</string>
+    <string name="approval_unpaired_computer">%1$s · amb sessió iniciada des de %2$s</string>
+    <string name="approval_unpaired_declined">S’ha rebutjat, i s’ha tancat la sessió d’aquest ordinador.</string>
+    <string name="approval_unpaired_not_me">No he estat jo</string>
     <string name="approval_view_only">Torna a iniciar la sessió en aquest telèfon per aprovar, o aprova des de l\'altre telèfon.</string>
     <string name="approval_view_only_mac">Aquest Mac només pot veure. Per aprovar aquí, afegeix-lo des del telèfon: Compte › Dispositius › Afegeix un dispositiu.</string>
     <string name="approval_why">Cada aprovació que dones a tafs, un Card, una connexió o un pagament per sobre d\'un límit, se signa en aquest telèfon amb una clau que només la teva empremta desbloqueja. El teu PIN o patró no poden aprovar.</string>

@@ -133,6 +133,7 @@
     <string name="approval_locked_after_too_many_tries">%1$s çox cəhddən sonra kilidləndi. Bu cihazı (%2$s) kilidləyin, parolla kilidini açın, sonra yenidən yoxlayın.</string>
     <string name="approval_locked_unlock_device">%1$s çox cəhddən sonra kilidləndi. Bu cihazın kilidini parolla açın, sonra yenidən cəhd edin.</string>
     <string name="approval_new_fingerprint">Sonradan başqa barmaq izi əlavə etsəniz, bu telefonda təsdiq yenidən təsdiq edənə qədər dayanır.</string>
+    <string name="approval_no_app_text">Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.</string>
     <string name="approval_no_fingerprint">Bu telefondan təsdiq etmək üçün ona barmaq izi əlavə edin. Rədd etmək yenə də işləyir.</string>
     <string name="approval_no_key">İmzalamaq üçün açar yoxdur</string>
     <string name="approval_not_confirmed">Təsdiqlənmədi</string>
@@ -201,6 +202,10 @@
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">%1$s tafs üçün söndürülüb. Parametrləri açın və tafs üçün aktiv edin: %2$s.</string>
     <string name="approval_turned_off_tafs_turn_tafs">%1$s tafs üçün söndürülüb. Təsdiq etmək üçün tafs parametrlərində aktiv edin.</string>
+    <string name="approval_unpaired_asked">Şifrənizlə daxil olmuş, lakin bu telefonla qoşalaşdırılmamış kompüterdən soruşulur.</string>
+    <string name="approval_unpaired_computer">%1$s · daxil olma vaxtı: %2$s</string>
+    <string name="approval_unpaired_declined">Rədd edildi və həmin kompüterdən çıxış edildi.</string>
+    <string name="approval_unpaired_not_me">Bu mən deyildim</string>
     <string name="approval_view_only">Təsdiq etmək üçün bu telefonda yenidən daxil olun və ya digər telefonunuzdan təsdiq edin.</string>
     <string name="approval_view_only_mac">Bu Mac yalnız baxa bilər. Burada təsdiq etmək üçün onu telefonunuzdan əlavə edin: Hesab › Cihazlar › Cihaz əlavə et.</string>
     <string name="approval_why">tafs-da verdiyiniz hər təsdiq, Card, bağlantı və ya limitdən artıq ödəniş, bu telefonda yalnız barmaq izinizin açdığı açarla imzalanır. PIN-iniz və ya naxışınız təsdiq edə bilməz.</string>
