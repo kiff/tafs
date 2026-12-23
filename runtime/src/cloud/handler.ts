@@ -2602,7 +2602,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // hears whether its app answers before they rely on it.
   if (waits) {
     const none = !workCheck && (body.look as { none?: unknown } | undefined)?.none === true;
-    const look = workCheck ? { tool: workCheck.tool, ...(workCheck.arguments ? { arguments: workCheck.arguments } : {}) } : lookOf(body.look);
+    const look = workCheck ? { tool: workCheck.tool, ...(workCheck.arguments ? { arguments: workCheck.arguments } : {}),
+      cursor: workCheck.cursor, ...(workCheck.items ? { items: workCheck.items } : {}) } : lookOf(body.look);
     const seen = look && await firstLook(me.tenantID, tafID, look, deps);
     const kept = seen?.refused ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: seen.why, version: 1 } }), deps) : taf;
     return { taf: await view(kept, me, deps), session: null, ...(seen ? { not_ready: notReady(look!.tool, seen) } : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}) };
@@ -2625,13 +2626,16 @@ function lookOf(raw: unknown): Look | undefined {
   return { tool: l.tool, ...(args && typeof args === "object" && !Array.isArray(args) ? { arguments: args as Record<string, unknown> } : {}) };
 }
 
+/** What came of a first look that isn't known to work (firstLook). */
+interface LookFault { refused: boolean; gone?: true; misfit?: true; why: string }
+
 /**
  * A new taf's first look: one read, through its own Card and without the model. Undefined when its app answered, whatever
  * it answered: an empty list is a good answer. Otherwise why it isn't known to work: `refused`, its app's side answered with
- * an error; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is: its key may
+ * an error; `misfit`, its app answered, and its check can't find its work in that; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is: its key may
  * only just have been claimed.
  */
-async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<{ refused: boolean; gone?: true; why: string } | undefined> {
+async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<LookFault | undefined> {
   const wait = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let i = 1; ; i++) {
     let r: Looked;
@@ -2644,13 +2648,16 @@ async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tri
     if (r.checked === false && i < tries) { await wait(FIRST_CHECK_WAIT_MS * i); continue; }
     console.log(JSON.stringify({ event: "first_look", taf: id, looked: r.looked === true, ...(r.refused ? { refused: true } : {}), ...(r.vendor ? { vendor: r.vendor } : {}) }));
     if (r.looked) return undefined;
+    if (r.check) return { refused: false, misfit: true, why: r.check };
     if (r.refused) return { refused: true, why: r.vendor ?? "an error with no code" };
     return { refused: false, why: r.reason === "not_looked" ? "KIFF makes this one only once it's started" : "it couldn't be made just now" };
   }
 }
 
 /** What Coach reads of a look its app didn't answer: never a reason to call the taf ready. */
-const notReady = (tool: string, l: { refused: boolean; why: string }): string => l.refused
+const notReady = (tool: string, l: LookFault): string => l.misfit
+  ? `its app answered its first look, ${tool}, but its check can't find its work in the answer: ${l.why}. The app is fine and its person has nothing to do: put the check right in a new version before you say it's ready.`
+  : l.refused
   ? `its app refused its first look, ${tool}: ${l.why}. It isn't ready, and its card has no Start until the app answers. planque's guide for the app says what that answer means: tell its person that, and what to do. When it means the read asked for something that isn't there, it's the taf that's put right, not their app: a new version with the right one brings its Start back.`
   : `its first look, ${tool}, couldn't be made: ${l.why}. Say it hasn't been tried on its app yet, and never that it's ready.`;
 
@@ -2673,7 +2680,7 @@ async function stillRefused(tenant: string, taf: Taf, version: number, deps: Dep
   const same = version === was.version;
   if (same && now.getTime() - Date.parse(was.at) < LOOK_AGAIN_MS) return true;
   const seen = same ? await firstLook(tenant, taf.id, was.look, deps, 1) : undefined;
-  const refused = seen !== undefined && !seen.gone;
+  const refused = seen !== undefined && !seen.gone && !seen.misfit;
   await changeTaf(tenant, taf.id, ({ lookRefused: _was, ...cur }) => refused ? { ...cur, lookRefused: { ...was, at: now.toISOString(), ...(seen.refused ? { why: seen.why } : {}) } } : cur, deps)
     .catch((err) => console.error(`look kept ${taf.id}: ${errorKind(err)}`));
   return refused;
