@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">უპასუხეთ: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">თქვით, რომ არ მომხდარა: %1$s</string>
     <string name="needs_you_prompt_happened">თქვით, რომ მოხდა: %1$s</string>
+    <string name="needs_you_ran_out_asked">დასმულია: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">ახლავე შესრულება</string>
+    <string name="needs_you_ran_out_label">დროულად პასუხი არ გაცემულა</string>
+    <string name="needs_you_ran_out_leave_it">დატოვება</string>
+    <string name="needs_you_ran_out_nothing_done">არაფერი გაკეთებულა.</string>
+    <string name="needs_you_ran_out_ran_out">ვადა ამოიწურა: %1$s</string>
     <string name="needs_you_refuse">უარყავით</string>
     <string name="needs_you_refused_approver_only">ამ ანგარიშზე დაკავებულ ზარებს მხოლოდ დამმტკიცებელი პასუხობს.</string>
     <string name="needs_you_refused_card_changer">თქვენ შეცვალეთ Card, რომლის წინააღმდეგაც ეს დაკავდა, ამიტომ მას სხვა დამმტკიცებელი პასუხობს.</string>

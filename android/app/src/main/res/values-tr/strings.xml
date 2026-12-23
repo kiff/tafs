@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">yanıtla: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Olmadığını söyleyin: %1$s</string>
     <string name="needs_you_prompt_happened">Olduğunu söyleyin: %1$s</string>
+    <string name="needs_you_ran_out_asked">Soruldu: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Şimdi yap</string>
+    <string name="needs_you_ran_out_label">Zamanında yanıtlanmadı</string>
+    <string name="needs_you_ran_out_leave_it">Bırak</string>
+    <string name="needs_you_ran_out_nothing_done">Hiçbir şey yapılmadı.</string>
+    <string name="needs_you_ran_out_ran_out">Süresi doldu: %1$s</string>
     <string name="needs_you_refuse">Reddet</string>
     <string name="needs_you_refused_approver_only">Bu hesapta tutulan çağrıları yalnızca bir onaylayıcı yanıtlar.</string>
     <string name="needs_you_refused_card_changer">Bunun tutulduğu Card\'ı siz değiştirdiniz, bu yüzden başka bir onaylayıcı yanıtlar.</string>

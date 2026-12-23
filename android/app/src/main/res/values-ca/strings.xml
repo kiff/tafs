@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">respon %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Digues que no ha passat: %1$s</string>
     <string name="needs_you_prompt_happened">Digues que ha passat: %1$s</string>
+    <string name="needs_you_ran_out_asked">Preguntat %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Fes-ho ara</string>
+    <string name="needs_you_ran_out_label">Sense resposta a temps</string>
+    <string name="needs_you_ran_out_leave_it">Deixa-ho</string>
+    <string name="needs_you_ran_out_nothing_done">No s\'ha fet res.</string>
+    <string name="needs_you_ran_out_ran_out">Ha vençut %1$s</string>
     <string name="needs_you_refuse">Rebutja</string>
     <string name="needs_you_refused_approver_only">Només un aprovador respon les crides retingudes en aquest compte.</string>
     <string name="needs_you_refused_card_changer">Has canviat el Card contra el qual es va retenir això, així que un altre aprovador ho respon.</string>

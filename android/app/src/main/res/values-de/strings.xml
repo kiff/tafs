@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">%1$s zu beantworten</string>
     <string name="needs_you_prompt_did_not_happen">Angeben, dass es nicht passiert ist: %1$s</string>
     <string name="needs_you_prompt_happened">Angeben, dass es passiert ist: %1$s</string>
+    <string name="needs_you_ran_out_asked">Gefragt %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Jetzt erledigen</string>
+    <string name="needs_you_ran_out_label">Nicht rechtzeitig beantwortet</string>
+    <string name="needs_you_ran_out_leave_it">Liegen lassen</string>
+    <string name="needs_you_ran_out_nothing_done">Es wurde nichts getan.</string>
+    <string name="needs_you_ran_out_ran_out">Abgelaufen %1$s</string>
     <string name="needs_you_refuse">Ablehnen</string>
     <string name="needs_you_refused_approver_only">In diesem Konto beantwortet nur ein Genehmiger zurückgehaltene Aufrufe.</string>
     <string name="needs_you_refused_card_changer">Du hast die Card geändert, an der das zurückgehalten wurde, daher beantwortet es ein anderer Genehmiger.</string>

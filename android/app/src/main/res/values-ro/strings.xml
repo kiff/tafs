@@ -2186,6 +2186,12 @@
     <string name="needs_you_prompt_answer_mac">răspundeți: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Spuneți că nu s-a întâmplat: %1$s</string>
     <string name="needs_you_prompt_happened">Spuneți că s-a întâmplat: %1$s</string>
+    <string name="needs_you_ran_out_asked">Întrebat %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Fă-o acum</string>
+    <string name="needs_you_ran_out_label">Fără răspuns la timp</string>
+    <string name="needs_you_ran_out_leave_it">Lasă</string>
+    <string name="needs_you_ran_out_nothing_done">Nu s-a făcut nimic.</string>
+    <string name="needs_you_ran_out_ran_out">A expirat %1$s</string>
     <string name="needs_you_refuse">Refuzați</string>
     <string name="needs_you_refused_approver_only">Doar un aprobator răspunde la apelurile reținute în acest cont.</string>
     <string name="needs_you_refused_card_changer">Ați schimbat Cardul pe baza căruia a fost reținut, așa că răspunde alt aprobator.</string>

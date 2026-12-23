@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">উত্তর দিন %1$s</string>
     <string name="needs_you_prompt_did_not_happen">বলুন এটি ঘটেনি: %1$s</string>
     <string name="needs_you_prompt_happened">বলুন এটি ঘটেছে: %1$s</string>
+    <string name="needs_you_ran_out_asked">জিজ্ঞাসার সময়: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">এখনই করুন</string>
+    <string name="needs_you_ran_out_label">সময়মতো উত্তর দেওয়া হয়নি</string>
+    <string name="needs_you_ran_out_leave_it">থাক</string>
+    <string name="needs_you_ran_out_nothing_done">কিছুই করা হয়নি।</string>
+    <string name="needs_you_ran_out_ran_out">সময় শেষ: %1$s</string>
     <string name="needs_you_refuse">প্রত্যাখ্যান করুন</string>
     <string name="needs_you_refused_approver_only">এই অ্যাকাউন্টে শুধু একজন অনুমোদনকারী ধরে রাখা কলের উত্তর দেন।</string>
     <string name="needs_you_refused_card_changer">যে Card-এর বিপরীতে এটি ধরে রাখা হয়েছিল তা আপনি বদলেছেন, তাই অন্য একজন অনুমোদনকারী এর উত্তর দেন।</string>

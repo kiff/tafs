@@ -2408,6 +2408,12 @@
     <string name="needs_you_prompt_answer_mac">الرد على %1$s</string>
     <string name="needs_you_prompt_did_not_happen">قل إنه لم يحدث: %1$s</string>
     <string name="needs_you_prompt_happened">قل إنه حدث: %1$s</string>
+    <string name="needs_you_ran_out_asked">طُلب %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">نفّذه الآن</string>
+    <string name="needs_you_ran_out_label">لم تتم الإجابة في الوقت المحدد</string>
+    <string name="needs_you_ran_out_leave_it">اتركه</string>
+    <string name="needs_you_ran_out_nothing_done">لم يتم تنفيذ أي شيء.</string>
+    <string name="needs_you_ran_out_ran_out">انتهت المهلة %1$s</string>
     <string name="needs_you_refuse">الرفض</string>
     <string name="needs_you_refused_approver_only">لا يردّ على طلبات الاستدعاء المعلّقة في هذا الحساب إلا المعتمِد.</string>
     <string name="needs_you_refused_card_changer">لقد غيّرت الـ Card التي عُلّق هذا الطلب بسببها، لذا يردّ عليه معتمِد آخر.</string>

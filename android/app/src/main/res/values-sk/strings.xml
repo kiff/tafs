@@ -2260,6 +2260,12 @@
     <string name="needs_you_prompt_answer_mac">odpovedať: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Povedať, že sa to nestalo: %1$s</string>
     <string name="needs_you_prompt_happened">Povedať, že sa to stalo: %1$s</string>
+    <string name="needs_you_ran_out_asked">Opýtané %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Urobiť teraz</string>
+    <string name="needs_you_ran_out_label">Nezodpovedané včas</string>
+    <string name="needs_you_ran_out_leave_it">Nechať tak</string>
+    <string name="needs_you_ran_out_nothing_done">Nič sa neurobilo.</string>
+    <string name="needs_you_ran_out_ran_out">Vypršalo %1$s</string>
     <string name="needs_you_refuse">Odmietnuť</string>
     <string name="needs_you_refused_approver_only">Na pozdržané volania v tomto účte odpovedá len schvaľovateľ.</string>
     <string name="needs_you_refused_card_changer">Zmenili ste Card, podľa ktorej sa to pozdržalo, takže odpovie iný schvaľovateľ.</string>

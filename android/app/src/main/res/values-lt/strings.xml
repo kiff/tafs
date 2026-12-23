@@ -2260,6 +2260,12 @@
     <string name="needs_you_prompt_answer_mac">atsakyti: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Pažymėti, kad neįvyko: %1$s</string>
     <string name="needs_you_prompt_happened">Pažymėti, kad įvyko: %1$s</string>
+    <string name="needs_you_ran_out_asked">Paklausta %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Atlikti dabar</string>
+    <string name="needs_you_ran_out_label">Neatsakyta laiku</string>
+    <string name="needs_you_ran_out_leave_it">Palikti</string>
+    <string name="needs_you_ran_out_nothing_done">Nieko nepadaryta.</string>
+    <string name="needs_you_ran_out_ran_out">Baigėsi %1$s</string>
     <string name="needs_you_refuse">Atmesti</string>
     <string name="needs_you_refused_approver_only">Šioje paskyroje į sulaikytas užklausas atsako tik tvirtintojas.</string>
     <string name="needs_you_refused_card_changer">Pakeitėte Card, pagal kurią tai sulaikyta, todėl atsako kitas tvirtintojas.</string>

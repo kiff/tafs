@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">përgjigjuni: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Thoni që nuk ndodhi: %1$s</string>
     <string name="needs_you_prompt_happened">Thoni që ndodhi: %1$s</string>
+    <string name="needs_you_ran_out_asked">U pyet %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Bëje tani</string>
+    <string name="needs_you_ran_out_label">Nuk u përgjigj në kohë</string>
+    <string name="needs_you_ran_out_leave_it">Lëre</string>
+    <string name="needs_you_ran_out_nothing_done">Nuk u bë asgjë.</string>
+    <string name="needs_you_ran_out_ran_out">Skadoi %1$s</string>
     <string name="needs_you_refuse">Refuzoni</string>
     <string name="needs_you_refused_approver_only">Vetëm një miratues u përgjigjet thirrjeve të mbajtura në këtë llogari.</string>
     <string name="needs_you_refused_card_changer">Ju e ndryshuat Card-in kundrejt të cilit u mbajt kjo, ndaj i përgjigjet një miratues tjetër.</string>

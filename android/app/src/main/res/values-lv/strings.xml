@@ -2186,6 +2186,12 @@
     <string name="needs_you_prompt_answer_mac">atbildēt: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Norādīt, ka tas nenotika: %1$s</string>
     <string name="needs_you_prompt_happened">Norādīt, ka tas notika: %1$s</string>
+    <string name="needs_you_ran_out_asked">Jautāts %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Izpildīt tagad</string>
+    <string name="needs_you_ran_out_label">Nav atbildēts laikā</string>
+    <string name="needs_you_ran_out_leave_it">Atstāt</string>
+    <string name="needs_you_ran_out_nothing_done">Nekas netika izdarīts.</string>
+    <string name="needs_you_ran_out_ran_out">Beidzās %1$s</string>
     <string name="needs_you_refuse">Atteikt</string>
     <string name="needs_you_refused_approver_only">Šajā kontā uz aizturētiem izsaukumiem atbild tikai apstiprinātājs.</string>
     <string name="needs_you_refused_card_changer">Tu mainīji Card, pret kuru tas tika aizturēts, tāpēc uz to atbild cits apstiprinātājs.</string>

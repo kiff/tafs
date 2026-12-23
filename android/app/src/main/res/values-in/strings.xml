@@ -2038,6 +2038,12 @@
     <string name="needs_you_prompt_answer_mac">jawab %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Nyatakan itu tidak terjadi: %1$s</string>
     <string name="needs_you_prompt_happened">Nyatakan itu terjadi: %1$s</string>
+    <string name="needs_you_ran_out_asked">Ditanyakan %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Lakukan sekarang</string>
+    <string name="needs_you_ran_out_label">Tidak dijawab tepat waktu</string>
+    <string name="needs_you_ran_out_leave_it">Biarkan</string>
+    <string name="needs_you_ran_out_nothing_done">Tidak ada yang dilakukan.</string>
+    <string name="needs_you_ran_out_ran_out">Habis waktu %1$s</string>
     <string name="needs_you_refuse">Tolak</string>
     <string name="needs_you_refused_approver_only">Hanya penyetuju yang menjawab panggilan yang ditahan di akun ini.</string>
     <string name="needs_you_refused_card_changer">Anda mengubah Card tempat ini ditahan, jadi penyetuju lain yang menjawabnya.</string>

@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">%1$s का उत्तर दें</string>
     <string name="needs_you_prompt_did_not_happen">कहें कि यह नहीं हुआ: %1$s</string>
     <string name="needs_you_prompt_happened">कहें कि यह हुआ: %1$s</string>
+    <string name="needs_you_ran_out_asked">पूछा गया: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">अभी करें</string>
+    <string name="needs_you_ran_out_label">समय पर जवाब नहीं दिया गया</string>
+    <string name="needs_you_ran_out_leave_it">रहने दें</string>
+    <string name="needs_you_ran_out_nothing_done">कुछ नहीं किया गया।</string>
+    <string name="needs_you_ran_out_ran_out">समय समाप्त: %1$s</string>
     <string name="needs_you_refuse">अस्वीकार करें</string>
     <string name="needs_you_refused_approver_only">इस खाते में रोकी गई कॉल का उत्तर केवल मंज़ूरीकर्ता देता है।</string>
     <string name="needs_you_refused_card_changer">आपने वह Card बदला जिसके विरुद्ध यह रोका गया था, इसलिए इसका उत्तर कोई और मंज़ूरीकर्ता देता है।</string>

@@ -2186,6 +2186,12 @@
     <string name="needs_you_prompt_answer_mac">מענה %1$s</string>
     <string name="needs_you_prompt_did_not_happen">לדווח שזה לא קרה: %1$s</string>
     <string name="needs_you_prompt_happened">לדווח שזה קרה: %1$s</string>
+    <string name="needs_you_ran_out_asked">נשאל %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">לבצע עכשיו</string>
+    <string name="needs_you_ran_out_label">לא נענה בזמן</string>
+    <string name="needs_you_ran_out_leave_it">להשאיר כך</string>
+    <string name="needs_you_ran_out_nothing_done">לא נעשה דבר.</string>
+    <string name="needs_you_ran_out_ran_out">פג הזמן %1$s</string>
     <string name="needs_you_refuse">דחייה</string>
     <string name="needs_you_refused_approver_only">רק מאשר משיב על קריאות מוחזקות בחשבון הזה.</string>
     <string name="needs_you_refused_card_changer">שינית את ה-Card שמולו הקריאה הוחזקה, ולכן מאשר אחר משיב עליה.</string>

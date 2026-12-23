@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">%1$s کا جواب دیں</string>
     <string name="needs_you_prompt_did_not_happen">کہیں کہ یہ نہیں ہوا: %1$s</string>
     <string name="needs_you_prompt_happened">کہیں کہ یہ ہوا: %1$s</string>
+    <string name="needs_you_ran_out_asked">پوچھا گیا: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">ابھی کریں</string>
+    <string name="needs_you_ran_out_label">وقت پر جواب نہیں دیا گیا</string>
+    <string name="needs_you_ran_out_leave_it">رہنے دیں</string>
+    <string name="needs_you_ran_out_nothing_done">کچھ نہیں کیا گیا۔</string>
+    <string name="needs_you_ran_out_ran_out">وقت ختم: %1$s</string>
     <string name="needs_you_refuse">مسترد کریں</string>
     <string name="needs_you_refused_approver_only">اس اکاؤنٹ پر روکی گئی کالوں کا جواب صرف منظور کنندہ دیتا ہے۔</string>
     <string name="needs_you_refused_card_changer">آپ نے وہ Card بدلا جس کے خلاف یہ روکا گیا تھا، اس لیے کوئی اور منظور کنندہ اس کا جواب دیتا ہے۔</string>

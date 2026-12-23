@@ -2038,6 +2038,12 @@
     <string name="needs_you_prompt_answer_mac">%1$sに回答</string>
     <string name="needs_you_prompt_did_not_happen">起きなかったと回答：%1$s</string>
     <string name="needs_you_prompt_happened">起きたと回答：%1$s</string>
+    <string name="needs_you_ran_out_asked">質問日時: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">今すぐ実行</string>
+    <string name="needs_you_ran_out_label">時間内に回答がありませんでした</string>
+    <string name="needs_you_ran_out_leave_it">そのままにする</string>
+    <string name="needs_you_ran_out_nothing_done">何も実行されていません。</string>
+    <string name="needs_you_ran_out_ran_out">期限切れ: %1$s</string>
     <string name="needs_you_refuse">拒否</string>
     <string name="needs_you_refused_approver_only">このアカウントでは、保留中の呼び出しには承認者のみが回答します。</string>
     <string name="needs_you_refused_card_changer">保留の根拠となったCardをあなたが変更したため、別の承認者が回答します。</string>

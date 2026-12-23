@@ -4053,6 +4053,20 @@ enum Words {
             /// Say it happened: {title}
             static func happened(title: String) -> String { Words.line("needs_you.prompt.happened", title) }
         }
+        enum RanOut {
+            /// Asked {time}
+            static func asked(time: String) -> String { Words.line("needs_you.ran_out.asked", time) }
+            /// Do it now
+            static var doItNow: String { Words.line("needs_you.ran_out.do_it_now") }
+            /// Not answered in time
+            static var label: String { Words.line("needs_you.ran_out.label") }
+            /// Leave it
+            static var leaveIt: String { Words.line("needs_you.ran_out.leave_it") }
+            /// Nothing was done.
+            static var nothingDone: String { Words.line("needs_you.ran_out.nothing_done") }
+            /// Ran out {time}
+            static func ranOut(time: String) -> String { Words.line("needs_you.ran_out.ran_out", time) }
+        }
         /// Refuse
         static var refuse: String { Words.line("needs_you.refuse") }
         enum Refused {

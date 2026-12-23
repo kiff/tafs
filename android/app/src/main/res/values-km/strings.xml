@@ -2038,6 +2038,12 @@
     <string name="needs_you_prompt_answer_mac">ឆ្លើយ %1$s</string>
     <string name="needs_you_prompt_did_not_happen">និយាយថាវាមិនបានកើតឡើង៖ %1$s</string>
     <string name="needs_you_prompt_happened">និយាយថាវាបានកើតឡើង៖ %1$s</string>
+    <string name="needs_you_ran_out_asked">បានសួរ %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">ធ្វើឥឡូវនេះ</string>
+    <string name="needs_you_ran_out_label">មិនបានឆ្លើយទាន់ពេល</string>
+    <string name="needs_you_ran_out_leave_it">ទុកចោល</string>
+    <string name="needs_you_ran_out_nothing_done">មិនបានធ្វើអ្វីទេ។</string>
+    <string name="needs_you_ran_out_ran_out">ផុតពេល %1$s</string>
     <string name="needs_you_refuse">បដិសេធ</string>
     <string name="needs_you_refused_approver_only">មានតែអ្នកអនុម័តប៉ុណ្ណោះដែលឆ្លើយការហៅដែលផ្អាកទុកលើគណនីនេះ។</string>
     <string name="needs_you_refused_card_changer">អ្នកបានផ្លាស់ប្តូរ Card ដែលវាត្រូវបានផ្អាកទុកប្រឆាំង ដូច្នេះអ្នកអនុម័តម្នាក់ទៀតឆ្លើយ។</string>

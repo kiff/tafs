@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">répondre à %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Indiquer que ce n\'est pas arrivé : %1$s</string>
     <string name="needs_you_prompt_happened">Indiquer que c\'est arrivé : %1$s</string>
+    <string name="needs_you_ran_out_asked">Demandé %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Le faire maintenant</string>
+    <string name="needs_you_ran_out_label">Sans réponse à temps</string>
+    <string name="needs_you_ran_out_leave_it">Laisser</string>
+    <string name="needs_you_ran_out_nothing_done">Rien n\'a été fait.</string>
+    <string name="needs_you_ran_out_ran_out">Expiré %1$s</string>
     <string name="needs_you_refuse">Refuser</string>
     <string name="needs_you_refused_approver_only">Seul un approbateur répond aux appels retenus sur ce compte.</string>
     <string name="needs_you_refused_card_changer">Vous avez modifié la Card par rapport à laquelle ceci a été retenu : un autre approbateur y répond donc.</string>

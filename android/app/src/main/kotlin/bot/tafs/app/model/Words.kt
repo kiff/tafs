@@ -2168,6 +2168,14 @@ object Words {
       fun didNotHappen(title: String): String = Res.s(R.string.needs_you_prompt_did_not_happen, title)
       fun happened(title: String): String = Res.s(R.string.needs_you_prompt_happened, title)
     }
+    object RanOut {
+      fun asked(time: String): String = Res.s(R.string.needs_you_ran_out_asked, time)
+      val doItNow: String get() = Res.s(R.string.needs_you_ran_out_do_it_now)
+      val label: String get() = Res.s(R.string.needs_you_ran_out_label)
+      val leaveIt: String get() = Res.s(R.string.needs_you_ran_out_leave_it)
+      val nothingDone: String get() = Res.s(R.string.needs_you_ran_out_nothing_done)
+      fun ranOut(time: String): String = Res.s(R.string.needs_you_ran_out_ran_out, time)
+    }
     val refuse: String get() = Res.s(R.string.needs_you_refuse)
     object Refused {
       val approverOnly: String get() = Res.s(R.string.needs_you_refused_approver_only)

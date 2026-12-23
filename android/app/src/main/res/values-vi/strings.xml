@@ -2038,6 +2038,12 @@
     <string name="needs_you_prompt_answer_mac">trả lời %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Nói rằng nó đã không xảy ra: %1$s</string>
     <string name="needs_you_prompt_happened">Nói rằng nó đã xảy ra: %1$s</string>
+    <string name="needs_you_ran_out_asked">Đã hỏi %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Làm ngay</string>
+    <string name="needs_you_ran_out_label">Không được trả lời kịp thời</string>
+    <string name="needs_you_ran_out_leave_it">Bỏ qua</string>
+    <string name="needs_you_ran_out_nothing_done">Chưa có gì được thực hiện.</string>
+    <string name="needs_you_ran_out_ran_out">Hết hạn %1$s</string>
     <string name="needs_you_refuse">Từ chối</string>
     <string name="needs_you_refused_approver_only">Chỉ người phê duyệt mới trả lời các lệnh gọi bị giữ trên tài khoản này.</string>
     <string name="needs_you_refused_card_changer">Bạn đã đổi Card mà việc này bị giữ theo, nên một người phê duyệt khác sẽ trả lời.</string>

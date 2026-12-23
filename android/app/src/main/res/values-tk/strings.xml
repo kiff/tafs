@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">%1$s jogap beriň</string>
     <string name="needs_you_prompt_did_not_happen">Ol bolmandygyny aýdyň: %1$s</string>
     <string name="needs_you_prompt_happened">Ol bolandygyny aýdyň: %1$s</string>
+    <string name="needs_you_ran_out_asked">Soralan wagty: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Häzir ýerine ýetir</string>
+    <string name="needs_you_ran_out_label">Wagtynda jogap berilmedi</string>
+    <string name="needs_you_ran_out_leave_it">Goý</string>
+    <string name="needs_you_ran_out_nothing_done">Hiç zat edilmedi.</string>
+    <string name="needs_you_ran_out_ran_out">Möhleti gutardy: %1$s</string>
     <string name="needs_you_refuse">Ret ediň</string>
     <string name="needs_you_refused_approver_only">Bu hasapda saklanan çagyryşlara diňe tassyklaýjy jogap berýär.</string>
     <string name="needs_you_refused_card_changer">Siz bu saklanan Card-y üýtgetdiňiz, şonuň üçin oňa başga tassyklaýjy jogap berýär.</string>

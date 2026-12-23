@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">отговор: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Отбелязване, че не се е случило: %1$s</string>
     <string name="needs_you_prompt_happened">Отбелязване, че се е случило: %1$s</string>
+    <string name="needs_you_ran_out_asked">Попитано %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Направете го сега</string>
+    <string name="needs_you_ran_out_label">Без отговор навреме</string>
+    <string name="needs_you_ran_out_leave_it">Оставете го</string>
+    <string name="needs_you_ran_out_nothing_done">Нищо не беше направено.</string>
+    <string name="needs_you_ran_out_ran_out">Изтекло %1$s</string>
     <string name="needs_you_refuse">Отказ</string>
     <string name="needs_you_refused_approver_only">В този акаунт на задържани заявки отговаря само одобряващ.</string>
     <string name="needs_you_refused_card_changer">Вие променихте Card, според която това беше задържано, затова отговаря друг одобряващ.</string>

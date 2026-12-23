@@ -2038,6 +2038,12 @@
     <string name="needs_you_prompt_answer_mac">ຕອບ %1$s</string>
     <string name="needs_you_prompt_did_not_happen">ບອກວ່າມັນບໍ່ໄດ້ເກີດຂຶ້ນ: %1$s</string>
     <string name="needs_you_prompt_happened">ບອກວ່າມັນເກີດຂຶ້ນ: %1$s</string>
+    <string name="needs_you_ran_out_asked">ຖາມເມື່ອ %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">ເຮັດດຽວນີ້</string>
+    <string name="needs_you_ran_out_label">ບໍ່ໄດ້ຕອບທັນເວລາ</string>
+    <string name="needs_you_ran_out_leave_it">ປະໄວ້</string>
+    <string name="needs_you_ran_out_nothing_done">ບໍ່ໄດ້ເຮັດຫຍັງ.</string>
+    <string name="needs_you_ran_out_ran_out">ໝົດເວລາ %1$s</string>
     <string name="needs_you_refuse">ປະຕິເສດ</string>
     <string name="needs_you_refused_approver_only">ມີແຕ່ຜູ້ອະນຸມັດທີ່ຕອບການໂທທີ່ພັກໄວ້ໃນບັນຊີນີ້.</string>
     <string name="needs_you_refused_card_changer">ທ່ານປ່ຽນ Card ທີ່ສິ່ງນີ້ຖືກພັກໄວ້ ສະນັ້ນຜູ້ອະນຸມັດຄົນອື່ນຕອບ.</string>

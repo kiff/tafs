@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">vasta: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Ütle, et seda ei juhtunud: %1$s</string>
     <string name="needs_you_prompt_happened">Ütle, et see juhtus: %1$s</string>
+    <string name="needs_you_ran_out_asked">Küsitud %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Tee kohe</string>
+    <string name="needs_you_ran_out_label">Õigeks ajaks vastamata</string>
+    <string name="needs_you_ran_out_leave_it">Jäta</string>
+    <string name="needs_you_ran_out_nothing_done">Midagi ei tehtud.</string>
+    <string name="needs_you_ran_out_ran_out">Aegus %1$s</string>
     <string name="needs_you_refuse">Keeldu</string>
     <string name="needs_you_refused_approver_only">Sellel kontol vastab kinni peetud päringutele ainult kinnitaja.</string>
     <string name="needs_you_refused_card_changer">Sina muutsid Cardi, mille alusel see kinni peeti, seega vastab sellele teine kinnitaja.</string>

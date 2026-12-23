@@ -2038,6 +2038,12 @@
     <string name="needs_you_prompt_answer_mac">回覆%1$s</string>
     <string name="needs_you_prompt_did_not_happen">表示未曾發生：%1$s</string>
     <string name="needs_you_prompt_happened">表示已經發生：%1$s</string>
+    <string name="needs_you_ran_out_asked">詢問時間：%1$s</string>
+    <string name="needs_you_ran_out_do_it_now">立即執行</string>
+    <string name="needs_you_ran_out_label">未及時回覆</string>
+    <string name="needs_you_ran_out_leave_it">不用了</string>
+    <string name="needs_you_ran_out_nothing_done">沒有執行任何動作。</string>
+    <string name="needs_you_ran_out_ran_out">逾時時間：%1$s</string>
     <string name="needs_you_refuse">拒絕</string>
     <string name="needs_you_refused_approver_only">此帳號中只有核准者能回覆已保留的呼叫。</string>
     <string name="needs_you_refused_card_changer">您變更了這項保留所依據的 Card，因此由另一位核准者回覆。</string>

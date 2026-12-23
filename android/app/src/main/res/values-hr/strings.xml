@@ -2186,6 +2186,12 @@
     <string name="needs_you_prompt_answer_mac">odgovorite: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Recite da se nije dogodilo: %1$s</string>
     <string name="needs_you_prompt_happened">Recite da se dogodilo: %1$s</string>
+    <string name="needs_you_ran_out_asked">Pitano %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Učinite sada</string>
+    <string name="needs_you_ran_out_label">Nije odgovoreno na vrijeme</string>
+    <string name="needs_you_ran_out_leave_it">Ostavite</string>
+    <string name="needs_you_ran_out_nothing_done">Ništa nije učinjeno.</string>
+    <string name="needs_you_ran_out_ran_out">Isteklo %1$s</string>
     <string name="needs_you_refuse">Odbijte</string>
     <string name="needs_you_refused_approver_only">Na zadržane pozive na ovom računu odgovara samo odobravatelj.</string>
     <string name="needs_you_refused_card_changer">Promijenili ste Card prema kojem je ovo zadržano pa odgovara drugi odobravatelj.</string>

@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">%1$s te beantwoorden</string>
     <string name="needs_you_prompt_did_not_happen">Zeggen dat het niet is gebeurd: %1$s</string>
     <string name="needs_you_prompt_happened">Zeggen dat het is gebeurd: %1$s</string>
+    <string name="needs_you_ran_out_asked">Gevraagd %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Nu doen</string>
+    <string name="needs_you_ran_out_label">Niet op tijd beantwoord</string>
+    <string name="needs_you_ran_out_leave_it">Laten</string>
+    <string name="needs_you_ran_out_nothing_done">Er is niets gedaan.</string>
+    <string name="needs_you_ran_out_ran_out">Verlopen %1$s</string>
     <string name="needs_you_refuse">Weigeren</string>
     <string name="needs_you_refused_approver_only">Alleen een goedkeurder beantwoordt vastgehouden aanroepen in dit account.</string>
     <string name="needs_you_refused_card_changer">Je hebt de Card gewijzigd waartegen dit werd vastgehouden, dus een andere goedkeurder beantwoordt het.</string>

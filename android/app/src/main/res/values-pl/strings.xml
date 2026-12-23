@@ -2260,6 +2260,12 @@
     <string name="needs_you_prompt_answer_mac">odpowiedzieć: %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Zgłoś, że się nie wydarzyło: %1$s</string>
     <string name="needs_you_prompt_happened">Zgłoś, że się wydarzyło: %1$s</string>
+    <string name="needs_you_ran_out_asked">Zapytano %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Zrób to teraz</string>
+    <string name="needs_you_ran_out_label">Brak odpowiedzi na czas</string>
+    <string name="needs_you_ran_out_leave_it">Zostaw</string>
+    <string name="needs_you_ran_out_nothing_done">Nic nie zostało zrobione.</string>
+    <string name="needs_you_ran_out_ran_out">Wygasło %1$s</string>
     <string name="needs_you_refuse">Odrzuć</string>
     <string name="needs_you_refused_approver_only">Na tym koncie na oczekujące wywołania odpowiada tylko zatwierdzający.</string>
     <string name="needs_you_refused_card_changer">Card, przez którą to wywołanie jest oczekujące, została zmieniona przez Ciebie, więc odpowiada na nie inny zatwierdzający.</string>

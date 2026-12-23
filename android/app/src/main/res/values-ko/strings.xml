@@ -2038,6 +2038,12 @@
     <string name="needs_you_prompt_answer_mac">%1$s에 답변</string>
     <string name="needs_you_prompt_did_not_happen">일어나지 않았다고 알리기: %1$s</string>
     <string name="needs_you_prompt_happened">일어났다고 알리기: %1$s</string>
+    <string name="needs_you_ran_out_asked">질문 시각: %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">지금 실행</string>
+    <string name="needs_you_ran_out_label">제시간에 답하지 않음</string>
+    <string name="needs_you_ran_out_leave_it">그대로 두기</string>
+    <string name="needs_you_ran_out_nothing_done">아무것도 실행되지 않았습니다.</string>
+    <string name="needs_you_ran_out_ran_out">만료 시각: %1$s</string>
     <string name="needs_you_refuse">거절</string>
     <string name="needs_you_refused_approver_only">이 계정에서는 승인자만 보류된 호출에 답변합니다.</string>
     <string name="needs_you_refused_card_changer">이 호출이 보류된 Card를 내가 변경했으므로 다른 승인자가 답변합니다.</string>

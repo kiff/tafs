@@ -2112,6 +2112,12 @@
     <string name="needs_you_prompt_answer_mac">одговори на %1$s</string>
     <string name="needs_you_prompt_did_not_happen">Кажи дека не се случило: %1$s</string>
     <string name="needs_you_prompt_happened">Кажи дека се случило: %1$s</string>
+    <string name="needs_you_ran_out_asked">Прашано %1$s</string>
+    <string name="needs_you_ran_out_do_it_now">Направи го сега</string>
+    <string name="needs_you_ran_out_label">Не е одговорено навреме</string>
+    <string name="needs_you_ran_out_leave_it">Остави го</string>
+    <string name="needs_you_ran_out_nothing_done">Ништо не е направено.</string>
+    <string name="needs_you_ran_out_ran_out">Истече %1$s</string>
     <string name="needs_you_refuse">Одбиј</string>
     <string name="needs_you_refused_approver_only">Само одобрувач одговара на задржани барања на оваа сметка.</string>
     <string name="needs_you_refused_card_changer">Го промени Card против кој ова беше задржано, па друг одобрувач одговара.</string>
