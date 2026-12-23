@@ -293,6 +293,20 @@ fun NeedsYouView(
     item { ScreenTitle(Words.NeedsYou.title) }
     // After a set-aside, where the chat went, in tafs cloud's words: the owner went looking for it in Coach.
     state.setAsideNote?.let { note -> item(key = "cw|done") { Text(note, style = scaled(14, color = Theme.soft)) } }
+    // A computer's ask, which runs out in minutes, stands first: before every older card, so it's seen while it can still be answered.
+    if (askError != null && asked.isNotEmpty()) item { Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error")) }
+    items(asked, key = { "ask-" + it.id }) { ask ->
+      val act = askAct(ask)
+      val frame = askFrame(ask)
+      // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
+      val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
+      val title = if (frame == null) null
+        else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
+        // A taf with no app's confirm isn't a new Card: titled as what it sets up.
+        else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
+        else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
+      AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask)) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+    }
     // Steps a taf handed its owner, oldest first, as tafs cloud lists them: before the held calls, as each is the owner's to do.
     items(state.yourSteps, key = { "ys|" + it.handoff }) { step -> YourStepPanel(step, state) }
     // Coach's chats waiting on this person, in tafs cloud's words: the button opens that chat, where the card is answered.
@@ -340,19 +354,6 @@ fun NeedsYouView(
         }
       }
     } else {
-      if (askError != null && asked.isNotEmpty()) item { Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error")) }
-      items(asked, key = { "ask-" + it.id }) { ask ->
-        val act = askAct(ask)
-        val frame = askFrame(ask)
-        // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
-        val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
-        val title = if (frame == null) null
-          else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
-          // A taf with no app's confirm isn't a new Card: titled as what it sets up.
-          else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
-          else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
-        AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask)) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
-      }
       items(state.held, key = { it.id }) { call -> HeldCallCard(call, state, onAnswer) }
       // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view.
       if (onYourTurn != null) items(turns, key = { "yt|" + it.hand }) { turn -> YourTurnPanel(turn, busy = state.answeringTurn != null, answer = onYourTurn) }
