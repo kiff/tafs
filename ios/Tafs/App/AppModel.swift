@@ -1084,7 +1084,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askError = nil
+        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2285,7 +2285,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askError = nil
+        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -3691,13 +3691,19 @@ final class AppModel: ObservableObject {
         let gen = accountGeneration
         guard let read = try? await kiff.asksForMe() else { return }
         var frames: [String: AskFrame] = [:]
-        for ask in read { if let frame = await askFrame(ask) { frames[ask.id] = frame } }
+        var unchecked: Set<String> = []
+        for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked) { frames[ask.id] = frame } }
         guard gen == accountGeneration else { return }
         askFrames = frames
+        askUnchecked = unchecked
         asks = read
     }
 
-    private func askFrame(_ ask: Ask) async -> AskFrame? {
+    /// The asks for a connection whose digest this phone couldn't work out over planque's own words: no frame, and the card says
+    /// so (`approval.digest_unchecked`) in place of "can't be approved here".
+    @Published private(set) var askUnchecked: Set<String> = []
+
+    private func askFrame(_ ask: Ask, unchecked: inout Set<String>) async -> AskFrame? {
         guard let act = askAct(ask) else { return nil }
         do {
             switch act {
@@ -3733,8 +3739,24 @@ final class AppModel: ObservableObject {
                 // this phone's own approve body byte for byte the ask's. Anything else is Decline only.
                 // KIFF closes the ask only on the approval key's signature: a phone without one draws Decline only.
                 guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
-                await refreshConnections()
-                guard let grant = Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
+                // Read by the ask's own digest (kiff/planque#1010): planque answers in the words that digest is of, which are
+                // the computer's language when it reads planque in another, and this phone works the digest out again over
+                // them. A digest planque refuses, or one that doesn't check here, is never drawn: the card says so.
+                guard let fields = Asks.bodyFields(ask), let digest = fields["digest"] as? String, !digest.isEmpty else { return nil }
+                planque.tenant = tenant
+                let signer = self.signer
+                let read: PlanqueClient.Grant?
+                do {
+                    read = try await planque.grant(id, digest: digest, signedBy: { try signer.signConfirmed($0) })
+                } catch PlanqueClient.PlanqueError.server(let status, _, _) where status == 404 {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let checked = Self.askedGrant(read, digest: digest) else {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let grant = Self.grantAskFrame(checked, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
                 // A profile's words are read here, as the phone's own approval card reads them, and drawn before Approve; unread,
                 // Decline only.
                 if grant.profile != nil {
@@ -3753,6 +3775,13 @@ final class AppModel: ObservableObject {
     /// The grant a computer's connection ask is drawn from (3.1): this phone's own read of it, on its own account, a request
     /// nobody answered whose digest is planque's, and this phone's own approve body byte for byte the ask's. Else none:
     /// Decline only.
+    /// The grant planque answered for an ask's digest, only where this phone worked that same digest out again over the words
+    /// that came (`digestMatches`): never one whose words it couldn't check, nor another digest than the ask's.
+    static func askedGrant(_ read: PlanqueClient.Grant?, digest: String) -> PlanqueClient.Grant? {
+        guard let read, read.digestMatches, read.digest == digest else { return nil }
+        return read
+    }
+
     static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
         guard let grant, let own, tenant == own, grant.status == "pending", grant.digestMatches,
               (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
