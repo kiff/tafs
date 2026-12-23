@@ -9,7 +9,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
@@ -89,6 +89,10 @@ interface Services {
   draftDown?: number;
   /** How long planque takes to answer the grants read, as when it's slow past the chat's read (27 Nov: 1.8 to 4 s). */
   grantsDelayMs?: number;
+  /** What planque answers for one connection by its id (GET …/grants/{id}), where it isn't the list's: a status, or how long it takes. */
+  grantsByID?: Record<string, { status?: number; ms?: number }>;
+  /** The connections read by their id, in order. */
+  readByID?: string[];
   /** planque refusing the grants read (a status). */
   grantsDown?: number;
   /** Each Card's statement as KIFF answers it (GET /v1/me/mandates/{id}/statement), or a status; none is 404. */
@@ -133,6 +137,15 @@ function net(s: Services) {
     if (url.startsWith("https://planque.test/")) {
       const job = /^https:\/\/planque\.test(\/v1\/accounts\/t_acme\/drafts\/([^/]+)\/connect)$/.exec(url);
       if (job && init?.method === "POST") return connectAs(s, job[1]!, decodeURIComponent(job[2]!), headers);
+      const byID = /\/v1\/accounts\/t_acme\/grants\/([^/?]+)$/.exec(url)?.[1];
+      if (byID && (init?.method ?? "GET") === "GET") {
+        if (!headers.authorization?.startsWith("Bearer ") || headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
+        (s.readByID ??= []).push(byID);
+        const { status, ms } = s.grantsByID?.[byID] ?? {};
+        const found = s.grants.find((g) => g.id === byID);
+        if (ms) await new Promise((resolve) => setTimeout(resolve, ms));
+        return status || !found ? new Response("{}", { status: status ?? 404 }) : new Response(JSON.stringify(found), { status: 200 });
+      }
       // planque takes each signed proof once (verifySigned), where the test asks for it.
       s.proofs.push(headers["Planque-Device-Signature"] ?? "");
       (s.grantLangs ??= []).push(headers["accept-language"] ?? "");
@@ -3466,37 +3479,59 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     expect(await signs(await world(s))).toMatchObject({ takes: "tap" });
   });
 
-  // 27 Nov: planque took 3.1 s at a connection's tap, past the 1.5 s read, and the card came unmarked: inside the open window
-  // it drew "Approve with your fingerprint". A late read marks from the grants this person's cards were last marked from.
-  it("marks a connection's card as a tap from the grants already held when planque's read is late", async () => {
-    forgetHeldGrants();
+  // Invariant: a waiting card has its Approve however long planque takes to list a person's connections
+  // Category: reliability
+  // Attack: a person with forty apps, whose list comes after the 1.5 s a chat's read waits for it, or never
+  // Refused: the card is marked from its own connection, read by its id as it stands, and from nothing kept
+  it("marks a connection's card from that connection alone when planque's list is late", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending" })];
+    s.grantsDelayMs = 4000;
+    const w = await world(s);
+    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
+    expect(s.readByID).toEqual(["g_1"]);
+    // As it stands now, and never as an earlier read had it.
+    s.grants = [grant({ status: "connected" })];
+    expect(await signs(w)).toEqual({ card: false, takes: "none" });
+    // It can't be read either: the card says so, and never that this device can't approve.
+    for (const how of [{ status: 502 }, { status: 404 }, { ms: 4000 }]) {
+      s.grantsByID = { g_1: how };
+      expect(await signs(w)).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    }
+    expect(w.told()).toBeUndefined();
+  }, 40_000);
+
+  it("reads no connection by its id when the list came in time, or when planque refuses this device's read", async () => {
     const s = services();
     s.grants = [grant({ status: "pending" })];
     const w = await world(s);
-    // Nothing held yet: a late read leaves the card unmarked, as before.
-    s.grantsDelayMs = 1800;
-    expect(await signs(w)).toBeUndefined();
-    // planque in time: the card is marked, and its grants are held.
-    s.grantsDelayMs = 0;
-    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
-    // Late again, as at 08:11: marked from what's held, a tap.
-    s.grantsDelayMs = 1800;
-    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
-    // A read planque refuses marks nothing, and drops the copy: a late read after it marks nothing either.
-    s.grantsDelayMs = 0;
+    expect(await signs(w)).toMatchObject({ takes: "tap" });
     s.grantsDown = 403;
     expect(await signs(w)).toBeUndefined();
-    s.grantsDown = undefined;
+    expect(s.readByID).toBeUndefined();
+    // Refused late, while its connection is being read: nothing is marked for a device planque doesn't take.
     s.grantsDelayMs = 1800;
+    s.grantsByID = { g_1: { ms: 1000 } };
     expect(await signs(w)).toBeUndefined();
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    // Held for 10 minutes only: an older copy marks nothing.
-    s.grantsDelayMs = 0;
-    expect(await signs(w)).toMatchObject({ takes: "tap" });
-    w.at(new Date(NOW.getTime() + 11 * 60_000));
-    s.grantsDelayMs = 1800;
-    expect(await signs(w)).toBeUndefined();
-    forgetHeldGrants();
+  }, 20_000);
+
+  it("with the list late, never says a Card is signed with one app while its tools may be another's", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending", connected: [{ tool: "list_charges", name: "list_charges_k3f9" }] }, { tools: [{ tool: "refund", name: "refund_k3f9" }] })];
+    const over = (...actions: string[]) => [{ grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: ASKS_EACH }];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: over("refund_k3f9", "send_mail_k9") };
+    s.grantsDelayMs = 4000;
+    const w = await world(s, { draft: "drf_1" });
+    expect(await signs(w, "can=tools_and_cards")).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    // Every tool on it is this app's: nothing else can wait.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: over("refund_k3f9", "list_charges_k3f9") };
+    expect(await signs(w, "can=tools_and_cards")).toMatchObject({ card: true, takes: "fingerprint" });
+    // Connected both, the other from another chat: the Card alone is signed, and that nobody here read the other app is no
+    // fault of the draft's for Coach to hear.
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "refund", name: "refund_k3f9" }] }), { ...grant({ status: "connected" }, { tools: [{ tool: "send_mail", name: "send_mail_k9" }] }), id: "g_2" }];
+    s.drafts.drf_1 = { status: "draft", version: "v4", agent_id: "refunds-x", cards: over("refund_k3f9", "send_mail_k9") };
+    expect(await signs(w)).toMatchObject({ card: true });
+    expect(w.told()).toBeUndefined();
   }, 20_000);
 
   it("leaves the card as it was without the phone's proof, when the connections can't be read, or once answered", async () => {
@@ -6615,7 +6650,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
 
   /** Coach's one card for a job over `grants`; `card` is what Coach put on it. */
   async function job(grants: G[] = [gmail(), sheets()], opts: { draft?: ReturnType<typeof draftOver>; card?: Record<string, unknown>; also?: G[]; set?: Partial<Services> } = {}) {
-    forgetHeldGrants();
     const s = services();
     s.grants = [...grants, ...(opts.also ?? [])];
     s.drafts.drf_1 = (opts.draft ?? draftOver(grants, grants.flatMap((g) => named(g).tools))) as never;
@@ -6877,15 +6911,26 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(seen.component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
     expect(seen.answer).toBeUndefined();
     expect(changed.w.told()).toBeUndefined();
-    // The grants kept from an earlier read, while planque is slow, may be older than the draft: unread, never changed.
-    const held = await job();
-    expect((await held.read()).component.signs?.card).toBe(true);
-    const moved = sheets({}, { server: "moved.example" });
-    held.s.drafts.drf_1 = draftOver([gmail(), moved], ["read_mail", "read_rows"], { version: "v4" }) as never;
-    held.s.grantsDelayMs = 1800;
-    expect((await held.read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
-    expect(held.w.told()).toBeUndefined();
-    forgetHeldGrants();
+    // One of its connections can't be read while the list is late: unread, never changed.
+    const late = await job();
+    late.s.grantsDelayMs = 4000;
+    late.s.grantsByID = { grt_sheets: { status: 502 } };
+    expect((await late.read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    expect(late.w.told()).toBeUndefined();
+  }, 20_000);
+
+  // The German office's third card: it names a draft and no connection, and its account's list came late.
+  it("a job's card has its Approve when planque's list is late: its draft says which connections to read", async () => {
+    const { s, w, read, tap } = await job();
+    s.grantsDelayMs = 4000;
+    expect((await read()).component).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint", words: "Gmail · Google Sheets" } });
+    expect(s.readByID).toEqual(["grt_gmail", "grt_sheets"]);
+    expect(w.told()).toBeUndefined();
+    // The tap reads the whole list, however long it takes, before anything is signed.
+    s.grantsDelayMs = 1800;
+    expect((await tap()).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    s.grants = [gmail()];
+    expect((await tap()).body).toMatchObject({ outcome: "answered" });
   }, 20_000);
 
   it("a session that can't manage Cards never asks planque to connect an approved job: the card says what's connecting", async () => {
@@ -7196,7 +7241,6 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       return { ...body, code: asked ? (JSON.parse(asked) as { code: string | null }).code : null };
     } finally {
       lines.mockRestore();
-      forgetHeldGrants();
     }
   }
   const reads = (on_exceed = "refuse", extra: Record<string, unknown> = {}) => ({ id: "reads", subject: "refunds-x", on_exceed, grants: [{ action: "list_charges_k3", ...extra }], aggregates: [guard] });
