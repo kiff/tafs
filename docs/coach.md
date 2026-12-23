@@ -446,7 +446,8 @@ things (`runtime/src/cloud/approval.ts`):
 - **answered**: nothing to sign, and Coach heard it from tafs cloud, as the person's answer to
   the card: `already approved: <vendor> is connected and its Card is confirmed` when the
   connection and its Card were approved earlier, with their own signature; `failed: <why>`
-  otherwise (no such connection, a connection planque failed, a request whose digest isn't its
+  otherwise (no such connection, a connection planque failed, with its reason whole and that only a new one
+  mends it, an app signed in to with no tools given yet, whose tools come next, a request whose digest isn't its
   hash, a connection already connected with no Card to confirm, a draft KIFF dropped). The
   card shows tafs cloud's `note` ("Already approved", or why).
   An app set up on demand (kiff/planque#87) opens as any other app's does: the owner may open any of its

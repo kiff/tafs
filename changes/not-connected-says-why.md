@@ -1,1 +1,1 @@
-- An app that couldn't be connected now says so in one plain sentence, and Coach knows why and offers a new sign-in. A sign-in alone no longer counts as an approval, and an action on a card is named without the mark its connection puts after it.
+- An app that couldn't be connected now says so in one plain sentence, and Coach knows why and offers a new sign-in. A sign-in alone no longer counts as an approval, an action on a card is named without the mark its connection puts after it, and a taf with no app says when its card couldn't be read.

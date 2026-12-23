@@ -6131,6 +6131,21 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
       expect(c?.text, name).toBeUndefined();
       expect(c?.signs, name).toEqual({ card: false, takes: "none" });
     }
+    // KIFF didn't answer: that's said, and Coach is told nothing, so the next read offers it.
+    const down = services();
+    down.drafts.drf_door = { ...DOOR };
+    down.draftDown = 503;
+    const w = await world(down, { grant: undefined, draft: "drf_door" });
+    const read = async (lang?: string) => {
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, lang ? { "accept-language": lang } : {}, "can=signs");
+      return (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    };
+    expect((await read()).signs).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    expect((await read("de")).signs).toMatchObject({ words: wordsIn("de").approval_cards_unread });
+    expect((await read()).title).toBeUndefined();
+    expect(w.told()).toBeUndefined();
+    delete down.draftDown;
+    expect(await read()).toMatchObject({ title: "Set up Mail echo", signs: { card: true } });
   });
 
   it("draws only its own checked words over the fingerprint, never a title or text the card came with", async () => {

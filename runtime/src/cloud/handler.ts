@@ -4267,7 +4267,7 @@ export interface CardAnswer {
   /**
    * An approval card's answer, settled and free of any language (settledApprovalAnswer): `approved`, `already approved`,
    * `connected` (a connect step that worked, its Card next), `rules first` (Coach asked for the rules before any approval: nothing approved, nothing failed), `asked again` (a connection
-   * from an earlier chat or another taf, not resumed here: Coach asks for the app again, nothing failed), `declined` or `failed: <why>`. The apps draw "approved" only
+   * from an earlier chat or another taf, not resumed here: Coach asks for the app again, nothing failed; or an app signed in to with no actions given yet, which come next), `declined` or `failed: <why>`. The apps draw "approved" only
    * for the first three, and anything else, or none, as not approved.
    */
   answer?: string;
@@ -5427,7 +5427,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
-  await markNoApp(event, me, taf, noApp, read, draftOf, deps);
+  await markNoApp(event, me, taf, noApp, read, draftOf, unread, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const lang = langOf(event);
@@ -5655,7 +5655,7 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
  * where there's nothing to sign. A draft with a Card and no connection to use it on is answered here, as Approve would
  * answer the tap (precheck), so Coach drafts again and the person never meets a card with no way on.
  */
-async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], { grants, some }: MarksRead, draftOf: ReadDraft, deps: Deps): Promise<void> {
+async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], { grants, some }: MarksRead, draftOf: ReadDraft, unread: ReadonlySet<string>, deps: Deps): Promise<void> {
   const lang = langOf(event);
   const w = wordsIn(lang);
   for (const c of cards) {
@@ -5673,8 +5673,9 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
     }
     // Coach hears a refusal whatever it is, and shows one that can be approved: the person never waits on a card with no
     // way on, nor signs one Approve would then refuse.
-    // Its Cards are for an app's tools, and whether planque holds that app's connection wasn't read: said, and told to nobody.
-    if (some && info?.cards?.length) {
+    // Its draft wasn't read, or its Cards are for an app's tools and whether planque holds that app's connection wasn't: said,
+    // and told to nobody. A draft KIFF doesn't have is no such one.
+    if (unread.has(card.draft) || (some && info?.cards?.length)) {
       c.component = { ...card, signs: { card: false, takes: "none", words: w.approval_cards_unread } } as ThreadComponent["component"];
       continue;
     }
@@ -12210,7 +12211,7 @@ async function haltedRefusal(event: HTTPEvent, deps: Deps): Promise<{ words: str
 /**
  * A message to Coach refused by the day's ceiling for making tafs, which KIFF pays for: neither credits nor a plan, so
  * the words name none. It goes on at midnight UTC, said as the hour where the person is, never as "tomorrow", which
- * would be wrong for whoever is far from UTC. The message isn't kept here, so no word says that it waits.
+ * would be wrong for whoever is far from UTC; where nobody told us their zone, the hour is said with "UTC". The message isn't kept here, so no word says that it waits.
  */
 async function makingPausedWords(event: HTTPEvent, running: boolean, deps: Deps): Promise<string> {
   const lang = langOf(event);
@@ -12218,7 +12219,7 @@ async function makingPausedWords(event: HTTPEvent, running: boolean, deps: Deps)
   const now = deps.now?.() ?? new Date();
   const on = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
   const zone = await person(event, deps).then((me) => personZone(event, me), () => undefined);
-  const time = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone ?? "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(on);
+  const time = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone ?? "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(on) + (zone ? "" : " UTC");
   return running ? w.refusal_making_paused_running(time) : w.refusal_making_paused(time);
 }
 
