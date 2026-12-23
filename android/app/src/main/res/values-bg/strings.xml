@@ -634,7 +634,6 @@
     <string name="card_window_this_week">тази седмица</string>
     <string name="card_window_today">днес</string>
     <string name="card_within_card">в рамките на Card</string>
-    <string name="card_words_unread">Текстът на KIFF за тази Card не можа да бъде прочетен.</string>
     <string name="chat_answer_copy_label">Копиране на този отговор</string>
     <string name="chat_answer_more">Още действия</string>
     <string name="chat_answered_card_above">Вместо това написахте</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">Допълнителен лимит от вас · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Неговата Card получи лимита за този общ лимит, докато не се нулира. Ако е и над лимита за една заявка, заявката се задържа отново заради това</string>
     <string name="record_filter_all">Всички</string>
-    <string name="record_filter_all_activity">Цялата дейност</string>
     <string name="record_filter_done">Направени</string>
     <string name="record_filter_held">Задържани</string>
     <string name="record_filter_money_moved">Преведени пари</string>

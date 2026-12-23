@@ -634,7 +634,6 @@
     <string name="card_window_this_week">इस सप्ताह</string>
     <string name="card_window_today">आज</string>
     <string name="card_within_card">Card के भीतर</string>
-    <string name="card_words_unread">इस Card के लिए KIFF के शब्द पढ़े नहीं जा सके।</string>
     <string name="chat_answer_copy_label">इस उत्तर की कॉपी करें</string>
     <string name="chat_answer_more">और कार्रवाइयाँ</string>
     <string name="chat_answered_card_above">आपने इसके बजाय लिखा</string>
@@ -2485,7 +2484,6 @@
     <string name="record_extra_room">आपने अतिरिक्त जगह दी · %1$s · %2$s</string>
     <string name="record_extra_room_detail">उसके Card को इस कुल के लिए, रीसेट होने तक, जगह मिली। एक कॉल की सीमा से भी ऊपर हो, तो कॉल उसके लिए फिर रोकी जाती है</string>
     <string name="record_filter_all">सभी</string>
-    <string name="record_filter_all_activity">सारी गतिविधि</string>
     <string name="record_filter_done">हुए</string>
     <string name="record_filter_held">रोके गए</string>
     <string name="record_filter_money_moved">पैसा गया</string>

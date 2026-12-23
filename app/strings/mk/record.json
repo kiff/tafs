@@ -65,7 +65,6 @@
   "record.extra_room": "Дополнителен простор од тебе · {at} · {summary}",
   "record.extra_room_detail": "Неговиот Card го доби просторот за овој вкупен износ, додека не се врати. Ако е и над лимитот за едно барање, барањето повторно се задржува за тоа",
   "record.filter.all": "Сите",
-  "record.filter.all_activity": "Сета активност",
   "record.filter.done": "Направено",
   "record.filter.held": "Задржано",
   "record.filter.money_moved": "Пари се префрлени",

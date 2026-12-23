@@ -659,7 +659,6 @@
     <string name="card_window_this_week">šonedēļ</string>
     <string name="card_window_today">šodien</string>
     <string name="card_within_card">Card ietvaros</string>
-    <string name="card_words_unread">KIFF formulējumu šai Card nevarēja nolasīt.</string>
     <string name="chat_answer_copy_label">Kopēt šo atbildi</string>
     <string name="chat_answer_more">Citas darbības</string>
     <string name="chat_answered_card_above">Tu uzrakstīji tā vietā</string>
@@ -2562,7 +2561,6 @@
     <string name="record_extra_room">Tu devi papildu rezervi · %1$s · %2$s</string>
     <string name="record_extra_room_detail">Tā Card saņēma rezervi šai kopsummai, līdz tā tiek atiestatīta. Ja tiek pārsniegts arī viena izsaukuma limits, izsaukums tiek atkal aizturēts tā dēļ</string>
     <string name="record_filter_all">Visi</string>
-    <string name="record_filter_all_activity">Visas aktivitātes</string>
     <string name="record_filter_done">Izdarīts</string>
     <string name="record_filter_held">Aizturēts</string>
     <string name="record_filter_money_moved">Naudas kustība</string>
