@@ -541,6 +541,7 @@ export const it: Words = {
   start_later: "Non ora",
   start_changed: (name: string) => `${name} è cambiato dopo la scheda che hai toccato. Leggi questa prima di avviarlo.`,
   start_by_manager: "Solo chi può gestirlo può avviarlo.",
+  start_look_refused: "La sua app ha rifiutato la prima lettura, quindi non è ancora pronto. Coach può dirti cosa fare.",
   start_failed: "Non è stato possibile avviarlo in questo momento. Riprova tra poco, o chiedi a Coach di dare un'occhiata.",
   start_on_phone: "Questo dispositivo può solo visualizzare. Avvialo dal tuo telefono.",
   work_from_chat: "Lavora dalla sua chat",

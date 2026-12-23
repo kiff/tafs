@@ -535,6 +535,7 @@ export const vi: Words = {
   start_later: "Để sau",
   start_changed: (name: string) => `${name} đã thay đổi kể từ thẻ bạn vừa chạm. Hãy đọc thẻ này trước khi bắt đầu.`,
   start_by_manager: "Chỉ người có thể quản lý nó mới có thể bắt đầu nó.",
+  start_look_refused: "Ứng dụng của nó đã từ chối lần đọc đầu tiên, nên nó chưa sẵn sàng. Coach có thể cho bạn biết cần làm gì.",
   start_failed: "Hiện chưa thể bắt đầu. Hãy thử lại sau giây lát, hoặc nhờ Coach xem giúp.",
   start_on_phone: "Thiết bị này chỉ xem được. Hãy bắt đầu trên điện thoại của bạn.",
   work_from_chat: "Làm việc từ cuộc trò chuyện của nó",
