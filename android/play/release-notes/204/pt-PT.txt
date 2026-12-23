@@ -1,0 +1,5 @@
+Novidades:
+• As fotos de uma conversa aparecem como imagens e abrem com um toque, com zoom, transferência e partilha.
+Correções:
+• Uma foto ou ficheiro que não foi carregado retém a sua mensagem, com Tentar novamente.
+• Num telemóvel que usa impressão digital, o botão de aprovar já não fala em desbloqueio facial.

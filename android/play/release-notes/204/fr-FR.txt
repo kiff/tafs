@@ -1,0 +1,5 @@
+Nouveau :
+• Les photos d'une conversation s'affichent en images et s'ouvrent d'un toucher, avec zoom, téléchargement et partage.
+Corrections :
+• Une photo ou un fichier qui n'a pas été envoyé retient votre message, avec Réessayer.
+• Sur un téléphone qui utilise une empreinte, le bouton d'approbation ne parle plus de reconnaissance faciale.
