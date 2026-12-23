@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "یہ آلہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور آلے پر منظور کریں۔",
   "approval.device_can_not_approve_phone": "یہ آلہ اسے منظور نہیں کر سکتا۔ اسے اپنے فون پر منظور کریں۔",
   "approval.did_not_recognise_you_nothing": "{either} نے آپ کو نہیں پہچانا، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔",
+  "approval.digest_lang": "اسی زبان میں دکھایا گیا ہے جس میں آپ کے کمپیوٹر نے پوچھا: {language}۔",
+  "approval.digest_unchecked": "اس درخواست کی اس فون پر جانچ نہیں ہو سکی، اس لیے یہ نہیں دکھائی گئی۔ کچھ بھی منظور نہیں کیا گیا۔",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID یا Touch ID",
   "approval.first_taf": "taf بنانے کے لیے منظوریاں چاہییں: Coach آپ سے اس کے ٹولز اور taf کا Card منظور کرنے کو کہتا ہے۔",

@@ -15599,6 +15599,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   const n = Number(args.n);
   // In a person's chat, what KIFF says they may do with this taf; tafs cloud only applies it.
   const may = call.person ? await coachAct(call, taf.kiffAgent, deps) : undefined;
+  // How KIFF knows the taf, on each read of it: kiff_card asks by this. With the taf's own id alone, Coach asked KIFF by
+  // that, heard that there's no such agent, and told a person that it couldn't read the rules of a taf it had made.
+  const known = { taf: taf.name, ...(taf.kiffAgent ? { kiff_agent: taf.kiffAgent } : {}) };
   if (name === "taf_run") {
     const runID = str(args.run).trim();
     const r = await agentsCall(() => deps.agents.getRun(call.tenant, taf.id, runID));
@@ -15606,13 +15609,13 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (!readable(r, may ? may.use : true) || (may && !may.use)) throw new ToolRefusal(`that run of ${taf.name} isn't theirs to read`);
     if (r.trigger === "trial") {
       const t = await agentsCall(() => deps.agents.trial(call.tenant, taf.id, runID));
-      return { taf: taf.name, ...runSummary(t.run, await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC"), writes: t.writes };
+      return { ...known, ...runSummary(t.run, await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC"), writes: t.writes };
     }
     // Its calls that weren't done, and why, from its kept record (gap 10): said is the app's words, data.
     const did: RunsDid = { calls: new Map(), unread: new Set() };
     const failed = (await callsNotDone(call.tenant, [r], taf, deps, undefined, did)).get(r.id) ?? [];
     const zone = await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC";
-    return { taf: taf.name, ...runSummary(r, zone), ...(did.unread.has(r.id) ? { record: "couldn't be read just now: say so, never that nothing failed" } : {}), ...(failed.length ? { calls_not_done: failed.map((f) => ({ ...f, at: zoned(f.at, zone) })) } : {}) };
+    return { ...known, ...runSummary(r, zone), ...(did.unread.has(r.id) ? { record: "couldn't be read just now: say so, never that nothing failed" } : {}), ...(failed.length ? { calls_not_done: failed.map((f) => ({ ...f, at: zoned(f.at, zone) })) } : {}) };
   }
   if (name === "taf_check") {
     // The taf as its recent runs found it, one line a tool: the latest call that wasn't done, with why and
@@ -15634,7 +15637,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     const newest = runs[0];
     const zone = newest ? await keptPersonZone(call.tenant, call.person?.subject, deps) ?? "UTC" : "UTC";
     return {
-      taf: taf.name, runs_read: runs.length,
+      ...known, runs_read: runs.length,
       // The runs read, newest first, each with what set it off and how its calls went. A question in the taf's chat is a run
       // too, one that may call nothing: named alone as the newest, it was told as the job's own, "at 08:45, with no errors".
       ...(newest ? { runs: runs.map((r) => runDid(r, byRun.get(r.id) ?? [], did, zone, theirs(r))) } : {}),

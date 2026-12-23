@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Bu cihaz onay veremez. Hesabınızda oturum açık olan başka bir cihazdan onaylayın.",
   "approval.device_can_not_approve_phone": "Bu cihaz bunu onaylayamaz. Telefonunuzdan onaylayın.",
   "approval.did_not_recognise_you_nothing": "Tanıma başarısız ({either}), bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.",
+  "approval.digest_lang": "Bilgisayarınızın sorduğu dilde gösteriliyor: {language}.",
+  "approval.digest_unchecked": "Bu istek bu telefonda doğrulanamadı, bu yüzden gösterilmiyor. Hiçbir şey onaylanmadı.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID veya Touch ID",
   "approval.first_taf": "Bir taf kurmak onay gerektirir: Coach, araçlarını ve taf'ın Card'ını onaylamanızı ister.",

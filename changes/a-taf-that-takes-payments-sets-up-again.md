@@ -1,0 +1,1 @@
+- **A taf that moves money and asks you past a figure can be set up again.** KIFF now says on each new Card how long a question waits for you, a day, and tafs cloud took that for a rule you hadn't agreed. ([docs/coach.md](../docs/coach.md))

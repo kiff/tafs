@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Това устройство не може да одобрява. Одобрявайте на друго устройство, влязло в акаунта ви.",
   "approval.device_can_not_approve_phone": "Това устройство не може да одобри това. Одобрете го от телефона си.",
   "approval.did_not_recognise_you_nothing": "{either} не ви разпозна, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.",
+  "approval.digest_lang": "Показано на езика, на който попита вашият компютър: {language}.",
+  "approval.digest_unchecked": "Тази заявка не можа да бъде проверена на този телефон, затова не се показва. Нищо не е одобрено.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID или Touch ID",
   "approval.first_taf": "Настройването на taf изисква одобрения: Coach ви моли да одобрите инструментите му и Card на taf.",

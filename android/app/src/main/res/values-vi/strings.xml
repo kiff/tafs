@@ -114,6 +114,8 @@
     <string name="approval_device_can_not_approve_approve">Thiết bị này không thể phê duyệt. Hãy phê duyệt trên một thiết bị khác đã đăng nhập vào tài khoản của bạn.</string>
     <string name="approval_device_can_not_approve_phone">Thiết bị này không thể phê duyệt mục này. Hãy phê duyệt trên điện thoại của bạn.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s không nhận ra bạn nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
+    <string name="approval_digest_lang">Hiển thị bằng ngôn ngữ mà máy tính của bạn đã yêu cầu: %1$s.</string>
+    <string name="approval_digest_unchecked">Không thể kiểm tra yêu cầu này trên điện thoại này nên yêu cầu không được hiển thị. Chưa có gì được phê duyệt.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID hoặc Touch ID</string>
     <string name="approval_first_taf">Thiết lập một taf cần phê duyệt: Coach nhờ bạn phê duyệt các công cụ của nó và Card của taf.</string>

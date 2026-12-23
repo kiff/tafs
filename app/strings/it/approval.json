@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Questo dispositivo non può approvare. Approva su un altro dispositivo connesso al tuo account.",
   "approval.device_can_not_approve_phone": "Questo dispositivo non può approvarlo. Approvalo sul telefono.",
   "approval.did_not_recognise_you_nothing": "{either} non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.",
+  "approval.digest_lang": "Mostrato nella lingua in cui ha chiesto il tuo computer: {language}.",
+  "approval.digest_unchecked": "Non è stato possibile verificare questa richiesta su questo telefono, quindi non viene mostrata. Non è stato approvato nulla.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID o Touch ID",
   "approval.first_taf": "Configurare un taf richiede approvazioni: Coach ti chiede di approvare i suoi strumenti e la Card del taf.",

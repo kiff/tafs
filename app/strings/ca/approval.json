@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Aquest dispositiu no pot aprovar. Aprova en un altre dispositiu amb la sessió iniciada al teu compte.",
   "approval.device_can_not_approve_phone": "Aquest dispositiu no pot aprovar això. Aprova-ho al telèfon.",
   "approval.did_not_recognise_you_nothing": "{either} no t'ha reconegut, així que no s'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.",
+  "approval.digest_lang": "Es mostra en la llengua en què ho va demanar el teu ordinador: {language}.",
+  "approval.digest_unchecked": "No s’ha pogut comprovar aquesta sol·licitud en aquest telèfon, així que no es mostra. No s’ha aprovat res.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID o Touch ID",
   "approval.first_taf": "Configurar un taf necessita aprovacions: Coach et demana que n'aprovis les eines i el Card del taf.",

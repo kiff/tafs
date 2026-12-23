@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "Ta naprava ne more odobravati. Odobrite na drugi napravi, prijavljeni v vaš račun.",
   "approval.device_can_not_approve_phone": "Ta naprava tega ne more odobriti. Odobrite v telefonu.",
   "approval.did_not_recognise_you_nothing": "{either} vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.",
+  "approval.digest_lang": "Prikazano v jeziku, v katerem je vprašal vaš računalnik: {language}.",
+  "approval.digest_unchecked": "Te zahteve v tem telefonu ni bilo mogoče preveriti, zato ni prikazana. Nič ni bilo odobreno.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ali Touch ID",
   "approval.first_taf": "Nastavitev tafa potrebuje odobritve: Coach vas prosi, da odobrite njegova orodja in Card tafa.",

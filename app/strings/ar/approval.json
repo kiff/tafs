@@ -42,6 +42,8 @@
   "approval.device_can_not_approve_approve": "لا يستطيع هذا الجهاز الموافقة. وافق على جهاز آخر مسجّل الدخول إلى حسابك.",
   "approval.device_can_not_approve_phone": "لا يستطيع هذا الجهاز الموافقة على هذا. وافق عليه من هاتفك.",
   "approval.did_not_recognise_you_nothing": "لم يتعرف عليك {either}، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.",
+  "approval.digest_lang": "معروض باللغة التي طلب بها جهاز الكمبيوتر لديك: {language}.",
+  "approval.digest_unchecked": "تعذّر التحقق من هذا الطلب على هذا الهاتف، لذا لا يُعرض. لم تتم الموافقة على أي شيء.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID أو Touch ID",
   "approval.first_taf": "يحتاج إعداد taf إلى موافقات: يطلب منك Coach الموافقة على أدواته وعلى Card الخاصة بالـ taf.",

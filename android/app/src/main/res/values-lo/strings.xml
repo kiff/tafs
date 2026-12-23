@@ -114,6 +114,8 @@
     <string name="approval_device_can_not_approve_approve">ອຸປະກອນນີ້ອະນຸມັດບໍ່ໄດ້. ອະນຸມັດໃນອຸປະກອນອື່ນທີ່ເຂົ້າສູ່ລະບົບບັນຊີຂອງທ່ານ.</string>
     <string name="approval_device_can_not_approve_phone">ອຸປະກອນນີ້ອະນຸມັດສິ່ງນີ້ບໍ່ໄດ້. ອະນຸມັດມັນໃນໂທລະສັບຂອງທ່ານ.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s ຈື່ທ່ານບໍ່ໄດ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
+    <string name="approval_digest_lang">ສະແດງເປັນພາສາທີ່ຄອມພິວເຕີຂອງທ່ານຂໍ: %1$s.</string>
+    <string name="approval_digest_unchecked">ບໍ່ສາມາດກວດສອບຄຳຂໍນີ້ໃນໂທລະສັບນີ້ໄດ້ ຈຶ່ງບໍ່ສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ຫຼື Touch ID</string>
     <string name="approval_first_taf">ການຕັ້ງ taf ຕ້ອງການການອະນຸມັດ: Coach ຂໍໃຫ້ທ່ານອະນຸມັດເຄື່ອງມືຂອງມັນ ແລະ Card ຂອງ taf.</string>

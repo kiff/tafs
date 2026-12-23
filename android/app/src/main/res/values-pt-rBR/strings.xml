@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Este dispositivo não pode aprovar. Aprove em outro dispositivo conectado à sua conta.</string>
     <string name="approval_device_can_not_approve_phone">Este dispositivo não pode aprovar isto. Aprove no celular.</string>
     <string name="approval_did_not_recognise_you_nothing">O reconhecimento por %1$s falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
+    <string name="approval_digest_lang">Mostrado no idioma em que seu computador pediu: %1$s.</string>
+    <string name="approval_digest_unchecked">Não foi possível verificar este pedido neste celular, por isso ele não é mostrado. Nada foi aprovado.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ou Touch ID</string>
     <string name="approval_first_taf">Configurar um taf requer aprovações: o Coach pede que você aprove as ferramentas dele e o Card do taf.</string>

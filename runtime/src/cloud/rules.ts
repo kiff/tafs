@@ -29,7 +29,7 @@
 import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
-import { CARD_WINDOWS, defaultMeasure, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
+import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
 import { showsWords } from "./plain.js";
 import { digits } from "./allow.js";
@@ -1360,17 +1360,19 @@ export function kiffShownAside(raw: unknown): unknown {
 }
 
 /**
- * The grant fields a draft's money Cards carry that the comparison neither reads as a term (GRANT_FIELDS) nor sets aside as
- * KIFF's own words (KIFF_SHOWN_ON_GRANT), by name only, sorted: what a money_cards refusal logs, so a field KIFF starts
+ * The fields a draft's money Cards and their grants carry that the comparison neither knows (CARD_FIELDS, GRANT_FIELDS) nor
+ * sets aside as KIFF's own words (KIFF_SHOWN_ON_CARD, KIFF_SHOWN_ON_GRANT), by name only, sorted: what a money_cards refusal logs, so a field KIFF starts
  * writing on its draft view shows by name the first time it refuses a draft, never as a loop. Setting such a field aside
  * instead would fail open: a field the check doesn't read (an opening, a kind) can widen what a Card lets through.
  */
-export function unreadGrantFields(cards: readonly unknown[]): string[] {
+export function unreadFields(cards: readonly unknown[]): string[] {
   const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
   const names = new Set<string>();
   for (const raw of cards) {
     const card = kiffShownAside(raw);
-    if (!isObject(card) || !Array.isArray(card.grants)) continue;
+    if (!isObject(card)) continue;
+    for (const k of Object.keys(card)) if (!CARD_FIELDS.has(k)) names.add(k);
+    if (!Array.isArray(card.grants)) continue;
     for (const g of card.grants) if (isObject(g)) for (const k of Object.keys(g)) if (!GRANT_FIELDS.has(k)) names.add(k);
   }
   // The keys are the draft's, which the model writes: the log line stays short whatever they are.
@@ -1381,8 +1383,12 @@ export function unreadGrantFields(cards: readonly unknown[]): string[] {
 const UNREAD_NAMES_MAX = 10;
 const UNREAD_NAME_LENGTH = 40;
 
-/** The fields a money tool's drafted Card may have: the built Cards' own, and a title, which limits nothing. */
-const CARD_FIELDS = new Set(["id", "title", "subject", "domain", "grants", "aggregates", "on_exceed"]);
+/**
+ * The fields a money tool's drafted Card may have: the built Cards' own, and two that limit no amount and let no call run:
+ * a title, and how long a question waits for its person (`hold_expiry`, inside KIFF's bounds), which KIFF writes on each new
+ * Card that asks (kiff/cloud#935) and says on the Card's lines.
+ */
+const CARD_FIELDS = new Set(["id", "title", "subject", "domain", "grants", "aggregates", "on_exceed", "hold_expiry"]);
 const GRANT_FIELDS = new Set(["action", "opens", "per_action_max"]);
 const CAP_FIELDS = new Set(["quantity", "max"]);
 const OPENING_FIELDS = new Set(["class", "within"]);
@@ -1398,6 +1404,7 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
   const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
   const within = (v: unknown, fields: ReadonlySet<string>): v is Record<string, unknown> => isObject(v) && Object.keys(v).every((k) => fields.has(k));
   if (!within(raw, CARD_FIELDS) || raw.subject !== agent || raw.domain !== "gateway") return undefined;
+  if (raw.hold_expiry !== undefined && !isHoldExpiry(raw.hold_expiry)) return undefined;
   if (raw.on_exceed !== undefined && (typeof raw.on_exceed !== "string" || !ON_EXCEED.has(raw.on_exceed))) return undefined;
   if (!Array.isArray(raw.grants) || !Array.isArray(raw.aggregates)) return undefined;
   const grants: string[] = [];

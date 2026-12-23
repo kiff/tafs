@@ -115,6 +115,8 @@
     <string name="approval_device_can_not_approve_approve">Bu enjam tassyklap bilmeýär. Hasabyňyza giren başga enjamda tassyklaň.</string>
     <string name="approval_device_can_not_approve_phone">Bu enjam muny tassyklap bilmeýär. Ony telefonyňyzda tassyklaň.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s sizi tanamady, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
+    <string name="approval_digest_lang">Kompýuteriňiziň soran dilinde görkezilýär: %1$s.</string>
+    <string name="approval_digest_unchecked">Bu haýyşy bu telefonda barlap bolmady, şonuň üçin görkezilmeýär. Hiç zat tassyklanmady.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ýa-da Touch ID</string>
     <string name="approval_first_taf">taf-y gurmak tassyklamalary talap edýär: Coach sizden onuň gurallaryny we taf-yň Card-ny tassyklamagy soraýar.</string>

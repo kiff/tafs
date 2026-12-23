@@ -117,6 +117,8 @@
     <string name="approval_device_can_not_approve_approve">Toto zariadenie nemôže schvaľovať. Schváľte na inom zariadení prihlásenom k vášmu účtu.</string>
     <string name="approval_device_can_not_approve_phone">Toto zariadenie to nemôže schváliť. Schváľte to v telefóne.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s vás nerozpoznalo, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
+    <string name="approval_digest_lang">Zobrazené v jazyku, v ktorom sa opýtal váš počítač: %1$s.</string>
+    <string name="approval_digest_unchecked">Túto žiadosť sa v tomto telefóne nepodarilo overiť, preto sa nezobrazuje. Nič nebolo schválené.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID alebo Touch ID</string>
     <string name="approval_first_taf">Nastavenie tafu potrebuje schvaľovanie: Coach vás požiada o schválenie svojich nástrojov a Card tafu.</string>
