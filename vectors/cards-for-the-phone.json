@@ -1148,11 +1148,8 @@
         "accounting_version": 1,
         "can_approve_once": true,
         "askable": true,
-        "proposed": {
-          "action": "mail_send_message",
-          "arguments": {
-            "to": "client@example.com"
-          }
+        "arguments": {
+          "to": "client@example.com"
         },
         "reason_text": "Your Card asks you first."
       },
@@ -1173,11 +1170,8 @@
         "can_approve_once": true,
         "askable": false,
         "askable_reason": "phone_only",
-        "proposed": {
-          "action": "shop_pay",
-          "arguments": {
-            "order": "A-1"
-          }
+        "arguments": {
+          "order": "A-1"
         },
         "reason_text": "Your Card asks you first."
       },
@@ -1198,12 +1192,9 @@
         "can_approve_once": true,
         "askable": false,
         "askable_reason": "install",
-        "proposed": {
-          "action": "version_install",
-          "arguments": {
-            "taf": "taf_refunds",
-            "n": "3"
-          }
+        "arguments": {
+          "taf": "taf_refunds",
+          "n": "3"
         },
         "reason_text": "Your Card asks you first."
       },
