@@ -1,9 +1,9 @@
 {
   "flow": "welcome",
-  "about": "When an app shows the first screens, and what's on them, from tafs cloud's record (`GET`/`POST /v1/me/welcome`, contracts/welcome.json, runtime/src/cloud/welcome.ts). \"First you understand. Then you're asked.\": nobody is asked for a fingerprint before they know what a taf is, who Coach is, and what they're saying yes to. `pages` are the screens in their order, by the keys of `app/strings`: no app writes a page's words or order. Two are kept once per person, on any device, so an app asks tafs cloud and never decides by a mark of its own. `reads` are what tafs cloud answers the read, for the first pages: `answer` is its status and body, `offline` when it wasn't reached, `late` when it came after the app stopped waiting; `same_session` is whether the session it was asked for is still the one signed in. `lets_go` is what leaving the first pages sends and does with tafs cloud's answer. `starts` is when the read starts. `decided_within_ms` is how long after the sign-in, at most, every app has decided: with no answer by then, the read is `late`. `yes` is when the page about the fingerprint shows, and what it sends.",
+  "about": "When an app shows the first screens, and what's on them, from tafs cloud's record (`GET`/`POST /v1/me/welcome`, contracts/welcome.json, runtime/src/cloud/welcome.ts). \"First you understand. Then you're asked.\": nobody is asked for a fingerprint before they know what a taf is, who Coach is, and what they're saying yes to. `pages` are the screens in their order, by the keys of `app/strings`: no app writes a page's words or order. Two are kept once per person, on any device, so an app asks tafs cloud and never decides by a mark of its own. `reads` are what tafs cloud answers the read, for the first pages: `answer` is its status and body, `offline` when it wasn't reached, `late` when it came after the app stopped waiting; `same_session` is whether the session it was asked for is still the one signed in. `lets_go` is what leaving the first pages sends and does with tafs cloud's answer. `starts` is when the read starts. `decided_within_ms` is how long after the sign-in, at most, every app has decided: with no answer by then, the read is `late`. `yes` is when the page about the fingerprint shows, and what it sends. `first_card` is when a taf's own Card gets its page: `tafs_approved` is how many of their tafs they have approved before this one, as the app's own list says, and `goes_to` is where \"Looks right\" leads.",
   "rule": "The first pages show only when tafs cloud answers 200 with `welcome.show` exactly true, in time, for the session still signed in. Any other answer (show false, no show, a show that isn't true, a 404 from an older tafs cloud, an error, no answer, a late one) opens the app with none: missing them once is better than showing them again. The page about the fingerprint is the other way round: it shows unless tafs cloud says, whole, that they've read it, since a second reading costs nothing and a fingerprint asked for with no word of what it does is what it's there to end. An answer for a session that has ended or been replaced changes nothing. The last button of the first pages, and Skip on either, send POST with `{}` and close them whatever tafs cloud answers; when tafs cloud didn't keep it, it shows once more at the next sign-in, as tafs cloud says then. The read starts as the session is taken, before the account's own load, so a slow account load never holds it.",
   "pages": {
-    "about": "`when`: `signed_in`, right after a sign-in when `reads` says `celebrate` (that name stays for the apps that read it); `first_card`, when a person who hasn't read page `yes` is shown a new taf's own Card to approve; `first_yes`, before the first fingerprint, passkey or key we ask of them, whatever for. `body` are paragraphs. `leave` is the way out at the top, `go` the button, `other` a second one. `to` is where each goes: a page's id; `coach`, Coach's own box, open on every device, one that can't sign too; `approve`, what they were about to approve, with that sheet's own button; `back`, where they were, with nothing approved. `on` picks the words for the device that will sign: `phone`; `computer`, with a sensor or a code of its own; `key`, a passkey or a security key.",
+    "about": "`when`: `signed_in`, right after a sign-in when `reads` says `celebrate` (that name stays for the apps that read it); `first_card`, when a person is shown the Card of their first taf to approve, whatever they've read before it (`first_card` below has its cases); `first_yes`, before the first fingerprint, passkey or key we ask of them, whatever for. `body` are paragraphs. `leave` is the way out at the top, `go` the button, `other` a second one. `to` is where each goes: a page's id; `coach`, Coach's own box, open on every device, one that can't sign too; `approve`, what they were about to approve, with that sheet's own button; `back`, where they were, with nothing approved. `read` is where a button goes instead of `to` when page `yes` is read already. A page's own `back` is the page they came from, and where they were when they didn't come from it. `on` picks the words for the device that will sign: `phone`; `computer`, with a sensor or a code of its own; `key`, a passkey or a security key.",
     "order": [
       {
         "id": "taf",
@@ -71,7 +71,8 @@
         },
         "go": {
           "words": "welcome.looks_right",
-          "to": "yes"
+          "to": "yes",
+          "read": "approve"
         },
         "other": {
           "words": "welcome.change",
@@ -131,7 +132,12 @@
       "opens": "yes",
       "alone": "It opens over what they were doing with a way back and no button that approves, and records nothing."
     },
-    "cant_sign": "On a device that can't sign, `yes` shows as on the others, and its button opens the guide to a fingerprint or to another phone. Nothing asks for one earlier: no line on Home, and no wall before Coach."
+    "cant_sign": {
+      "about": "A device that can't sign shows `yes` with the words of `words`, since a phone will sign. With a phone added, its button goes to `approve`, whose own button hands the request to that phone; with none, it opens the guide to a fingerprint or to another phone. Nothing asks for one earlier: no line on Home, and no wall before Coach.",
+      "words": "phone",
+      "phone_added": "approve",
+      "none": "guide"
+    }
   },
   "decided_within_ms": 2000,
   "reads": [
@@ -389,6 +395,50 @@
       "expect": {
         "next": "celebrate",
         "decided_before_account_load": true
+      }
+    }
+  ],
+  "first_card": [
+    {
+      "id": "first-taf-nothing-read",
+      "given": {
+        "tafs_approved": 0,
+        "yes_read": false
+      },
+      "expect": {
+        "shows": true,
+        "goes_to": "yes"
+      }
+    },
+    {
+      "id": "first-taf-after-an-apps-sign-in",
+      "given": {
+        "tafs_approved": 0,
+        "yes_read": true
+      },
+      "expect": {
+        "shows": true,
+        "goes_to": "approve"
+      }
+    },
+    {
+      "id": "a-later-taf-nothing-read",
+      "given": {
+        "tafs_approved": 1,
+        "yes_read": false
+      },
+      "expect": {
+        "shows": false
+      }
+    },
+    {
+      "id": "a-later-taf",
+      "given": {
+        "tafs_approved": 1,
+        "yes_read": true
+      },
+      "expect": {
+        "shows": false
       }
     }
   ],
