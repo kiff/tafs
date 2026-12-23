@@ -1058,6 +1058,7 @@ export const lt: Words = {
   door_concern_off_list_link: (host: string) => `jame yra nuoroda į svetainę, kurios šios durys neleidžia (${host})`,
   door_concern_record: "Įraše matyti iškvietimas, kuris nepraėjo arba kurio rezultatas nežinomas",
   door_concern_record_post: (text: string) => `šios užduoties įrašas nebuvo išsiųstas: „${text}“`,
+  door_concern_owner_line: "jis buvo kai ką palikęs jums, o paskutinėje jo žinutėje to nebėra",
   door_cant_do_partial: (taf: string, who: string) => `${taf} atsakė į dalį to, ko klausė ${who}. Likusi dalis jūsų laukia čia.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} atsakė į dalį to, ko klausė ${who}${about}. Likusi dalis jūsų laukia: atidarykite programėlę tafs, kad atsakytumėte.`,
   door_api_label: "Iš kitos programos",

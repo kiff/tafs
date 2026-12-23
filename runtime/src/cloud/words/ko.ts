@@ -1062,6 +1062,7 @@ export const ko: Words = {
   door_concern_off_list_link: (host: string) => `이 창구에서 허용하지 않는 사이트(${host}) 링크가 있음`,
   door_concern_record: "기록에 처리되지 않았거나 결과를 알 수 없는 호출이 있음",
   door_concern_record_post: (text: string) => `이 작업의 게시물이 전송되지 않음: "${text}"`,
+  door_concern_owner_line: "당신에게 남겨 둔 일이 있었는데, 마지막 메시지에는 그 말이 없음",
   door_cant_do_partial: (taf: string, who: string) => `${taf}이(가) ${who}의 질문 중 일부에 답했습니다. 나머지는 여기서 기다리고 있습니다.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf}이(가) ${who}의 질문 중 일부에 답했습니다${about}. 나머지는 기다리고 있습니다. 답하려면 tafs 앱을 여세요.`,
   door_api_label: "다른 애플리케이션에서",
