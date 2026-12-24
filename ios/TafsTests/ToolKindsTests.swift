@@ -301,6 +301,15 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(groups.map { ToolKinds.rule($0.rows[0]) }, [Words.MayDo.Kind.asksAlways, Words.MayDo.Kind.closed])
     }
 
+    /// Headed alike by their ordinary calls, one tool whose access calls ask and one whose are refused are two headings, each
+    /// with its own line, never one line true of one of them. Fails with only "access" in the key.
+    func testTwoAccessGatesUnderOneOrdinaryGateAreTwoHeadings() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"ask","tool_class":"delete","gate":"asks","gate_why":"access","gate_else":"limits","kind_choices":["delete"]},{"action":"shut","tool_class":"delete","gate":"closed","gate_why":"access","gate_else":"limits","kind_choices":["delete"]}"#))
+        let groups = ToolKinds.groups(rows)
+        XCTAssertEqual(groups.map { $0.rows.map(\.action) }, [["ask"], ["shut"]])
+        XCTAssertEqual(groups.map { ToolKinds.accessLines($0.rows[0]) }, [[Words.MayDo.Kind.accessAsks], [Words.MayDo.Kind.accessClosed]])
+    }
+
     /// "It only reads" is offered only where the drafted kind is above a read: a Card already signed a read has nothing more
     /// to say, and its why is the change's.
     func testItOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead() throws {
