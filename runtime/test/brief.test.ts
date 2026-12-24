@@ -37,18 +37,21 @@ describe("Your brief (design v2.1 §7)", () => {
     for (const k of ["money_today", "halt", "blocked", "ask_at_once"] as const) expect(isUrgent(hold("a", { [k]: true }), next)).toBe(true);
   });
 
-  it("lists the urgent first, then by deadline, then the oldest; recommends one answer only with a why; offers Later only for what can wait", () => {
+  it("lists the urgent first, by the nearest deadline, then the newest first; recommends one answer only with a why; offers Later only for what can wait", () => {
     const now = new Date("2026-11-16T09:30:00Z");
     const next = new Date("2026-11-16T17:00:00Z");
     const out = briefDecisions([
       hold("old", { since: "2026-11-10T00:00:00Z" }),
-      hold("late", { deadline: "2026-11-20T00:00:00Z" }),
-      hold("halt", { halt: true }),
+      hold("late", { deadline: "2026-11-20T00:00:00Z", since: "2026-11-05T00:00:00Z" }),
+      hold("halt", { halt: true, since: "2026-11-16T09:00:00Z" }),
+      hold("noon", { deadline: "2026-11-16T12:00:00Z", since: "2026-11-16T08:00:00Z" }),
+      hold("eleven", { deadline: "2026-11-16T11:00:00Z", since: "2026-11-16T07:00:00Z" }),
       hold("equal", { why: undefined, since: "2026-11-01T00:00:00Z" }),
       hold("twice", { answers: [{ words: "A", answer: "a", recommended: true }, { words: "B", answer: "b", recommended: true }] }),
       hold("stuck", { can_wait: false, laterWhy: "It expires before the next brief" }),
     ], now, next, new Map(), W);
-    expect(out.map((d) => d.id)).toEqual(["hold:halt", "hold:late", "hold:equal", "hold:old", "hold:twice", "hold:stuck"]);
+    // A deadline past the next brief ("late") puts nothing above what came after it.
+    expect(out.map((d) => d.id)).toEqual(["hold:eleven", "hold:noon", "hold:halt", "hold:old", "hold:late", "hold:equal", "hold:twice", "hold:stuck"]);
     expect(out[0]).toMatchObject({ urgent: true });
     expect(out[0]!.later).toBeUndefined();
     // No why: the answers are equals, and no why is shown.
@@ -88,6 +91,7 @@ describe("Your brief (design v2.1 §7)", () => {
       tafs: [taf("collect", ["money"]), taf("desk", ["support"])],
     });
     expect(b.decisions).toHaveLength(BRIEF_DECISIONS);
+    expect(b.decisions.map((d) => d.id)).toEqual(["hold:d6", "hold:d5", "hold:d4", "hold:d3", "hold:d2"]);
     expect(b.more).toEqual({ count: 3, words: "3 more" });
     expect(b.done.map((g) => g.mission?.name ?? "")).toEqual(["Money", ""]);
     expect(b.rest).toEqual({ count: 4, words: "4 other things, all fine" });

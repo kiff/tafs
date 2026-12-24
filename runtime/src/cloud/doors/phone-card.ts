@@ -8,6 +8,7 @@
  * - While the line waits it carries `route`; once claimed, or once its offer lapsed, it's answered with its outcome's words
  *   and no route. An app that doesn't know the type skips it.
  */
+import { newestFirst } from "../newest-first.js";
 import { wordsIn, type Lang } from "../words/index.js";
 
 /** The taf's doors step, where the phone line is set up (app/routes.json). */
@@ -58,11 +59,13 @@ export function phoneLineShown(card: PhoneLineCard, state: PhoneLineState, lang:
   return { ...card, route: undefined, words, answer: { state: "answered" as const, words: said } };
 }
 
-/** Needs you's phone lines: each proposal that waits (not claimed, its offer not lapsed), oldest first. */
+/** Needs you's phone lines: each proposal that waits (not claimed, its offer not lapsed), the latest
+ * offer first: each says until when it holds, and none since when. */
 export function phoneLinesWaiting(lines: Array<{ taf: { id: string; name: string }; last4: string; until: string; claimed: boolean }>, now: Date, lang: Lang) {
   const w = wordsIn(lang);
   return lines
     .filter((l) => !l.claimed && Date.parse(l.until) > now.getTime())
+    .sort((a, b) => newestFirst({ since: a.until }, { since: b.until }))
     .map((l) => ({ taf: l.taf, last4: l.last4, expires: l.until, route: PHONE_LINE_ROUTE(l.taf.id),
       words: { title: w.pl_title(l.taf.name), line: w.pl_waiting(l.last4), open: w.pl_open } }));
 }
