@@ -6000,10 +6000,10 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(Buffer.byteLength(sent, "utf8")).toBeLessThanOrEqual(START_TARGET);
     // The owner's words, byte for byte, last.
     expect(sent.endsWith(`The owner says: ${message}`)).toBe(true);
-    // The guides gave way, the least used last in the list first, and Coach is told how many.
+    // The guides gave way, the least used last in the list first, and Coach is told which.
     expect(sent).toContain("--- github (checked 2026-11-28) ---");
     expect(sent).not.toContain("--- stripe (checked 2026-11-28) ---");
-    expect(sent).toMatch(/\d more guides? (is|are) left out to fit: read an app's guide from planque's catalog before you offer or connect it\./);
+    expect(sent).toMatch(/Not here: the guide of [^\n]*\bstripe\b[^\n]*\. Read an app's guide from planque's catalog, by the name in brackets, before you offer or connect it\./);
     // The taf's own context stays: its job's instructions, its owner's, its versions.
     expect(sent).toContain("Its job's own instructions");
     expect(sent).toContain("Its instructions from the owner, as its live version has them: Opens and reads pages.");
