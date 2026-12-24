@@ -274,6 +274,7 @@ export const de: Words = {
   version_card_not_prepared: (n: number) => `KIFF konnte keine Card für Version ${n} vorbereiten. Du kannst Coach fragen, sich das anzusehen.`,
   version_no_cards_to_try: (n: number) => `Dieser taf hat keine Card, unter der Version ${n} ausprobiert werden kann.`,
   version_card_draft_gone: (n: number) => `Der Card-Entwurf von Version ${n} ist weg. Du kannst Coach fragen, den taf noch einmal zu verbessern.`,
+  version_own_words: (n: number) => `Version ${n} enthält, was jemand anderes an Coach geschrieben hat, deshalb kann nur diese Person sie ausprobieren. Du kannst Coach selbst um dieselbe Änderung bitten.`,
   cards_unread: "Die Cards dieses tafs konnten gerade nicht gelesen werden. Versuche es gleich noch einmal.",
   approval_window_closed: "Das Zeitfenster für die Genehmigung ist abgelaufen. Es wurde nichts genehmigt; genehmige es erneut mit deinem Fingerabdruck.",
   approval_sign_missing: "Das wurde nicht auf diesem Gerät signiert, daher ist nichts passiert. Versuche es hier noch einmal.",

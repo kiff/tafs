@@ -274,6 +274,7 @@ export const pt: Words = {
   version_card_not_prepared: (n: number) => `A KIFF não conseguiu preparar um Card para a versão ${n}. Pode perguntar ao Coach o que aconteceu.`,
   version_no_cards_to_try: (n: number) => `Este taf não tem nenhum Card sob o qual experimentar a versão ${n}.`,
   version_card_draft_gone: (n: number) => `O rascunho do Card da versão ${n} já não existe. Pode perguntar ao Coach como melhorar o taf outra vez.`,
+  version_own_words: (n: number) => `A versão ${n} contém o que outra pessoa escreveu ao Coach, por isso só essa pessoa a pode experimentar. Pode pedir a mesma alteração ao Coach.`,
   cards_unread: "Não foi possível ler os Cards deste taf neste momento. Tente novamente daqui a pouco.",
   approval_window_closed: "O prazo de aprovação terminou. Nada foi aprovado; aprove novamente com a sua impressão digital.",
   approval_sign_missing: "Isto não foi assinado neste dispositivo, por isso nada foi feito. Tente novamente aqui.",

@@ -42,6 +42,15 @@ describe("Download my data: tafs cloud's part", () => {
     expect(names).toContain("tafs/chats/Reminder (taf-bbbb0000000000000000).txt");
   });
 
+  it("keeps what they wrote to Coach for a taf up to the tap, once, beside the notes", () => {
+    const wrote = (at: string, said: string) => ({ at, words: [{ said }] });
+    const data: ExportData = { exported_at: "x", account: "t", person: "u", tafs: [{ id: "taf-a", name: "A", chats: [], notes: [], your_words: [wrote("2026-12-07T09:00:00Z", "Only the amount."), wrote("2026-12-08T09:00:00Z", "later")] }] };
+    const out = asAtTap(data, "2026-12-07T22:00:00Z");
+    expect(out.tafs[0]!.your_words).toEqual([wrote("2026-12-07T09:00:00Z", "Only the amount.")]);
+    const files = exportEntries(out, readableExport).filter((f) => JSON.stringify(f).includes("Only the amount."));
+    expect(files.map((f) => f.name)).toEqual(["tafs/notes.json"]);
+  });
+
   it("leaves out an item or a door case whose time is missing or can't be read, never taking it as before the tap", () => {
     const item = (at: string, title: string) => ({ id: title, kind: "result", key: title, taf: "t", version: 1, fields: { title: { text: title }, state: { code: "done" } }, at, updated_at: at, earlier: [] });
     const data: ExportData = { exported_at: "x", account: "t", person: "u", tafs: [{ id: "taf-a", name: "A", chats: [], notes: [],

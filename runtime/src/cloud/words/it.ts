@@ -274,6 +274,7 @@ export const it: Words = {
   version_card_not_prepared: (n: number) => `KIFF non è riuscito a preparare una Card per la versione ${n}. Chiedi a Coach di dare un'occhiata.`,
   version_no_cards_to_try: (n: number) => `Questo taf non ha nessuna Card con cui provare la versione ${n}.`,
   version_card_draft_gone: (n: number) => `La bozza della Card della versione ${n} non c'è più. Chiedi a Coach di migliorare di nuovo il taf.`,
+  version_own_words: (n: number) => `La versione ${n} contiene ciò che un'altra persona ha scritto a Coach, quindi solo quella persona può provarla. Chiedi tu a Coach la stessa modifica.`,
   cards_unread: "Non è stato possibile leggere le Card di questo taf in questo momento. Riprova tra poco.",
   approval_window_closed: "Il tempo per l'approvazione è scaduto. Non è stato approvato nulla; approva di nuovo con la tua impronta.",
   approval_sign_missing: "Questo non è stato firmato su questo dispositivo, quindi non è stato fatto nulla. Riprova qui.",
