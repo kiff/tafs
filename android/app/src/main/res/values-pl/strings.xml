@@ -126,6 +126,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID lub Touch ID</string>
     <string name="approval_first_taf">Konfiguracja tafa wymaga zatwierdzeń: Coach poprosi Cię o zatwierdzenie swoich narzędzi i Card tafa.</string>
+    <string name="approval_go_on_not_yet">Aplikacja tafs na telefonie nie może jeszcze tego pokazać. Zrób to na telefonie: %1$s.</string>
+    <string name="approval_go_on_on_phone">To robi się na telefonie: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Ten %1$s nie ma Face ID ani Touch ID, więc nie może zatwierdzać. Zatwierdź na innym iPhonie, iPadzie lub telefonie z Androidem zalogowanym na Twoje konto.</string>
     <string name="approval_has_no_passcode_needs_one">Ten %1$s nie ma kodu, a %2$s go wymaga. Ustaw kod w %3$s, potem dodaj %4$s i wróć.</string>
     <string name="approval_hello_before">Zatwierdzanie: %1$s. Windows Hello poprosi o Twój PIN, twarz lub odcisk palca.</string>

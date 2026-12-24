@@ -126,6 +126,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID alebo Touch ID</string>
     <string name="approval_first_taf">Nastavenie tafu potrebuje schvaľovanie: Coach vás požiada o schválenie svojich nástrojov a Card tafu.</string>
+    <string name="approval_go_on_not_yet">Aplikácia tafs v telefóne to zatiaľ nedokáže zobraziť. Urobte to v telefóne: %1$s.</string>
+    <string name="approval_go_on_on_phone">Toto sa robí v telefóne: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Tento %1$s nemá Face ID ani Touch ID, takže nemôže schvaľovať. Schváľte na inom iPhone, iPade alebo telefóne s Androidom prihlásenom k vášmu účtu.</string>
     <string name="approval_has_no_passcode_needs_one">Tento %1$s nemá kód a %2$s ho potrebuje. Nastavte kód v %3$s, potom pridajte %4$s a vráťte sa.</string>
     <string name="approval_hello_before">Schvaľovanie: %1$s. Windows Hello sa spýta na váš PIN, tvár alebo odtlačok prsta.</string>

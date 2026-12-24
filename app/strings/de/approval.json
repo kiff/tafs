@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID oder Touch ID",
   "approval.first_taf": "Einen taf einzurichten braucht Genehmigungen: Coach bittet dich, seine Tools und die Card des tafs zu genehmigen.",
+  "approval.go_on_not_yet": "Die tafs-App auf deinem Telefon kann das noch nicht anzeigen. Erledige es auf deinem Telefon, unter {place}.",
+  "approval.go_on_on_phone": "Das erledigst du auf deinem Telefon, unter {place}.",
   "approval.has_no_face_id_touch": "Dieses {device} hat weder Face ID noch Touch ID und kann daher nicht genehmigen. Genehmige auf einem anderen iPhone, iPad oder Android-Telefon, das bei deinem Konto angemeldet ist.",
   "approval.has_no_passcode_needs_one": "Dieses {device} hat keinen Code, und {either} braucht einen. Lege unter {kind} einen Code fest, füge dann {either_2} hinzu und komm zurück.",
   "approval.hello.before": "Genehmigen: {act}. Windows Hello fragt nach deiner PIN, deinem Gesicht oder deinem Fingerabdruck.",

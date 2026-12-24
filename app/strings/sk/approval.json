@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID alebo Touch ID",
   "approval.first_taf": "Nastavenie tafu potrebuje schvaľovanie: Coach vás požiada o schválenie svojich nástrojov a Card tafu.",
+  "approval.go_on_not_yet": "Aplikácia tafs v telefóne to zatiaľ nedokáže zobraziť. Urobte to v telefóne: {place}.",
+  "approval.go_on_on_phone": "Toto sa robí v telefóne: {place}.",
   "approval.has_no_face_id_touch": "Tento {device} nemá Face ID ani Touch ID, takže nemôže schvaľovať. Schváľte na inom iPhone, iPade alebo telefóne s Androidom prihlásenom k vášmu účtu.",
   "approval.has_no_passcode_needs_one": "Tento {device} nemá kód a {either} ho potrebuje. Nastavte kód v {kind}, potom pridajte {either_2} a vráťte sa.",
   "approval.hello.before": "Schvaľovanie: {act}. Windows Hello sa spýta na váš PIN, tvár alebo odtlačok prsta.",

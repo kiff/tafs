@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID atau Touch ID",
   "approval.first_taf": "Menyiapkan taf memerlukan persetujuan: Coach meminta Anda menyetujui alatnya dan Card taf tersebut.",
+  "approval.go_on_not_yet": "Aplikasi tafs di ponsel Anda belum dapat menampilkan ini. Lakukan di ponsel Anda, di {place}.",
+  "approval.go_on_on_phone": "Ini dilakukan di ponsel Anda, di {place}.",
   "approval.has_no_face_id_touch": "{device} ini tidak memiliki Face ID atau Touch ID, jadi tidak dapat menyetujui. Setujui di iPhone, iPad, atau ponsel Android lain yang masuk ke akun Anda.",
   "approval.has_no_passcode_needs_one": "{device} ini tidak memiliki kode sandi, dan {either} memerlukannya. Atur kode sandi di {kind}, lalu tambahkan {either_2}, lalu kembali.",
   "approval.hello.before": "Menyetujui: {act}. Windows Hello meminta PIN, wajah, atau sidik jari Anda.",

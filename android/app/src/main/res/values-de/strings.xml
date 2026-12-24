@@ -124,6 +124,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID oder Touch ID</string>
     <string name="approval_first_taf">Einen taf einzurichten braucht Genehmigungen: Coach bittet dich, seine Tools und die Card des tafs zu genehmigen.</string>
+    <string name="approval_go_on_not_yet">Die tafs-App auf deinem Telefon kann das noch nicht anzeigen. Erledige es auf deinem Telefon, unter %1$s.</string>
+    <string name="approval_go_on_on_phone">Das erledigst du auf deinem Telefon, unter %1$s.</string>
     <string name="approval_has_no_face_id_touch">Dieses %1$s hat weder Face ID noch Touch ID und kann daher nicht genehmigen. Genehmige auf einem anderen iPhone, iPad oder Android-Telefon, das bei deinem Konto angemeldet ist.</string>
     <string name="approval_has_no_passcode_needs_one">Dieses %1$s hat keinen Code, und %2$s braucht einen. Lege unter %3$s einen Code fest, füge dann %4$s hinzu und komm zurück.</string>
     <string name="approval_hello_before">Genehmigen: %1$s. Windows Hello fragt nach deiner PIN, deinem Gesicht oder deinem Fingerabdruck.</string>

@@ -123,6 +123,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID hoặc Touch ID</string>
     <string name="approval_first_taf">Thiết lập một taf cần phê duyệt: Coach nhờ bạn phê duyệt các công cụ của nó và Card của taf.</string>
+    <string name="approval_go_on_not_yet">Ứng dụng tafs trên điện thoại của bạn chưa thể hiển thị mục này. Hãy làm trên điện thoại của bạn, trong %1$s.</string>
+    <string name="approval_go_on_on_phone">Việc này được làm trên điện thoại của bạn, trong %1$s.</string>
     <string name="approval_has_no_face_id_touch">%1$s này không có Face ID hay Touch ID nên không thể phê duyệt. Hãy phê duyệt trên iPhone, iPad hoặc điện thoại Android khác đã đăng nhập vào tài khoản của bạn.</string>
     <string name="approval_has_no_passcode_needs_one">%1$s này chưa có mật mã, và %2$s cần một cái. Hãy đặt mật mã trong %3$s, rồi thêm %4$s, rồi quay lại.</string>
     <string name="approval_hello_before">Đang phê duyệt: %1$s. Windows Hello sẽ yêu cầu mã PIN, khuôn mặt hoặc vân tay của bạn.</string>

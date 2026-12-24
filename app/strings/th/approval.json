@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID หรือ Touch ID",
   "approval.first_taf": "การตั้งค่า taf ต้องมีการอนุมัติ: Coach จะขอให้คุณอนุมัติเครื่องมือของมันและ Card ของ taf",
+  "approval.go_on_not_yet": "แอป tafs บนโทรศัพท์ของคุณยังแสดงรายการนี้ไม่ได้ ให้ทำบนโทรศัพท์ของคุณ ใน {place}",
+  "approval.go_on_on_phone": "รายการนี้ทำบนโทรศัพท์ของคุณ ใน {place}",
   "approval.has_no_face_id_touch": "{device}เครื่องนี้ไม่มี Face ID หรือ Touch ID จึงอนุมัติไม่ได้ ให้อนุมัติบน iPhone, iPad หรือโทรศัพท์ Android เครื่องอื่นที่เข้าสู่ระบบบัญชีของคุณ",
   "approval.has_no_passcode_needs_one": "{device}เครื่องนี้ไม่มีรหัสผ่าน และ {either} ต้องมี ตั้งรหัสผ่านใน {kind} แล้วเพิ่ม {either_2} จากนั้นกลับมา",
   "approval.hello.before": "กำลังอนุมัติ: {act} Windows Hello จะขอ PIN ใบหน้า หรือลายนิ้วมือของคุณ",

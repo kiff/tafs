@@ -123,6 +123,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face IDまたはTouch ID</string>
     <string name="approval_first_taf">tafの設定には承認が必要です。Coachが、ツールとtafのCardの承認を求めます。</string>
+    <string name="approval_go_on_not_yet">スマートフォンの tafs アプリでは、まだこれを表示できません。スマートフォンの %1$s で行ってください。</string>
+    <string name="approval_go_on_on_phone">これはスマートフォンの %1$s で行います。</string>
     <string name="approval_has_no_face_id_touch">この%1$sにはFace IDもTouch IDもないため、承認できません。アカウントにサインインしている別のiPhone、iPad、またはAndroidスマートフォンで承認してください。</string>
     <string name="approval_has_no_passcode_needs_one">この%1$sにはパスコードがなく、%2$sにはパスコードが必要です。%3$sでパスコードを設定し、%4$sを追加してから戻ってください。</string>
     <string name="approval_hello_before">承認中：%1$s。Windows Hello が PIN、顔、または指紋を求めます。</string>

@@ -22,6 +22,8 @@
   "approval.digest_lang": "Mostrado no idioma em que seu computador pediu: {language}.",
   "approval.digest_unchecked": "Não foi possível verificar este pedido neste celular, por isso ele não é mostrado. Nada foi aprovado.",
   "approval.first_taf": "Configurar um taf requer aprovações: o Coach pede que você aprove as ferramentas dele e o Card do taf.",
+  "approval.go_on_not_yet": "O app tafs do celular ainda não consegue mostrar isto. Faça no celular, em {place}.",
+  "approval.go_on_on_phone": "Isto é feito no celular, em {place}.",
   "approval.has_no_face_id_touch": "Este {device} não tem Face ID nem Touch ID, por isso não pode aprovar. Aprove em outro iPhone, iPad ou telefone Android conectado à sua conta.",
   "approval.kept": "Fica guardado em Precisa de você.",
   "approval.key_gone_sign_in": "As suas impressões digitais mudaram, ou nenhuma foi reconhecida, por isso este telefone não pode aprovar até entrar novamente.",

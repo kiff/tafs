@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID או Touch ID",
   "approval.first_taf": "הגדרת taf דורשת אישורים: Coach מבקש ממך לאשר את הכלים שלו ואת ה-Card של ה-taf.",
+  "approval.go_on_not_yet": "אפליקציית tafs בטלפון עדיין לא יכולה להציג את זה. יש לבצע זאת בטלפון, ב{place}.",
+  "approval.go_on_on_phone": "זה נעשה בטלפון, ב{place}.",
   "approval.has_no_face_id_touch": "בהתקן הזה ({device}) אין Face ID או Touch ID, ולכן הוא לא יכול לאשר. יש לאשר ב-iPhone, ב-iPad או בטלפון Android אחר שמחובר לחשבון שלך.",
   "approval.has_no_passcode_needs_one": "בהתקן הזה ({device}) אין קוד גישה, ו-{either} דורש קוד כזה. יש להגדיר קוד גישה ב{kind}, אחר כך להוסיף {either_2} ולחזור.",
   "approval.hello.before": "מאשרים: {act}. Windows Hello יבקש את ה-PIN, את הפנים או את טביעת האצבע שלך.",

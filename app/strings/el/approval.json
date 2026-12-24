@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ή Touch ID",
   "approval.first_taf": "Η ρύθμιση ενός taf χρειάζεται εγκρίσεις: ο Coach σού ζητά να εγκρίνεις τα εργαλεία του και την Card του taf.",
+  "approval.go_on_not_yet": "Η εφαρμογή tafs στο τηλέφωνό σου δεν μπορεί να το δείξει ακόμη. Κάν' το από το τηλέφωνό σου, στο {place}.",
+  "approval.go_on_on_phone": "Αυτό γίνεται από το τηλέφωνό σου, στο {place}.",
   "approval.has_no_face_id_touch": "Αυτό το {device} δεν έχει Face ID ή Touch ID, οπότε δεν μπορεί να εγκρίνει. Έγκρινε σε άλλο iPhone, iPad ή τηλέφωνο Android συνδεδεμένο στον λογαριασμό σου.",
   "approval.has_no_passcode_needs_one": "Αυτό το {device} δεν έχει κωδικό, και η χρήση με {either} χρειάζεται κωδικό. Όρισε κωδικό εδώ: {kind}, μετά πρόσθεσε {either_2} και επίστρεψε.",
   "approval.kept": "Κρατιέται στο «Σε χρειάζεται».",
