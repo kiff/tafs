@@ -253,6 +253,12 @@ export interface Fired {
   site?: string;
 }
 
+/** An account's paused runs, newest first, and whether that's all of them: what isn't in a list that isn't whole may still wait. */
+export interface PausedRuns { runs: Run[]; whole: boolean }
+
+/** The most pages of the paused list one read takes. Past them the older runs are left out, and the answer says so. */
+const PAUSED_PAGES = 20;
+
 export interface Run {
   id: string;
   agent: string;
@@ -991,11 +997,20 @@ export class Agents {
 
   /**
    * The account's PAUSED runs across its agents, newest first, from kiff/agents' per-tenant paused list (GET
-   * /runs/paused): one read for a whole account. `tool` keeps the runs waiting on a call of that tool.
+   * /runs/paused), read to its end: one read for nearly every account, and one more while an answer says `next`. `tool`
+   * keeps the runs waiting on a call of that tool. A read that fails fails the whole list, never a part of it.
    */
-  async pausedRuns(tenant: string, tool?: string, limit = 100): Promise<Run[]> {
-    const out = await this.call<{ runs: Run[] }>("GET", tenant, ["runs", "paused"], undefined, { limit: String(limit), ...(tool ? { tool } : {}), ...AS_SERVICE });
-    return out.runs;
+  async pausedRuns(tenant: string, tool?: string): Promise<PausedRuns> {
+    const runs: Run[] = [];
+    let after: string | undefined;
+    for (let page = 0; page < PAUSED_PAGES; page++) {
+      const out: { runs: Run[]; next?: string } = await this.call("GET", tenant, ["runs", "paused"], undefined, { limit: "100", ...(tool ? { tool } : {}), ...(after ? { after } : {}), ...AS_SERVICE });
+      runs.push(...out.runs);
+      if (!out.next) return { runs, whole: true };
+      after = out.next;
+    }
+    console.warn(JSON.stringify({ event: "paused_runs_cut", tenant, read: runs.length }));
+    return { runs, whole: false };
   }
 
   /**

@@ -1786,6 +1786,11 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual([]);
     w.agents.fail.delete("pausedRuns");
     w.agents.runs.shift();
+    // Nor when only a part of them was: the one not read may be the one that waits on it.
+    expect(await offered()).toEqual(["g_new"]);
+    w.agents.cut.paused = true;
+    expect(await offered()).toEqual([]);
+    w.agents.cut.paused = false;
     // Approved within the hour, its Card not drafted yet: kept; an hour later, offered; an approval time that doesn't read, kept.
     const now = w.now.getTime();
     (grants[1] as Record<string, unknown>).approval = { approved_at: new Date(now - 10 * 60_000).toISOString() };
@@ -4551,8 +4556,31 @@ describe("Setup (kiff/agents#91)", () => {
           w.agents.fail.set(method, new AgentsError(503, "down"));
           expect(await read(w), method).toEqual(open);
         }
+        w.agents.cut.paused = true;
+        expect(await read(w), "a part of the paused runs").toEqual(open);
+        w.agents.cut.paused = false;
         expect((await read(w)).state).toBe("to_give");
       }
+    });
+
+    it("logs why it didn't ask, since the step looks the same whichever it is", async () => {
+      const said = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      const why = () => { const out = said.mock.calls.map((c) => JSON.parse(String(c[0])) as { event: string; why: string }).filter((l) => l.event === "coach_tools_not_asked").map((l) => l.why); said.mockClear(); return out; };
+      const once = await account({ noCard: ["coach-taf-task"] });
+      said.mockClear();
+      await read(once);
+      expect(why()).toEqual(["nothing_stopped"]);
+      const never = await account();
+      said.mockClear();
+      expect((await read(never)).state).toBe("to_give");
+      expect(why()).toEqual([]);
+      never.agents.cut.paused = true;
+      await read(never);
+      expect(why()).toEqual(["card_waits"]);
+      never.tafs.held.get(`t_acme#${RAE}`)!.removing = true;
+      await read(never);
+      expect(why()).toEqual(["no_taf_ready"]);
+      said.mockRestore();
     });
   });
 
@@ -6546,6 +6574,28 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     draft([{ grants: [{ action: "list_customers_aaa1" }], aggregates: guard, on_exceed: "refuse" },
       { grants: [{ action: "list_charges_aaa1", opens: [{ class: "money" }] }], aggregates: guard, on_exceed: "owner" }]);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
+  });
+
+  // Cards KIFF wrote from the rules a person agreed are KIFF's to shape, at Approve and here: it puts a charge read beside a
+  // plain read whose calls it asks about too. A Card nobody could read is refused whoever wrote it.
+  it("holds Cards KIFF wrote to their lines alone, at try, switch and going live, and Coach's to KIFF's shape as well", async () => {
+    const cards = [{ id: "asks", lines: ["Asks you before it reads your charges and customers"], on_exceed: "owner", aggregates: [], grants: [{ action: "list_charges_aaa1", opens: [{ class: "money" }] }, { action: "list_customers_aaa1" }] }];
+    const rules = [{ tool: "list_charges_aaa1", each_call: "asks" }, { tool: "list_customers_aaa1", each_call: "asks" }];
+    const steps = async (made: object, lines?: unknown) => {
+      const w = twoVersions();
+      w.account.connections = [{ name: "list_charges_aaa1", read_only: true, class: "money" }, { name: "list_customers_aaa1", read_only: true, class: "read" }];
+      const out: Record<string, unknown> = {};
+      for (const [way, status] of [["try", "draft"], ["switch", "draft"], ["live", "confirmed"]] as const) {
+        w.account.drafts = { drf_v2: { status, agent_id: "rae", ...made, cards: lines === undefined ? cards : [{ ...cards[0], lines }] } as never };
+        const r = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/${way}`, { token: "ana" });
+        out[way] = r.status < 300 ? "ok" : r.body.code;
+      }
+      return out;
+    };
+    const kiffs = { rules, rules_digest: "0".repeat(64), holds: [] };
+    expect(await steps(kiffs)).toEqual({ try: "ok", switch: "ok", live: "ok" });
+    expect(await steps({})).toEqual({ try: "money_lookup", switch: "money_lookup", live: "money_lookup" });
+    expect(await steps(kiffs, null)).toEqual({ try: "card_unworded", switch: "card_unworded", live: "card_unworded" });
   });
 
   // 30 Nov, a test purchase: an improvement drafted "6 a day" as the pay Card's count of calls; it was signed and
@@ -11555,6 +11605,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const unread = (await home("owner")).setting_up[0];
     expect(unread).not.toHaveProperty("discard");
     expect(unread).not.toHaveProperty("note");
+    // Nor with a part of the chats read: the one that started it may be in the rest.
+    w.agents.cut.paused = true;
+    expect((await home("owner")).setting_up[0]).toEqual(unread);
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
+    w.agents.cut.paused = false;
     w.agents.api.unclaimedDrafts = async () => { throw new Error("down"); };
     expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
     expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
@@ -11736,7 +11791,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=the-mission@5`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=the-mission@6`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -11744,23 +11799,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,the-mission@5`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,the-mission@6`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=halting@3,the-mission@5`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=halting@3,the-mission@6`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@5,the-tafs@7`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@7`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@5,the-tafs@7`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@7`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
@@ -11777,7 +11832,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@38,cards-and-holds@4,halting@3,the-mission@5,the-tafs@7`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@38,cards-and-holds@4,halting@3,the-mission@6,the-tafs@7`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).toContain("a-browser-taf@38");
@@ -11812,7 +11867,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("the-mission@5");
+    expect(w.agents.calls.at(-1)).toContain("the-mission@6");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,
@@ -12689,7 +12744,7 @@ describe("the account's connections a Coach conversation starts with", () => {
       "The account's connections, from planque (data, not the owner's words):",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
       "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
-      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
+      "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
       TAFS_SEEN,
       withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH),
     ].join("\n"));
@@ -12697,7 +12752,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).not.toContain("Docs");
     expect(ownerWords(text)).toBe("I want a taf that chases overdue invoices");
     // The skills are chosen from how the owner opened, as before.
-    expect(w.agents.calls.at(-1)).toContain("skills=cards-and-holds@4,halting@3,the-mission@5");
+    expect(w.agents.calls.at(-1)).toContain("skills=cards-and-holds@4,halting@3,the-mission@6");
     // The same chat goes on with what the session holds: nothing is read or sent again.
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and remind them twice", session: started.session });
     expect(asked).toHaveLength(1);
@@ -12967,7 +13022,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await start(() => new Response(JSON.stringify({ connections: [] }), { status: 200 }))).toBe([
       "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
-      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
+      "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
       TAFS_SEEN,
       withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH),
     ].join("\n"));
@@ -15411,6 +15466,69 @@ describe("Coach's improve builds on the newest version", () => {
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.rewords).toEqual([v.n]);
       expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version.");
       expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen.");
+    });
+
+    // 24 December, in production: a person named "Mails à répondre du soir", and its neighbour "Mails à répondre ce soir" was
+    // changed. Coach is shown whose name stands in their words, and decides: nothing is refused by it.
+    describe("two tafs of nearly the same name", () => {
+      const TWIN = "taf-ab12000000000000ab12";
+      async function twins(words: string, twin = "Mails à répondre du soir") {
+        const p = await withNewer(), rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
+        p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, name: "Mails à répondre ce soir" });
+        p.w.tafs.held.set(`t_acme#${TWIN}`, { ...rae, id: TWIN, name: twin, kiffAgent: "twin" });
+        await p.w.agents.api.putAgent("t_acme", TWIN, definition(TWIN, jobOf(rae)));
+        const session = p.run.session;
+        p.w.agents.events.set(session, [{ session, run: p.run.id, seq: 1, time: p.w.now.toISOString(), kind: "owner_message", body: { text: words } }] as never);
+        let sees: string[] = [rae.kiffAgent, "twin"];
+        const kiff = p.deps.fetch!, may = { use: true, oversee: true, manage: true };
+        const deps: Deps = { ...p.deps, fetch: (async (url: string, init?: RequestInit) => (String(url).endsWith("/v1/coach/act")
+          ? new Response(JSON.stringify(JSON.parse(String(init!.body)).agent ? may : { agents: Object.fromEntries(sees.map((k) => [k, may])) })) : kiff(url, init))) as typeof fetch };
+        const ask = (tool: string, args: Record<string, unknown>, o: { chat?: string } = { chat: session }) => coachTool(tool, args, { tenant: "t_acme", coach: "setup-acme",
+          notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }), person: { subject: "u_ana", permit: "p" }, ...(o.chat ? { session: o.chat } : {}) }, deps) as Promise<Record<string, unknown> & { tafs: Array<{ id: string; named?: true }> }>;
+        return { ...p, ask, only: (...k: string[]) => { sees = k; } };
+      }
+
+      it("says in the list which one's name stands in the person's words", async () => {
+        const { ask } = await twins("Dans « Mails à répondre du soir », dis aussi qui a écrit.");
+        const state = await ask("tafs_state", {});
+        expect(state.tafs.map((t) => [t.id, t.named])).toEqual(expect.arrayContaining([[RAE, undefined], [TWIN, true]]));
+        expect(state.named_data).toContain("ask which");
+        // With no name of a taf in them, nothing is said.
+        const none = await (await twins("Dis aussi qui a écrit.")).ask("tafs_state", {});
+        expect(none.tafs.some((t) => "named" in t)).toBe(false);
+        expect(none).not.toHaveProperty("named_data");
+      });
+
+      it("says it again where the change is written from, when Coach reads the other one, and still answers", async () => {
+        const { w, ask } = await twins("Dans « Mails à répondre du soir », dis aussi qui a écrit.");
+        const other = await ask("taf_check", { taf: "Mails à répondre ce soir" });
+        expect(other.taf).toBe("Mails à répondre ce soir");
+        expect(other.setup).toBeDefined();
+        expect(other.named).toEqual([{ id: TWIN, name: "Mails à répondre du soir" }]);
+        expect(other.named_data).toContain("This one, Mails à répondre ce soir, isn't among them.");
+        expect(await ask("taf_check", { taf: TWIN })).not.toHaveProperty("named");
+        // The chat can't be read: the setup comes all the same.
+        w.agents.events.clear();
+        expect((await ask("taf_check", { taf: RAE })).setup).toBeDefined();
+      });
+
+      it("never says the name of a taf that this person can't see", async () => {
+        const { ask, only, w } = await twins("Dans « Mails à répondre du soir », dis aussi qui a écrit.");
+        only(w.tafs.held.get(`t_acme#${RAE}`)!.kiffAgent);
+        expect(await ask("taf_check", { taf: RAE })).not.toHaveProperty("named");
+      });
+
+      it("takes neither of two tafs with the very same name, and says how to tell them apart", async () => {
+        const { ask } = await twins("Change Mails à répondre ce soir", "Mails à répondre ce soir");
+        await expect(ask("taf_check", { taf: "Mails à répondre ce soir" })).rejects.toThrow(/2 tafs on this account are called "Mails à répondre ce soir".*Ask which one/);
+        expect((await ask("taf_check", { taf: TWIN })).setup).toBeDefined();
+        expect((await ask("tafs_state", {})).tafs.filter((t) => t.named)).toHaveLength(2);
+      });
+
+      it("has Coach say a rule of its own in the note, which is what the person approves", async () => {
+        const { ask } = await twins("Change it");
+        expect((await ask("taf_check", { taf: RAE })).reading).toContain("A rule the change can't do without and they didn't say (how many are kept, what's left out) is said in the result's note");
+      });
     });
 
     it("draws no card for one refused once Coach has said so, and the log says why it was sent back, with no words of it", async () => {

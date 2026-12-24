@@ -1,6 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Agents, AgentsError } from "../src/cloud/agents.js";
 
 const URL_ = "https://abc123.lambda-url.eu-west-1.on.aws";
@@ -311,6 +311,27 @@ describe("kiff/agents client", () => {
     const err = await down.agents.putAlertSecret("t1", "whsec_secret").catch((e: unknown) => e);
     expect(err).toBeInstanceOf(AgentsError);
     expect(String((err as Error).message)).not.toContain("whsec_secret");
+  });
+
+  it("reads an account's paused runs to their end, a page after another, and says when it stopped before it", async () => {
+    // Two pages, the second with none of its runs waiting on that tool and more behind it, then the last.
+    const pages: Record<string, unknown> = { "": { runs: [{ id: "r1" }], next: "1700.r1" }, "1700.r1": { runs: [], next: "1600.r9" }, "1600.r9": { runs: [{ id: "r2" }] } };
+    const { agents, sent } = server((s) => new Response(JSON.stringify(pages[s.url.searchParams.get("after") ?? ""]), { status: 200 }));
+    expect(await agents.pausedRuns("t1", "your_step")).toEqual({ runs: [{ id: "r1" }, { id: "r2" }], whole: true });
+    expect(sent.map((s) => s.url.searchParams.get("after"))).toEqual([null, "1700.r1", "1600.r9"]);
+    for (const s of sent) expect(Object.fromEntries(s.url.searchParams)).toMatchObject({ limit: "100", tool: "your_step", as: "service" });
+    // A page that fails fails the list: a part of it is never given for the whole.
+    const broken = server((s) => (s.url.searchParams.get("after") ? new Response("{}", { status: 503 }) : new Response(JSON.stringify(pages[""]), { status: 200 })));
+    await expect(broken.agents.pausedRuns("t1")).rejects.toMatchObject({ status: 503 });
+    // It never reads without end, and what it left is said.
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const endless = server((s) => new Response(JSON.stringify({ runs: [{ id: `r${s.url.searchParams.get("after") ?? 0}` }], next: String(Number(s.url.searchParams.get("after") ?? 0) + 1) }), { status: 200 }));
+    const cut = await endless.agents.pausedRuns("t1");
+    expect(cut).toMatchObject({ whole: false });
+    expect(cut.runs).toHaveLength(20);
+    expect(endless.sent).toHaveLength(20);
+    expect(warn.mock.calls.map((c) => JSON.parse(String(c[0])))).toEqual([{ event: "paused_runs_cut", tenant: "t1", read: 20 }]);
+    warn.mockRestore();
   });
 
   it("is only ever called over https", () => {

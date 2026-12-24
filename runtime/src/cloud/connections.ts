@@ -5,6 +5,7 @@
  * connection the account already uses for a vendor without having to think of reading
  * them. Data from tafs, never the owner's words; tafs cloud keeps nothing.
  */
+import { nameKey } from "./named.js";
 import { HIDDEN } from "./brand.js";
 import type { Fetch } from "./kiff.js";
 import { routeHolder, TAFS_KEEPER } from "./connect.js";
@@ -348,11 +349,13 @@ export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">, w: Word
 }
 
 /**
- * The line saying Qonto isn't available: Coach never proposes it, a sign-in to it, or a bank's data in its place (a
- * statement the owner attaches included). tafs offers no bank connection.
+ * The line saying that tafs connects to no bank, nor to any account that holds a person's own money: Coach never proposes
+ * one, a sign-in to it, or its data in its place. Asked for one, it says so, and nothing that isn't so: it had told a
+ * person that tafs takes another bank, and that a file they'd bring couldn't be read (24 Dec).
  */
-export function qontoLine(): string[] {
-  return ["- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place."];
+export function bankLine(): string[] {
+  return ["- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. " +
+    "Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be."];
 }
 
 /**
@@ -508,9 +511,6 @@ export function tafsCountLine(count: number): string | undefined {
   if (count < 1) return undefined;
   return `This person can give work to ${count} ${count === 1 ? "taf" : "tafs"} (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. ${CHANGE_READS_FIRST}`;
 }
-
-/** A name as a person may write it: one form, spaces as one, case aside. */
-const nameKey = (name: string): string => name.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase();
 
 /**
  * A hand-off's tafs by id: each entry is a taf's id, or a name that is exactly one of `live`'s, case and spaces aside.
