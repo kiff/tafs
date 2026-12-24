@@ -258,6 +258,7 @@ one message: a second Coach turn, or a taf calling its tools again.
   - the run the key started: the plain send answers it with `repeat: true`; the stream sends its steps from the
     start, as a run picked back up, after a `session` event with `repeat: true`;
   - the approval's run it went into: `held: "approval"` with `repeat: true`, even once the approval is over;
+  - the run at work it joined: `joined: true` with `repeat: true`, even once that run is over;
   - on `POST …/steer`, the run it was written to: `{run, status, repeat: true}`. An id that started a run instead is
     another message's: 409 `dedup_key_conflict`.
   - A run that kiff/agents made but no invocation took yet is handed on once more by kiff/agents' own repeat.
@@ -269,6 +270,11 @@ one message: a second Coach turn, or a taf calling its tools again.
   written (never the words) for a day. Without it, kiff/agents' digest of the message under the key (`input_sha256`)
   tells them apart for a taf; a Coach message carries the start's and the waiting lines too, so there a message
   under a known key is taken as sent again. kiff/agents checks a second start or steer itself as well.
+- **An id names the words it was first sent with.** An app that has no answer yet (no network, a timeout, a 5xx)
+  sends those same words again under that id until it has one, whatever the person has written since: the first send
+  may have arrived, and its words may be in the chat already. Words the person changes before any answer are a
+  message of their own, under a new id, sent after it. After a refusal (a 4xx other than 408), nothing was taken: the
+  next try is a new message, with a new id, whether or not its words changed.
 - **An id that isn't a UUID** is 400. Without an id, everything is as it was.
 
 ### Versions and trials

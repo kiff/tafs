@@ -6204,13 +6204,13 @@ async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: De
     // Times as the thread's are (milliseconds): kiff/agents writes nanoseconds, which the app can't read.
     // The owner's own door message written to the run (doors/steer.ts) shows as their words, without the door's line.
     const unread = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ door: parseDoorMessage(text), text, at: iso(at) }));
-    let untaken = unread.map(({ door, text, at }) => ({ text: door?.text ?? text, at }));
+    let untaken = unread.map(({ door, text, at }) => ({ text: door?.text ?? ownerWords(text), at }));
     let notSent: Array<{ text: string; at: string; why: string }> = [];
     // Over, a door message the run never read isn't waiting any more: the door started a run of its own with it, or, the
     // run stopped, nothing (doors/steer.ts). Stopped, it shows as not sent, as a chat's own message does.
     if (OVER.has(r.status) && unread.some((m) => m.door)) {
       if (r.status === "CANCELLED") notSent = unread.filter((m) => m.door).map((m) => ({ text: m.door!.text, at: m.at, why: NOT_SENT_WORDS.stopped }));
-      untaken = unread.filter((m) => !m.door).map(({ text, at }) => ({ text, at }));
+      untaken = unread.filter((m) => !m.door).map(({ text, at }) => ({ text: ownerWords(text), at }));
     }
     if (OVER.has(r.status) && deps.coach) {
       const steered = await deps.coach.get(steerKeys.run(me.tenantID, run));
@@ -6468,7 +6468,7 @@ async function message(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps,
   const key = clientMessageKey(event, me);
   const again = key ? await sentBefore(event, me, taf, key, owner, deps) : undefined;
   if (again?.run) return { ...messageAnswer(event, again.run), repeat: true };
-  if (again?.steered) return { session: again.steered.session, new_session: false, run: again.steered.run, held: "approval", repeat: true };
+  if (key && again?.steered) return await wentInto(event, me, taf, key, again.steered, deps);
   const answered = await oldFormAnswer(event, me, taf, owner, deps);
   if (answered) return { session: answered.session, new_session: false, run: answered.id };
   const lines = await takeCoachLines(me, taf, deps, key);
@@ -7602,8 +7602,7 @@ async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, t
     const out = await deps.agents.steerRun(me.tenantID, taf.id, w.run, text, member(me), key, said);
     // The app's message went into the approval's run: sent again, it's answered from here (sentBefore).
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
-    await deps.coach!.put(steerKeys.run(me.tenantID, out.id), { person: me.subject, session: out.session } satisfies SteeredRun, steerKept(deps));
-    await deps.coach!.append(chatKeys(me, taf, out.session).steered, { run: out.id } satisfies SteeredChat, steerKept(deps));
+    await dealWithUnread(me, taf, { run: out.id }, out.session, deps);
     return out;
   } catch (err) {
     // Another message under the app's id is the app's mistake, never a sign the approval is over.
@@ -8067,11 +8066,17 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
 export const START_TARGET = AGENTS_MAX_INPUT - 2000;
 const START_LINES_ROOM = 1000;
 
-async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
+/**
+ * A message as its run reads it (`text`), and before the lines that say the language and the time (`words`): what's kept of
+ * a message that joined a run, since tafs cloud says those again when it sends it later (moveUnread).
+ */
+async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, deps: Deps): Promise<{ text: string; words: string }> {
   // A taf's chat answer follows the person's message, else their app's language, never a data source's (docs/languages.md).
   const said = await chatLangSaid(me, at.session, ownerWords(text), taf, lastLangOf(event), deps);
-  if (taf.job !== SETUP_JOB) return withReplyLanguage(text, lastLangOf(event), said);
-  return setupStartLines(await coachZone(event, me, deps), await coachStart(me, taf, at, text, event, langOf(event), deps), lastLangOf(event), deps, said);
+  if (taf.job !== SETUP_JOB) return { text: withReplyLanguage(text, lastLangOf(event), said), words: text };
+  const zone = await coachZone(event, me, deps);
+  const words = await coachStart(me, taf, at, text, event, langOf(event), deps);
+  return { text: setupStartLines(zone, words, lastLangOf(event), deps, said), words };
 }
 
 /**
@@ -8630,20 +8635,26 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   if (one) at.onePerson = true;
   const attached = files(event);
   if (attached.length) at.attachments = attached;
-  if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE });
+  // The watch's ask (`notify`) never joins: it follows the run it started to its answer.
+  if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE, ...(deps.coach && !notify ? { joins: true } : {}) });
   const page = await pageFor(event, me, taf, deps);
   withPage(at, page, taf);
   if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
   const coached = await withCoachSkills(me, taf, at, text, event, deps);
   // A taf's message says the person's own date and time (Coach's says their zone too: withZone),
   // and its own credit use when it was read (ownCredits).
-  const said = taf.job === SETUP_JOB ? coached : withStart(withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits);
+  const said = taf.job === SETUP_JOB ? coached.text : withStart(withOwnCredits(withPersonTime(coached.text, personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits);
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
   const input = page ? withPageRead(said, page.host) : said;
   const told = notify ?? await runNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
   await keepChatZone(me, run.session, deps);
+  if (run.joined && key) {
+    await keepJoined(me, taf, key, run, coached.words, deps);
+    await tellTafChat(me.tenantID, me.subject, taf, deps);
+    return { session: run.session, new_session: false, run: run.id, joined: true };
+  }
   if (at.live) await keepContinued(me.tenantID, run, deps);
   // Only a run this send started read the page: a card's answer went on in its own run, without it.
   const read = page && startedBy(run, began) ? page.host : undefined;
@@ -10793,7 +10804,7 @@ async function checkCall(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promis
   const input = lines.join("\n");
   const ai = await aiBound(event, deps);
   const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
-  const sent = await withCoachSkills(me, setup, at, input, event, deps);
+  const { text: sent } = await withCoachSkills(me, setup, at, input, event, deps);
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)));
   await keepChatZone(me, run.session, deps);
   return { setup: setup.id, session: run.session, new_session: true, run: run.id };
@@ -10858,7 +10869,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     const input = context();
     const ai = await aiBound(event, deps);
     const at = await granted(event, setup.kiffAgent, { requester: member(me), ...(await deliveredTo(me.tenantID, setup, deps)) }, deps);
-    let sent = await withCoachSkills(me, setup, at, input, event, deps);
+    let { text: sent } = await withCoachSkills(me, setup, at, input, event, deps);
     // kiff/agents refuses a start past its bound (a taf with long Cards and vendor messages: Overdue, 20 Nov): the context
     // gives up what Coach's own lines around it leave no room for, never the owner's words.
     // Coach's own lines go in after the context's first line ("[improve taf …]") and before the owner's words, both the same
@@ -10923,8 +10934,7 @@ async function steer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): 
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
     // What this run doesn't read, tafs cloud deals with once it's over: its chat says to look.
     if (hold) {
-      await deps.coach!.put(steerKeys.run(me.tenantID, out.id), { person: me.subject, session: out.session } satisfies SteeredRun, steerKept(deps));
-      await deps.coach!.append(chatKeys(me, taf, out.session).steered, { run: out.id } satisfies SteeredChat, steerKept(deps));
+      await dealWithUnread(me, taf, { run: out.id }, out.session, deps);
       await listChat(me, taf, out.session, deps);
     }
     return { run: out.id, status: out.status };
@@ -10938,6 +10948,34 @@ async function steer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): 
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
     throw agentsFailure(err);
   }
+}
+
+/** Kept for a run the person wrote to: what it doesn't read, tafs cloud deals with once it's over (moveUnread). */
+async function dealWithUnread(me: KIFFIdentity, taf: Taf, item: SteeredChat, session: string, deps: Deps): Promise<void> {
+  await deps.coach!.put(steerKeys.run(me.tenantID, item.run), { person: me.subject, session } satisfies SteeredRun, steerKept(deps));
+  await deps.coach!.append(chatKeys(me, taf, session).steered, item, steerKept(deps));
+}
+
+/**
+ * The person's message went into their run at work (RunAt.joins). Sent again, it's answered from here (sentBefore); what
+ * the run ends without reading goes as their next message, with `text`: their words as first sent, before the lines that
+ * say the language and the time.
+ */
+async function keepJoined(me: KIFFIdentity, taf: Taf, key: string, run: { id: string; session: string }, text: string | undefined, deps: Deps): Promise<void> {
+  await keepKeyed(me, key, { steered: { run: run.id, session: run.session, joined: true } }, deps);
+  if (!deps.coach) return;
+  await dealWithUnread(me, taf, { run: run.id, key, ...(text ? { text } : {}) }, run.session, deps);
+  await listChat(me, taf, run.session, deps);
+}
+
+/**
+ * Where a message sent again had gone: into the run whose approval the person was in the middle of (`held`), or into
+ * their run at work (`joined`). One that joined, and whose first answer never got to be kept, is kept now.
+ */
+async function wentInto(event: HTTPEvent, me: KIFFIdentity, taf: Taf, key: string, into: { run: string; session: string; joined?: true; unkept?: true }, deps: Deps): Promise<Record<string, unknown>> {
+  const joined = into.joined ?? (into.unkept === true && (await approvalWaiting(event, me, taf, deps))?.run !== into.run);
+  if (joined && into.unkept) await keepJoined(me, taf, key, { id: into.run, session: into.session }, undefined, deps);
+  return { session: into.session, new_session: false, run: into.run, ...(joined ? { joined: true } : { held: "approval" }), repeat: true };
 }
 
 /** How long tafs cloud keeps a held message, and a run's note that it deals with what the run doesn't read. */
@@ -10987,6 +11025,8 @@ interface HeldMessage {
   run: string;
   /** Taken by that run, which ended before it read it: it was written before what the run refused at the same time. */
   unread?: true;
+  /** The words the person typed in it (saidOf), when kiff/agents has them. */
+  said?: string;
 }
 
 interface SteeredRun {
@@ -10994,9 +11034,11 @@ interface SteeredRun {
   session: string;
 }
 
-/** A run of the chat the person wrote to with `hold`. */
+/** A run of the chat the person wrote to: with `hold`, or by a message that joined it (keepJoined: its key and its words). */
 interface SteeredChat {
   run: string;
+  key?: string;
+  text?: string;
 }
 
 /** At most this many messages wait in a chat, and at most CHAT.maxText characters in all: one message's worth. */
@@ -11028,7 +11070,8 @@ async function holdSteer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, runID: st
   if (waiting.length >= HELD_MESSAGES || joinHeld([...waiting.map((m) => m.text), text]).length > CHAT.maxText) {
     throw new HTTPError(409, HELD_FULL_WORDS, { code: "held_full", ...(waiting.length ? { held: shownHeld(waiting) } : {}) });
   }
-  await store.append(key, { text, at: nowOf(deps).toISOString(), session: r.session, run: r.id } satisfies HeldMessage, steerKept(deps));
+  const said = saidOf(text);
+  await store.append(key, { text, at: nowOf(deps).toISOString(), session: r.session, run: r.id, ...(said ? { said } : {}) } satisfies HeldMessage, steerKept(deps));
   await listChat(me, taf, r.session, deps);
   const sent = await settleChat(event, me, taf, r.session, deps);
   const held = await heldFor(me, taf, r.session, deps);
@@ -11043,7 +11086,7 @@ function heldOf(stored: unknown): HeldMessage[] {
 
 /** What waits, as the thread shows it: the messages joined as they'll go, from the first one's time. */
 function shownHeld(list: HeldMessage[]): { text: string; at: string } {
-  return { text: joinHeld(list.map((m) => m.text)), at: list[0]!.at };
+  return { text: joinHeld(list.map((m) => ownerWords(m.text))), at: list[0]!.at };
 }
 
 /** What waits in one of the person's chats, as the thread shows it: none, undefined. */
@@ -11057,12 +11100,21 @@ function joinHeld(texts: string[]): string {
   return texts.join("\n\n");
 }
 
+/** Those messages as Coach reads them: the lines each was written with, in one envelope, then the person's words together. */
+function heldAsOne(texts: string[]): string {
+  const lines = texts.flatMap((t) => {
+    const at = t.startsWith(COACH_LINES) ? t.lastIndexOf("\nThe owner says:") : -1;
+    return at < 0 ? [] : [t.slice(COACH_LINES.length + 1, at)];
+  });
+  const words = joinHeld(texts.map((t) => ownerWords(t) || t));
+  return lines.length ? `${COACH_LINES}\n${lines.join("\n")}\nThe owner says: ${words}` : words;
+}
+
 /**
  * The words a person typed in their own chat message, as the shared masker leaves them (kiff/agents' `said`): the
  * masker page text gets, run on the whole message so a code is masked by the words beside it. Taken from what they
  * typed alone, before Coach's lines, the reply's language, skills or the page marker are added, so none of those
- * counts as theirs. A message held for later sends none: a steered message the run never read is kept with
- * Coach's lines in it. Undefined when nothing typed is left.
+ * counts as theirs. A message held for later keeps its own (HeldMessage). Undefined when nothing typed is left.
  */
 function saidOf(typed: string): string | undefined {
   const said = maskedCodes(maskSecrets(typed));
@@ -11143,7 +11195,8 @@ async function settleChat(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session:
     for (const m of held.slice(n)) await store.append(keys.held, m, steerKept(deps));
     if (held.length > n) await listChat(me, taf, session, deps);
     try {
-      sent = await sendNext(event, me, taf, session, joinHeld(goes.map((m) => m.text)), deps);
+      const said = goes.map((m) => m.said);
+      sent = await sendNext(event, me, taf, session, heldAsOne(goes.map((m) => m.text)), deps, said.every((s) => s !== undefined) ? joinHeld(said as string[]) : undefined);
       return sent;
     } catch (err) {
       for (const m of goes) await store.append(keys.held, m, steerKept(deps));
@@ -11166,19 +11219,23 @@ async function settleChat(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session:
 async function moveUnread(me: KIFFIdentity, taf: Taf, session: string, latest: Run, deps: Deps): Promise<void> {
   const store = deps.coach!;
   const keys = chatKeys(me, taf, session);
-  const runs = [...new Set(((await store.take(keys.steered)) as SteeredChat[]).map((s) => s?.run).filter((r): r is string => typeof r === "string"))];
+  const items = ((await store.take(keys.steered)) as SteeredChat[]).filter((s) => typeof s?.run === "string");
+  const runs = [...new Set(items.map((s) => s.run))];
   for (const id of runs) {
     // Unread here (kiff/agents not answering): undefined, and dealt with on a later read. Gone: null.
     const r = id === latest.id ? latest : await deps.agents.getRun(me.tenantID, taf.id, id).catch((err) => (err instanceof AgentsError && err.status === 404 ? null : undefined));
     if (r === undefined || (r && !OVER.has(r.status))) {
-      await store.append(keys.steered, { run: id } satisfies SteeredChat, steerKept(deps));
+      for (const s of items.filter((s) => s.run === id)) await store.append(keys.steered, s, steerKept(deps));
       await listChat(me, taf, session, deps);
       continue;
     }
     // Gone, or stopped: what it never read isn't sent (the thread lists a stopped run's as not sent).
     if (!r || r.status === "CANCELLED") continue;
     const unread = (r.steering ?? []).filter((m) => !m.taken);
-    for (const m of unread) await store.append(keys.held, { text: m.text, at: iso(m.at), session, run: id, unread: true } satisfies HeldMessage, steerKept(deps));
+    for (const m of unread) {
+      const text = items.find((s) => s.run === id && m.key !== undefined && s.key === m.key)?.text ?? m.text;
+      await store.append(keys.held, { text, at: iso(m.at), session, run: id, unread: true, ...(m.said ? { said: m.said } : {}) } satisfies HeldMessage, steerKept(deps));
+    }
     if (unread.length) await listChat(me, taf, session, deps);
   }
 }
@@ -11238,18 +11295,19 @@ export async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, d
 }
 
 /** The person's next message in a chat, sent by tafs cloud with their session: Coach's unread lines go with it. */
-async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, text: string, deps: Deps): Promise<Run> {
+async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, text: string, deps: Deps, typed?: string): Promise<Run> {
   await requireAIConsent(event, me, deps);
   const lines = await takeCoachLines(me, taf, deps);
   try {
     const own = ownCredits(event, me, taf, deps);
     const [at, ai, one] = await Promise.all([granted(event, taf.kiffAgent, { session, requester: member(me) }, deps), aiBound(event, deps), onePerson(event, me, taf, deps)]);
+    if (typed) at.said = typed;
     if (one) at.onePerson = true;
     if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
     // Every message says the reply-language rule, a chat's next one too: the person may switch language mid-chat.
     const said = taf.job === SETUP_JOB
-      ? withZone(withLanguage(await withChatNotes(me, session, lines.text(text), deps), lastLangOf(event), await chatLangSaid(me, session, text, taf, lastLangOf(event), deps)), await coachZone(event, me, deps), deps.now?.() ?? new Date())
-      : withReplyLanguage(withStart(withOwnCredits(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits), lastLangOf(event), await chatLangSaid(me, session, text, taf, lastLangOf(event), deps));
+      ? withZone(withLanguage(await withChatNotes(me, session, lines.text(text), deps), lastLangOf(event), await chatLangSaid(me, session, ownerWords(text), taf, lastLangOf(event), deps)), await coachZone(event, me, deps), deps.now?.() ?? new Date())
+      : withReplyLanguage(withStart(withOwnCredits(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits), lastLangOf(event), await chatLangSaid(me, session, ownerWords(text), taf, lastLangOf(event), deps));
     return await deps.agents.startRun(me.tenantID, taf.id, said, at, ai);
   } catch (err) {
     await lines.putBack();
@@ -12176,13 +12234,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     const key = clientMessageKey(event, me);
     const again = key ? await sentBefore(event, me, taf, key, owner, deps) : undefined;
     if (again?.run) return await streamAgain(event, me, taf, again.run, deps);
-    if (again?.steered) {
-      const steered = again.steered;
-      return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: (async function* () {
-        yield sse("session", { session: steered.session, new_session: false, run: steered.run, held: "approval", repeat: true });
-        yield sse("taken", {});
-      })() };
-    }
+    if (key && again?.steered) return takenStream(await wentInto(event, me, taf, key, again.steered, deps));
     const answered = await oldFormAnswer(event, me, taf, owner, deps);
     if (answered) return answeredStream(me, taf, answered, deps, await titlesOf(event, me, taf, deps), langOf(event), chatReadFor(me, taf, event, deps));
     timing.mark("answer");
@@ -12191,12 +12243,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     // A message sent while the person approves waits in the approval's run: no new run voids the card.
     const waiting = await approvalWaiting(event, me, taf, deps);
     const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
-    if (held) {
-      return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: (async function* () {
-        yield sse("session", { session: held.session, new_session: false, run: held.id, held: "approval" });
-        yield sse("taken", {});
-      })() };
-    }
+    if (held) return takenStream({ session: held.session, new_session: false, run: held.id, held: "approval" });
     let run: AsyncGenerator<RunStreamEvent> | undefined;
     let first: IteratorResult<RunStreamEvent> | undefined;
     let at: RunAt;
@@ -12210,7 +12257,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
       at = chosen;
       titles = known;
       if (attached.length) at.attachments = attached;
-      if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE });
+      if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE, ...(deps.coach ? { joins: true } : {}) });
       withPage(at, page, taf);
       const typed = saidOf(owner);
       if (typed) at.said = typed;
@@ -12223,7 +12270,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         const coached = await withCoachSkills(me, taf, at, text, event, deps);
         // A taf's message says the person's own date and time, as startMessage's does (Coach's says their zone too: withZone),
         // and its own credit use when it was read (ownCredits).
-        const said = taf.job === SETUP_JOB ? coached : withStart(withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits);
+        const said = taf.job === SETUP_JOB ? coached.text : withStart(withOwnCredits(withPersonTime(coached.text, personZone(event, me), deps.now?.() ?? new Date()), await own), taf.waits);
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
         const input = page ? withPageRead(said, page.host) : said;
         timing.mark("skills");
@@ -12234,6 +12281,15 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         timing.mark("first_event");
         if (!first.done && first.value.event === "run") await keepChatZone(me, (first.value.data as { session?: unknown } | undefined)?.session, deps);
         if (!first.done && first.value.event === "run") await tellTafChat(me.tenantID, me.subject, taf, deps);
+        const joined = !first.done && first.value.event === "run" ? joinedRun(first.value.data) : undefined;
+        if (joined && key) {
+          await keepJoined(me, taf, key, joined, coached.words, deps);
+          // The app follows the run's own stream already, or reads it with the chat. A voice call has no other than this one.
+          if (parseBody(event).spoken !== true) {
+            await run.return(undefined);
+            return takenStream({ session: joined.session, new_session: false, run: joined.id, joined: true });
+          }
+        }
         if (!first.done && first.value.event === "run" && at.live) await keepContinued(me.tenantID, (first.value.data ?? {}) as Record<string, unknown>, deps);
         // Only a run this send started read the page (startedBy): a card's answer goes on in its own run, without it.
         const started = first.done || first.value.event !== "run" ? undefined : first.value.data as { id?: unknown; created?: unknown; session?: unknown } | undefined;
@@ -12262,6 +12318,20 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     if (status !== 500) console.warn(JSON.stringify({ msg: "stream refused", status, ...(typeof extra?.code === "string" ? { code: extra.code } : {}) }));
     return { statusCode: status, headers: { "content-type": "application/json", "cache-control": "no-store" }, body: once(JSON.stringify({ error: message, ...extra })) };
   }
+}
+
+/** The stream of a message that went into a run already there: where it went, and that it was taken. */
+function takenStream(session: Record<string, unknown>): StreamResult {
+  return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: (async function* () {
+    yield sse("session", session);
+    yield sse("taken", {});
+  })() };
+}
+
+/** The run a streamed message joined, from the stream's first event; undefined when it started one. */
+function joinedRun(data: unknown): { id: string; session: string } | undefined {
+  const run = (data ?? {}) as { id?: unknown; session?: unknown; joined?: unknown };
+  return run.joined === true && typeof run.id === "string" && typeof run.session === "string" ? { id: run.id, session: run.session } : undefined;
 }
 
 /** A stream that, once it ends, does `after`: best effort, never failing what was streamed. */
@@ -12970,6 +13040,8 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         // The owner's message as the thread will name it, so the app matches its send by id, as POST …/messages answers it.
         if (typeof d.id === "string") runID = d.id;
         if (keep && !keep.session && typeof d.session === "string" && d.session) keep.session = d.session;
+        // One that joined a run has no id of its own: the run's names the message that started it.
+        if (at && d.joined === true) return sse("session", { session: d.session, new_session: false, run: d.id, joined: true });
         return at ? sse("session", { session: d.session, new_session: newSession(at, d as unknown as Run), run: d.id,
           ...(typeof d.id === "string" ? { message: { id: inputID(d.id), at: d.created } } : {}), ...(pageTurn ? { page_turn: true } : {}) }) : undefined;
       case "delta":
@@ -17802,9 +17874,9 @@ function clientMessageKey(event: HTTPEvent, me: KIFFIdentity): string | undefine
 
 /**
  * What tafs cloud keeps for an app's message id, under the account's prefix: a digest of what the person wrote
- * (`said`, never the words), the Coach lines it took, and the approval's run it went into.
+ * (`said`, never the words), the Coach lines it took, and the run it went into: an approval's, or theirs at work (`joined`).
  */
-interface KeyedMessage { said?: string; lines?: CoachLine[]; steered?: { run: string; session: string } }
+interface KeyedMessage { said?: string; lines?: CoachLine[]; steered?: { run: string; session: string; joined?: true } }
 
 /** A digest of a message's words and files, to tell the same message sent again from another under the same id. */
 function saidDigest(owner: string, attached: string[]): string {
@@ -17845,7 +17917,7 @@ function textDigest(text: string): string {
  * message never sent before. Another message under the same id is 409 `dedup_key_conflict`: told by tafs cloud's own
  * digest of what was written when it has one, else by kiff/agents' digest of the message (`input_sha256`).
  */
-async function sentBefore(event: HTTPEvent, me: KIFFIdentity, taf: Taf, key: string, owner: string, deps: Deps): Promise<{ run?: Run; steered?: { run: string; session: string } } | undefined> {
+async function sentBefore(event: HTTPEvent, me: KIFFIdentity, taf: Taf, key: string, owner: string, deps: Deps): Promise<{ run?: Run; steered?: { run: string; session: string; joined?: true; unkept?: true } } | undefined> {
   const said = saidDigest(owner, files(event));
   const kept = deps.coach ? (await deps.coach.get(keyedKey(me, key)).catch(() => undefined)) as KeyedMessage | undefined : undefined;
   if (kept?.said && kept.said !== said) throw keyConflict();
@@ -17858,7 +17930,7 @@ async function sentBefore(event: HTTPEvent, me: KIFFIdentity, taf: Taf, key: str
     // One sent before the chat's language was named (23 Dec) went with the rule alone.
     const before = withReplyLanguage(owner, lastLangOf(event));
     if (!kept?.said && ![sent, before, owner].some((t) => found.input_sha256 === textDigest(t)) && taf.job !== SETUP_JOB) throw keyConflict();
-    if (found.steered) return { steered: { run: found.id, session: found.session_id } };
+    if (found.steered) return { steered: kept?.steered ?? { run: found.id, session: found.session_id, unkept: true } };
     // A run no invocation took yet (the first send went away before it began) is handed on once more, by
     // kiff/agents' own answer to a request sent again: one run, never two.
     const run = found.status === "PENDING"

@@ -301,9 +301,14 @@ export interface Run {
   /** How many times kiff/agents resumed the run after it stopped while it worked (its sweeper's crash-resume); absent before any. */
   resumes?: number;
   cancel_requested?: boolean;
+  /** This answer's message went into the run, which was at work already (RunAt.joins). */
+  joined?: boolean;
   /** What the owner wrote to the run while it went (kiff/agents#102), each marked once the run took it. */
-  /** `key`: the dedup key it was written with, if any (kiff/agents keeps it), so tafs cloud can tell its own message apart. */
-  steering?: Array<{ text: string; at: string; taken?: boolean; key?: string }>;
+  /**
+   * `key`: the dedup key it was written with, if any (kiff/agents keeps it), so tafs cloud can tell its own message
+   * apart. `said`: the words the person typed in it, as RunAt.said has them.
+   */
+  steering?: Array<{ text: string; at: string; taken?: boolean; key?: string; said?: string }>;
   /** Who asked for it; none for a job's run. */
   requester?: Requester;
   /** The run opened its session: a requester's live chat had gone quiet, or none was asked for. */
@@ -499,6 +504,11 @@ export interface RunAt {
   dedupKey?: string;
   source?: string;
   /**
+   * The person's own message goes into their run at work in the chat, when there is one, instead of starting another
+   * beside it (kiff/agents' `joins`). Sent only with a key: what the run did with the message is found by it.
+   */
+  joins?: true;
+  /**
    * What the run may answer its request with (a door from another application's outcomes): kiff/agents gives the run
    * request_outcome, which accepts only these, and keeps the one it answered as the run's `outcome`.
    */
@@ -618,7 +628,7 @@ function runAt(at: RunAt): Record<string, unknown> {
     ...(at.said ? { said: at.said } : {}),
     ...(at.onePerson ? { one_person: true } : {}),
     ...(at.deliverTo ? { deliver_to: at.deliverTo } : {}),
-    ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}) } : {}),
+    ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}), ...(at.joins ? { joins: true } : {}) } : {}),
     ...(at.outcomes?.length ? { outcomes: at.outcomes } : {}),
     // A new session's skills (the Coach skills design, way 1); a session that exists keeps its own.
     ...(at.skills?.length && !at.session ? { skills: at.skills } : {}),

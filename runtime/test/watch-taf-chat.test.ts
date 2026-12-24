@@ -140,6 +140,15 @@ describe("chatting with a taf from the watch", () => {
     expect(listed.map((a) => [a.id, a.kind])).toEqual([[coach.id, undefined], [r.body.ask.id, "taf"]]);
   });
 
+  it("starts a run of its own beside one at work in that chat: the watch follows the run it started to its answer", async () => {
+    const w = world();
+    const first = await w.send(MSG);
+    const second = await w.send({ ...MSG, client_id: "c_watch_0002", text: "And the order?" });
+    expect([first.status, second.status]).toEqual([200, 200]);
+    expect(w.agents.runs).toHaveLength(2);
+    expect(w.agents.joins).toEqual([]);
+  });
+
   it("is the same 404 for a taf in no account of the person's, one being removed and one they can't use; Coach is asked without taf_id", async () => {
     const w = world();
     for (const taf_id of ["taf-00000000000000000000", GONE]) expect(await w.send({ ...MSG, taf_id })).toMatchObject({ status: 404, body: { code: "no_taf" } });

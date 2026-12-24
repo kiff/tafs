@@ -1,0 +1,1 @@
+- **Two lines written quickly in one chat reach one Coach:** a message sent while your own request is being worked on goes into that same request, so you get one answer and one card for both, and not two at once. What it didn't get to read goes as your next message, by itself, once. It holds for every app and for your tafs' chats too.
