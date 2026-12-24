@@ -177,7 +177,8 @@ export function heldTools(v: unknown): HeldTool[] | undefined {
     out.push({ action: h.action, each_call: h.each_call, limits, ...(h.suggested === true ? { suggested: true } : {}), ...(p ? { purchase: p as unknown as RulePurchase } : {}),
       ...(object(h.deliver_to) ? { deliver_to: object(h.deliver_to)! } : {}), ...(h.wait_seconds !== undefined ? { wait_seconds: h.wait_seconds as number } : {}) });
   }
-  return out;
+  // A tool held twice is a shape KIFF never serves: compared once, the other would go unread.
+  return new Set(out.map((h) => h.action.toLowerCase())).size === out.length ? out : undefined;
 }
 
 /**
