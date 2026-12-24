@@ -39,7 +39,7 @@ export const et: Words = {
   held_send_not_shown_title: (site: string) => `Ei saadetud saidile ${site}`,
   held_send_not_shown_line: "Leht tahtis saata midagi, mida KIFF ei saa sulle näidata, seega seda ei saadetud. Taf saab sellest teada.",
   held_send_ok: "OK",
-  window_words: { calendar_day: { each: "päevas", now: "täna" }, rolling_24h: { each: "mis tahes 24 tunni jooksul", now: "viimase 24 tunni jooksul" }, rolling_1h: { each: "mis tahes tunni jooksul", now: "viimase tunni jooksul" }, rolling_7d: { each: "mis tahes 7 päeva jooksul", now: "viimase 7 päeva jooksul" }, lifetime: { each: "kokku", now: "seni" } },
+  window_words: { calendar_day: { each: "päevas", now: "täna" }, rolling_24h: { each: "mis tahes 24 tunni jooksul", now: "viimase 24 tunni jooksul" }, rolling_1h: { each: "mis tahes tunni jooksul", now: "viimase tunni jooksul" }, rolling_7d: { each: "mis tahes 7 päeva jooksul", now: "viimase 7 päeva jooksul" }, rolling_30d: { each: "mis tahes 30 päeva jooksul", now: "viimase 30 päeva jooksul" }, lifetime: { each: "kokku", now: "seni" } },
   coach_waiting_approval: "Coach ootab sinu kinnitust.",
   coach_waiting_answer: "Coach ootab sinu vastust.",
   coach_waiting_open: "Ava Coach",

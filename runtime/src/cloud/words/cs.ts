@@ -39,7 +39,7 @@ export const cs: Words = {
   held_send_not_shown_title: (site: string) => `Neodesláno na ${site}`,
   held_send_not_shown_line: "Stránka chtěla odeslat něco, co vám KIFF nemůže ukázat, takže to nebylo odesláno. Taf o tom dostane zprávu.",
   held_send_ok: "OK",
-  window_words: { calendar_day: { each: "za den", now: "dnes" }, rolling_24h: { each: "za libovolných 24 hodin", now: "za posledních 24 hodin" }, rolling_1h: { each: "za libovolnou hodinu", now: "za poslední hodinu" }, rolling_7d: { each: "za libovolných 7 dní", now: "za posledních 7 dní" }, lifetime: { each: "celkem", now: "dosud" } },
+  window_words: { calendar_day: { each: "za den", now: "dnes" }, rolling_24h: { each: "za libovolných 24 hodin", now: "za posledních 24 hodin" }, rolling_1h: { each: "za libovolnou hodinu", now: "za poslední hodinu" }, rolling_7d: { each: "za libovolných 7 dní", now: "za posledních 7 dní" }, rolling_30d: { each: "za libovolných 30 dní", now: "za posledních 30 dní" }, lifetime: { each: "celkem", now: "dosud" } },
   coach_waiting_approval: "Coach čeká na vaše schválení.",
   coach_waiting_answer: "Coach čeká na vaši odpověď.",
   coach_waiting_open: "Otevřít Coach",

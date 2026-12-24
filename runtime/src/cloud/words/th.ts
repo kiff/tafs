@@ -39,7 +39,7 @@ export const th: Words = {
   held_send_not_shown_title: (site: string) => `ไม่ได้ส่งไปที่ ${site}`,
   held_send_not_shown_line: "หน้าเว็บต้องการส่งบางอย่างที่ KIFF แสดงให้คุณดูไม่ได้ จึงไม่ได้ส่ง และจะแจ้งให้ taf ทราบ",
   held_send_ok: "ตกลง",
-  window_words: { calendar_day: { each: "ต่อวัน", now: "วันนี้" }, rolling_24h: { each: "ในช่วง 24 ชั่วโมงใดก็ตาม", now: "ใน 24 ชั่วโมงที่ผ่านมา" }, rolling_1h: { each: "ในชั่วโมงใดก็ตาม", now: "ในชั่วโมงที่ผ่านมา" }, rolling_7d: { each: "ในช่วง 7 วันใดก็ตาม", now: "ใน 7 วันที่ผ่านมา" }, lifetime: { each: "รวมทั้งหมด", now: "จนถึงตอนนี้" } },
+  window_words: { calendar_day: { each: "ต่อวัน", now: "วันนี้" }, rolling_24h: { each: "ในช่วง 24 ชั่วโมงใดก็ตาม", now: "ใน 24 ชั่วโมงที่ผ่านมา" }, rolling_1h: { each: "ในชั่วโมงใดก็ตาม", now: "ในชั่วโมงที่ผ่านมา" }, rolling_7d: { each: "ในช่วง 7 วันใดก็ตาม", now: "ใน 7 วันที่ผ่านมา" }, rolling_30d: { each: "ในช่วง 30 วันใดก็ตาม", now: "ใน 30 วันที่ผ่านมา" }, lifetime: { each: "รวมทั้งหมด", now: "จนถึงตอนนี้" } },
   coach_waiting_approval: "Coach กำลังรอให้คุณอนุมัติ",
   coach_waiting_answer: "Coach กำลังรอคำตอบของคุณ",
   coach_waiting_open: "เปิด Coach",

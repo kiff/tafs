@@ -39,7 +39,7 @@ export const bg: Words = {
   held_send_not_shown_title: (site: string) => `Не е изпратено до ${site}`,
   held_send_not_shown_line: "Страницата искаше да изпрати нещо, което KIFF не може да Ви покаже, затова не беше изпратено. taf се уведомява.",
   held_send_ok: "ОК",
-  window_words: { calendar_day: { each: "на ден", now: "днес" }, rolling_24h: { each: "за всеки 24 часа", now: "за последните 24 часа" }, rolling_1h: { each: "за всеки час", now: "за последния час" }, rolling_7d: { each: "за всеки 7 дни", now: "за последните 7 дни" }, lifetime: { each: "общо", now: "досега" } },
+  window_words: { calendar_day: { each: "на ден", now: "днес" }, rolling_24h: { each: "за всеки 24 часа", now: "за последните 24 часа" }, rolling_1h: { each: "за всеки час", now: "за последния час" }, rolling_7d: { each: "за всеки 7 дни", now: "за последните 7 дни" }, rolling_30d: { each: "за всеки 30 дни", now: "за последните 30 дни" }, lifetime: { each: "общо", now: "досега" } },
   coach_waiting_approval: "Coach чака вашето одобрение.",
   coach_waiting_answer: "Coach чака вашия отговор.",
   coach_waiting_open: "Отваряне на Coach",

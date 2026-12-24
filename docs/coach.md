@@ -360,7 +360,7 @@ then shows its plan. Then, each step behind the owner's yes:
    arguments, `limit 1` and the total where the vendor gives one, and never hands over a
    check it hasn't seen read; with more than 50 items waiting, or no total, it bounds the
    kickoff and instructions (the 20 most recent, and the total) and tells the owner how many
-   wait. A result with `cron` and no `check` is answered failed, in words Coach acts on. A check whose list (`items`) isn't a list in what the reads Coach made in that conversation answered is answered failed too, with the lists those reads do have, and nothing is made; with no read that answered JSON, or one cut short, the hand-over goes on. A failure in a field Coach wrote (a 400 on the result's own fields, a check whose list isn't where its reads found one, an undisclosed sending tool) starts with "Fix this and show the result again:" (`COACH_FIXES`). Coach reads it whole, and the owner never does: the apps read that card as setting up until the hand-over's hold is over, as set up once a later result in the thread made the same taf or version, and past the hold, with none made, as not set up, with "Coach's hand-over wasn't finished" (`retriedResults`, a demo's red "check.items is where the list is…"): a fact, not an instruction, since every app draws it as "{name} wasn't set up: {why}." followed by its fixed "Coach knows, and hands it over again." The owner's own failures (their role, no person asking, KIFF not answering) read as before. tafs cloud starts it as the
+   wait. A result with `cron` and no `check` is answered failed, in words Coach acts on. A check whose list (`items`) isn't a list in what the reads Coach made in that conversation answered is answered failed too, with the lists those reads do have, and nothing is made; with no read that answered JSON, or one cut short, the hand-over goes on. A failure in a field Coach wrote (a 400 on the result's own fields, a check whose list isn't where its reads found one, an undisclosed sending tool) starts with "Fix this and show the result again:" (`COACH_FIXES`). Coach reads it whole, and the owner never does. One taf has one hand-over card in the chat (`oneHandOver`): a try is left out of the thread once Coach shows the result again, and so is a second result for a taf that's made already. The last try's card reads as setting up until the hand-over's hold is over, and past it, with none made, as not set up, with "Coach's hand-over wasn't finished" (a demo's red "check.items is where the list is…"): a fact, not an instruction, since every app draws it as "{name} wasn't set up: {why}." followed by its fixed "Coach knows, and hands it over again." The owner's own failures (their role, no person asking, KIFF not answering) read as before. tafs cloud starts it as the
    person KIFF names and answers the card itself (`answered_by: "tafs cloud"`): kiff/agents
    claims the key from Coach's draft, and the taf joins the account's list
    ([tafs.md](tafs.md#starting-a-taf)). The conversation carries the card's answer
@@ -549,15 +549,15 @@ things (`runtime/src/cloud/approval.ts`):
   A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix)
   declares no amount argument, since KIFF counts the checkout's signed total, so its
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
-  `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, a count a
-  calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
+  `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, one over
+  7 days `per_week`, one over 30 days `per_month`, a count a calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
   asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. Only a figure that refuses is
   on the purchase rule: KIFF refuses a purchase past each one and never asks, so one that asks ("up to €30 by
   yourself, above that ask me") is left off, whatever its window, and every purchase asks. A draft whose
-  purchase rule isn't exactly that, or that has a `per_action_max` on the pay or any total but
+  purchase rule isn't exactly that, or that has a figure it buys alone up to (`alone_up_to`), a `per_action_max` on the pay or any total but
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
-  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, a week's)
-  is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
+  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, one over
+  24 hours) is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
   Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
   only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
   is the agreed one.
@@ -753,7 +753,8 @@ message: …" with the next message (go-to-market job 3, 13 Nov).
 
 **Read here, and sent by nobody yet.** A notice can carry its rules in the shape KIFF writes Cards from (kiff/cloud, "From
 rules, in place of Cards"): `{tool, on?, each_call: "runs" | "asks", limits?: [{of, most, currency?, window, past: "asks" |
-"refused", per?}], wait?, purchase?}`. Beside a rule, and no part of it, `asked` has the person's own words it's for. A draft
+"refused", per?, with?}], wait?, purchase?}`. `with` names the other rules one total counts too, as `[{tool, on?}]`: "never
+more than €410 a day in all". It's on one of them, over a time and never for each call. Beside a rule, and no part of it, `asked` has the person's own words it's for. A draft
 made from those rules has no Card of Coach's: KIFF writes them, and says what they hold. A notice in the shape before this
 one, and a draft of Cards under it, go on as above.
 
@@ -764,6 +765,9 @@ Approve holds such a draft to the notice (`rulesMade` in `runtime/src/cloud/appr
   its window and what happens past it, no tool without a rule and no rule without a tool. KIFF asking about some calls of a
   tool agreed to run is no difference. A tool agreed to run that KIFF asks about every time is one: Coach shows the rules again
   as they'll be.
+- **One total over several tools is held on each of them,** naming the others by their own names (`with: ["send_invoice_k3f9"]`).
+  Held on one alone, or as a total of its own for each, it isn't what they agreed. Where it was Coach's suggestion, the notice's
+  line names every tool it counts.
 - **Where KIFF doesn't say what they hold, no yes is taken.**
 - **What wasn't the person's idea says so.** A figure is theirs when they typed its digits, a tool when the words in `asked`
   stand in something they typed. Coach's own `suggested` only adds a mark.

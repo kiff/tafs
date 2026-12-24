@@ -19,6 +19,7 @@ export const ar: Partial<Words> = {
     rolling_24h: { each: "في أي 24 ساعة", now: "في آخر 24 ساعة" },
     rolling_1h: { each: "في أي ساعة", now: "في الساعة الأخيرة" },
     rolling_7d: { each: "في أي 7 أيام", now: "في آخر 7 أيام" },
+    rolling_30d: { each: "في أي 30 يومًا", now: "في آخر 30 يومًا" },
     lifetime: { each: "إجمالًا", now: "حتى الآن" },
   },
   coach_waiting_approval: "Coach بانتظار موافقتك.",

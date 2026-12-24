@@ -39,7 +39,7 @@ export const hu: Words = {
   held_send_not_shown_title: (site: string) => `Nem ment el ide: ${site}`,
   held_send_not_shown_line: "Az oldal olyasmit akart küldeni, amit a KIFF nem tud megmutatni neked, ezért nem ment el. A taf értesítést kap róla.",
   held_send_ok: "OK",
-  window_words: { calendar_day: { each: "naponta", now: "ma" }, rolling_24h: { each: "bármely 24 órában", now: "az elmúlt 24 órában" }, rolling_1h: { each: "bármely órában", now: "az elmúlt órában" }, rolling_7d: { each: "bármely 7 napban", now: "az elmúlt 7 napban" }, lifetime: { each: "összesen", now: "eddig" } },
+  window_words: { calendar_day: { each: "naponta", now: "ma" }, rolling_24h: { each: "bármely 24 órában", now: "az elmúlt 24 órában" }, rolling_1h: { each: "bármely órában", now: "az elmúlt órában" }, rolling_7d: { each: "bármely 7 napban", now: "az elmúlt 7 napban" }, rolling_30d: { each: "bármely 30 napban", now: "az elmúlt 30 napban" }, lifetime: { each: "összesen", now: "eddig" } },
   coach_waiting_approval: "A Coach a jóváhagyásodra vár.",
   coach_waiting_answer: "A Coach a válaszodra vár.",
   coach_waiting_open: "Coach megnyitása",

@@ -42,6 +42,7 @@ export const fr: Words = {
     rolling_24h: { each: "sur 24 heures glissantes", now: "sur les dernières 24 heures" },
     rolling_1h: { each: "sur une heure glissante", now: "sur la dernière heure" },
     rolling_7d: { each: "sur 7 jours glissants", now: "sur les 7 derniers jours" },
+    rolling_30d: { each: "sur 30 jours glissants", now: "sur les 30 derniers jours" },
     lifetime: { each: "au total", now: "jusqu'ici" },
   },
   coach_waiting_approval: "Coach attend votre approbation.",

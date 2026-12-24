@@ -17,6 +17,7 @@ export const ur: Partial<Words> = {
     rolling_24h: { each: "کسی بھی 24 گھنٹوں میں", now: "پچھلے 24 گھنٹوں میں" },
     rolling_1h: { each: "کسی بھی گھنٹے میں", now: "پچھلے گھنٹے میں" },
     rolling_7d: { each: "کسی بھی 7 دنوں میں", now: "پچھلے 7 دنوں میں" },
+    rolling_30d: { each: "کسی بھی 30 دنوں میں", now: "پچھلے 30 دنوں میں" },
     lifetime: { each: "کُل", now: "اب تک" },
   },
   coach_waiting_approval: "Coach آپ کی منظوری کا منتظر ہے۔",

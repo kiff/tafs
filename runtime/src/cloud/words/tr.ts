@@ -39,7 +39,7 @@ export const tr: Words = {
   held_send_not_shown_title: (site: string) => `${site} sitesine gönderilmedi`,
   held_send_not_shown_line: "Sayfa, KIFF'in size gösteremeyeceği bir şey göndermek istedi, bu yüzden gönderilmedi. taf'a bildirilir.",
   held_send_ok: "Tamam",
-  window_words: { calendar_day: { each: "günde", now: "bugün" }, rolling_24h: { each: "herhangi bir 24 saatte", now: "son 24 saatte" }, rolling_1h: { each: "herhangi bir saatte", now: "son saatte" }, rolling_7d: { each: "herhangi bir 7 günde", now: "son 7 günde" }, lifetime: { each: "toplamda", now: "şimdiye kadar" } },
+  window_words: { calendar_day: { each: "günde", now: "bugün" }, rolling_24h: { each: "herhangi bir 24 saatte", now: "son 24 saatte" }, rolling_1h: { each: "herhangi bir saatte", now: "son saatte" }, rolling_7d: { each: "herhangi bir 7 günde", now: "son 7 günde" }, rolling_30d: { each: "herhangi bir 30 günde", now: "son 30 günde" }, lifetime: { each: "toplamda", now: "şimdiye kadar" } },
   coach_waiting_approval: "Coach onayınızı bekliyor.",
   coach_waiting_answer: "Coach yanıtınızı bekliyor.",
   coach_waiting_open: "Coach'u aç",

@@ -17,6 +17,7 @@ export const he: Partial<Words> = {
     rolling_24h: { each: "בכל 24 שעות", now: "ב-24 השעות האחרונות" },
     rolling_1h: { each: "בכל שעה", now: "בשעה האחרונה" },
     rolling_7d: { each: "בכל 7 ימים", now: "ב-7 הימים האחרונים" },
+    rolling_30d: { each: "בכל 30 יום", now: "ב-30 הימים האחרונים" },
     lifetime: { each: "בסך הכול", now: "עד עכשיו" },
   },
   coach_waiting_approval: "Coach ממתין לאישור שלך.",

@@ -51,6 +51,7 @@ export const en = {
     rolling_24h: { each: "in any 24 hours", now: "in the last 24 hours" },
     rolling_1h: { each: "in any hour", now: "in the last hour" },
     rolling_7d: { each: "in any 7 days", now: "in the last 7 days" },
+    rolling_30d: { each: "in any 30 days", now: "in the last 30 days" },
     lifetime: { each: "in total", now: "so far" },
   },
   coach_waiting_approval: "Coach is waiting for your approval.",
