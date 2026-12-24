@@ -1897,7 +1897,7 @@ for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed").
 row is headed by what the tool's other calls get, in their own group (a tool whose other calls go as they come, `gate_else:
 none`, reads as a change, whatever its class), and the one line under it says the calls that can give someone access ask
 (`access_asks`) or are closed (`access_closed`): a new sheet reads "changes", with its one ask beneath (`ToolKinds.headGate`,
-`headKind`, `accessLines`). When every call can give someone access, `access_every` alone. Under a gate KIFF can't say yet, or
+`headKind`, `accessLines`). Two tools headed alike whose access calls differ, one asking and one closed, are two groups, each with its own line: the row's own gate is in the group's key (`ToolKinds.groups`, `ToolKindsTest`), so the card a person signs never draws one tool's line for the other. When every call can give someone access, `access_every` alone. Under a gate KIFF can't say yet, or
 one this app doesn't know, the row reads not known and only the other calls' line is drawn (`access_else`), never a softer one. A `gate_why` other than `access` says the gate
 covers only some calls in a way not drawn here, so the row reads not known. A gate
 KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind

@@ -4,3 +4,4 @@
 - Android: a held call's time left reads hours from an hour up ("23:59:59 left"), so a question that waits a day no longer reads "1439:59 left".
 - Google Play: no British English page or release notes; Google shows the English (US) page in the UK until a UK representative is named.
 - Android: a computer's request to approve stands first on the Needs you tab, also when the tab shows Your brief; before, the brief hid it.
+- Android: on the card a person signs, two tools whose calls that can give someone access differ, one asking and one closed, are drawn as two groups, each with its own line.
