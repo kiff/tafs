@@ -360,7 +360,7 @@ then shows its plan. Then, each step behind the owner's yes:
    arguments, `limit 1` and the total where the vendor gives one, and never hands over a
    check it hasn't seen read; with more than 50 items waiting, or no total, it bounds the
    kickoff and instructions (the 20 most recent, and the total) and tells the owner how many
-   wait. A result with `cron` and no `check` is answered failed, in words Coach acts on. A check whose list (`items`) isn't a list in what the reads Coach made in that conversation answered is answered failed too, with the lists those reads do have, and nothing is made; with no read that answered JSON, or one cut short, the hand-over goes on. A failure in a field Coach wrote (a 400 on the result's own fields, a check whose list isn't where its reads found one, an undisclosed sending tool) starts with "Fix this and show the result again:" (`COACH_FIXES`). Coach reads it whole, and the owner never does. One taf has one hand-over card in the chat (`oneHandOver`): a try is left out of the thread once Coach shows the result again, and so is a second result for a taf that's made already. The last try's card reads as setting up until the hand-over's hold is over, and past it, with none made, as not set up, with "Coach's hand-over wasn't finished" (a demo's red "check.items is where the list is…"): a fact, not an instruction, since every app draws it as "{name} wasn't set up: {why}." followed by its fixed "Coach knows, and hands it over again." The owner's own failures (their role, no person asking, KIFF not answering) read as before. tafs cloud starts it as the
+   wait. A result with `cron` and no `check` is answered failed, in words Coach acts on. A check whose list (`items`) isn't a list in what the reads Coach made in that conversation answered is answered failed too, with the lists those reads do have, and nothing is made; with no read that answered JSON, or one cut short, the hand-over goes on. A failure in a field Coach wrote (a 400 on the result's own fields, a check whose list isn't where its reads found one, an undisclosed sending tool) starts with "Fix this and show the result again:" (`COACH_FIXES`). Coach reads it whole, and the owner never does. One taf has one hand-over card in the chat (`oneHandOver`): a try is left out of the thread once Coach shows the result again, and so is a second result for a taf that's made already. The last try's card reads as setting up until the hand-over's hold is over, and past it, with none made, as not set up, with "Coach's hand-over wasn't finished" (a demo's red "check.items is where the list is…"): a fact, not an instruction, since every app draws it as "{name} wasn't set up: {why}." followed by its fixed "Coach knows, and hands it over again." An improvement that was sent back has no card once Coach has written after it in that chat: the card is headed as the taf's new version, and none was made, so Coach's words are the answer. The log says why each was sent back, as a code (`handover_sent_back`: `check_misfit`, `undisclosed`, `setup_unread`, `made_before`, `field`). The owner's own failures (their role, no person asking, KIFF not answering) read as before. tafs cloud starts it as the
    person KIFF names and answers the card itself (`answered_by: "tafs cloud"`): kiff/agents
    claims the key from Coach's draft, and the taf joins the account's list
    ([tafs.md](tafs.md#starting-a-taf)). The conversation carries the card's answer
@@ -1243,7 +1243,7 @@ the tafs that person may see before the first message, as data:
 [tafs connections]
 The account's connections, from planque (data, not the owner's words):
 - Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com
-This person can give work to 2 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.
+This person can give work to 2 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. To change what one of them is told, read it first: […]
 The owner says: I want a taf that chases overdue invoices
 ```
 
@@ -1252,6 +1252,11 @@ the 30 newest were named here, and names in other languages, ahead of the person
 English sentence in German and in French. They are the ones KIFF lets this person use, since a hand-off gives a taf work:
 never Setup, one being removed, or one they only oversee. A chat that goes on hears it again only when it changed, as it
 does the Buying line (`withFactsSaid`). With no taf, or when the list can't be read, there's no line.
+
+The same line says how a taf that's made is changed, since Coach may not have its own tools yet: it reads what the taf is told
+first (`taf_check`, or the chat Improve opened), and with neither it says in its first answer that the change is made in the
+taf, under Improve, with the change in one sentence to say there. It never asks the person for the taf's instructions, which
+they've never seen (24 December: it did, twice). A change sent unread is refused the same way (`unreadSetup`).
 
 **A hand-off in the setup's approval** (`hands_off` on the approval card, at most 2, each a taf as the person names it or
 its id). tafs cloud finds the one taf each is, case and spaces aside (`handsOffIds`): one that is no taf's, or two tafs', is

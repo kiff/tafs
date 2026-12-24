@@ -5024,7 +5024,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     ? (await Promise.all(picked.filter((x) => x.kind === "chat").map((x) => driveRecaps(deps.coach!, me.tenantID, x.id).catch(() => [])))).flat().map((r) => ({ ...r, words: endSaid(r.why, lang) }))
     : [];
   drives.sort((a, b) => a.at.localeCompare(b.at));
-  const shown = oneHandOver(components.slice(-CHAT.maxThread), deps.now?.() ?? new Date(), lang);
+  const shown = oneHandOver(components.slice(-CHAT.maxThread), deps.now?.() ?? new Date(), lang, messages);
   await markConnected(me.tenantID, shown, deps, lang);
   waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
@@ -5336,27 +5336,38 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
  */
 export const COACH_FIXES = "Fix this and show the result again: ";
 
+/** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "setup_unread" | "made_before" | "field", words: string): { failed: string } {
+  console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
+  return { failed: COACH_FIXES + words };
+}
+
 /**
  * The thread's cards as the apps read them, with one hand-over card for one taf. A result whose hand-over failed on a field
  * Coach wrote is Coach's own try (a demo, 26 Nov: "Order rows wasn't set up: check.items is where the list is…" in red):
  * - once Coach has shown a result for the same taf again, the try before it is left out, whatever the later one answered;
  * - the last try reads as setting up (no outcome) until the hand-over's hold is over;
  * - past it, with no taf made, it says in the reader's language that it wasn't finished, and to ask Coach.
+ * An improvement sent back is left out as soon as Coach has written after it (`said`): its card is headed as a new version,
+ * nothing was made, and Coach's words are the answer (24 Dec: it stood under Coach's "that didn't go through").
  * A second result for a taf that's made already names the same taf, and is left out too. Two versions are two cards.
  * The owner's own failures (their role, no person, KIFF not answering) are left as they are.
  */
-export function oneHandOver(components: ThreadComponent[], now: Date, lang: Lang): ThreadComponent[] {
-  const agentOf = (c: ThreadComponent) => {
-    const card = c.component as { type?: unknown; taf?: { agent?: unknown } } | undefined;
-    return card?.type === "result" && typeof card.taf?.agent === "string" ? card.taf.agent : undefined;
+export function oneHandOver(components: ThreadComponent[], now: Date, lang: Lang, said: readonly ThreadMessage[]): ThreadComponent[] {
+  const tafOf = (c: ThreadComponent) => {
+    const card = c.component as { type?: unknown; taf?: { agent?: unknown; improves?: unknown } } | undefined;
+    return card?.type === "result" ? { agent: str(card.taf?.agent), improves: str(card.taf?.improves) } : undefined;
   };
   const made = new Set<string>();
   return components.filter((c, i) => {
-    const agent = agentOf(c), outcome = c.answer?.outcome;
-    if (!agent || !outcome) return true;
+    const taf = tafOf(c), outcome = c.answer?.outcome;
+    if (!taf || !outcome) return true;
     if ("taf_id" in outcome) return made.has(outcome.taf_id) ? false : !!made.add(outcome.taf_id);
     if (!("failed" in outcome) || !outcome.failed.startsWith(COACH_FIXES)) return true;
-    if (components.slice(i + 1).some((later) => agentOf(later) === agent)) return false;
+    // By either name: an improvement may name its taf by `improves` alone.
+    const same = (later?: { agent: string; improves: string }) => !!later && ((!!taf.agent && later.agent === taf.agent) || (!!taf.improves && later.improves === taf.improves));
+    if (components.slice(i + 1).some((later) => same(tafOf(later)))) return false;
+    if (taf.improves && said.some((m) => m.from === "taf" && m.kind === "message" && m.session === c.session && Date.parse(m.at) > Date.parse(c.answer!.at))) return false;
     if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
     else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
     return true;
@@ -17106,8 +17117,7 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps, 
     // anything is made: its first check would never read (14 Nov, every Gmail taf). Best effort: unread, it goes on.
     const misfit = card.taf.check ? await deps.agents.session(tenant, r.session).then((s) => checkMisfitSeen(s.events, card.taf!.check), () => undefined) : undefined;
     if (misfit) {
-      console.log(JSON.stringify({ event: "handover_check_misfit", run: r.id, card: card.id }));
-      await deps.agents.answerResult(tenant, coach.id, r.id, card.id, { failed: COACH_FIXES + misfit }).catch((err: unknown) => console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`));
+      await deps.agents.answerResult(tenant, coach.id, r.id, card.id, sentBack(r.id, "check_misfit", misfit)).catch((err: unknown) => console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`));
       continue;
     }
     const make = card.taf.improves ? improvedVersionFor(tenant, coach.id, r, card.id, { ...card.taf as ImprovedTaf, ...(tools ? { tools } : {}) }, tafs, deps) : newTafFor(tenant, coach.id, r, { ...card.taf, ...(tools ? { tools } : {}) }, tafs, deps);
@@ -17833,7 +17843,8 @@ const unreadSetup = (taf: Taf, t: SetupTexts) =>
   `this chat hasn't read what ${taf.name} is told at version ${t.version}${t.live ? "" : " (not installed yet)"}, which a change builds on, so nothing was made. ` +
   `Read taf_check {taf: "${taf.id}"}: its setup holds ${t.how === undefined ? "notes" : "how and notes"} as they are. Then show the result again: change in that text only what the person asked for, ` +
   "keep every other line as it is, and leave out the one that doesn't change. For a figure or a tool alone, send neither. " +
-  "If its answer has no setup, or you don't have taf_check, tell them you can't change what this taf is told from here: they open the taf and press Improve.";
+  "If its answer has no setup, or you don't have taf_check, tell them you can't change what this taf is told from here: they open the taf, press Improve and say it there. " +
+  "Write them the change in one sentence, ready to say, and never ask them for its instructions: they've never seen them.";
 
 /**
  * The version an improvement result hands over, made once per result for the person whose run it
@@ -17865,7 +17876,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   }
   // A tool its connections say sends outside the company is disclosed, by the taf already or by this improvement (gap 14).
   const undisclosed = await sendingCheck(tenant, taf.kiffAgent, want.tools, [...(taf.disclose ?? []), ...(more ?? [])], deps);
-  if (undisclosed) return { failed: COACH_FIXES + undisclosed };
+  if (undisclosed) return sentBack(r.id, "undisclosed", undisclosed);
   // What the taf is told is rewritten only on what this chat read of it, at the version this one builds on: written from a
   // guess, it dropped what the taf did, under a note that said "Everything else stays the same" (24 Dec).
   // The key the apps make it under, so a version an app makes for the same result is this one.
@@ -17873,7 +17884,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   const from = `${cardID}|${what}`;
   const told = want.repoints === undefined && taf.versionsFrom?.[from] === undefined ? await setupTexts(tenant, taf, deps) : undefined;
   const hasRead = !!told && !!await deps.coach?.get(setupReadKey(tenant, r.session, taf.id, told));
-  if (told && !hasRead && rewrites(want, told)) return { failed: COACH_FIXES + unreadSetup(taf, told) };
+  if (told && !hasRead && rewrites(want, told)) return sentBack(r.id, "setup_unread", unreadSetup(taf, told));
   // The tools it names are the taf's from now on, for a dial's check to read (Taf.tools).
   const named = (want.tools ?? []).filter((t) => typeof t === "string" && t);
   if (named.length) {
@@ -17993,12 +18004,12 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // Only a taf made at or after this run's start is its own; one whose time can't be read is treated as made before.
   const madeAt = made ? Date.parse(made.created) : NaN;
   if (made && !(madeAt >= Date.parse(r.created))) {
-    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.` };
+    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.`);
   }
   if (made) return madeOutcome(made);
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.
   const undisclosed = await sendingCheck(tenant, taf.agent, taf.tools, Array.isArray(taf.disclose) ? taf.disclose : [], deps);
-  if (undisclosed) return { failed: COACH_FIXES + undisclosed };
+  if (undisclosed) return sentBack(r.id, "undisclosed", undisclosed);
   let access: { requester: Requester; cards_manage?: boolean };
   try {
     access = await deps.agents.requesterAccess(tenant, coach, r.id);
@@ -18066,7 +18077,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       if (err.status === 409 && err.extra?.code === "draft_not_ready") throw new CardNotApproved();
       // A field Coach wrote that tafs cloud refused (a 400: the check, the schedule, the kickoff…) is Coach's to fix, and
       // the owner never reads it (oneHandOver).
-      return { failed: (err.status === 400 ? COACH_FIXES : "") + err.message };
+      return err.status === 400 ? sentBack(r.id, "field", err.message) : { failed: err.message };
     }
     throw err;
   }
