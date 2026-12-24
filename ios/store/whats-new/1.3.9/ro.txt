@@ -18,6 +18,8 @@ CE VEDEȚI
 • Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o acțiune a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
 
 NOUTĂȚI ÎN 1.3.9
+• O cerere de aprobare venită de la un computer apare întreagă pe acest dispozitiv: o conexiune sau un taf, în limba în care a fost cerută. Dacă a expirat sau un „da” a venit prea târziu, scrie acest lucru, și nimic nu a fost aprobat.
+• Conectarea începe dintr-un singur loc: ecranul de bun venit, după acceptarea condițiilor.
 • O fotografie dintr-un chat apare ca imagine. O atingere o deschide mare, pentru zoom, salvare în Poze sau distribuire.
 
 NOUTĂȚI ÎN 1.3.8

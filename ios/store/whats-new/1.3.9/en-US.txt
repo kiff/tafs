@@ -18,6 +18,8 @@ WHAT YOU SEE
 • You decide what really happened: when an app can't confirm an action went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
 
 NEW IN 1.3.9
+• A computer's request to approve is shown whole on this device: a connection or a taf, in the language it was asked in. One that ran out, or a yes that came too late, says so, and nothing was approved.
+• You sign in from one place: the welcome screen, once you've agreed to the terms.
 • A photo in a chat shows as a picture. A tap opens it large, to zoom, save to your photos or share it.
 
 NEW IN 1.3.8

@@ -18,6 +18,8 @@ NELER GÖRÜRSÜNÜZ
 • Gerçekte ne olduğuna siz karar verirsiniz: bir uygulama işlemin gerçekleştiğini doğrulayamadığında tafs size “Bu oldu mu?” diye sorar. Hiçbir şey tahmine dayanarak yapılmış sayılmaz.
 
 1.3.9'DAKİ YENİLİKLER
+• Bir bilgisayardan gelen onay isteği bu cihazda eksiksiz görünür: bir bağlantı ya da bir taf, istendiği dilde. Süresi dolduysa ya da bir evet çok geç geldiyse bu yazılır ve hiçbir şey onaylanmamıştır.
+• Oturum açma tek bir yerden başlar: koşullar kabul edildikten sonra karşılama ekranından.
 • Sohbetteki fotoğraf resim olarak görünür. Bir dokunuşla büyük açılır; yakınlaştırmak, Fotoğraflar'a kaydetmek ya da paylaşmak için.
 
 1.3.8'DEKİ YENİLİKLER

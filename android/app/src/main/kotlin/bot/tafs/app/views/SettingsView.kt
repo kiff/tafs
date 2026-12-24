@@ -96,6 +96,8 @@ fun SettingsSheet(
   /** Download my data, as tafs cloud says it: null while unread or when tafs cloud offers none, and Export my chats stays. */
   dataExport: bot.tafs.app.kiff.DataExportStatus? = null,
   onReadDataExport: suspend () -> bot.tafs.app.kiff.DataExportStatus? = { null },
+  /** Which account is signed in, in turn, for the download's row ([bot.tafs.app.app.AppModel.accountTurn]). */
+  account: () -> Int = { 0 },
   onStartDataExport: suspend () -> String? = { null },
   onClose: () -> Unit,
   onToggleAlerts: (Boolean) -> Unit = { if (it) onTurnOnAlerts() },
@@ -314,7 +316,7 @@ fun SettingsSheet(
             // Read once as Settings opens: tafs cloud says whether it offers Download my data, and how the last one stands.
             LaunchedEffect(Unit) { onReadDataExport() }
             Section(Words.Settings.yourChats) {
-              dataExport?.let { DataExportRow(it, onReadDataExport, onStartDataExport) } ?: ExportChatsRow(onExport)
+              dataExport?.let { DataExportRow(it, onReadDataExport, onStartDataExport, account = account) } ?: ExportChatsRow(onExport)
             }
           }
           Section(Words.Settings.legal) {

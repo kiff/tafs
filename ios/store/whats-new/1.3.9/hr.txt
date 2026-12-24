@@ -18,6 +18,8 @@ Uskoro stiže još: odgovaranje na pitanja o narudžbama iz vaše trgovine, dava
 • Vi odlučujete što se zaista dogodilo: kad aplikacija ne može potvrditi da je radnja prošla, tafs vas pita „Je li se ovo dogodilo?” Ništa se ne računa kao obavljeno na temelju nagađanja.
 
 NOVO U VERZIJI 1.3.9
+• Zahtjev za odobrenje s računala prikazuje se u cijelosti na ovom uređaju: veza ili taf, na jeziku na kojem je postavljen. Ako je istekao ili je pristanak stigao prekasno, to piše, i ništa nije odobreno.
+• Prijava počinje na jednom mjestu: na zaslonu dobrodošlice, nakon pristanka na uvjete.
 • Fotografija u razgovoru prikazuje se kao slika. Dodirom se otvara u velikom, za zumiranje, spremanje u Fotografije ili dijeljenje.
 
 NOVO U VERZIJI 1.3.8

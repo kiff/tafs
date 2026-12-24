@@ -1,0 +1,2 @@
+- Android: Download my data's tap whose answer is lost on the way back reads the state once, and says nothing failed where the download is being prepared.
+- Android: a Download my data zip that comes in after a sign-out or a switch of account is deleted, and never saved or shared under the next account.

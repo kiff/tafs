@@ -18,6 +18,8 @@ AMIT LÁTSZ
 • Te döntöd el, mi történt valójában: ha egy alkalmazás nem tudja megerősíteni, hogy egy művelet teljesült, a tafs megkérdezi: „Megtörtént ez?” Semmi sem számít késznek találgatás alapján.
 
 AZ 1.3.9 ÚJDONSÁGAI
+• A számítógépről érkező jóváhagyási kérés teljes egészében megjelenik ezen az eszközön: egy kapcsolat vagy egy taf, azon a nyelven, amelyen kérték. Ha lejárt, vagy egy igen túl későn érkezett, ezt jelzi, és semmi sem lett jóváhagyva.
+• A bejelentkezés egy helyen kezdődik: az üdvözlőképernyőn, a feltételek elfogadása után.
 • A csevegésben a fotó képként jelenik meg. Egy koppintással nagyban nyílik meg nagyításhoz, a Fotókba mentéshez vagy megosztáshoz.
 
 AZ 1.3.8 ÚJDONSÁGAI
