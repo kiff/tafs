@@ -1,0 +1,1 @@
+- iPhone and iPad: a computer's request for a new taf is headed by KIFF's own title of its Card, with the taf's name, in place of "A new Card"; and one whose one approval connects an app has no Approve unless KIFF's lines, which name each app it connects first, are there.

@@ -428,6 +428,28 @@ final class AsksModelTests: XCTestCase {
         XCTAssertTrue(model.asks.isEmpty, "and the asks are read again: the one that changed meanwhile is gone")
     }
 
+    /// A computer's request for a new taf is headed by KIFF's own title of the draft, with the taf's name, though this phone
+    /// doesn't know the taf yet; and one that connects an app has no Approve without KIFF's lines, which name the app first.
+    func testARequestForANewTafIsHeadedByKIFFsTitleAndOneThatConnectsAnAppNeedsItsLines() async throws {
+        let model = await kiffModel()
+        func draft(_ extra: String) throws -> KIFFClient.AgentDraft {
+            let json = #"{"id":"d_1","agent_id":"morning-charges","status":"draft","version":"3""# + extra + "}"
+            return try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
+        }
+        let line = #","category_lines":[{"group":"goes_ahead","category":"connect","words":"Connects Demo shop, to use: List the shop's charges"}]"#
+        let connects = #","connections":[{"toolkit":"demo-shop"}]"#
+        let titled = #","card_title":"Morning charges total's Card""#
+        XCTAssertNil(model.askTafName("morning-charges"), "a taf nobody has approved yet: not in this phone's list")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled + connects + line)), act: .newCard, model: model),
+                       "Morning charges total's Card", "KIFF's own title, with the taf's name")
+        XCTAssertNil(ComputerAskCard.heading(.draft(try draft(titled + connects)), act: .newCard, model: model),
+                     "it connects an app and KIFF's lines aren't there: no Approve")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled)), act: .newCard, model: model),
+                       "Morning charges total's Card", "it connects nothing: its title, with the Cards' own lines")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","card_title":"\u200B""# + line)), act: .newCard, model: model),
+                       Words.Version.newCard, "a title that draws nothing is none")
+    }
+
     func testANoAppDraftIsDrawnOnlyWithItsCardsReadAndNoneStillADraft() async throws {
         // The shared table's N1 and N2 (vectors/cards-for-the-phone.json): a taf with no app is approved on the phone as its own
         // Coach approves it, its Cards read and none; unread, or signed already, it gets no frame and Decline only.

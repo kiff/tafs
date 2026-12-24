@@ -1605,10 +1605,15 @@ final class KIFFClient {
         /// drawn instead (`DraftCard.lines`). Only that key, as tafs-windows#556 and tafs-linux#319: KIFF no longer serves a
         /// draft's top-level `lines`.
         var mayDo: MayDoLines? = nil
+        /// KIFF's own title for it, in the reader's words (`card_title`: the taf's Card by its name, or KIFF's word for a taf's
+        /// Card): what heads a computer's request for it, never a look in this phone's own list.
+        var cardTitle: String? = nil
+        /// What its one approval also connects, as KIFF serves it (`connections`): read for whether there's any, never drawn.
+        var connects: [JSONValue]? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
-            case mayDo = "category_lines"
+            case mayDo = "category_lines", cardTitle = "card_title", connects = "connections"
         }
 
         /// A draft's lines, read whole or not at all: if one line has a group KIFF doesn't name, no category or no words, none

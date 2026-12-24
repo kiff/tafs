@@ -12,9 +12,7 @@ struct ComputerAskCard: View {
 
     var body: some View {
         let frame = model.askFrames[ask.id]
-        // A taf with no app: its own title, as the phone's own no-app card says it, never "a new Card" over a draft that has none.
-        let noApp: Bool = { if case .draft(let d)? = frame { return Self.noApp(d) } else { return false } }()
-        let title = frame == nil ? nil : noApp ? Words.Approval.NoApp.title : model.askAct(ask).flatMap(Self.title(model: model))
+        let title = frame.flatMap { Self.heading($0, act: model.askAct(ask), model: model) }
         let reason = title ?? Words.Coach.Approval.decline
         Panel(stroke: Theme.amber.opacity(0.45)) {
             VStack(alignment: .leading, spacing: 8) {
@@ -114,6 +112,20 @@ struct ComputerAskCard: View {
             let done = approve ? await model.approveAsk(ask, reason: reason) : await model.declineAsk(ask, reason: reason)
             if !done { sending = false }
         }
+    }
+
+    /// The card's heading, or nil (Decline only). A draft is headed by KIFF's own title for it (`card_title`), never "a new
+    /// Card" and never a look in this phone's own list, which has no taf that nobody has approved yet; a taf with no app by its
+    /// own title, as the phone's own no-app card says it. A draft whose one approval connects an app is approved only under
+    /// KIFF's lines, which name each app it connects first: without them, no Approve, since a yes that connects an app is given
+    /// only on a card that names it.
+    static func heading(_ frame: AppModel.AskFrame, act: AskAct?, model: AppModel) -> String? {
+        if case .draft(let draft) = frame {
+            if noApp(draft) { return Words.Approval.NoApp.title }
+            if !(draft.connects ?? []).isEmpty, draft.mayDo?.lines.isEmpty ?? true { return nil }
+            if let kiff = draft.cardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
+        }
+        return act.flatMap(title(model: model))
     }
 
     /// What an act asks for, in the words the phone already shows for it; nil when it names a taf this phone doesn't know,
