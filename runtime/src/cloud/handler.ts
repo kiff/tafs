@@ -897,6 +897,7 @@ export async function handle(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, and
   // its answers carry its origin (extension-cors.ts).
   const r = extensionPreflight(event) ?? await answer(event, withPlanqueLanguage(event, withKIFFLanguage(event, deps)));
+  await sayWhatItCameTo(event, r.statusCode, deps);
   logRequest(event, r.statusCode, Date.now() - began, r.statusCode >= 500 ? codeOf(r) : undefined);
   return secured(withExtensionCORS(event, r));
 }
@@ -3791,20 +3792,41 @@ async function askedSigned(event: HTTPEvent, method: string, deps: Deps): Promis
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+  const { slip } = await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
     signed: { method, uri, body: rawBody(event), signature, passkey, ask } }, "approval").catch((err) => {
     if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
     return approvalFailure(err);
   });
-  askChecked.add(event);
+  askChecked.set(event, { ask, slip });
   console.log(JSON.stringify({ event: "asked_signed", route: event.rawPath.split("/").at(-1) }));
 }
 
 /**
  * The asked requests whose signature KIFF has checked already, with their ask: each signature is taken once, so a route
  * that checks one for its own reason (a door's pair) carries the ask on that check, and askedSigned doesn't ask again.
+ * Each with the slip KIFF gave for what the ask comes to, held for as long as the request is.
  */
-const askChecked = new WeakSet<HTTPEvent>();
+const askChecked = new WeakMap<HTTPEvent, { ask: string; slip?: string }>();
+
+/** How long the word to KIFF may hold up an answer that's ready. Past it the ask reads `unknown`, and the act stands. */
+const CAME_TO_TIMEOUT_MS = 2_000;
+
+/**
+ * KIFF closes an ask on the yes, before the act; the computer that asked hears what the act came to only from whoever did
+ * it. So the status this request is about to be answered with is said to KIFF, once, with the ask's slip and on the same
+ * phone's session: for every asked route at once, where its answer goes out. It changes nothing of the answer.
+ */
+async function sayWhatItCameTo(event: HTTPEvent, status: number, deps: Deps): Promise<void> {
+  const { ask, slip } = askChecked.get(event) ?? {};
+  if (!ask || !slip) return;
+  const kept = await (deps.fetch ?? fetch)(`${deps.kiffBase ?? KIFF_API}/v1/asks/${encodeURIComponent(ask)}/came-to`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${bearer(event)}`, accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify({ slip, status }),
+    signal: AbortSignal.timeout(CAME_TO_TIMEOUT_MS),
+  }).then((res) => res.status, () => 0);
+  console.log(JSON.stringify({ event: "ask_came_to", route: event.rawPath.split("/").at(-1), status, kept }));
+}
 
 /**
  * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
@@ -10075,12 +10097,13 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
       throw new PairError("door_taken", "this taf's Slack door is on another channel, or that channel is another taf's: change the door first");
     }
     const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
-    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-      signed: { method: "POST", uri, body: rawBody(event), signature, ...(kiffAskOf(event) ? { ask: kiffAskOf(event) } : {}) } }, "approval").catch((err) => {
+    const ask = kiffAskOf(event);
+    const { slip } = await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+      signed: { method: "POST", uri, body: rawBody(event), signature, ...(ask ? { ask } : {}) } }, "approval").catch((err) => {
       if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
       return approvalFailure(err);
     });
-    if (kiffAskOf(event)) askChecked.add(event);
+    if (ask) askChecked.set(event, { ask, slip });
     console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
   } catch (err) {
