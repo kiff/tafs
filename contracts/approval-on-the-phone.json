@@ -1,0 +1,8 @@
+{
+  "about": "POST /v1/tafs/{id}/components/{component}/approval for a whole job's card, from a computer that approves with a passkey: every check passed, nothing to sign there, and `code` says the yes is the phone's. A computer that can ask the phone does it on this code, for the card's draft at the version it showed, and never on the sentence. No other reason code is in an app's answer. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "outcome": "read_again",
+    "note": "Approve this one in tafs on your phone.",
+    "code": "phone_only"
+  }
+}

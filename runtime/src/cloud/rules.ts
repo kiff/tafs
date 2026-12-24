@@ -788,7 +788,7 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: 
  * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
  * them), never a figure here.
  */
-export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): PayOff | undefined {
+export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], saved?: CardAddress): PayOff | undefined {
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
@@ -824,7 +824,9 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       // Delivered only where the owner agreed: an address drafted from anything else (the taf's instructions, a page it
       // read), or one left off, isn't signed.
       const draftedTo = drafted.deliver_to === undefined ? undefined : addressOf(drafted.deliver_to);
-      if ((drafted.deliver_to !== undefined && !draftedTo) || !sameAddress(draftedTo, wanted.deliver_to)) return { kind: "purchase", tool, want: wanted };
+      // Where the rule names none, it's the one the person saved, which kiff/agents writes on the draft and KIFF's line says.
+      const agreedTo = wanted.deliver_to ?? (draftedTo && saved);
+      if ((drafted.deliver_to !== undefined && !draftedTo) || !sameAddress(draftedTo, agreedTo)) return { kind: "purchase", tool, want: wanted };
       // Paid only the ways the owner agreed, in their order: a way they didn't pick is never drafted, nor one left off.
       const draftedWays = drafted.ways === undefined ? [] : waysGiven(drafted.ways);
       if (!draftedWays || !sameWays(draftedWays, wanted.ways)) return { kind: "purchase", tool, want: wanted };
@@ -1476,9 +1478,15 @@ export function servedNotice(notice: Record<string, unknown>, words: SuggestWord
   return ideas.length ? { ...rest, text: [rest.text, ...ideas].filter((t) => typeof t === "string" && t !== "").join("\n") } : rest;
 }
 
-/** A tool by its own name in words ("read_charge" → "Read charge"), never by a title of Coach's, which can say something else. */
+/**
+ * A tool by its own name in words ("read_charge" → "Read charge"), never by a title of Coach's, which can say something else.
+ * A name in capitals that ends in small letters is the app's own with planque's mark for the connection after it
+ * ("OUTLOOK_QUERY_EMAILS_hz35", `grantSuffix`), and that mark says nothing to a person. On a name in small letters nothing
+ * tells the two apart ("read_data"), so it stays whole.
+ */
 export function toolNamed(tool: string): string {
-  const words = tool.replace(/_/g, " ");
+  const own = /^(.*\p{Lu}.*)_(?=\d*\p{Ll})[\p{Ll}\d]{4}\d{0,2}$/u.exec(tool)?.[1];
+  const words = (own && !/\p{Ll}/u.test(own) ? own : tool).replace(/_/g, " ");
   // A name written all in capitals ("OUTLOOK_QUERY_EMAILS", as some catalogs name tools) reads as a sentence, never shouted.
   const plain = /\p{Lu}/u.test(words) && !/\p{Ll}/u.test(words) ? words.toLowerCase() : words;
   return plain.replace(/^./, (c) => c.toUpperCase());

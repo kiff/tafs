@@ -619,6 +619,11 @@ describe("a checkout pay's rules are its purchase rule", () => {
       { ...lyon, extra: "x" }, { ...lyon, country: "France" }]) {
       expect(payRulesOff([grant], card({ deliver_to: to }), delivered), JSON.stringify(to)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
     }
+    // Where the rules name none, the one the person saved is right, field for field, and it's never what Coach is told to draft.
+    expect(payRulesOff([grant], card({ deliver_to: lyon }), agreed, lyon)).toBeUndefined();
+    for (const saved of [{ ...lyon, line1: "14 rue des Lilas" }, { ...lyon, name: "Ana Lind" }]) expect(payRulesOff([grant], card({ deliver_to: lyon }), agreed, saved)).toMatchObject({ kind: "purchase", want: expect.not.objectContaining({ deliver_to: expect.anything() }) });
+    // One the rules do name stands over the saved one.
+    expect(payRulesOff([grant], card({ deliver_to: { ...lyon, line1: "14 rue des Lilas" } }), delivered, { ...lyon, line1: "14 rue des Lilas" })).toMatchObject({ kind: "purchase", want });
     // An address on the Card the rules never agreed: refused, with the purchase rule to draft (no address).
     expect(payRulesOff([grant], card({ deliver_to: lyon }), agreed)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want: { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, ways: ["shop_system", "card_on_page"] } });
   });
