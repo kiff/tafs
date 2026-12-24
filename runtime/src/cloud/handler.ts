@@ -7414,7 +7414,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
     return approvalFailure(err);
   });
   console.log(approvalAskLine(component, kind, ask, coded));
-  // The reason code is the log's: the phone's answer stays as it was.
+  // The reason code is the log's, but for the one an app acts on (withoutCode).
   const decision = withoutCode(coded);
   if (coded.outcome === "answered" && coded.connection) await keepApprovedConnection(event, me, coded.connection, deps);
   if (signIn && decision.outcome !== "answered") return { outcome: "sign_in" };

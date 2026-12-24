@@ -504,7 +504,8 @@ things (`runtime/src/cloud/approval.ts`):
   all are in. While one isn't, the card says "Connecting …": the phone's report is answered 409 `sign_in_not_confirmed`, and
   the next report or read of the chat asks again (`connectOnRead`), with nothing more to sign. A connection planque found
   changed, or an approval it no longer takes, is `failed: …`: the rules stay approved, and those apps take their own
-  approval. A computer's passkey can't sign it: the card says to approve it on the phone. A draft that names no
+  approval. A computer's passkey can't sign it: the card says to approve it on the phone, and
+  the answer carries `code: "phone_only"`, on which the computer asks the phone for it. A draft that names no
   connections is approved as before.
   **The owner reads why, on every read.** What goes to Coach is written for Coach, and kiff/agents
   records only that, so the owner's own reason is kept beside it: whenever tafs cloud answers an

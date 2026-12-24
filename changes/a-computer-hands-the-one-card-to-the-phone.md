@@ -1,0 +1,1 @@
+- On a computer, Approve on a taf's one card asks your phone for it. It said to use the phone, and the phone had nothing to approve.
