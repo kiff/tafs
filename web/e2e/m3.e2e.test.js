@@ -145,7 +145,10 @@ test("declined on the phone offers Ask again; Cancel withdraws the ask; a paused
   await p.waitForSelector("[data-ask=exc_refund_1]");
   await p.click("[data-ask=exc_refund_1]");
   await p.waitForFunction(() => /can't ask Ana's iPhone for now/.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""));
-  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 0, "no Ask again while paused");
+  // A paused computer says where on the phone the pause ends, and offers Ask again for once it has: KIFF says paused again
+  // if it hasn't, so the button is never a dead end (as the Mac's HeldAsk, `asksAgain` for paused).
+  assert.match(await p.locator("[data-hold=exc_refund_1] .ask").textContent(), /open Devices in tafs on your phone/, "says how the pause ends");
+  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 1, "Ask again while paused");
   fake.state.askRefusal = undefined;
   await ctx.close();
 });
