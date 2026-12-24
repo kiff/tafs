@@ -91,6 +91,13 @@ struct ComputerAskCard: View {
         return Locale(identifier: phone).localizedString(forLanguageCode: base(lang)) ?? lang
     }
 
+    /// Each app the draft's one approval connects has its line of KIFF's (`category: "connection"`, put first): as many of
+    /// those as connections. A draft that connects nothing needs none.
+    static func connectionsNamed(_ draft: KIFFClient.AgentDraft) -> Bool {
+        let connects = draft.connects?.count ?? 0
+        return connects == 0 || (draft.mayDo?.lines.filter { $0.category == "connection" }.count ?? 0) >= connects
+    }
+
     /// A taf with no app: its Cards read and none, and no line of KIFF's to draw (no app it connects).
     static func noApp(_ draft: KIFFClient.AgentDraft) -> Bool {
         draft.cards?.isEmpty == true && (draft.mayDo?.isEmpty ?? true)
@@ -116,13 +123,13 @@ struct ComputerAskCard: View {
 
     /// The card's heading, or nil (Decline only). A draft is headed by KIFF's own title for it (`card_title`), never "a new
     /// Card" and never a look in this phone's own list, which has no taf that nobody has approved yet; a taf with no app by its
-    /// own title, as the phone's own no-app card says it. A draft whose one approval connects an app is approved only under
-    /// KIFF's lines, which name each app it connects first: without them, no Approve, since a yes that connects an app is given
-    /// only on a card that names it.
+    /// own title, as the phone's own no-app card says it. A draft whose one approval connects apps is approved only with as
+    /// many of KIFF's `connection` lines as it has connections, each naming its app: fewer, no Approve, since a yes that connects
+    /// an app is given only on a card that names it (the one rule on both phones).
     static func heading(_ frame: AppModel.AskFrame, act: AskAct?, model: AppModel) -> String? {
         if case .draft(let draft) = frame {
             if noApp(draft) { return Words.Approval.NoApp.title }
-            if !(draft.connects ?? []).isEmpty, draft.mayDo?.lines.isEmpty ?? true { return nil }
+            if !connectionsNamed(draft) { return nil }
             if let kiff = draft.cardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
         }
         return act.flatMap(title(model: model))
