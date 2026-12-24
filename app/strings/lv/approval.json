@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID vai Touch ID",
   "approval.first_taf": "taf iestatīšanai vajag apstiprinājumus: Coach lūgs tev apstiprināt tā rīkus un taf Card.",
+  "approval.go_on_not_yet": "Tava tālruņa tafs lietotne to vēl nevar parādīt. Izdari to savā tālrunī: {place}.",
+  "approval.go_on_on_phone": "To dara tavā tālrunī: {place}.",
   "approval.has_no_face_id_touch": "Šajā ierīcē ({device}) nav Face ID vai Touch ID, tāpēc tā nevar apstiprināt. Apstiprini citā iPhone, iPad vai Android tālrunī, kurā ir pierakstīts tavs konts.",
   "approval.has_no_passcode_needs_one": "Šajā ierīcē ({device}) nav piekļuves koda, bet {either} to prasa. Iestati piekļuves kodu: {kind}, tad pievieno {either_2} un atgriezies.",
   "approval.hello.before": "Apstiprina: {act}. Windows Hello pieprasīs tavu PIN, seju vai pirksta nospiedumu.",

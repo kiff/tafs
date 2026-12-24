@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vai Touch ID</string>
     <string name="approval_first_taf">taf iestatīšanai vajag apstiprinājumus: Coach lūgs tev apstiprināt tā rīkus un taf Card.</string>
+    <string name="approval_go_on_not_yet">Tava tālruņa tafs lietotne to vēl nevar parādīt. Izdari to savā tālrunī: %1$s.</string>
+    <string name="approval_go_on_on_phone">To dara tavā tālrunī: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Šajā ierīcē (%1$s) nav Face ID vai Touch ID, tāpēc tā nevar apstiprināt. Apstiprini citā iPhone, iPad vai Android tālrunī, kurā ir pierakstīts tavs konts.</string>
     <string name="approval_has_no_passcode_needs_one">Šajā ierīcē (%1$s) nav piekļuves koda, bet %2$s to prasa. Iestati piekļuves kodu: %3$s, tad pievieno %4$s un atgriezies.</string>
     <string name="approval_hello_before">Apstiprina: %1$s. Windows Hello pieprasīs tavu PIN, seju vai pirksta nospiedumu.</string>

@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID 或 Touch ID",
   "approval.first_taf": "設定 taf 需要核准：Coach 會請您核准它的工具以及該 taf 的 Card。",
+  "approval.go_on_not_yet": "您手機上的 tafs App 還無法顯示此項目。請在手機的「{place}」中進行。",
+  "approval.go_on_on_phone": "這要在手機的「{place}」中進行。",
   "approval.has_no_face_id_touch": "這部{device}沒有 Face ID 或 Touch ID，因此無法核准。請在另一部已登入您帳號的 iPhone、iPad 或 Android 手機上核准。",
   "approval.has_no_passcode_needs_one": "這部{device}沒有設定密碼，而{either}需要密碼。請在{kind}中設定密碼，再新增{either_2}，然後回來。",
   "approval.hello.before": "核准中：{act}。Windows Hello 會要求您的 PIN、臉部或指紋。",

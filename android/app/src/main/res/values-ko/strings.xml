@@ -123,6 +123,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID 또는 Touch ID</string>
     <string name="approval_first_taf">taf를 설정하려면 승인이 필요합니다. Coach가 도구와 taf의 Card를 승인해 달라고 요청합니다.</string>
+    <string name="approval_go_on_not_yet">휴대폰의 tafs 앱에서는 아직 이것을 표시할 수 없습니다. 휴대폰의 %1$s에서 하세요.</string>
+    <string name="approval_go_on_on_phone">이것은 휴대폰의 %1$s에서 합니다.</string>
     <string name="approval_has_no_face_id_touch">이 %1$s에는 Face ID나 Touch ID가 없어 승인할 수 없습니다. 내 계정으로 로그인한 다른 iPhone, iPad 또는 Android 휴대폰에서 승인하세요.</string>
     <string name="approval_has_no_passcode_needs_one">이 %1$s에는 암호가 없는데, %2$s에는 암호가 필요합니다. %3$s에서 암호를 설정하고 %4$s을(를) 추가한 뒤 돌아오세요.</string>
     <string name="approval_hello_before">승인 중: %1$s. Windows Hello가 PIN, 얼굴 또는 지문을 요청합니다.</string>

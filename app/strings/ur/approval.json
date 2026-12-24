@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID یا Touch ID",
   "approval.first_taf": "taf بنانے کے لیے منظوریاں چاہییں: Coach آپ سے اس کے ٹولز اور taf کا Card منظور کرنے کو کہتا ہے۔",
+  "approval.go_on_not_yet": "آپ کے فون کی tafs ایپ ابھی اسے نہیں دکھا سکتی۔ اسے اپنے فون پر کریں، {place} میں۔",
+  "approval.go_on_on_phone": "یہ آپ کے فون پر کیا جاتا ہے، {place} میں۔",
   "approval.has_no_face_id_touch": "اس {device} میں Face ID یا Touch ID نہیں ہے، اس لیے یہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور iPhone، iPad یا Android فون پر منظور کریں۔",
   "approval.has_no_passcode_needs_one": "اس {device} میں پاس کوڈ نہیں ہے، اور {either} کو اس کی ضرورت ہے۔ {kind} میں پاس کوڈ سیٹ کریں، پھر {either_2} شامل کریں، پھر لوٹ آئیں۔",
   "approval.hello.before": "منظور ہو رہا ہے: {act}۔ Windows Hello آپ کا PIN، چہرہ یا فنگر پرنٹ مانگتا ہے۔",
