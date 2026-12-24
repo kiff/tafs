@@ -1,0 +1,254 @@
+/**
+ * The rules a person agreed, in the one shape a notice, Coach's draft and KIFF all have (kiff/cloud `cardrules.Rule`), and
+ * what KIFF says its Cards hold, compared with them (docs/coach.md, "KIFF writes the Card").
+ *
+ * KIFF writes the Cards from the rules and answers two things: the digest of the rules it was given, and what the Cards it
+ * wrote hold, tool by tool, read from the Cards and never from the rules. The digest is made here a second time, from the
+ * notice the person's yes is for, so a draft made from other rules is never theirs. Then each tool is held to its rule, so
+ * a Card that says anything else is never signed. No part writes the rules in another shape on the way.
+ */
+import { createHash } from "node:crypto";
+import { CARD_WINDOWS } from "./card-grammar.js";
+
+/** One figure: of what, how much, over what, and what happens past it. */
+export interface RuleLimit { of: string; most: number; currency?: string; window: string; past: "asks" | "refused"; per?: string }
+/** What may be bought, on the rule of the tool that pays a shop's checkout, and of no other. */
+export interface RulePurchase { currency: string; ways?: string[]; categories: string[] }
+/** What a person agreed for one tool. A field they gave no answer for isn't there. */
+export interface CardRule { tool: string; on?: string; each_call: "runs" | "asks"; limits?: RuleLimit[]; wait?: string; purchase?: RulePurchase }
+
+/** A thing of the rules that wasn't the person's own idea, as KIFF takes it: a tool, or one limit by its place in its rule. */
+export interface RuleMark { tool: string; on?: string; limit?: number }
+
+/** A rule on a notice: the rule, and beside it what is no part of it (the person's words it's for, and Coach's own marks). */
+interface NoticeRule { rule: CardRule; asked?: string; suggested: boolean; marked: boolean[] }
+
+const RULES_MAX = 64;
+const text = (v: unknown, max = 128): v is string => typeof v === "string" && v.trim() === v && v !== "" && v.length <= max;
+const only = (o: Record<string, unknown>, ...fields: string[]) => Object.keys(o).every((k) => fields.includes(k));
+const object = (v: unknown): Record<string, unknown> | undefined => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined);
+const texts = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every((x) => text(x)) && new Set(v).size === v.length;
+
+/** Whether a notice's rules are in this shape at all: the ones before it say `over`, and never `each_call`. */
+export function inCardShape(notice: Record<string, unknown>): boolean {
+  return notice.type === "notice" && Array.isArray(notice.rules) && notice.rules.some((r) => object(r)?.each_call !== undefined);
+}
+
+function limitOf(v: unknown): RuleLimit | undefined {
+  const l = object(v);
+  if (!l || !only(l, "of", "most", "currency", "window", "past", "per", "suggested")) return undefined;
+  if (l.of !== "count" && !(text(l.of) && /^sum\([A-Za-z0-9_.]{1,64}\)$/.test(l.of))) return undefined;
+  if (!Number.isSafeInteger(l.most) || (l.most as number) < 0 || (l.past !== "asks" && l.past !== "refused")) return undefined;
+  if (l.window !== "each" && !(typeof l.window === "string" && CARD_WINDOWS.has(l.window))) return undefined;
+  if ((l.currency !== undefined && !(text(l.currency) && /^[A-Za-z]{3}$/.test(l.currency))) || (l.per !== undefined && !text(l.per, 64))) return undefined;
+  return { of: l.of as string, most: l.most as number, window: l.window as string, past: l.past, ...(l.currency ? { currency: l.currency as string } : {}), ...(l.per ? { per: l.per as string } : {}) };
+}
+
+function noticeRule(v: unknown): NoticeRule | undefined {
+  const r = object(v);
+  if (!r || !only(r, "tool", "on", "each_call", "limits", "wait", "purchase", "asked", "suggested")) return undefined;
+  if (!text(r.tool) || (r.on !== undefined && !text(r.on)) || (r.each_call !== "runs" && r.each_call !== "asks") || (r.wait !== undefined && !text(r.wait, 16))) return undefined;
+  if (r.limits !== undefined && !Array.isArray(r.limits)) return undefined;
+  const given = (r.limits ?? []) as unknown[];
+  const limits = given.map(limitOf);
+  if (limits.some((l) => !l)) return undefined;
+  const p = object(r.purchase);
+  if (r.purchase !== undefined && !(p && only(p, "currency", "ways", "categories") && text(p.currency) && /^[A-Za-z]{3}$/.test(p.currency) && texts(p.categories) && (p.ways === undefined || texts(p.ways)))) return undefined;
+  return {
+    rule: { tool: r.tool, ...(r.on ? { on: r.on as string } : {}), each_call: r.each_call, ...(limits.length ? { limits: limits as RuleLimit[] } : {}),
+      ...(r.wait ? { wait: r.wait as string } : {}), ...(p ? { purchase: { currency: p.currency as string, ...(p.ways ? { ways: p.ways as string[] } : {}), categories: p.categories as string[] } } : {}) },
+    ...(typeof r.asked === "string" ? { asked: r.asked } : {}),
+    suggested: r.suggested === true,
+    marked: given.map((l) => object(l)?.suggested === true),
+  };
+}
+
+/**
+ * A notice's rules, whole or not at all: a field this doesn't know is never left out in silence, since the digest would then
+ * be of other rules than the person read. An empty list is no rules in this shape: a taf with no tools has no Card.
+ */
+function noticeRules(notice: Record<string, unknown>): NoticeRule[] | undefined {
+  if (!inCardShape(notice) || (notice.rules as unknown[]).length > RULES_MAX) return undefined;
+  const out = (notice.rules as unknown[]).map(noticeRule);
+  if (out.some((r) => !r)) return undefined;
+  const names = (out as NoticeRule[]).map(({ rule }) => `${rule.tool}\n${rule.on ?? ""}`);
+  return new Set(names).size === names.length ? (out as NoticeRule[]) : undefined;
+}
+
+export function cardRulesOf(notice: Record<string, unknown>): CardRule[] | undefined {
+  return noticeRules(notice)?.map((r) => r.rule);
+}
+
+/** Go's order of strings, which KIFF sorts by: their bytes. JavaScript's own is another for what lies past U+FFFF. */
+const byBytes = (a = "", b = "") => Buffer.compare(Buffer.from(a), Buffer.from(b));
+const inOrder = (a: RuleLimit, b: RuleLimit) => byBytes(a.of, b.of) || byBytes(a.per, b.per) || byBytes(a.window, b.window) || byBytes(a.past, b.past) || a.most - b.most;
+
+/** Canonical JSON (RFC 8785) of what rules are made of: objects by their keys' order, strings and whole numbers as JSON writes them. */
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${JSON.stringify(k)}:${canonical(x)}`).join(",")}}`;
+  return JSON.stringify(v);
+}
+
+/** The digest of the rules, as KIFF makes it (`cardrules.Digest`): KIFF's own file of examples holds both to the same bytes. */
+export function rulesDigest(rules: readonly CardRule[]): string {
+  const upper = (s: string | undefined) => s?.toUpperCase() || undefined;
+  const all = rules.map((r) => ({
+    ...r,
+    limits: r.limits?.length ? r.limits.map((l) => ({ ...l, currency: upper(l.currency), per: l.per || undefined })).sort(inOrder) : undefined,
+    purchase: r.purchase && { ...r.purchase, currency: upper(r.purchase.currency), categories: [...r.purchase.categories].sort(byBytes) },
+  })).sort((a, b) => byBytes(a.tool, b.tool) || byBytes(a.on, b.on));
+  return createHash("sha256").update(`kiff.rules.v1\n${canonical(all)}`).digest("hex");
+}
+
+/** Words as they're compared: one case, one width, one space. */
+const plainly = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/gu, " ").trim();
+
+/**
+ * Whether `quote` stands in what the person typed, as it is. A fact and no reading of what they meant: Coach says which of
+ * their words a tool is for, and this sees only that the words are theirs. Not a part of a longer word, where words have
+ * spaces around them; a single letter is nobody's request.
+ */
+export function theirWords(quote: string | undefined, typed: readonly string[]): boolean {
+  const q = plainly(quote ?? "");
+  if ([...q].filter((c) => /[\p{L}\p{N}]/u.test(c)).length < 2) return false;
+  const spaced = (c: string | undefined) => !!c && /[\p{L}\p{N}]/u.test(c) && !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Hangul}]/u.test(c);
+  return typed.some((t) => {
+    const said = plainly(t);
+    for (let at = said.indexOf(q); at >= 0; at = said.indexOf(q, at + 1)) {
+      const before = [...said.slice(0, at)].at(-1), after = [...said.slice(at + q.length)][0];
+      if (!(spaced(before) && spaced(q[0])) && !(spaced(after) && spaced([...q].at(-1)))) return true;
+    }
+    return false;
+  });
+}
+
+/**
+ * What of a notice's rules wasn't the person's own idea, in the notice's order. A figure is theirs when `figure` finds it
+ * among their own; a tool when the words Coach says it's for are theirs. Coach's own mark only ever adds one: that it's
+ * missing proves nothing. A tool or figure they signed before is theirs (`signed`).
+ */
+export function marksOn(notice: Record<string, unknown>, typed: readonly string[], figure: (l: RuleLimit) => boolean, signed: ReadonlySet<string> = new Set()): RuleMark[] {
+  return (noticeRules(notice) ?? []).flatMap(({ rule, asked, suggested, marked }) => {
+    const of = { tool: rule.tool, ...(rule.on ? { on: rule.on } : {}) };
+    const own = !suggested && (signed.has(rule.tool) || theirWords(asked, typed));
+    return [...(own ? [] : [of]), ...(rule.limits ?? []).flatMap((l, limit) => (marked[limit] || !figure(l) ? [{ ...of, limit }] : []))];
+  });
+}
+
+/** A notice as it's shown, with each of `marks` said on it, so that whoever reads it next finds them there. */
+export function withMarks(notice: Record<string, unknown>, marks: readonly RuleMark[]): Record<string, unknown> {
+  if (!marks.length) return notice;
+  const of = (r: Record<string, unknown>) => marks.filter((m) => m.tool === r.tool && (m.on ?? "") === ((r.on as string | undefined) ?? ""));
+  return { ...notice, rules: (notice.rules as Array<Record<string, unknown>>).map((r) => ({
+    ...r, ...(of(r).some((m) => m.limit === undefined) ? { suggested: true } : {}),
+    ...(Array.isArray(r.limits) ? { limits: r.limits.map((l: Record<string, unknown>, i) => (of(r).some((m) => m.limit === i) ? { ...l, suggested: true } : l)) } : {}),
+  })) };
+}
+
+/** What the agent's Cards hold of one tool once the draft is confirmed, as KIFF reads it from the Cards (`holds`). */
+export interface HeldTool {
+  action: string;
+  each_call: string;
+  limits: Array<RuleLimit & { suggested?: boolean }>;
+  suggested?: boolean;
+  purchase?: RulePurchase;
+  deliver_to?: Record<string, unknown>;
+  wait_seconds?: number;
+}
+
+/** KIFF's `holds`, whole or not at all: one tool this can't read, a field nobody here knows among it, and there's nothing to take
+ *  a yes on. `opens` and `ceiling` are known and not compared: what they mean for a call is in `each_call`. */
+export function heldTools(v: unknown): HeldTool[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: HeldTool[] = [];
+  for (const x of v) {
+    const h = object(x);
+    if (!h || !only(h, "action", "each_call", "limits", "suggested", "purchase", "deliver_to", "wait_seconds", "opens", "ceiling") || !text(h.action, 256) || !text(h.each_call) || !Array.isArray(h.limits)) return undefined;
+    const limits: HeldTool["limits"] = [];
+    for (const raw of h.limits) {
+      const { wait_seconds: _wait, ...l } = object(raw) ?? {};
+      const one = limitOf(l);
+      if (!one) return undefined;
+      limits.push({ ...one, ...(l.suggested === true ? { suggested: true } : {}) });
+    }
+    const p = object(h.purchase);
+    if (h.purchase !== undefined && !(p && only(p, "currency", "ways", "categories") && text(p.currency) && texts(p.categories) && (p.ways === undefined || texts(p.ways)))) return undefined;
+    if (h.wait_seconds !== undefined && !Number.isSafeInteger(h.wait_seconds)) return undefined;
+    out.push({ action: h.action, each_call: h.each_call, limits, ...(h.suggested === true ? { suggested: true } : {}), ...(p ? { purchase: p as unknown as RulePurchase } : {}),
+      ...(object(h.deliver_to) ? { deliver_to: object(h.deliver_to)! } : {}), ...(h.wait_seconds !== undefined ? { wait_seconds: h.wait_seconds as number } : {}) });
+  }
+  // A tool held twice is a shape KIFF never serves: compared once, the other would go unread.
+  return new Set(out.map((h) => h.action.toLowerCase())).size === out.length ? out : undefined;
+}
+
+/**
+ * `marks`, said of rules as another keeps them: each limit by its place there, since the order of a rule's limits is no part
+ * of what was agreed. A mark on a rule or a limit that isn't there is left out, and the digest says that they differ.
+ */
+export function marksIn(kept: readonly CardRule[], given: { rules: readonly CardRule[]; marks: readonly RuleMark[] }): RuleMark[] {
+  const at = (rules: readonly CardRule[], m: RuleMark) => rules.find((r) => r.tool === m.tool && (r.on ?? "") === (m.on ?? ""));
+  return given.marks.flatMap((m) => {
+    const there = at(kept, m), said = m.limit === undefined ? undefined : at(given.rules, m)?.limits?.[m.limit];
+    if (!there) return [];
+    if (m.limit === undefined) return [m];
+    const limit = said ? (there.limits ?? []).findIndex((l) => same(l, said)) : -1;
+    return limit < 0 ? [] : [{ ...m, limit }];
+  });
+}
+
+/** A rule and the account's tool it's for, as planque lists it. */
+export interface RuleFor { rule: CardRule; action: string }
+
+/** How a Card KIFF wrote says something else than the rule agreed: on which tool, and of what. */
+export interface HeldOff { tool: string; what: "no_rule" | "no_card" | "asks" | "each_call" | "limit" | "extra_limit" | "wait" | "purchase" | "mark"; figure?: RuleLimit; held?: string }
+
+const HOUR = { h: 3600, m: 60, s: 1 } as const;
+/** A wait as a Card spells one ("2h", "1h30m"), in seconds. */
+function seconds(wait: string): number | undefined {
+  if (!/^(\d+h)?(\d+m)?(\d+s)?$/.test(wait) || !wait) return undefined;
+  return [...wait.matchAll(/(\d+)([hms])/g)].reduce((n, [, x, u]) => n + Number(x) * HOUR[u as keyof typeof HOUR], 0);
+}
+
+const same = (a: RuleLimit, b: RuleLimit) => a.of === b.of && a.most === b.most && a.window === b.window && a.past === b.past && (a.per ?? "") === (b.per ?? "")
+  // A figure of money is held in the currency they read it in; KIFF names none only where it knows none.
+  && (a.currency ?? "").toUpperCase() === (b.currency ?? "").toUpperCase();
+const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
+
+/**
+ * Every way what KIFF's Cards hold isn't what was agreed; none when it's the same. Read from KIFF's data alone, never from a
+ * sentence of its lines. KIFF may be stricter than a rule in one way without its being another rule: it asks about some calls
+ * of a tool agreed to run (an event that invites somebody), and its line says so above the yes. A tool agreed to run that
+ * asks each time is told apart (`asks`): it's money with no total, and the person is to hear it before they agree.
+ */
+export function heldOff(rules: readonly RuleFor[], holds: readonly HeldTool[], marks: readonly RuleMark[]): HeldOff[] {
+  const out: HeldOff[] = [];
+  const fold = (s: string) => s.toLowerCase();
+  for (const h of holds) if (!rules.some((r) => fold(r.action) === fold(h.action))) out.push({ tool: h.action, what: "no_rule" });
+  for (const { rule, action } of rules) {
+    const off = (what: HeldOff["what"], more: Partial<HeldOff> = {}) => out.push({ tool: rule.tool, what, ...more });
+    const h = holds.find((x) => fold(x.action) === fold(action));
+    if (!h) { off("no_card"); continue; }
+    const limits = rule.limits ?? [];
+    // What no Card needs to hold: a figure past which a call asks, where every call asks already.
+    const needless = (l: RuleLimit) => l.past === "asks" && h.each_call === "asks";
+    if (rule.purchase || h.purchase) {
+      // Every purchase asks, whatever its rule says of each: KIFF's line says it before they agree.
+      if (h.each_call !== "asks") off("each_call", { held: h.each_call });
+      const a = rule.purchase, b = h.purchase;
+      if (!a || !b || a.currency.toUpperCase() !== b.currency.toUpperCase() || (a.ways ?? []).join() !== (b.ways ?? []).join() || !sameSet(a.categories, b.categories)) off("purchase");
+    } else if (rule.each_call === "asks" ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
+      off(rule.each_call === "runs" && h.each_call === "asks" ? "asks" : "each_call", { held: h.each_call });
+    }
+    for (const l of limits) if (!needless(l) && !h.limits.some((x) => same(l, x))) off("limit", { figure: l });
+    for (const x of h.limits) if (!limits.some((l) => same(l, x))) off("extra_limit", { figure: x });
+    if (rule.wait && h.wait_seconds !== seconds(rule.wait)) off("wait");
+    const mine = marks.filter((m) => m.tool === rule.tool && (m.on ?? "") === (rule.on ?? ""));
+    if (mine.some((m) => m.limit === undefined) !== !!h.suggested) off("mark");
+    limits.forEach((l, i) => {
+      const x = h.limits.find((y) => same(l, y));
+      if (x && mine.some((m) => m.limit === i) !== !!x.suggested) off("mark", { figure: l });
+    });
+  }
+  return out;
+}

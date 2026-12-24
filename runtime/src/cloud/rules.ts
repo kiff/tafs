@@ -28,6 +28,7 @@
  */
 import { type MoneyMark, moneyAround } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
+import { cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, withMarks } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -105,8 +106,12 @@ export function sameAddress(a: CardAddress | undefined, b: CardAddress | undefin
 /** What the conversation says of the rules: none shown, or the newest shown, which the approval's own tap agrees to. */
 export type RulesAgreement =
   | { state: "none" }
+  /** The newest notice has rules in the shape KIFF writes Cards from (agreed-rules.ts), and they can't be read whole: nothing is agreed on them. */
+  | { state: "unread"; notice: string; text: string }
   /** `body`: the notice as Coach wrote it. `text`: its words as the person was served them, for the tap to be held to. */
-  | { state: "agreed"; notice: string; body: Record<string, unknown>; rules: AgreedRule[]; text: string };
+  | { state: "agreed"; notice: string; body: Record<string, unknown>; rules: AgreedRule[]; text: string;
+      /** On a notice in the shape KIFF writes the Cards from: its rules, and what of them wasn't the person's idea. `rules` is then empty: a draft Coach wrote as Cards isn't what they agreed. */
+      given?: { rules: CardRule[]; marks: RuleMark[] } };
 
 /**
  * A clock time as a rules notice writes when a taf runs: hours 0-23, then a colon (or the full-width one), minutes and
@@ -290,23 +295,30 @@ const figureKey = (quantity: string, limit: number) => `${isAmount(quantity) ? "
  * already, as a change to it opens with (improve.ts signedCards). Digits against digits, never a word read for what it
  * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
  */
-function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: Set<string> } {
+function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: Set<string>; typed: string[]; tools: Set<string> } {
   const wrote = new Set<string>(), signed = new Set<string>(), drafts = new Set<unknown>();
-  let shown: AgreedRule[] = [];
+  // What they typed, whole, and the tools of rules they signed here: whose idea a tool was (agreed-rules.ts marksOn).
+  const typed: string[] = [], tools = new Set<string>();
+  let shown: AgreedRule[] = [], ruled: CardRule[] = [];
   for (const e of events) {
     const body = (e.body ?? {}) as Record<string, unknown>;
     if (e.kind === "component") shown = rulesOf(body) ?? shown;
+    if (e.kind === "component") ruled = cardRulesOf(body) ?? ruled;
     if (e.kind === "component" && body.type === "approval" && typeof body.draft === "string" && body.draft) drafts.add(body.id);
-    if (e.kind === "answered" && body.answer === "approved" && drafts.has(body.id)) for (const r of shown) for (const l of r.limits ?? []) signed.add(figureKey(l.quantity, l.limit));
+    if (e.kind === "answered" && body.answer === "approved" && drafts.has(body.id)) {
+      for (const r of shown) for (const l of r.limits ?? []) signed.add(figureKey(l.quantity, l.limit));
+      for (const r of ruled) { tools.add(r.tool); for (const l of r.limits ?? []) signed.add(figureKey(l.of, l.most)); }
+    }
     const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
     if (typeof text !== "string") continue;
+    typed.push(ownerWords(text.trim()));
     for (const n of numbersWritten(ownerWords(text.trim()))) for (const v of n.values) {
       wrote.add(`sum|${v}`);
       if (n.money !== "money") wrote.add(`count|${v}`);
     }
     for (const card of signedCards(text)) for (const f of figuresOnCard(card)) signed.add(figureKey(f.quantity, f.limit));
   }
-  return { wrote, signed };
+  return { wrote, signed, typed, tools };
 }
 
 /** Every figure a Card as KIFF holds it carries, on any tool: each call's and each total. */
@@ -324,9 +336,14 @@ function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string;
  * reader of a notice takes it from here first (what the apps are served, what Approve checks), so all of them read one text.
  */
 export function withSuggestions(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
-  if (!rulesOf(body)?.length) return body;
+  const kiffs = cardRulesOf(body);
+  if (!kiffs && !rulesOf(body)?.length) return body;
   const order = drawn(events);
   const given = figuresGiven(shown ? order.slice(0, order.indexOf(shown)) : order);
+  if (kiffs) {
+    const theirs = (of: string, most: number, currency?: string) => given.signed.has(figureKey(of, most)) || given.wrote.has(figureKey(of, isAmount(of) ? most / 10 ** digits(currency?.trim().toUpperCase()) : most));
+    return withMarks(body, marksOn(body, given.typed, (l) => theirs(l.of, l.most, l.currency), given.tools));
+  }
   let marked = false;
   const rules = (body.rules as Array<Record<string, unknown> & { limits?: unknown }>).map((r) => {
     if (!Array.isArray(r.limits)) return r;
@@ -350,7 +367,7 @@ export function withSuggestions(body: Record<string, unknown>, events: readonly 
  * Coach's text as stored.
  */
 export function rulesAgreement(events: readonly Event[], served?: (body: Record<string, unknown>) => Record<string, unknown>): RulesAgreement {
-  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[] } | undefined;
+  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[]; given?: { rules: CardRule[]; marks: RuleMark[] }; unread?: true } | undefined;
   for (const e of drawn(events)) {
     const body = (e.body ?? {}) as Record<string, unknown>;
     const id = typeof body.id === "string" ? body.id : "";
@@ -358,12 +375,19 @@ export function rulesAgreement(events: readonly Event[], served?: (body: Record<
     const marked = withSuggestions(body, events, e);
     const rules = rulesOf(marked);
     if (rules) newest = { id, body: marked, rules };
+    else if (inCardShape(marked)) {
+      // Its marks are on it already (withSuggestions), so nothing the person typed is read a second time.
+      const own = cardRulesOf(marked);
+      newest = { id, body: marked, rules: [], ...(own ? { given: { rules: own, marks: marksOn(marked, [], () => true, new Set(own.map((r) => r.tool))) } } : { unread: true }) };
+    }
     else if (body.type === "notice" && newest?.id === id) newest = undefined;
   }
   if (!newest) return { state: "none" };
-  const { id, body, rules } = newest;
-  const { text } = served ? served(body) : body;
-  return { state: "agreed", notice: id, body, rules, text: typeof text === "string" ? text : "" };
+  const { id, body, rules, given, unread } = newest;
+  const { text: said } = served ? served(body) : body;
+  const text = typeof said === "string" ? said : "";
+  if (unread) return { state: "unread", notice: id, text };
+  return { state: "agreed", notice: id, body, rules, text, ...(given ? { given } : {}) };
 }
 
 /**
@@ -378,7 +402,7 @@ export function rulesSince(events: readonly Event[], approval: string): "asked" 
   const first = bodies.findIndex((b) => b.type === "approval" && b.id === approval);
   // A sign-in card signs no Card, whatever draft it names: nothing of the rules rides on it.
   if (first < 0) return undefined;
-  const notices = new Set(bodies.filter((b) => rulesOf(b)).map((b) => b.id));
+  const notices = new Set(bodies.filter((b) => rulesOf(b) || inCardShape(b)).map((b) => b.id));
   const newest = bodies.findLastIndex((b) => b.type === "notice" && notices.has(b.id));
   if (newest <= first) return undefined;
   return bodies.slice(newest).some((b) => b.type === "approval" && b.id !== approval && typeof b.draft === "string" && b.draft) ? "asked" : "shown";
@@ -668,7 +692,7 @@ type GrantTool = NonNullable<ApprovalGrant["request"]["tools"]>[number];
  * app's `tool` is its connector's id, which no rule names (the owner's phone, 18 Nov: a Gmail write refused three times
  * though every notice named it).
  */
-export function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): AgreedRule | undefined {
+export function ruleOf<R extends { tool: string }>(t: GrantTool, suffix: string, rules: readonly R[]): R | undefined {
   const name = fold(t.name || t.tool);
   const before = fold(t.tool || t.name);
   const job = jobOf(name, suffix);
@@ -1467,8 +1491,13 @@ function figureWords(l: AgreedLimit, words: SuggestWords, currency: string | und
  */
 export function servedNotice(notice: Record<string, unknown>, words: SuggestWords, money: (minor: number, unit: string | undefined) => string): Record<string, unknown> {
   const { rules: given, lines: _lines, ...rest } = notice;
-  const ideas = (rulesOf(notice) ?? []).flatMap((r) => {
-    const cur = (Array.isArray(given) ? (given as Array<{ tool?: unknown; currency?: unknown }>) : []).find((g) => fold(g.tool) === fold(r.tool))?.currency;
+  // Rules in the shape KIFF has, said the same way: a figure's words are drawn from what it's of, its window and how much.
+  const kiffs = cardRulesOf(notice) && (given as Array<Omit<CardRule, "limits"> & { suggested?: true; limits?: Array<RuleLimit & { suggested?: true }> }>).map((r): AgreedRule => ({
+    tool: r.tool, over: "ask", ...(r.suggested ? { suggested: true } : {}),
+    ...(r.limits ? { limits: r.limits.map((l) => ({ quantity: l.of, window: l.window === "each" ? "call" : l.window, limit: l.most, ...(l.per ? { per: l.per } : {}), ...(l.suggested ? { suggested: true as const } : {}) })) } : {}) }));
+  const ideas = (kiffs ?? rulesOf(notice) ?? []).flatMap((r) => {
+    const own = (Array.isArray(given) ? (given as Array<{ tool?: unknown; currency?: unknown; limits?: unknown }>) : []).find((g) => fold(g.tool) === fold(r.tool));
+    const cur = own?.currency ?? (Array.isArray(own?.limits) ? (own.limits as Array<{ currency?: unknown }>).find((l) => l.currency)?.currency : undefined);
     const figures = (r.limits ?? []).filter((l) => l.suggested || r.suggested).map((l) => figureWords(l, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money));
     const named = [...new Set(figures.filter((f) => f !== undefined))];
     // The tool itself was Coach's idea, or a figure of its can't be named: the tool's name alone.
