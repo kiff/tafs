@@ -56,7 +56,7 @@ function grantV2(over: Record<string, unknown> = {}) {
 }
 
 /** What a draft of rules is completed with. */
-interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number }>; deliver_to?: unknown }
+interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number; words?: string }>; deliver_to?: unknown }
 
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
@@ -7832,7 +7832,7 @@ describe("a draft KIFF made from the rules", () => {
         const holds = HOLDS.map((h) => {
           const rule = h.action === "refund_charge_k3" ? refund : read;
           const of = body.suggested.filter((m) => m.tool === rule.tool);
-          return { ...h, ...(of.some((m) => m.limit === undefined) ? { suggested: true } : {}), limits: h.limits.map((l, i) => (of.some((m) => m.limit === i) ? { ...l, suggested: true } : l)) };
+          return { ...h, ...(of.some((m) => m.limit === undefined) ? { suggested: true } : {}), limits: h.limits.map((l, i) => (of.some((m) => m.limit === i && !m.words) ? { ...l, suggested: true } : l)) };
         });
         s.drafts[id] = { ...s.drafts[id]!, version: "v4", missing: undefined, holds } as never;
         return new Response(JSON.stringify({ id, ...s.drafts[id] }), { status: 200 });
@@ -7858,6 +7858,17 @@ describe("a draft KIFF made from the rules", () => {
       kiff(s, asked);
       await read1(w);
       expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }, { tool: "list_charges" }]);
+      expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+    });
+
+    it("says a limit the person gave in words with those words, and it isn't Coach's: the finished draft signs", async () => {
+      const rules = [{ ...RULES[0], limits: [refund.limits![0], { ...refund.limits![1], asked: "never over two hundred a day" }] }, RULES[1]];
+      const { s, w, tap } = await opened({ missing: ["suggested"] }, { said: "Refund customers when they ask, up to €50 each. Never over  two hundred a day.", rules });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      const chat = JSON.stringify((await read1(w)).body);
+      expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "refund_charge", limit: 1, words: "Never over two hundred a day" }] }]);
+      expect(chat).not.toContain("Coach's suggestion");
       expect(await tap("v4")).toMatchObject({ outcome: "sign" });
     });
 

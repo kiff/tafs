@@ -426,7 +426,7 @@ const RULES_UNREAD = `the newest rules notice has a rule tafs cloud can't read w
 const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
   no_rule: (o) => `KIFF's Cards hold "${o.tool}", and no rule on the notice is for it`,
   no_card: (o) => `the rule for "${o.tool}" is on no Card`,
-  asks: (o) => `the rule says "${o.tool}" runs, and KIFF will ask before every call of it: money runs alone only inside a total over a time that the owner gave, and a tool KIFF doesn't know never does. Say so to the owner on the notice, with each_call "asks", or ask them for a total`,
+  asks: (o) => `the rule says "${o.tool}" runs, and KIFF will ask before every call of it: money runs alone only inside a total over a time that the owner gave, a purchase only where KIFF pays one that nobody approved, and a tool KIFF doesn't know never does. Say so to the owner on the notice, with each_call "asks", or ask them for the total that's missing`,
   each_call: (o) => `the rule for "${o.tool}" says how each call goes, and the Card says "${o.held ?? "nothing"}"`,
   limit: (o) => `the rule for "${o.tool}" has a figure that no Card holds: ${JSON.stringify(o.figure)}`,
   extra_limit: (o) => `the Card for "${o.tool}" has a figure the owner never agreed: ${JSON.stringify(o.figure)}`,
