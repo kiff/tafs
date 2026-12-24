@@ -1,7 +1,7 @@
 import { type HeldOff, heldOff, marksIn, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
-import { addressOf, cardsFromRules, covers, grantSuffix, isCheckoutPay, isGuard, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleOf, ruleTitle, sameAddress, type RulesAgreement, unreadFields } from "./rules.js";
+import { addressOf, cardsFromRules, covers, grantSuffix, isCheckoutPay, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleOf, ruleTitle, sameAddress, type RulesAgreement, unreadFields } from "./rules.js";
 import { readProfile } from "./buying.js";
 import type { CardAddress } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
@@ -228,48 +228,18 @@ function closedRefusal(answer: string, code: string, grant: ApprovalGrant): stri
 }
 
 /**
- * The first Card, by its id, with a term KIFF drew no line for: the person signs KIFF's lines, so what none says is read by
- * nobody. KIFF's answer is held against itself, and no word of it is read. A Card's own `lines` come whole or not at all
- * (kiff/cloud card_lines.go), and the apps draw `drawn` in their place, where each term stands in the Card's own words
- * (card_terms.go). So each of its own lines is among them, but for those the lines by kind say already (saidByKind): a line
- * KIFF adds one day is a term until it says otherwise. The same words are drawn once, for two Cards or for two purchases
- * under one rule, and are true of each; two terms are never one line, since they read differently. What runs, asks or can't
- * is said by the lines by kind, so a Card with tools has one of those.
+ * The first Card, by its id, with a term the person wouldn't read: the apps draw KIFF's lines, and KIFF says beside them which
+ * are each Card's terms, word for word (`terms`, kiff/cloud card_terms.go). So one that isn't among the lines of its limits is
+ * read by nobody, and a Card KIFF gives no terms for couldn't be put into words: an empty list says it has none. Nothing here
+ * reads a word, counts a Card's parts, or knows which of its lines is a term: KIFF does.
  */
-export function unwordedCard(cards: readonly unknown[], drawn: readonly DrawnLine[] | undefined): string | undefined {
-  const limits = new Set((drawn ?? []).filter((l) => l.category === "limit").map((l) => l.words));
-  const byKind = (drawn ?? []).some((l) => !["limit", "connection", "closed"].includes(l.category));
+export function unwordedCard(cards: readonly unknown[], drawn: readonly DrawnLine[] | undefined, terms: Readonly<Record<string, readonly string[]>> | undefined): string | undefined {
+  const read = new Set((drawn ?? []).filter((l) => l.category === "limit").map((l) => l.words));
   for (const c of cards) {
-    const card = (c ?? {}) as { id?: unknown; lines?: unknown };
-    const said = Array.isArray(card.lines) ? card.lines.filter((l): l is string => typeof l === "string" && l.trim() !== "") : [];
-    const { tools, least, kinds } = saidByKind(c);
-    if (said.length < least || (tools && !byKind) || said.filter((l) => !limits.has(l)).length > kinds) return String(card.id ?? "");
+    const id = String((c as { id?: unknown } | null)?.id ?? "");
+    if (!terms || !Object.hasOwn(terms, id) || !terms[id]!.every((w) => read.has(w))) return id;
   }
   return undefined;
-}
-
-/**
- * Of a Card's own lines, as KIFF writes them (kiff/cloud cardwords.Say): how many at `least` it has (one for each tool, each
- * purchase rule and each total of the person's), and how many the lines by kind say already (`kinds`): a tool's bare name,
- * what it opens for every call, and a count of 0. A Card that refuses every call says nothing else.
- */
-function saidByKind(raw: unknown): { tools: boolean; least: number; kinds: number } {
-  type Rec = Record<string, unknown> | null;
-  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Rec[];
-  const card = (raw ?? {}) as { grants?: unknown; aggregates?: unknown; on_exceed?: unknown };
-  const asks = card.on_exceed === "owner", grants = list(card.grants);
-  const zero = (a: Rec) => !String(a?.quantity ?? "").toLowerCase().startsWith("sum(") && a?.limit === 0 && !a.per;
-  const room = (a: Rec) => list(a?.room_grants).length > 0 || Number(a?.extra_room ?? 0) > 0;
-  const totals = list(card.aggregates).filter((a) => !isGuard(a));
-  if (!asks && totals.some((a) => zero(a) && !list(a?.actions).length && !room(a))) return { tools: grants.length > 0, least: grants.length + 1, kinds: Infinity };
-  // An opening is said by kind where it's for every call; not one for some of them, nor of a tool the person said only reads.
-  const opened = (g: Rec) => (g?.kind === "read" && g.tool_class && g.tool_class !== "read" ? [] : list(g?.opens).filter((o) => !o?.argument));
-  return {
-    tools: grants.length > 0,
-    least: grants.length + grants.filter((g) => g?.purchase).length + totals.length,
-    kinds: grants.reduce((n, g) => n + (list(g?.per_action_max).length || g?.resources ? 0 : 1) + opened(g).length, 0)
-      + totals.filter((a) => zero(a) && (asks || (list(a?.actions).length > 0 && !room(a)))).length,
-  };
 }
 
 /** Why a draft's Cards can't be signed as KIFF shows them; nothing when they can. `named` are the grants its own approval connects. */
@@ -292,9 +262,8 @@ async function cardsChecked(draftID: string, draft: DraftRead, grant: ApprovalGr
     if (off) return off;
   }
   // The approval is the one yes, over the lines KIFF draws from each Card, so a Card KIFF can't put into words is never put
-  // to a tap: KIFF serves such a Card with no lines at all rather than one line short, and each term it holds is among the
-  // lines drawn.
-  const unworded = unwordedCard(draft.cards, draft.lines);
+  // to a tap, nor one with a term that isn't among the lines drawn.
+  const unworded = unwordedCard(draft.cards, draft.lines, draft.terms);
   if (unworded !== undefined) return { outcome: "answered", answer: `failed: KIFF drew no lines for some of the Card "${unworded}", so the owner would sign terms they can't read. Draft it again with KIFF's own terms and windows, or tell the owner which part KIFF can't hold.`, note: W.cardUnworded, code: "card_unworded" };
   // A Card id KIFF already lists that isn't this agent's own revision (held by it alone, in force) is refused at confirm: KIFF
   // keeps a revoked Card's id for good, and never lets another agent take one (cut 1's bench, task 11: a taf set up again

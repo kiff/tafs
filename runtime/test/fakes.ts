@@ -1153,17 +1153,23 @@ export function signsRemovals(f: typeof fetch): typeof fetch {
 /**
  * A draft with the lines KIFF draws on every read of one (kiff/cloud card_lines.go and card_terms.go): on each Card a line for
  * each tool and one for each term, and `category_lines`, which the apps draw in their place, with what each kind of call does
- * and every term once in the Card's own words. A test that sets a Card's `lines`, or the draft's `category_lines`, has its own: `[]` for a draft KIFF drew none for.
+ * and every term once in the Card's own words. `terms` says which of those are each Card's. A test that sets a Card's `lines`,
+ * the draft's `category_lines` or its `terms` has its own: `[]` for a draft KIFF drew none for, and a Card whose `lines` say nothing is one KIFF has no words for.
  */
-export function asKIFFDraws<D extends { cards?: unknown; category_lines?: unknown }>(draft: D): D {
+export function asKIFFDraws<D extends { cards?: unknown; category_lines?: unknown; terms?: unknown }>(draft: D): D {
   if (!Array.isArray(draft.cards) || !draft.cards.length) return draft;
   type Rec = Record<string, unknown>;
   const list = (v: unknown) => (Array.isArray(v) ? v : []) as Rec[];
-  const limits = new Set<string>();
+  const limits = new Set<string>(), terms: Record<string, string[]> = {};
   const cards = (draft.cards as Rec[]).map((c) => {
-    if ("lines" in c) { for (const l of list(c.lines) as unknown[]) if (typeof l === "string" && l.trim()) limits.add(l); return c; }
+    if ("lines" in c) {
+      const own = (Array.isArray(c.lines) ? c.lines : []).filter((l): l is string => typeof l === "string" && l.trim() !== "");
+      for (const l of own) limits.add(l);
+      if (own.length) terms[String(c.id ?? "")] = own;
+      return c;
+    }
     // As kiff/cloud cardwords.Say has them: a term is drawn, and a bare tool, what it opens and a count of 0 are said by kind.
-    const lines: string[] = [], term = (l: string) => { lines.push(l); limits.add(l); };
+    const lines: string[] = [], its: string[] = (terms[String(c.id ?? "")] = []), term = (l: string) => { lines.push(l); its.push(l); limits.add(l); };
     for (const g of list(c.grants)) {
       if (list(g.per_action_max).length || g.resources) term(`${String(g.action)}: ${JSON.stringify([g.per_action_max, g.resources])}`);
       else lines.push(String(g.action));
@@ -1180,5 +1186,5 @@ export function asKIFFDraws<D extends { cards?: unknown; category_lines?: unknow
   });
   const category_lines = [{ group: "goes_ahead", category: "read", words: "Reads: goes ahead" }, ...[...limits].map((words) => ({ group: "asks_first", category: "limit", words })),
     { group: "cant", category: "closed", words: "Everything else: can't" }];
-  return { ...draft, category_lines: draft.category_lines ?? category_lines, cards };
+  return { ...draft, category_lines: draft.category_lines ?? category_lines, terms: draft.terms ?? terms, cards };
 }

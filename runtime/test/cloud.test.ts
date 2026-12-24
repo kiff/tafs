@@ -6476,13 +6476,14 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   it("refuses a version whose Card has a tool with no line to read, at try, switch and going live, and switches one that says each", async () => {
     const w = twoVersions();
     w.account.connections = [{ name: "list_customers_aaa1", read_only: true, class: "read" }, { name: "list_orders_aaa1", read_only: true, class: "read" }];
-    const draft = (lines: unknown, status = "draft") => { w.account.drafts = { drf_v2: { status, agent_id: "rae", cards: [{ id: "reads", lines, on_exceed: "refuse",
+    const draft = (lines: unknown, status = "draft", drawn?: unknown) => { w.account.drafts = { drf_v2: { status, agent_id: "rae", ...(drawn ? { category_lines: drawn } : {}), cards: [{ id: "reads", lines, on_exceed: "refuse",
       grants: [{ action: "list_customers_aaa1" }, { action: "list_orders_aaa1" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }] } as never }; };
     const step = async (way: string) => (await call(w, "POST", `/v1/tafs/${RAE}/versions/2/${way}`, { token: "ana" })).body;
-    for (const lines of [null, ["Reads your customers"]]) {
-      draft(lines);
+    // KIFF has no words for the Card, or a term of it isn't among the lines its owner reads.
+    for (const [lines, drawn] of [[null], [["Reads your customers", "Reads your orders"], [{ group: "goes_ahead", category: "limit", words: "Reads your customers" }]]]) {
+      draft(lines, "draft", drawn);
       for (const way of ["try", "switch"]) expect(await step(way), `${way} ${JSON.stringify(lines)}`).toMatchObject({ code: "card_unworded", words: wordsIn("en").approval_card_unworded });
-      draft(lines, "confirmed");
+      draft(lines, "confirmed", drawn);
       expect(await step("live"), JSON.stringify(lines)).toMatchObject({ code: "card_unworded" });
     }
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);

@@ -211,6 +211,16 @@ function drawnLines(raw: unknown): DrawnLine[] | undefined {
   return out.every((l): l is DrawnLine => typeof l.category === "string" && typeof l.words === "string" && l.words.trim() !== "") ? out : undefined;
 }
 
+/**
+ * KIFF's words for each of its Cards' terms, by the Card's id, held to the shape KIFF writes: none when any isn't it, so nothing
+ * takes part of them for all. A Card that isn't in it is one KIFF couldn't put into words.
+ */
+function termsOf(raw: unknown): Record<string, string[]> | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const words = (v: unknown): v is string[] => Array.isArray(v) && v.every((w) => typeof w === "string" && w.trim() !== "");
+  return Object.values(raw).every(words) ? raw as Record<string, string[]> : undefined;
+}
+
 /** A draft as tafs cloud reads it from KIFF (draftRead). */
 export interface DraftRead {
   status: string;
@@ -219,6 +229,8 @@ export interface DraftRead {
   cards?: unknown[];
   /** The lines the apps draw of it (KIFF's `category_lines`), in the place of the Cards' own. */
   lines?: DrawnLine[];
+  /** Which of those lines each Card's person must have read, by the Card's id (KIFF's `terms`): the words, as drawn. */
+  terms?: Record<string, string[]>;
   confirmKey?: "window" | "critical";
   label?: string;
   /** On a draft another replaced, the draft read in its place. */
@@ -287,7 +299,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown }
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
@@ -296,6 +308,7 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
     // KIFF shows a draft with no Card as null: that's a draft with none, not a read without them.
     ...(Array.isArray(d.cards) ? { cards: d.cards } : d.cards === null ? { cards: [] } : {}),
     ...(drawnLines(d.category_lines) ? { lines: drawnLines(d.category_lines) } : {}),
+    ...(termsOf(d.terms) ? { terms: termsOf(d.terms) } : {}),
     // Which key confirms it, as KIFF decides (kiff/tafs#494): "window" when the draft widens nothing a Card in
     // force allows, so a tap inside an approval window does; "critical" when it needs the fingerprint.
     ...(d.confirm_key === "window" || d.confirm_key === "critical" ? { confirmKey: d.confirm_key } : {}),
