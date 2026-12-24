@@ -449,6 +449,10 @@ final class AsksModelTests: XCTestCase {
         let other = #","category_lines":[{"group":"goes_ahead","category":"read","words":"Read the shop's charges"}]"#
         XCTAssertNil(ComputerAskCard.heading(.draft(try draft(titled + connects + other)), act: .newCard, model: model),
                      "KIFF's lines without a connection line: no Approve")
+        XCTAssertNil(ComputerAskCard.heading(.draft(try draft(#","cards":[]"# + connects)), act: .newCard, model: model),
+                     "a no-app draft that names a connection without its line: no Approve either")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","cards":[]"#)), act: .newCard, model: model),
+                       Words.Approval.NoApp.title, "a no-app draft that connects nothing keeps its own title")
         XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled)), act: .newCard, model: model),
                        "Morning charges total's Card", "it connects nothing: its title, with the Cards' own lines")
         XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","card_title":"\u200B""# + line)), act: .newCard, model: model),

@@ -128,8 +128,9 @@ struct ComputerAskCard: View {
     /// an app is given only on a card that names it (the one rule on both phones).
     static func heading(_ frame: AppModel.AskFrame, act: AskAct?, model: AppModel) -> String? {
         if case .draft(let draft) = frame {
-            if noApp(draft) { return Words.Approval.NoApp.title }
+            // Whatever card it is, a no-app one included: each connection named, or no Approve.
             if !connectionsNamed(draft) { return nil }
+            if noApp(draft) { return Words.Approval.NoApp.title }
             if let kiff = draft.cardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
         }
         return act.flatMap(title(model: model))
