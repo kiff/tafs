@@ -1478,9 +1478,15 @@ export function servedNotice(notice: Record<string, unknown>, words: SuggestWord
   return ideas.length ? { ...rest, text: [rest.text, ...ideas].filter((t) => typeof t === "string" && t !== "").join("\n") } : rest;
 }
 
-/** A tool by its own name in words ("read_charge" → "Read charge"), never by a title of Coach's, which can say something else. */
+/**
+ * A tool by its own name in words ("read_charge" → "Read charge"), never by a title of Coach's, which can say something else.
+ * A name in capitals that ends in small letters is the app's own with planque's mark for the connection after it
+ * ("OUTLOOK_QUERY_EMAILS_hz35", `grantSuffix`), and that mark says nothing to a person. On a name in small letters nothing
+ * tells the two apart ("read_data"), so it stays whole.
+ */
 export function toolNamed(tool: string): string {
-  const words = tool.replace(/_/g, " ");
+  const own = /^(.*\p{Lu}.*)_(?=\d*\p{Ll})[\p{Ll}\d]{4}\d{0,2}$/u.exec(tool)?.[1];
+  const words = (own && !/\p{Ll}/u.test(own) ? own : tool).replace(/_/g, " ");
   // A name written all in capitals ("OUTLOOK_QUERY_EMAILS", as some catalogs name tools) reads as a sentence, never shouted.
   const plain = /\p{Lu}/u.test(words) && !/\p{Ll}/u.test(words) ? words.toLowerCase() : words;
   return plain.replace(/^./, (c) => c.toUpperCase());
