@@ -1,1 +1,2 @@
 - When your taf gives you a list, it says where it looked. Ask whether that's all and it looks in the places it left out, junk mail for one, instead of telling you nothing was missed. And when you ask again for something that didn't work before, it tries again ([tafs.md](docs/tafs.md)).
+- **No list of phrases holds back a card of Coach's:** Coach's definition no longer carries the wording rules that refused a card for how it was worded, a true "it changes nothing" among them. What a card does is on its own lines (`contracts/coach-wording.json` is gone, with what sent it).
