@@ -12985,6 +12985,9 @@ final class AppModel: ObservableObject {
     /// sheet, a call) keeps it, as on Android: only the screen locking (`screenLocked`) and KIFF's own clock end the
     /// fingerprint session, so connecting an app asks for one Face ID, not two.
     func cameToForeground() {
+        // A computer's request lives minutes, and its silent push isn't promised (low power, many at once): read again whenever
+        // the app comes to the front, whichever screen is open, the brief too.
+        Task { [weak self] in await self?.loadAsks() }
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }
