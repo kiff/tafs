@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID sau Touch ID",
   "approval.first_taf": "Configurarea unui taf are nevoie de aprobări: Coach vă cere să-i aprobați instrumentele și Cardul tafului.",
+  "approval.go_on_not_yet": "Aplicația tafs de pe telefon nu poate afișa încă asta. Faceți-o pe telefon, în {place}.",
+  "approval.go_on_on_phone": "Asta se face pe telefon, în {place}.",
   "approval.has_no_face_id_touch": "Acest dispozitiv ({device}) nu are Face ID sau Touch ID, așa că nu poate aproba. Aprobați pe alt iPhone, iPad sau telefon Android conectat la contul dvs.",
   "approval.has_no_passcode_needs_one": "Acest dispozitiv ({device}) nu are cod de acces, iar {either} are nevoie de unul. Setați un cod de acces în {kind}, adăugați {either_2}, apoi reveniți.",
   "approval.hello.before": "Se aprobă: {act}. Windows Hello vă cere PIN-ul, fața sau amprenta.",

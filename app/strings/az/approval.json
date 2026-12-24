@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID və ya Touch ID",
   "approval.first_taf": "Taf-ın qurulması təsdiqlər tələb edir: Coach sizdən onun alətlərini və taf-ın Card-ını təsdiq etməyi xahiş edir.",
+  "approval.go_on_not_yet": "Telefonunuzdakı tafs tətbiqi bunu hələ göstərə bilmir. Bunu telefonunuzda edin: {place}.",
+  "approval.go_on_on_phone": "Bu, telefonunuzda edilir: {place}.",
   "approval.has_no_face_id_touch": "Bu cihazda ({device}) Face ID və ya Touch ID yoxdur, ona görə təsdiq edə bilmir. Hesabınıza daxil olmuş başqa iPhone, iPad və ya Android telefonda təsdiq edin.",
   "approval.has_no_passcode_needs_one": "Bu cihazda ({device}) parol yoxdur, {either} isə ona ehtiyac duyur. Parolu burada qurun: {kind}, sonra əlavə edin: {either_2}, sonra qayıdın.",
   "approval.hello.before": "Təsdiq edilir: {act}. Windows Hello PIN-inizi, üzünüzü və ya barmaq izinizi istəyir.",

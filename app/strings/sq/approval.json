@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ose Touch ID",
   "approval.first_taf": "Konfigurimi i një taf kërkon miratime: Coach ju kërkon të miratoni mjetet e tij dhe Card-in e taf-it.",
+  "approval.go_on_not_yet": "Aplikacioni tafs në telefonin tuaj nuk mund ta shfaqë ende këtë. Bëjeni në telefonin tuaj, te {place}.",
+  "approval.go_on_on_phone": "Kjo bëhet në telefonin tuaj, te {place}.",
   "approval.has_no_face_id_touch": "Kjo pajisje ({device}) nuk ka Face ID ose Touch ID, ndaj nuk mund të miratojë. Miratoni në një iPhone, iPad ose telefon Android tjetër të hyrë në llogarinë tuaj.",
   "approval.has_no_passcode_needs_one": "Kjo pajisje ({device}) nuk ka kod, dhe {either} ka nevojë për një. Vendosni një kod te: {kind}, pastaj shtoni: {either_2}, pastaj ktheheni.",
   "approval.hello.before": "Po miratohet: {act}. Windows Hello kërkon PIN-in, fytyrën ose gjurmën e gishtit tuaj.",

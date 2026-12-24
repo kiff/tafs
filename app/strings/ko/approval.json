@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID 또는 Touch ID",
   "approval.first_taf": "taf를 설정하려면 승인이 필요합니다. Coach가 도구와 taf의 Card를 승인해 달라고 요청합니다.",
+  "approval.go_on_not_yet": "휴대폰의 tafs 앱에서는 아직 이것을 표시할 수 없습니다. 휴대폰의 {place}에서 하세요.",
+  "approval.go_on_on_phone": "이것은 휴대폰의 {place}에서 합니다.",
   "approval.has_no_face_id_touch": "이 {device}에는 Face ID나 Touch ID가 없어 승인할 수 없습니다. 내 계정으로 로그인한 다른 iPhone, iPad 또는 Android 휴대폰에서 승인하세요.",
   "approval.has_no_passcode_needs_one": "이 {device}에는 암호가 없는데, {either}에는 암호가 필요합니다. {kind}에서 암호를 설정하고 {either_2}을(를) 추가한 뒤 돌아오세요.",
   "approval.hello.before": "승인 중: {act}. Windows Hello가 PIN, 얼굴 또는 지문을 요청합니다.",

@@ -50,6 +50,7 @@ import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-ou
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
+import { goOnWith, wantsSignature } from "./go-on.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
 import { bundledPack, tagMatches, wordsLanguage, wordsTag, type WordsPack } from "./app-words.js";
@@ -12325,6 +12326,8 @@ const CREDITS_CODES = ["credits_used_up", "limit_reached", "no_plan"];
  */
 async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): Promise<Record<string, unknown> | undefined> {
   const code = err.extra?.code;
+  // Nobody signed it: how they can, from here or from their phone (go-on.ts). Every signed request's refusal passes here.
+  if (wantsSignature(err.status, code)) return { ...err.extra, ...(await howToGoOn(event, deps)) };
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
@@ -12340,6 +12343,13 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   } catch {
     return err.extra;
   }
+}
+
+/** KIFF's word for how to go on with this very request (`go_on`), or nothing: the refusal then says what it always did. */
+async function howToGoOn(event: HTTPEvent, deps: Deps): Promise<{ go_on?: string }> {
+  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+  const word = await goOnWith({ token: bearer(event), method: event.requestContext.http.method.toUpperCase(), uri, body: rawBody(event) }, deps.fetch ?? fetch, deps.kiffBase);
+  return word ? { go_on: word } : {};
 }
 
 /**

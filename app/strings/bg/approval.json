@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID или Touch ID",
   "approval.first_taf": "Настройването на taf изисква одобрения: Coach ви моли да одобрите инструментите му и Card на taf.",
+  "approval.go_on_not_yet": "Приложението tafs на телефона ви още не може да покаже това. Направете го от телефона си, в {place}.",
+  "approval.go_on_on_phone": "Това се прави от телефона ви, в {place}.",
   "approval.has_no_face_id_touch": "Този {device} няма Face ID или Touch ID, така че не може да одобрява. Одобрявайте на друг iPhone, iPad или телефон с Android, влязъл в акаунта ви.",
   "approval.has_no_passcode_needs_one": "Този {device} няма код за достъп, а {either} изисква такъв. Задайте код за достъп в {kind}, добавете {either_2} и се върнете.",
   "approval.hello.before": "Одобряване: {act}. Windows Hello иска вашия ПИН код, лице или отпечатък.",

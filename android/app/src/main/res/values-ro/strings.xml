@@ -126,6 +126,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID sau Touch ID</string>
     <string name="approval_first_taf">Configurarea unui taf are nevoie de aprobări: Coach vă cere să-i aprobați instrumentele și Cardul tafului.</string>
+    <string name="approval_go_on_not_yet">Aplicația tafs de pe telefon nu poate afișa încă asta. Faceți-o pe telefon, în %1$s.</string>
+    <string name="approval_go_on_on_phone">Asta se face pe telefon, în %1$s.</string>
     <string name="approval_has_no_face_id_touch">Acest dispozitiv (%1$s) nu are Face ID sau Touch ID, așa că nu poate aproba. Aprobați pe alt iPhone, iPad sau telefon Android conectat la contul dvs.</string>
     <string name="approval_has_no_passcode_needs_one">Acest dispozitiv (%1$s) nu are cod de acces, iar %2$s are nevoie de unul. Setați un cod de acces în %3$s, adăugați %4$s, apoi reveniți.</string>
     <string name="approval_hello_before">Se aprobă: %1$s. Windows Hello vă cere PIN-ul, fața sau amprenta.</string>

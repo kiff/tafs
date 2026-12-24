@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID vagy Touch ID",
   "approval.first_taf": "Egy taf beállításához jóváhagyások kellenek: a Coach megkér, hogy hagyd jóvá az eszközeit és a taf Cardját.",
+  "approval.go_on_not_yet": "A telefonodon lévő tafs alkalmazás ezt még nem tudja megjeleníteni. Intézd el a telefonodon: {place}.",
+  "approval.go_on_on_phone": "Ezt a telefonodon intézed: {place}.",
   "approval.has_no_face_id_touch": "Ezen az eszközön ({device}) nincs Face ID vagy Touch ID, ezért nem tud jóváhagyni. Hagyd jóvá egy másik, a fiókodba bejelentkezett iPhone-on, iPaden vagy Android-telefonon.",
   "approval.has_no_passcode_needs_one": "Ezen az eszközön ({device}) nincs jelkód, pedig ehhez kell egy: {either}. Állíts be jelkódot itt: {kind}, add hozzá ezt: {either_2}, majd gyere vissza.",
   "approval.hello.before": "Jóváhagyás: {act}. A Windows Hello a PIN-kódodat, az arcodat vagy az ujjlenyomatodat kéri.",

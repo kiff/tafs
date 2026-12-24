@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ali Touch ID",
   "approval.first_taf": "Nastavitev tafa potrebuje odobritve: Coach vas prosi, da odobrite njegova orodja in Card tafa.",
+  "approval.go_on_not_yet": "Aplikacija tafs v telefonu tega še ne more prikazati. To naredite v telefonu: {place}.",
+  "approval.go_on_on_phone": "To se naredi v telefonu: {place}.",
   "approval.has_no_face_id_touch": "Ta {device} nima Face ID ali Touch ID, zato ne more odobravati. Odobrite na drugem iPhonu, iPadu ali telefonu Android, prijavljenem v vaš račun.",
   "approval.has_no_passcode_needs_one": "Ta {device} nima gesla, {either} pa ga potrebuje. Nastavite geslo v {kind}, nato dodajte {either_2} in se vrnite.",
   "approval.hello.before": "Odobritev: {act}. Windows Hello zahteva vaš PIN, obraz ali prstni odtis.",

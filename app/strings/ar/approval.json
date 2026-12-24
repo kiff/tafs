@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID أو Touch ID",
   "approval.first_taf": "يحتاج إعداد taf إلى موافقات: يطلب منك Coach الموافقة على أدواته وعلى Card الخاصة بالـ taf.",
+  "approval.go_on_not_yet": "لا يستطيع تطبيق tafs على هاتفك عرض هذا بعد. نفّذه من هاتفك، في {place}.",
+  "approval.go_on_on_phone": "يتم هذا من هاتفك، في {place}.",
   "approval.has_no_face_id_touch": "لا يحتوي هذا الجهاز ({device}) على Face ID أو Touch ID فلا يستطيع الموافقة. وافق من iPhone أو iPad أو هاتف Android آخر مسجّل الدخول إلى حسابك.",
   "approval.has_no_passcode_needs_one": "لا يوجد رمز مرور على هذا الجهاز ({device})، و{either} يحتاج إلى واحد. اضبط رمز مرور من {kind}، ثم أضف {either_2}، ثم عُد.",
   "approval.hello.before": "الموافقة على: {act}. سيطلب Windows Hello رمز PIN أو وجهك أو بصمتك.",

@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID or Touch ID",
   "approval.first_taf": "Setting up a taf needs approvals: Coach asks you to approve its tools and the taf's Card.",
+  "approval.go_on_not_yet": "Your phone's tafs app can't show this one yet. Do it on your phone, in {place}.",
+  "approval.go_on_on_phone": "This is done on your phone, in {place}.",
   "approval.has_no_face_id_touch": "This {device} has no Face ID or Touch ID, so it can't approve. Approve on another iPhone, iPad or Android phone signed in to your account.",
   "approval.has_no_passcode_needs_one": "This {device} has no passcode, and {either} needs one. Set a passcode in {kind}, then add {either_2}, then come back.",
   "approval.hello.before": "Approving: {act}. Windows Hello asks for your PIN, face or fingerprint.",

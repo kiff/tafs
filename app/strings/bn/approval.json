@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID বা Touch ID",
   "approval.first_taf": "taf সেট আপ করতে অনুমোদন লাগে: Coach আপনাকে তার টুল ও taf-এর Card অনুমোদন করতে বলে।",
+  "approval.go_on_not_yet": "আপনার ফোনের tafs অ্যাপ এটি এখনো দেখাতে পারে না। এটি আপনার ফোনে করুন, {place}-এ।",
+  "approval.go_on_on_phone": "এটি আপনার ফোনে করা হয়, {place}-এ।",
   "approval.has_no_face_id_touch": "এই {device}-এ Face ID বা Touch ID নেই, তাই এটি অনুমোদন করতে পারে না। আপনার অ্যাকাউন্টে সাইন ইন করা অন্য iPhone, iPad বা Android ফোনে অনুমোদন করুন।",
   "approval.has_no_passcode_needs_one": "এই {device}-এ পাসকোড নেই, অথচ {either}-এর জন্য তা লাগে। {kind}-এ পাসকোড সেট করুন, তারপর {either_2} যোগ করুন, তারপর ফিরে আসুন।",
   "approval.hello.before": "অনুমোদন করা হচ্ছে: {act}। Windows Hello আপনার PIN, মুখ বা আঙুলের ছাপ চাইবে।",

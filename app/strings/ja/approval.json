@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face IDまたはTouch ID",
   "approval.first_taf": "tafの設定には承認が必要です。Coachが、ツールとtafのCardの承認を求めます。",
+  "approval.go_on_not_yet": "スマートフォンの tafs アプリでは、まだこれを表示できません。スマートフォンの {place} で行ってください。",
+  "approval.go_on_on_phone": "これはスマートフォンの {place} で行います。",
   "approval.has_no_face_id_touch": "この{device}にはFace IDもTouch IDもないため、承認できません。アカウントにサインインしている別のiPhone、iPad、またはAndroidスマートフォンで承認してください。",
   "approval.has_no_passcode_needs_one": "この{device}にはパスコードがなく、{either}にはパスコードが必要です。{kind}でパスコードを設定し、{either_2}を追加してから戻ってください。",
   "approval.hello.before": "承認中：{act}。Windows Hello が PIN、顔、または指紋を求めます。",

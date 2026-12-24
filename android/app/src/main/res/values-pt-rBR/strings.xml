@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ou Touch ID</string>
     <string name="approval_first_taf">Configurar um taf requer aprovações: o Coach pede que você aprove as ferramentas dele e o Card do taf.</string>
+    <string name="approval_go_on_not_yet">O app tafs do celular ainda não consegue mostrar isto. Faça no celular, em %1$s.</string>
+    <string name="approval_go_on_on_phone">Isto é feito no celular, em %1$s.</string>
     <string name="approval_has_no_face_id_touch">Este %1$s não tem Face ID nem Touch ID, por isso não pode aprovar. Aprove em outro iPhone, iPad ou telefone Android conectado à sua conta.</string>
     <string name="approval_has_no_passcode_needs_one">Este %1$s não tem código, e %2$s precisa de um. Defina um código em %3$s, adicione %4$s e depois volte.</string>
     <string name="approval_hello_before">A aprovar: %1$s. O Windows Hello pede o seu PIN, o rosto ou a impressão digital.</string>

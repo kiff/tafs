@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID või Touch ID</string>
     <string name="approval_first_taf">Tafi seadistamine vajab kinnitusi: Coach palub sul kinnitada selle tööriistad ja tafi Cardi.</string>
+    <string name="approval_go_on_not_yet">Sinu telefoni tafs-rakendus ei saa seda veel näidata. Tee see oma telefonis: %1$s.</string>
+    <string name="approval_go_on_on_phone">Seda tehakse sinu telefonis: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Selles seadmes (%1$s) pole Face ID-d ega Touch ID-d, seega ei saa see kinnitada. Kinnita mõnes teises iPhone\'is, iPadis või Android-telefonis, mis on sinu kontole sisse logitud.</string>
     <string name="approval_has_no_passcode_needs_one">Selles seadmes (%1$s) pole pääsukoodi, aga see on vajalik: %2$s. Määra pääsukood menüüs %3$s, siis lisa %4$s ja tule tagasi.</string>
     <string name="approval_hello_before">Kinnitamine: %1$s. Windows Hello küsib sinu PIN-i, nägu või sõrmejälge.</string>

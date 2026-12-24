@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID of Touch ID",
   "approval.first_taf": "Een taf instellen vraagt om goedkeuringen: Coach vraagt je zijn tools en de Card van het taf goed te keuren.",
+  "approval.go_on_not_yet": "De tafs-app op je telefoon kan dit nog niet tonen. Doe het op je telefoon, in {place}.",
+  "approval.go_on_on_phone": "Dit doe je op je telefoon, in {place}.",
   "approval.has_no_face_id_touch": "Deze {device} heeft geen Face ID of Touch ID en kan dus niet goedkeuren. Keur goed op een andere iPhone, iPad of Android-telefoon die met je account is ingelogd.",
   "approval.has_no_passcode_needs_one": "Deze {device} heeft geen toegangscode, en {either} vereist er een. Stel een toegangscode in via {kind}, voeg daarna {either_2} toe en kom dan terug.",
   "approval.hello.before": "Goedkeuren: {act}. Windows Hello vraagt om je pincode, je gezicht of je vingerafdruk.",

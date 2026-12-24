@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ose Touch ID</string>
     <string name="approval_first_taf">Konfigurimi i një taf kërkon miratime: Coach ju kërkon të miratoni mjetet e tij dhe Card-in e taf-it.</string>
+    <string name="approval_go_on_not_yet">Aplikacioni tafs në telefonin tuaj nuk mund ta shfaqë ende këtë. Bëjeni në telefonin tuaj, te %1$s.</string>
+    <string name="approval_go_on_on_phone">Kjo bëhet në telefonin tuaj, te %1$s.</string>
     <string name="approval_has_no_face_id_touch">Kjo pajisje (%1$s) nuk ka Face ID ose Touch ID, ndaj nuk mund të miratojë. Miratoni në një iPhone, iPad ose telefon Android tjetër të hyrë në llogarinë tuaj.</string>
     <string name="approval_has_no_passcode_needs_one">Kjo pajisje (%1$s) nuk ka kod, dhe %2$s ka nevojë për një. Vendosni një kod te: %3$s, pastaj shtoni: %4$s, pastaj ktheheni.</string>
     <string name="approval_hello_before">Po miratohet: %1$s. Windows Hello kërkon PIN-in, fytyrën ose gjurmën e gishtit tuaj.</string>

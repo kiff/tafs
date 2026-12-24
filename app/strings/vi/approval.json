@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID hoặc Touch ID",
   "approval.first_taf": "Thiết lập một taf cần phê duyệt: Coach nhờ bạn phê duyệt các công cụ của nó và Card của taf.",
+  "approval.go_on_not_yet": "Ứng dụng tafs trên điện thoại của bạn chưa thể hiển thị mục này. Hãy làm trên điện thoại của bạn, trong {place}.",
+  "approval.go_on_on_phone": "Việc này được làm trên điện thoại của bạn, trong {place}.",
   "approval.has_no_face_id_touch": "{device} này không có Face ID hay Touch ID nên không thể phê duyệt. Hãy phê duyệt trên iPhone, iPad hoặc điện thoại Android khác đã đăng nhập vào tài khoản của bạn.",
   "approval.has_no_passcode_needs_one": "{device} này chưa có mật mã, và {either} cần một cái. Hãy đặt mật mã trong {kind}, rồi thêm {either_2}, rồi quay lại.",
   "approval.hello.before": "Đang phê duyệt: {act}. Windows Hello sẽ yêu cầu mã PIN, khuôn mặt hoặc vân tay của bạn.",

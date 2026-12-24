@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID arba Touch ID",
   "approval.first_taf": "Nustatant taf reikia patvirtinimų: Coach paprašys patvirtinti jo įrankius ir taf Card.",
+  "approval.go_on_not_yet": "Telefono programėlė tafs to dar negali parodyti. Atlikite tai telefone: {place}.",
+  "approval.go_on_on_phone": "Tai atliekama telefone: {place}.",
   "approval.has_no_face_id_touch": "Šis įrenginys ({device}) neturi Face ID ar Touch ID, todėl negali tvirtinti. Tvirtinkite kitame iPhone, iPad ar Android telefone, prisijungusiame prie jūsų paskyros.",
   "approval.has_no_passcode_needs_one": "Šis įrenginys ({device}) neturi prieigos kodo, o jo reikia ({either}). Nustatykite prieigos kodą ({kind}), tada pridėkite: {either_2}, ir grįžkite.",
   "approval.hello.before": "Tvirtinama: {act}. Windows Hello paprašys jūsų PIN, veido arba piršto antspaudo.",

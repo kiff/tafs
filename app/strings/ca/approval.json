@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID o Touch ID",
   "approval.first_taf": "Configurar un taf necessita aprovacions: Coach et demana que n'aprovis les eines i el Card del taf.",
+  "approval.go_on_not_yet": "L'app tafs del telèfon encara no pot mostrar això. Fes-ho al telèfon, a {place}.",
+  "approval.go_on_on_phone": "Això es fa al telèfon, a {place}.",
   "approval.has_no_face_id_touch": "Aquest dispositiu ({device}) no té Face ID ni Touch ID, així que no pot aprovar. Aprova en un altre iPhone, iPad o telèfon Android amb la sessió iniciada al teu compte.",
   "approval.has_no_passcode_needs_one": "Aquest dispositiu ({device}) no té codi d'accés, i {either} en necessita un. Configura un codi d'accés a {kind}, afegeix {either_2} i torna.",
   "approval.hello.before": "Aprovant: {act}. Windows Hello et demana el PIN, la cara o l'empremta.",

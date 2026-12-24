@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID эсвэл Touch ID</string>
     <string name="approval_first_taf">Taf тохируулахад зөвшөөрөл шаардлагатай: Coach таныг түүний хэрэгслүүд болон taf-ын Card-ыг зөвшөөрөхийг хүснэ.</string>
+    <string name="approval_go_on_not_yet">Таны утасны tafs апп үүнийг одоогоор харуулж чадахгүй. Үүнийг утсан дээрээ хийнэ үү: %1$s.</string>
+    <string name="approval_go_on_on_phone">Үүнийг утсан дээрээ хийнэ: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Энэ %1$s-д Face ID эсвэл Touch ID байхгүй тул зөвшөөрч чадахгүй. Таны бүртгэлд нэвтэрсэн өөр iPhone, iPad эсвэл Android утсан дээр зөвшөөрнө үү.</string>
     <string name="approval_has_no_passcode_needs_one">Энэ %1$s-д нууц код байхгүй бөгөөд %2$s түүнийг шаарддаг. %3$s хэсэгт нууц код тохируулж, дараа нь %4$s-ийг нэмээд буцаж ирнэ үү.</string>
     <string name="approval_hello_before">Батлах: %1$s. Windows Hello таны PIN, царай эсвэл хурууны хээг асууна.</string>

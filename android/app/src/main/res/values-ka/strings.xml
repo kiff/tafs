@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ან Touch ID</string>
     <string name="approval_first_taf">taf-ის დაყენებას დამტკიცებები სჭირდება: Coach გთხოვთ, დაამტკიცოთ მისი ინსტრუმენტები და taf-ის Card.</string>
+    <string name="approval_go_on_not_yet">ტელეფონის tafs აპს ამის ჩვენება ჯერ არ შეუძლია. გააკეთეთ ეს ტელეფონზე: %1$s.</string>
+    <string name="approval_go_on_on_phone">ეს ტელეფონზე კეთდება: %1$s.</string>
     <string name="approval_has_no_face_id_touch">ამ მოწყობილობას (%1$s) არ აქვს Face ID ან Touch ID, ამიტომ დამტკიცება არ შეუძლია. დაამტკიცეთ სხვა iPhone-ზე, iPad-ზე ან Android ტელეფონზე, რომელიც თქვენს ანგარიშშია შესული.</string>
     <string name="approval_has_no_passcode_needs_one">ამ მოწყობილობას (%1$s) არ აქვს პაროლი, ხოლო %2$s-ს ის სჭირდება. დააყენეთ პაროლი აქ: %3$s, შემდეგ დაამატეთ: %4$s, შემდეგ დაბრუნდით.</string>
     <string name="approval_hello_before">დამტკიცება: %1$s. Windows Hello მოგთხოვთ PIN-ს, სახეს ან თითის ანაბეჭდს.</string>

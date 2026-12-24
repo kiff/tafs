@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vagy Touch ID</string>
     <string name="approval_first_taf">Egy taf beállításához jóváhagyások kellenek: a Coach megkér, hogy hagyd jóvá az eszközeit és a taf Cardját.</string>
+    <string name="approval_go_on_not_yet">A telefonodon lévő tafs alkalmazás ezt még nem tudja megjeleníteni. Intézd el a telefonodon: %1$s.</string>
+    <string name="approval_go_on_on_phone">Ezt a telefonodon intézed: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Ezen az eszközön (%1$s) nincs Face ID vagy Touch ID, ezért nem tud jóváhagyni. Hagyd jóvá egy másik, a fiókodba bejelentkezett iPhone-on, iPaden vagy Android-telefonon.</string>
     <string name="approval_has_no_passcode_needs_one">Ezen az eszközön (%1$s) nincs jelkód, pedig ehhez kell egy: %2$s. Állíts be jelkódot itt: %3$s, add hozzá ezt: %4$s, majd gyere vissza.</string>
     <string name="approval_hello_before">Jóváhagyás: %1$s. A Windows Hello a PIN-kódodat, az arcodat vagy az ujjlenyomatodat kéri.</string>

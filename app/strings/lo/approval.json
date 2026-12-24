@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ຫຼື Touch ID",
   "approval.first_taf": "ການຕັ້ງ taf ຕ້ອງການການອະນຸມັດ: Coach ຂໍໃຫ້ທ່ານອະນຸມັດເຄື່ອງມືຂອງມັນ ແລະ Card ຂອງ taf.",
+  "approval.go_on_not_yet": "ແອັບ tafs ໃນໂທລະສັບຂອງທ່ານຍັງສະແດງສິ່ງນີ້ບໍ່ໄດ້. ເຮັດມັນໃນໂທລະສັບຂອງທ່ານ, ໃນ {place}.",
+  "approval.go_on_on_phone": "ສິ່ງນີ້ເຮັດໃນໂທລະສັບຂອງທ່ານ, ໃນ {place}.",
   "approval.has_no_face_id_touch": "{device} ນີ້ບໍ່ມີ Face ID ຫຼື Touch ID ສະນັ້ນມັນອະນຸມັດບໍ່ໄດ້. ອະນຸມັດໃນ iPhone, iPad ຫຼື ໂທລະສັບ Android ເຄື່ອງອື່ນທີ່ເຂົ້າສູ່ລະບົບບັນຊີຂອງທ່ານ.",
   "approval.has_no_passcode_needs_one": "{device} ນີ້ບໍ່ມີລະຫັດຜ່ານ ແລະ {either} ຕ້ອງການມັນ. ຕັ້ງລະຫັດຜ່ານໃນ {kind} ແລ້ວເພີ່ມ {either_2} ແລ້ວກັບມາ.",
   "approval.hello.before": "ກຳລັງອະນຸມັດ: {act}. Windows Hello ຈະຖາມ PIN, ໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ.",

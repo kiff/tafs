@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID of Touch ID</string>
     <string name="approval_first_taf">Een taf instellen vraagt om goedkeuringen: Coach vraagt je zijn tools en de Card van het taf goed te keuren.</string>
+    <string name="approval_go_on_not_yet">De tafs-app op je telefoon kan dit nog niet tonen. Doe het op je telefoon, in %1$s.</string>
+    <string name="approval_go_on_on_phone">Dit doe je op je telefoon, in %1$s.</string>
     <string name="approval_has_no_face_id_touch">Deze %1$s heeft geen Face ID of Touch ID en kan dus niet goedkeuren. Keur goed op een andere iPhone, iPad of Android-telefoon die met je account is ingelogd.</string>
     <string name="approval_has_no_passcode_needs_one">Deze %1$s heeft geen toegangscode, en %2$s vereist er een. Stel een toegangscode in via %3$s, voeg daarna %4$s toe en kom dan terug.</string>
     <string name="approval_hello_before">Goedkeuren: %1$s. Windows Hello vraagt om je pincode, je gezicht of je vingerafdruk.</string>

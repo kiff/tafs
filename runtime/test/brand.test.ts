@@ -209,6 +209,8 @@ describe("Account > Brand", () => {
     // Unsigned: refused, nothing kept.
     const unsigned = await w.call("PUT", "/v1/brand", { ...KIT, kit_sha256: sha });
     expect(unsigned).toMatchObject({ status: 403, body: { code: "signature_required" } });
+    // KIFF is asked only how this could go on, with nothing signed.
+    expect(w.asked.splice(0)).toEqual([{ method: "PUT", uri: "/v1/brand", body_sha256: expect.any(String) }]);
     // A hash of other fields: what the app drew isn't what it sends.
     const changed = await w.call("PUT", "/v1/brand", { ...KIT, signature: "Acme", kit_sha256: sha }, { signed: true });
     expect(changed).toMatchObject({ status: 409, body: { code: "brand_changed" } });

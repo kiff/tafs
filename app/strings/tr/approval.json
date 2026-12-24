@@ -52,6 +52,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID veya Touch ID",
   "approval.first_taf": "Bir taf kurmak onay gerektirir: Coach, araçlarını ve taf'ın Card'ını onaylamanızı ister.",
+  "approval.go_on_not_yet": "Telefonunuzdaki tafs uygulaması bunu henüz gösteremiyor. Bunu telefonunuzda yapın: {place}.",
+  "approval.go_on_on_phone": "Bu, telefonunuzda yapılır: {place}.",
   "approval.has_no_face_id_touch": "Bu {device} cihazında Face ID veya Touch ID yok, bu yüzden onay veremez. Hesabınızda oturum açık olan başka bir iPhone, iPad veya Android telefondan onaylayın.",
   "approval.has_no_passcode_needs_one": "Bu {device} cihazında parola yok, ve şunun için gerekir: {either}. Şuradan bir parola belirleyin: {kind}, sonra ekleyin: {either_2}, sonra geri dönün.",
   "approval.hello.before": "Onaylanıyor: {act}. Windows Hello PIN'inizi, yüzünüzü veya parmak izinizi ister.",

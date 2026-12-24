@@ -152,6 +152,8 @@ object Words {
     val faceId: String get() = Res.s(R.string.approval_face_id)
     val faceIdTouchId: String get() = Res.s(R.string.approval_face_id_touch_id)
     val firstTaf: String get() = Res.s(R.string.approval_first_taf)
+    fun goOnNotYet(place: String): String = Res.s(R.string.approval_go_on_not_yet, place)
+    fun goOnOnPhone(place: String): String = Res.s(R.string.approval_go_on_on_phone, place)
     fun hasNoFaceIdTouch(device: String): String = Res.s(R.string.approval_has_no_face_id_touch, device, Words.demonstrative(device, capital = true))
     fun hasNoPasscodeNeedsOne(device: String, either: String, kind: String, either2: String): String = Res.s(R.string.approval_has_no_passcode_needs_one, device, either, kind, either2, Words.demonstrative(device, capital = true))
     object Hello {

@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID یا Touch ID</string>
     <string name="approval_first_taf">taf بنانے کے لیے منظوریاں چاہییں: Coach آپ سے اس کے ٹولز اور taf کا Card منظور کرنے کو کہتا ہے۔</string>
+    <string name="approval_go_on_not_yet">آپ کے فون کی tafs ایپ ابھی اسے نہیں دکھا سکتی۔ اسے اپنے فون پر کریں، %1$s میں۔</string>
+    <string name="approval_go_on_on_phone">یہ آپ کے فون پر کیا جاتا ہے، %1$s میں۔</string>
     <string name="approval_has_no_face_id_touch">اس %1$s میں Face ID یا Touch ID نہیں ہے، اس لیے یہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور iPhone، iPad یا Android فون پر منظور کریں۔</string>
     <string name="approval_has_no_passcode_needs_one">اس %1$s میں پاس کوڈ نہیں ہے، اور %2$s کو اس کی ضرورت ہے۔ %3$s میں پاس کوڈ سیٹ کریں، پھر %4$s شامل کریں، پھر لوٹ آئیں۔</string>
     <string name="approval_hello_before">منظور ہو رہا ہے: %1$s۔ Windows Hello آپ کا PIN، چہرہ یا فنگر پرنٹ مانگتا ہے۔</string>

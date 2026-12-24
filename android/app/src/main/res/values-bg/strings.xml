@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>
     <string name="approval_first_taf">Настройването на taf изисква одобрения: Coach ви моли да одобрите инструментите му и Card на taf.</string>
+    <string name="approval_go_on_not_yet">Приложението tafs на телефона ви още не може да покаже това. Направете го от телефона си, в %1$s.</string>
+    <string name="approval_go_on_on_phone">Това се прави от телефона ви, в %1$s.</string>
     <string name="approval_has_no_face_id_touch">Този %1$s няма Face ID или Touch ID, така че не може да одобрява. Одобрявайте на друг iPhone, iPad или телефон с Android, влязъл в акаунта ви.</string>
     <string name="approval_has_no_passcode_needs_one">Този %1$s няма код за достъп, а %2$s изисква такъв. Задайте код за достъп в %3$s, добавете %4$s и се върнете.</string>
     <string name="approval_hello_before">Одобряване: %1$s. Windows Hello иска вашия ПИН код, лице или отпечатък.</string>
