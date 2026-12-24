@@ -1412,7 +1412,8 @@ inbox of the taf's own, from a mail app made for agents, stays an option.
   a total's mark, as KIFF lists them (`improve.ts`, `heldCards`): a revision drafted without them takes them off. A kind the
   person lowered on the phone is left out, so the person picks again. A version's Cards meet the same money check at try,
   switch and going live, from KIFF's connection list (409 `money_lookup`, `money_write_closed`), since an improve's version
-  reaches the owner with no Approve.
+  reaches the owner with no Approve. Cards KIFF wrote from the rules the person agreed skip it, as they do at Approve: KIFF
+  shapes them, and only their lines are looked at (409 `card_unworded`).
 - **Words over an answered card leave the chat.** A line Coach wrote over a card the person then answered is false once it's
   answered, whichever card it was (`handler.ts`, `wordsOverAnsweredCards`); words over a card still open stay.
 

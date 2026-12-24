@@ -6576,6 +6576,28 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
   });
 
+  // Cards KIFF wrote from the rules a person agreed are KIFF's to shape, at Approve and here: it puts a charge read beside a
+  // plain read whose calls it asks about too. A Card nobody could read is refused whoever wrote it.
+  it("holds Cards KIFF wrote to their lines alone, at try, switch and going live, and Coach's to KIFF's shape as well", async () => {
+    const cards = [{ id: "asks", lines: ["Asks you before it reads your charges and customers"], on_exceed: "owner", aggregates: [], grants: [{ action: "list_charges_aaa1", opens: [{ class: "money" }] }, { action: "list_customers_aaa1" }] }];
+    const rules = [{ tool: "list_charges_aaa1", each_call: "asks" }, { tool: "list_customers_aaa1", each_call: "asks" }];
+    const steps = async (made: object, lines?: unknown) => {
+      const w = twoVersions();
+      w.account.connections = [{ name: "list_charges_aaa1", read_only: true, class: "money" }, { name: "list_customers_aaa1", read_only: true, class: "read" }];
+      const out: Record<string, unknown> = {};
+      for (const [way, status] of [["try", "draft"], ["switch", "draft"], ["live", "confirmed"]] as const) {
+        w.account.drafts = { drf_v2: { status, agent_id: "rae", ...made, cards: lines === undefined ? cards : [{ ...cards[0], lines }] } as never };
+        const r = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/${way}`, { token: "ana" });
+        out[way] = r.status < 300 ? "ok" : r.body.code;
+      }
+      return out;
+    };
+    const kiffs = { rules, rules_digest: "0".repeat(64), holds: [] };
+    expect(await steps(kiffs)).toEqual({ try: "ok", switch: "ok", live: "ok" });
+    expect(await steps({})).toEqual({ try: "money_lookup", switch: "money_lookup", live: "money_lookup" });
+    expect(await steps(kiffs, null)).toEqual({ try: "card_unworded", switch: "card_unworded", live: "card_unworded" });
+  });
+
   // 30 Nov, a test purchase: an improvement drafted "6 a day" as the pay Card's count of calls; it was signed and
   // installed, and the pay was refused once 6 calls were made. A version's Card is held to a pay's shape as Approve holds it.
   it("refuses a version whose Card counts a checkout pay's calls, at making, try, switch and install, and switches one held to its purchase rule", async () => {

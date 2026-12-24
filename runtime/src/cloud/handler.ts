@@ -10814,9 +10814,13 @@ function versionDraft(taf: Taf, version: AgentVersion): string | undefined {
  * the pay Card's count of calls, it was signed and installed, and the pay was refused once 6 calls were made). A draft
  * KIFF can't show is refused too: what the owner signs couldn't be checked. A draft a caller read already is used as it
  * is; one with no Cards read (KIFF's answer had no list of them) is read again, never taken for a draft with no Card.
+ *
+ * Cards KIFF wrote from the rules a person agreed (DraftRead.made) are held to their lines alone, as at Approve
+ * (approval.ts cardsChecked): what follows holds what Coach wrote to the shape KIFF wants, and KIFF puts one tool's charge
+ * reads beside others where that's right.
  */
 async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps: Deps, draft?: DraftRead): Promise<void> {
-  const { cards: read, lines, terms } = (draft?.cards ? draft : await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined)) ?? {};
+  const { cards: read, lines, terms, made } = (draft?.cards ? draft : await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined)) ?? {};
   if (!read) throw new HTTPError(503, `${n ? `version ${n}'s Card` : "this version's Card"} couldn't be read to check it: try again`);
   // Signed through try, switch and install with no Approve, so held to Approve's own check: each Card's terms, as KIFF marks
   // them, are among the lines its person reads (approval.ts unwordedCard).
@@ -10824,6 +10828,7 @@ async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps:
   if (unworded !== undefined) {
     throw new HTTPError(409, `KIFF drew no lines for some of the Card "${unworded}", so the owner would sign terms they can't read. Draft it again with KIFF's own terms and windows.`, { code: "card_unworded", words: wordsIn(langOf(event)).approval_card_unworded });
   }
+  if (made) return;
   const off = payShapeOff(read);
   if (!off) return lookupsHold(event, n, read, deps);
   const its = n ? `version ${n}'s Card` : "this version's Card";
