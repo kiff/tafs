@@ -78,7 +78,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } fro
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, type GatewayConnection } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, coachStoppedFor, type GatewayConnection } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
@@ -2916,9 +2916,10 @@ const SETUP_NAME_CLAIM = " setup";
  * with KIFF's own words for each Card from its preview; `taken` when a vendor's tool holds
  * one of Coach's names; `unknown` when KIFF didn't answer. Read from KIFF each time, so every
  * phone of the account agrees. After the account's first consent, a missing tool on KIFF's list is
- * connected on its own (coachListedOnTheirOwn) and never asked for.
+ * connected on its own (coachListedOnTheirOwn) and never asked for. What's missing is `to_give` only when it's time to
+ * ask (coachToolsAsked); until then the answer is `given`, with Coach's box open.
  */
-async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIdentity): Promise<Record<string, unknown>> {
+async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me: KIFFIdentity): Promise<Record<string, unknown>> {
   // Production must set publicURL (TAFS_PUBLIC_URL): the Host header is the caller's to send, and
   // the tools are connected at this address.
   const host = event.headers?.host ?? event.headers?.Host;
@@ -2932,15 +2933,22 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
     ]);
     const active = new Map(cards.filter((c) => c.active).map((c) => [c.id, c]));
     // Only the tools and Cards this account is offered: the phone line's only where phone lines are (coachOffers).
-    const offered = coachOffers(me?.tenantID);
+    const offered = coachOffers(me.tenantID);
     const found = coachToolsPlan(there, mcp, offered);
     if (found.taken) return { state: "taken", taken: found.taken };
     const plan = await coachListedOnTheirOwn(token, there, found, mcp, deps);
     // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
     const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
     const issued = missingCards.size === 0;
+    if (!plan.missing.length && issued) return { state: "given" };
+    // Something of Coach's is missing: asked for only where the person can tell what for. Until then its box stays open.
+    const ask = await coachToolsAsked(me, setup, deps, coachFirstConsent(there, mcp) && COACH_CARDS.some((c) => active.has(c.id)), {
+      lacking: new Set([...plan.missing.map((t) => t.name), ...COACH_CARDS.filter((c) => missingCards.has(c.id)).flatMap((c) => c.actions)]),
+      absent: new Set([...plan.missing.map((t) => t.name), ...COACH_CARDS.filter((c) => missingCards.has(c.id) && !active.has(c.id)).flatMap((c) => c.actions)]),
+    });
+    if (!ask) return { state: "given", talks_first: true };
+    // The item tools still missing go along under the same yes; on their own they never ask.
     const items = itemToolsMissing(event, there, deps);
-    if (!plan.missing.length && issued && !items.length) return { state: "given" };
     // Coach's Cards it doesn't hold in force, with KIFF's own words for them: never tafs cloud's copy.
     // Only once every tool is connected: KIFF refuses a Card naming an action no tool declares yet, so
     // with tools missing the phone gets the batch alone, and the Cards on its next read.
@@ -2962,12 +2970,10 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       talks_first: true,
       // A session that approves nothing (Coach started from it with a sealed claim) can't give these: KIFF refuses its
       // signature. The apps say so with their own "approve on another device" line and offer no Give here.
-      ...(VIEWS_ONLY.has(me?.approvalMode ?? "") ? { approves_here: false } : {}),
-      // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
+      ...(VIEWS_ONLY.has(me.approvalMode ?? "") ? { approves_here: false } : {}),
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
-      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { offered, cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set(),
-        newOnly: !plan.missing.length && issued && items.length > 0 }), items, langOf(event)),
+      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { offered, neededFor: ask.neededFor, drafted: card || together ? missingCards : new Set() }), items, langOf(event)),
     };
   } catch (err) {
     if (err instanceof KIFFError) {
@@ -2976,6 +2982,30 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       return { state: "unknown" };
     }
     throw err;
+  }
+}
+
+/**
+ * Whether the step that asks for Coach's tools is shown now (docs/coach.md, "When it's asked for"), and the tool it's
+ * for. One who gave them once is asked when a call of Coach's in their newest chat couldn't be made for want of one. One
+ * who never did is asked once a taf of the account is ready. Neither while a card of Coach's waits on them: one thing is
+ * asked at a time. What can't be read asks nothing.
+ */
+async function coachToolsAsked(me: KIFFIdentity, setup: Taf, deps: Deps, gaveOnce: boolean,
+  tools: { lacking: ReadonlySet<string>; absent: ReadonlySet<string> }): Promise<{ neededFor?: string } | undefined> {
+  try {
+    const cardWaits = async () => waitingRuns(await notEndedHere(deps, me.tenantID, await deps.agents.pausedRuns(me.tenantID)), setup.id, me.subject, nowOf(deps)).length > 0;
+    if (!gaveOnce) {
+      const ready = (await deps.tafs.list(me.tenantID)).some((t) => !t.removing && !t.waits && t.job !== SETUP_JOB);
+      return ready && !(await cardWaits()) ? {} : undefined;
+    }
+    const owner = ownerKey(me);
+    const chat = (await deps.agents.sessions(me.tenantID, setup.id, 5, owner, true)).find((s) => s.owner === owner && phoneChat(s));
+    const neededFor = chat && coachStoppedFor((await deps.agents.session(me.tenantID, chat.id, owner)).events, tools.lacking, tools.absent);
+    return neededFor && !(await cardWaits()) ? { neededFor } : undefined;
+  } catch (err) {
+    console.error("coach tools: whether to ask couldn't be read:", errorKind(err));
+    return undefined;
   }
 }
 

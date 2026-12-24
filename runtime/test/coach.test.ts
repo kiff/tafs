@@ -1633,8 +1633,12 @@ describe("Coach's tools step, at the end of a first Start", () => {
     expect(does.tafs_state).toBe("Read how each taf is set up, its versions and its open runs.");
     expect(does.taf_task).toBe("Hand a taf a task or a message. The taf works under its own Card.");
     expect(does.version_install).toBe("Put a version live.");
-    // The row shows while any tool is still to give, some given or none: it never says Coach has none.
-    expect(step.row).toBe("Coach's tools are waiting for you · Give them");
+    // The row says what to do and what for: looking after their tafs, or the tool a call of Coach's couldn't be made without.
+    expect(step.row).toBe("Give Coach its tools · Coach needs these to look after your tafs.");
+    for (const lang of LANGUAGES) for (const tool of Object.keys(does)) {
+      const w = wordsIn(lang) as unknown as Record<string, string>;
+      expect(coachToolsStep(lang, { neededFor: tool }), `${lang} ${tool}`).toMatchObject({ row: `${w.cts_title} · ${w[`cts_${tool}`]}`, intro: `${w[`cts_${tool}_does`]} ${w.cts_intro}` });
+    }
     // No biometric named and no count of confirmations, in any language: the phone knows what it asks for, and it asks once.
     for (const lang of LANGUAGES) expect(JSON.stringify(coachToolsStep(lang)).toLowerCase(), lang).not.toMatch(/fingerprint|face id|fingerabdruck|empreinte|huella|impronta|impressão digital|vingerafdruck|vingerafdruk|odcisk|twice|zweimal|deux fois|dos veces|due volte|duas vezes|twee keer|dwa razy/);
   });
