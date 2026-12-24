@@ -87,7 +87,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TEST_URL: ${{ vars.TAFS_TEST_URL }}
         run: node .github/upgrade/run.mjs
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}
@@ -131,7 +131,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TEST_URL: ${{ vars.TAFS_TEST_URL }}
         run: node .github/upgrade/run.mjs
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: steps.gate.outputs.go == 'five'
         with:
           # The account id stays out of this public repository.
@@ -190,7 +190,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TEST_URL: ${{ vars.TAFS_TEST_URL }}
         run: node .github/upgrade/run.mjs
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}
