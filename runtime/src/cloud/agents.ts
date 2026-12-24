@@ -403,6 +403,13 @@ export interface Switching {
 /** The KIFF draft a switch still waits for, if any. */
 export const waitsForDraft = (sw: Switching): string | undefined => (sw.plain ? undefined : sw.draft);
 
+/** A switch as the apps are served it: each takes `draft` for a Card to confirm, so it's there only while one waits. */
+export function servedSwitch(sw: Switching): Switching {
+  const { draft: _made, ...rest } = sw;
+  const waits = waitsForDraft(sw);
+  return waits ? { ...rest, draft: waits } : rest;
+}
+
 /**
  * An agent's halt, or its account's, as kiff/agents keeps it: while
  * halted nothing of it runs, and nothing from before the halt ever does. `own` and `tenant` say

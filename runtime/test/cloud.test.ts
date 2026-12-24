@@ -7175,11 +7175,20 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.account.drafts = { drf_v2: "confirmed" };
     const plain = () => void w.agents.switching.set(`t_acme|${RAE}`, { n: 2, draft: "drf_v2", plain: true, at: "2026-11-29T08:00:00Z" });
     const read = (minutes: number) => call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: { ...depsOf(w), now: () => new Date(Date.parse("2026-11-29T08:00:00Z") + minutes * 60_000) } });
-    // Read, it neither goes live by itself nor stands for ever.
+    // Read, it neither goes live by itself nor stands for ever. An app takes `draft` for a Card to confirm: it's served none,
+    // by the read or by the switch asked again from the phone itself.
     plain();
-    expect((await read(4)).body.switching).toMatchObject({ n: 2 });
+    const SERVED = { n: 2, plain: true, at: "2026-11-29T08:00:00Z" };
+    expect((await read(4)).body.switching).toEqual(SERVED);
+    const again = (await call(w, "POST", SWITCH, { token: "ana" })).body;
+    expect(again.switching).toEqual(SERVED);
     expect((await read(5)).body.switching).toBeUndefined();
     expect([liveN(), w.agents.switching.size]).toEqual([1, 0]);
+    // Begun by the phone itself, it's answered the same way.
+    const begun = await call(w, "POST", SWITCH, { token: "ana" });
+    expect(begun).toMatchObject({ status: 200, body: { switching: { n: 2, plain: true } } });
+    expect(again.change).toEqual(begun.body.change);
+    expect([begun.body.switching.draft, w.agents.switching.get(`t_acme|${RAE}`)!.draft]).toEqual([undefined, "drf_v2"]);
     // Cancel cancels.
     plain();
     expect(await call(w, "DELETE", `/v1/tafs/${RAE}/switching`, { token: "ana" })).toMatchObject({ status: 200, body: { cancelled: true } });

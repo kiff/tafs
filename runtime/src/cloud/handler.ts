@@ -17,7 +17,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, waitsForDraft } from "./agents.js";
+import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
@@ -9029,7 +9029,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       const built = builtOnOf(v.n, taf, listedNs, w);
       return { ...v, created, ...(v.n === 1 && !v.by ? { note: w.version_first_note } : { note: rewordNote(v.note, v.n, taf, w) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
     });
-    return { versions, ...(state.switching ? { switching: state.switching } : {}) };
+    return { versions, ...(state.switching ? { switching: servedSwitch(state.switching) } : {}) };
   }
   if (action === "versions" && parts.length === 4 && method === "POST") {
     await needTaf(event, me, taf, deps);
@@ -9108,7 +9108,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     if (sw && sw.n === n && !again && !(asked && !waitsForDraft(sw))) {
       const waits = waitsForDraft(sw);
       if (waits) await draftReady(event, me, taf, n, waits, deps);
-      return { switching: sw, ...(await movedFor(sw.draft)) };
+      return { switching: servedSwitch(sw), ...(await movedFor(waits)) };
     }
     // The version it leaves keeps the Cards it ran under, for going back to it.
     await recordLiveCards(event, me, taf, state, deps);
@@ -9149,7 +9149,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     }
     // A task that waited on the owner's answer and was stopped to let the version in: said, so the apps tell the owner (and
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
-    return { ...(whole ? { live: n } : { switching: began.switching }), ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
+    return { ...(whole ? { live: n } : { switching: servedSwitch(began.switching) }), ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
       ...moved };
   }
   if (sub === "door") {

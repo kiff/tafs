@@ -321,7 +321,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
         throw new AgentsError(409, "a run of this agent is going or waiting on its owner: answer it, stop it or let it finish, then switch",
           blocking.map((r) => ({ id: r.id, session: r.session, status: r.status, trigger: r.trigger })));
       }
-      const sw: Switching = { n, ...(draft ? { draft } : {}), at: now().toISOString() };
+      // With no draft to wait for it's plain, and carries the one the version was made with.
+      const made = draft ?? (versions.get(k(tenant, id)) ?? []).find((v) => v.n === n)?.draft;
+      const sw: Switching = { n, ...(made ? { draft: made } : {}), ...(draft ? {} : { plain: true }), at: now().toISOString() };
       switching.set(k(tenant, id), sw);
       return { ...sw };
     },
@@ -329,7 +331,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       calls.push(`replaceSwitchDraft ${id} ${n}`);
       const was = switching.get(k(tenant, id));
       if (!was || was.n !== n) throw new AgentsError(409, "this agent isn't switching to that version: begin the switch first");
-      const sw: Switching = { ...was, draft };
+      const { plain: _was, ...rest } = was;
+      const sw: Switching = { ...rest, draft };
       switching.set(k(tenant, id), sw);
       return { ...sw };
     },
