@@ -3828,7 +3828,7 @@ async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: numbe
   const status = err instanceof HTTPError ? err.status : 0;
   const code = err instanceof HTTPError ? (err.extra as { code?: unknown } | undefined)?.code : undefined;
   console.log(JSON.stringify({ event: "version_install_refused", taf: taf.id, n, status, ...(typeof code === "string" ? { code } : {}) }));
-  if (!(err instanceof HTTPError) || status !== 403 || !sw || sw.n !== n || sw.draft) throw err;
+  if (!(err instanceof HTTPError) || status !== 403 || !sw || sw.n !== n || waitsForDraft(sw)) throw err;
   throw await switchEnded(err, me, taf, n, deps);
 }
 
@@ -9172,7 +9172,9 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const pair = await doorPairChecked(event, me, taf, n, deps);
     // Asked by a computer: signed and checked now, before anything is read or begun, whatever the install needs after.
     await askedSigned(event, "POST", deps);
-    // The draft the switch waits for: prepared by switch, or the version's own.
+    // The draft whose yes is this install's: the one the switch waits for, or the version's own while it's the first time it
+    // goes live (an install sent again finds it live). One signed for an earlier install is no yes to going back: that
+    // version is signed for as any with no Card to confirm.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
     // Live already, with the read its check move failed on sent back (Move the check): only the move runs again.
@@ -9185,7 +9187,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       throw new HTTPError(409, `version ${n} isn't live, so its check isn't moved: read the versions again`,
         { code: "check_not_live", words: wordsIn(langOf(event)).check_not_live(n) });
     }
-    const draft = pending ? sw.draft : versionDraft(taf, version);
+    const draft = pending ? waitsForDraft(sw) : version.cards?.length && !version.live ? undefined : versionDraft(taf, version);
     if (draft) {
       await confirmedHolds(event, taf, version, draft, deps);
     } else {
