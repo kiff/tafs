@@ -336,13 +336,19 @@ function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string;
  * reader of a notice takes it from here first (what the apps are served, what Approve checks), so all of them read one text.
  */
 export function withSuggestions(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
+  return suggestionsOn(body, events, shown).body;
+}
+
+/** withSuggestions, and with rules in KIFF's shape what KIFF is told of whose idea each was. */
+function suggestionsOn(body: Record<string, unknown>, events: readonly Event[], shown?: Event): { body: Record<string, unknown>; marks: RuleMark[] } {
   const kiffs = cardRulesOf(body);
-  if (!kiffs && !rulesOf(body)?.length) return body;
+  if (!kiffs && !rulesOf(body)?.length) return { body, marks: [] };
   const order = drawn(events);
   const given = figuresGiven(shown ? order.slice(0, order.indexOf(shown)) : order);
   if (kiffs) {
     const theirs = (of: string, most: number, currency?: string) => given.signed.has(figureKey(of, most)) || given.wrote.has(figureKey(of, isAmount(of) ? most / 10 ** digits(currency?.trim().toUpperCase()) : most));
-    return withMarks(body, marksOn(body, given.typed, (l) => theirs(l.of, l.most, l.currency), given.tools));
+    const marks = marksOn(body, given.typed, (l) => theirs(l.of, l.most, l.currency), given.tools);
+    return { body: withMarks(body, marks), marks };
   }
   let marked = false;
   const rules = (body.rules as Array<Record<string, unknown> & { limits?: unknown }>).map((r) => {
@@ -355,7 +361,7 @@ export function withSuggestions(body: Record<string, unknown>, events: readonly 
       return { ...l, suggested: true };
     }) };
   });
-  return marked ? { ...body, rules } : body;
+  return { body: marked ? { ...body, rules } : body, marks: [] };
 }
 
 /**
@@ -372,13 +378,12 @@ export function rulesAgreement(events: readonly Event[], served?: (body: Record<
     const body = (e.body ?? {}) as Record<string, unknown>;
     const id = typeof body.id === "string" ? body.id : "";
     if (e.kind !== "component" || !id) continue;
-    const marked = withSuggestions(body, events, e);
+    const { body: marked, marks } = suggestionsOn(body, events, e);
     const rules = rulesOf(marked);
     if (rules) newest = { id, body: marked, rules };
     else if (inCardShape(marked)) {
-      // Its marks are on it already (withSuggestions), so nothing the person typed is read a second time.
       const own = cardRulesOf(marked);
-      newest = { id, body: marked, rules: [], ...(own ? { given: { rules: own, marks: marksOn(marked, [], () => true, new Set(own.map((r) => r.tool))) } } : { unread: true }) };
+      newest = { id, body: marked, rules: [], ...(own ? { given: { rules: own, marks } } : { unread: true }) };
     }
     else if (body.type === "notice" && newest?.id === id) newest = undefined;
   }

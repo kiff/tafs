@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, type RuleLimit, rulesDigest, theirWords } from "../src/cloud/agreed-rules.js";
+import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, type RuleLimit, rulesDigest, theirWords, withMarks } from "../src/cloud/agreed-rules.js";
 
 const KIFF = JSON.parse(readFileSync(new URL("./fixtures/kiff-rules.json", import.meta.url), "utf8")) as { cases: Array<{ name: string; rules: CardRule[]; digest: string }> };
 const REFUND: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
@@ -48,8 +48,8 @@ describe("the rules a person agreed, as KIFF has them", () => {
 describe("whose idea it was", () => {
   const typed = ["Refund customers  when they ask.\nUp to €50 is fine", "請求書を送って"];
   it("takes a tool for theirs when the words it's for are words they typed, in any script, and for nothing less", () => {
-    for (const q of ["refund customers when they ask", "REFUND CUSTOMERS", "請求書を送", "€50"]) expect([q, theirWords(q, typed)]).toEqual([q, true]);
-    for (const q of [undefined, "", "a", "fund customers", "refund custom", "send the invoice", "…", "customers refund"]) expect([q, theirWords(q, typed)]).toEqual([q, false]);
+    for (const [q, theirs] of [["refund customers when they ask", "Refund customers when they ask"], ["REFUND CUSTOMERS", "Refund customers"], ["請求書を送", "請求書を送"], ["€50", "€50"]]) expect([q, theirWords(q, typed)]).toEqual([q, theirs]);
+    for (const q of [undefined, "", "a", "fund customers", "refund custom", "send the invoice", "…", "customers refund"]) expect([q, theirWords(q, typed)]).toEqual([q, undefined]);
   });
 
   it("marks a tool with no words of theirs, and one Coach marks itself; that Coach's mark is missing proves nothing", () => {
@@ -63,6 +63,42 @@ describe("whose idea it was", () => {
     const of = notice({ ...REFUND, asked: "refund customers" });
     expect(marksOn(of, typed, (l) => l.most === 5000)).toEqual([{ tool: "refund_charge", limit: 1 }]);
     expect(marksOn(notice({ ...REFUND, asked: "refund customers", limits: [{ ...REFUND.limits![0], suggested: true }] }), typed, () => true)).toEqual([{ tool: "refund_charge", limit: 0 }]);
+  });
+});
+
+// "Never more than three times a day" has no figure in it, so the limit was called Coach's to the one who had just said it. The
+// words it's from go to KIFF, which shows them beside it: whether they say the same is read by the person, and by nothing here.
+describe("a limit that its person said in words", () => {
+  const typed = ["Tell me which emails I need to answer.", "Never look  more than\nthree times a day, in all"];
+  const day = { of: "count", most: 3, window: "calendar_day", past: "refused" };
+  const limit = (more: object) => notice({ tool: "read_mail", each_call: "runs", asked: "tell me which emails", limits: [{ ...day, ...more }] } as never);
+  const none = () => false;
+  const signed = new Set(["read_mail"]); // the tool itself is theirs already
+
+  it("is said with those words, as they typed them and never as Coach did", () => {
+    expect(marksOn(limit({ asked: "NEVER LOOK more than three times a day" }), typed, none, signed)).toEqual([{ tool: "read_mail", limit: 0, words: "Never look more than three times a day" }]);
+    expect(marksOn(limit({ asked: "一日三回まで" }), ["メールは一日三回まで見て"], none, signed)).toEqual([{ tool: "read_mail", limit: 0, words: "一日三回まで" }]);
+  });
+
+  it("is Coach's where they typed no such words, where there are too many, and where Coach says it's Coach's", () => {
+    const long = `never ${"look at my mail ".repeat(8)}more than thrice`;
+    for (const [more, said] of [[{ asked: "at most three a day" }, typed], [{ asked: " " }, typed], [{}, typed], [{ asked: long }, [long]], [{ asked: "three times a day", suggested: true }, typed]] as const)
+      expect(marksOn(limit(more), said, none, signed)).toEqual([{ tool: "read_mail", limit: 0 }]);
+  });
+
+  it("needs no words where the figure itself is theirs", () => {
+    expect(marksOn(limit({ asked: "three times a day" }), typed, () => true, signed)).toEqual([]);
+  });
+
+  it("is no idea of Coach's on the notice, nor in what the Cards are held to, and keeps its words where KIFF orders limits its own way", () => {
+    const shown = limit({ asked: "three times a day" }), marks = marksOn(shown, typed, none, signed), rules = cardRulesOf(shown)!;
+    expect(withMarks(shown, marks)).toEqual(shown);
+    expect(JSON.stringify(rules)).not.toContain("asked");
+    const held = (suggested: boolean): HeldTool[] => [{ action: "mail_k3", each_call: "runs", limits: [{ ...day, ...(suggested ? { suggested } : {}) } as never] }];
+    expect(heldOff([{ rule: rules[0]!, action: "mail_k3" }], held(false), marks)).toEqual([]);
+    expect(heldOff([{ rule: rules[0]!, action: "mail_k3" }], held(true), marks).map((o) => o.what)).toEqual(["mark"]);
+    const kept = [{ ...rules[0]!, limits: [{ ...day, most: 9, past: "asks" as const }, ...rules[0]!.limits!] }];
+    expect(marksIn(kept as never, { rules, marks })).toEqual([{ tool: "read_mail", limit: 1, words: "three times a day" }]);
   });
 });
 
