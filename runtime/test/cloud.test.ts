@@ -10012,6 +10012,34 @@ describe("Coach's result, handed over by tafs cloud", () => {
       brings.w.agents.schedules.get(`t_acme|${RAE}`)!.check = { tool: "list_emails", arguments: {}, items: "data", cursor: "created" } as never;
       brings.w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_emails"]));
       expect(await brings.go("POST", "/versions/2/switch")).toMatchObject({ status: 200, body: { switching: { n: 2 } } });
+
+      // One its Card in force allows already, and that can't be read all the same: the new Card naming it too changes nothing.
+      const gone = await handed({ draft: { cards: [{ id: "c_mail", subject: "rae", on_exceed: "owner", grants: [{ action: "list_emails" }], aggregates: [] }] } });
+      gone.w.agents.schedules.get(`t_acme|${RAE}`)!.check = { tool: "list_emails", arguments: {}, items: "data", cursor: "created" } as never;
+      gone.w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_emails"]));
+      gone.w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_emails" }] } as Mandate];
+      expect(await gone.go("POST", "/versions/2/switch")).toMatchObject({ status: 409, body: { code: "no_tool" } });
+      expect(began(gone.w)).toEqual([]);
+    });
+
+    it("holds a place to the Cards as they'd stand after the yes: the version's own, and those in force that it neither replaces nor ends", async () => {
+      const counted = (unit?: string) => [{ quantity: unit ? "sum(amount)" : "count", limit: 5, window: "calendar_day", ...(unit ? { unit } : {}) }];
+      const card = (id: string, unit?: string, more: object = {}) => ({ id, subject: "rae", active: true, on_exceed: "refuse", grants: [{ action: "file_report" }], aggregates: counted(unit), ...more });
+      const cases: Array<[string, object, object[], number]> = [
+        ["its own Card counts the place in money", { cards: [card("c_new", "EUR")] }, [], 400],
+        ["a Card that stays counts it in money", { cards: [card("c_new")] }, [card("card_old", "EUR")], 400],
+        ["the Card it replaces did, and its own doesn't", { cards: [card("c_new", undefined, { revises: "card_old" })] }, [card("card_old", "EUR")], 200],
+        ["a Card it ends did, and its own doesn't", { cards: [card("c_new")], retires: [{ id: "card_old" }] }, [card("card_old", "EUR")], 200],
+      ];
+      for (const [why, draft, mandates, status] of cases) {
+        const t = await handed({ draft });
+        held(t.w).actionResults = [{ place: "action", grant: "grt_1", action: "file_report", args: {}, name: "Books · Reports" }];
+        t.w.account.mandates = mandates as Mandate[];
+        const r = await t.go("POST", "/versions/2/switch");
+        expect([why, r.status]).toEqual([why, status]);
+        expect([why, began(t.w).length]).toEqual([why, status === 200 ? 1 : 0]);
+        if (status === 400) expect(r.body, why).toMatchObject({ words: wordsIn("en").switch_refused(2), error: expect.stringContaining("moves money") });
+      }
     });
   });
 
