@@ -7199,6 +7199,32 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect([liveN(), w.agents.switching.size]).toEqual([2, 0]);
   });
 
+  // The yes to a version's own Card was given when it first went live. Going back to it later under the same Cards is asked again
+  // wherever it gives more than the live one, a switch begun or not.
+  it("takes a Card confirmed for an earlier install as no yes to going back to that version", async () => {
+    const { w, live, post, livePath, liveN, sig } = await wordsOnly();
+    const CARDS = [{ id: "card_open", revision: 1 }, { id: "card_read", revision: 1 }];
+    const v2 = w.agents.versions.get(`t_acme|${RAE}`)![1]!;
+    Object.assign(v2, { draft: "drf_v2", cards: CARDS });
+    w.account.drafts = { drf_v2: "confirmed" };
+    // It gives more than the live one: a tool that the live version hasn't.
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...live, tenant: "t_acme", id: RAE, version: 2, tools: { ...(live as { tools?: object }).tools, connections: ["send_mail_aaa1"] } } as never);
+    const begin = () => void w.agents.switching.set(`t_acme|${RAE}`, { n: 2, draft: "drf_v2", plain: true, at: "2026-11-29T08:00:00Z" });
+    begin();
+    expect(await post(livePath, {})).toMatchObject({ status: 403, body: { code: "signature_required", switch_ended: true } });
+    expect([liveN(), w.agents.switching.size]).toEqual([1, 0]);
+    expect(await post(livePath, {})).toMatchObject({ status: 403, body: { code: "signature_required" } });
+    expect(liveN()).toBe(1);
+    // Signed, it goes back.
+    begin();
+    expect(await post(livePath, sig)).toMatchObject({ status: 200, body: { live: 2 } });
+    expect(liveN()).toBe(2);
+    // The install sent again, its answer lost on the way: it's live already, so there's nothing more to sign, whatever its
+    // Cards let through by themselves.
+    Object.assign((w.account.mandates as Array<Record<string, unknown>>)[0]!, { aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] });
+    expect(await post(livePath, {})).toMatchObject({ status: 200, body: { live: 2 } });
+  });
+
   // kiff/agents tells a chat what a run nobody asked for held only where one person is on the account. KIFF's list is counted: an
   // account called personal can have a colleague invited into it.
   it("says that a person is alone on the account only when KIFF's list has nobody else", async () => {
