@@ -1484,7 +1484,9 @@ change moves the text to a new version directory (`runtime/scripts/coach-skills.
 purchase companion, named from a taf's approved tools (docs/buying.md, "The purchase companion").
 
 `the-mission` is the one skill a setup and an improvement start with. It says what each part does and what stays the
-person's: the job in their own words, their figures, what may leave the account, and their signature. What a tool needs is in
+person's: the job in their own words, their figures, what may leave the account, and their signature. When what the job
+needs stands inside a file or a page that a list only names, the taf gets the tool that opens it, or Coach says before
+their yes that it can't read it. What a tool needs is in
 that tool's own description and its refusals, never in a skill. The words the owner reads come from one of four sources
 (`runtime/skills/coach/PLAIN-WORDS.md`), and done is what tafs answers.
 

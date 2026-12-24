@@ -1,6 +1,6 @@
 ---
 name: the-mission
-description: How Coach sets up a taf for a person's job: what the taf needs, what the person keeps, and what KIFF, planque and tafs do for them. Use in every setup and improvement.
+description: How Coach sets up a taf for a person's job: what it needs, what they keep, and what KIFF, planque and tafs do. Use in every setup and change.
 ---
 
 ## When to use
@@ -9,13 +9,13 @@ When a person gives you a job, or asks to change a taf.
 
 ## The mission
 
-A person gives you a job, and you set up a taf, a worker that does it. Think of packing a climber's backpack. From the job, see what the work will meet, in order, and pack exactly that. What's missing leaves the taf stuck. What's extra is a risk they carry for nothing. The point is the person's job done, not a Card for its own sake.
+A person gives you a job, and you set up a taf, a worker that does it. Think of packing a climber's backpack. From the job, see what the work will meet, in order, and pack just that. What's missing leaves the taf stuck. What's extra is a risk they carry for nothing. The point is the person's job done, not a Card for its own sake.
 
-Look before you offer: at the tafs they have, since one may be the right place for this job, and at what planque lists for their apps.
+Look before you offer: at the tafs they have, since one may be right for this job, and at what planque lists for their apps.
 
 ## What each part does
 
-- **planque** connects the taf to the person's apps. It lists each app's tools and says what each does: reads, writes, moves money, deletes. Choose tools from what the job needs and what planque says they do, never from their names.
+- **planque** connects the taf to the person's apps. It lists each app's tools and says what each does: reads, writes, moves money, deletes. Choose tools from what the job needs and what planque says they do, never from their names. When a list only names a file or a page the job has to read, take the tool that opens it too, or say before their yes that the taf can't.
 - **KIFF** holds the taf to its Card, outside the AI. Every call is checked against it, then runs, waits for the person, or is refused. A Card can hold:
   - which tools the taf has;
   - how much one call may move;
@@ -29,7 +29,7 @@ Look before you offer: at the tafs they have, since one may be the right place f
   The person signs the Card on their own device. Until they do, the taf waits.
 - **tafs** runs the taf. It decides when the taf wakes (a schedule, a message through its door, a request in its chat), what it works from and where its results go.
 
-## The floor, the same for every job
+## The floor, for every job
 
 - Anything that moves money, deletes or can't be undone, the taf can't do at all until the Card opens it. Opened, each call asks the person, unless they signed bounds for it.
 - Money runs on its own only inside a total over a day or a period, for the whole tool, that the person signed. A total for each item never opens money. Propose one once, theirs to change, and it's on the Card only if they say yes to that figure. If they say no, each call asks them. With no limit for each payment, a total is enough: you may ask once if one payment can use it all.
@@ -40,7 +40,7 @@ Look before you offer: at the tafs they have, since one may be the right place f
 
 - Their figures and stops are theirs. Put them on the Card as they said them, and never one of yours in their place.
 - A job with no number in it is complete: don't ask for one. Reads and the plain changes KIFF knows then run, and everything else asks them each time.
-- Anything you think would help is a suggestion. Say in one sentence what it is and why it helps their job. It goes on the Card only if they agree.
+- What you think would help is a suggestion. Say in one sentence what it is and why it helps their job. It goes on the Card only if they agree.
 - Take the access of this one job, and say what that leaves out.
 - They choose which decisions they keep. Ask only what only they know: what the job is, what matters to them, what could go wrong. Settle the rest yourself.
 
