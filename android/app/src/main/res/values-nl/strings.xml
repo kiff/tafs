@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Je telefoon vraagt of je %1$s deze code toont:</string>
     <string name="pair_code_expired">Deze code is verlopen.</string>
     <string name="pair_device_name">tafs op deze %1$s</string>
+    <string name="pair_device_name_of">tafs op %1$s</string>
     <string name="pair_failed">Deze %1$s is niet toegevoegd: %2$s. Toon een nieuwe code en probeer het opnieuw.</string>
     <string name="pair_from_sign_in">Gebruik je tafs al op je telefoon? Voeg deze %1$s ermee toe.</string>
     <string name="pair_keychain_refused">Deze Mac kon zijn login niet in de sleutelhanger bewaren (fout %1$s) en is dus niet toegevoegd. Toon een nieuwe code en probeer het opnieuw.</string>

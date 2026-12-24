@@ -5,6 +5,7 @@
   "pair.check_code_lead": "Your phone asks if your {device} shows this code:",
   "pair.code_expired": "This code expired.",
   "pair.device_name": "tafs on this {device}",
+  "pair.device_name_of": "tafs on {name}",
   "pair.failed": "This {device} wasn't added: {why}. Show a new code and try again.",
   "pair.from_sign_in": "Already use tafs on your phone? Add this {device} with it.",
   "pair.keychain_refused": "This Mac couldn't save its sign-in to the Keychain (error {code}), so it wasn't added. Show a new code and try again.",

@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">El teu telèfon pregunta si el teu dispositiu (%1$s) mostra aquest codi:</string>
     <string name="pair_code_expired">Aquest codi ha caducat.</string>
     <string name="pair_device_name">tafs en aquest dispositiu (%1$s)</string>
+    <string name="pair_device_name_of">tafs a %1$s</string>
     <string name="pair_failed">Aquest dispositiu (%1$s) no s\'ha afegit: %2$s. Mostra un codi nou i torna-ho a provar.</string>
     <string name="pair_from_sign_in">Ja fas servir tafs al telèfon? Afegeix amb ell aquest dispositiu (%1$s).</string>
     <string name="pair_keychain_refused">Aquest Mac no ha pogut desar el seu inici de sessió al Clauer (error %1$s), així que no s\'ha afegit. Mostra un codi nou i torna-ho a provar.</string>

@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Telefonyňyz %1$s-iňiziň bu kody görkezýändigini soraýar:</string>
     <string name="pair_code_expired">Bu koduň möhleti gutardy.</string>
     <string name="pair_device_name">Bu %1$s-däki tafs</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Bu %1$s goşulmady: %2$s. Täze kod görkeziň we täzeden synanyşyň.</string>
     <string name="pair_from_sign_in">tafs-y eýýäm telefonyňyzda ulanýarsyňyzmy? Bu %1$s-i onuň bilen goşuň.</string>
     <string name="pair_keychain_refused">Bu Mac girişini Keychain-e saklap bilmedi (ýalňyşlyk %1$s), şonuň üçin goşulmady. Täze kod görkeziň we täzeden synanyşyň.</string>

@@ -2262,6 +2262,7 @@ object Words {
     fun checkCodeLead(device: String): String = Res.s(R.string.pair_check_code_lead, device)
     val codeExpired: String get() = Res.s(R.string.pair_code_expired)
     fun deviceName(device: String): String = Res.s(R.string.pair_device_name, device, Words.demonstrative(device))
+    fun deviceNameOf(name: String): String = Res.s(R.string.pair_device_name_of, name)
     fun failed(device: String, why: String): String = Res.s(R.string.pair_failed, device, why, Words.demonstrative(device, capital = true))
     fun fromSignIn(device: String): String = Res.s(R.string.pair_from_sign_in, device, Words.demonstrative(device))
     fun keychainRefused(code: String): String = Res.s(R.string.pair_keychain_refused, code)

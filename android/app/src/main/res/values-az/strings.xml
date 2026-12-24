@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Telefonunuz soruşur ki, %1$s bu kodu göstərir?</string>
     <string name="pair_code_expired">Bu kodun vaxtı bitdi.</string>
     <string name="pair_device_name">bu %1$s üzərində tafs</string>
+    <string name="pair_device_name_of">%1$s üzərində tafs</string>
     <string name="pair_failed">Bu %1$s əlavə edilmədi: %2$s. Yeni kod göstərin və yenidən cəhd edin.</string>
     <string name="pair_from_sign_in">tafs-ı artıq telefonunuzda istifadə edirsiniz? Bu %1$s onunla əlavə edin.</string>
     <string name="pair_keychain_refused">Bu Mac giriş məlumatını Keychain-də saxlaya bilmədi (xəta %1$s), ona görə əlavə edilmədi. Yeni kod göstərin və yenidən cəhd edin.</string>

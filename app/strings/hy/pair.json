@@ -5,6 +5,7 @@
   "pair.check_code_lead": "Ձեր հեռախոսը հարցնում է՝ ձեր սարքը ({device}) ցույց տալիս է արդյոք այս կոդը․",
   "pair.code_expired": "Այս կոդի ժամկետը լրացավ։",
   "pair.device_name": "tafs այս սարքում ({device})",
+  "pair.device_name_of": "tafs ({name})",
   "pair.failed": "Այս սարքը ({device}) չավելացվեց՝ {why}։ Ցույց տվեք նոր կոդ և փորձեք նորից։",
   "pair.from_sign_in": "Արդեն օգտագործո՞ւմ եք tafs-ը ձեր հեռախոսում։ Ավելացրեք այս սարքը ({device}) դրանով։",
   "pair.keychain_refused": "Այս Mac-ը չկարողացավ պահել իր մուտքը Keychain-ում (սխալ {code}), ուստի չավելացվեց։ Ցույց տվեք նոր կոդ և փորձեք նորից։",

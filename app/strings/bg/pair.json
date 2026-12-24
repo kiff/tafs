@@ -5,6 +5,7 @@
   "pair.check_code_lead": "Телефонът ви пита дали вашият {device} показва този код:",
   "pair.code_expired": "Този код изтече.",
   "pair.device_name": "tafs на този {device}",
+  "pair.device_name_of": "tafs на {name}",
   "pair.failed": "Този {device} не беше добавен: {why}. Покажете нов код и опитайте отново.",
   "pair.from_sign_in": "Вече използвате tafs на телефона си? Добавете този {device} с него.",
   "pair.keychain_refused": "Този Mac не можа да запази входа си в Keychain (грешка {code}), така че не беше добавен. Покажете нов код и опитайте отново.",

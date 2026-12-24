@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">თქვენი ტელეფონი გეკითხებათ, აჩვენებს თუ არა თქვენი მოწყობილობა (%1$s) ამ კოდს:</string>
     <string name="pair_code_expired">ამ კოდის ვადა ამოიწურა.</string>
     <string name="pair_device_name">tafs ამ მოწყობილობაზე (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">ეს მოწყობილობა (%1$s) არ დაემატა: %2$s. აჩვენეთ ახალი კოდი და სცადეთ ხელახლა.</string>
     <string name="pair_from_sign_in">tafs-ს უკვე იყენებთ ტელეფონზე? დაამატეთ მასთან ეს მოწყობილობა (%1$s).</string>
     <string name="pair_keychain_refused">ამ Mac-მა თავისი შესვლა ვერ შეინახა Keychain-ში (შეცდომა %1$s), ამიტომ არ დაემატა. აჩვენეთ ახალი კოდი და სცადეთ ხელახლა.</string>

@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">A telefonod megkérdezi, hogy az eszközöd (%1$s) ezt a kódot mutatja-e:</string>
     <string name="pair_code_expired">Ez a kód lejárt.</string>
     <string name="pair_device_name">tafs ezen az eszközön (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Ez az eszköz (%1$s) nem lett hozzáadva: %2$s. Jeleníts meg új kódot, és próbáld újra.</string>
     <string name="pair_from_sign_in">Már használod a tafst a telefonodon? Add hozzá vele ezt az eszközt (%1$s).</string>
     <string name="pair_keychain_refused">Ez a Mac nem tudta menteni a bejelentkezést a Kulcskarikába (hiba: %1$s), ezért nem lett hozzáadva. Jeleníts meg új kódot, és próbáld újra.</string>
