@@ -102,6 +102,7 @@ export const cs: Words = {
   doing_run: "Kontroluji běh tafu…",
   doing_check: "Zjišťuji, co je s tafem špatně…",
   doing_estimate: "Počítám, co asi spotřebuje…",
+  doing_work_out: "Počítám částky…",
   doing_offering: "Čtu tarify a balíčky…",
   doing_web_read: "Čtu veřejnou stránku…",
   doing_labels: "Označuji tafy…",

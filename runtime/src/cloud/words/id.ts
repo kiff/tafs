@@ -102,6 +102,7 @@ export const id: Words = {
   doing_run: "Memeriksa proses taf…",
   doing_check: "Memeriksa apa yang salah dengan taf…",
   doing_estimate: "Menghitung apa yang kemungkinan dipakai…",
+  doing_work_out: "Menghitung angkanya…",
   doing_offering: "Membaca paket langganan dan paket kredit…",
   doing_web_read: "Membaca halaman publik…",
   doing_labels: "Memberi label pada taf…",

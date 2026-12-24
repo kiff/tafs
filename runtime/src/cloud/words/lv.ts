@@ -102,6 +102,7 @@ export const lv: Words = {
   doing_run: "Pārbaudu taf izpildi…",
   doing_check: "Pārbaudu, kas nav kārtībā ar taf…",
   doing_estimate: "Aprēķinu, ko tas, visticamāk, izmantos…",
+  doing_work_out: "Aprēķinu summas…",
   doing_offering: "Lasu plānus un paketes…",
   doing_web_read: "Lasu publisku lapu…",
   doing_labels: "Marķēju taf…",

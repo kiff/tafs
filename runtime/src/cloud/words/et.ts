@@ -102,6 +102,7 @@ export const et: Words = {
   doing_run: "Kontrollin tafi käivitust…",
   doing_check: "Kontrollin, mis tafiga viga on…",
   doing_estimate: "Arvutan, mida see tõenäoliselt kasutab…",
+  doing_work_out: "Arvutan summasid…",
   doing_offering: "Loen pakette ja krediidipakette…",
   doing_web_read: "Loen avalikku lehte…",
   doing_labels: "Märgistan tafe…",

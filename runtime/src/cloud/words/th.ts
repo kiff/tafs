@@ -102,6 +102,7 @@ export const th: Words = {
   doing_run: "กำลังตรวจสอบการรันของ taf…",
   doing_check: "กำลังตรวจสอบว่า taf มีอะไรผิดปกติ…",
   doing_estimate: "กำลังคำนวณว่ามันน่าจะใช้เท่าไร…",
+  doing_work_out: "กำลังคำนวณตัวเลข…",
   doing_offering: "กำลังอ่านแพ็กเกจและแพ็กเครดิต…",
   doing_web_read: "กำลังอ่านหน้าสาธารณะ…",
   doing_labels: "กำลังติดป้ายกำกับ taf…",

@@ -107,6 +107,7 @@ export const ko: Words = {
   doing_run: "taf의 실행을 확인하는 중…",
   doing_check: "taf에 무슨 문제가 있는지 확인하는 중…",
   doing_estimate: "얼마나 사용할지 계산하는 중…",
+  doing_work_out: "금액과 수를 계산하는 중…",
   doing_offering: "요금제와 크레딧 팩을 읽는 중…",
   doing_web_read: "공개 페이지를 읽는 중…",
   doing_labels: "tafs에 라벨을 붙이는 중…",

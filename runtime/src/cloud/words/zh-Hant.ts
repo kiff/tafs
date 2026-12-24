@@ -102,6 +102,7 @@ export const zhHant: Words = {
   doing_run: "正在檢查 taf 的執行…",
   doing_check: "正在檢查 taf 哪裡出了問題…",
   doing_estimate: "正在估算它可能會用掉多少…",
+  doing_work_out: "正在計算數字…",
   doing_offering: "正在讀取方案和點數包…",
   doing_web_read: "正在讀取公開頁面…",
   doing_labels: "正在為 taf 加上標籤…",

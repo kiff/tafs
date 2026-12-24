@@ -306,6 +306,7 @@ export const ar: Partial<Words> = {
   doing_run: "يتحقق من تشغيل الـ taf…",
   doing_check: "يتحقق من الخلل في الـ taf…",
   doing_estimate: "يقدّر ما سيستخدمه على الأرجح…",
+  doing_work_out: "يحسب الأرقام…",
   doing_offering: "يقرأ الخطط والحزم…",
   doing_web_read: "يقرأ صفحة عامة…",
   doing_labels: "يضع تسميات للـ tafs…",

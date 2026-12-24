@@ -102,6 +102,7 @@ export const tr: Words = {
   doing_run: "Taf'ın çalıştırmasını kontrol ediyorum…",
   doing_check: "Taf'ta neyin yanlış olduğuna bakıyorum…",
   doing_estimate: "Büyük olasılıkla neyi kullanacağını hesaplıyorum…",
+  doing_work_out: "Rakamları hesaplıyorum…",
   doing_offering: "Planları ve paketleri okuyorum…",
   doing_web_read: "Herkese açık bir sayfayı okuyorum…",
   doing_labels: "Taf'ları etiketliyorum…",

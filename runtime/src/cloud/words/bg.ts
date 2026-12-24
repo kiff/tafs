@@ -102,6 +102,7 @@ export const bg: Words = {
   doing_run: "Проверявам изпълнението на taf…",
   doing_check: "Проверявам какво не е наред с taf…",
   doing_estimate: "Изчислявам какво вероятно ще използва…",
+  doing_work_out: "Пресмятам сумите…",
   doing_offering: "Чета плановете и пакетите…",
   doing_web_read: "Чета публична страница…",
   doing_labels: "Етикетирам tafs…",

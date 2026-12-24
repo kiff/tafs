@@ -108,6 +108,7 @@ export const de: Words = {
   doing_run: "Ich prüfe den Lauf des tafs…",
   doing_check: "Ich prüfe, was mit dem taf nicht stimmt…",
   doing_estimate: "Ich schätze, was er voraussichtlich verbraucht…",
+  doing_work_out: "Ich rechne die Zahlen aus…",
   doing_offering: "Ich lese die Tarife und Pakete…",
   doing_web_read: "Ich lese eine öffentliche Seite…",
   doing_labels: "Ich vergebe Labels…",

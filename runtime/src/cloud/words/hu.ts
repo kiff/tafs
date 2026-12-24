@@ -102,6 +102,7 @@ export const hu: Words = {
   doing_run: "Ellenőrzöm a taf futását…",
   doing_check: "Kiderítem, mi a baj a taffal…",
   doing_estimate: "Kiszámolom, mit használhat fel…",
+  doing_work_out: "Kiszámolom az összegeket…",
   doing_offering: "Olvasom az előfizetéseket és a csomagokat…",
   doing_web_read: "Egy nyilvános oldalt olvasok…",
   doing_labels: "Címkézem a tafokat…",

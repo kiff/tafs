@@ -102,6 +102,7 @@ export const lt: Words = {
   doing_run: "Tikrinu taf vykdymą…",
   doing_check: "Tikrinu, kas negerai su taf…",
   doing_estimate: "Skaičiuoju, ką jis greičiausiai sunaudos…",
+  doing_work_out: "Skaičiuoju sumas…",
   doing_offering: "Skaitau planus ir paketus…",
   doing_web_read: "Skaitau viešą puslapį…",
   doing_labels: "Žymiu taf…",

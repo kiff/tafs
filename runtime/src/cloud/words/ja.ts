@@ -110,6 +110,7 @@ export const ja: Words = {
   doing_run: "tafの実行を確認しています…",
   doing_check: "tafの問題を確認しています…",
   doing_estimate: "使用量の見込みを計算しています…",
+  doing_work_out: "金額や数を計算しています…",
   doing_offering: "プランとパックを読んでいます…",
   doing_web_read: "公開ページを読んでいます…",
   doing_labels: "tafsにラベルを付けています…",

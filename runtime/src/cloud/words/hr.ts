@@ -102,6 +102,7 @@ export const hr: Words = {
   doing_run: "Provjeravam izvođenje tafa…",
   doing_check: "Provjeravam što nije u redu s tafom…",
   doing_estimate: "Računam što će vjerojatno potrošiti…",
+  doing_work_out: "Računam iznose…",
   doing_offering: "Čitam planove i pakete…",
   doing_web_read: "Čitam javnu stranicu…",
   doing_labels: "Označavam tafove…",

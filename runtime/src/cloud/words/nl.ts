@@ -108,6 +108,7 @@ export const nl: Words = {
   doing_run: "Ik controleer de run van het taf…",
   doing_check: "Ik zoek uit wat er mis is met het taf…",
   doing_estimate: "Ik schat wat het waarschijnlijk gebruikt…",
+  doing_work_out: "Ik reken de cijfers uit…",
   doing_offering: "Ik lees de abonnementen en pakketten…",
   doing_web_read: "Ik lees een openbare pagina…",
   doing_labels: "Ik geef de tafs labels…",

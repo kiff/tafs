@@ -304,6 +304,7 @@ export const he: Partial<Words> = {
   doing_run: "בודק את ההפעלה של ה-taf…",
   doing_check: "בודק מה לא בסדר ב-taf…",
   doing_estimate: "מעריך כמה סביר שישתמש…",
+  doing_work_out: "מחשב את הסכומים…",
   doing_offering: "קורא את התוכניות והחבילות…",
   doing_web_read: "קורא דף ציבורי…",
   doing_labels: "מתייג את ה-tafs…",

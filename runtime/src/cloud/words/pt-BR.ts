@@ -97,6 +97,7 @@ export const ptBR: Partial<Words> = {
   doing_run: "Verificando a execução do taf…",
   doing_check: "Vendo o que está acontecendo com o taf…",
   doing_estimate: "Calculando o que vai provavelmente usar…",
+  doing_work_out: "Fazendo as contas…",
   doing_offering: "Lendo os planos e os pacotes…",
   doing_web_read: "Lendo uma página pública…",
   doing_business: "Vendo o que os tafs sabem do seu negócio…",

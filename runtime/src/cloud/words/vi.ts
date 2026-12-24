@@ -102,6 +102,7 @@ export const vi: Words = {
   doing_run: "Đang kiểm tra lượt chạy của taf…",
   doing_check: "Đang kiểm tra taf gặp vấn đề gì…",
   doing_estimate: "Đang tính xem nó có thể dùng bao nhiêu…",
+  doing_work_out: "Đang tính các con số…",
   doing_offering: "Đang đọc các gói dịch vụ và gói tín dụng…",
   doing_web_read: "Đang đọc một trang công khai…",
   doing_labels: "Đang gắn nhãn cho các taf…",
