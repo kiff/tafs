@@ -1366,7 +1366,7 @@ A Coach chat paused on a card its person answers (an approval, a sign-in, questi
 Home lists it ([api.md](api.md) › Coach waiting; `KIFF/TafsCloud+CoachWaiting.swift`,
 `CoachWaitingCard` in `Views/NeedsYouView.swift`, `AppModel.openCoachWaiting`):
 
-- **Where:** Needs you lists Home's `coach_waiting` after the steps, oldest first, one per chat, in
+- **Where:** Needs you lists Home's `coach_waiting` after the steps, newest first, one per chat, in
   tafs cloud's words only: `words.line` ("Coach is waiting for your approval.") and `words.open`
   ("Open Coach"). Needs you never says nothing is waiting while one is listed, and Home's count is
   tafs cloud's `needs_you`, which has each once.
@@ -1456,7 +1456,7 @@ by the card's structure only; the tap itself needs a device.
 A step a taf may never take itself, prepared and handed to its owner ([api.md](api.md) › Your
 step; `KIFF/TafsCloud+YourStep.swift`, `Views/YourStepCard.swift`, `AppModel.answerYourStep`):
 
-- **Where:** Needs you lists Home's `your_steps` first, oldest first, as Android does, each card
+- **Where:** Needs you lists Home's `your_steps` first, newest first, as Android does, each card
   naming its taf. A taf's page shows the step on the request that waits on it (its
   `your_step`), with Home's copy when Home has it. The card is tafs cloud's words only: `title`,
   what, why, and `done` and `skip`.

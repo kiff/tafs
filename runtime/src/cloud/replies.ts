@@ -14,6 +14,7 @@ import type { Run } from "./agents.js";
 import type { Lang } from "./words/index.js";
 import { endSentence, wordsIn } from "./words/index.js";
 import { waitedSince } from "./coachwaiting.js";
+import { newestFirst } from "./newest-first.js";
 
 /** The card type of a taf's own question for its person. */
 export const ASK_OWNER = "ask_owner";
@@ -59,7 +60,7 @@ export function openQuestion(r: Run, now: Date): { id: string; text: string; cho
 }
 
 /**
- * The questions `subject`'s own runs of these tafs wait on them with, oldest first, one per run. `runs` are each taf's
+ * The questions `subject`'s own runs of these tafs wait on them with, newest first, one per run. `runs` are each taf's
  * recent runs, in the order of `tafs`.
  */
 export function repliesWaitingOf(tafs: ReadonlyArray<{ id: string; name: string }>, runs: ReadonlyArray<Run[] | undefined>, subject: string,
@@ -78,7 +79,7 @@ export function repliesWaitingOf(tafs: ReadonlyArray<{ id: string; name: string 
         since, until: q.until, words: { line: endSentence("at" in when ? w.reply_waiting_at(quoted, t.name, when.at) : w.reply_waiting(quoted, t.name, when.day)), open: w.your_turn_open } });
     }
   });
-  return out.sort((a, b) => a.since.localeCompare(b.since));
+  return out.sort(newestFirst);
 }
 
 function shortened(line: string): string {

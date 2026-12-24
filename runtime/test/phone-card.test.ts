@@ -43,13 +43,15 @@ describe("a proposed phone line in Coach's chat", () => {
 });
 
 describe("a proposed phone line in Needs you", () => {
-  it("lists each line that waits, with its route, until it's claimed or its offer lapses", () => {
+  it("lists each line that waits, with its route, until it's claimed or its offer lapses, the latest offer first", () => {
     const waiting = phoneLinesWaiting([
       { taf: { id: "taf-desk", name: "Desk" }, last4: "4821", until: "2026-12-16T23:30:00.000Z", claimed: false },
       { taf: { id: "taf-shop", name: "Shop" }, last4: "1111", until: "2026-12-16T23:00:00.000Z", claimed: false },
       { taf: { id: "taf-help", name: "Help" }, last4: "2222", until: "2026-12-16T23:30:00.000Z", claimed: true },
+      { taf: { id: "taf-new", name: "New" }, last4: "3333", until: "2026-12-16T23:50:00.000Z", claimed: false },
     ], NOW, "en");
-    expect(waiting).toEqual([{ taf: { id: "taf-desk", name: "Desk" }, last4: "4821", expires: "2026-12-16T23:30:00.000Z", route: "taf/taf-desk/setup/starts-when",
+    expect(waiting.map((l) => l.taf.id)).toEqual(["taf-new", "taf-desk"]);
+    expect(waiting.slice(1)).toEqual([{ taf: { id: "taf-desk", name: "Desk" }, last4: "4821", expires: "2026-12-16T23:30:00.000Z", route: "taf/taf-desk/setup/starts-when",
       words: { title: "Give Desk a phone number", line: "A number ending in 4821 waits to be approved.", open: "Open the phone step" } }]);
   });
 });

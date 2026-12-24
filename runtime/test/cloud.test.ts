@@ -13388,22 +13388,22 @@ describe("a taf's question that waits on its person", () => {
   const home = async (w: World, token = "ana") => JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
     headers: { Authorization: `Bearer ${token}` } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
 
-  it("lists each one its person's own runs wait on, oldest first, counted once, opening its own chat: two unrelated questions, one in French, the same", async () => {
+  it("lists each one its person's own runs wait on, newest first, counted once, opening its own chat: two unrelated questions, one in French, the same", async () => {
     const w = world();
     w.now = AT;
-    w.agents.runs.unshift(pausedOn("run_size", ASK, { since: 20 }), pausedOn("run_fr", ASK_FR, { since: 90 }));
+    w.agents.runs.unshift(pausedOn("run_fr", ASK_FR, { since: 90 }), pausedOn("run_size", ASK, { since: 20 }));
     const h = await home(w);
     expect(h.replies_waiting).toEqual([
-      { taf: { id: RAE, name: "Rae" }, run: "run_fr", session: "sess_run_fr", card: "creneau", question: ASK_FR.text, choices: [], since: ago(90), until: ago(90 - 24 * 60),
-        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae has been waiting for your answer since 15:30.", open: "Open" } },
       { taf: { id: RAE, name: "Rae" }, run: "run_size", session: "sess_run_size", card: "size", question: ASK.text, choices: ["Medium", "Large"], since: ago(20), until: ago(20 - 24 * 60),
         words: { line: "Which size should I order: Rae has been waiting for your answer since 16:40.", open: "Open" } },
+      { taf: { id: RAE, name: "Rae" }, run: "run_fr", session: "sess_run_fr", card: "creneau", question: ASK_FR.text, choices: [], since: ago(90), until: ago(90 - 24 * 60),
+        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae has been waiting for your answer since 15:30.", open: "Open" } },
     ]);
     expect(h.needs_you).toEqual({ count: 2, words: "2 need you." });
     // In the person's language, the taf's own words as it wrote them.
     const fr = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana", "Accept-Language": "fr" } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
-    expect(fr.replies_waiting?.[1]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis 16:40.", open: "Ouvrir" });
+    expect(fr.replies_waiting?.[0]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis 16:40.", open: "Ouvrir" });
   });
 
   it("lists none that someone else's run, a run with no person, an answered or a lapsed question, or another card waits on", async () => {
@@ -13479,6 +13479,12 @@ describe("a step a taf handed its owner", () => {
     expect(listed.work).toMatchObject({ status: "needs_you", line: "Your step: Approve 3 supplier payments" });
     // The step makes it relevant now; its run 30 minutes ago would too, but a step comes first (docs/api.md, Home).
     expect(listed).toMatchObject({ relevant_now: true, relevant_because: "step" });
+    // A step handed since is listed above it.
+    const older = w.agents.runs.find((x) => x.id === "run_step")!;
+    w.agents.runs.push({ ...older, id: "run_step_2", session: "sess_step_2", created: ago(5), updated: ago(4),
+      requirements: [{ ...older.requirements![0]!, exception: "ho_2", expires: new Date(AT.getTime() - 5 * 60_000 + 7 * 24 * 3600_000).toISOString() }] });
+    expect((await call(w, "GET", "/v1/home", { token: "ana", deps })).body.your_steps.map((x: { handoff: string }) => x.handoff)).toEqual(["ho_2", "ho_1"]);
+    w.agents.runs.pop();
     // Without planque's list, the step still shows, with no link.
     const bare = await call(w, "GET", "/v1/home", { token: "ana" });
     expect(bare.body.your_steps[0].link).toBeUndefined();
@@ -14206,6 +14212,10 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
     expect(shown(improves({ version: 3 }), [words()])).toEqual([{ version: 3 }]);
     expect(shown(improves(role), [words()])).toEqual([role]);
     expect(shown(result("result-1", 1, fixed), [words()])).toEqual([undefined]);
+    // Two tafs changed in one chat are two changes: a later card for the other taf takes neither away.
+    const other = { agent: "", improves: "taf_2" };
+    expect(oneHandOver([improves(fixed, {}), { ...improves({ version: 3 }, other), seq: 2 }], new Date(later), "en", []).map((x) => x.answer!.outcome)).toEqual([undefined, { version: 3 }]);
+    expect(oneHandOver([improves(), { ...improves(fixed, { agent: "refunds-x", improves: "taf_2" }), seq: 2 }], new Date(later), "en", [])).toHaveLength(2);
     // Named by `improves` alone, Coach's own words to fix are nobody's to read, and a later one takes its place.
     expect(shown(improves(fixed, {}), [])).toEqual([undefined]);
     expect(oneHandOver([improves(fixed, {}), { ...improves({ version: 3 }, {}), seq: 2 }], new Date(later), "en", []).map((x) => x.answer!.outcome)).toEqual([{ version: 3 }]);
@@ -14818,15 +14828,28 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     read.push(new URL(url).pathname);
     return new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "browser", kind: "browser", status: "connected", sites }] }), { status: 200 });
   }) as Deps["fetch"] });
-  const refusedRun = async (w: World, tally: Record<string, Record<string, number>> = { browse_act: { refused: 1 }, browse_read: { sent: 3 } }) => {
+  const refusedRun = async (w: World, tally: Record<string, Record<string, number>> = { browse_act: { refused: 1 }, browse_read: { sent: 3 } }, taf = RAE, time = "2026-10-29T09:40:00.000Z") => {
     // The taf's scheduled run, as on the test buyer's taf.
-    const r = await w.agents.api.trigger("t_acme", RAE);
+    const r = await w.agents.api.trigger("t_acme", taf);
     Object.assign(w.agents.runs.find((x) => x.id === r.id)!, { status: "COMPLETED", tally });
     const fixture = JSON.parse(readFileSync(new URL("./fixtures/agents-called-category-closed.json", import.meta.url), "utf8")) as { body: Record<string, unknown> };
     const list = w.agents.events.get(r.session)!;
-    list.push({ session: r.session, run: r.id, seq: list.length + 1, time: "2026-10-29T09:40:00.000Z", kind: "called", body: { ...fixture.body, input: { url: "https://www.decathlon.fr/p/tent", steps: [{ click: "l3" }] } } });
+    list.push({ session: r.session, run: r.id, seq: list.length + 1, time, kind: "called", body: { ...fixture.body, input: { url: "https://www.decathlon.fr/p/tent", steps: [{ click: "l3" }] } } });
     return r;
   };
+
+  it("lists the newest first, whichever taf it's from", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${NEW}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, id: NEW, name: "Bo", nameClaim: "claim-bo", created: "2026-10-16T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", NEW, {} as never);
+    await w.agents.api.createSchedule("t_acme", { id: NEW, agent: NEW, cron: "*/30 * * * *", input: "Work.", enabled: true });
+    for (const [rae, bo] of [["09:40", "09:50"], ["09:55", "09:45"]] as const) {
+      await refusedRun(w, undefined, RAE, `2026-10-29T${rae}:00.000Z`);
+      await refusedRun(w, undefined, NEW, `2026-10-29T${bo}:00.000Z`);
+      const home = await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) });
+      expect(home.body.refusals.map((x: { taf: { name: string } }) => x.taf.name)).toEqual(rae < bo ? ["Bo", "Rae"] : ["Rae", "Bo"]);
+    }
+  });
 
   it("lists it on Home with its action, counted once, for whoever manages the taf", async () => {
     const w = world();
