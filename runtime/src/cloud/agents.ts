@@ -394,6 +394,8 @@ export interface Switching {
   /** The KIFF draft the switch waits for. */
   draft?: string;
   at: string;
+  /** Why it hasn't ended, in the reader's words: tafs cloud's, on the read of the versions. */
+  words?: string;
 }
 
 /**
