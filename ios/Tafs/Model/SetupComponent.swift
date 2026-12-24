@@ -330,11 +330,15 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     /// Whether a Card, as KIFF sent it, names a subject other than the draft's own agent: its `subject`, or any of its
-    /// `subjects`. Anything there that isn't the agent's id counts as another's.
+    /// `subjects`. Anything there that isn't the agent's id counts as another's, and so does a `subjects` that isn't a list.
     static func forAnother(_ card: JSONValue, agent: String) -> Bool {
         guard case .object(let fields) = card else { return false }
         if let one = fields["subject"], one != .null, one != .string(agent) { return true }
-        if case .array(let many)? = fields["subjects"], many.contains(where: { $0 != .string(agent) }) { return true }
+        if let many = fields["subjects"], many != .null {
+            // A list of ids, or it can't be read, and is refused as another's.
+            guard case .array(let list) = many else { return true }
+            if list.contains(where: { $0 != .string(agent) }) { return true }
+        }
         return false
     }
 

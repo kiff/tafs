@@ -88,6 +88,7 @@ final class NoAppCardsTests: XCTestCase {
         XCTAssertNil(card.noAppApprovable(draft: subjected("subject", .string("agt_other"))), "another agent's Card is never approved")
         XCTAssertEqual(SetupComponent.cardsRefusal(subjected("subjects", .array([.string(draft.agentID), .string("agt_other")]))), "subject")
         XCTAssertNil(SetupComponent.cardsRefusal(subjected("subjects", .array([.string(draft.agentID)]))), "its own agent alone is no refusal")
+        XCTAssertEqual(SetupComponent.cardsRefusal(subjected("subjects", .string(draft.agentID))), "subject", "subjects that isn't a list can't be read")
         var fields = try XCTUnwrap(row["draft"] as? [String: Any])
         fields["agent_id"] = ""
         XCTAssertEqual(SetupComponent.cardsRefusal(try XCTUnwrap(try read(fields))), "no_agent", "Cards with no agent named")
@@ -101,13 +102,13 @@ final class NoAppCardsTests: XCTestCase {
         thread[index]["component"] = component
         var withText = row9
         withText["thread"] = thread
-        let texted = try card(withText)
+        let texted = try self.card(withText)
         XCTAssertNotNil(texted.noAppWords?.text, "the card now comes with tafs cloud's text")
         XCTAssertNil(texted.noAppApprovable(draft: draft), "text beside Cards: no Approve")
-        var none = draft
-        none.cards = []
-        none.rawCards = []
-        XCTAssertNotNil(texted.noAppApprovable(draft: none), "the same text over a draft with no Card is approved, as N1")
+        var cardless = draft
+        cardless.cards = []
+        cardless.rawCards = []
+        XCTAssertNotNil(texted.noAppApprovable(draft: cardless), "the same text over a draft with no Card is approved, as N1")
 
         var unread = draft
         unread.cards = nil
