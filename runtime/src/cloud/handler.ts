@@ -16,7 +16,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
+import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
@@ -3017,15 +3017,22 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me: KIFFIden
 async function coachToolsAsked(me: KIFFIdentity, setup: Taf, deps: Deps, gaveOnce: boolean,
   tools: { lacking: ReadonlySet<string>; absent: ReadonlySet<string> }): Promise<{ neededFor?: string } | undefined> {
   try {
-    const cardWaits = async () => waitingRuns(await notEndedHere(deps, me.tenantID, await deps.agents.pausedRuns(me.tenantID)), setup.id, me.subject, nowOf(deps)).length > 0;
+    // Why it isn't asked, in the log: the step looks the same to a person whichever it is.
+    const notNow = (why: "no_taf_ready" | "nothing_stopped" | "card_waits") => { console.log(JSON.stringify({ event: "coach_tools_not_asked", tenant: me.tenantID, why })); return undefined; };
+    const cardWaits = async () => {
+      const { runs, whole } = await coachPaused(deps, me.tenantID, setup.id);
+      return !whole || waitingRuns(runs, setup.id, me.subject, nowOf(deps)).length > 0;
+    };
     if (!gaveOnce) {
       const ready = (await deps.tafs.list(me.tenantID)).some((t) => !t.removing && !t.waits && t.job !== SETUP_JOB);
-      return ready && !(await cardWaits()) ? {} : undefined;
+      if (!ready) return notNow("no_taf_ready");
+      return (await cardWaits()) ? notNow("card_waits") : {};
     }
     const owner = ownerKey(me);
     const chat = (await deps.agents.sessions(me.tenantID, setup.id, 5, owner, true)).find((s) => s.owner === owner && phoneChat(s));
     const neededFor = chat && coachStoppedFor((await deps.agents.session(me.tenantID, chat.id, owner)).events, tools.lacking, tools.absent);
-    return neededFor && !(await cardWaits()) ? { neededFor } : undefined;
+    if (!neededFor) return notNow("nothing_stopped");
+    return (await cardWaits()) ? notNow("card_waits") : { neededFor };
   } catch (err) {
     console.error("coach tools: whether to ask couldn't be read:", errorKind(err));
     return undefined;
@@ -10179,7 +10186,7 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
 
 /**
  * The taf's connections no version uses and nothing waits on (unusedGrants), for someone who manages it; none for anyone
- * else, and none when a read fails. The setup read offers them, and the check at Disconnect reads them again.
+ * else, and none when a read fails or wasn't whole. The setup read offers them, and the check at Disconnect reads them again.
  */
 async function tafUnused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grants: ReadonlyArray<GrantView>, versions: VersionState,
   held: ReadonlyArray<{ subject: string; action?: string }>, deps: Deps, manages?: boolean): Promise<Set<string>> {
@@ -10192,7 +10199,7 @@ async function tafUnused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grants: R
   for (const h of held) if (h.subject === taf.kiffAgent && typeof h.action === "string") used.add(h.action.trim().toLowerCase());
   const [fired, coachOpen] = await Promise.all([
     noFirings(taf) ? Promise.resolve([]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
-    deps.agents.pausedRuns(me.tenantID).then((runs) => notEndedHere(deps, me.tenantID, runs)).catch(() => undefined),
+    deps.agents.pausedRuns(me.tenantID).then(({ runs, whole }) => (whole ? notEndedHere(deps, me.tenantID, runs) : undefined)).catch(() => undefined),
   ]);
   if (!fired || !coachOpen) return new Set();
   const now = deps.now?.() ?? new Date();
@@ -13881,9 +13888,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A read that fails shows neither: Home then lists no half-made taf and counts no Coach card.
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // A run tafs cloud ended (set aside, stale or discarded) that kiff/agents keeps PAUSED waits on no one.
-  let coachRead = true;
-  const coachOpen = coach ? await notEndedHere(deps, me.tenantID, await deps.agents.pausedRuns(me.tenantID).catch(() => { coachRead = false; return [] as Run[]; })) : [];
-  const halfMade = agents.length ? await halfMadeTafs(me, records, new Set(agents), deps, coachOpen, coachRead) : new Map<string, HalfMade>();
+  const open = coach ? await coachPaused(deps, me.tenantID, coach.id).catch(() => UNREAD) : NONE_PAUSED;
+  const coachOpen = open.runs;
+  const halfMade = agents.length ? await halfMadeTafs(me, records, new Set(agents), deps, open) : new Map<string, HalfMade>();
   // A card Coach waits on its person with (an approval, a sign-in, questions): in Needs you and its count, one per chat, so
   // Home never says "Nothing needs you." while Coach waits (docs/api.md, Coach waiting).
   // Each names its chat as Coach's history does: one read of each waiting chat, few at most. One that can't be read is unnamed.
@@ -14045,9 +14052,9 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
   const records = await deps.tafs.list(me.tenantID);
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // A chat already ended here (kiff/agents keeps a run paused on its result PAUSED) is a discard already done.
-  const paused = coach ? await notEndedHere(deps, me.tenantID, await agentsCall(() => deps.agents.pausedRuns(me.tenantID))) : [];
+  const paused = coach ? await agentsCall(() => coachPaused(deps, me.tenantID, coach.id)) : NONE_PAUSED;
   let found: Run | undefined;
-  for (const r of paused) {
+  for (const r of paused.runs) {
     if (!coach || r.agent !== coach.id || r.requester?.kind !== "member" || r.requester.id !== me.subject) continue;
     for (const q of r.requirements ?? []) {
       const card = q.input as { type?: string; taf?: { agent?: unknown; draft?: unknown; improves?: unknown } } | undefined;
@@ -14115,8 +14122,7 @@ async function setAsideCoach(event: HTTPEvent, me: KIFFIdentity, session: string
   const records = await deps.tafs.list(me.tenantID);
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   const now = deps.now?.() ?? new Date();
-  const paused = coach ? await agentsCall(() => deps.agents.pausedRuns(me.tenantID)) : [];
-  const runs = coach ? waitingRuns(await notEndedHere(deps, me.tenantID, paused), coach.id, me.subject, now)
+  const runs = coach ? waitingRuns((await agentsCall(() => coachPaused(deps, me.tenantID, coach.id))).runs, coach.id, me.subject, now)
     .filter((r) => session === undefined || r.session === session) : [];
   if (session !== undefined && !runs.length) {
     // The same chat set aside again (a phone resends a POST on a dropped connection): done, marked already.
@@ -14207,6 +14213,16 @@ async function retryKeptEnds(deps: Deps, tenant: string, coach: string, runs: Ru
   }
 }
 
+/** No paused runs to read, and a list that couldn't be read: an empty one that isn't whole. */
+const NONE_PAUSED: PausedRuns = { runs: [], whole: true };
+const UNREAD: PausedRuns = { runs: [], whole: false };
+
+/** Coach's paused runs in the account, without those ended here. */
+async function coachPaused(deps: Deps, tenant: string, coach: string): Promise<PausedRuns> {
+  const { runs, whole } = await deps.agents.pausedRuns(tenant);
+  return { runs: await notEndedHere(deps, tenant, runs.filter((r) => r.agent === coach)), whole };
+}
+
 /** Coach's paused runs, less those tafs cloud already ended (endCoachRun) that still wait on the same cards. */
 async function notEndedHere(deps: Deps, tenant: string, runs: Run[]): Promise<Run[]> {
   if (!deps.coach || !runs.length) return runs;
@@ -14288,7 +14304,7 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const now = deps.now?.() ?? new Date();
   const label = new URLSearchParams(event.rawQueryString ?? "").get("label") ?? undefined;
   // Coach's chats that wait on this person, read beside the rest: the whole brief only.
-  const paused = label ? Promise.resolve([] as Run[]) : deps.agents.pausedRuns(me.tenantID).catch(() => [] as Run[]);
+  const paused = label ? Promise.resolve(NONE_PAUSED) : deps.agents.pausedRuns(me.tenantID).catch(() => UNREAD);
   // The account's credits line, as Settings says it (credits.ts balanceView), read beside the rest: a balance that can't
   // be read leaves the line out, never the brief.
   const [{ lang, w, tafs, decisions, labelSet, later, coach }, balance] = await Promise.all([
@@ -14304,7 +14320,7 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Coach's chats that wait on this person, counted as Needs you counts them (its `coach` part), so the brief says what
   // that part of the number is: a read that fails counts none, and never stops the brief.
   const coachWaiting = coach && !label
-    ? coachWaitingOf(await notEndedHere(deps, me.tenantID, await paused).catch(() => [] as Run[]), coach.id, me.subject, now).length
+    ? coachWaitingOf(await notEndedHere(deps, me.tenantID, (await paused).runs), coach.id, me.subject, now).length
     : 0;
   const b = buildBrief({
     now, timeZone: me.timeZone ?? "UTC", decisions, cases: [], later, tafs, rest, coachWaiting, ...(label ? { label } : {}),
@@ -14458,7 +14474,7 @@ export async function sweepStaleCoach(deps: Deps): Promise<Array<{ run: string; 
     const removing = new Set(records.filter((t) => t.removing).flatMap((t) => t.kiffAgent ? [t.kiffAgent] : []));
     // A run kept as ended here because kiff/agents refused it is asked once more (retryKeptEnds); then a run already ended
     // here isn't ended again.
-    const all = await deps.agents.pausedRuns(tenant).catch(() => [] as Run[]);
+    const { runs: all } = await deps.agents.pausedRuns(tenant).catch(() => UNREAD);
     await retryKeptEnds(deps, tenant, coach.id, all, now);
     const paused = await notEndedHere(deps, tenant, all);
     for (const r of paused) {
@@ -14516,16 +14532,16 @@ const HALF_MADE_KEPT_MS = 180 * 24 * 3600_000;
  * it). Reading that chat again hands it over (handOverShown). One read of the account's paused runs; a read that
  * fails finds none, and the agent shows as before. The chat to finish it in is given only to the person who started it.
  */
-async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, coachPaused?: Run[], coachRead = true): Promise<Map<string, HalfMade>> {
+async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, open?: PausedRuns): Promise<Map<string, HalfMade>> {
   const tenant = me.tenantID;
   const out = new Map<string, HalfMade>();
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // The agents a result still names this read: for them, the proof decides, and a kept name never stands in for it.
   const named = new Set<string>();
   // Whether both proofs were read: a name kept for an agent neither names is marked `kept` only then, never during an outage.
-  let read = coachPaused ? coachRead : true;
-  const paused = coachPaused ?? (coach ? await notEndedHere(deps, tenant, await deps.agents.pausedRuns(tenant).catch(() => { read = false; return [] as Run[]; })) : []);
-  for (const r of paused) {
+  const paused = open ?? (coach ? await coachPaused(deps, tenant, coach.id).catch(() => UNREAD) : NONE_PAUSED);
+  let read = paused.whole;
+  for (const r of paused.runs) {
     if (!coach || r.agent !== coach.id) continue;
     for (const q of r.requirements ?? []) {
       const card = q.input as { type?: string; taf?: { agent?: unknown; name?: unknown; draft?: unknown; improves?: unknown } } | undefined;
@@ -17600,9 +17616,9 @@ export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string
   for (const tenant of await deps.tafs.tenants()) {
     // One read for the whole account: its runs paused on a step, from kiff/agents' per-account paused list, never
     // one read per taf. An account with none costs that read and nothing else.
-    const paused = await deps.agents.pausedRuns(tenant, YOUR_STEP_TOOL).catch((err) => {
+    const { runs: paused } = await deps.agents.pausedRuns(tenant, YOUR_STEP_TOOL).catch((err) => {
       console.warn(`your steps: ${tenant}: ${errorKind(err)}`);
-      return [] as Run[];
+      return UNREAD;
     });
     if (!paused.length) continue;
     const byAgent = new Map<string, Run[]>();
@@ -17800,9 +17816,9 @@ export async function sweepHandOvers(deps: Deps): Promise<Array<{ run: string; p
   for (const tenant of await deps.tafs.tenants().catch(() => [] as string[])) {
     const coach = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).find((t) => t.job === SETUP_JOB && !t.removing);
     if (!coach) continue;
-    const paused = await deps.agents.pausedRuns(tenant, "show").catch((err) => {
+    const { runs: paused } = await deps.agents.pausedRuns(tenant, "show").catch((err) => {
       console.warn(`handover scan ${tenant}: ${errorKind(err)}`);
-      return [] as Run[];
+      return UNREAD;
     });
     for (const r of paused) {
       const key = `${tenant}#${r.id}`;

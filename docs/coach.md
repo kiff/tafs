@@ -380,7 +380,7 @@ then shows its plan. Then, each step behind the owner's yes:
    its first hour, then on the deletions' backoff, so no one need open the app. Each try is logged. Every route that
    starts a Coach run gives it its note (`coachNotify`: a message, streamed or not, Improve, a did-this-happen check, a
    turn after a task), so the hand-over comes when the run pauses. The same sweep
-   reads each account's paused Coach runs (`pausedRuns`, `show`) and hands over any result no hand-over has taken once
+   reads each account's paused Coach runs to the last page (`pausedRuns`, `show`) and hands over any result no hand-over has taken once
    its run has been paused a minute: a note that never came (a route that set none, a note lost) no longer leaves the
    result waiting for an app to read the chat (`handover_scan`). A hand-over that still meets server errors past its
    first hour is answered failed at its next try, "Coach's hand-over wasn't finished" in the account's language

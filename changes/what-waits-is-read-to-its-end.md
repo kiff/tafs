@@ -1,0 +1,2 @@
+- **A long list of what waits is read to its end:** with more than 100 chats and steps waiting in one account, the ones further back were left out of Needs you and never reached a phone. Now every page is read. If tafs ever stops before the end, it offers no Discard and no Disconnect that goes by the part it read ([coach.md](docs/coach.md)).
+- tafs' log says why "Give Coach its tools" wasn't asked: no taf ready yet, nothing stopped for want of a tool, or a card of Coach's still waiting.

@@ -1786,6 +1786,11 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual([]);
     w.agents.fail.delete("pausedRuns");
     w.agents.runs.shift();
+    // Nor when only a part of them was: the one not read may be the one that waits on it.
+    expect(await offered()).toEqual(["g_new"]);
+    w.agents.cut.paused = true;
+    expect(await offered()).toEqual([]);
+    w.agents.cut.paused = false;
     // Approved within the hour, its Card not drafted yet: kept; an hour later, offered; an approval time that doesn't read, kept.
     const now = w.now.getTime();
     (grants[1] as Record<string, unknown>).approval = { approved_at: new Date(now - 10 * 60_000).toISOString() };
@@ -4551,8 +4556,31 @@ describe("Setup (kiff/agents#91)", () => {
           w.agents.fail.set(method, new AgentsError(503, "down"));
           expect(await read(w), method).toEqual(open);
         }
+        w.agents.cut.paused = true;
+        expect(await read(w), "a part of the paused runs").toEqual(open);
+        w.agents.cut.paused = false;
         expect((await read(w)).state).toBe("to_give");
       }
+    });
+
+    it("logs why it didn't ask, since the step looks the same whichever it is", async () => {
+      const said = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      const why = () => { const out = said.mock.calls.map((c) => JSON.parse(String(c[0])) as { event: string; why: string }).filter((l) => l.event === "coach_tools_not_asked").map((l) => l.why); said.mockClear(); return out; };
+      const once = await account({ noCard: ["coach-taf-task"] });
+      said.mockClear();
+      await read(once);
+      expect(why()).toEqual(["nothing_stopped"]);
+      const never = await account();
+      said.mockClear();
+      expect((await read(never)).state).toBe("to_give");
+      expect(why()).toEqual([]);
+      never.agents.cut.paused = true;
+      await read(never);
+      expect(why()).toEqual(["card_waits"]);
+      never.tafs.held.get(`t_acme#${RAE}`)!.removing = true;
+      await read(never);
+      expect(why()).toEqual(["no_taf_ready"]);
+      said.mockRestore();
     });
   });
 
@@ -11555,6 +11583,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const unread = (await home("owner")).setting_up[0];
     expect(unread).not.toHaveProperty("discard");
     expect(unread).not.toHaveProperty("note");
+    // Nor with a part of the chats read: the one that started it may be in the rest.
+    w.agents.cut.paused = true;
+    expect((await home("owner")).setting_up[0]).toEqual(unread);
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
+    w.agents.cut.paused = false;
     w.agents.api.unclaimedDrafts = async () => { throw new Error("down"); };
     expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
     expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
