@@ -1,5 +1,6 @@
 import { createHash, createHmac, type Hash, type Hmac } from "node:crypto";
 import { SignatureV4 } from "@smithy/signature-v4";
+import type { CardAddress } from "./rules.js";
 import type { Check } from "./triggers.js";
 
 /**
@@ -487,6 +488,11 @@ export interface RunAt {
    */
   said?: string;
   /**
+   * The one address the person keeps for what they buy (approval.ts savedAddress), with their message to Coach alone
+   * (kiff/agents' `deliver_to`): its draft tool writes it on a purchase drafted with none, and the model never reads it.
+   */
+  deliverTo?: CardAddress;
+  /**
    * The request's name at its origin (a door message's id) and where it came from (docs/reliability.md): one key
    * starts one run, however often it's sent, and a second send gets the first run.
    */
@@ -611,6 +617,7 @@ function runAt(at: RunAt): Record<string, unknown> {
     ...(at.aside ? { aside: at.aside, aside_tools: [...(at.asideTools ?? [])] } : {}),
     ...(at.said ? { said: at.said } : {}),
     ...(at.onePerson ? { one_person: true } : {}),
+    ...(at.deliverTo ? { deliver_to: at.deliverTo } : {}),
     ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}) } : {}),
     ...(at.outcomes?.length ? { outcomes: at.outcomes } : {}),
     // A new session's skills (the Coach skills design, way 1); a session that exists keeps its own.

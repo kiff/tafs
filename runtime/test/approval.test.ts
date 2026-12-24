@@ -5528,6 +5528,29 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(newer.s.checks).toEqual([]);
   });
 
+  // The rules name no address where the person saved one: the draft carries the saved one, and it's checked as data. Another
+  // one, or one drafted where nobody saved any, came from somewhere else, and isn't signed.
+  it("signs a purchase delivered to the address the person saved, and no other the rules didn't name", async () => {
+    const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+    const away = { ...home, line1: "9 quai de Bercy", postal_code: "75012" };
+    const tap = async (drafted: typeof home, saved: Array<typeof home>) => {
+      const t = await setUp("owner", [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }]);
+      const purchase = { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system"], deliver_to: drafted };
+      t.s.drafts.drf_1!.cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
+        grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
+      if (saved.length) await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: saved } }, new Date("2099-01-01T00:00:00Z"));
+      t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }]);
+      return t.tap();
+    };
+    expect(await tap(home, [home])).toMatchObject({ outcome: "sign" });
+    for (const [drafted, saved] of [[away, [home]], [home, []], [home, [home, away]]] as const) {
+      const r = await tap(drafted, [...saved]);
+      expect(r, JSON.stringify([drafted.line1, saved.length])).toMatchObject({ outcome: "answered" });
+      // Coach hears that the address isn't agreed, never the one saved.
+      expect(String(r.answer)).not.toContain("rue de la Paix");
+    }
+  });
+
   it("with no rules shown, a draft isn't signed: what happens past each limit is the owner's to agree", async () => {
     const none = await setUp("refuse");
     const r = await none.tap();
