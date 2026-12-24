@@ -18,6 +18,8 @@ O QUE VOCÊ VÊ
 • Você decide o que aconteceu de verdade: quando um app não consegue confirmar que uma ação foi feita, o tafs pergunta «Isto aconteceu?». Nada é dado como feito por suposição.
 
 NOVIDADES DA 1.3.9
+• Um pedido de aprovação vindo de um computador aparece completo neste dispositivo: uma conexão ou um taf, no idioma em que foi feito. Se expirou, ou se um sim chegou tarde demais, isso é dito, e nada foi aprovado.
+• O login é feito em um só lugar: a tela de boas-vindas, depois de aceitar os termos.
 • Uma foto em um chat aparece como imagem. Com um toque, ela abre em tamanho grande para dar zoom, salvar em Fotos ou compartilhar.
 
 NOVIDADES DA 1.3.8

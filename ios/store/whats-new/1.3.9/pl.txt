@@ -18,6 +18,8 @@ CO WIDZISZ
 • To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że akcja przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
 
 NOWOŚCI W WERSJI 1.3.9
+• Prośba o zatwierdzenie z komputera jest widoczna w całości na tym urządzeniu: połączenie lub taf, w języku, w którym o nie poproszono. Jeśli wygasła albo „tak” przyszło za późno, jest to napisane, a nic nie zostało zatwierdzone.
+• Logowanie zaczyna się w jednym miejscu: na ekranie powitalnym, po zaakceptowaniu warunków.
 • Zdjęcie w czacie widać jako obraz. Po dotknięciu otwiera się w dużym widoku, do powiększenia, zapisania w Zdjęciach lub udostępnienia.
 
 NOWOŚCI W WERSJI 1.3.8

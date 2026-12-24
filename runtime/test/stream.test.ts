@@ -357,6 +357,24 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect([...live]).toEqual(["r1.1"]);
   });
 
+  // The night of 24 Dec: Coach wrote itself a line about a tool's name as it called one of its own tools, which leaves no
+  // line on the record, and the line stood in the chat as its message.
+  it("leaves out the words a turn wrote beside its calls, which say so themselves, and keeps a run's last where none follow", () => {
+    const ev = (seq: number, kind: string, body?: unknown) => ({ run: "r1", seq, kind, ...(body === undefined ? {} : { body }) });
+    const note = (seq: number, text: string) => ev(seq, "agent_message", { text, before_calls: true });
+    const said = ev(9, "agent_message", { text: "Nothing was set up. What would you change?" });
+    expect([...preToolLines([ev(1, "owner_message", { text: "No." }), note(3, "The name must be the catalog's."), said])]).toEqual(["r1.3"]);
+    expect([...preToolLines([note(3, "The name must be the catalog's."), note(6, "Now its card."), said])]).toEqual(["r1.3", "r1.6"]);
+    expect([...preToolLines([note(3, "I'll ask again."), ev(4, "component"), said])]).toEqual(["r1.3"]);
+    // Once, with its call still on the record as well.
+    expect([...preToolLines([note(3, "Looking…"), ev(4, "tool_call"), ev(5, "called"), said])]).toEqual(["r1.3"]);
+    // Nothing said after it: once the run is over it's all it said, and while it goes it's still a note.
+    expect([...preToolLines([note(3, "Approve it to go on.")])]).toEqual([]);
+    expect([...preToolLines([note(3, "Approve it to go on.")], new Set(["r1"]))]).toEqual(["r1.3"]);
+    // Words that say nothing of the sort are the run's own, as they were.
+    expect([...preToolLines([ev(3, "agent_message", { text: "Two things." }), said])]).toEqual([]);
+  });
+
   it("sends a one-line text its call follows as the answer when the run ends with nothing after it", async () => {
     const w = world();
     w.agents.streamed.push(

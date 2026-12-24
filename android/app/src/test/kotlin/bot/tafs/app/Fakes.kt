@@ -90,6 +90,8 @@ class FakeTransport : Transport {
 
   /** The network failing: no answer at all. */
   fun drop(key: String) = queue(key, IOException("The network dropped"))
+  /** The next request to [key] fails with [e], such as a connection that was never made. */
+  fun fail(key: String, e: IOException) = queue(key, e)
 
   private fun queue(key: String, what: Any) = synchronized(this) {
     queued.getOrPut(key) { mutableListOf() } += what

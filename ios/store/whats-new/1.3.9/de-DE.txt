@@ -18,6 +18,8 @@ WAS DU SIEHST
 • Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Aktion durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
 
 NEU IN 1.3.9
+• Eine Freigabe-Anfrage von einem Computer erscheint vollständig auf diesem Gerät: eine Verbindung oder ein taf, in der Sprache, in der gefragt wurde. Ist sie abgelaufen oder kam ein Ja zu spät, steht das dort, und nichts wurde freigegeben.
+• Die Anmeldung beginnt an einer Stelle: auf dem Willkommensbildschirm, sobald den Bedingungen zugestimmt ist.
 • Ein Foto im Chat erscheint als Bild. Ein Tippen öffnet es groß, zum Zoomen, Sichern in „Fotos“ oder Teilen.
 
 NEU IN 1.3.8

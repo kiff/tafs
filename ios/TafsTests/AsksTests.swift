@@ -5,6 +5,34 @@ import XCTest
 /// A computer's asks (design/add-this-mac.md): which ones the phone draws and signs, and as which act, as every phone does
 /// (vectors/asks-act.json, the cases Android's AsksTest reads too).
 final class AsksTests: XCTestCase {
+    /// A computer's open request stands first on the "Needs you" tab whatever the tab shows, the brief too: the one view of the
+    /// requests (`ComputerAsks`) is the first thing inside the scroll of each screen the tab shows, the brief and Needs you's
+    /// list (opened from the brief too), so a request runs out under no brief and a tall one scrolls with its page, Approve in
+    /// reach. Fails when a screen draws it later, outside its scroll, or draws a request card of its own.
+    func testAComputersRequestIsTheFirstThingInEachScreensScroll() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        func first(in file: String, before line: String) throws {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            let scroll = try XCTUnwrap(source.range(of: "ScrollView {"), "\(file): its scroll")
+            let asks = try XCTUnwrap(source.range(of: "ComputerAsks()"), "\(file): the requests")
+            let next = try XCTUnwrap(source.range(of: line), "\(file): its first line")
+            XCTAssertLessThan(scroll.lowerBound, asks.lowerBound, "\(file): the requests inside its scroll")
+            XCTAssertLessThan(asks.lowerBound, next.lowerBound, "\(file): the requests before \(line)")
+            XCTAssertFalse(source.contains("ComputerAskCard(") && file != "NeedsYouView.swift", "\(file): no request card of its own")
+        }
+        try first(in: "BriefView.swift", before: "header(brief)")
+        try first(in: "NeedsYouView.swift", before: "Words.NeedsYou.title")
+        // Each screen reads them as it opens and while it's open, not only on a silent push.
+        for file in ["BriefView.swift", "NeedsYouView.swift"] {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            XCTAssertTrue(source.contains(".readsComputerAsks(model)"), "\(file) reads a computer's requests itself")
+        }
+        let needsYou = try String(contentsOf: views.appendingPathComponent("NeedsYouView.swift"), encoding: .utf8)
+        XCTAssertEqual(needsYou.components(separatedBy: "ComputerAskCard(").count, 2, "a request card drawn in one place, `ComputerAsks`")
+        let list = try XCTUnwrap(needsYou.components(separatedBy: "struct NeedsYouView: View {").last)
+        XCTAssertFalse(list.contains("ComputerAskCard("), "Needs you's list draws no request card of its own")
+    }
+
     private func vector() throws -> [String: Any] {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let data = try Data(contentsOf: root.appendingPathComponent("vectors/asks-act.json"))
@@ -219,6 +247,19 @@ final class AsksModelTests: XCTestCase {
     override func tearDown() {
         Keychain.delete(AppModel.tokenAccount)
         super.tearDown()
+    }
+
+    /// Over the brief nothing else reads the requests, and a silent push isn't promised: coming to the front reads them, so the
+    /// one KIFF has stands first on the tab. Fails without the read in `cameToForeground`.
+    func testComingToTheFrontReadsAComputersRequests() async throws {
+        let model = await kiffModel()
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let one = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(one)]}"#)
+        XCTAssertTrue(model.asks.isEmpty, "no push came")
+        model.cameToForeground()
+        for _ in 0..<100 where model.asks.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(model.asks.map(\.id), ["a1"], "read as the app came to the front")
     }
 
     private func kiffModel() async -> AppModel {

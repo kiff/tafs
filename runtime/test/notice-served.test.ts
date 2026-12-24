@@ -47,6 +47,16 @@ describe("a rules notice as the person is served it (servedNotice)", () => {
     expect(served([{ tool: "OUTLOOK_SEND_EMAIL", title: "Read an email", over: "ask", suggested: true }]).text).toBe("Pays suppliers.\nCoach's suggestion: Outlook send email");
   });
 
+  // A person read "OUTLOOK QUERY EMAILS hz35" on their set-up card: the last four are planque's mark for the connection.
+  it("never shows the mark planque puts after a tool for its connection, and never cuts a name of its own", () => {
+    const line = (tool: string) => String(served([{ tool, over: "ask", suggested: true }]).text).split("suggestion: ")[1];
+    for (const tool of ["OUTLOOK_QUERY_EMAILS_hz35", "OUTLOOK_QUERY_EMAILS_hzab", "OUTLOOK_QUERY_EMAILS_35hz2"]) expect(line(tool), tool).toBe("Outlook query emails");
+    expect(line("read_data")).toBe("Read data");
+    expect(line("GET_FORM_1099")).toBe("Get form 1099");
+    expect(line("GET_USER_INFO")).toBe("Get user info");
+    expect(line("listOrders_open")).toBe("ListOrders open");
+  });
+
   it("says what a figure kept per something is kept for, in every full language", () => {
     const perOrder = { quantity: "count", window: "lifetime", per: "order_id", limit: 1, suggested: true };
     expect(served([{ tool: "create_invoice", over: "refuse", limits: [perOrder] }]).text).toContain("Create invoice: 1 in total for each order");
@@ -59,6 +69,16 @@ describe("a rules notice as the person is served it (servedNotice)", () => {
       expect(w.suggest_label("X"), lang).toContain("Coach");
       if (lang !== "en") expect(w.suggest_label("X"), lang).not.toBe(en.suggest_label("X"));
     }
+  });
+
+  it("names every tool that one total counts, and never as one tool's own figure", () => {
+    const rules = (limit: object) => [{ tool: "make_deposit", each_call: "runs", limits: [{ of: "sum(amount)", most: 41000, currency: "EUR", window: "calendar_day", past: "refused", with: [{ tool: "send_invoice" }], suggested: true, ...limit }] }, { tool: "send_invoice", each_call: "runs" }];
+    const line = (limit = {}, w = en) => String(served(rules(limit), w).text).split("\n").slice(1).join("|");
+    expect(line()).toBe("Coach's suggestion: Make deposit + Send invoice: €410 in total a day");
+    expect(line({ window: "lifetime" })).toBe("Coach's suggestion: Make deposit + Send invoice: €410 in total");
+    expect(line({ of: "count", most: 5, currency: undefined, per: "order_id" })).toBe("Coach's suggestion: Make deposit + Send invoice: 5 in total a day for each order");
+    expect(line({}, wordsIn("fr"))).toContain("Make deposit + Send invoice : €410 au total par jour");
+    expect(line({ suggested: false })).toBe("");
   });
 
   it("is in the notice's own language, else the account's, on the path the apps read (withLine)", () => {

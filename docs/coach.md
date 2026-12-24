@@ -116,6 +116,8 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    every missing tool is to give, as before.
    A listed tool's own Card is still asked for, as any of Coach's Cards: nothing is added to a Card without the person's
    signature. A Card in force missing one of its own actions isn't given.
+   What's missing is `to_give` only when it's time to ask ([When it's asked for](#when-its-asked-for)); until then the
+   answer is `given`, with `talks_first: true`.
    **Only the step that was shown is given.** Give reads `GET /v1/setup` again, and when its
    batch or its Cards' draft isn't the one the step showed, nothing is signed or sent: the step
    is drawn again from that read, with "What you're asked to approve changed since it was
@@ -186,8 +188,8 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
 - **A Coach already on the account,** started from another phone, asks this phone for the owner's
   yes once, then enrols it with planque. It makes no draft.
 - **Coach's tools are given in their own step only,** never inside another confirmation: not inside a
-  Start on a phone new to a Coach already there, and not inside installing a version. Still to give,
-  the step is asked (`coachToolsAsked`), on Android and on iPhone and iPad.
+  Start on a phone new to a Coach already there, and not inside installing a version. When
+  tafs cloud says it's time ([When it's asked for](#when-its-asked-for)), the step is asked, on Android and on iPhone and iPad.
 - **A phone that can't approve yet** shows what Coach is and why it can't start, with no box.
 
 **The first start under one fingerprint** (Android 1.19, `AppModel.startCoachTogether`, `CoachStart` in `kiff/Coach.kt`; iPhone
@@ -269,8 +271,8 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   when its plan first needs a tool (Android: `startCoach`'s `asksNothing`, `enrolForCoach`). A session KIFF no longer holds the approval key for isn't offered
   it, and its Start stops as any start does.
 - **The tools aren't asked at the end of the start.** While they're still to give, Coach's box stays open: tafs cloud serves
-  `tools.talks_first: true` on every tools step, and Android no longer has a locked box for it. They're asked when Coach's plan first needs one, as the
-  Coach's tools card above the conversation: with no fingerprint, Open settings and Check again; with one, Give.
+  `tools.talks_first: true` on every tools step, and Android no longer has a locked box for it. They're asked when it's time
+  ([When it's asked for](#when-its-asked-for)), as the Coach's tools card above the conversation: with no fingerprint, Open settings and Check again; with one, Give.
 
 Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `showTalksFirst`, `CoachScreen`; `CoachStartTest`,
 `CoachTalksFirstScreenTest`, `ApprovalKeyLaterTest`); iPhone and iPad follow.
@@ -358,7 +360,7 @@ then shows its plan. Then, each step behind the owner's yes:
    arguments, `limit 1` and the total where the vendor gives one, and never hands over a
    check it hasn't seen read; with more than 50 items waiting, or no total, it bounds the
    kickoff and instructions (the 20 most recent, and the total) and tells the owner how many
-   wait. A result with `cron` and no `check` is answered failed, in words Coach acts on. A check whose list (`items`) isn't a list in what the reads Coach made in that conversation answered is answered failed too, with the lists those reads do have, and nothing is made; with no read that answered JSON, or one cut short, the hand-over goes on. A failure in a field Coach wrote (a 400 on the result's own fields, a check whose list isn't where its reads found one, an undisclosed sending tool) starts with "Fix this and show the result again:" (`COACH_FIXES`). Coach reads it whole, and the owner never does: the apps read that card as setting up until the hand-over's hold is over, as set up once a later result in the thread made the same taf or version, and past the hold, with none made, as not set up, with "Coach's hand-over wasn't finished" (`retriedResults`, a demo's red "check.items is where the list is…"): a fact, not an instruction, since every app draws it as "{name} wasn't set up: {why}." followed by its fixed "Coach knows, and hands it over again." The owner's own failures (their role, no person asking, KIFF not answering) read as before. tafs cloud starts it as the
+   wait. A result with `cron` and no `check` is answered failed, in words Coach acts on. A check whose list (`items`) isn't a list in what the reads Coach made in that conversation answered is answered failed too, with the lists those reads do have, and nothing is made; with no read that answered JSON, or one cut short, the hand-over goes on. A failure in a field Coach wrote (a 400 on the result's own fields, a check whose list isn't where its reads found one, an undisclosed sending tool) starts with "Fix this and show the result again:" (`COACH_FIXES`). Coach reads it whole, and the owner never does. One taf has one hand-over card in the chat (`oneHandOver`): a try is left out of the thread once Coach shows the result again, and so is a second result for a taf that's made already. The last try's card reads as setting up until the hand-over's hold is over, and past it, with none made, as not set up, with "Coach's hand-over wasn't finished" (a demo's red "check.items is where the list is…"): a fact, not an instruction, since every app draws it as "{name} wasn't set up: {why}." followed by its fixed "Coach knows, and hands it over again." The owner's own failures (their role, no person asking, KIFF not answering) read as before. tafs cloud starts it as the
    person KIFF names and answers the card itself (`answered_by: "tafs cloud"`): kiff/agents
    claims the key from Coach's draft, and the taf joins the account's list
    ([tafs.md](tafs.md#starting-a-taf)). The conversation carries the card's answer
@@ -435,6 +437,22 @@ on the taf's page (`docs/reliability.md`, "The taf's own places").
 
 ## Approving: tafs cloud decides
 
+**A no ends the approval, not only its card** (`withdrawRefused`). **Decline** on an approval card, or its old form as a
+message, withdraws the Card draft at KIFF with the person's own session first, and only then does Coach hear it. So no
+other card of that draft, in any chat or on any device, can be approved afterwards, its connection's step included.
+- **Who may approve it may end it** (`cards.manage`). Anybody else's no is their own answer, and the draft stays for those who can.
+- **A no that isn't kept is never drawn as one.** KIFF not reached, or the draft being tried or confirmed just then: 503
+  `no_not_kept`, with `words`, and Coach hears nothing.
+- **A no to a card that's settled ends nothing:** 409 `card_not_waiting`, with `words`. Another device may draw the old card
+  still, and the new one that took its place waits as before. A card nobody answered whose run is over ends its own draft
+  (409 `said_no`), never one that replaced it.
+- **Approved meanwhile:** 409 `already_approved`, with `words`. A no undoes nobody's yes.
+- **A change to a taf at work:** the change is dropped, and the version people have goes on.
+- **Approve on a card they said no to** answers 409 `said_no`, with `words`, for a connection's approval with no draft too.
+- **Every device draws the same answer.** A turn with two cards waits for both, and its chat records the answers when it goes
+  on; until then the conversation reads them from the run (the five newest runs with a card open).
+- **To have something changed,** the person says so and Coach drafts again: a new draft, with a new card.
+
 An approval card's outcome is tafs cloud's to decide (kiff/tafs#413); the apps only sign. On
 **Approve**, the phone sends that it was tapped and what the card showed (`POST
 /v1/tafs/{id}/components/{component}/approval`: the grant, the digest and draft version
@@ -446,7 +464,8 @@ things (`runtime/src/cloud/approval.ts`):
 - **answered**: nothing to sign, and Coach heard it from tafs cloud, as the person's answer to
   the card: `already approved: <vendor> is connected and its Card is confirmed` when the
   connection and its Card were approved earlier, with their own signature; `failed: <why>`
-  otherwise (no such connection, a connection planque failed, a request whose digest isn't its
+  otherwise (no such connection, a connection planque failed, with its reason whole and that only a new one
+  mends it, an app signed in to with no tools given yet, whose tools come next, a request whose digest isn't its
   hash, a connection already connected with no Card to confirm, a draft KIFF dropped). The
   card shows tafs cloud's `note` ("Already approved", or why).
   An app set up on demand (kiff/planque#87) opens as any other app's does: the owner may open any of its
@@ -504,7 +523,8 @@ things (`runtime/src/cloud/approval.ts`):
   all are in. While one isn't, the card says "Connecting …": the phone's report is answered 409 `sign_in_not_confirmed`, and
   the next report or read of the chat asks again (`connectOnRead`), with nothing more to sign. A connection planque found
   changed, or an approval it no longer takes, is `failed: …`: the rules stay approved, and those apps take their own
-  approval. A computer's passkey can't sign it: the card says to approve it on the phone. A draft that names no
+  approval. A computer's passkey can't sign it: the card says to approve it on the phone, and
+  the answer carries `code: "phone_only"`, on which the computer asks the phone for it. A draft that names no
   connections is approved as before.
   **The owner reads why, on every read.** What goes to Coach is written for Coach, and kiff/agents
   records only that, so the owner's own reason is kept beside it: whenever tafs cloud answers an
@@ -529,15 +549,15 @@ things (`runtime/src/cloud/approval.ts`):
   A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix)
   declares no amount argument, since KIFF counts the checkout's signed total, so its
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
-  `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, a count a
-  calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
+  `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, one over
+  7 days `per_week`, one over 30 days `per_month`, a count a calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
   asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. Only a figure that refuses is
   on the purchase rule: KIFF refuses a purchase past each one and never asks, so one that asks ("up to €30 by
   yourself, above that ask me") is left off, whatever its window, and every purchase asks. A draft whose
-  purchase rule isn't exactly that, or that has a `per_action_max` on the pay or any total but
+  purchase rule isn't exactly that, or that has a figure it buys alone up to (`alone_up_to`), a `per_action_max` on the pay or any total but
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
-  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, a week's)
-  is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
+  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, one over
+  24 hours) is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
   Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
   only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
   is the agreed one.
@@ -716,7 +736,7 @@ longer stand for Coach's: the tools card draws only from `/v1/setup` read after 
 (A start on a phone that just enrolled has none standing: the start's tools are kept only for a start that can be signed
 together.) If that read fails or still says `to_give` (KIFF not caught up yet), the
 tools are read once more on the next read of Coach's thread, never on the start's own thread read a moment later, and then
-never again for that start. On 7 Dec "Coach's tools are waiting for you · Give them" stayed for two minutes after a start that
+never again for that start. On 7 Dec the row that asks for them stayed for two minutes after a start that
 had given them. The iPhone follows: its start reads the tools once, and a failed read leaves the start's tools standing.
 
 
@@ -729,6 +749,34 @@ message once it's over, as for any held message. The wait lasts as long as the a
 that comes in after the card stopped waiting anyway (a run that went on) still counts: the phone gets the
 outcome, never a conflict, and Coach reads "[approval …] The owner's approval was settled after their
 message: …" with the next message (go-to-market job 3, 13 Nov).
+### KIFF writes the Card, from the rules agreed
+
+**Read here, and sent by nobody yet.** A notice can carry its rules in the shape KIFF writes Cards from (kiff/cloud, "From
+rules, in place of Cards"): `{tool, on?, each_call: "runs" | "asks", limits?: [{of, most, currency?, window, past: "asks" |
+"refused", per?, with?}], wait?, purchase?}`. `with` names the other rules one total counts too, as `[{tool, on?}]`: "never
+more than €410 a day in all". It's on one of them, over a time and never for each call. Beside a rule, and no part of it, `asked` has the person's own words it's for. A draft
+made from those rules has no Card of Coach's: KIFF writes them, and says what they hold. A notice in the shape before this
+one, and a draft of Cards under it, go on as above.
+
+Approve holds such a draft to the notice (`rulesMade` in `runtime/src/cloud/approval.ts`, `agreed-rules.ts`):
+- **It was made from these rules:** tafs cloud makes their digest itself, from the notice the yes is for. KIFF's file of
+  examples (`runtime/test/fixtures/kiff-rules.json`) holds both to the same bytes.
+- **Its Cards hold what the rules say,** by `holds`, which KIFF reads from the Cards: each tool runs or asks, each figure with
+  its window and what happens past it, no tool without a rule and no rule without a tool. KIFF asking about some calls of a
+  tool agreed to run is no difference. A tool agreed to run that KIFF asks about every time is one: Coach shows the rules again
+  as they'll be.
+- **One total over several tools is held on each of them,** naming the others by their own names (`with: ["send_invoice_k3f9"]`).
+  Held on one alone, or as a total of its own for each, it isn't what they agreed. Where it was Coach's suggestion, the notice's
+  line names every tool it counts.
+- **Where KIFF doesn't say what they hold, no yes is taken.**
+- **What wasn't the person's idea says so.** A figure is theirs when they typed its digits, a tool when the words in `asked`
+  stand in something they typed. Coach's own `suggested` only adds a mark.
+- **A purchase goes to the one address they saved.**
+
+The marks and the address reach KIFF on the person's own session alone, as their chat is read and before the card is drawn
+(`draftFinished`). KIFF answers the draft at a new version, and only that one signs. A Card written by hand under such a notice
+signs nothing.
+
 ## Connections
 
 Signed in, a taf's connections are tafs cloud's ring on its page (`ConnectedToolsRing`, both phones); the
@@ -982,6 +1030,27 @@ if the secret can't be read.
 
 Answering a held call is never a tool.
 
+### When it's asked for
+
+The step came whenever Coach's screen opened with a tool missing: before a new account's first message was answered, and
+again each time Coach gained a tool, in front of whatever the person was doing. `GET /v1/setup` now says `to_give` only
+when the person can tell what it's for (`coachToolsAsked` in `handler.ts`):
+
+- **Somebody who gave Coach its tools once** (KIFF's first consent here, and one of Coach's Cards in force) is asked when a
+  call of Coach's couldn't be made for want of one. It's read in the person's own newest chat with Coach, from what Coach
+  called and never from what anybody wrote (`coachStoppedFor` in `coach.ts`): KIFF refused the call and Coach doesn't hold
+  that tool's Card as it is now, or the call failed and the tool isn't there at all. A tool Coach holds that fails is its
+  own failure, and asks nothing. The step names the tool: its `row` is the title and the tool, and its `intro` opens with
+  what the tool does.
+- **Somebody who never gave them** is asked once a taf of theirs is ready, and never before. It stands at rest on Coach's
+  screen, with what it's for in a sentence.
+- **Never beside something of Coach's that waits on them:** a card, a sign-in, questions. One thing is asked at a time.
+- **Otherwise the answer is `{state: "given", talks_first: true}`**, so Coach's box stays open and nothing asks. The same
+  when what it goes by can't be read. KIFF goes on refusing any call the person hasn't said yes to, whatever this says.
+- **The account's item tools** never ask by themselves. They go along the next time Coach's own are given.
+
+An app reads it when Coach's screen opens, so today the step comes at the next opening, and not beside the answer it's for.
+
 ### Coach's tools step
 
 A first Start ends on one step that asks for Coach's tools, with their own fingerprint. tafs cloud
@@ -1004,8 +1073,8 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   doesn't ask for the signature when they differ. `in_draft` marks the tools whose Cards this answer's draft carries: every
   one on a first start, only the missing ones on a later read, none when only tools are to connect. A Card the account holds
   on other terms than `COACH_CARDS` (another day's count, or a hold where the owner isn't asked, as KIFF's `GET /v1/me/mandates`
-  answers `on_exceed` and `aggregates`) counts as missing, so a narrowed Card reaches accounts that hold the older one
-  (`coachCardHeld`); terms KIFF doesn't answer are taken as held. The app compares those
+  answers `on_exceed` and `aggregates`) counts as missing, so a changed Card is asked
+  for again, the next time KIFF refuses a call on the older one (`coachCardHeld`); terms KIFF doesn't answer are taken as held. The app compares those
   with the draft, so a later approval is held to what's shown as the first is. A test holds each tool to its Card, and every
   action the Cards grant to a tool on the step, in every language.
 - **The Card step's words** come with `start.words` ([api.md](api.md)): its title, four lines, the fold's label over KIFF's
@@ -1046,8 +1115,8 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
 - **One confirmation** gives the tools on either phone. The words never name a biometric (fingerprint,
   Face ID): the phone knows which it asks for, and tafs cloud doesn't.
 - **Buttons:** `give` and `not_now`. After **Not now**, the iPhone's Coach screen keeps one line, `row`, which
-  opens the same step. When only Cards for tools Coach gained since are missing (every tool connected), `row` says so:
-  "Coach has new tools: approve their limits". `row` stays served for apps that draw it.
+  opens the same step. `row` is the step's title and what it's for: "Give Coach its tools · Give a taf a task", or, for
+  somebody who never gave them, "Give Coach its tools · Coach needs these to look after your tafs."
 - **Coach's tools as a needs-you card (Android).** While `state` isn't `given`, Android draws a Needs you card at the top of
   Coach, above the conversation and its suggestions, never among them (`CoachToolsCard`, `CoachToolsCardTest`). It shows the
   app's own "Needs you", then the step's `title` and `intro`, `give` as a filled button, and `details` under it. The button and

@@ -1354,6 +1354,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         dataExport = dataExport,
         onReadDataExport = model::readDataExport,
         onStartDataExport = model::startDataExport,
+        account = { model.accountTurn },
         onClose = { showingSettings = false },
         focus = settingsFocus,
         onFocused = { settingsFocus = null },
@@ -1502,7 +1503,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       DeleteAccountSheet(
         state, delete = model::deleteAccount, clearError = model::clearDeleteAccountError, onClose = { deletingAccount = false },
         yourCopy = if (state.mode == Mode.kiff) {
-          { bot.tafs.app.views.YourCopyFirst(dataExport, model::readDataExport, model::startDataExport, model::exportChats) }
+          { bot.tafs.app.views.YourCopyFirst(dataExport, model::readDataExport, model::startDataExport, model::exportChats, account = { model.accountTurn }) }
         } else null,
       )
     }

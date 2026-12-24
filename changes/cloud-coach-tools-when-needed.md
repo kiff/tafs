@@ -1,0 +1,1 @@
+- Coach asks for its tools when they're needed: when something you asked Coach for couldn't be done without one, and it says which. On a new account it waits until your first taf is ready. It no longer comes back each time Coach gains a tool, nor beside a card that waits for you.

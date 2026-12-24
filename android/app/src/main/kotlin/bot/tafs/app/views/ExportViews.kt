@@ -146,6 +146,8 @@ fun DataExportRow(
   share: ((File) -> Unit)? = null,
   /** The line under the title: what the download carries, or in Delete account, that it can't be had once the account goes. */
   about: String = Words.Export.downloadAbout,
+  /** Which account is signed in, in turn ([bot.tafs.app.app.AppModel.accountTurn]): read at the tap and again once the zip is here. */
+  account: () -> Int = { 0 },
 ) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
@@ -197,6 +199,7 @@ fun DataExportRow(
     error = null
     scope.launch {
       try {
+        val tapped = account()
         val read = onRead()
         val fresh = freshZip(read)
         val url = fresh?.url
@@ -210,6 +213,12 @@ fun DataExportRow(
         clearDownloads(dir)
         val file = File(dir, ExportWords.zipName(fresh.at))
         val fetched = fetch(url, file)
+        // Signed out or another account while it came: it's deleted, and never saved or shared under the next account (as the iPhone).
+        if (account() != tapped) {
+          clearDownloads(dir)
+          error = Words.Export.downloadFailed
+          return@launch
+        }
         if (fetched != Fetched.Saved) {
           clearDownloads(dir)
           // A download that stopped (no network, a timeout, a link run out) says so; only a write that failed asks for space.
@@ -410,11 +419,12 @@ fun YourCopyFirst(
   onRead: suspend () -> DataExportStatus?,
   onStart: suspend () -> String?,
   onExport: suspend () -> ExportResult,
+  account: () -> Int = { 0 },
 ) {
   LaunchedEffect(Unit) { onRead() }
   Column(Modifier.testTag(YOUR_COPY_FIRST)) {
     if (dataExport != null) {
-      DataExportRow(dataExport, onRead, onStart, about = Words.Settings.DeleteAccount.downloadFirst)
+      DataExportRow(dataExport, onRead, onStart, about = Words.Settings.DeleteAccount.downloadFirst, account = account)
     } else {
       Text(Words.Settings.DeleteAccount.exportFirst, style = scaled(14, color = Theme.soft), modifier = Modifier.padding(bottom = 4.dp))
       ExportChatsRow(onExport)

@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { COACH_WORDING } from "../src/cloud/coach-wording.js";
 import { allSkillRefs, NAMED_ONLY, approxTokens, entryOf, loadedKey, skillFiles, skillRef, startSkills, toolSkills } from "../src/cloud/coach-skills.js";
 import { DELIVERY_WORDS } from "../src/cloud/delivery.js";
 import { disclosureLine, disclosureLines } from "../src/jobs.js";
@@ -327,31 +326,6 @@ describe("Coach's core", () => {
     expect(body).toContain("reason: schedule, door or pays (cloud), signed_in or occasional (chrome),");
   });
 
-  // "As written" because the guide's own lines pass the wording rules kiff/agents' show applies to a card's text: Qonto's five,
-  // as planque's deploy/guides/qonto.md writes them (27 Nov, spoken to the owner), trip none, while the paraphrase the re-test's message used does.
-  it("lets the Qonto guide's five lines through the card wording rules as written, and refuses the paraphrase", () => {
-    const lines = [
-      "Qonto's own sign-in, no key. You sign in on Qonto's own page; no one makes or pastes a key.",
-      "An owner or admin approves planque's address first: in Qonto, open Qonto AI, then Qonto MCP, then Advanced settings, and add https://planque.kiff.dev/oauth/callback.",
-      "Use your own Qonto login, and \"Desktop site\" on a phone. If Qonto's page offers to create a company, close it. If it shows only Apple, open your browser's \"Desktop site\" view.",
-      "Professional secrecy. Qonto's consent page asks you to accept the lifting of Qonto's professional secrecy for the tool you chose. It's your choice; without the tick, nothing is connected.",
-      "What it can read: the bank accounts, with balances and IBANs where your Qonto access shows them; transactions, the business and its team; supplier invoices; receipts and other attachments; client invoices and credit notes; products. It can draft a client invoice, which you send yourself, and add or update clients. It can't finalise, cancel, send or mark an invoice paid, or delete an invoice or a client. It can't make payments, approve or refuse card and transfer requests, set trusted beneficiaries, or store your login.",
-    ];
-    // As test/coach-wording.test.ts reads them: RE2 \pL is \p{L}, and a match needs a word edge on each side.
-    const js = (p: string) => p.replace(/\\p([LN])/g, "\\p{$1}");
-    const edge = "(?:^|[^\\p{L}\\p{N}])";
-    const refuses = (text: string) => COACH_WORDING.some((w) => w.patterns.some((p) => {
-      for (const m of text.matchAll(new RegExp(`${edge}(?:${js(p)})(?=$|[^\\p{L}\\p{N}])`, "giu"))) {
-        const next = (m[1] ?? "").trim().toLowerCase();
-        if (next && (w.unless_next ?? []).includes(next)) continue;
-        return true;
-      }
-      return false;
-    }));
-    for (const line of lines) expect(refuses(line), line).toBe(false);
-    expect(refuses("Qonto gives the taf read-only access to your balance.")).toBe(true);
-  });
-
   it("has no skill that states a mode or no real money as fact", () => {
     for (const s of COACH_SKILLS) {
       expect(s.body, s.name).not.toContain("no real money");
@@ -363,6 +337,8 @@ describe("Coach's core", () => {
     const d = setupDefinition("taf-0123456789abcdef0123");
     expect(d.skills).toEqual(COACH_SKILLS.map((s) => ({ name: s.name, version: s.version, ...(s.name === "ask-a-taf" ? { named_only: true } : {}) })));
     expect(d.instructions).toBe(SETUP_CORE);
+    // No list of phrases refuses a card of Coach's for how it's worded: what a card does is on its own lines.
+    expect(d.wording).toBeUndefined();
   });
 });
 

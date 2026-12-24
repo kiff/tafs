@@ -788,7 +788,7 @@
         "details": "Each tool and its limits",
         "give": "Give Coach its tools",
         "not_now": "Not now",
-        "row": "Coach's tools are waiting for you · Give them",
+        "row": "Give Coach its tools · Coach needs these to look after your tafs.",
         "groups": [
           {
             "name": "Watch your tafs",

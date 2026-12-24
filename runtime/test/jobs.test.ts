@@ -276,7 +276,12 @@ describe("jobs", () => {
       expect(flat).toContain("Never search for it or start from the site's home page, and never take an earlier page in the chat for it. If you need more of it, open its exact address once: that reads it where it is, in their tab. Any other page you need opens in a tab of your own, never in theirs.");
       // What a taf didn't look at is the person's to know, once and in their words. Three lines here told every taf never
       // to say how much it read, and the answers left it out: a list of mails never said that it held the unread ones alone.
-      expect(flat).toContain("If you looked at less than the owner would think, say so with the answer, in their words.");
+      // It was left to what the owner "would think": a list of the inbox's mails said "nothing was missed" with one in junk.
+      expect(flat).toContain("What you find is true only of where you looked. With a list, a count or \"nothing new\", say in one clause, in the owner's words, where you looked and since when, and which place the app keeps the same things in you didn't look in, if there's one");
+      expect(flat).toContain("When the owner wants to know whether that's all of it, look in the places you haven't, as far as your Card lets you, and answer from that. Never say it's all, or that nothing was missed, of a place you didn't read.");
+      expect(flat).not.toContain("than the owner would think");
+      // A file that couldn't be opened the day before was refused from the chat, with no try, once it could be.
+      expect(flat).toContain("When the owner asks for it again, try it again and answer from what comes back, never from what this chat says about it. This is never a second try of a call whose result is unknown.");
       for (const line of ["how much of it you read", "what you read or checked", "what you checked and didn't change"]) expect(flat).not.toContain(line);
       // Never talking about parts never hides what wasn't read: a run stopped mid-page still says so.
       expect(flat).toContain("If you couldn't read on to what you were asked (a read failed or your run was stopped first), the rule above holds: say what you couldn't read.");

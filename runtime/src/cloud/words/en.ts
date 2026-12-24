@@ -51,6 +51,7 @@ export const en = {
     rolling_24h: { each: "in any 24 hours", now: "in the last 24 hours" },
     rolling_1h: { each: "in any hour", now: "in the last hour" },
     rolling_7d: { each: "in any 7 days", now: "in the last 7 days" },
+    rolling_30d: { each: "in any 30 days", now: "in the last 30 days" },
     lifetime: { each: "in total", now: "so far" },
   },
   coach_waiting_approval: "Coach is waiting for your approval.",
@@ -332,6 +333,7 @@ export const en = {
   approval_no_code: (vendor: string) => `The sign-in at ${vendor} came back without its confirmation code. Nothing was connected.`,
   approval_came_back: (vendor: string) => `${vendor} didn't open a sign-in page, so nothing was connected. Try again.`,
   approval_came_back_signed_in: (vendor: string) => `You're already signed in to ${vendor}, so no sign-in page opened, and nothing new is connected yet. Its actions come next.`,
+  approval_signed_in_next: (vendor: string) => `You're signed in to ${vendor}. Next, what may be done there.`,
   approval_listed_already: (vendor: string) => `You're already signed in to ${vendor} on this connection, so there's nothing to sign in to here. To use another ${vendor} account, ask Coach to connect it.`,
   approval_not_approvable: (vendor: string) => `This ${vendor} connection can't be approved any more, so nothing was signed.`,
   apps_method_sign_in: "Sign in",
@@ -352,12 +354,17 @@ export const en = {
   approval_confirm_first: "Your sign-in went through, but it isn't confirmed yet. Approve again to confirm it.",
   approval_not_connected: (vendor: string) => `The sign-in at ${vendor} didn't finish, so nothing was connected. Try signing in again.`,
   approval_failed: (why: string) => `Not connected: ${why}`,
+  // A connection that failed at the app: the person reads this, and Coach the reason.
+  approval_connect_failed: (vendor: string) => `The connection to ${vendor} didn't work, so nothing was connected. You can try again, or ask Coach why.`,
   approval_failed_default: "it didn't go through",
   // A connection's status in those notes: planque's word, in the person's language.
   approval_status: (status: string) => status.replace(/_/g, " "),
   // An approval card's answer in the thread, as the app words it (coach.answer.approve_failed).
   approval_answer_approved: "Approved",
   approval_answer_declined: "Declined",
+  approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
+  approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",
+  approval_not_waiting: "This isn't waiting for an answer any more. Read the chat again to see where it stands.",
   approval_answer_failed: (why?: string) => why ? `Approve · it didn't go through: ${why}` : `Approve · it didn't go through`,
   /** The phone's Face ID or Touch ID line for signing a connection, and a Card: the app and the taf by name, never a slug or an agent id. */
   approval_reason_connect: (vendor: string, taf: string) => `Connect ${vendor} to ${taf}`,
@@ -1310,12 +1317,6 @@ export const en = {
   cts_details: "Each tool and its limits",
   cts_give: "Give Coach its tools",
   cts_not_now: "Not now",
-  cts_row: "Coach's tools are waiting for you · Give them",
-  cts_row_cards: "Coach has new tools: approve their limits",
-  /** Coach's tools step when only new tools are to give (the item tools): its title, intro and Coach screen row. */
-  cts_title_new: "Give Coach its new tools",
-  cts_intro_new: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given.",
-  cts_row_new: "Coach has new tools for your tafs' items · Give them",
   cts_g_watch: "Watch your tafs",
   cts_g_watch_line: "See your tafs and their runs, and find what went wrong.",
   cts_g_run: "Run them for you",

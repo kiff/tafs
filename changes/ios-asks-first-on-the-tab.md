@@ -1,0 +1,1 @@
+- iPhone and iPad: a computer's open request is the first thing inside the Needs you tab's scroll, above the brief too and in the list opened from it, with the line that requests couldn't be read; a tall one scrolls with its page, so its Approve is always within reach.
