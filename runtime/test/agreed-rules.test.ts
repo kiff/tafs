@@ -115,6 +115,6 @@ describe("what KIFF's Cards hold against what was agreed", () => {
   it("reads KIFF's holds whole or not at all", () => {
     const raw = [{ action: "a", each_call: "runs", limits: [{ of: "count", most: 3, window: "calendar_day", past: "asks", wait_seconds: 86400 }], opens: [], ceiling: true }];
     expect(heldTools(raw)?.[0]?.limits).toEqual([{ of: "count", most: 3, window: "calendar_day", past: "asks" }]);
-    for (const bad of [undefined, null, {}, [{ action: "a", each_call: "runs" }], [{ ...raw[0], limits: [{ of: "count" }] }], [...raw, 3], [...raw, { ...raw[0], action: "A" }]]) expect(heldTools(bad)).toBeUndefined();
+    for (const bad of [undefined, null, {}, [{ action: "a", each_call: "runs" }], [{ ...raw[0], limits: [{ of: "count" }] }], [...raw, 3], [...raw, { ...raw[0], action: "A" }], [{ ...raw[0], runs_under: 3000 }], [{ ...raw[0], purchase: { currency: "EUR", categories: ["book_stores"], alone: 3000 } }]]) expect(heldTools(bad)).toBeUndefined();
   });
 });

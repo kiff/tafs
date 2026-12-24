@@ -157,13 +157,14 @@ export interface HeldTool {
   wait_seconds?: number;
 }
 
-/** KIFF's `holds`, whole or not at all: one tool this can't read, and there's nothing to take a yes on. */
+/** KIFF's `holds`, whole or not at all: one tool this can't read, a field nobody here knows among it, and there's nothing to take
+ *  a yes on. `opens` and `ceiling` are known and not compared: what they mean for a call is in `each_call`. */
 export function heldTools(v: unknown): HeldTool[] | undefined {
   if (!Array.isArray(v)) return undefined;
   const out: HeldTool[] = [];
   for (const x of v) {
     const h = object(x);
-    if (!h || !text(h.action, 256) || !text(h.each_call) || !Array.isArray(h.limits)) return undefined;
+    if (!h || !only(h, "action", "each_call", "limits", "suggested", "purchase", "deliver_to", "wait_seconds", "opens", "ceiling") || !text(h.action, 256) || !text(h.each_call) || !Array.isArray(h.limits)) return undefined;
     const limits: HeldTool["limits"] = [];
     for (const raw of h.limits) {
       const { wait_seconds: _wait, ...l } = object(raw) ?? {};
@@ -172,7 +173,7 @@ export function heldTools(v: unknown): HeldTool[] | undefined {
       limits.push({ ...one, ...(l.suggested === true ? { suggested: true } : {}) });
     }
     const p = object(h.purchase);
-    if (h.purchase !== undefined && !(p && text(p.currency) && texts(p.categories) && (p.ways === undefined || texts(p.ways)))) return undefined;
+    if (h.purchase !== undefined && !(p && only(p, "currency", "ways", "categories") && text(p.currency) && texts(p.categories) && (p.ways === undefined || texts(p.ways)))) return undefined;
     if (h.wait_seconds !== undefined && !Number.isSafeInteger(h.wait_seconds)) return undefined;
     out.push({ action: h.action, each_call: h.each_call, limits, ...(h.suggested === true ? { suggested: true } : {}), ...(p ? { purchase: p as unknown as RulePurchase } : {}),
       ...(object(h.deliver_to) ? { deliver_to: object(h.deliver_to)! } : {}), ...(h.wait_seconds !== undefined ? { wait_seconds: h.wait_seconds as number } : {}) });
