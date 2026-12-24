@@ -7851,6 +7851,17 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     expect(w.told()).toMatchObject({ answer: "declined" });
   });
 
+  it("takes the no on a card whose rules were never shown: the rules are asked of a yes, never of a no", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
+    expect((await w.call("POST", ANSWER, { answer: "declined" })).status).toBe(200);
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect(w.told()).toMatchObject({ answer: "declined" });
+    // The same card, answered yes, is where they're asked for.
+    const yes = await world(waits({ grants: [grant({ status: "connected" })] }), { draft: "drf_1" }, { rules: false });
+    expect((await yes.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v1" })).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining("no rules the owner agreed") });
+  });
+
   it("is drawn as declined at the next read while another card of the turn still waits, and that card stays open", async () => {
     const w = await two(waits());
     expect((await w.call("POST", ANSWER, { answer: "declined" })).body).toMatchObject({ status: "PAUSED" });
