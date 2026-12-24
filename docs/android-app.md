@@ -3294,8 +3294,8 @@ since Play refuses a phone screenshot whose long side is more than twice its sho
 4. **Coach at work** (`CoachScreen`): its plan, a connection approved and the rules to agree to, in the sample's stand-ins
    for tafs cloud's words (`sample.coach.*`). The thread is scrolled to its first line before the capture, so the person's
    ask shows whole under the step header in every language.
-5. **Signing in** (`5-sign-in`): the welcome with its terms ticked, so Continue is on. The store's committed images still
-   show the old code sheet until they're made again; making them and uploading them is the owner's call.
+5. **Signing in** (`5-sign-in`): the welcome with its terms ticked, so Continue is on. The committed images are Android
+   204's own (made again on 23 Dec from its commit, the version Play serves); uploading them is the owner's call.
 6. **You're connected.**
 7. **The Record** (`7-record`): what each taf did and what was held, in the sample's words.
 8. **Connect apps** (`8-connect-apps`): the account's own apps, each with the tafs that use it, then apps to connect. The sample

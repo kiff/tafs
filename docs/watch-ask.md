@@ -70,7 +70,7 @@ message carries.
   names (`agent_session`). KIFF keeps a tool's schema from when it was connected, so a Coach connection made before
   `taf_task` asked for its chat never names one: then, while one of the person's requests is choosing its taf (Coach's
   routing turn, at most 15 minutes), a `taf_task` that names no chat is refused, never sent the ordinary way into the taf's
-  own chat, where the watch would never hear its answer. Coach's tools step offers such a connection again, replacing it,
+  own chat, where the watch would never hear its answer. That refusal is what has Coach's tools step offer the connection again, replacing it,
   so the chat is named. A routing turn that sent a `taf_task` the request never took ends it `failed`, never `done` with
   Coach's own sentence (the 19 Nov 17:33 ask read "Morning inbox: working." while the taf answered in its own chat).
 - **Once.** A request is claimed once per person and `client_id`: a retry gets the same request back and starts nothing.

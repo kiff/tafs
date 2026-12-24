@@ -1,0 +1,1 @@
+- **A taf that buys knows where to deliver:** the one address a person saved in Settings, Buying goes on the taf's Card by itself, and they read it above their yes. No Card had it, so KIFF refused each purchase. With several saved, Coach asks which one. See [docs/buying.md](../docs/buying.md).

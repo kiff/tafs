@@ -1,0 +1,1 @@
+- **A card keeps its Approve when your list of apps fails to come, too.** When planque answers with a fault, tafs cloud marks each waiting card from the app it's about, as it does when the list is late. Only planque's own no to a device leaves a card without. ([docs/chat.md](../docs/chat.md))

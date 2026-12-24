@@ -747,6 +747,7 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   in no language (tafs#1283): `approved`, `already approved` and `connected` (a connect step that
   worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
   agreed to the rules: nothing approved, nothing failed; an app draws it as a step still to come, never as a failure);
+  `asked again` (the same for a connection of an earlier chat, and for an app signed in to whose tools come next);
   `failed: why`; or a sign-in's `signed in`. `words`
   are in the owner's language, so they're never read for an outcome, except tafs cloud's exact English
   while `answer` isn't sent. **Nothing reads as approved by default:** any other value or words read as
@@ -757,7 +758,8 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   Stripe" (`CoachWords.answeredApproval`): the Card when one was signed (KIFF's draft confirmed, or its key claimed since, and holding tools:
   "Approved · Refunds' Card"), else Coach's title for the card, else planque's words for the
   connection, else the draft's Card, else its service, cut to one line however long those are. An approval tafs cloud answered
-  before any fingerprint, because its connection came from an earlier chat or another taf (stored answer `asked again`) or
+  before any fingerprint, because its connection came from an earlier chat or another taf, or a sign-in that gave no tools yet (stored answer
+  `asked again`), or
   because the rules weren't agreed yet (`rules first`), reads as tafs cloud's line alone, never with the title or planque's
   words beside it, which would contradict it. A card waiting for the owner sits
   after what Coach wrote with it, so the open question is at the end. Once answered, it stays
@@ -789,7 +791,7 @@ no draft yet, and a Card always follows. A sign-in again (its Card is in force) 
 app with no draft carry no `words`. The apps draw `words` with or without a draft. It comes from the same rule `decideCoded`
 asks by (`stepFor`), read as the phone: the chat's read carries `Planque-Device-Signature` and what the phone can
 sign (`?can=tools_and_cards,key_and_cards`). Without the proof, or when planque refuses the
-read, the cards carry no `signs` and the apps draw them as before. A list slower than 1.5 s doesn't leave a waiting card
+read, the cards carry no `signs` and the apps draw them as before. A list slower than 1.5 s, or one that failed, doesn't leave a waiting card
 unmarked: the connections this chat's cards name, and for a whole job's card those its draft names, are read then one by
 one, each by its id, with the person's session (`grantsForMarks`, at most 12). Nothing is kept from one read to the next.
 The account may hold others, so such a read marks a card and tells Coach nothing, and a card whose step rests on a
@@ -826,7 +828,7 @@ same (`read_again`): the apps draw Approve, and it reads the card again. The app
 for the next 4 minutes", [approvals.md](approvals.md#one-fingerprint-then-taps-the-approval-window)) only on a
 `"tap"` card: on any other, Approve asks for the fingerprint, and the card doesn't say otherwise. A card whose
 Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded` answers it with no step (a connected app
-or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
+with no draft, already approved or nothing new; a signed-in one with no draft, its tools next; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
 **An app's sign-in may need no fingerprint at all:** `signs.sign_in: "tap"`, beside `takes`, where planque says that signing

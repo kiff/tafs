@@ -1,0 +1,120 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksOn, rulesDigest, theirWords } from "../src/cloud/agreed-rules.js";
+
+const KIFF = JSON.parse(readFileSync(new URL("./fixtures/kiff-rules.json", import.meta.url), "utf8")) as { cases: Array<{ name: string; rules: CardRule[]; digest: string }> };
+const REFUND: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
+  { of: "sum(amount)", most: 5000, currency: "EUR", window: "each", past: "asks" },
+  { of: "sum(amount)", most: 20000, currency: "EUR", window: "calendar_day", past: "refused" }] };
+const READ: CardRule = { tool: "read_charge", each_call: "runs" };
+const notice = (...rules: unknown[]) => ({ type: "notice", id: "n1", text: "Refunds.", rules });
+
+describe("the rules a person agreed, as KIFF has them", () => {
+  it("makes the digest KIFF makes, of every example KIFF keeps, in whatever order the rules came", () => {
+    expect(KIFF.cases.length).toBeGreaterThan(10);
+    for (const c of KIFF.cases) {
+      expect([c.name, rulesDigest(c.rules)]).toEqual([c.name, c.digest]);
+      const turned = [...c.rules].reverse().map((r) => ({ ...r, ...(r.limits ? { limits: [...r.limits].reverse().map((l) => ({ ...l, ...(l.currency ? { currency: l.currency.toLowerCase() } : {}) })) } : {}) }));
+      expect([c.name, rulesDigest(turned)]).toEqual([c.name, c.digest]);
+    }
+  });
+
+  it("reads each of KIFF's examples off a notice as it is, and what stands beside a rule is no part of it", () => {
+    for (const c of KIFF.cases.filter((x) => x.rules.length)) expect([c.name, rulesDigest(cardRulesOf(notice(...c.rules))!)]).toEqual([c.name, c.digest]);
+    const beside = notice({ ...REFUND, asked: "refund customers", suggested: true, limits: REFUND.limits!.map((l) => ({ ...l, suggested: true })) }, READ);
+    expect(rulesDigest(cardRulesOf(beside)!)).toBe(rulesDigest([REFUND, READ]));
+  });
+
+  it("reads a notice whole or not at all: a field it doesn't know is never left out in silence", () => {
+    for (const bad of [
+      { ...READ, visible_to: "everyone" }, { ...REFUND, limits: [{ ...REFUND.limits![0], from: 3 }] }, { ...READ, each_call: "sometimes" },
+      { ...REFUND, limits: [{ ...REFUND.limits![0], window: "fortnight" }] }, { ...REFUND, limits: [{ ...REFUND.limits![0], most: 1.5 }] }, { ...READ, tool: " read_charge" }, { tool: "x", over: "ask" },
+    ]) expect([bad, cardRulesOf(notice(READ, bad))]).toEqual([bad, undefined]);
+    expect(cardRulesOf(notice(READ, READ))).toBeUndefined();
+    expect(inCardShape(notice({ tool: "read_charge", over: "ask" }))).toBe(false);
+  });
+});
+
+describe("whose idea it was", () => {
+  const typed = ["Refund customers  when they ask.\nUp to €50 is fine", "請求書を送って"];
+  it("takes a tool for theirs when the words it's for are words they typed, in any script, and for nothing less", () => {
+    for (const q of ["refund customers when they ask", "REFUND CUSTOMERS", "請求書を送", "€50"]) expect([q, theirWords(q, typed)]).toEqual([q, true]);
+    for (const q of [undefined, "", "a", "fund customers", "refund custom", "send the invoice", "…", "customers refund"]) expect([q, theirWords(q, typed)]).toEqual([q, false]);
+  });
+
+  it("marks a tool with no words of theirs, and one Coach marks itself; that Coach's mark is missing proves nothing", () => {
+    const none = () => true;
+    expect(marksOn(notice({ ...REFUND, asked: "refund customers" }, READ), typed, none)).toEqual([{ tool: "read_charge" }]);
+    expect(marksOn(notice({ ...REFUND, asked: "refund customers", suggested: true }), typed, none)).toEqual([{ tool: "refund_charge" }]);
+    expect(marksOn(notice(READ), typed, none, new Set(["read_charge"]))).toEqual([]);
+  });
+
+  it("marks each figure that isn't theirs, by its place in the rule", () => {
+    const of = notice({ ...REFUND, asked: "refund customers" });
+    expect(marksOn(of, typed, (l) => l.most === 5000)).toEqual([{ tool: "refund_charge", limit: 1 }]);
+    expect(marksOn(notice({ ...REFUND, asked: "refund customers", limits: [{ ...REFUND.limits![0], suggested: true }] }), typed, () => true)).toEqual([{ tool: "refund_charge", limit: 0 }]);
+  });
+});
+
+describe("what KIFF's Cards hold against what was agreed", () => {
+  const rules = [{ rule: REFUND, action: "refund_charge_k3f9" }, { rule: READ, action: "read_charge_k3f9" }];
+  const holds = (change: (h: HeldTool[]) => void = () => {}): HeldTool[] => {
+    const h: HeldTool[] = [{ action: "read_charge_k3f9", each_call: "runs", limits: [] }, { action: "refund_charge_k3f9", each_call: "runs", limits: structuredClone(REFUND.limits!) }];
+    change(h);
+    return h;
+  };
+  const off = (change: (h: HeldTool[]) => void, r = rules) => heldOff(r, holds(change), []).map((o) => `${o.tool} ${o.what}`);
+
+  it("finds nothing where the Cards say what was agreed, in any order, and KIFF asking of some calls is no difference", () => {
+    expect(off(() => {})).toEqual([]);
+    expect(off((h) => { h.reverse(); h[0]!.limits.reverse(); })).toEqual([]);
+    expect(off((h) => { h[0]!.each_call = "some"; })).toEqual([]);
+  });
+
+  it("finds a Card that says anything else", () => {
+    expect(off((h) => { h[1]!.limits[0]!.most = 50000; })).toEqual(["refund_charge limit", "refund_charge extra_limit"]);
+    expect(off((h) => { h[1]!.limits[1]!.window = "rolling_7d"; })).toEqual(["refund_charge limit", "refund_charge extra_limit"]);
+    expect(off((h) => { h[1]!.limits[1]!.past = "asks"; })).toEqual(["refund_charge limit", "refund_charge extra_limit"]);
+    expect(off((h) => { h[1]!.limits[0]!.currency = "USD"; })).toEqual(["refund_charge limit", "refund_charge extra_limit"]);
+    expect(off((h) => { h[1]!.limits.pop(); })).toEqual(["refund_charge limit"]);
+    expect(off((h) => { h[0]!.limits.push({ of: "count", most: 5, window: "calendar_day", past: "refused" }); })).toEqual(["read_charge extra_limit"]);
+    expect(off((h) => { h.pop(); })).toEqual(["refund_charge no_card"]);
+    expect(off((h) => { h.push({ action: "delete_customer_k3f9", each_call: "asks", limits: [] }); })).toEqual(["delete_customer_k3f9 no_rule"]);
+    expect(off((h) => { h[0]!.each_call = "refused"; })).toEqual(["read_charge each_call"]);
+  });
+
+  it("tells apart a tool agreed to run that asks each time, and never takes one agreed to ask that runs, or asks of some", () => {
+    expect(off((h) => { h[1]!.each_call = "asks"; h[1]!.limits.shift(); })).toEqual(["refund_charge asks"]);
+    const asks = [{ rule: { ...READ, each_call: "asks" as const }, action: "read_charge_k3f9" }];
+    for (const each_call of ["runs", "some", "refused"]) expect(heldOff(asks, [{ action: "read_charge_k3f9", each_call, limits: [] }], []).map((o) => o.what)).toEqual(["each_call"]);
+    expect(heldOff(asks, [{ action: "read_charge_k3f9", each_call: "asks", limits: [] }], [])).toEqual([]);
+  });
+
+  it("holds the wait they asked for, and the marks, one missing or one too many", () => {
+    const wait = [{ rule: { tool: "send", each_call: "asks" as const, wait: "1h30m" }, action: "send" }];
+    expect(heldOff(wait, [{ action: "send", each_call: "asks", limits: [], wait_seconds: 5400 }], [])).toEqual([]);
+    expect(heldOff(wait, [{ action: "send", each_call: "asks", limits: [], wait_seconds: 600 }], []).map((o) => o.what)).toEqual(["wait"]);
+    expect(heldOff(rules, holds(), [{ tool: "refund_charge", limit: 1 }]).map((o) => o.what)).toEqual(["mark"]);
+    expect(heldOff(rules, holds((h) => { h[1]!.limits[1]!.suggested = true; }), [{ tool: "refund_charge", limit: 1 }])).toEqual([]);
+    expect(heldOff(rules, holds((h) => { h[0]!.suggested = true; }), []).map((o) => o.what)).toEqual(["mark"]);
+  });
+
+  it("holds a purchase to its ways in order, its kinds of shop and its currency; every purchase asks", () => {
+    const rule: CardRule = { tool: "browse_pay", each_call: "runs", purchase: { currency: "EUR", ways: ["card_on_page", "shop_system"], categories: ["book_stores", "toy_stores"] },
+      limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "asks" }, { of: "sum(total)", most: 9000, currency: "EUR", window: "calendar_day", past: "refused" }] };
+    const buys = (change: Partial<HeldTool> = {}): HeldTool => ({ action: "browse_pay", each_call: "asks", limits: [rule.limits![1]!], purchase: { ...rule.purchase!, categories: ["toy_stores", "book_stores"] }, ...change });
+    const what = (h: HeldTool) => heldOff([{ rule, action: "browse_pay" }], [h], []).map((o) => o.what);
+    expect(what(buys())).toEqual([]);
+    expect(what(buys({ each_call: "runs" }))).toEqual(["each_call", "limit"]);
+    expect(what(buys({ limits: [] }))).toEqual(["limit"]);
+    expect(what(buys({ purchase: { ...rule.purchase!, ways: ["shop_system", "card_on_page"] } }))).toEqual(["purchase"]);
+    expect(what(buys({ purchase: { ...rule.purchase!, categories: ["book_stores"] } }))).toEqual(["purchase"]);
+    expect(what(buys({ purchase: undefined }))).toEqual(["purchase"]);
+  });
+
+  it("reads KIFF's holds whole or not at all", () => {
+    const raw = [{ action: "a", each_call: "runs", limits: [{ of: "count", most: 3, window: "calendar_day", past: "asks", wait_seconds: 86400 }], opens: [], ceiling: true }];
+    expect(heldTools(raw)?.[0]?.limits).toEqual([{ of: "count", most: 3, window: "calendar_day", past: "asks" }]);
+    for (const bad of [undefined, null, {}, [{ action: "a", each_call: "runs" }], [{ ...raw[0], limits: [{ of: "count" }] }], [...raw, 3], [...raw, { ...raw[0], action: "A" }], [{ ...raw[0], runs_under: 3000 }], [{ ...raw[0], purchase: { currency: "EUR", categories: ["book_stores"], alone: 3000 } }]]) expect(heldTools(bad)).toBeUndefined();
+  });
+});

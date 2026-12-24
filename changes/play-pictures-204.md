@@ -1,0 +1,1 @@
+- Google Play: the phone's pictures drawn again from Android 204's own screens, in their store frames; two of the watch's (Needs you, Today) taken again where no line is cut at the edge of the square Play shows; and, in English, the watch's own face with the Ask tafs complication on it.
