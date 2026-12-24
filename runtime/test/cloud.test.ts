@@ -7036,7 +7036,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const before = asked.length;
     expect(await post(livePath, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
     expect(asked.length - before).toBe(1);
-    expect(asked.at(-1)).toEqual({ method: "POST", uri: livePath, body_sha256: expect.any(String), signature: sig["kiff-device-signature"], ask: "ask_01JQ7" });
+    expect(asked.at(-1)).toEqual({ method: "POST", uri: livePath, body_sha256: expect.any(String), signature: sig["kiff-device-signature"], ask: "ask_01JQ7", says: true });
     // Without an ask nothing changes: the tap installs unsigned, and a signed request gives KIFF no ask field.
     await w.agents.api.switchVersion("t_acme", RAE, 1);
     await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
@@ -7048,6 +7048,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.account.mandates = [{ ...(w.account.mandates as Array<Record<string, unknown>>)[0], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] }, (w.account.mandates as unknown[])[1]] as never;
     expect(await post(livePath, sig)).toMatchObject({ status: 200, body: { live: 2 } });
     expect(asked.at(-1)).not.toHaveProperty("ask");
+    expect(asked.at(-1)).not.toHaveProperty("says");
     await w.agents.api.switchVersion("t_acme", RAE, 1);
     await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
     // A version that needs the screen lock, asked: one check with the ask, never a second of the same signature
@@ -7068,6 +7069,86 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         expect(await post(path, headers, "ana_phone")).toMatchObject({ status: 403, body: { code: "view_only" } });
       }
     }
+  });
+
+  // KIFF closes a computer's ask on the yes, before the act. What the act came to is said after it by whoever acted, with
+  // the slip KIFF gave for that one ask, so the computer never reads "approved" for what was refused.
+  describe("what a computer's ask came to is said to KIFF", () => {
+    const SLIP = "slip_0123456789";
+    const asks = async () => {
+      const given = await wordsOnly();
+      const { w } = given;
+      const base = depsOf(w);
+      const said: Array<{ url: string; auth?: string; body: unknown }> = [];
+      const kiff: { slip?: unknown; cameTo: (init?: RequestInit) => Promise<Response> } = { slip: SLIP, cameTo: async () => new Response(null, { status: 204 }) };
+      const deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) {
+          return new Response(JSON.stringify({ signed: true, key: "critical", ask: "done", ...(kiff.slip ? { slip: kiff.slip } : {}) }), { status: 200 });
+        }
+        if (String(url).includes("/v1/asks/")) {
+          said.push({ url: String(url), auth: new Headers(init?.headers).get("authorization") ?? undefined, body: JSON.parse(String(init?.body)) });
+          return kiff.cameTo(init);
+        }
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch };
+      const go = async (path: string, headers: Record<string, string> = { ...given.sig, ...given.ask }) => {
+        const r = await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...headers }, body: "{}" }, deps);
+        return { status: r.statusCode, body: JSON.parse(r.body) };
+      };
+      return { ...given, said, kiff, go };
+    };
+    const SWITCH = `/v1/tafs/${RAE}/versions/2/switch`;
+
+    it("says the status it answers with, once, with the slip and on the phone's own session: taken, refused or broken", async () => {
+      const t = await asks();
+      const to = { url: expect.stringMatching(/\/v1\/asks\/ask_01JQ7\/came-to$/), auth: "Bearer ana" };
+      expect(await t.go(SWITCH)).toMatchObject({ status: 200, body: { live: 2 } });
+      expect(t.said.splice(0)).toEqual([{ ...to, body: { slip: SLIP, status: 200 } }]);
+      // Live already: the yes was taken, and what it was for wasn't done.
+      expect(await t.go(SWITCH)).toMatchObject({ status: 409 });
+      expect(t.said.splice(0)).toEqual([{ ...to, body: { slip: SLIP, status: 409 } }]);
+      // The service that keeps the versions fails.
+      const down = await asks();
+      down.w.agents.api.beginSwitch = async () => { throw new Error("connect ECONNREFUSED"); };
+      const broken = await down.go(SWITCH);
+      expect(broken.status).toBeGreaterThanOrEqual(500);
+      expect(down.said).toEqual([{ ...to, body: { slip: SLIP, status: broken.status } }]);
+    });
+
+    it("says nothing without a slip or without an ask", async () => {
+      const t = await asks();
+      t.kiff.slip = undefined;
+      expect(await t.go(SWITCH)).toMatchObject({ status: 200 });
+      expect(t.said).toEqual([]);
+      const own = await asks();
+      expect(await own.go(SWITCH, own.sig)).toMatchObject({ status: 200 });
+      expect(own.said).toEqual([]);
+    });
+
+    it.each([
+      ["refuses it", async () => new Response("{}", { status: 409 })],
+      ["can't be reached", async () => { throw new Error("connect ECONNREFUSED"); }],
+      ["never answers", (init?: RequestInit) => new Promise<Response>((_, no) => init?.signal?.addEventListener("abort", () => no(new Error("aborted"))))],
+    ])("answers the same where KIFF %s", async (_, cameTo) => {
+      const t = await asks();
+      t.kiff.cameTo = cameTo;
+      expect(await t.go(SWITCH)).toMatchObject({ status: 200, body: { live: 2 } });
+      expect(t.said).toHaveLength(1);
+      expect(t.liveN()).toBe(2);
+    });
+
+    it("writes the slip in no log line", async () => {
+      const t = await asks();
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      try {
+        await t.go(SWITCH);
+        const lines = log.mock.calls.map((c) => String(c[0]));
+        expect(lines.find((l) => l.includes("ask_came_to"))).toBe(JSON.stringify({ event: "ask_came_to", route: "switch", status: 200, kept: 204 }));
+        expect(lines.join("\n")).not.toContain(SLIP);
+      } finally {
+        log.mockRestore();
+      }
+    });
   });
 
   // 24 Dec: a computer's "Install this version" was approved on the phone and began the switch, and nothing sent the second
