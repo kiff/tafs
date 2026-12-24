@@ -2693,10 +2693,10 @@
     <string name="sample_coach_ask">Je veux gérer les réponses du support de ma boutique en ligne</string>
     <string name="sample_coach_change">Les modifier</string>
     <string name="sample_coach_connect_first">Je connecte d\'abord votre service d\'assistance.</string>
-    <string name="sample_coach_connected">Connecté. Voici ce qu\'il fera.</string>
+    <string name="sample_coach_connected">Connecté. Voici les règles que je propose.</string>
     <string name="sample_coach_grant">Lire vos tickets et y répondre.</string>
     <string name="sample_coach_plan_line">Étape 3 sur 6 · Vos règles</string>
-    <string name="sample_coach_rules">Il lit chaque nouveau ticket et y répond, dans le ton de votre boutique.</string>
+    <string name="sample_coach_rules">Répondre jusqu\'à 40 tickets par jour. Toute promesse de remboursement, de remise ou de remplacement vous attend.</string>
     <string name="sample_coach_rules_title">Utiliser ces règles ?</string>
     <string name="sample_coach_step_card">Votre Card</string>
     <string name="sample_coach_step_connect">Connecter votre service d\'assistance</string>

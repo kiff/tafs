@@ -2294,7 +2294,7 @@ with Try again (`cardsWaiting` keeps such a card until its words come; `approveC
 **tafs cloud's text beside KIFF's Cards** is never approved: the text is what tafs cloud says of a draft with no Card ("it has no Card, so it
 can't move money"), and beside Cards it isn't so. The card draws neither the text nor the Cards, says it couldn't be read, with
 Try again (`approval.no-app-text-beside-cards`), and the diagnostics line names it `text_beside_cards` (`NoAppLinesTest`,
-`NoAppCardTest`; the PM's ruling of 23 Dec, for the phones' next versions). tafs cloud sends one or the other, never both.
+`NoAppCardTest`; in the phones' next versions). tafs cloud sends one or the other, never both.
 **A card tafs cloud read and marked as nothing to sign** (`signs` sent with `card: false`, and no checked words: a draft with no
 grant, which tafs cloud can't vouch for as "no app", such as a Card's approval that should have named its connection) says so
 at once, in `signs.words` when tafs cloud sends them, else that it couldn't be read, with Try again and Decline, never

@@ -2693,10 +2693,10 @@
     <string name="sample_coach_ask">Ik wil supportantwoorden voor mijn webshop regelen</string>
     <string name="sample_coach_change">Aanpassen</string>
     <string name="sample_coach_connect_first">Eerst koppel ik je helpdesk.</string>
-    <string name="sample_coach_connected">Gekoppeld. Dit gaat het doen.</string>
+    <string name="sample_coach_connected">Gekoppeld. Deze regels zou ik gebruiken.</string>
     <string name="sample_coach_grant">Je tickets lezen en beantwoorden.</string>
     <string name="sample_coach_plan_line">Stap 3 van 6 · Jouw regels</string>
-    <string name="sample_coach_rules">Het leest elk nieuw ticket en beantwoordt het, in de toon van je winkel.</string>
+    <string name="sample_coach_rules">Tot 40 tickets per dag beantwoorden. Elke belofte van een terugbetaling, korting of vervanging wacht op jou.</string>
     <string name="sample_coach_rules_title">Deze regels gebruiken?</string>
     <string name="sample_coach_step_card">Jouw Card</string>
     <string name="sample_coach_step_connect">Helpdesk koppelen</string>

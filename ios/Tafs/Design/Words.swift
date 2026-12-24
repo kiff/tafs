@@ -5292,13 +5292,13 @@ enum Words {
             static var change: String { Words.line("sample.coach.change") }
             /// I'll connect your helpdesk first.
             static var connectFirst: String { Words.line("sample.coach.connect_first") }
-            /// Connected. Here's what it will do.
+            /// Connected. Here are the rules I'd use.
             static var connected: String { Words.line("sample.coach.connected") }
             /// Read your tickets and reply to them.
             static var grant: String { Words.line("sample.coach.grant") }
             /// Step 3 of 6 · Your rules
             static var planLine: String { Words.line("sample.coach.plan_line") }
-            /// It reads each new ticket and replies to it, in your shop's tone.
+            /// Answer up to 40 tickets a day. Any promise of a refund, a discount or a replacement waits for you.
             static var rules: String { Words.line("sample.coach.rules") }
             /// Use these rules?
             static var rulesTitle: String { Words.line("sample.coach.rules_title") }
