@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { Notify } from "./agents.js";
+import type { Notify, SessionEvent } from "./agents.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
 import { LABEL_COLORS } from "./labels.js";
 import type { CardInForce, CardListed } from "./kiff.js";
@@ -404,26 +404,25 @@ export interface CoachToolsStep {
   details: string;
   give: string;
   not_now: string;
-  /** The one row the Coach screen keeps while any tool is still to give: true with some given or none. */
+  /** The one row Coach's screen keeps while the step is asked for: the step's title, and what it's for. */
   row: string;
 }
 
 /**
- * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each tool's line says what
+ * The step that asks for Coach's tools, at the end of a first Start and later, in the person's language. Each tool's line says what
  * it does and why, never a figure: every figure on the step is KIFF's own Card lines, so the screen has one source. Its
  * Card's figures go along only as data (`limit`, `asks`). It never names a biometric: the phone knows which it asks for.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { drafted?: ReadonlySet<string>; neededFor?: string; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
-  // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
-  // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
-  if (opts.newOnly) {
-    return { title: w.cts_title_new, intro: w.cts_intro_new, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: w.cts_row_new, groups: [] };
-  }
+  // What it's for: the tool whose call couldn't be made for want of it (`neededFor`), or looking after the person's tafs.
+  const needed = word(`cts_${opts.neededFor}`);
   return {
-    title: w.cts_title, intro: w.cts_intro, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: opts.cardsOnly ? w.cts_row_cards : w.cts_row,
+    title: w.cts_title, intro: needed ? `${word(`cts_${opts.neededFor}_does`)} ${w.cts_intro}` : w.cts_intro,
+    details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now,
+    row: `${w.cts_title} · ${needed || w.cts_intro}`,
     groups: COACH_TOOL_GROUPS.map((g) => ({
       name: word(`cts_g_${g.id}`),
       line: word(`cts_g_${g.id}_line`),
@@ -447,6 +446,24 @@ export interface GatewayConnection { name: string; url?: string; control?: boole
  * signature (`POST /v1/connections/coach`); any other stays the person's yes. Only KIFF's file changes it.
  */
 export const COACH_LISTED: ReadonlyMap<string, string> = new Map(listedFile.tools.map((t) => [t.name, t.kind]));
+
+/**
+ * The tool Coach's newest call couldn't be made for want of, in one chat, or undefined. A call counts when the person's
+ * own yes is what it lacked: KIFF refused it (`refused by KIFF, not sent`) while its Card isn't held as Coach's is now
+ * (`lacking`), or it failed on a tool that isn't there at all (`absent`: not connected, or on no Card in force), as
+ * kiff/agents records a call to a tool the run isn't offered. A tool Coach holds that failed is its own failure. Read
+ * from what was called, never from what anybody wrote (docs/coach.md, "When it's asked for").
+ */
+export function coachStoppedFor(events: readonly SessionEvent[], lacking: ReadonlySet<string>, absent: ReadonlySet<string>): string | undefined {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i]!;
+    if (e.kind !== "called") continue;
+    const { tool, outcome } = (e.body ?? {}) as { tool?: unknown; outcome?: unknown };
+    if (typeof tool !== "string") continue;
+    if (outcome === "refused by KIFF, not sent" ? lacking.has(tool) : outcome === "failed" && absent.has(tool)) return tool;
+  }
+  return undefined;
+}
 
 /**
  * The missing tools KIFF connects on its own (on its list, with the list's read mark: else the gateway refuses the whole

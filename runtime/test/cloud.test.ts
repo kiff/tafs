@@ -302,6 +302,16 @@ function world() {
 }
 type World = ReturnType<typeof world>;
 
+/** A call Coach made in the person's own chat with it, as kiff/agents records it: what it asks for its tools on. */
+function coachCalled(w: World, tool: string, outcome = "refused by KIFF, not sent", owner = "member:u_ana", agent = [...w.tafs.held.values()].find((t) => t.job === "setup")!.id): void {
+  const at = w.now.toISOString();
+  let chat = w.agents.sessions.find((s) => s.agent === agent && s.owner === owner && s.kind === "chat");
+  if (!chat) w.agents.sessions.unshift(chat = { tenant: "t_acme", id: `sess_called_${w.agents.sessions.length}`, agent, kind: "chat", started: at, updated: at, owner });
+  const list = w.agents.events.get(chat.id) ?? [];
+  list.push({ session: chat.id, run: "run_called", seq: list.length + 1, time: at, kind: "called", body: { tool, input: {}, outcome } } as never);
+  w.agents.events.set(chat.id, list);
+}
+
 /** The approving phone's signature on what it signs: a version's or a trial's install, a removal, a setup's discard. */
 function installSigned(method: string, path: string): Record<string, string> {
   const signs = (method === "POST" && /\/versions\/\d+\/live$|\/trial\/install$/.test(path)) || removes(method, path);
@@ -4015,14 +4025,13 @@ describe("Setup (kiff/agents#91)", () => {
   });
 
   // Android 76 check, finding 1: an account that has Coach and misses its tools gave them in two fingerprints, the batch
-  // then the Cards. The pair comes together, as a first start's; and a row that asks again
-  // only for new tools' Cards says why.
-  it("gives an account with Coach its missing tools and Cards under one fingerprint, and says when only new tools' limits are asked", async () => {
+  // then the Cards. The pair comes together, as a first start's.
+  it("gives an account with Coach its missing tools and Cards under one fingerprint, its row in the person's language", async () => {
     const w = world();
     await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
     const mcp = "https://tafs.test/v1/mcp";
     const tools = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
-    expect((await tools()).coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
+    expect((await tools()).coach_tools_step.row).toBe("Give Coach its tools · Coach needs these to look after your tafs.");
     const both = await tools();
     // Older apps still read connect; a new one signs the pair once, the batch first, then the Cards' draft.
     expect(both.connect.body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));
@@ -4055,14 +4064,14 @@ describe("Setup (kiff/agents#91)", () => {
     expect(noContract.connect).toBeDefined();
     expect(noContract).not.toHaveProperty("requests");
     delete (w.account as { noContractDigest?: boolean }).noContractDigest;
-    // Every tool there, Cards for new ones missing: the Cards alone (one fingerprint already), and the row says why.
+    // Every tool there, Cards for new ones missing: the Cards alone (one fingerprint already).
     w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
     const cardsOnly = await tools();
     expect(cardsOnly).not.toHaveProperty("requests");
     expect(cardsOnly.card.body.agent_id).toBe("setup-acme");
-    expect(cardsOnly.coach_tools_step.row).toBe("Coach has new tools: approve their limits");
+    expect(cardsOnly.coach_tools_step.row).toBe("Give Coach its tools · Coach needs these to look after your tafs.");
     const fr = (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", "Accept-Language": "fr" } })).body.tools;
-    expect(fr.coach_tools_step.row).toBe("Coach a de nouveaux outils : approuvez leurs limites");
+    expect(fr.coach_tools_step.row).toBe(`${wordsIn("fr").cts_title} · ${wordsIn("fr").cts_intro}`);
   });
 
   // tafs#3535 put the phone line's tool and its Card among Coach's, so every account without phone lines was asked to
@@ -4145,7 +4154,7 @@ describe("Setup (kiff/agents#91)", () => {
     expect(names(first)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
     // Coach's own tools missing too: the first ask's words, never "new tools only".
     expect(first.coach_tools_step.title).toBe("Give Coach its tools");
-    expect(first.coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
+    expect(first.coach_tools_step.row).toBe("Give Coach its tools · Coach needs these to look after your tafs.");
     expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
     expect(first.connect.lines).toEqual([...TOOLS.map((t) => t.line), ...ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name])]);
     // The sheet the apps draw lists them too, as their own group after Coach's, each by its name alone and in no
@@ -4154,26 +4163,17 @@ describe("Setup (kiff/agents#91)", () => {
     const itemsGroup = groupsOf(first).at(-1)!;
     expect(itemsGroup.name).toBe("Keep your tafs' items");
     expect(itemsGroup.tools).toEqual(ITEM_CONNECTIONS.map((t) => ({ name: ITEM_LINES[t.name], does: "", why: "", tool: t.name, asks: false, in_draft: false })));
-    // Coach's tools connected and its Cards in force: the item tools still to give, alone, with no Card to sign.
+    // Coach's tools connected and its Cards in force: the item tools still missing ask nothing by themselves. They go along
+    // the next time Coach's own are given.
     const coach = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
     w.account.connections = coach;
     w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
-    // Coach's own all given: an app that doesn't check the item tools reads "given", and items stay off for the account.
     expect(await older()).toEqual({ state: "given" });
-    const only = await tools();
-    expect(only.state).toBe("to_give");
-    expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
-    expect(groupsOf(only).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
-    // 7 Dec, account A: the step came back as a first ask, every group listed. Now it says what's new, and lists the items
-    // group alone: nothing already given is asked again.
-    expect(groupsOf(only).map((g) => g.name)).toEqual(["Keep your tafs' items"]);
-    expect(only.coach_tools_step).toMatchObject({ title: "Give Coach its new tools", row: "Coach has new tools for your tafs' items · Give them",
-      intro: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given." });
-    expect(only.card).toBeUndefined();
-    // One of Coach's own tools missing, its Cards in force, the item tools missing: not "new tools only" either.
+    expect(await tools()).toEqual({ state: "given" });
+    // One of Coach's own tools missing too: the item tools go with it, under the same yes.
     w.account.connections = coach.slice(1);
     const oneOff = await tools();
-    expect(oneOff.coach_tools_step.title).toBe("Give Coach its tools");
+    expect(names(oneOff)).toEqual([TOOLS[0]!.name, ...ITEM_CONNECTIONS.map((t) => t.name)]);
     expect(groupsOf(oneOff).length).toBe(groupsOf(first).length);
     w.account.connections = coach;
     // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
@@ -4181,8 +4181,7 @@ describe("Setup (kiff/agents#91)", () => {
     w.account.mandates = [];
     const both = await tools();
     expect(names(both)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
-    // Coach's Cards still to sign: not "new tools only". The first ask's words, and every group.
-    expect(both.coach_tools_step.title).toBe("Give Coach its tools");
+    // Coach's Cards still to sign: every group.
     expect(groupsOf(both).length).toBe(groupsOf(first).length);
     expect(both.card).toBeUndefined();
     const paired = await tools();
@@ -4191,13 +4190,13 @@ describe("Setup (kiff/agents#91)", () => {
     expect(reqs.map((r) => r.id)).toEqual(["connect", "draft"]);
     expect(reqs[0]!.body.connections!.map((c) => c.name)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     expect(reqs[1]!.body.cards!.map((c) => c.id)).toEqual(COACH_CARDS.map((c) => c.id));
-    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
     // One connected already: the other three.
     const ours = itemConnections(ITEM_CONNECTIONS, at, "tafs_op") as Array<{ name: string }>;
     w.account.connections = [...coach, ours[0]!];
     const three = await tools();
     expect(names(three)).toEqual(ITEM_CONNECTIONS.slice(1).map((t) => t.name));
     expect(groupsOf(three).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.slice(1).map((t) => t.name));
+    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
     // All four: given.
     w.account.connections = [...coach, ...ours];
     expect(await tools()).toEqual({ state: "given" });
@@ -4393,7 +4392,8 @@ describe("Setup (kiff/agents#91)", () => {
     expect(sent()).toEqual([["web_read"]]);
 
     // A listed tool and one off the list missing: the listed one alone goes to the gateway, and "Give Coach its tools"
-    // asks only for the other, with its batch and its line.
+    // asks only for the other, with its batch and its line, once a call of Coach's couldn't be made without it.
+    coachCalled(w, "app_act");
     w.account.coachSent = undefined;
     w.account.connections = without("web_read", "app_act");
     const one = await read();
@@ -4411,6 +4411,7 @@ describe("Setup (kiff/agents#91)", () => {
     expect(refused.state).toBe("to_give");
     expect(names(refused)).toEqual(["web_read", "app_act"]);
     w.account.coachStatus = 503;
+    coachCalled(w, "web_read");
     w.account.connections = without("web_read");
     const down = await read();
     expect(down.state).toBe("to_give");
@@ -4437,12 +4438,110 @@ describe("Setup (kiff/agents#91)", () => {
     w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c));
     w.account.mandates.find((m) => m.id === "coach-reads")!.grants!.push({ action: "web_read" });
     w.account.connections = given.filter((c) => c.name !== "web_read");
+    coachCalled(w, "web_read");
     const step = await read();
     expect((w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name))).toEqual([["web_read"]]);
     expect(step.state).toBe("to_give");
     expect(step.connect).toBeUndefined();
     expect(step.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
     expect(JSON.stringify(step.card.body)).not.toContain("ceiling");
+  });
+
+  // The step came the moment Coach's screen opened, whatever the person was doing: in front of the chat on a first open,
+  // and again whenever Coach gained a tool. It's asked for when they can tell what for (docs/coach.md, "When it's asked for").
+  describe("when Coach's tools are asked for", () => {
+    const mcp = "https://tafs.test/v1/mcp";
+    const open = { state: "given", talks_first: true };
+    const read = async (w: World, token = "ana", headers: Record<string, string> = {}) => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test", ...headers } })).body.tools;
+    /** An account that has Coach. `gave`: the person gave Coach its tools once, all but `without` (connections) and `noCard`. */
+    const account = async (gave?: { without?: string[]; noCard?: string[] }) => {
+      const w = world();
+      await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
+      if (gave) {
+        w.account.connections = TOOLS.filter((t) => !gave.without?.includes(t.name)).map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
+        w.account.mandates = COACH_CARDS.filter((c) => !gave.noCard?.includes(c.id)).map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+      }
+      return w;
+    };
+
+    it("asks one who never gave them once a taf is ready, and never before", async () => {
+      const w = await account();
+      const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+      expect((await read(w)).coach_tools_step).toMatchObject({ title: "Give Coach its tools", intro: "Coach needs these to look after your tafs.",
+        row: "Give Coach its tools · Coach needs these to look after your tafs." });
+      // No taf yet, one still waiting to start, or one being removed: Coach's box is open, and nothing asks.
+      for (const t of [undefined, { ...rae, waits: true as const }, { ...rae, removing: w.now.toISOString() }]) {
+        if (t) w.tafs.held.set(`t_acme#${RAE}`, t as Taf); else w.tafs.held.delete(`t_acme#${RAE}`);
+        expect(await read(w), JSON.stringify(t)).toEqual(open);
+      }
+    });
+
+    it("asks one who gave them once only when a call of Coach's couldn't be made without one, and says which", async () => {
+      // A new tool of Coach's nobody needed yet, its Card or its connection: nothing asks.
+      for (const gave of [{ noCard: ["coach-taf-task"] }, { without: ["taf_task"] }]) {
+        const w = await account(gave);
+        expect(await read(w)).toEqual(open);
+        // Coach's own failure on a tool it holds, and a call that was made, ask nothing.
+        coachCalled(w, "taf_run", "failed");
+        coachCalled(w, "taf_run", "refused by KIFF, not sent");
+        coachCalled(w, "taf_run", "done");
+        expect(await read(w)).toEqual(open);
+        // The call that couldn't be made asks, in what it was for; once the tool is given nothing does.
+        coachCalled(w, "taf_task", gave.without ? "failed" : "refused by KIFF, not sent");
+        coachCalled(w, "taf_run", "done");
+        const asked = await read(w);
+        expect(asked).toMatchObject({ state: "to_give", talks_first: true, coach_tools_step: { title: "Give Coach its tools", row: "Give Coach its tools · Give a taf a task",
+          intro: `${en.cts_taf_task_does} Coach needs these to look after your tafs.` } });
+        const fr = wordsIn("fr");
+        expect((await read(w, "ana", { "Accept-Language": "fr" })).coach_tools_step.row).toBe(`${fr.cts_title} · ${fr.cts_taf_task}`);
+        w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
+        w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+        expect(await read(w)).toEqual({ state: "given" });
+      }
+    });
+
+    it("asks again for a Card on older terms only when KIFF refused its call, never because a try of it failed", async () => {
+      const w = await account({});
+      const older = { on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] };
+      w.account.mandates = w.account.mandates.map((m) => (m.id === "coach-run-stop" ? { ...m, ...older } as unknown as Mandate : m));
+      expect(await read(w)).toEqual(open);
+      coachCalled(w, "run_stop", "failed");
+      expect(await read(w)).toEqual(open);
+      coachCalled(w, "run_stop");
+      expect((await read(w)).card.body.cards.map((c: { id: string }) => c.id)).toEqual(["coach-run-stop"]);
+    });
+
+    it("reads the person's own newest chat with Coach, and nobody else's", async () => {
+      const w = await account({ noCard: ["coach-taf-task"] });
+      coachCalled(w, "taf_task", undefined, "member:u_vic");
+      expect(await read(w)).toEqual(open);
+      coachCalled(w, "taf_task");
+      expect((await read(w)).state).toBe("to_give");
+      // A newer chat of theirs, where nothing was stopped: it's no longer what they're doing.
+      const coach = w.agents.sessions.find((s) => s.owner === "member:u_ana")!;
+      w.agents.sessions.unshift({ ...coach, id: "sess_newer", updated: new Date(w.now.getTime() + 60_000).toISOString() });
+      expect(await read(w)).toEqual(open);
+    });
+
+    it("asks nothing beside a card of Coach's that waits, nor when what it goes by can't be read", async () => {
+      for (const gave of [undefined, { noCard: ["coach-taf-task"] }]) {
+        const w = await account(gave);
+        coachCalled(w, "taf_task");
+        const chat = w.agents.sessions.find((s) => s.owner === "member:u_ana")!;
+        expect((await read(w)).state).toBe("to_give");
+        for (const type of ["approval", "sign_in"]) {
+          w.agents.runs.unshift({ tenant: "t_acme", id: "run_waits", agent: chat.agent, session: chat.id, trigger: "chat", requester: { kind: "member", id: "u_ana" }, status: "PAUSED", cost_micro_usd: 0, turns: 1,
+            created: w.now.toISOString(), updated: w.now.toISOString(), requirements: [{ call_id: "c1", kind: "card", tool: "show", input: { id: "x", type }, created: w.now.toISOString(), expires: new Date(w.now.getTime() + 3_600_000).toISOString() }] } as never);
+          expect(await read(w), type).toEqual(open);
+          w.agents.runs.shift();
+        }
+        for (const method of gave ? ["sessions", "pausedRuns"] : ["pausedRuns"]) {
+          w.agents.fail.set(method, new AgentsError(503, "down"));
+          expect(await read(w), method).toEqual(open);
+        }
+        expect((await read(w)).state).toBe("to_give");
+      }
+    });
   });
 
   it("starts once, needs the right to manage Cards and a draft, and never takes a taf's name", async () => {
