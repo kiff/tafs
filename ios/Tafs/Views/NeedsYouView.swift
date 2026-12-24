@@ -1,54 +1,31 @@
 import SwiftUI
 
-/// The "Needs you" tab: a computer's open requests first, and the line that they couldn't be read, once, above whichever
-/// screen the tab shows: the brief once tafs cloud sends one, Needs you's list otherwise. A request runs out in minutes, so it
-/// never waits under a brief that doesn't draw it.
-struct NeedsYouTab: View {
-    @EnvironmentObject private var model: AppModel
-
-    enum Part: Equatable { case asks, screen }
-
-    /// What the tab draws, in order: the requests first when there are any, or they couldn't be read; then its screen.
-    static func parts(asks: Int, asksUnread: Bool) -> [Part] {
-        (asks > 0 || asksUnread ? [.asks] : []) + [.screen]
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Self.parts(asks: model.asks.count, asksUnread: model.asksUnread), id: \.self) { part in
-                switch part {
-                case .asks: ComputerAsks()
-                case .screen: BriefView()
-                }
-            }
-        }
-        .screenBackground()
-    }
-}
-
 /// A computer this phone added asks it to sign an act (design/add-this-mac.md), as on Android; and, when they couldn't be read,
-/// that said with Try again, so a computer's request is never left unseen in silence. Drawn once, by the tab.
+/// that said with Try again, so a computer's request is never left unseen in silence. The first thing inside the scroll of
+/// whichever screen the Needs you tab shows (the brief, or Needs you's list, opened from the brief too), so a request runs
+/// out under no brief, and a tall one scrolls with its page, its Approve always within reach.
 struct ComputerAsks: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
-            if model.asksUnread {
-                Panel(stroke: Theme.amber.opacity(0.4)) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(Words.NeedsYou.asksUnread).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                        Button(Words.Common.tryAgain) { Task { await model.loadAsks() } }
-                            .buttonStyle(OutlineButtonStyle())
-                            .accessibilityIdentifier("needs-you.asks-unread.again")
+        // Nothing at all with no request, so a screen that starts with it keeps its own first line where it was.
+        if !model.asks.isEmpty || model.asksUnread {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
+                if model.asksUnread {
+                    Panel(stroke: Theme.amber.opacity(0.4)) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(Words.NeedsYou.asksUnread).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                            Button(Words.Common.tryAgain) { Task { await model.loadAsks() } }
+                                .buttonStyle(OutlineButtonStyle())
+                                .accessibilityIdentifier("needs-you.asks-unread.again")
+                        }
                     }
+                    .accessibilityIdentifier("needs-you.asks-unread")
                 }
-                .accessibilityIdentifier("needs-you.asks-unread")
             }
+            .accessibilityIdentifier("needs-you.asks")
         }
-        .padding(.horizontal, 16).padding(.top, 12)
-        .pageColumn(PageWidth.brief)
-        .accessibilityIdentifier("needs-you.asks")
     }
 }
 
@@ -59,13 +36,13 @@ struct NeedsYouView: View {
         ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                ComputerAsks()
                 Text(Words.NeedsYou.title).scaledFont(34, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 if model.mode == .kiff, model.sessionHasKey, model.canAnswerHolds != false, model.alertsReady != true {
                     AlertsCard()
                 }
                 // A step a taf handed its owner comes first, oldest first (docs/api.md › Your step), as on Android.
                 ForEach(model.yourSteps) { step in YourStepCard(step: step).id(step.id) }
-                // A computer's requests stand above this list, on the tab itself (`NeedsYouTab`), whatever the tab shows.
                 // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
                 // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }

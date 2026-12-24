@@ -5,20 +5,27 @@ import XCTest
 /// A computer's asks (design/add-this-mac.md): which ones the phone draws and signs, and as which act, as every phone does
 /// (vectors/asks-act.json, the cases Android's AsksTest reads too).
 final class AsksTests: XCTestCase {
-    /// A computer's open request stands first on the "Needs you" tab whatever the tab shows, the brief too: the tab draws the
-    /// requests, and the line that they couldn't be read, once, above its screen; neither the brief nor the list draws them.
-    /// Fails when the screen comes first (plant: `parts` with `.screen` before `.asks`), or a list draws them again.
-    func testAComputersRequestIsTheFirstThingOnTheTabOverTheBriefToo() throws {
-        XCTAssertEqual(NeedsYouTab.parts(asks: 1, asksUnread: false), [.asks, .screen], "a request: first, above the brief or the list")
-        XCTAssertEqual(NeedsYouTab.parts(asks: 0, asksUnread: true), [.asks, .screen], "requests that couldn't be read: said first")
-        XCTAssertEqual(NeedsYouTab.parts(asks: 0, asksUnread: false), [.screen], "none: the screen alone")
+    /// A computer's open request stands first on the "Needs you" tab whatever the tab shows, the brief too: the one view of the
+    /// requests (`ComputerAsks`) is the first thing inside the scroll of each screen the tab shows, the brief and Needs you's
+    /// list (opened from the brief too), so a request runs out under no brief and a tall one scrolls with its page, Approve in
+    /// reach. Fails when a screen draws it later, outside its scroll, or draws a request card of its own.
+    func testAComputersRequestIsTheFirstThingInEachScreensScroll() throws {
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        func first(in file: String, before line: String) throws {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            let scroll = try XCTUnwrap(source.range(of: "ScrollView {"), "\(file): its scroll")
+            let asks = try XCTUnwrap(source.range(of: "ComputerAsks()"), "\(file): the requests")
+            let next = try XCTUnwrap(source.range(of: line), "\(file): its first line")
+            XCTAssertLessThan(scroll.lowerBound, asks.lowerBound, "\(file): the requests inside its scroll")
+            XCTAssertLessThan(asks.lowerBound, next.lowerBound, "\(file): the requests before \(line)")
+            XCTAssertFalse(source.contains("ComputerAskCard(") && file != "NeedsYouView.swift", "\(file): no request card of its own")
+        }
+        try first(in: "BriefView.swift", before: "header(brief)")
+        try first(in: "NeedsYouView.swift", before: "Words.NeedsYou.title")
         let needsYou = try String(contentsOf: views.appendingPathComponent("NeedsYouView.swift"), encoding: .utf8)
+        XCTAssertEqual(needsYou.components(separatedBy: "ComputerAskCard(").count, 2, "a request card drawn in one place, `ComputerAsks`")
         let list = try XCTUnwrap(needsYou.components(separatedBy: "struct NeedsYouView: View {").last)
-        XCTAssertFalse(list.contains("ComputerAskCard("), "Needs you's list draws no request of its own")
-        let brief = try String(contentsOf: views.appendingPathComponent("BriefView.swift"), encoding: .utf8)
-        XCTAssertFalse(brief.contains("ComputerAskCard("), "nor does the brief")
-        XCTAssertEqual(needsYou.components(separatedBy: "ComputerAskCard(").count, 2, "drawn once, by the tab")
+        XCTAssertFalse(list.contains("ComputerAskCard("), "Needs you's list draws no request card of its own")
     }
 
     private func vector() throws -> [String: Any] {

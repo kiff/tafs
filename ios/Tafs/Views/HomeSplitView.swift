@@ -97,7 +97,7 @@ struct HomeSplitView: View {
             NavigationStack {
                 switch selection {
                 case .needsYou?:
-                    NeedsYouTab()
+                    BriefView()
                 case .usage?:
                     UsageView()
                 case .connectApps?:

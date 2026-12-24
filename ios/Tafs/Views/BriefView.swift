@@ -14,6 +14,8 @@ struct BriefView: View {
         if let brief = model.brief {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    // A computer's open request first, above the brief, in its scroll (`ComputerAsks`).
+                    ComputerAsks()
                     header(brief)
                     if sizeClass == .regular {
                         HStack(alignment: .top, spacing: 20) {
