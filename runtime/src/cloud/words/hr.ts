@@ -267,6 +267,7 @@ export const hr: Words = {
   version_card_not_prepared: (n: number) => `KIFF nije mogao pripremiti Card za verziju ${n}. Zamolite Coacha da to pogleda.`,
   version_no_cards_to_try: (n: number) => `Ovaj taf nema nijednu Card pod kojom bi se mogla isprobati verzija ${n}.`,
   version_card_draft_gone: (n: number) => `Nacrt Card za verziju ${n} više ne postoji. Zamolite Coacha da ponovno poboljša taf.`,
+  version_own_words: (n: number) => `Verzija ${n} sadrži ono što je netko drugi napisao Coachu, pa je samo ta osoba može isprobati. Sami zatražite istu promjenu od Coacha.`,
   cards_unread: "Card ovog tafa trenutačno se ne mogu pročitati. Pokušajte ponovno za trenutak.",
   approval_window_closed: "Vaše vrijeme za odobrenje je isteklo. Ništa nije odobreno; odobrite ponovno otiskom prsta.",
   approval_sign_missing: "Ovo nije potpisano na ovom uređaju, pa ništa nije učinjeno. Pokušajte ponovno ovdje.",

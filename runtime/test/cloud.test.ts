@@ -38,6 +38,7 @@ import { en } from "../src/cloud/words/en.js";
 import { sealFor, testKeys } from "./sealed-claim-keys.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday, servedToday } from "../src/cloud/recipes.js";
+import { keptWordsIn, readWords } from "../src/cloud/own-words.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], approval_mode: "key" };
@@ -9615,6 +9616,194 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(made.zone).toBe("Europe/Paris");
     // 20:00 there on both sides of the day the clocks change (25 October 2026).
     expect(firings({ ...schedule, enabled: true }, "2026-10-24", "2026-10-25", "Europe/Paris", new Date("2026-10-24T01:00:00Z"))).toEqual(["2026-10-24T18:00:00Z", "2026-10-25T19:00:00Z"]);
+  });
+
+  describe("its person's own words", () => {
+    const ANA = { subject: "u_ana", status: "active" }, OWNER_IN = { subject: "u_owner", status: "active" };
+    /** The hand-over's world, KIFF listing `who.people` on the account, and Ana's lines to Coach in the chat its result is in. */
+    async function told(lines: string[], who: { people: unknown[] | number }, card: Record<string, unknown> = RESULT) {
+      const p = await paused(card);
+      const { w, deps } = p;
+      w.agents.access.set("u_ana", { cards_manage: true });
+      const under = deps.fetch as typeof fetch;
+      deps.fetch = (async (url: string, init?: RequestInit) => {
+        if (!String(url).endsWith("/v1/tenant/members")) return under(url, init);
+        return typeof who.people === "number" ? new Response("{}", { status: who.people }) : new Response(JSON.stringify({ members: who.people }), { status: 200 });
+      }) as typeof fetch;
+      const go = async (method: string, path: string, body?: unknown, token = "ana") => {
+        const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...installSigned(method, path) }, ...(body ? { body: JSON.stringify(body) } : {}) }, deps);
+        return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+      };
+      let session: string | undefined;
+      for (const text of lines) {
+        const r = await go("POST", `/v1/tafs/${COACH}/messages`, { text, ...(session ? { session } : { new_chat: true }) });
+        expect(r.status, JSON.stringify(r.body)).toBeLessThan(300);
+        session = r.body.session as string;
+        for (const x of w.agents.runs) if (x.id !== p.run && x.session === session) x.status = "COMPLETED";
+      }
+      w.agents.runs.find((r) => r.id === p.run)!.session = session!;
+      return { ...p, go, taf: (id = NEW) => w.tafs.held.get(`t_acme#${id}`)!, instructions: (id = NEW) => w.agents.agents.get(`t_acme|${id}`)!.instructions as string };
+    }
+    const ROSA = "Never write to Rosa on a Monday.", AMOUNT = 'The only thing to choose each time is the "amount".';
+
+    it("gives a taf what its person typed to Coach, word for word, when KIFF counts them alone", async () => {
+      const t = await told([ROSA, AMOUNT], { people: [ANA] });
+      await t.note();
+      expect(readWords(keptWordsIn(t.instructions())!)).toEqual([{ said: ROSA }, { said: AMOUNT }]);
+      expect(t.taf().ownWords).toMatchObject({ by: "u_ana" });
+      expect(t.taf().ownWords!.out).toBeUndefined();
+    });
+
+    it("gives it none when there's somebody else on the account, or the list can't be read", async () => {
+      for (const people of [[ANA, OWNER_IN], [ANA, { ...OWNER_IN, status: "suspended" }], 500, []] as const) {
+        const t = await told([ROSA], { people: people as unknown[] | number });
+        await t.note();
+        expect(t.taf(), JSON.stringify(people)).toMatchObject({ name: "Refunds" });
+        expect(t.instructions(), JSON.stringify(people)).not.toContain("Rosa");
+        expect(t.taf().ownWords, JSON.stringify(people)).toBeUndefined();
+      }
+    });
+
+    it("takes them out before anything somebody else on the account asks of the taf, with nobody counted, and keeps them for their writer's copy", async () => {
+      for (const [method, path, body] of [["GET", "/v1/tafs"], ["GET", "/v1/home"], ["GET", `/v1/tafs/${NEW}/conversation`], ["POST", `/v1/tafs/${NEW}/messages`, { text: "What do you know about Rosa?" }]] as const) {
+        const who = { people: [ANA] as unknown[] | number };
+        const t = await told([ROSA], who);
+        await t.note();
+        who.people = 500;
+        let atStart: string | undefined;
+        const start = t.deps.agents.startRun;
+        t.deps.agents = { ...t.deps.agents, startRun: (async (...a: Parameters<typeof start>) => { atStart = t.instructions(); return start(...a); }) as typeof start };
+        expect((await t.go(method, path, body, "owner")).status, path).toBeLessThan(300);
+        if (method === "POST") { expect(atStart).toBeDefined(); expect(atStart).not.toContain("Rosa"); }
+        expect(t.instructions(), path).not.toContain("Rosa");
+        expect(t.taf().ownWords, path).toMatchObject({ by: "u_ana", out: true });
+        expect(t.taf().definition, path).toBe(digest(t.w.agents.agents.get(`t_acme|${NEW}`)!));
+      }
+    });
+
+    it("takes them out before their writer's own next run, once somebody else is on the account", async () => {
+      const who = { people: [ANA] as unknown[] | number };
+      const t = await told([ROSA], who);
+      await t.note();
+      expect((await t.go("POST", `/v1/tafs/${NEW}/messages`, { text: "Hello" })).status).toBeLessThan(300);
+      expect(t.instructions()).toContain("Rosa");
+      who.people = [ANA, OWNER_IN];
+      expect((await t.go("POST", `/v1/tafs/${NEW}/messages`, { text: "Hello again" })).status).toBeLessThan(300);
+      expect(t.instructions()).not.toContain("Rosa");
+    });
+
+    it("starts no run while they can't be taken out, says so, and does both once they can", async () => {
+      const who = { people: [ANA] as unknown[] | number };
+      const t = await told([ROSA], who);
+      await t.note();
+      who.people = [ANA, OWNER_IN];
+      const runs = t.w.agents.runs.length;
+      const put = t.deps.agents;
+      t.deps.agents = { ...put, putAgent: async () => { throw new Error("down"); } };
+      expect((await t.go("GET", "/v1/tafs", undefined, "owner")).status).toBe(200);
+      for (const token of ["owner", "ana"]) {
+        const r = await t.go("POST", `/v1/tafs/${NEW}/messages`, { text: "What do you know about Rosa?" }, token);
+        expect(r, token).toMatchObject({ status: 503, body: { code: "own_words_in", words: wordsIn("en").start_failed } });
+      }
+      expect(t.w.agents.runs).toHaveLength(runs);
+      expect(t.taf().ownWords!.out).toBeUndefined();
+      t.deps.agents = put;
+      expect((await t.go("POST", `/v1/tafs/${NEW}/messages`, { text: "What do you know about Rosa?" }, "owner")).status).toBeLessThan(300);
+      expect(t.instructions()).not.toContain("Rosa");
+    });
+
+    /** Rae with version 2 made from Ana's words, and live as version 1. */
+    async function improved() {
+      const who = { people: [ANA] as unknown[] | number };
+      const t = await told([ROSA], who, { type: "result", id: "better", text: "Rae checks first.", taf: { agent: "rae", name: "Rae", improves: RAE, draft: "drf_v9", note: "Reads a charge before refunding it" } });
+      t.w.agents.agents.set(`t_acme|${RAE}`, { ...definition(RAE, jobById("refunds")!), tenant: "t_acme", id: RAE } as never);
+      await t.note();
+      const n = (t.answer()!.answer as { version: number }).version;
+      return { ...t, who, n };
+    }
+
+    it("puts a change's words in its version alone until it's live", async () => {
+      const t = await improved();
+      expect(t.taf(RAE).ownWordsBy?.[String(t.n)]).toMatchObject({ by: "u_ana" });
+      expect(t.taf(RAE).ownWords).toBeUndefined();
+      expect(t.instructions(RAE)).not.toContain("Rosa");
+      expect(readWords(keptWordsIn((await t.deps.agents.getVersion("t_acme", RAE, t.n)).definition.instructions as string)!)).toEqual([{ said: ROSA }]);
+    });
+
+    it("goes with the version that's live: its writer's install brings them, and going back takes them away", async () => {
+      const t = await improved();
+      t.w.account.drafts = { drf_v9: "confirmed" };
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`)).toMatchObject({ status: 200, body: { live: t.n } });
+      expect(t.instructions(RAE)).toContain("Rosa");
+      expect(t.taf(RAE).ownWords).toMatchObject({ by: "u_ana" });
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/1/live`)).toMatchObject({ status: 200, body: { live: 1 } });
+      expect(t.instructions(RAE)).not.toContain("Rosa");
+      expect(t.taf(RAE).ownWords).toBeUndefined();
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`)).toMatchObject({ status: 200 });
+      expect(t.instructions(RAE)).toContain("Rosa");
+    });
+
+    it("leaves a version as it goes live when somebody else installs it, and at the next request when that failed", async () => {
+      for (const down of [false, true, "first"]) {
+        const t = await improved();
+        t.w.account.drafts = { drf_v9: "confirmed" };
+        const agents = t.deps.agents;
+        // The cut before the install fails: the install itself leaves them out.
+        if (down === "first") t.w.agents.fail.set("getAgent", new Error("down"));
+        if (down === true) t.deps.agents = { ...agents, putAgent: async () => { throw new Error("down"); } };
+        expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`, undefined, "owner")).toMatchObject({ status: 200, body: { live: t.n } });
+        expect(t.w.agents.fail.size).toBe(0);
+        if (down === true) {
+          expect(t.instructions(RAE)).toContain("Rosa");
+          expect(t.taf(RAE).ownWords!.out).toBeUndefined();
+          t.deps.agents = agents;
+          expect((await t.go("GET", "/v1/tafs", undefined, "owner")).status).toBe(200);
+        }
+        expect(t.instructions(RAE), String(down)).not.toContain("Rosa");
+        expect(t.taf(RAE).ownWords, String(down)).toMatchObject({ by: "u_ana", out: true });
+        expect(t.taf(RAE).definition, String(down)).toBe(digest(t.w.agents.agents.get(`t_acme|${RAE}`)!));
+      }
+    });
+
+    it("never gives Coach the first person's words in somebody else's Improve", async () => {
+      const t = await told([ROSA], { people: [ANA] });
+      await t.note();
+      t.w.agents.access.set("u_owner", { cards_manage: true });
+      const r = await t.go("POST", `/v1/tafs/${NEW}/improve`, { text: "Make it shorter." }, "owner");
+      expect(r.status, JSON.stringify(r.body)).toBeLessThan(300);
+      const given = JSON.stringify(t.w.agents.events.get(r.body.session as string));
+      expect(given).toContain("Make it shorter.");
+      expect(given).not.toContain("Rosa");
+    });
+
+    it("refuses a try of a version that holds somebody else's words, and says what to do instead; its writer can try it", async () => {
+      const t = await improved();
+      t.who.people = [ANA, OWNER_IN];
+      const words = wordsIn("en").version_own_words(t.n);
+      expect(await t.go("PUT", `/v1/tafs/${RAE}/trial`, { n: t.n }, "owner")).toMatchObject({ status: 409, body: { code: "others_words", words } });
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/try`, undefined, "owner")).toMatchObject({ status: 409, body: { code: "others_words", words } });
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/trial`, undefined, "owner")).toMatchObject({ status: 409, body: { code: "others_words", words } });
+      const own = await t.go("PUT", `/v1/tafs/${RAE}/trial`, { n: t.n });
+      expect(own.body.code).not.toBe("others_words");
+      // A trial its writer has open: they go on in it, and nobody else does.
+      await t.deps.agents.openTrial("t_acme", RAE, t.n, "drf_v9", { kind: "member", id: "u_ana" });
+      const started = t.w.agents.calls.filter((c) => c === `trialMessage ${RAE}`).length;
+      expect(await t.go("POST", `/v1/tafs/${RAE}/trial/messages`, { text: "Hello" }, "owner")).toMatchObject({ status: 409, body: { code: "others_words", words } });
+      expect(t.w.agents.calls.filter((c) => c === `trialMessage ${RAE}`)).toHaveLength(started);
+      expect((await t.go("POST", `/v1/tafs/${RAE}/trial/messages`, { text: "Hello" })).status).toBe(200);
+    });
+
+    it("gives a person what they wrote in the copy of their data, taken out or not, and nobody else", async () => {
+      const t = await improved();
+      const mine = async (token: string) => ((await t.go("GET", "/v1/me/chats/export", undefined, token)).body as { tafs: Array<{ id: string; your_words?: unknown }>; readable: string });
+      const words = [{ at: expect.any(String), words: [{ said: ROSA }] }];
+      expect((await mine("ana")).tafs.find((x) => x.id === RAE)?.your_words).toEqual(words);
+      expect((await mine("ana")).readable).toContain("## What you wrote to Coach for Rae");
+      const theirs = await mine("owner");
+      expect(JSON.stringify(theirs)).not.toContain("Rosa");
+      expect(t.taf(RAE).ownWordsBy?.[String(t.n)]).toMatchObject({ out: true });
+      expect((await mine("ana")).tafs.find((x) => x.id === RAE)?.your_words).toEqual(words);
+    });
   });
 
   it("takes no zone it doesn't know from an app: the account's stands", async () => {

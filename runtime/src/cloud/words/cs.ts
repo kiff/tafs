@@ -267,6 +267,7 @@ export const cs: Words = {
   version_card_not_prepared: (n: number) => `KIFF nemohl připravit Card pro verzi ${n}. Požádejte Coache, aby se na to podíval.`,
   version_no_cards_to_try: (n: number) => `Tento taf nemá žádnou Card, pod kterou by šlo verzi ${n} vyzkoušet.`,
   version_card_draft_gone: (n: number) => `Koncept Card verze ${n} už neexistuje. Požádejte Coache, aby taf znovu vylepšil.`,
+  version_own_words: (n: number) => `Verze ${n} obsahuje, co Coachovi napsal někdo jiný, takže ji může vyzkoušet jen on. Požádejte Coache o stejnou změnu sami.`,
   cards_unread: "Cardy tohoto tafu se teď nepodařilo načíst. Zkuste to za chvíli znovu.",
   approval_window_closed: "Vaše okno pro schválení skončilo. Nic nebylo schváleno; schvalte znovu otiskem prstu.",
   approval_sign_missing: "Toto nebylo podepsáno na tomto zařízení, takže nic nebylo provedeno. Zkuste to znovu tady.",

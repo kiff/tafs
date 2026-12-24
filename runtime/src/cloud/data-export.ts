@@ -62,11 +62,12 @@ export function exportEntries(data: ExportData, readable: (data: ExportData) => 
   for (const taf of data.tafs) {
     const name = folderOf(taf);
     if (taf.chats.length) {
-      const one: ExportData = { ...data, tafs: [{ ...taf, notes: [], door_cases: undefined, items: undefined }] };
+      const one: ExportData = { ...data, tafs: [{ ...taf, notes: [], your_words: undefined, door_cases: undefined, items: undefined }] };
       out.push({ name: `tafs/chats/${name}.txt`, data: readable(one) });
       out.push({ name: `tafs/chats/${name}.json`, data: JSON.stringify({ taf: { id: taf.id, name: taf.name }, chats: taf.chats }, null, 2) });
     }
-    if (taf.notes.length) notes[taf.id] = { name: taf.name, notes: taf.notes };
+    // What they wrote to Coach for it is kept with its notes (notes.json: "your notes, by taf").
+    if (taf.notes.length || taf.your_words?.length) notes[taf.id] = { name: taf.name, notes: taf.notes, ...(taf.your_words?.length ? { your_words: taf.your_words } : {}) };
     if (taf.items?.length) items[taf.id] = { name: taf.name, items: taf.items };
     if (taf.door_cases?.length) out.push({ name: `tafs/doors/${name}.json`, data: JSON.stringify({ taf: { id: taf.id, name: taf.name }, cases: taf.door_cases }, null, 2) });
   }
@@ -236,6 +237,7 @@ export function asAtTap(data: ExportData, at: string): ExportData {
       ...taf,
       chats: taf.chats.filter((c) => before(c.started)).map((c) => ({ ...c, messages: c.messages.filter((m) => before(m.at)) })),
       notes: taf.notes.filter((n) => before(n.updated)),
+      ...(taf.your_words ? { your_words: taf.your_words.filter((w) => known(w.at)) } : {}),
       ...(taf.items ? { items: taf.items.map(item).filter((i): i is Item => i !== undefined) } : {}),
       ...(taf.door_cases ? { door_cases: taf.door_cases.filter((c) => known(c.at)).map(doorCase) } : {}),
     })),

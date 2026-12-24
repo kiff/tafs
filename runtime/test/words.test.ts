@@ -450,8 +450,8 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     // A held draft's "Not sent yet" is a state still to come ("Pas encore envoyé", "Non ancora inviato"), not the glossary's
     // "Not sent", a send that was refused: the glossary's word there would read as a failure.
     "Not sent": ["case_draft_short", "case_nudge_ready"],
-    // "Ask Coach for a new one" asks Coach to make something; the glossary's "Ask Coach" is the button that opens the chat.
-    "Ask Coach": ["approval_said_no"],
+    // "Ask Coach for a new one" (or "for the same change yourself") asks Coach to make something; the glossary's "Ask Coach" is the button that opens the chat.
+    "Ask Coach": ["approval_said_no", "version_own_words"],
     // "Practice run" (practice_label) is one name, and each language has its own for it ("Probelauf", "Essai à blanc").
     run: ["practice_label", "dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting", "sheet_halt_waits", "sheet_halt_resume_held"], // "to run" (and "run out"): the verb, not a run
   };

@@ -267,6 +267,7 @@ export const lt: Words = {
   version_card_not_prepared: (n: number) => `KIFF nepavyko paruošti Card ${n} versijai. Paprašykite Coach tai patikrinti.`,
   version_no_cards_to_try: (n: number) => `Šis taf neturi Card, pagal kurią būtų galima išbandyti ${n} versiją.`,
   version_card_draft_gone: (n: number) => `${n} versijos Card juodraščio nebėra. Paprašykite Coach dar kartą patobulinti taf.`,
+  version_own_words: (n: number) => `${n} versijoje yra tai, ką Coach parašė kitas žmogus, todėl ją išbandyti gali tik jis. Paprašykite Coach to paties pakeitimo patys.`,
   cards_unread: "Šio taf Card šiuo metu nepavyko perskaityti. Bandykite dar kartą po akimirkos.",
   approval_window_closed: "Jūsų patvirtinimo laikas baigėsi. Niekas nebuvo patvirtinta; patvirtinkite dar kartą savo piršto antspaudu.",
   approval_sign_missing: "Tai nebuvo pasirašyta šiame įrenginyje, todėl niekas nebuvo padaryta. Bandykite dar kartą čia.",

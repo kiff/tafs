@@ -1329,7 +1329,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
 
   if (parts.length === 2 && method === "GET") {
-    const [records, access] = await Promise.all([deps.tafs.list(me.tenantID), readAccess(bearer(event), deps.fetch, deps.kiffBase)]);
+    const [records, access] = await Promise.all([tafsFor(me, deps), readAccess(bearer(event), deps.fetch, deps.kiffBase)]);
     await keepPushAudience(me, access, deps);
     // Removed tafs aren't listed; ones whose removal didn't finish are, so it can be finished.
     // Only the tafs KIFF says the person may use or oversee are.
@@ -3667,6 +3667,8 @@ async function owned(me: KIFFIdentity, id: string, deps: Deps, opts: { removing?
   if (!TAF_ID.test(id)) throw new HTTPError(404, "no such taf");
   const taf = await deps.tafs.get(me.tenantID, id);
   if (!taf || (taf.removing && !opts.removing)) throw new HTTPError(404, "no such taf");
+  // Somebody else than who wrote to Coach is on the account: before anything of theirs reads or runs this taf.
+  if (!taf.removing && holdsOthersWords(taf, me.subject) && await takeOutOwnWords(me.tenantID, id, deps)) return (await deps.tafs.get(me.tenantID, id)) ?? taf;
   return taf;
 }
 
@@ -3908,14 +3910,30 @@ async function syncAlertDevices(me: { tenantID: string; subject: string; capabil
 /** Whether a taf's instructions, or a version's of it that may go live, hold what its person wrote to Coach (Taf.ownWords). */
 const holdsOwnWords = (taf: Taf) => [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].some((w) => w && !w.out);
 
+/** Whether they hold somebody else's: whoever isn't their writer finds them gone, by the record alone (owned, tafsFor). */
+const holdsOthersWords = (taf: Taf, subject: string) => [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].some((w) => w && !w.out && w.by !== subject);
+
+/**
+ * The account's tafs, read for one person: what somebody else of it wrote to Coach is taken out of them first, so nothing
+ * of the answer is put together before. One it can't be taken out of is listed all the same: no answer holds the words,
+ * and no run of this person's starts on it meanwhile (onePerson).
+ */
+async function tafsFor(me: { tenantID: string; subject: string }, deps: Deps): Promise<Taf[]> {
+  const tafs = await deps.tafs.list(me.tenantID);
+  const others = tafs.filter((t) => !t.removing && holdsOthersWords(t, me.subject));
+  if (!others.length) return tafs;
+  await Promise.all(others.map((t) => takeOutOwnWords(me.tenantID, t.id, deps)));
+  return deps.tafs.list(me.tenantID);
+}
+
 /** How often an account's people are counted for the words its tafs hold, at most. */
 const OWN_WORDS_EVERY_MS = 3600_000;
 
 /**
  * The tafs' own words (Taf.ownWords) against the account's people as KIFF lists them now: once there's more than one, they
- * leave each taf's instructions. With the person's own session, on their read of the tafs list, at most once an hour, and
- * only for an account with a taf that holds some. A list without its reader looks wrong: nothing changes, and the hour
- * isn't taken.
+ * leave each taf's instructions. With the person's own session, on their read of the tafs list, at most once an hour and
+ * only for an account with a taf that holds some; somebody else than who wrote them needs no count (tafsFor). A list
+ * without its reader looks wrong: nothing changes, and the hour isn't taken.
  */
 async function syncOwnWords(me: { tenantID: string; subject: string }, token: string, tafs: Taf[], deps: Deps): Promise<void> {
   const holding = tafs.filter((t) => !t.removing && holdsOwnWords(t));
@@ -3940,21 +3958,23 @@ async function putWithoutOwnWords(tenant: string, id: string, stored: AgentDefin
 /**
  * Takes what its person wrote to Coach out of a taf's instructions, for somebody else is on the account: every run reads
  * the same instructions, whoever asks. Each version's is marked, so one that goes live later has it taken out too
- * (keepNotes). Kept on the record for its person's own copy of their data. A failure leaves it for the next message or
- * read of the list.
+ * (keepNotes). Kept on the record for its person's own copy of their data. Whether they're out: after a failure it's
+ * tried again on the next request, and no run of somebody else's starts meanwhile.
  */
-async function takeOutOwnWords(tenant: string, id: string, deps: Deps): Promise<void> {
+async function takeOutOwnWords(tenant: string, id: string, deps: Deps): Promise<boolean> {
   try {
     const taf = await deps.tafs.get(tenant, id);
-    if (!taf || taf.removing || !holdsOwnWords(taf)) return;
+    if (!taf || taf.removing || !holdsOwnWords(taf)) return true;
     const stored = await deps.agents.getAgent(tenant, id);
-    if (!stored) return;
+    if (!stored) return true;
     const next = await putWithoutOwnWords(tenant, id, stored, deps);
     const by = taf.ownWordsBy ? Object.fromEntries(Object.entries(taf.ownWordsBy).map(([n, w]) => [n, { ...w, out: true as const }])) : undefined;
     // A record out of step with what was stored (a switch or an Upgrade under way) stays so, for the Upgrade to see.
     await deps.tafs.putIf(tenant, { ...taf, ...(taf.ownWords ? { ownWords: { ...taf.ownWords, out: true as const } } : {}), ...(by ? { ownWordsBy: by } : {}), ...(taf.definition === digest(stored) ? { definition: digest(next) } : {}) }, taf);
+    return true;
   } catch (err) {
     console.error(`own words, ${id}:`, errorKind(err));
+    return false;
   }
 }
 
@@ -6704,7 +6724,7 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
   const mine = ownerKey(me);
   const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
     : (await accessOf()).get(taf.kiffAgent)?.manage === true;
-  const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
+  const tafs = (await tafsFor(me, deps)).filter((t) => !t.removing);
   const out = await Promise.all(tafs.map(async (taf) => {
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
     const listed = await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, EXPORT.sessionsPerTaf, mine, true));
@@ -6748,15 +6768,20 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
     // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
     const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
     const doorCases = kept.length && await manages(taf) ? kept : [];
+    // What they wrote to Coach as they set it up or changed it, as each version kept it, whether it still reads it or not
+    // (Taf.ownWords): theirs alone, whoever manages the taf.
+    const wrote = new Map([...Object.values(taf.ownWordsBy ?? {}), taf.ownWords].filter((w): w is KeptWords => w?.by === me.subject).map((w) => [w.text, w]));
+    const yourWords = [...wrote.values()].sort((a, b) => a.at.localeCompare(b.at)).map((w) => ({ at: w.at, words: readWords(w.text) }));
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
+      ...(yourWords.length ? { your_words: yourWords } : {}),
       ...(doorCases.length ? { door_cases: doorCases } : {}),
       ...(items.length ? { items } : {}),
     };
   }));
   return {
     exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject,
-    tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length || t.items?.length),
+    tafs: out.filter((t) => t.chats.length || t.notes.length || t.your_words?.length || t.door_cases?.length || t.items?.length),
   };
 }
 
@@ -6778,11 +6803,11 @@ export interface ExportData {
   exported_at: string;
   account: string;
   person: string;
-  tafs: Array<{ id: string; name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }>;
+  tafs: Array<{ id: string; name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; your_words?: Array<{ at: string; words: OwnWord[] }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }>;
 }
 
 /** The export as text a person reads: each taf, its chats in order, then their notes. */
-export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }> }): string {
+export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; your_words?: Array<{ at: string; words: OwnWord[] }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }> }): string {
   const lines = [`Your tafs chats, exported ${data.exported_at}`, ""];
   if (!data.tafs.length) lines.push("You have no chats or notes in tafs.");
   for (const taf of data.tafs) {
@@ -6800,6 +6825,12 @@ export function readableExport(data: { exported_at: string; tafs: Array<{ name: 
     if (taf.notes.length) {
       lines.push(`## Your notes with ${taf.name}`, "");
       for (const n of taf.notes) lines.push(`${n.name} (updated ${n.updated}):`, n.text, "");
+    }
+    for (const w of taf.your_words ?? []) {
+      lines.push(`## What you wrote to Coach for ${taf.name} (kept ${w.at})`, "");
+      for (const x of w.words) {
+        lines.push("said" in x ? x.said : "answered" in x ? `${x.asked}: ${x.answered}` : "begins" in x ? `${x.begins} [...] ${x.ends}` : `[${x.left_out} earlier messages left out]`, "");
+      }
     }
     for (const c of taf.door_cases ?? []) {
       const writer = c.name ? `${c.name} <${c.from}>` : c.from;
@@ -8734,7 +8765,8 @@ const PEOPLE_READ_MS = 1500;
 /**
  * Whether the person is the only one on the account (onlyMember), for their message to a taf (RunAt.onePerson). False when it
  * can't be counted. Coach's chats hear nothing of it: there it's kept with the chat, for the words of theirs a taf made in
- * it may hold (newWordsOf). A taf that holds somebody's words loses them before this run when the person isn't them, or isn't alone.
+ * it may hold (newWordsOf). A taf that holds somebody's words loses them before this run when the person isn't them, or isn't
+ * alone; when they can't be taken out, the run doesn't start.
  */
 async function onePerson(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<boolean> {
   const one = await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS).catch(() => undefined);
@@ -8742,7 +8774,9 @@ async function onePerson(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     if (one !== undefined) peopleTold.set(me, one);
     return false;
   }
-  if (holdsOwnWords(taf) && (one === false || [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].some((w) => w && w.by !== me.subject))) await takeOutOwnWords(me.tenantID, taf.id, deps);
+  if (holdsOwnWords(taf) && (one === false || holdsOthersWords(taf, me.subject)) && !await takeOutOwnWords(me.tenantID, taf.id, deps)) {
+    throw new HTTPError(503, "this taf couldn't be made ready for you: try again", { code: "own_words_in", words: wordsIn(langOf(event)).start_failed });
+  }
   return one === true;
 }
 
@@ -8831,6 +8865,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   await needTaf(event, me, taf, deps);
   const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === n);
   if (!version || taf.withdrawn?.includes(n)) throw new HTTPError(404, "no such version");
+  if (sub === "trial" || sub === "try") triesOwnWords(event, me, taf, n);
   if (sub === "trial") {
     await requireAIConsent(event, me, deps);
     // What a trial works on: the owner's words, else what each scheduled run asks of it.
@@ -9035,6 +9070,14 @@ export function mixedConnections(cards: readonly unknown[], conns: ReadonlyArray
   return undefined;
 }
 
+/** Whether version n holds what somebody else than `subject` wrote to Coach. Its stored text keeps it, taken out of the live one or not. */
+const othersVersion = (taf: Taf, n: number, subject: string) => { const w = taf.ownWordsBy?.[String(n)]; return !!w && w.by !== subject; };
+
+/** Refuses a try of a version that runs on somebody else's words: installing it takes them out (keepNotes), a try can't. */
+function triesOwnWords(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number): void {
+  if (othersVersion(taf, n, me.subject)) throw new HTTPError(409, "this version holds what somebody else wrote to Coach: ask Coach for the same change yourself", { code: "others_words", words: wordsIn(langOf(event)).version_own_words(n) });
+}
+
 /**
  * Trying a version (kiff/tafs#173): the owner chats with it under a trial Card
  * of its own, while the live version keeps its schedule, Card and budget. The
@@ -9070,6 +9113,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === n);
     if (!version) throw new HTTPError(404, "no such version");
     if (version.live) throw new HTTPError(409, "that version is live already");
+    triesOwnWords(event, me, taf, n);
     if (!draft) {
       // A trial with no Card of its own, only as Try said, worked out again now, never taken from the app: the version
       // has no Card draft and ran under no Cards of its own (one that did is tried under them, restored), and the taf has
@@ -9096,6 +9140,8 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const text = chatText(event);
     const grant = taf.kiffAgent ? await runGrant(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase) : undefined;
     if (grant === "no_access") throw notShared(taf);
+    // A trial its writer opened, and somebody else writes in it.
+    if (Object.values(taf.ownWordsBy ?? {}).some((w) => w.by !== me.subject)) triesOwnWords(event, me, taf, (await openTrialOf(me, taf, deps)).n);
     let sent: { run: Run; trial: Trial };
     try {
       sent = await agentsCall(() => deps.agents.trialMessage(me.tenantID, taf.id, text, member(me), grant));
@@ -10780,8 +10826,16 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
     const text = typeof live.instructions === "string" ? keptWordsIn(live.instructions) : undefined;
     const theirs = text === undefined ? undefined : taf.ownWordsBy?.[String(n)] ?? [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].find((w) => w?.text === text);
     // Somebody else puts it live: there's more than one person on the account.
-    const ownWords = theirs && theirs.by !== me.subject ? { ...theirs, out: true as const } : theirs;
-    if (text !== undefined && (!ownWords || ownWords.out)) live = await putWithoutOwnWords(me.tenantID, taf.id, live, deps);
+    let ownWords = theirs && theirs.by !== me.subject ? { ...theirs, out: true as const } : theirs;
+    if (text !== undefined && (!ownWords || ownWords.out)) {
+      try {
+        live = await putWithoutOwnWords(me.tenantID, taf.id, live, deps);
+      } catch (err) {
+        // They're still in: the record says so, as nobody's when it doesn't know whose, so the next request takes them out (owned).
+        console.error(`own words, ${taf.id} v${n}:`, errorKind(err));
+        ownWords = { by: theirs?.by ?? "", at: theirs?.at ?? (deps.now?.() ?? new Date()).toISOString(), text };
+      }
+    }
     const notes = typeof live.instructions === "string" ? ownerNotesIn(live.instructions) : undefined;
     const dial = taf.knobs?.[String(n)];
     const actionResults = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults;
@@ -13567,7 +13621,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   await keepAccountNames(me, deps);
   // "Did this happen?" is read with the rest, not after: a KIFF that can't give it leaves only the Needs you count out.
   const [records, removing, kiff, access, unsure] = await Promise.all([
-    deps.tafs.list(me.tenantID),
+    tafsFor(me, deps),
     deps.removals.list(me.tenantID),
     readKIFF(bearer(event), deps.fetch, deps.kiffBase),
     readAccess(bearer(event), deps.fetch, deps.kiffBase),
@@ -15758,6 +15812,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     }
   }
   const taf = await coachTaf(call.tenant, args.taf, deps);
+  if (call.person && holdsOthersWords(taf, call.person.subject) && !await takeOutOwnWords(call.tenant, taf.id, deps)) throw new ToolRefusal(`${taf.name} couldn't be made ready for them just now: try again in a moment`);
   const n = Number(args.n);
   // In a person's chat, what KIFF says they may do with this taf; tafs cloud only applies it.
   const may = call.person ? await coachAct(call, taf.kiffAgent, deps) : undefined;
@@ -15989,6 +16044,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   const version = state.versions.find((v) => v.n === n);
   if (!version) throw new ToolRefusal(`${taf.name} has no version ${n}`);
   if (name === "version_try") {
+    if (call.person && othersVersion(taf, n, call.person.subject)) throw new ToolRefusal(`version ${n} holds what somebody else on the account wrote to Coach, so only they can try it: make the same change with this person as a version of their own, and try that`);
     const asked = str(args.input).trim();
     const input = asked || jobMaybe(taf)?.kickoff || "";
     if (!input || input.length > CHAT.maxText) throw new ToolRefusal(`give the trial 1 to ${CHAT.maxText} characters to work on`);
