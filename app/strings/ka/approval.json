@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ან Touch ID",
   "approval.first_taf": "taf-ის დაყენებას დამტკიცებები სჭირდება: Coach გთხოვთ, დაამტკიცოთ მისი ინსტრუმენტები და taf-ის Card.",
+  "approval.go_on_not_yet": "ტელეფონის tafs აპს ამის ჩვენება ჯერ არ შეუძლია. გააკეთეთ ეს ტელეფონზე: {place}.",
+  "approval.go_on_on_phone": "ეს ტელეფონზე კეთდება: {place}.",
   "approval.has_no_face_id_touch": "ამ მოწყობილობას ({device}) არ აქვს Face ID ან Touch ID, ამიტომ დამტკიცება არ შეუძლია. დაამტკიცეთ სხვა iPhone-ზე, iPad-ზე ან Android ტელეფონზე, რომელიც თქვენს ანგარიშშია შესული.",
   "approval.has_no_passcode_needs_one": "ამ მოწყობილობას ({device}) არ აქვს პაროლი, ხოლო {either}-ს ის სჭირდება. დააყენეთ პაროლი აქ: {kind}, შემდეგ დაამატეთ: {either_2}, შემდეგ დაბრუნდით.",
   "approval.hello.before": "დამტკიცება: {act}. Windows Hello მოგთხოვთ PIN-ს, სახეს ან თითის ანაბეჭდს.",

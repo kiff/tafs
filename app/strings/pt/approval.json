@@ -51,6 +51,8 @@
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ou Touch ID",
   "approval.first_taf": "Configurar um taf requer aprovações: o Coach pede-lhe para aprovar as suas ferramentas e o Card do taf.",
+  "approval.go_on_not_yet": "A app tafs do seu telefone ainda não consegue mostrar isto. Faça-o no seu telefone, em {place}.",
+  "approval.go_on_on_phone": "Isto faz-se no seu telefone, em {place}.",
   "approval.has_no_face_id_touch": "Este {device} não tem Face ID nem Touch ID, por isso não pode aprovar. Aprove noutro iPhone, iPad ou telefone Android com sessão iniciada na sua conta.",
   "approval.has_no_passcode_needs_one": "Este {device} não tem código, e {either} precisa de um. Defina um código em {kind}, adicione {either_2} e depois volte.",
   "approval.hello.before": "A aprovar: {act}. O Windows Hello pede o seu PIN, o rosto ou a impressão digital.",

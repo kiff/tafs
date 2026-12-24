@@ -124,6 +124,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID və ya Touch ID</string>
     <string name="approval_first_taf">Taf-ın qurulması təsdiqlər tələb edir: Coach sizdən onun alətlərini və taf-ın Card-ını təsdiq etməyi xahiş edir.</string>
+    <string name="approval_go_on_not_yet">Telefonunuzdakı tafs tətbiqi bunu hələ göstərə bilmir. Bunu telefonunuzda edin: %1$s.</string>
+    <string name="approval_go_on_on_phone">Bu, telefonunuzda edilir: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Bu cihazda (%1$s) Face ID və ya Touch ID yoxdur, ona görə təsdiq edə bilmir. Hesabınıza daxil olmuş başqa iPhone, iPad və ya Android telefonda təsdiq edin.</string>
     <string name="approval_has_no_passcode_needs_one">Bu cihazda (%1$s) parol yoxdur, %2$s isə ona ehtiyac duyur. Parolu burada qurun: %3$s, sonra əlavə edin: %4$s, sonra qayıdın.</string>
     <string name="approval_hello_before">Təsdiq edilir: %1$s. Windows Hello PIN-inizi, üzünüzü və ya barmaq izinizi istəyir.</string>

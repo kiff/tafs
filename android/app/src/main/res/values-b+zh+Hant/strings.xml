@@ -123,6 +123,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID 或 Touch ID</string>
     <string name="approval_first_taf">設定 taf 需要核准：Coach 會請您核准它的工具以及該 taf 的 Card。</string>
+    <string name="approval_go_on_not_yet">您手機上的 tafs App 還無法顯示此項目。請在手機的「%1$s」中進行。</string>
+    <string name="approval_go_on_on_phone">這要在手機的「%1$s」中進行。</string>
     <string name="approval_has_no_face_id_touch">這部%1$s沒有 Face ID 或 Touch ID，因此無法核准。請在另一部已登入您帳號的 iPhone、iPad 或 Android 手機上核准。</string>
     <string name="approval_has_no_passcode_needs_one">這部%1$s沒有設定密碼，而%2$s需要密碼。請在%3$s中設定密碼，再新增%4$s，然後回來。</string>
     <string name="approval_hello_before">核准中：%1$s。Windows Hello 會要求您的 PIN、臉部或指紋。</string>

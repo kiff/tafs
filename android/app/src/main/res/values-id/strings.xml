@@ -123,6 +123,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID atau Touch ID</string>
     <string name="approval_first_taf">Menyiapkan taf memerlukan persetujuan: Coach meminta Anda menyetujui alatnya dan Card taf tersebut.</string>
+    <string name="approval_go_on_not_yet">Aplikasi tafs di ponsel Anda belum dapat menampilkan ini. Lakukan di ponsel Anda, di %1$s.</string>
+    <string name="approval_go_on_on_phone">Ini dilakukan di ponsel Anda, di %1$s.</string>
     <string name="approval_has_no_face_id_touch">%1$s ini tidak memiliki Face ID atau Touch ID, jadi tidak dapat menyetujui. Setujui di iPhone, iPad, atau ponsel Android lain yang masuk ke akun Anda.</string>
     <string name="approval_has_no_passcode_needs_one">%1$s ini tidak memiliki kode sandi, dan %2$s memerlukannya. Atur kode sandi di %3$s, lalu tambahkan %4$s, lalu kembali.</string>
     <string name="approval_hello_before">Menyetujui: %1$s. Windows Hello meminta PIN, wajah, atau sidik jari Anda.</string>

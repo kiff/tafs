@@ -125,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ili Touch ID</string>
     <string name="approval_first_taf">Postavljanje tafa traži odobrenja: Coach traži da odobrite njegove alate i Card tafa.</string>
+    <string name="approval_go_on_not_yet">Aplikacija tafs na telefonu to još ne može prikazati. Učinite to na telefonu: %1$s.</string>
+    <string name="approval_go_on_on_phone">To se radi na telefonu: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Ovaj %1$s nema Face ID ni Touch ID pa ne može odobravati. Odobrite na drugom iPhoneu, iPadu ili Android telefonu prijavljenom na vaš račun.</string>
     <string name="approval_has_no_passcode_needs_one">Ovaj %1$s nema šifru, a za sljedeće je potrebna: %2$s. Postavite šifru u: %3$s, zatim dodajte: %4$s i vratite se.</string>
     <string name="approval_hello_before">Odobravanje: %1$s. Windows Hello traži vaš PIN, lice ili otisak prsta.</string>
