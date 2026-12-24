@@ -3822,9 +3822,17 @@ async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: numbe
   const code = err instanceof HTTPError ? (err.extra as { code?: unknown } | undefined)?.code : undefined;
   console.log(JSON.stringify({ event: "version_install_refused", taf: taf.id, n, status, ...(typeof code === "string" ? { code } : {}) }));
   if (!(err instanceof HTTPError) || status !== 403 || !sw || sw.n !== n || sw.draft) throw err;
+  throw await switchEnded(err, me, taf, n, deps);
+}
+
+/**
+ * The switch to version n ended because it can't go live, so the live version runs again: the refusal as it was, with
+ * `switch_ended` when a switch was there to end. None is once the version is live: a failure after that is answered as itself.
+ */
+async function switchEnded(err: unknown, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<unknown> {
   const ended = await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id)).catch(() => false);
   console.log(JSON.stringify({ event: "switch_ended_on_refusal", taf: taf.id, n, ended: ended === true }));
-  throw ended === true ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
+  return ended === true && err instanceof HTTPError ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
 }
 
 /**
@@ -9018,7 +9026,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       ]);
       return { ...checkMovedOf(moved), change };
     };
-    if (sw && sw.n === n && !again) return { switching: sw, ...(await movedFor(sw.draft)) };
+    // Asked by a computer, the phone's one yes is for the whole act, and nothing sends a second request after it. With no
+    // Card to confirm it goes on to live here, one that began earlier and stopped halfway (Finish) too.
+    const asked = kiffAskOf(event) !== "";
+    if (sw && sw.n === n && !again && !(asked && !sw.draft)) return { switching: sw, ...(await movedFor(sw.draft)) };
     // The version it leaves keeps the Cards it ran under, for going back to it.
     await recordLiveCards(event, me, taf, state, deps);
     const draft = await draftFor(event, me, taf, version, again, deps);
@@ -9028,15 +9039,32 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Drafted again for a switch under way: it waits for the new draft instead,
     // its mark kept, so no run starts in between.
     if (sw && sw.n === n && draft) return { switching: await agentsCall(() => deps.agents.replaceSwitchDraft(me.tenantID, taf.id, n, draft)), ...(await movedFor(draft)) };
-    if (sw && sw.n === n) await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
+    const whole = asked && !draft;
+    // What going live would refuse is refused before the taf is stopped; one stopped by an earlier half runs again.
+    if (whole) {
+      try {
+        const own = versionDraft(taf, version);
+        if (own) await confirmedHolds(event, taf, version, own, deps);
+        const refused = await refusedBeforeLive(event, me, taf, n, deps);
+        if (refused) throw refused;
+      } catch (err) {
+        throw sw && sw.n === n ? await switchEnded(err, me, taf, n, deps) : err;
+      }
+    }
+    if (sw && sw.n === n && !whole) await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
     // Its check reads a connection that's gone and its Card names the same read on its new one: named in the answer, so the
     // confirmation the owner fingerprints says what it will read. Nothing is written here: going live moves it only when
     // the install carries back that same read (goLive), never silently.
     const moved = await movedFor(draft);
-    const began = await beginSwitch(me, taf, n, draft, parseBody(event).stop_blocking === true, deps, langOf(event));
+    const began = whole && sw && sw.n === n ? { switching: sw, stopped: [] }
+      : await beginSwitch(me, taf, n, draft, parseBody(event).stop_blocking === true, deps, langOf(event));
+    if (whole) {
+      console.log(JSON.stringify({ event: "version_install", signed: true, kind: moved.change.kind, taf: taf.id, n, asked: true }));
+      await goLive(event, me, taf, n, deps).catch(async (err: unknown) => { throw await switchEnded(err, me, taf, n, deps); });
+    }
     // A task that waited on the owner's answer and was stopped to let the version in: said, so the apps tell the owner (and
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
-    return { switching: began.switching, ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
+    return { ...(whole ? { live: n } : { switching: began.switching }), ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
       ...moved };
   }
   if (sub === "door") {
@@ -9074,12 +9102,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     }
     const draft = pending ? sw.draft : versionDraft(taf, version);
     if (draft) {
-      const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
-      if (d?.agent && d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
-      if (!d || !issued(d.status)) throw new HTTPError(409, "confirm this version's Card first");
-      // A re-pointed Card confirmed in KIFF straight away is held to the same check as at try and switch.
-      await keepsVersionTools(event, taf, version, draft, deps);
-      await payShapeHolds(event, n, draft, deps, d);
+      await confirmedHolds(event, taf, version, draft, deps);
     } else {
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
@@ -9108,6 +9131,16 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return { live: n, ...(went.notMoved ? checkNotMovedOf(event, n, went.notMoved) : {}), ...(door ? { door } : {}) };
   }
   throw new HTTPError(404, "not found");
+}
+
+/** A version goes live under its own draft only once KIFF has it confirmed, for this taf, and held to the same checks as at try and switch. */
+async function confirmedHolds(event: HTTPEvent, taf: Taf, version: AgentVersion, draft: string, deps: Deps): Promise<void> {
+  const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
+  if (d?.agent && d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
+  if (!d || !issued(d.status)) throw new HTTPError(409, "confirm this version's Card first");
+  // A re-pointed Card confirmed in KIFF straight away is held to the same check as at try and switch.
+  await keepsVersionTools(event, taf, version, draft, deps);
+  await payShapeHolds(event, version.n, draft, deps, d);
 }
 
 /**
@@ -11044,18 +11077,27 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: str
   }
 }
 
+/** How long a switch with no Card to confirm may stand between its two halves. An app sends the second at once. */
+const SWITCH_HALFWAY_MS = 5 * 60_000;
+
 /**
  * The taf's versions with a switch under way settled as far as KIFF allows:
  * ended once its draft is confirmed, dropped once its draft never will be,
  * (discarded, failed, or past its expiry unconfirmed), and left waiting
  * otherwise. KIFF unreachable leaves it waiting: nothing
- * runs meanwhile, which is the safe side.
+ * runs meanwhile, which is the safe side. One with no Card to confirm waits for nobody: left halfway, it ends by itself
+ * and the live version runs again. The version can still be installed after, as before.
  */
 async function settleSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<VersionState> {
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   const sw = state.switching;
   if (!sw) return (await recordLiveCards(event, me, taf, state, deps)) ? agentsCall(() => deps.agents.versions(me.tenantID, taf.id)) : state;
-  if (!sw.draft) return state;
+  if (!sw.draft) {
+    if ((deps.now ?? (() => new Date()))().getTime() - Date.parse(sw.at) < SWITCH_HALFWAY_MS) return state;
+    await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
+    console.log(JSON.stringify({ event: "switch_ended_halfway", taf: taf.id, n: sw.n }));
+    return agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
+  }
   const status = await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => "unknown");
   if (issued(status)) {
     // A version that can't go live yet (its check reads a connection that's gone, a place it may not write) stays

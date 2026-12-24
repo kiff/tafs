@@ -6958,10 +6958,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana_passkey", unsigned: true })).body).toEqual({ live: 2 });
   });
 
-  // Add this Mac (design/add-this-mac.md): the computer asks, the phone sends the act with the ask's id (Kiff-Ask). An asked
-  // request is always signed and checked, even where a tap would do, and KIFF is
-  // given the ask with the signature so it can close it. The computer's own `phone` session still approves nothing here.
-  it("signs and checks every asked request, gives KIFF its ask, and keeps a phone-approving computer view-only", async () => {
+  // Version 2 differs in its words alone, and the taf's one write is held every time: a plain tap would install it.
+  const wordsOnly = async () => {
     const w = world();
     w.agents.versions.set(`t_acme|${RAE}`, [
       { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
@@ -6995,6 +6993,14 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const liveN = () => w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n;
     const sig = { "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" };
     const ask = { "kiff-ask": "ask_01JQ7" };
+    return { w, live, asked, post, livePath, liveN, sig, ask };
+  };
+
+  // Add this Mac (design/add-this-mac.md): the computer asks, the phone sends the act with the ask's id (Kiff-Ask). An asked
+  // request is always signed and checked, even where a tap would do, and KIFF is
+  // given the ask with the signature so it can close it. The computer's own `phone` session still approves nothing here.
+  it("signs and checks every asked request, gives KIFF its ask, and keeps a phone-approving computer view-only", async () => {
+    const { w, live, asked, post, livePath, liveN, sig, ask } = await wordsOnly();
     // Asked, unsigned, on a version a tap would install: refused, nothing live.
     expect(await post(livePath, ask)).toMatchObject({ status: 403, body: { code: "signature_required" } });
     expect(asked.splice(0)).toEqual([{ method: "POST", uri: livePath, body_sha256: expect.any(String) }]);
@@ -7033,7 +7039,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // A switch asked for the computer: unsigned is refused before anything begins; signed, KIFF gets the ask.
     expect(await post(`/v1/tafs/${RAE}/versions/2/switch`, ask)).toMatchObject({ status: 403, body: { code: "signature_required" } });
     expect(w.agents.calls.some((c) => c.startsWith("beginSwitch"))).toBe(false);
-    expect((await post(`/v1/tafs/${RAE}/versions/2/switch`, { ...sig, ...ask })).status).toBe(200);
+    expect(await post(`/v1/tafs/${RAE}/versions/2/switch`, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
     expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/switch`, ask: "ask_01JQ7" });
     // The computer's own session, which approves through its phone: view-only on every route, signed and asked or not.
     for (const path of [livePath, `/v1/tafs/${RAE}/versions/2/switch`]) {
@@ -7041,6 +7047,103 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         expect(await post(path, headers, "ana_phone")).toMatchObject({ status: 403, body: { code: "view_only" } });
       }
     }
+  });
+
+  // 24 Dec: a computer's "Install this version" was approved on the phone and began the switch, and nothing sent the second
+  // request: the taf stood still, and its 09:00 run never came.
+  describe("a version a computer asks for goes live on the phone's one yes", () => {
+    const SWITCH = `/v1/tafs/${RAE}/versions/2/switch`;
+    const did = (w: World, what: string) => w.agents.calls.filter((c) => c.startsWith(what)).length;
+
+    it("goes live in the same request when it has no Card to confirm, and the taf runs", async () => {
+      const { w, asked, post, livePath, liveN, sig, ask } = await wordsOnly();
+      const r = await post(SWITCH, { ...sig, ...ask });
+      expect(r).toMatchObject({ status: 200, body: { live: 2, change: { kind: "words" } } });
+      expect(r.body.switching).toBeUndefined();
+      expect(liveN()).toBe(2);
+      expect(w.agents.switching.size).toBe(0);
+      // One yes, checked once.
+      expect(asked).toEqual([expect.objectContaining({ uri: SWITCH, ask: "ask_01JQ7" })]);
+      // An app that sends the second half itself changes nothing.
+      const switched = did(w, "switchVersion");
+      expect((await post(livePath, {})).status).toBeLessThan(500);
+      expect([liveN(), w.agents.switching.size, did(w, "switchVersion") - switched <= 1]).toEqual([2, 0, true]);
+    });
+
+    it("finishes one that an earlier yes began, and leaves a switch no computer asked for as it is", async () => {
+      const { w, post, liveN, sig, ask } = await wordsOnly();
+      expect(await post(SWITCH, {})).toMatchObject({ status: 200, body: { switching: { n: 2 } } });
+      expect(await post(SWITCH, sig)).toMatchObject({ status: 200, body: { switching: { n: 2 } } });
+      expect(liveN()).toBe(1);
+      expect(await post(SWITCH, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
+      expect([liveN(), w.agents.switching.size, did(w, "beginSwitch")]).toEqual([2, 0, 1]);
+    });
+
+    it("stops nothing when it can't go live, and lets the taf run again where an earlier half had stopped it", async () => {
+      const { w, post, liveN, sig, ask } = await wordsOnly();
+      const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+      w.tafs.held.set(`t_acme#${RAE}`, { ...rae, check: { tool: "list_emails", arguments: {}, items: "messages", cursor: "messageId" },
+        knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [] } } } as never);
+      w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_emails"]));
+      const refused = await post(SWITCH, { ...sig, ...ask });
+      expect(refused).toMatchObject({ status: 409, body: { code: "no_tool", words: wordsIn("en").install_no_tool(2) } });
+      expect(refused.body.switch_ended).toBeUndefined();
+      expect([liveN(), did(w, "beginSwitch")]).toEqual([1, 0]);
+      w.agents.switching.set(`t_acme|${RAE}`, { n: 2, at: "2026-10-20T10:00:00Z" });
+      expect(await post(SWITCH, { ...sig, ...ask })).toMatchObject({ status: 409, body: { code: "no_tool", switch_ended: true } });
+      expect([liveN(), w.agents.switching.size]).toEqual([1, 0]);
+    });
+
+    it("lets the taf run again when going live fails on its way", async () => {
+      const { w, post, liveN, sig, ask } = await wordsOnly();
+      const real = w.agents.api.switchVersion;
+      w.agents.api.switchVersion = async (...a) => { if (a[2] === 2) throw new AgentsError(503, "try again"); return real(...a); };
+      expect((await post(SWITCH, { ...sig, ...ask })).status).toBeGreaterThanOrEqual(500);
+      expect([did(w, "beginSwitch"), did(w, "cancelSwitch")]).toEqual([1, 1]);
+      expect([liveN(), w.agents.switching.size]).toEqual([1, 0]);
+      w.agents.api.switchVersion = real;
+      expect(await post(SWITCH, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
+    });
+
+    it("waits for its Card where it has one, which KIFF confirms, and goes live only then", async () => {
+      const { w, post, liveN, sig, ask } = await wordsOnly();
+      Object.assign(w.agents.versions.get(`t_acme|${RAE}`)![1]!, { draft: "drf_v2" });
+      w.account.drafts = { drf_v2: "draft" };
+      for (let i = 0; i < 2; i++) expect(await post(SWITCH, { ...sig, ...ask })).toMatchObject({ status: 200, body: { switching: { n: 2, draft: "drf_v2" } } });
+      expect(liveN()).toBe(1);
+      w.account.drafts = { drf_v2: "confirmed" };
+      await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" });
+      expect(liveN()).toBe(2);
+    });
+
+    it("holds one whose Card is confirmed to the checks of going live, and stops nothing", async () => {
+      const { w, post, liveN, sig, ask } = await wordsOnly();
+      Object.assign(w.agents.versions.get(`t_acme|${RAE}`)![1]!, { draft: "drf_v2" });
+      // Drafted again on a new connection, and confirmed in KIFF without one of the version's tools.
+      const on = (name: string, tool: string) => ({ name, app: "github", tool: name, vendor_tool: tool });
+      w.account.connections = [...w.account.connections!, on("list_bills_aaa1", "list_bills"), on("list_bills_0cty", "list_bills"), on("get_bill_aaa1", "get_bill")] as never;
+      w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, draftBy: { "2": "drf_v2b" } });
+      w.account.drafts = {
+        drf_v2: { status: "confirmed", agent_id: "rae", cards: [{ grants: [{ action: "list_bills_aaa1" }, { action: "get_bill_aaa1" }] }] },
+        drf_v2b: { status: "confirmed", agent_id: "rae", cards: [{ grants: [{ action: "list_bills_0cty" }] }] },
+      };
+      const refused = await post(SWITCH, { ...sig, ...ask });
+      expect(refused.status).toBe(409);
+      expect(String(refused.body.error)).toContain("leaves out github get_bill");
+      expect([liveN(), did(w, "beginSwitch")]).toEqual([1, 0]);
+    });
+  });
+
+  it("ends a switch nobody finished once it has stood for five minutes, with no Card to confirm, and never one that waits for its Card", async () => {
+    const { w, liveN } = await wordsOnly();
+    const read = (minutes: number) => call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: { ...depsOf(w), now: () => new Date(Date.parse("2026-11-29T08:00:00Z") + minutes * 60_000) } });
+    w.agents.switching.set(`t_acme|${RAE}`, { n: 2, at: "2026-11-29T08:00:00Z" });
+    expect((await read(4)).body.switching).toMatchObject({ n: 2 });
+    expect((await read(5)).body.switching).toBeUndefined();
+    expect([liveN(), w.agents.switching.size]).toEqual([1, 0]);
+    w.account.drafts = { drf_v2: "draft" };
+    w.agents.switching.set(`t_acme|${RAE}`, { n: 2, draft: "drf_v2", at: "2026-11-29T08:00:00Z" });
+    expect((await read(60)).body.switching).toMatchObject({ n: 2 });
   });
 
   // kiff/agents tells a chat what a run nobody asked for held only where one person is on the account. KIFF's list is counted: an
