@@ -12,9 +12,7 @@ struct ComputerAskCard: View {
 
     var body: some View {
         let frame = model.askFrames[ask.id]
-        // A taf with no app: its own title, as the phone's own no-app card says it, never "a new Card" over a draft that has none.
-        let noApp: Bool = { if case .draft(let d)? = frame { return Self.noApp(d) } else { return false } }()
-        let title = frame == nil ? nil : noApp ? Words.Approval.NoApp.title : model.askAct(ask).flatMap(Self.title(model: model))
+        let title = frame.flatMap { Self.heading($0, act: model.askAct(ask), model: model) }
         let reason = title ?? Words.Coach.Approval.decline
         Panel(stroke: Theme.amber.opacity(0.45)) {
             VStack(alignment: .leading, spacing: 8) {
@@ -93,6 +91,13 @@ struct ComputerAskCard: View {
         return Locale(identifier: phone).localizedString(forLanguageCode: base(lang)) ?? lang
     }
 
+    /// Each app the draft's one approval connects has its line of KIFF's (`category: "connection"`, put first): as many of
+    /// those as connections. A draft that connects nothing needs none.
+    static func connectionsNamed(_ draft: KIFFClient.AgentDraft) -> Bool {
+        let connects = draft.connects?.count ?? 0
+        return connects == 0 || (draft.mayDo?.lines.filter { $0.category == "connection" }.count ?? 0) >= connects
+    }
+
     /// A taf with no app: its Cards read and none, and no line of KIFF's to draw (no app it connects).
     static func noApp(_ draft: KIFFClient.AgentDraft) -> Bool {
         draft.cards?.isEmpty == true && (draft.mayDo?.isEmpty ?? true)
@@ -114,6 +119,23 @@ struct ComputerAskCard: View {
             let done = approve ? await model.approveAsk(ask, reason: reason) : await model.declineAsk(ask, reason: reason)
             if !done { sending = false }
         }
+    }
+
+    /// The card's heading, or nil (Decline only). A draft is headed by KIFF's own title for it (`card_title`), else by the
+    /// name it was submitted with (`cardTitle`), never "a new Card" and never a look in this phone's own list, which has no taf that nobody has approved yet; a taf with no app by its
+    /// own title, as the phone's own no-app card says it. A draft whose one approval connects apps is approved only with as
+    /// many of KIFF's `connection` lines as it has connections, each naming its app: fewer, no Approve, since a yes that connects
+    /// an app is given only on a card that names it (the one rule on both phones).
+    static func heading(_ frame: AppModel.AskFrame, act: AskAct?, model: AppModel) -> String? {
+        if case .draft(let draft) = frame {
+            // Whatever card it is, a no-app one included: each connection named, or no Approve.
+            if !connectionsNamed(draft) { return nil }
+            if noApp(draft) { return Words.Approval.NoApp.title }
+            if let kiff = draft.kiffCardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
+            // Before KIFF served its own, or where it draws nothing: the Card by the name the draft was submitted with.
+            return draft.cardTitle
+        }
+        return act.flatMap(title(model: model))
     }
 
     /// What an act asks for, in the words the phone already shows for it; nil when it names a taf this phone doesn't know,
