@@ -18,6 +18,7 @@ import { contract } from "./contract.js";
 import { ITEM_ACTIONS } from "../src/cloud/items-mcp.js";
 import { asKIFFDraws, fakeAgents, takesAnswer, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { keys as coachKeys } from "../src/cloud/coach.js";
+import { type CardRule, type HeldTool, rulesDigest } from "../src/cloud/agreed-rules.js";
 
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413): the phone says
@@ -52,6 +53,9 @@ function grantV2(over: Record<string, unknown> = {}) {
   return { ...g, digest_v: 2 as number | null, lang: lang as string | undefined, text: text as string | undefined, digest: sha256({ lang, request: g.request, text }), ...over };
 }
 
+/** What a draft of rules is completed with. */
+interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number }>; deliver_to?: unknown }
+
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
   connections?: unknown[];
@@ -85,6 +89,8 @@ interface Services {
   agents?: Array<{ id: string; archived_at?: string }>;
   /** KIFF's agents read fails with this status. */
   agentsDown?: number;
+  /** KIFF completing a draft made from rules, as it's asked to. */
+  complete?: (draft: string, body: Completing) => Response;
   /** KIFF's draft read failing (a status), as when it's slow past the chat's read. */
   draftDown?: number;
   /** How long planque takes to answer the grants read, as when it's slow past the chat's read (27 Nov: 1.8 to 4 s). */
@@ -187,6 +193,9 @@ function net(s: Services) {
     }
     // KIFF's gateway always answers its list: none set is an empty one (a test of a failed read breaks it with `connectionsDown`).
     if (url.endsWith("/v1/connections")) return s.connectionsDown ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ connections: s.connections ?? [] }), { status: 200 });
+    // What only a draft's person can say of it (KIFF's POST …/complete), where a test has a draft made from rules.
+    const complete = /\/v1\/me\/agent-drafts\/([^/?]+)\/complete$/.exec(url);
+    if (complete && s.complete) return s.complete(complete[1]!, JSON.parse(String(init?.body)) as Completing);
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft) {
       if (s.draftDown) return new Response("{}", { status: s.draftDown });
@@ -7557,4 +7566,167 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       expect(r).toMatchObject(row.want);
     });
   }
+});
+
+// The Cards KIFF wrote from the rules a person agreed (agreed-rules.ts): Approve holds KIFF's own reading of them to the
+// notice, and takes no yes where any part of that is missing.
+describe("a draft KIFF made from the rules", () => {
+  const SAID = "Refund customers when they ask. Up to €50 is fine, above that ask me. Never more than €200 a day.";
+  const refund: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
+    { of: "sum(amount)", most: 5000, currency: "EUR", window: "each", past: "asks" },
+    { of: "sum(amount)", most: 20000, currency: "EUR", window: "calendar_day", past: "refused" }] };
+  const read: CardRule = { tool: "list_charges", each_call: "runs" };
+  const RULES = [{ ...refund, asked: "Refund customers when they ask" }, { ...read, asked: "when they ask" }];
+  const HOLDS: HeldTool[] = [{ action: "list_charges_k3", each_call: "runs", limits: [] }, { action: "refund_charge_k3", each_call: "runs", limits: refund.limits! }];
+  const card = (id: string, action: string, on_exceed: string, more: object) => ({ id, subject: "refunds-x", on_exceed, grants: [{ action }], aggregates: [], ...more });
+  const CARDS = [card("reads", "list_charges_k3", "owner", {}), card("each", "refund_charge_k3", "owner", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }] }),
+    card("day", "refund_charge_k3", "refuse", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20000, window: "calendar_day" }] })];
+  const opened = async (draft: Record<string, unknown> = {}, shown: { rules?: unknown[]; said?: string } = {}) => {
+    const s = services();
+    s.grants = [grant({ status: "connected", title: "Stripe" }, { tools: [{ tool: "refund_charge", name: "refund_charge_k3" }, { tool: "list_charges", name: "list_charges_k3", read_only: true }] })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "list_charges_k3", class: "read", read_only: true }];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: CARDS, rules: [refund, read], rules_digest: rulesDigest([refund, read]), holds: HOLDS, ...draft } as never;
+    const w = await world(s, { draft: "drf_1" }, { rules: false, asShown: true, said: shown.said ?? SAID });
+    w.agents.show(w.stored, { type: "notice", id: "rules-a", tone: "info", text: "Refunds customers who ask.", rules: shown.rules ?? RULES });
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" });
+    const tap = async (version = "v3") => (await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_1", draft: "drf_1", shown_draft: version })).body;
+    return { s, w, tap };
+  };
+
+  it("takes no yes where KIFF doesn't say what its Cards hold, or says it in a shape nobody here knows", async () => {
+    for (const holds of [undefined, null, [], [{ action: "refund_charge_k3", each_call: "runs" }]]) {
+      const { tap } = await opened({ holds });
+      expect([holds, (await tap()).outcome]).toEqual([holds, holds?.length === 0 ? "answered" : "read_again"]);
+    }
+  });
+
+  it("signs the Cards KIFF wrote from the notice's own rules", async () => {
+    expect(await (await opened()).tap()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+  });
+
+  it("signs nothing made from other rules than the newest notice's, whatever the Cards say", async () => {
+    const other = [{ ...refund, limits: [refund.limits![0]!, { ...refund.limits![1]!, most: 50000 }] }, read];
+    const r = await (await opened({ rules: other, rules_digest: rulesDigest(other) })).tap();
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(r.answer).toContain("made from other rules");
+  });
+
+  it("signs no Card that says something else than its rule, and Coach hears each way it does", async () => {
+    const wrong = structuredClone(HOLDS);
+    wrong[1]!.limits[1]!.most = 50000;
+    const r = await (await opened({ holds: wrong })).tap();
+    expect(r).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_rules_figures("refund_charge") });
+    expect(r.answer).toContain('"most":20000');
+    expect(r.answer).toContain('"most":50000');
+    const asks = await (await opened({ holds: [HOLDS[0], { ...HOLDS[1], each_call: "asks", limits: [refund.limits![1]] }] })).tap();
+    expect(asks).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_rules_on_exceed("refund_charge") });
+    expect(asks.answer).toContain("KIFF will ask before every call of it");
+  });
+
+  it("signs no Cards Coach wrote by hand under such a notice, and no Cards of rules under none", async () => {
+    const byHand = await (await opened({ rules: undefined, rules_digest: undefined, holds: undefined })).tap();
+    expect(byHand).toMatchObject({ outcome: "answered" });
+    expect(byHand.answer).toContain("written by hand");
+    const none = await (await opened({}, { rules: [{ tool: "refund_charge", over: "ask" }, { tool: "list_charges", over: "ask" }] })).tap();
+    expect(none.answer).toContain("no notice in this conversation shows them");
+    const odd = await (await opened({}, { rules: [...RULES, { tool: "x", each_call: "runs", for: "ever" }] })).tap();
+    expect(odd).toMatchObject({ outcome: "answered" });
+    expect(odd.answer).toContain("can't read whole");
+  });
+
+  it("signs nothing still missing what only its person's session can say", async () => {
+    expect(await (await opened({ missing: ["suggested"] })).tap()).toMatchObject({ outcome: "read_again" });
+  });
+
+  describe("one that buys", () => {
+    const home = { line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
+    const pay: CardRule = { tool: "browse_pay", each_call: "runs", limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "refused" }],
+      purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
+    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}) => {
+      const t = await opened({ rules: [pay], rules_digest: rulesDigest([pay]), holds: [{ action: "browse_pay", each_call: "asks", limits: pay.limits, purchase: pay.purchase, deliver_to: home }],
+        cards: [card("buys", "browse_pay", "owner", { grants: [{ action: "browse_pay", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", per_purchase: 3000, ways: ["card_on_page"], categories: ["book_stores"], deliver_to: home } }] })], ...draft },
+        { rules: [{ ...pay, asked: "Buy books" }], said: "Buy books up to €30" });
+      t.s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_pay", name: "browse_pay" }] })];
+      if (saved.length) await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: saved } }, new Date("2099-01-01T00:00:00Z"));
+      return t;
+    };
+
+    it("signs one delivered to the address its person saved, and no other", async () => {
+      expect(await (await buying([home])).tap()).toMatchObject({ outcome: "sign" });
+      const r = await (await buying([{ ...home, line1: "3 quai Perrache" }])).tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(r.answer).toContain("another address than the one the owner saved");
+      expect(r.answer).not.toMatch(/Oberkampf|Perrache/);
+    });
+
+    it("sends the saved address from its person's session, and asks for one where none is saved", async () => {
+      const t = await buying([home], { missing: ["suggested", "deliver_to"] });
+      const asked: Completing[] = [];
+      t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
+      await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+      expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
+      const none = await (await buying([], { missing: ["suggested", "deliver_to"] })).tap();
+      expect(none).toMatchObject({ outcome: "answered" });
+      expect(none.answer).toContain("save the one it's for in Settings, Buying");
+    });
+  });
+
+  describe("finished on its person's own session, as the chat is read", () => {
+    /** KIFF completing the draft: the marks it's told go on what its Cards hold, at a new version. */
+    const kiff = (s: Services, asked: Completing[], unheld?: Completing["suggested"]) => {
+      s.complete = (id, body) => {
+        asked.push(body);
+        if (unheld && asked.length === 1) return new Response(JSON.stringify({ error: "suggested_not_held", unheld }), { status: 422 });
+        const holds = HOLDS.map((h) => {
+          const rule = h.action === "refund_charge_k3" ? refund : read;
+          const of = body.suggested.filter((m) => m.tool === rule.tool);
+          return { ...h, ...(of.some((m) => m.limit === undefined) ? { suggested: true } : {}), limits: h.limits.map((l, i) => (of.some((m) => m.limit === i) ? { ...l, suggested: true } : l)) };
+        });
+        s.drafts[id] = { ...s.drafts[id]!, version: "v4", missing: undefined, holds } as never;
+        return new Response(JSON.stringify({ id, ...s.drafts[id] }), { status: 200 });
+      };
+    };
+    const read1 = (w: Awaited<ReturnType<typeof world>>) => w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+
+    it("says nothing was Coach's idea where the words and the figures are the person's, and only the new version signs", async () => {
+      const { s, w, tap } = await opened({ missing: ["suggested"] });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked).toEqual([{ version: "v3", suggested: [] }]);
+      expect(await tap("v3")).toMatchObject({ outcome: "read_again" });
+      expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+      await read1(w);
+      expect(asked).toHaveLength(1);
+    });
+
+    it("says which were: a figure they never wrote, and a tool whose words aren't theirs, whatever Coach marked", async () => {
+      const { s, w, tap } = await opened({ missing: ["suggested"] }, { said: "Refund customers when they ask, up to €50 each.", rules: [RULES[0], { ...read, asked: "look up each charge" }] });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }, { tool: "list_charges" }]);
+      expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+    });
+
+    it("says a mark again without the ones no Card holds", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] }, { said: "Refund customers when they ask." });
+      const asked: Completing[] = [];
+      kiff(s, asked, [{ tool: "refund_charge", limit: 0 }]);
+      await read1(w);
+      expect(asked.map((a) => a.suggested)).toEqual([[{ tool: "refund_charge", limit: 0 }, { tool: "refund_charge", limit: 1 }], [{ tool: "refund_charge", limit: 1 }]]);
+    });
+
+    it("says nothing of a draft made from other rules, nor on a session KIFF doesn't take it from", async () => {
+      const { s, w } = await opened({ missing: ["suggested"], rules_digest: "0".repeat(64) });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked).toEqual([]);
+      const mine = await opened({ missing: ["suggested"] });
+      mine.s.complete = () => new Response(JSON.stringify({ error: "only one who may confirm a draft completes it" }), { status: 403 });
+      await read1(mine.w);
+      expect(await mine.tap()).toMatchObject({ outcome: "read_again" });
+    });
+  });
 });
