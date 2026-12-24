@@ -6276,7 +6276,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }) as typeof fetch };
     expect(await call(askedW, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_02" }, deps: askedDeps, unsigned: true }))
       .toMatchObject({ status: 403, body: { code: "signature_required" } });
-    expect(kiffAsked).toEqual([]);
+    // KIFF hears only how to go on with it: nothing signed, and not the ask.
+    expect(kiffAsked.splice(0)).toEqual([{ method: "POST", uri: `/v1/tafs/${RAE}/trial/install`, body_sha256: expect.any(String) }]);
     expect(askedW.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
     expect(await call(askedW, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_02", "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" }, deps: askedDeps }))
       .toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed" } } });
@@ -6930,7 +6931,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const ask = { "kiff-ask": "ask_01JQ7" };
     // Asked, unsigned, on a version a tap would install: refused, nothing live.
     expect(await post(livePath, ask)).toMatchObject({ status: 403, body: { code: "signature_required" } });
-    expect(asked).toEqual([]);
+    expect(asked.splice(0)).toEqual([{ method: "POST", uri: livePath, body_sha256: expect.any(String) }]);
     expect(liveN()).toBe(1);
     // A malformed ask id is refused before anything.
     expect(await post(livePath, { ...sig, "kiff-ask": "ask 1/../x" })).toMatchObject({ status: 400, body: { code: "ask_invalid" } });
@@ -11300,6 +11301,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const bare = await discard({});
     expect(bare.statusCode).toBe(403);
     expect(JSON.parse(bare.body)).toMatchObject({ code: "signature_required" });
+    expect(asked.splice(0)).toEqual([{ method: "POST", uri: "/v1/home/setting-up/refunds-x/discard", body_sha256: expect.any(String) }]);
     expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
     // The passkey: KIFF is asked by `passkey` alone, and the discard is done.
     const r = await discard({ "kiff-passkey-assertion": passkey });
@@ -14255,6 +14257,97 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
   });
 });
 
+describe("a request refused for want of a signature says how to go on (KIFF's go_on)", () => {
+  const SIG = { "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" };
+  /** A person's world where KIFF answers its signature check with `answer`, or fails it by throwing. */
+  function refusing(answer: () => Response) {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Searches again", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const asked: Array<Record<string, unknown>> = [];
+    const base = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (!String(url).endsWith("/v1/me/device-signature")) return (base.fetch as typeof fetch)(url, init);
+      asked.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return answer();
+    }) as typeof fetch };
+    const send = async (method: string, path: string, o: { token?: string; body?: string; query?: string; headers?: Record<string, string> } = {}) => {
+      const r = await handle({ rawPath: path, ...(o.query ? { rawQueryString: o.query } : {}), requestContext: { http: { method } },
+        headers: { Authorization: `Bearer ${o.token ?? "ana"}`, ...o.headers }, ...(o.body === undefined ? {} : { body: o.body }) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
+    };
+    return { w, asked, send };
+  }
+  const word = (go_on: unknown, status = 403) => () => new Response(JSON.stringify({ error: "signature_required", go_on }), { status });
+  const sha = (body: string) => createHash("sha256").update(body, "utf8").digest("hex");
+
+  it("beside today's code and words, on every signed request, asking KIFF about that request and nothing more", async () => {
+    // A switch a computer asked for is always signed; its ask is not part of the question.
+    const asks = { "kiff-ask": "ask_01JQ7" };
+    const cases: Array<[string, string, string, string, string?]> = [
+      ["DELETE", `/v1/tafs/${RAE}`, "", "signature_required"],
+      ["POST", `/v1/tafs/${RAE}/versions/2/switch`, "{}", "signature_required"],
+      ["POST", `/v1/tafs/${RAE}/versions/2/live`, "{}", "signature_required"],
+      ["PUT", "/v1/me/hosted/choices", JSON.stringify({ choices: { ask_no_sale: true }, version: "2", after: null }), "fingerprint_needed"],
+      // A computer whose person approves on their phone.
+      ["POST", `/v1/tafs/${RAE}/versions/2/live`, "{}", "view_only", "ana_view"],
+      ["POST", `/v1/tafs/${RAE}/versions/2/switch`, "{}", "view_only", "ana_view"],
+    ];
+    for (const [method, path, body, code, token] of cases) {
+      const silent = refusing(() => new Response("{}", { status: 503 }));
+      const today = await silent.send(method, path, { body, token, headers: asks });
+      expect(today, path).toMatchObject({ status: 403, body: { code } });
+      expect(today.body, path).not.toHaveProperty("go_on");
+      const t = refusing(word("ask"));
+      expect(await t.send(method, path, { body, token, headers: asks }), path).toEqual({ status: 403, body: { ...today.body, go_on: "ask" } });
+      // The request as it came, and no signature: the answer can't take anything.
+      expect(t.asked, path).toEqual([{ method, uri: path, body_sha256: sha(body) }]);
+    }
+  });
+
+  it("asks about the whole address, its query too", async () => {
+    const t = refusing(word("on_phone"));
+    expect((await t.send("DELETE", `/v1/tafs/${RAE}`, { query: "keep=files" })).body).toMatchObject({ code: "signature_required", go_on: "on_phone" });
+    expect(t.asked[0]!.uri).toBe(`/v1/tafs/${RAE}?keep=files`);
+  });
+
+  it("gives each of KIFF's words, and goes out as before on any other answer", async () => {
+    for (const go_on of ["sign", "ask", "add_phone", "not_yet", "on_phone"]) {
+      expect((await refusing(word(go_on)).send("DELETE", `/v1/tafs/${RAE}`)).body, go_on).toMatchObject({ go_on });
+    }
+    const others: Array<[string, () => Response]> = [
+      ["no word", word(undefined)], ["a word nobody knows", word("shake_it")], ["not a word", word({ ask: true })],
+      ["a page, not JSON", () => new Response("<html>", { status: 403 })],
+      ["KIFF is down", () => new Response("{}", { status: 503 })], ["signed out", word("ask", 401)],
+      ["no answer", () => { throw new Error("socket hang up"); }],
+      // KIFF saying yes to a question with no signature in it changes nothing here either.
+      ["a yes", () => new Response(JSON.stringify({ signed: true, key: "critical", go_on: "ask" }), { status: 200 })],
+    ];
+    for (const [name, answer] of others) {
+      const t = refusing(answer);
+      const r = await t.send("DELETE", `/v1/tafs/${RAE}`);
+      expect(r, name).toMatchObject({ status: 403, body: { code: "signature_required" } });
+      expect(r.body, name).not.toHaveProperty("go_on");
+      expect(t.w.tafs.held.has(`t_acme#${RAE}`), name).toBe(true);
+    }
+  });
+
+  it("asks nothing when the request was signed wrongly, or refused for something else", async () => {
+    // Signed by a key that isn't this device's: signing again as before is no way on, so there's no word, and one check.
+    const wrong = refusing(() => new Response(JSON.stringify({ error: "signature_invalid", go_on: "sign" }), { status: 403 }));
+    const r = await wrong.send("DELETE", `/v1/tafs/${RAE}`, { headers: SIG });
+    expect(r).toMatchObject({ status: 403, body: { code: "signature_invalid" } });
+    expect(r.body).not.toHaveProperty("go_on");
+    expect(wrong.asked).toHaveLength(1);
+    // Somebody who may not manage the taf: no signature of theirs would do it.
+    const viewer = refusing(word("sign"));
+    expect((await viewer.send("DELETE", `/v1/tafs/${RAE}`, { token: "viewer" })).body).not.toHaveProperty("go_on");
+    expect(viewer.asked).toEqual([]);
+  });
+});
+
 describe("the hosted browser's choice: asking sites not to sell, the account's own yes", () => {
   const NOW = new Date("2026-12-10T23:00:00.000Z");
   const PLANQUE_KEY = "pk_" + "p".repeat(40);
@@ -14291,6 +14384,7 @@ describe("the hosted browser's choice: asking sites not to sell, the account's o
     const s = setup();
     const unsigned = await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, false);
     expect([unsigned.statusCode, JSON.parse(unsigned.body).code]).toEqual([403, "fingerprint_needed"]);
+    expect(s.signed.splice(0)).toEqual([{ method: "PUT", uri: "/v1/me/hosted/choices", body_sha256: expect.any(String) }]);
     expect((await s.planque()).body).toEqual({ gpc: false });
     const viewer = setup(true);
     const notManager = await viewer.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
