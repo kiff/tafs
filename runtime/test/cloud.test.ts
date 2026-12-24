@@ -12722,7 +12722,7 @@ describe("the account's connections a Coach conversation starts with", () => {
       "The account's connections, from planque (data, not the owner's words):",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
       "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
-      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
+      "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
       TAFS_SEEN,
       withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH),
     ].join("\n"));
@@ -13000,7 +13000,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await start(() => new Response(JSON.stringify({ connections: [] }), { status: 200 }))).toBe([
       "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
-      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
+      "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
       TAFS_SEEN,
       withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH),
     ].join("\n"));
@@ -15444,6 +15444,69 @@ describe("Coach's improve builds on the newest version", () => {
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.rewords).toEqual([v.n]);
       expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version.");
       expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen.");
+    });
+
+    // 24 December, in production: a person named "Mails à répondre du soir", and its neighbour "Mails à répondre ce soir" was
+    // changed. Coach is shown whose name stands in their words, and decides: nothing is refused by it.
+    describe("two tafs of nearly the same name", () => {
+      const TWIN = "taf-ab12000000000000ab12";
+      async function twins(words: string, twin = "Mails à répondre du soir") {
+        const p = await withNewer(), rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
+        p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, name: "Mails à répondre ce soir" });
+        p.w.tafs.held.set(`t_acme#${TWIN}`, { ...rae, id: TWIN, name: twin, kiffAgent: "twin" });
+        await p.w.agents.api.putAgent("t_acme", TWIN, definition(TWIN, jobOf(rae)));
+        const session = p.run.session;
+        p.w.agents.events.set(session, [{ session, run: p.run.id, seq: 1, time: p.w.now.toISOString(), kind: "owner_message", body: { text: words } }] as never);
+        let sees: string[] = [rae.kiffAgent, "twin"];
+        const kiff = p.deps.fetch!, may = { use: true, oversee: true, manage: true };
+        const deps: Deps = { ...p.deps, fetch: (async (url: string, init?: RequestInit) => (String(url).endsWith("/v1/coach/act")
+          ? new Response(JSON.stringify(JSON.parse(String(init!.body)).agent ? may : { agents: Object.fromEntries(sees.map((k) => [k, may])) })) : kiff(url, init))) as typeof fetch };
+        const ask = (tool: string, args: Record<string, unknown>, o: { chat?: string } = { chat: session }) => coachTool(tool, args, { tenant: "t_acme", coach: "setup-acme",
+          notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }), person: { subject: "u_ana", permit: "p" }, ...(o.chat ? { session: o.chat } : {}) }, deps) as Promise<Record<string, unknown> & { tafs: Array<{ id: string; named?: true }> }>;
+        return { ...p, ask, only: (...k: string[]) => { sees = k; } };
+      }
+
+      it("says in the list which one's name stands in the person's words", async () => {
+        const { ask } = await twins("Dans « Mails à répondre du soir », dis aussi qui a écrit.");
+        const state = await ask("tafs_state", {});
+        expect(state.tafs.map((t) => [t.id, t.named])).toEqual(expect.arrayContaining([[RAE, undefined], [TWIN, true]]));
+        expect(state.named_data).toContain("ask which");
+        // With no name of a taf in them, nothing is said.
+        const none = await (await twins("Dis aussi qui a écrit.")).ask("tafs_state", {});
+        expect(none.tafs.some((t) => "named" in t)).toBe(false);
+        expect(none).not.toHaveProperty("named_data");
+      });
+
+      it("says it again where the change is written from, when Coach reads the other one, and still answers", async () => {
+        const { w, ask } = await twins("Dans « Mails à répondre du soir », dis aussi qui a écrit.");
+        const other = await ask("taf_check", { taf: "Mails à répondre ce soir" });
+        expect(other.taf).toBe("Mails à répondre ce soir");
+        expect(other.setup).toBeDefined();
+        expect(other.named).toEqual([{ id: TWIN, name: "Mails à répondre du soir" }]);
+        expect(other.named_data).toContain("This one, Mails à répondre ce soir, isn't among them.");
+        expect(await ask("taf_check", { taf: TWIN })).not.toHaveProperty("named");
+        // The chat can't be read: the setup comes all the same.
+        w.agents.events.clear();
+        expect((await ask("taf_check", { taf: RAE })).setup).toBeDefined();
+      });
+
+      it("never says the name of a taf that this person can't see", async () => {
+        const { ask, only, w } = await twins("Dans « Mails à répondre du soir », dis aussi qui a écrit.");
+        only(w.tafs.held.get(`t_acme#${RAE}`)!.kiffAgent);
+        expect(await ask("taf_check", { taf: RAE })).not.toHaveProperty("named");
+      });
+
+      it("takes neither of two tafs with the very same name, and says how to tell them apart", async () => {
+        const { ask } = await twins("Change Mails à répondre ce soir", "Mails à répondre ce soir");
+        await expect(ask("taf_check", { taf: "Mails à répondre ce soir" })).rejects.toThrow(/2 tafs on this account are called "Mails à répondre ce soir".*Ask which one/);
+        expect((await ask("taf_check", { taf: TWIN })).setup).toBeDefined();
+        expect((await ask("tafs_state", {})).tafs.filter((t) => t.named)).toHaveLength(2);
+      });
+
+      it("has Coach say a rule of its own in the note, which is what the person approves", async () => {
+        const { ask } = await twins("Change it");
+        expect((await ask("taf_check", { taf: RAE })).reading).toContain("A rule the change can't do without and they didn't say (how many are kept, what's left out) is said in the result's note");
+      });
     });
 
     it("draws no card for one refused once Coach has said so, and the log says why it was sent back, with no words of it", async () => {
