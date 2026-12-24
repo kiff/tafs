@@ -1,0 +1,1 @@
+- **tafs cloud:** one total over several tools can be signed. Whether a person reads every term of what they sign now goes by the terms KIFF marks itself, where tafs cloud worked them out from the Card's own lines and refused a total whose drawn line names its tools. Coach then offered two totals in place of one. See [docs/coach.md](docs/coach.md).

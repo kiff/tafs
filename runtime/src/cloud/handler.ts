@@ -10807,11 +10807,11 @@ function versionDraft(taf: Taf, version: AgentVersion): string | undefined {
  * is; one with no Cards read (KIFF's answer had no list of them) is read again, never taken for a draft with no Card.
  */
 async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps: Deps, draft?: DraftRead): Promise<void> {
-  const { cards: read, lines } = (draft?.cards ? draft : await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined)) ?? {};
+  const { cards: read, lines, terms } = (draft?.cards ? draft : await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined)) ?? {};
   if (!read) throw new HTTPError(503, `${n ? `version ${n}'s Card` : "this version's Card"} couldn't be read to check it: try again`);
-  // Signed through try, switch and install with no Approve, so held to Approve's own check: a Card KIFF drew too few lines for
-  // has terms the owner can't read (approval.ts unwordedCard).
-  const unworded = unwordedCard(read, lines);
+  // Signed through try, switch and install with no Approve, so held to Approve's own check: each Card's terms, as KIFF marks
+  // them, are among the lines its person reads (approval.ts unwordedCard).
+  const unworded = unwordedCard(read, lines, terms);
   if (unworded !== undefined) {
     throw new HTTPError(409, `KIFF drew no lines for some of the Card "${unworded}", so the owner would sign terms they can't read. Draft it again with KIFF's own terms and windows.`, { code: "card_unworded", words: wordsIn(langOf(event)).approval_card_unworded });
   }

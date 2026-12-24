@@ -619,12 +619,12 @@ things (`runtime/src/cloud/approval.ts`):
   served without them and without any `lines` (`noticeAsServed`, `agreed-text.ts`), by one function for what the apps are
   sent and what Approve checks, so the two are the same bytes. An app that counts a notice's rows against its rules has no
   rules to count.
-  **A term with no line of KIFF's isn't put to a signature** (`card_unworded`, `unwordedCard`). KIFF's answer is held against
-  itself, and no word of it is read: a Card's own `lines` come whole or not at all; the apps draw `category_lines` in their
-  place; so each of the Card's own lines is among them, but for what the lines by kind say already (`saidByKind`): a
-  tool's bare name, what it opens for every call, a count of 0, and all of a Card that refuses every call. KIFF's own stop and
-  how long a question waits are terms like any other, and so is a line KIFF adds one day. The same words are drawn once, for
-  two Cards or two purchases under one rule, and are true of each. A Card with tools has at least one line by kind. A tap, a taf being put on its version and an install all check it.
+  **A term with no line of KIFF's isn't put to a signature** (`card_unworded`, `unwordedCard`). KIFF says which of the lines
+  drawn are each Card's terms (`terms`, by the Card's id: the words, as drawn). Each has to be among the lines of the limits,
+  held string to string. A Card on the draft with no entry is one KIFF couldn't put into words, and is refused; an empty entry
+  says it has no term. An answer of KIFF's with no `terms`, or with any in another shape, is no answer. tafs cloud reads none
+  of the words, counts nothing and doesn't know which lines are terms, so a line KIFF adds one day, or words another way, needs
+  no change here. A tap, a taf being put on its version and an install all check it.
   **What stays KIFF's.** Its Cards are checked against the rules alone, never against words. No list of phrases reads what
   Coach meant. A notice's row keys are never Coach's to write: `cards`, `card_title`, `rows_digest`, `lines_error`, and
   `limit_lines`, which the apps once read. Any a notice brings are dropped before it's sent (`withoutRows`,
