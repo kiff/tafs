@@ -508,8 +508,8 @@ export interface Accounts {
   put(account: string, tenant: string, secret: string): Promise<void>;
 }
 
-/** A person's own words kept with a taf (Taf.ownWords). */
-export interface KeptWords { by: string; at: string; text: string; out?: true }
+/** A person's own words kept with a taf (Taf.ownWords). `going`: when their version was last being put live (putLive). */
+export interface KeptWords { by: string; at: string; text: string; out?: true; going?: string }
 
 /** A taf, as tafs cloud keeps it. Its agent, schedule, runs and notes are kiff/agents', under the same id. */
 export interface Taf {
@@ -3228,7 +3228,7 @@ async function newWordsOf(tenant: string, session: string, subject: string, deps
  * aren't known, a version that rewrites the job holds none: the earlier ones would count over the newer job.
  */
 function versionWords(held: KeptWords | undefined, said: NewWords | undefined, rewrites: boolean): KeptWords | undefined {
-  if (!said) return held && !held.out && !rewrites ? held : undefined;
+  if (!said) return held && !held.out && !rewrites ? { by: held.by, at: held.at, text: held.text } : undefined;
   const text = boundWords([...(held?.by === said.by ? readWords(held.text) : []), ...said.words]);
   return text ? { by: said.by, at: said.at, text } : undefined;
 }
@@ -3930,11 +3930,14 @@ async function syncAlertDevices(me: { tenantID: string; subject: string; capabil
   console.log(JSON.stringify({ event: "alert_devices_synced", tenant: me.tenantID, removed, updated, skipped: remove.length + update.length - removed - updated }));
 }
 
-/** Whether a taf's instructions, or a version's of it that may go live, hold what its person wrote to Coach (Taf.ownWords). */
-const holdsOwnWords = (taf: Taf) => [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].some((w) => w && !w.out);
+/** What a taf's instructions, or a version's that may go live, may hold now of what its person wrote to Coach (Taf.ownWords). */
+const heldWords = (taf: Taf) => [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].filter((w): w is KeptWords => !!w && (!w.out || !!w.going));
+
+/** Whether they hold any. */
+const holdsOwnWords = (taf: Taf) => heldWords(taf).length > 0;
 
 /** Whether they hold somebody else's: whoever isn't their writer finds them gone, by the record alone (owned, tafsFor). */
-const holdsOthersWords = (taf: Taf, subject: string) => [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].some((w) => w && !w.out && w.by !== subject);
+const holdsOthersWords = (taf: Taf, subject: string) => heldWords(taf).some((w) => w.by !== subject);
 
 /**
  * The account's tafs, read for one person: what somebody else of it wrote to Coach is taken out of them first, so nothing
@@ -3969,6 +3972,32 @@ async function syncOwnWords(me: { tenantID: string; subject: string }, token: st
   if (people.size > 1) for (const t of holding) await takeOutOwnWords(me.tenantID, t.id, deps);
 }
 
+/** How long a version may take to go live, at most: as long, nobody's cut says its words are out for good (putLive). */
+const GOING_LIVE_MS = 2 * 60_000;
+
+/**
+ * Makes version n live at kiff/agents, under these Cards. That puts its stored text back, with its person's own words
+ * where they were taken out since. So one that holds any is written on the record first, as being put live: whatever fails
+ * after it, or stops, the next request finds that they may be in and takes them out (holdsOwnWords). Nothing goes live
+ * when it can't be written.
+ */
+async function putLive(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number, cards: CardRevision[], deps: Deps, lang: Lang): Promise<void> {
+  // One kiff/agents doesn't have is refused by the switch itself.
+  const stored = await agentsCall(() => deps.agents.getVersion(me.tenantID, taf.id, n).catch((err: unknown) => { if (err instanceof AgentsError && err.status === 404) return undefined; throw err; }));
+  const text = typeof stored?.definition.instructions === "string" ? keptWordsIn(stored.definition.instructions) : undefined;
+  let written = text === undefined;
+  for (let attempt = 0; !written && attempt < 3; attempt++) {
+    const cur = await deps.tafs.get(me.tenantID, taf.id);
+    if (!cur) throw new HTTPError(404, "not found");
+    const going = (deps.now?.() ?? new Date()).toISOString();
+    // Ones the record doesn't have are nobody's: they never stay in (keepNotes).
+    const theirs = cur.ownWordsBy?.[String(n)] ?? [cur.ownWords, ...Object.values(cur.ownWordsBy ?? {})].find((w) => w?.text === text) ?? { by: "", at: going, text: text! };
+    written = await deps.tafs.putIf(me.tenantID, { ...cur, ownWordsBy: { ...cur.ownWordsBy, [String(n)]: { ...theirs, going } } }, cur);
+  }
+  if (!written) throw new HTTPError(503, `version ${n} isn't live: the taf changed meanwhile, try again`, { code: "own_words_in", words: wordsIn(lang).start_failed });
+  await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, n, cards));
+}
+
 /** A stored definition without its person's own words, written over it. As it was when it holds none. */
 async function putWithoutOwnWords(tenant: string, id: string, stored: AgentDefinition, deps: Deps): Promise<AgentDefinition> {
   if (keptWordsIn(stored.instructions) === undefined) return stored;
@@ -3991,9 +4020,13 @@ async function takeOutOwnWords(tenant: string, id: string, deps: Deps): Promise<
     const stored = await deps.agents.getAgent(tenant, id);
     if (!stored) return true;
     const next = await putWithoutOwnWords(tenant, id, stored, deps);
-    const by = taf.ownWordsBy ? Object.fromEntries(Object.entries(taf.ownWordsBy).map(([n, w]) => [n, { ...w, out: true as const }])) : undefined;
+    // A version being put live now may bring its words back right after this: it stays marked, for the next request to look again.
+    const since = (deps.now?.() ?? new Date()).getTime() - GOING_LIVE_MS;
+    const cut = ({ going, ...w }: KeptWords): KeptWords => ({ ...w, out: true, ...(going && Date.parse(going) > since ? { going } : {}) });
+    const by = taf.ownWordsBy ? Object.fromEntries(Object.entries(taf.ownWordsBy).map(([n, w]) => [n, cut(w)])) : undefined;
     // A record out of step with what was stored (a switch or an Upgrade under way) stays so, for the Upgrade to see.
-    await deps.tafs.putIf(tenant, { ...taf, ...(taf.ownWords ? { ownWords: { ...taf.ownWords, out: true as const } } : {}), ...(by ? { ownWordsBy: by } : {}), ...(taf.definition === digest(stored) ? { definition: digest(next) } : {}) }, taf);
+    const after: Taf = { ...taf, ...(taf.ownWords ? { ownWords: cut(taf.ownWords) } : {}), ...(by ? { ownWordsBy: by } : {}), ...(taf.definition === digest(stored) ? { definition: digest(next) } : {}) };
+    if (JSON.stringify(after) !== JSON.stringify(taf)) await deps.tafs.putIf(tenant, after, taf);
     return true;
   } catch (err) {
     console.error(`own words, ${id}:`, errorKind(err));
@@ -9705,7 +9738,7 @@ async function recordLiveCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sta
   if (!live || live.cards?.length || state.switching) return false;
   const cards = await liveCards(event, taf, deps);
   if (!cards.length) return false;
-  await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, live.n, cards));
+  await putLive(me, taf, live.n, cards, deps, langOf(event));
   return true;
 }
 
@@ -9876,7 +9909,7 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   }
   if (!checked) await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
   const cards = await liveCards(event, taf, deps);
-  await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, n, cards));
+  await putLive(me, taf, n, cards, deps, langOf(event));
   // The version is live; a schedule write that fails now leaves its check on the removed read. Said to the owner in the
   // answer (check_not_moved), with the read to retry, never only logged.
   let notMoved: { tool: string; grant: string } | undefined;
@@ -9885,7 +9918,7 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
     notMoved = { tool: afterSwitch.moved.tool, grant: afterSwitch.grant };
   }
   await applyKnob(me, taf, n, deps);
-  await keepNotes(me, taf, n, deps);
+  await keepNotes(me, taf.id, n, deps);
   // What the install does once live (its Slack door), before Coach is told: Coach's line then reads the door as made,
   // never its event as waiting for the owner's approval (as it once did).
   // The version is live whatever it does: a failure there is answered after Coach and the apps are told, as before.
@@ -10841,22 +10874,30 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
  * rebuilds a taf from this record, so it never reverts a version's
  * instructions. A record that changed meanwhile is left for the next switch.
  */
-async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps): Promise<void> {
+async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: string, n: number, deps: Deps): Promise<void> {
   try {
+    // As it is now: what the switch and the version's dial wrote on it are in.
+    const taf = await deps.tafs.get(me.tenantID, id);
+    if (!taf) return;
     let { definition: live } = await deps.agents.getVersion(me.tenantID, taf.id, n);
-    // Its person's own words are the live version's, as the record keeps them by version. Ones the record doesn't have, or
-    // has taken out for somebody else on the account, leave its instructions now.
+    // Its person's own words are the live version's, as the record keeps them by version (putLive). They leave its
+    // instructions now when they're out for somebody else on the account, or somebody else puts it live: there's more
+    // than one person on it then.
     const text = typeof live.instructions === "string" ? keptWordsIn(live.instructions) : undefined;
-    const theirs = text === undefined ? undefined : taf.ownWordsBy?.[String(n)] ?? [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].find((w) => w?.text === text);
-    // Somebody else puts it live: there's more than one person on the account.
-    let ownWords = theirs && theirs.by !== me.subject ? { ...theirs, out: true as const } : theirs;
-    if (text !== undefined && (!ownWords || ownWords.out)) {
-      try {
-        live = await putWithoutOwnWords(me.tenantID, taf.id, live, deps);
-      } catch (err) {
-        // They're still in: the record says so, as nobody's when it doesn't know whose, so the next request takes them out (owned).
-        console.error(`own words, ${taf.id} v${n}:`, errorKind(err));
-        ownWords = { by: theirs?.by ?? "", at: theirs?.at ?? (deps.now?.() ?? new Date()).toISOString(), text };
+    let ownWords: KeptWords | undefined;
+    if (text !== undefined) {
+      const { going: _going, ...theirs } = taf.ownWordsBy?.[String(n)] ?? { by: "", at: (deps.now?.() ?? new Date()).toISOString(), text };
+      ownWords = theirs;
+      if (theirs.out || theirs.by !== me.subject) {
+        ownWords = { ...theirs, out: true };
+        try {
+          live = await putWithoutOwnWords(me.tenantID, taf.id, live, deps);
+        } catch (err) {
+          // They're still in: the record says so, as nobody's when it doesn't know whose, so the next request takes them out (owned).
+          console.error(`own words, ${taf.id} v${n}:`, errorKind(err));
+          const { out: _out, ...still } = theirs;
+          ownWords = still;
+        }
       }
     }
     const notes = typeof live.instructions === "string" ? ownerNotesIn(live.instructions) : undefined;
@@ -10892,16 +10933,18 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
     // made before its own summary reached its definition went live with the old line, and the record called it current).
     const next: Taf = { ...named, definition: digest(live) };
     if (notes) next.ownerNotes = notes; else delete next.ownerNotes;
-    if (ownWords) next.ownWords = ownWords; else delete next.ownWords;
+    if (ownWords) Object.assign(next, { ownWords, ownWordsBy: { ...taf.ownWordsBy, [String(n)]: ownWords } }); else delete next.ownWords;
+    // Nobody's, and gone: the record keeps none of them.
+    if (ownWords?.out && !ownWords.by) { delete next.ownWords; delete next.ownWordsBy![String(n)]; }
     // What it does now is what the live version does, when Coach said so for it.
     const summary = taf.summaries?.[String(n)];
     if (summary) next.summary = summary; else if (summary === "") delete next.summary;
-    if (next.ownerNotes !== taf.ownerNotes || JSON.stringify(next.ownWords) !== JSON.stringify(taf.ownWords) || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom ||
+    if (next.ownerNotes !== taf.ownerNotes || JSON.stringify([next.ownWords, next.ownWordsBy]) !== JSON.stringify([taf.ownWords, taf.ownWordsBy]) || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom ||
       JSON.stringify(next.work?.sources ?? []) !== JSON.stringify(taf.work?.sources ?? []) || JSON.stringify(next.browse) !== JSON.stringify(taf.browse) ||
       (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
   } catch (err) {
     // The switch stands; the next switch, or the upgrade's read-back, catches the record up.
-    console.error(`keep notes: ${taf.id} v${n}:`, errorKind(err));
+    console.error(`keep notes: ${id} v${n}:`, errorKind(err));
   }
 }
 

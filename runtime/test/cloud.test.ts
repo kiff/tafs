@@ -9712,6 +9712,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(t.instructions()).not.toContain("Rosa");
     });
 
+    /** `f`, failing the first time it's asked. */
+    const failsOnce = <A extends unknown[], R>(f: (...a: A) => Promise<R>) => { let down = true; return async (...a: A): Promise<R> => { if (down) { down = false; throw new Error("down"); } return f(...a); }; };
+    /** The version's read, failing once from the switch on: the ones before it answer. */
+    const failsAfterSwitch = (a: Deps["agents"]) => { let down = true; return async (...x: Parameters<typeof a.getVersion>) => { if (down && (await a.versions(x[0], x[1])).versions.find((v) => v.live)?.n === x[2]) { down = false; throw new Error("down"); } return a.getVersion(...x); }; };
+
     /** Rae with version 2 made from Ana's words, and live as version 1. */
     async function improved() {
       const who = { people: [ANA] as unknown[] | number };
@@ -9763,6 +9768,88 @@ describe("Coach's result, handed over by tafs cloud", () => {
         expect(t.taf(RAE).ownWords, String(down)).toMatchObject({ by: "u_ana", out: true });
         expect(t.taf(RAE).definition, String(down)).toBe(digest(t.w.agents.agents.get(`t_acme|${RAE}`)!));
       }
+    });
+
+    // Their stored version has the words in it, so putting it live brings them back: whatever goes wrong from there on, the
+    // next request takes them out before a run of anybody else's.
+    for (const [what, wrong] of [
+      ["the read of it fails", (a: Deps["agents"]) => ({ getVersion: failsAfterSwitch(a) })],
+      ["the server stops right after", (a: Deps["agents"]) => ({ switchVersion: async (...x: Parameters<Deps["agents"]["switchVersion"]>) => { await a.switchVersion(...x); throw new Error("stopped"); } })],
+    ] as const) it(`takes them out at the next request when a version somebody else puts live has them back and ${what}`, async () => {
+      const t = await improved();
+      t.w.account.drafts = { drf_v9: "confirmed" };
+      const agents = t.deps.agents;
+      t.deps.agents = { ...agents, ...wrong(agents) } as Deps["agents"];
+      await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`, undefined, "owner");
+      expect(t.instructions(RAE)).toContain("Rosa");
+      let ran: string | undefined;
+      t.deps.agents = { ...agents, startRun: async (...x: Parameters<typeof agents.startRun>) => { ran ??= t.instructions(RAE); return agents.startRun(...x); } };
+      expect((await t.go("POST", `/v1/tafs/${RAE}/messages`, { text: "Hello" }, "owner")).status).toBeLessThan(300);
+      expect(ran).toBeDefined();
+      expect(ran).not.toContain("Rosa");
+    });
+
+    it("takes them out at the next request when a colleague's came while their writer put the version live", async () => {
+      const t = await improved();
+      t.w.account.drafts = { drf_v9: "confirmed" };
+      const agents = t.deps.agents;
+      t.deps.agents = { ...agents, switchVersion: async (...x: Parameters<typeof agents.switchVersion>) => {
+        t.deps.agents = agents;
+        expect((await t.go("GET", "/v1/tafs", undefined, "owner")).status).toBe(200);
+        await agents.switchVersion(...x);
+        agents.getVersion = failsOnce(agents.getVersion);
+      } };
+      await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`);
+      expect(t.instructions(RAE)).toContain("Rosa");
+      expect((await t.go("GET", "/v1/tafs", undefined, "owner")).status).toBe(200);
+      expect(t.instructions(RAE)).not.toContain("Rosa");
+      // Once the time a switch may take is over, they're out for good and nothing looks again.
+      t.w.now = new Date(t.w.now.getTime() + 3 * 60_000);
+      await t.go("GET", "/v1/tafs", undefined, "owner");
+      expect(t.taf(RAE).ownWordsBy?.[String(t.n)]).toEqual({ by: "u_ana", at: expect.any(String), text: expect.any(String), out: true });
+    });
+
+    it("puts no version live whose words it can't write down first", async () => {
+      const t = await improved();
+      t.w.account.drafts = { drf_v9: "confirmed" };
+      const putIf = t.deps.tafs.putIf;
+      t.deps.tafs.putIf = async (tenant, taf, read) => (Object.values(taf.ownWordsBy ?? {}).some((w) => w.going) ? false : putIf(tenant, taf, read));
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`, undefined, "owner")).toMatchObject({ status: 503, body: { words: wordsIn("en").start_failed } });
+      expect(t.instructions(RAE)).not.toContain("Rosa");
+      expect(t.w.agents.calls).not.toContain(`switchVersion ${RAE} ${t.n}`);
+    });
+
+    it("takes them out at the next request when a colleague's came while the live version's Cards were recorded", async () => {
+      const t = await improved();
+      t.w.account.drafts = { drf_v9: "confirmed" };
+      await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`);
+      // Its Cards weren't known when it went live: the next look records them, by the same switch.
+      t.w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, on_exceed: "hold", grants: [{ action: "create_refund_k3f9" }], aggregates: [] } as Mandate];
+      t.w.account.revisions = { card_rae: 4 };
+      delete t.w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)!.cards;
+      const agents = t.deps.agents;
+      let switched = 0;
+      t.deps.agents = { ...agents, switchVersion: async (...x: Parameters<typeof agents.switchVersion>) => {
+        switched++;
+        t.deps.agents = agents;
+        await t.go("GET", "/v1/tafs", undefined, "owner");
+        await agents.switchVersion(...x);
+      } };
+      await t.go("GET", `/v1/tafs/${RAE}/versions`);
+      expect(switched).toBe(1);
+      expect(t.instructions(RAE)).toContain("Rosa");
+      await t.go("GET", "/v1/tafs", undefined, "owner");
+      expect(t.instructions(RAE)).not.toContain("Rosa");
+    });
+
+    it("keeps them with a version that brings its own times", async () => {
+      const t = await improved();
+      t.w.account.drafts = { drf_v9: "confirmed" };
+      const held = t.taf(RAE);
+      await t.deps.tafs.put("t_acme", { ...held, knobs: { [String(t.n)]: { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [] } } } as Taf);
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`)).toMatchObject({ status: 200 });
+      expect(t.taf(RAE)).toMatchObject({ knobApplied: t.n, ownWords: { by: "u_ana" }, definition: digest(t.w.agents.agents.get(`t_acme|${RAE}`)!) });
+      expect(t.taf(RAE).ownWords!.going).toBeUndefined();
     });
 
     // KIFF's own body and signature, the secret the account's phone handed in.
