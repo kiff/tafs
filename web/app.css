@@ -893,7 +893,7 @@ main.apps .panel { background: var(--panel); border: 1px solid var(--line); bord
 .apps-why { margin: 0; font-size: 13px; color: var(--soft); }
 main.apps .group h2 { margin: 6px 0 8px 16px; font-size: 17px; font-weight: 500; color: var(--soft); }
 .apps-table { display: grid; padding: 4px 16px; }
-.apps-table .row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) minmax(90px, 0.9fr) minmax(180px, 1.7fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.apps-table .row { display: grid; grid-template-columns: minmax(130px, 2fr) minmax(64px, 1fr) minmax(64px, 0.9fr) minmax(110px, 1.7fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
 .apps-table .row:first-child, .apps-table .apps-make-one + .row { border-top: 0; }
 .apps-columns { font-size: 12px; font-weight: 600; color: var(--dim); padding: 10px 0 !important; white-space: nowrap; }
 .app-name { display: grid; gap: 2px; min-width: 0; }
