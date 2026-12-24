@@ -271,7 +271,7 @@ export const et: Words = {
   switch_waits_for_yes: (n: number) => `Versioon ${n} ootab sinu nõusolekut oma Cardile. See taf ei tööta, kuni lõpetad paigaldamise või tühistad selle.`,
   switch_cant_go_live: (n: number) => `Versiooni ${n} ei saa sellisena paigaldada. Tühista see ja palu Coachil seda vaadata.`,
   switch_refused: (n: number) => `Versiooni ${n} ei saa sellisena paigaldada. Midagi ei muudetud. Palu Coachil seda vaadata.`,
-  version_agreed_by_another: (n: number) => `Versioonis ${n} leppis kokku keegi teine sinu kontol, seega saab selle Cardi allkirjastada ainult tema. Võid ka paluda Coachil muudatuse uuesti teha.`,
+  version_agreed_by_another: (n: number) => `Versiooni ${n} kiitis heaks keegi teine sinu kontol, seega saab selle Cardi allkirjastada ainult tema. Võid ka paluda Coachil muudatuse uuesti teha.`,
   version_own_words: (n: number) => `Versioon ${n} sisaldab seda, mida keegi teine Coachile kirjutas, seega saab seda proovida ainult tema. Palu Coachilt sama muudatust ise.`,
   cards_unread: "Selle tafi Carde ei saanud praegu lugeda. Proovi hetke pärast uuesti.",
   approval_window_closed: "Sinu kinnitusaken on lõppenud. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",

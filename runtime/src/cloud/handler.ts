@@ -11032,27 +11032,33 @@ async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: numbe
   const now = (deps.now ?? (() => new Date()))();
   const draft = read ?? await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase, now);
   if (draft?.status !== "draft" || !draft.made?.missing.length) return draftID;
-  const refused = notTheirsToSay(event, me, taf, n, draft);
-  if (refused) {
-    console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: refused.extra?.code === "agreed_by_another" ? "another_person" : taf.agreedBy?.[String(n)] ? "other_rules" : "not_kept" }));
-    throw refused;
+  const why = whyNotTheirs(me, taf, n, draft);
+  if (why) {
+    console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why }));
+    throw notTheirsToSay(event, n, why);
   }
   const { by: _by, ...given } = taf.agreedBy![String(n)]!;
   const done = await draftFinished(draft, draft.replacedBy ?? draftID, given, checkContext(event, me, deps));
   if (!done.made?.missing.length) return draftID;
-  console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: done.made.missing.join(" ") }));
+  console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: "still_unfinished", suggested: done.made.missing.includes("suggested"), deliver_to: done.made.missing.includes("deliver_to") }));
   throw new HTTPError(409, `KIFF can't take a yes on version ${n}'s Card yet: it still lacks ${done.made.missing.join(", ")}`, { code: "card_not_prepared", words: wordsIn(langOf(event)).version_card_not_prepared(n) });
 }
 
 /** Why this person's session can't say which of a draft's rules were their idea, or undefined when it can, or needn't. */
-function notTheirsToSay(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: DraftRead): HTTPError | undefined {
+function whyNotTheirs(me: KIFFIdentity, taf: Taf, n: number, draft: DraftRead): "not_kept" | "other_rules" | "another_person" | undefined {
   if (draft.status !== "draft" || !draft.made?.missing.length) return undefined;
-  const w = wordsIn(langOf(event));
   const kept = taf.agreedBy?.[String(n)];
-  const other = !kept || rulesDigest(kept.rules) !== draft.made.digest;
-  if (!other && kept.by === me.subject) return undefined;
-  return new HTTPError(409, `${other ? "nobody" : "only the person who agreed them"} can say which of version ${n}'s rules were its person's idea, so its Card can't be signed here: Coach makes the change again, in the chat of the person who wants it`,
-    { code: other ? "whose_rules" : "agreed_by_another", words: other ? w.version_card_whose_rules(n) : w.version_agreed_by_another(n) });
+  if (!kept) return "not_kept";
+  if (rulesDigest(kept.rules) !== draft.made.digest) return "other_rules";
+  return kept.by === me.subject ? undefined : "another_person";
+}
+
+/** The refusal of a version's Card for that reason, in the person's words. */
+function notTheirsToSay(event: HTTPEvent, n: number, why: "not_kept" | "other_rules" | "another_person"): HTTPError {
+  const w = wordsIn(langOf(event));
+  const another = why === "another_person";
+  return new HTTPError(409, `${another ? "only the person who agreed them" : "nobody"} can say which of version ${n}'s rules were its person's idea, so its Card can't be signed here: Coach makes the change again, in the chat of the person who wants it`,
+    { code: another ? "agreed_by_another" : "whose_rules", words: another ? w.version_agreed_by_another(n) : w.version_card_whose_rules(n) });
 }
 
 /**
@@ -11259,7 +11265,8 @@ async function yesWaitedFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sw: Sw
   const w = wordsIn(langOf(event));
   const draft = await draftInfo(bearer(event), sw.draft!, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => undefined);
   if (!draft) return w.cards_unread;
-  return String(notTheirsToSay(event, me, taf, sw.n, draft)?.extra?.words ?? w.switch_waits_for_yes(sw.n));
+  const why = whyNotTheirs(me, taf, sw.n, draft);
+  return why ? String(notTheirsToSay(event, sw.n, why).extra?.words) : w.switch_waits_for_yes(sw.n);
 }
 
 /**

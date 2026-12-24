@@ -271,7 +271,7 @@ export const lt: Words = {
   switch_waits_for_yes: (n: number) => `${n} versija laukia jūsų sutikimo dėl savo Card. Šis taf neveikia, kol neužbaigsite diegimo arba jo neatšauksite.`,
   switch_cant_go_live: (n: number) => `${n} versijos tokios, kokia ji yra, įdiegti negalima. Atšaukite ją ir paprašykite Coach tai patikrinti.`,
   switch_refused: (n: number) => `${n} versijos tokios, kokia ji yra, įdiegti negalima. Niekas nepakeista. Paprašykite Coach tai patikrinti.`,
-  version_agreed_by_another: (n: number) => `Dėl ${n} versijos susitarė kitas jūsų paskyros žmogus, todėl jos Card gali pasirašyti tik jis. Taip pat galite paprašyti Coach pakeitimą atlikti dar kartą.`,
+  version_agreed_by_another: (n: number) => `Dėl ${n} versijos susitarė kitas jūsų paskyros žmogus, todėl jos Card gali pasirašyti tik tas asmuo. Taip pat galite paprašyti Coach pakeitimą atlikti dar kartą.`,
   version_own_words: (n: number) => `${n} versijoje yra tai, ką Coach parašė kitas žmogus, todėl ją išbandyti gali tik jis. Paprašykite Coach to paties pakeitimo patys.`,
   cards_unread: "Šio taf Card šiuo metu nepavyko perskaityti. Bandykite dar kartą po akimirkos.",
   approval_window_closed: "Jūsų patvirtinimo laikas baigėsi. Niekas nebuvo patvirtinta; patvirtinkite dar kartą savo piršto antspaudu.",

@@ -271,7 +271,7 @@ export const hu: Words = {
   switch_waits_for_yes: (n: number) => `A(z) ${n}. verzió az igenedre vár a Cardjához. Ez a taf nem fut, amíg be nem fejezed vagy meg nem szakítod a telepítést.`,
   switch_cant_go_live: (n: number) => `A(z) ${n}. verzió így nem telepíthető. Szakítsd meg, és kérd meg Coachot, hogy nézze meg.`,
   switch_refused: (n: number) => `A(z) ${n}. verzió így nem telepíthető. Semmi sem változott. Kérd meg Coachot, hogy nézze meg.`,
-  version_agreed_by_another: (n: number) => `A(z) ${n}. verzióban valaki más állapodott meg a fiókodban, ezért csak ő írhatja alá a Cardját. Coachot is megkérheted, hogy végezze el újra a módosítást.`,
+  version_agreed_by_another: (n: number) => `A(z) ${n}. verziót valaki más hagyta jóvá a fiókodban, ezért csak ő írhatja alá a Cardját. Coachot is megkérheted, hogy végezze el újra a módosítást.`,
   version_own_words: (n: number) => `A(z) ${n}. verzió azt tartalmazza, amit valaki más írt Coachnak, ezért csak ő próbálhatja ki. Kérd meg te is Coachot ugyanerre a változtatásra.`,
   cards_unread: "Ennek a tafnak a Cardjait most nem sikerült beolvasni. Próbáld újra egy pillanat múlva.",
   approval_window_closed: "A jóváhagyási időablakod lejárt. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
