@@ -2641,13 +2641,19 @@ request, the window, each refusal) and `PairComputerTest` (the sheet).
 ### A computer's asks
 
 A paired computer can ask this phone for what only an approval key gives ([design/add-this-mac.md](../design/add-this-mac.md)).
-Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
+The Needs you tab draws each open ask first, whatever the tab shows: tafs cloud's brief or Needs you's list. `ComputerAsks`
+(in `views/NeedsYouView.kt`, around `BriefTab` in `MainActivity`) makes them once and hands them to that screen as the first
+thing in its own scroll, above its title, so a card drawn whole, Approve and Decline last, scrolls into reach with the screen
+(`ComputerAsksTest`). Once tafs cloud sent a brief the tab was the brief alone, and only Needs you's list drew the asks: on a
+test phone the ask was read, ran out twice, and nothing on the tab showed it. The line that they couldn't be read and a yes
+that didn't go through come with them, and the list doesn't say nothing waits while they stand. The tab reads them again
+when it's opened, when the app comes back, on a pull of the brief or the list, and on a push. The asks are read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
 `change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`). A read that fails is never taken for nothing
 asked: the list stays as last read, Needs you says "Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval." with Try again
 (`AppModel.asksUnread`), and the screen doesn't say nothing waits. The log keeps each read's outcome under `tafs.asks`:
-how many are open and drawn, or the failed read's status, never an ask's content; and each ask drawn with no frame, by its act's kind and the step that said no (`no_act`, `planque_not_ready`, `grant_not_read`, `grant_not_waiting`, `digest_differs`, `body_differs`, `profile_words_unread`, …).
+how many are open and how many are ready to draw (a frame was made for them, not that the screen shows them), or the failed read's status, never an ask's content; and each ask drawn with no frame, by its act's kind and the step that said no (`no_act`, `planque_not_ready`, `grant_not_read`, `grant_not_waiting`, `digest_differs`, `body_differs`, `profile_words_unread`, …).
 
-- **Where it stands, and what it says** (kiff/tafs#4040's lines, the iPhone's too): an open ask is first on Needs you, above every older card, since it runs out in minutes; while one waits, Home's first line names the computer, "Work Mac is waiting for your approval." (`approval.ask_waiting_home`, `HOME_ASK_WAITING`), and a tap opens Needs you. An ask for a Card says whose it is under its title, "For Leave requests." (`approval.ask_for_taf`, `askTafName`): the taf its draft's agent is, as this phone lists it, and nothing when the phone doesn't list it. Decline asks for the fingerprint with its own words on the sheet, "Declines the request from Work Mac. Nothing is approved." (`approval.ask_decline_sheet`), never Approve's (`HomeAskWaitingTest`, `AskPanelTest`).
+- **Where it stands, and what it says** (kiff/tafs#4040's lines, the iPhone's too): an open ask is first on the Needs you tab, above the brief or every older card, since it runs out in minutes; while one waits, Home's first line names the computer, "Work Mac is waiting for your approval." (`approval.ask_waiting_home`, `HOME_ASK_WAITING`), and a tap opens Needs you. An ask for a Card says whose it is under its title, "For Leave requests." (`approval.ask_for_taf`, `askTafName`): the taf its draft's agent is, as this phone lists it, and nothing when the phone doesn't list it. Decline asks for the fingerprint with its own words on the sheet, "Declines the request from Work Mac. Nothing is approved." (`approval.ask_decline_sheet`), never Approve's (`HomeAskWaitingTest`, `AskPanelTest`).
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch or
   live, or a trial's install. On KIFF's gateway: Coach's tools step (`POST /v1/connections/batch`), only when every

@@ -6209,7 +6209,7 @@ class AppModel(
     val unchecked = mutableSetOf<String>()
     val frames = asks.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
-    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} drawn") }
+    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} ready") }
     _askFrames.value = frames
     _askUnchecked.value = unchecked
     _asks.value = asks

@@ -92,7 +92,14 @@ class BriefActions(
  * a held call on its own card ([HeldCallCard], answered as in Needs you), a step, or Needs you's list.
  */
 @Composable
-fun BriefTab(state: AppState, actions: BriefActions, onAnswerHold: suspend (HeldCall, Answer) -> Unit, needsYou: @Composable () -> Unit) {
+fun BriefTab(
+  state: AppState,
+  actions: BriefActions,
+  onAnswerHold: suspend (HeldCall, Answer) -> Unit,
+  /** A computer's open asks ([ComputerAsks]): the first thing in the brief's own scroll. Needs you's list takes its own. */
+  first: (@Composable () -> Unit)? = null,
+  needsYou: @Composable () -> Unit,
+) {
   val brief = state.brief
   if (brief == null) {
     needsYou()
@@ -112,7 +119,7 @@ fun BriefTab(state: AppState, actions: BriefActions, onAnswerHold: suspend (Held
       // The mission's own log, as from its row on the tafs list: by the log id Done carries, under the mission's name.
       MissionLogView(HomeLabelMission(id = shownLog[0], name = shownLog[1]), load = actions.missionLog, onBack = { log = null }, askCoach = actions.askCoach)
     }
-    else -> BriefScreen(state, brief, actions) { done -> done.log?.let { log = listOf(it, done.mission.orEmpty()) } }
+    else -> BriefScreen(state, brief, actions, first) { done -> done.log?.let { log = listOf(it, done.mission.orEmpty()) } }
   }
 }
 
@@ -161,7 +168,7 @@ private fun BriefOpened(
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun BriefScreen(state: AppState, brief: Brief, actions: BriefActions, onOpenLog: (Brief.Done) -> Unit) {
+private fun BriefScreen(state: AppState, brief: Brief, actions: BriefActions, first: (@Composable () -> Unit)?, onOpenLog: (Brief.Done) -> Unit) {
   val scope = rememberCoroutineScope()
   var refreshing by remember { mutableStateOf(false) }
   androidx.compose.material3.pulltorefresh.PullToRefreshBox(
@@ -173,6 +180,8 @@ private fun BriefScreen(state: AppState, brief: Brief, actions: BriefActions, on
       Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp).pageColumn(PageWidth.Brief),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+      // A computer's ask stands first, in the brief's own scroll, so its Approve is always in reach.
+      first?.invoke()
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ScreenTitle(brief.words.titleShown)
         if (brief.words.`when`.isNotEmpty()) Text(brief.words.`when`, style = scaled(13, color = Theme.soft))

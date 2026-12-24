@@ -154,7 +154,7 @@ class BackToChatTest {
   @Test fun needsYouAnswersGoBackAndThePillShowsOverTheChat() {
     val main = File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
     assertTrue(main.contains("NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }"))
-    assertTrue(main.contains("BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) })"))
+    assertTrue(main.contains("BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }, first = first)"))
     assertTrue(main.contains("if (AlertPayload.opensChat(open)) { openOnActivity = null; openOnChat = taf?.id }"))
     assertTrue(main.contains("bot.tafs.app.views.MoreNeedYouPill("))
     // The chat's own card stays where it is.
