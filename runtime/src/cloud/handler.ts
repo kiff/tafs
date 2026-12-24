@@ -7721,8 +7721,11 @@ async function agreementIn(tenant: string, events: Parameters<typeof rulesAgreem
 /** What a person agreed for a version, kept with it (Taf.agreedBy). */
 interface AgreedFor { by: string; rules: CardRule[]; marks: RuleMark[] }
 
-/** How many versions keep what was agreed for them: the newest, as each may still be installed. */
-const AGREED_KEPT = 10;
+/**
+ * How many versions keep what was agreed for them: the newest three, as each may still be installed. One takes about 3.5 KB
+ * with eight rules, and every taf of an account shares one record of the store, 400 KB in all (lambda.ts).
+ */
+const AGREED_KEPT = 3;
 
 /**
  * What the person had agreed in the chat a version comes from: read now, while that chat is at hand, since an install names
@@ -7745,6 +7748,11 @@ async function agreedRules(me: KIFFIdentity, session: string, deps: Deps): Promi
 function withAgreed(cur: Taf, n: number, agreed: AgreedFor): Record<string, AgreedFor> {
   const all = { ...cur.agreedBy, [String(n)]: agreed };
   return Object.fromEntries(Object.entries(all).sort(([a], [b]) => Number(b) - Number(a)).slice(0, AGREED_KEPT));
+}
+
+/** Both tries to write the record lost to another writer: the version stands, and its Card's yes will be refused later. */
+function agreementNotKept(taf: Taf, n: number): void {
+  console.log(JSON.stringify({ event: "version_agreement_not_kept", taf: taf.id, n }));
 }
 
 /**
@@ -9637,11 +9645,13 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const made = from ? taf.versionsFrom?.[from] : undefined;
   if (made !== undefined) {
     // An app made it first, and names no chat: what was agreed is kept with it now.
-    for (let attempt = 0; attempt < 2 && agreed; attempt++) {
+    let kept = !agreed;
+    for (let attempt = 0; attempt < 2 && agreed && !kept; attempt++) {
       const cur = attempt === 0 ? taf : await deps.tafs.get(me.tenantID, taf.id);
-      if (!cur || cur.agreedBy?.[String(made)]) break;
-      if (await deps.tafs.putIf(me.tenantID, { ...cur, agreedBy: withAgreed(cur, made, agreed) }, cur)) break;
+      if (!cur) break;
+      kept = !!cur.agreedBy?.[String(made)] || await deps.tafs.putIf(me.tenantID, { ...cur, agreedBy: withAgreed(cur, made, agreed) }, cur);
     }
+    if (!kept) agreementNotKept(taf, made);
     return { version: made };
   }
   // The newest version, tried or not, is what this one builds on: whatever it doesn't rewrite is that version's, never
@@ -9725,7 +9735,8 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   if (from || tryWith || summary || kept || browse || keepBoth || how || base || ownWords || rewords || agreed) {
     // Kept so the same result hands over this version again, with what to
     // try it with and what it does. A record that changed meanwhile is read again once.
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let written = false;
+    for (let attempt = 0; attempt < 2 && !written; attempt++) {
       const cur = attempt === 0 ? taf : await deps.tafs.get(me.tenantID, taf.id);
       if (!cur) break;
       // The live version keeps its line, or "" for none, so going back to it brings that back.
@@ -9739,8 +9750,9 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       // What its person wrote to Coach, with the live version's own kept too.
       const ownWordsBy = ownWords || cur.ownWords ? { ...(live !== undefined && cur.ownWords ? { [String(live)]: cur.ownWords } : {}), ...cur.ownWordsBy, ...(ownWords ? { [String(n)]: ownWords } : {}) } : undefined;
       const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
-      if (await deps.tafs.putIf(me.tenantID, next, cur)) break;
+      written = await deps.tafs.putIf(me.tenantID, next, cur);
     }
+    if (agreed && !written) agreementNotKept(taf, n);
   }
   return { version: n };
 }
@@ -18198,14 +18210,16 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agree
     if (v.live || v.cards?.length || state.switching?.n === k) return { failed: `version ${k} is live, has been, or is being switched to: it can't be withdrawn` };
     if (v.by_kind === "person") return { failed: `version ${k} was made by a person: only one Coach made can be withdrawn` };
   }
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let written = false;
+  for (let attempt = 0; attempt < 2 && !written; attempt++) {
     const cur = (await deps.tafs.get(tenant, taf.id)) ?? taf;
-    // What was agreed for the draft it had says nothing of the new one.
-    const { [String(n)]: _earlier, ...others } = cur.agreedBy ?? {};
-    const agreedBy = agreed ? withAgreed(cur, n, agreed) : cur.agreedBy && others;
+    // What was agreed for the draft it had says nothing of the new one, and a version withdrawn has no yes to come.
+    const others = Object.fromEntries(Object.entries(cur.agreedBy ?? {}).filter(([k]) => Number(k) !== n && !withdraws.includes(Number(k))));
+    const agreedBy = agreed ? withAgreed({ ...cur, agreedBy: others }, n, agreed) : cur.agreedBy && others;
     const next = { ...cur, draftBy: { ...cur.draftBy, [String(n)]: draft }, agreedBy, ...(withdraws.length ? { withdrawn: [...new Set([...(cur.withdrawn ?? []), ...withdraws])] } : {}) };
-    if (await deps.tafs.putIf(tenant, next, cur)) break;
+    written = await deps.tafs.putIf(tenant, next, cur);
   }
+  if (agreed && !written) agreementNotKept(taf, n);
   await tellChange(tenant, "taf", taf.id, deps);
   console.log(JSON.stringify({ event: "version_repointed", taf: taf.id, version: n, withdrawn: withdraws }));
   return { version: n };
