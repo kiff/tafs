@@ -42,6 +42,7 @@ export const ko: Words = {
     rolling_24h: { each: "24시간 동안", now: "최근 24시간" },
     rolling_1h: { each: "1시간 동안", now: "최근 1시간" },
     rolling_7d: { each: "7일 동안", now: "최근 7일" },
+    rolling_30d: { each: "30일 동안", now: "최근 30일" },
     lifetime: { each: "전체 기간", now: "지금까지" },
   },
   coach_waiting_approval: "Coach가 내 승인을 기다리고 있습니다.",

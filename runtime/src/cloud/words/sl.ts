@@ -39,7 +39,7 @@ export const sl: Words = {
   held_send_not_shown_title: (site: string) => `Ni poslano na ${site}`,
   held_send_not_shown_line: "Stran je hotela poslati nekaj, česar vam KIFF ne more pokazati, zato ni bilo poslano. Taf je o tem obveščen.",
   held_send_ok: "V redu",
-  window_words: { calendar_day: { each: "na dan", now: "danes" }, rolling_24h: { each: "v poljubnih 24 urah", now: "v zadnjih 24 urah" }, rolling_1h: { each: "v poljubni uri", now: "v zadnji uri" }, rolling_7d: { each: "v poljubnih 7 dneh", now: "v zadnjih 7 dneh" }, lifetime: { each: "skupaj", now: "doslej" } },
+  window_words: { calendar_day: { each: "na dan", now: "danes" }, rolling_24h: { each: "v poljubnih 24 urah", now: "v zadnjih 24 urah" }, rolling_1h: { each: "v poljubni uri", now: "v zadnji uri" }, rolling_7d: { each: "v poljubnih 7 dneh", now: "v zadnjih 7 dneh" }, rolling_30d: { each: "v poljubnih 30 dneh", now: "v zadnjih 30 dneh" }, lifetime: { each: "skupaj", now: "doslej" } },
   coach_waiting_approval: "Coach čaka na vašo odobritev.",
   coach_waiting_answer: "Coach čaka na vaš odgovor.",
   coach_waiting_open: "Odpri Coach",

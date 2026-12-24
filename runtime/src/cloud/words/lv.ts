@@ -39,7 +39,7 @@ export const lv: Words = {
   held_send_not_shown_title: (site: string) => `Nav nosūtīts uz ${site}`,
   held_send_not_shown_line: "Lapa gribēja nosūtīt kaut ko, ko KIFF nevar jums parādīt, tāpēc tas netika nosūtīts. Taf tiek par to informēts.",
   held_send_ok: "Labi",
-  window_words: { calendar_day: { each: "dienā", now: "šodien" }, rolling_24h: { each: "jebkurās 24 stundās", now: "pēdējās 24 stundās" }, rolling_1h: { each: "jebkurā stundā", now: "pēdējā stundā" }, rolling_7d: { each: "jebkurās 7 dienās", now: "pēdējās 7 dienās" }, lifetime: { each: "kopā", now: "līdz šim" } },
+  window_words: { calendar_day: { each: "dienā", now: "šodien" }, rolling_24h: { each: "jebkurās 24 stundās", now: "pēdējās 24 stundās" }, rolling_1h: { each: "jebkurā stundā", now: "pēdējā stundā" }, rolling_7d: { each: "jebkurās 7 dienās", now: "pēdējās 7 dienās" }, rolling_30d: { each: "jebkurās 30 dienās", now: "pēdējās 30 dienās" }, lifetime: { each: "kopā", now: "līdz šim" } },
   coach_waiting_approval: "Coach gaida tavu apstiprinājumu.",
   coach_waiting_answer: "Coach gaida tavu atbildi.",
   coach_waiting_open: "Atvērt Coach",

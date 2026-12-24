@@ -32,6 +32,15 @@ describe("the rules a person agreed, as KIFF has them", () => {
       { ...REFUND, limits: [{ ...REFUND.limits![0], window: "fortnight" }] }, { ...REFUND, limits: [{ ...REFUND.limits![0], most: 1.5 }] }, { ...READ, tool: " read_charge" }, { tool: "x", over: "ask" },
     ]) expect([bad, cardRulesOf(notice(READ, bad))]).toEqual([bad, undefined]);
     expect(cardRulesOf(notice(READ, READ))).toBeUndefined();
+    // Thirty days is a time KIFF has for what a taf buys and for nothing else: a rule that sends money over it is one KIFF refuses.
+    const month = { of: "sum(total)", most: 20000, currency: "EUR", window: "rolling_30d", past: "refused" };
+    const buys = { tool: "pay_checkout", each_call: "asks", purchase: { currency: "EUR", categories: ["office"] } };
+    expect(cardRulesOf(notice({ ...buys, limits: [month] }))?.[0]!.limits).toEqual([month]);
+    expect(cardRulesOf(notice({ ...buys, limits: [{ of: "count", most: 3, window: "rolling_30d", past: "refused" }] }))).toBeUndefined();
+    expect(cardRulesOf(notice({ ...REFUND, limits: [month] }))).toBeUndefined();
+    const { limits: _none, ...held } = { action: "pay_checkout_k3f9", each_call: "asks", limits: [] };
+    expect(heldTools([{ ...held, limits: [month], purchase: buys.purchase }])?.[0]!.limits).toEqual([month]);
+    expect(heldTools([{ ...held, limits: [month] }])).toBeUndefined();
     expect(inCardShape(notice({ tool: "read_charge", over: "ask" }))).toBe(false);
   });
 });
@@ -125,6 +134,12 @@ describe("one total over several tools", () => {
   const DEPOSIT: CardRule = { tool: "deposit", each_call: "runs", limits: [{ ...ALL, with: [{ tool: "invoice" }, { tool: "book", on: "Büro" }] }] };
   const INVOICE: CardRule = { tool: "invoice", each_call: "runs" }, BOOK: CardRule = { tool: "book", on: "Büro", each_call: "runs" };
   const over = (...names: unknown[]) => ({ ...DEPOSIT, limits: [{ ...ALL, with: names }] });
+
+  it("puts two totals that differ only in what they count in one order, whichever came first", () => {
+    const two = [{ ...ALL, with: [{ tool: "invoice" }] }, { ...ALL, with: [{ tool: "book", on: "Büro" }] }, { ...ALL, with: [{ tool: "book", on: "Büro" }, { tool: "invoice" }] }, ALL];
+    const digests = [two, [...two].reverse(), [two[2]!, two[0]!, two[3]!, two[1]!]].map((limits) => rulesDigest([{ ...DEPOSIT, limits }]));
+    expect(new Set(digests).size).toBe(1);
+  });
 
   it("is a figure on one rule that names the others, in the digest in one order, and in no digest where there's none", () => {
     const read = cardRulesOf(notice(DEPOSIT, INVOICE, BOOK))!;

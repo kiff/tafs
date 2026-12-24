@@ -267,6 +267,7 @@ prompt, still in English, reads the English ones:
 | `rolling_24h` | in any 24 hours | in the last 24 hours |
 | `rolling_1h` | in any hour | in the last hour |
 | `rolling_7d` | in any 7 days | in the last 7 days |
+| `rolling_30d` (what a taf buys, alone) | in any 30 days | in the last 30 days |
 | `lifetime` | in total | so far |
 
 A window KIFF adds later is shown as it is sent, never as a day.

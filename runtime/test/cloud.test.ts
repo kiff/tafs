@@ -1339,13 +1339,13 @@ describe("tafs cloud", () => {
 
   it("has every KIFF window in every language, and a window it doesn't know as sent", () => {
     for (const lang of FULL_LANGUAGES) {
-      for (const win of ["calendar_day", "rolling_24h", "rolling_1h", "rolling_7d", "lifetime"]) {
+      for (const win of ["calendar_day", "rolling_24h", "rolling_1h", "rolling_7d", "rolling_30d", "lifetime"]) {
         const words = windowWords(win, lang);
         expect(words.each.trim(), `${lang} ${win}`).not.toBe("");
         expect(words.now.trim(), `${lang} ${win}`).not.toBe("");
         if (lang !== "en") expect(words, `${lang} ${win}`).not.toEqual(windowWords(win, "en"));
       }
-      expect(windowWords("rolling_30d", lang)).toEqual({ each: "rolling_30d", now: "rolling_30d" });
+      expect(windowWords("fortnight", lang)).toEqual({ each: "fortnight", now: "fortnight" });
     }
   });
 

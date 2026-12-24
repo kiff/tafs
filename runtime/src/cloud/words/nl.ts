@@ -42,6 +42,7 @@ export const nl: Words = {
     rolling_24h: { each: "in elke 24 uur", now: "in de afgelopen 24 uur" },
     rolling_1h: { each: "in elk uur", now: "in het afgelopen uur" },
     rolling_7d: { each: "in elke 7 dagen", now: "in de afgelopen 7 dagen" },
+    rolling_30d: { each: "in elke 30 dagen", now: "in de afgelopen 30 dagen" },
     lifetime: { each: "in totaal", now: "tot nu toe" },
   },
   coach_waiting_approval: "Coach wacht op je goedkeuring.",

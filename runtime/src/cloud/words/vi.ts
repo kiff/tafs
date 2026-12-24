@@ -39,7 +39,7 @@ export const vi: Words = {
   held_send_not_shown_title: (site: string) => `Không được gửi tới ${site}`,
   held_send_not_shown_line: "Trang muốn gửi một thứ mà KIFF không thể cho bạn xem, nên đã không gửi. Taf được thông báo.",
   held_send_ok: "OK",
-  window_words: { calendar_day: { each: "mỗi ngày", now: "hôm nay" }, rolling_24h: { each: "trong bất kỳ 24 giờ nào", now: "trong 24 giờ qua" }, rolling_1h: { each: "trong bất kỳ giờ nào", now: "trong giờ qua" }, rolling_7d: { each: "trong bất kỳ 7 ngày nào", now: "trong 7 ngày qua" }, lifetime: { each: "tổng cộng", now: "đến nay" } },
+  window_words: { calendar_day: { each: "mỗi ngày", now: "hôm nay" }, rolling_24h: { each: "trong bất kỳ 24 giờ nào", now: "trong 24 giờ qua" }, rolling_1h: { each: "trong bất kỳ giờ nào", now: "trong giờ qua" }, rolling_7d: { each: "trong bất kỳ 7 ngày nào", now: "trong 7 ngày qua" }, rolling_30d: { each: "trong bất kỳ 30 ngày nào", now: "trong 30 ngày qua" }, lifetime: { each: "tổng cộng", now: "đến nay" } },
   coach_waiting_approval: "Coach đang chờ bạn phê duyệt.",
   coach_waiting_answer: "Coach đang chờ câu trả lời của bạn.",
   coach_waiting_open: "Mở Coach",

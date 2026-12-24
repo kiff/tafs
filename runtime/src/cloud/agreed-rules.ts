@@ -41,11 +41,14 @@ export function inCardShape(notice: Record<string, unknown>): boolean {
   return notice.type === "notice" && Array.isArray(notice.rules) && notice.rules.some((r) => object(r)?.each_call !== undefined);
 }
 
-function figureOf(l: Record<string, unknown>): Figure | undefined {
+/** The longest time a total is over, on what a taf buys and on nothing else: KIFF has it for no other limit, so its grammar doesn't list it. */
+const BUYS_WINDOW = "rolling_30d";
+
+function figureOf(l: Record<string, unknown>, buys: boolean): Figure | undefined {
   if (!only(l, "of", "most", "currency", "window", "past", "per", "suggested")) return undefined;
   if (l.of !== "count" && !(text(l.of) && /^sum\([A-Za-z0-9_.]{1,64}\)$/.test(l.of))) return undefined;
   if (!Number.isSafeInteger(l.most) || (l.most as number) < 0 || (l.past !== "asks" && l.past !== "refused")) return undefined;
-  if (l.window !== "each" && !(typeof l.window === "string" && CARD_WINDOWS.has(l.window))) return undefined;
+  if (l.window !== "each" && !(typeof l.window === "string" && CARD_WINDOWS.has(l.window)) && !(buys && l.window === BUYS_WINDOW && l.of !== "count")) return undefined;
   if ((l.currency !== undefined && !(text(l.currency) && /^[A-Za-z]{3}$/.test(l.currency))) || (l.per !== undefined && !text(l.per, 64))) return undefined;
   return { of: l.of as string, most: l.most as number, window: l.window as string, past: l.past, ...(l.currency ? { currency: l.currency as string } : {}), ...(l.per ? { per: l.per as string } : {}) };
 }
@@ -58,9 +61,9 @@ function counted<T>(v: unknown, window: string, one: (x: unknown) => T | undefin
   return all.some((x) => x === undefined) ? undefined : { with: all as T[] };
 }
 
-function limitOf(v: unknown): RuleLimit | undefined {
+function limitOf(v: unknown, buys: boolean): RuleLimit | undefined {
   const { with: others, ...l } = object(v) ?? {};
-  const figure = figureOf(l);
+  const figure = figureOf(l, buys);
   const and = figure && counted(others, figure.window, (x): RuleName | undefined => {
     const o = object(x);
     return o && only(o, "tool", "on") && text(o.tool) && (o.on === undefined || text(o.on)) ? { tool: o.tool, ...(o.on ? { on: o.on } : {}) } : undefined;
@@ -74,7 +77,7 @@ function noticeRule(v: unknown): NoticeRule | undefined {
   if (!text(r.tool) || (r.on !== undefined && !text(r.on)) || (r.each_call !== "runs" && r.each_call !== "asks") || (r.wait !== undefined && !text(r.wait, 16))) return undefined;
   if (r.limits !== undefined && !Array.isArray(r.limits)) return undefined;
   const given = (r.limits ?? []) as unknown[];
-  const limits = given.map(limitOf);
+  const limits = given.map((l) => limitOf(l, r.purchase !== undefined));
   if (limits.some((l) => !l)) return undefined;
   const p = object(r.purchase);
   if (r.purchase !== undefined && !(p && only(p, "currency", "ways", "categories") && text(p.currency) && /^[A-Za-z]{3}$/.test(p.currency) && texts(p.categories) && (p.ways === undefined || texts(p.ways)))) return undefined;
@@ -107,8 +110,9 @@ export function cardRulesOf(notice: Record<string, unknown>): CardRule[] | undef
 
 /** Go's order of strings, which KIFF sorts by: their bytes. JavaScript's own is another for what lies past U+FFFF. */
 const byBytes = (a = "", b = "") => Buffer.compare(Buffer.from(a), Buffer.from(b));
-const inOrder = (a: RuleLimit, b: RuleLimit) => byBytes(a.of, b.of) || byBytes(a.per, b.per) || byBytes(a.window, b.window) || byBytes(a.past, b.past) || a.most - b.most;
+const inOrder = (a: RuleLimit, b: RuleLimit) => byBytes(a.of, b.of) || byBytes(a.per, b.per) || byBytes(a.window, b.window) || byBytes(a.past, b.past) || a.most - b.most || eachByName(a.with ?? [], b.with ?? []);
 const byName = (a: RuleName, b: RuleName) => byBytes(a.tool, b.tool) || byBytes(a.on, b.on);
+const eachByName = (a: readonly RuleName[], b: readonly RuleName[]) => a.reduce((d, x, i) => d || (b[i] ? byName(x, b[i]) : 1), 0) || a.length - b.length;
 
 /** Canonical JSON (RFC 8785) of what rules are made of: objects by their keys' order, strings and whole numbers as JSON writes them. */
 function canonical(v: unknown): string {
@@ -195,7 +199,7 @@ export function heldTools(v: unknown): HeldTool[] | undefined {
     const limits: HeldTool["limits"] = [];
     for (const raw of h.limits) {
       const { wait_seconds: _wait, with: others, ...l } = object(raw) ?? {};
-      const one = figureOf(l), and = one && counted(others, one.window, (x) => (text(x, 256) ? x : undefined));
+      const one = figureOf(l, h.purchase !== undefined), and = one && counted(others, one.window, (x) => (text(x, 256) ? x : undefined));
       if (!and) return undefined;
       limits.push({ ...one, ...and, ...(l.suggested === true ? { suggested: true } : {}) });
     }
