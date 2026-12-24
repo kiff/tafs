@@ -311,6 +311,12 @@ export const en = {
   version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}. Ask Coach to look at it.`,
   version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,
   version_card_draft_gone: (n: number) => `Version ${n}'s Card draft is gone. Ask Coach to improve the taf again.`,
+  // Its Card can't be finished for a yes, or its install waits: said on the refusal, and on the switch while the taf stands stopped.
+  version_card_whose_rules: (n: number) => `Version ${n}'s Card can't be signed: KIFF can't tell which of its limits you asked for and which Coach suggested. Nothing was signed. Ask Coach to make the change again.`,
+  switch_waits_for_yes: (n: number) => `Version ${n} waits for your yes on its Card. This taf does nothing until you finish the install or cancel it.`,
+  switch_cant_go_live: (n: number) => `Version ${n} can't be installed as it is. Cancel it, and ask Coach to look at it.`,
+  switch_refused: (n: number) => `Version ${n} can't be installed as it is. Nothing has changed. Ask Coach to look at it.`,
+  version_agreed_by_another: (n: number) => `Version ${n} was agreed by somebody else in your account, so only they can sign its Card. You can also ask Coach to make the change again.`,
   version_own_words: (n: number) => `Version ${n} holds what somebody else wrote to Coach, so only they can try it. Ask Coach for the same change yourself.`,
   cards_unread: "This taf's Cards couldn't be read just now. Try again in a moment.",
   approval_window_closed: "Your approval window has ended. Nothing was approved; approve it again with your fingerprint.",

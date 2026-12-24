@@ -2118,6 +2118,7 @@
     <string name="pair_check_code_lead">โทรศัพท์ของคุณถามว่า%1$sของคุณแสดงรหัสนี้หรือไม่:</string>
     <string name="pair_code_expired">รหัสนี้หมดอายุแล้ว</string>
     <string name="pair_device_name">tafs บน%1$sเครื่องนี้</string>
+    <string name="pair_device_name_of">tafs บน %1$s</string>
     <string name="pair_failed">ยังไม่ได้เพิ่ม%1$sเครื่องนี้: %2$s แสดงรหัสใหม่แล้วลองอีกครั้ง</string>
     <string name="pair_from_sign_in">ใช้ tafs บนโทรศัพท์อยู่แล้วหรือไม่ เพิ่ม%1$sเครื่องนี้ด้วยโทรศัพท์ของคุณ</string>
     <string name="pair_keychain_refused">Mac เครื่องนี้บันทึกการเข้าสู่ระบบลงพวงกุญแจไม่ได้ (ข้อผิดพลาด %1$s) จึงยังไม่ได้เพิ่ม แสดงรหัสใหม่แล้วลองอีกครั้ง</string>

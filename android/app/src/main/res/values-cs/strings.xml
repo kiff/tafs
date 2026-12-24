@@ -2340,6 +2340,7 @@
     <string name="pair_check_code_lead">Telefon se zeptá, jestli váš %1$s ukazuje tento kód:</string>
     <string name="pair_code_expired">Platnost tohoto kódu vypršela.</string>
     <string name="pair_device_name">tafs na tomto zařízení (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Tento %1$s se nepřidal: %2$s. Zobrazte nový kód a zkuste to znovu.</string>
     <string name="pair_from_sign_in">Už používáte tafs v telefonu? Přidejte tento %1$s pomocí něj.</string>
     <string name="pair_keychain_refused">Tento Mac nemohl uložit přihlášení do Klíčenky (chyba %1$s), takže se nepřidal. Zobrazte nový kód a zkuste to znovu.</string>

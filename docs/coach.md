@@ -616,6 +616,13 @@ things (`runtime/src/cloud/approval.ts`):
   line of its own after Coach's sentence, "Coach's suggestion: Refund charge: €50 a day" (`servedNotice`), in the notice's
   own language, else the account's. A figure that can't be said truly (a count of 0, KIFF's own stop, an amount with no
   currency) leaves the tool named alone.
+  **A version's Card.** KIFF takes no yes on a Card it wrote from the agreed rules until it's told which of them weren't the
+  person's idea. Under an approval in this chat that's read from the chat, as they approve. A version is installed later and
+  from anywhere, so what was agreed is kept with it when it's handed over (`agreedRules`, the record's `agreedBy`: whose
+  agreement, the rules, and which were suggested; the newest three versions', until each is live), and one function makes the
+  Card ready for every way that leads to a yes: a try, the switch, its Finish, a draft made again (`draftReady`). It's done in
+  the session of the person who agreed. Somebody else's session, rules that aren't the draft's, or nothing kept is refused in
+  words before anything stops: it's never signed as if every limit had been theirs.
   **What the person reads, and who says it.** Coach's notice is one sentence on the job. What each tool may do, when it asks,
   each limit, who it may reach and how long a question waits are KIFF's lines, on the approval, in the person's language
   (`category_lines`). So nothing reads Coach's sentence for a figure or a promise: "Invoice 2026-117" is the job's own

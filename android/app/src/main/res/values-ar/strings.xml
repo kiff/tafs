@@ -2488,6 +2488,7 @@
     <string name="pair_check_code_lead">يسأل هاتفك هل يعرض جهازك (%1$s) هذا الرمز:</string>
     <string name="pair_code_expired">انتهت صلاحية هذا الرمز.</string>
     <string name="pair_device_name">tafs على هذا الجهاز (%1$s)</string>
+    <string name="pair_device_name_of">tafs على %1$s</string>
     <string name="pair_failed">لم تتم إضافة هذا الجهاز (%1$s): %2$s. اعرض رمزًا جديدًا وحاول مرة أخرى.</string>
     <string name="pair_from_sign_in">هل تستخدم tafs على هاتفك بالفعل؟ أضف هذا الجهاز (%1$s) من خلاله.</string>
     <string name="pair_keychain_refused">تعذّر على هذا الـ Mac حفظ تسجيل دخوله في سلسلة المفاتيح (الخطأ %1$s) فلم تتم إضافته. اعرض رمزًا جديدًا وحاول مرة أخرى.</string>

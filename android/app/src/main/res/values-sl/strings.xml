@@ -2340,6 +2340,7 @@
     <string name="pair_check_code_lead">Telefon vas bo vprašal, ali vaš %1$s prikazuje to kodo:</string>
     <string name="pair_code_expired">Ta koda je potekla.</string>
     <string name="pair_device_name">tafs na tej napravi (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Ta %1$s ni bil dodan: %2$s. Prikažite novo kodo in poskusite znova.</string>
     <string name="pair_from_sign_in">Že uporabljate tafs v telefonu? Z njim dodajte ta %1$s.</string>
     <string name="pair_keychain_refused">Ta Mac ni mogel shraniti prijave v Obesek za ključe (napaka %1$s), zato ni bil dodan. Prikažite novo kodo in poskusite znova.</string>

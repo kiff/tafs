@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Таны утас таны %1$s энэ кодыг харуулж байгаа эсэхийг асууж байна:</string>
     <string name="pair_code_expired">Энэ кодын хугацаа дууссан.</string>
     <string name="pair_device_name">Энэ %1$s дээрх tafs</string>
+    <string name="pair_device_name_of">%1$s дээрх tafs</string>
     <string name="pair_failed">Энэ %1$s нэмэгдсэнгүй: %2$s. Шинэ код харуулаад дахин оролдоно уу.</string>
     <string name="pair_from_sign_in">tafs-ыг утсан дээрээ аль хэдийн ашигладаг уу? Энэ %1$s-ийг түүгээр нэмнэ үү.</string>
     <string name="pair_keychain_refused">Энэ Mac өөрийн нэвтрэлтийг Keychain-д хадгалж чадсангүй (алдаа %1$s) тул нэмэгдсэнгүй. Шинэ код харуулаад дахин оролдоно уу.</string>

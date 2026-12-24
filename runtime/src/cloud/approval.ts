@@ -1,4 +1,4 @@
-import { type HeldOff, heldOff, marksIn, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { type CardRule, type HeldOff, heldOff, marksIn, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { addressOf, cardsFromRules, covers, grantSuffix, isCheckoutPay, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleOf, ruleTitle, sameAddress, type RulesAgreement, unreadFields } from "./rules.js";
@@ -487,13 +487,12 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
  * A draft of rules as its person's own session may finish it, before it's shown to them (KIFF's `missing`): whose idea each
  * thing was, worked out from what they typed, and where what it buys goes, from the address they saved. Read as it was when
  * nothing is missing, or this session may say neither: Approve then takes no yes on it. A mark that none of its Cards holds
- * is said again without.
+ * is said again without. `given`: the rules they agreed, and what of them wasn't their idea.
  */
-export async function draftFinished(draft: DraftRead, draftID: string, ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "rulesAgreement">): Promise<DraftRead> {
+export async function draftFinished(draft: DraftRead, draftID: string, given: { rules: CardRule[]; marks: RuleMark[] } | undefined,
+  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant">): Promise<DraftRead> {
   const { made, version, status } = draft;
   if (!made?.missing.length || !version || status !== "draft") return draft;
-  const agreement = await ctx.rulesAgreement?.().catch(() => undefined);
-  const given = agreement?.state === "agreed" ? agreement.given : undefined;
   // Marks are said of the rules their person read, and of no others.
   if (!given || rulesDigest(given.rules) !== made.digest) return draft;
   const to = made.missing.includes("deliver_to") ? await savedAddress(ctx) : undefined;
