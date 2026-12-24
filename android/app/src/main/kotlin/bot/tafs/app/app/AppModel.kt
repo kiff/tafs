@@ -1790,6 +1790,9 @@ class AppModel(
   /** Bumped when an account is left, so an answer for the account that was is dropped. */
   private var accountGeneration = 0
 
+  /** Which account this is, in turn: it moves on at every sign-out and switch, so a download begun under one is never handed out under the next. */
+  val accountTurn: Int get() = accountGeneration
+
   /**
    * Coach's tools are read once more on the next read of Coach's thread: set by a start whose own read of them failed or
    * still said `to_give` (KIFF not caught up yet, 7 Dec), cleared by that one read. One read per start, never per thread read.
